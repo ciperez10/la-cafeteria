@@ -708,7 +708,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 <script>
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.15 · 7 dic 2026';
+const VERSION = '2.16 · 7 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -2870,6 +2870,20 @@ mostrarPremio();
 // Como app instalada: guarda una copia para jugar sin internet y pide que el teléfono no borre la partida
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+// Versión nueva: al abrir el juego y cada vez que se vuelve a él, pregunta a internet qué versión hay.
+// Si es otra, guarda la partida y recarga sola (una sola vez por versión, para no quedarse recargando).
+let ultimaRevision = 0;
+function revisarVersion() {
+  if (!navigator.onLine || Date.now() - ultimaRevision < 30000) return;
+  ultimaRevision = Date.now();
+  fetch('./', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const v = (t.match(/const VERSION = '([^']*)'/) || [])[1];
+    if (!v || v === VERSION || sessionStorage.getItem('recargaPara') === v) return;
+    sessionStorage.setItem('recargaPara', v); guardar(); location.reload();
+  }).catch(() => {});
+}
+revisarVersion();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarVersion(); });
 // ---------- Pantalla de inicio: el estudio, la portada (dibujo de la usuaria) con la barra de carga y luego se abre en la cafetería (como el original) ----------
 (async () => {
   const c = $('carga'), barra = c.querySelector('.barraC i'), txt = c.querySelector('.barraC b'),
