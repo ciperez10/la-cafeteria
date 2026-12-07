@@ -14,13 +14,17 @@ self.addEventListener('fetch', e => {
   // Todo lo que no es un dibujo (la página, el manifiesto, la pregunta de qué versión hay) va primero a internet
   if (!/\.(png|jpe?g|webp|gif|svg)$/i.test(url.pathname)) {
     if (r.mode === 'navigate') revisados.clear();  // se abrió (o recargó) el juego: los dibujos se vuelven a revisar
-    e.respondWith(fetch(r.url, { cache: 'no-cache' }).then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put(r, c)); } return res; })
+    e.respondWith(fetch(r.url, { cache: 'no-cache' }).then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put(r, c)).catch(() => {}); } return res; })
       .catch(() => caches.match(r).then(x => x || caches.match('./'))));
     return;
   }
   const clave = url.origin + url.pathname;  // sin ?n=… (con eso la página pide de nuevo un dibujo que cambió)
-  e.respondWith(caches.open(CACHE).then(k => k.match(clave).then(x => {
-    const red = () => fetch(clave, { cache: 'no-cache' }).then(res => res.ok ? k.put(clave, res.clone()).then(() => res) : res);
+  // Si guardar la copia falla (hay navegadores que no dejan), el dibujo igual se entrega desde internet
+  const red = () => fetch(clave, { cache: 'no-cache' }).then(res => {
+    if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put(clave, c)).catch(() => {}); }
+    return res;
+  });
+  e.respondWith(caches.open(CACHE).then(k => k.match(clave)).catch(() => null).then(x => {
     if (!x) return red();
     if (!revisados.has(clave)) {
       revisados.add(clave);
@@ -29,5 +33,5 @@ self.addEventListener('fetch', e => {
       }).catch(() => {}));
     }
     return x;
-  })));
+  }).catch(() => fetch(r)));
 });
