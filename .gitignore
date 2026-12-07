@@ -1,0 +1,10 @@
+# Solo se publica lo que usa el juego (lo demás se queda en la PC)
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/manifest.webmanifest
+!/sw.js
+!/icono/
+!/imagenes/
+/icono/*.py

@@ -1,0 +1,17 @@
+{
+  "name": "La Cafetería",
+  "short_name": "La Cafetería",
+  "description": "Une cosas iguales, sirve pedidos y arregla tu cafetería de playa.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffaf2",
+  "theme_color": "#0e5866",
+  "icons": [
+    { "src": "icono/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icono/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
