@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>La Cafetería</title>
 <meta name="claude:search" content="Juego de unir objetos con una cafetería de playa: une cosas iguales en un tablero, sirve los pedidos de los clientes y con las monedas arregla y decora la cafetería, que se ve en vista isométrica. Dibujos de caricatura cálidos, pensado para celular y tableta.">
 <meta name="robots" content="noindex">
@@ -26,7 +26,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:var(--mar2);font-family:Fredoka,"Baloo 2",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tinta);overflow:hidden;touch-action:none}
 button{font-family:inherit}
-#app{position:relative;max-width:480px;height:100%;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1c8c9b,var(--mar2) 75%);overflow:hidden;box-shadow:0 0 40px #0006}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1c8c9b,var(--mar2) 75%);overflow:hidden;box-shadow:0 0 40px #0006}
 /* iPad acostado o pantalla ancha: a los lados se ve el parque, oscurecido, en vez de un color plano */
 body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) center/cover}
 
@@ -88,10 +88,11 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #felizChip.ver{display:flex}
 /* Tarjetas de eventos (metas del día, tesoros de la marea y pase de temporada) con marco y reloj: en la vista de unir van en fila
    a la izquierda de los clientes; en la cafetería, debajo de la foto */
-#filaClientes{position:relative;display:flex;align-items:flex-end;gap:4px;--altoCli:154px}
-#filaClientes #clientes{flex:1 1 auto;min-width:0}
-#eventos{flex:0 0 auto;display:flex;gap:4px;padding:0 0 2px 2px;--h:calc(var(--altoCli) / 2)}
-#app.cafe #eventos{position:absolute;left:30px;top:4px;padding:0;gap:8px;pointer-events:auto;--h:77.5px}
+#filaClientes{position:relative;--altoCli:154px;--anchoEv:calc(var(--altoCli) * 1.2 + 10px)}
+#filaClientes #clientes{padding-left:var(--anchoEv);scroll-padding-left:var(--anchoEv)}
+#filaClientes #clientes::before{display:none}  /* con pocos clientes quedan pegados a las tarjetas, no en el centro */
+#eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) / 2)}
+#app.cafe #eventos{left:30px;top:4px;bottom:auto;gap:8px;pointer-events:auto;--h:77.5px}
 .tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:432/540;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
 #tarjMetas{background-image:url(imagenes/tarjeta_metas.webp)}
 #tarjMini{background-image:url(imagenes/tarjeta_tesoros.webp)}
@@ -181,7 +182,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 @keyframes chispa{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 
 /* Abajo: botón de tareas + barra de información */
-#abajo{flex:0 0 auto;display:flex;align-items:stretch;gap:6px;margin:0 8px 10px}
+#abajo{flex:0 0 auto;display:flex;align-items:stretch;gap:6px;margin:0 8px max(10px, env(safe-area-inset-bottom))}
 #tareasBtn{position:relative;flex:0 0 auto;width:62px;border-radius:18px;background:linear-gradient(#5ee0d0,var(--turq));border:3px solid #fff;box-shadow:0 4px 0 #12786e;font-size:30px;padding:2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700}
 #tareasBtn .pic{height:auto;flex:1 1 auto;filter:drop-shadow(0 2px 1px #0003)}
 #tareasBtn small{font-size:11px;line-height:1;margin-bottom:2px}
@@ -330,7 +331,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #aviso{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#0e5866ee;border:3px solid #fff;color:#fff;padding:10px 18px;border-radius:16px;font-weight:600;font-size:16px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:85%;box-shadow:0 6px 16px #0005}
 #aviso.ver{opacity:1}
 /* Deshacer la venta: aparece encima de la barra de abajo unos segundos */
-#deshacer{position:absolute;left:50%;bottom:92px;transform:translate(-50%,12px);display:flex;align-items:center;gap:10px;background:#0e5866ee;border:3px solid #fff;border-radius:16px;padding:6px 6px 6px 14px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px #0005;z-index:45;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#deshacer{position:absolute;left:50%;bottom:calc(92px + max(0px, env(safe-area-inset-bottom) - 10px));transform:translate(-50%,12px);display:flex;align-items:center;gap:10px;background:#0e5866ee;border:3px solid #fff;border-radius:16px;padding:6px 6px 6px 14px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px #0005;z-index:45;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #deshacer.ver{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #deshacer button{border:2px solid #fff;border-radius:12px;background:linear-gradient(#ffd86b,#f5a623);color:#6b3a10;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;box-shadow:0 2px 0 #b9741a}
 
@@ -374,7 +375,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
   #clientes{margin-top:38px}
   .cliente{height:140px}#filaClientes{--altoCli:140px}
   .cliente .cara{font-size:62px}
-  #info{height:62px;padding:4px 8px}#info .txt span{font-size:12px}#abajo{margin-bottom:6px}
+  #info{height:62px;padding:4px 8px}#info .txt span{font-size:12px}#abajo{margin-bottom:max(6px, env(safe-area-inset-bottom))}
   #info .ico{width:42px;height:42px;font-size:30px}
 }
 @media (max-height:640px){
@@ -409,7 +410,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 @keyframes marca{from{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--coral)}to{box-shadow:0 0 0 3px #fff,0 0 0 9px var(--coral),0 0 18px 8px #ff6b5788}}
 
 /* Guía */
-#guia{position:absolute;left:8px;right:8px;bottom:86px;display:none;align-items:flex-end;gap:6px;z-index:30;pointer-events:none}
+#guia{position:absolute;left:8px;right:8px;bottom:calc(86px + max(0px, env(safe-area-inset-bottom) - 10px));display:none;align-items:flex-end;gap:6px;z-index:30;pointer-events:none}
 #guia.ver{display:flex}
 #guia .cara{width:62px;height:62px;font-size:46px;flex:0 0 auto;background:radial-gradient(#fff,#ffe9c9);border:3px solid #fff;border-radius:50%;box-shadow:0 4px 0 #0003;overflow:hidden}
 #guia .globo{position:relative;flex:1 1 auto;background:#fff;border:3px solid var(--turq);border-radius:16px;padding:9px 12px;font-size:15px;font-weight:500;line-height:1.3;box-shadow:0 4px 0 #0003;animation:entra .3s ease-out}
@@ -431,7 +432,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #premio .regalos .pic{height:42px}
 #premio .regalos b{position:absolute;right:7px;bottom:3px;font-size:15px;color:var(--tinta)}
 #premio .recoger{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:16px;padding:10px 42px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
-@media (max-height:640px){#guia{bottom:62px}#guia .cara{width:46px;height:46px;font-size:34px}#guia .globo{font-size:13px;padding:7px 10px}}
+@media (max-height:640px){#guia{bottom:calc(62px + max(0px, env(safe-area-inset-bottom) - 10px))}#guia .cara{width:46px;height:46px;font-size:34px}#guia .globo{font-size:13px;padding:7px 10px}}
 /* ---------- Vida: movimientos y brillos ---------- */
 /* Clientes: respiran y se mecen; saltan de alegría al recibir su pedido */
 .cliente .cara .pic{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}
@@ -483,7 +484,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 .toque{position:fixed;z-index:53;pointer-events:none;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%) scale(.4);opacity:.9;animation:toque .38s ease-out forwards}
 @keyframes toque{to{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
 /* Elegir el color de un adorno nuevo */
-#estilo{position:absolute;left:10px;right:10px;bottom:10px;z-index:42;display:none;flex-direction:column;align-items:center;gap:8px;background:#fffaf0;border:4px solid #fff;border-radius:20px;padding:10px 12px 12px;box-shadow:0 5px 0 #00000030,0 10px 24px #0005;animation:entra .3s ease-out}
+#estilo{position:absolute;left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom));z-index:42;display:none;flex-direction:column;align-items:center;gap:8px;background:#fffaf0;border:4px solid #fff;border-radius:20px;padding:10px 12px 12px;box-shadow:0 5px 0 #00000030,0 10px 24px #0005;animation:entra .3s ease-out}
 #estilo.ver{display:flex}
 #estilo b{font-size:16px;color:var(--mar);line-height:1.1}
 #estilo small{font-size:12px;color:var(--madera);font-weight:600;margin-top:-6px}
@@ -552,6 +553,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #app.cafe #escena::before,#app.cafe #escena::after{display:none}
 #app.cafe #clientes,#app.cafe #mostrador,#app.cafe #deco,#app.cafe #regalos,#app.cafe #zona,#app.cafe #abajo{visibility:hidden}
 #app.cafe #barra{pointer-events:auto}
+#info .resto{display:contents}
 #cafeVista{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
 /* El mundo se dibuja a 760×900 y se agranda/mueve con la cámara */
 #mundo{position:absolute;left:0;top:0;width:760px;height:900px;transform-origin:0 0}
@@ -614,8 +616,8 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #mundo .marcaT.listo{background:linear-gradient(#7be36a,#3fae2b);color:#fff;-webkit-text-stroke:1px #1f6e14;paint-order:stroke fill;box-shadow:0 5px 0 #0003,0 0 18px 4px #fff9}
 @keyframes boya{to{transform:translateY(-10px)}}
 /* Abajo en la cafetería: libreta de tareas y batidor para volver */
-#cafe .abajoC{position:absolute;left:8px;right:8px;bottom:10px;height:68px;display:flex;justify-content:space-between;align-items:stretch;z-index:400}
-#cafe .flecha{position:absolute;right:70px;bottom:52px;width:46px;height:46px;rotate:-40deg;pointer-events:none;display:none;filter:drop-shadow(0 3px 2px #0005);animation:flechaV .55s ease-in-out infinite alternate}
+#cafe .abajoC{position:absolute;left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));bottom:max(10px, env(safe-area-inset-bottom));height:68px;display:flex;justify-content:space-between;align-items:stretch;z-index:400}
+#cafe .flecha{position:absolute;right:70px;bottom:calc(52px + max(0px, env(safe-area-inset-bottom) - 10px));width:46px;height:46px;rotate:-40deg;pointer-events:none;display:none;filter:drop-shadow(0 3px 2px #0005);animation:flechaV .55s ease-in-out infinite alternate}
 #cafe.sinMonedas .flecha{display:block}
 @keyframes flechaV{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
 /* Telón del cambio: baja, se cambia la vista y sube */
@@ -633,7 +635,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #telon .tMar span{position:absolute;z-index:1;line-height:1}
 #telon .tMar .palma{left:9%;bottom:6cqh;font-size:22cqw;filter:brightness(0);opacity:.13}
 #telon .tMar .vela{right:16%;bottom:13cqh;font-size:14cqw;filter:brightness(0) invert(1);opacity:.75;animation:flota 2.2s ease-in-out infinite alternate}
-@media (max-height:740px){#cafe .abajoC{bottom:6px;height:62px}}
+@media (max-height:740px){#cafe .abajoC{bottom:max(6px, env(safe-area-inset-bottom));height:62px}}
 @media (max-height:640px){#cafe .abajoC{height:56px}#modoBtn,#batidorBtn{width:58px}}
 @media (prefers-reduced-motion:reduce){.cliente.llega .cara,.cliente.llega .obj,.toque{animation:none}.cliente .cara .pic,.celda .marco,.destello,.celda.aterriza,.celda.aterriza .pic,.celda.aprieta .pic,.celda.gen,.cliente .servir,.celda.marca,#regalos,#regalos .mano,#tareasBtn.alerta::after,#deco .globo,#deco .pinata,#deco .gaviota,#modoBtn .pic,#cafe *,#telon *{animation:none}}
 /* ---------- Pantalla de inicio (como al abrir el original): el estudio, la portada (dibujo de la usuaria) con la barra de carga y luego la cafetería ---------- */
@@ -708,7 +710,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 <script>
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.16 · 7 dic 2026';
+const VERSION = '2.17 · 7 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -1598,14 +1600,16 @@ function chispas(i, rect) {
 }
 function sacudir(i) { const c = $('tablero').children[i]; c.classList.remove('sacude'); void c.offsetWidth; c.classList.add('sacude'); }
 
+// Escribe un texto solo si cambió (menos redibujo cada segundo, nada titila)
+const poner = (id, t) => { const el = $(id); if (el && el.textContent !== String(t)) el.textContent = t; };
 function dibujarBarra() {
   actualizarEnergia();
-  $('energia').textContent = S.energia;
+  poner('energia', S.energia);
   if (S.energia < ENERGIA_MAX) {
     const falta = Math.max(0, SEGUNDOS_POR_ENERGIA - Math.floor((Date.now() - S.recarga) / 1000));
-    $('reloj').textContent = Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0');
-  } else $('reloj').textContent = 'lleno';
-  $('monedas').textContent = S.monedas - monedasEnCamino;
+    poner('reloj', Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0'));
+  } else poner('reloj', 'lleno');
+  poner('monedas', S.monedas - monedasEnCamino);
   const t = tareaActual();
   const alcanza = !!t && S.monedas >= t.cuesta;
   $('tareasBtn').classList.toggle('alerta', alcanza);
@@ -1613,18 +1617,18 @@ function dibujarBarra() {
   // Burbuja de la tarea en la cafetería: monedas que tienes / lo que cuesta
   $('cafe').classList.toggle('sinMonedas', !alcanza);
   const mt = $('cafe').querySelector('.marcaT');
-  if (mt && t) { mt.classList.toggle('listo', alcanza); mt.querySelector('b').textContent = alcanza ? t.cuesta : `${S.monedas}/${t.cuesta}`; }
-  $('diamantes').textContent = S.diamantes;
-  $('nivel') && ($('nivel').textContent = S.nivel);
+  if (mt && t) { mt.classList.toggle('listo', alcanza); { const b = mt.querySelector('b'), v = String(alcanza ? t.cuesta : `${S.monedas}/${t.cuesta}`); if (b.textContent !== v) b.textContent = v; } }
+  poner('diamantes', S.diamantes);
+  poner('nivel', S.nivel);
   dibujarFilaNivel();
   $('avatar').title = `Perfil · Nivel ${S.nivel}`;
 }
 // Lo que piden los clientes que están a la vista (los de la fila que no se ven no cuentan)
 function pedidosVisibles() {
-  const fila = $('clientes'), z = fila.getBoundingClientRect(), set = new Set();
+  const fila = $('clientes'), z = fila.getBoundingClientRect(), set = new Set(), izq = z.left + parseFloat(getComputedStyle(fila).paddingLeft) * ESC;
   [...fila.children].forEach((el, k) => {
     const r = el.getBoundingClientRect(), centro = (r.left + r.right) / 2;
-    if (S.pedidos[k] && centro > z.left && centro < z.right) S.pedidos[k].items.forEach(it => set.add(`${it.c}_${it.l}`));
+    if (S.pedidos[k] && centro > izq && centro < z.right) S.pedidos[k].items.forEach(it => set.add(`${it.c}_${it.l}`));
   });
   return set;
 }
@@ -1634,6 +1638,12 @@ function marcarPedidos() {
     const o = S.b[+c.dataset.i];
     c.classList.toggle('ok', !!o && o.t === 'obj' && !o.bloq && set.has(`${o.c}_${o.l}`));
   });
+}
+// La barra de abajo: el dibujo y el texto se cambian solo si cambiaron (si se reemplaza la imagen, en iPhone parpadea)
+function ponerInfo(ico, resto) {
+  const el = $('info');
+  if (el.dataset.ico !== ico || !el.firstElementChild) { el.innerHTML = `<div class="ico">${ico}</div><div class="resto"></div>`; el.dataset.ico = ico; }
+  const r = el.querySelector('.resto'); if (r.dataset.html !== resto) { r.innerHTML = resto; r.dataset.html = resto; }
 }
 function dibujar(animar = -1) {
   // Pedidos: cada puesto de la fila con quien lo pide (solo se cambia el puesto que cambió: nada parpadea ni salta)
@@ -1684,9 +1694,9 @@ function dibujar(animar = -1) {
   // Información
   const o = S.b[S.sel];
   if (!o) {
-    $('info').innerHTML = `<div class="ico">${pic(JUGADORA.id, '💡')}</div><div class="txt"><b>Tu cafetería</b><span>Toca un objeto para ver qué es.</span></div>`;
+    ponerInfo(pic(JUGADORA.id, '💡'), `<div class="txt"><b>Tu cafetería</b><span>Toca un objeto para ver qué es.</span></div>`);
   } else if (o.bloq === 'caja') {
-    $('info').innerHTML = `<div class="ico">${pic('casilla_arena', '🏖️')}</div><div class="txt"><b>Arena</b><span>Se destapa cuando liberas lo que tiene al lado.</span></div>`;
+    ponerInfo(pic('casilla_arena', '🏖️'), `<div class="txt"><b>Arena</b><span>Se destapa cuando liberas lo que tiene al lado.</span></div>`);
   } else {
     const d = datos(o); let txt;
     if (o.bloq) txt = 'Arrastra uno igual encima para sacarlo.';
@@ -1703,12 +1713,12 @@ function dibujar(animar = -1) {
     // El nombre va solo en el título; el nivel va en la línea de abajo (así cabe todo y la barra no crece)
     const nv = o.t === 'obj' ? o.l : o.t === 'gen' && GENERADORES[o.id].cadena ? o.n || 1 : o.t === 'gen' && familia(o.id, GENERADORES).length > 1 ? familia(o.id, GENERADORES).indexOf(o.id) + 1 : 0;
     const antes = (o.bloq ? 'Envuelto · ' : '') + (nv ? `Nivel ${nv} · ` : '');
-    $('info').innerHTML = `<div class="ico">${pic(d.id, d.emo)}</div><div class="txt"><b>${d.nombre}</b><span>${antes}${txt}</span></div>
+    ponerInfo(pic(d.id, d.emo), `<div class="txt"><b>${d.nombre}</b><span>${antes}${txt}</span></div>
       <button class="ver" data-i="${S.sel}" title="Ver qué da">i</button>
-      ${o.t === 'obj' && !o.bloq ? '<button id="vender" title="Vender">🗑️</button>' : ''}`;
+      ${o.t === 'obj' && !o.bloq ? '<button id="vender" title="Vender">🗑️</button>' : ''}`);
   }
   const tit = document.querySelector('#info b');
-  if (tit) for (let f = parseFloat(getComputedStyle(tit).fontSize); tit.scrollWidth > tit.clientWidth && f > 12; ) tit.style.fontSize = (f -= .5) + 'px';
+  if (tit && !tit.style.fontSize) for (let f = parseFloat(getComputedStyle(tit).fontSize); tit.scrollWidth > tit.clientWidth && f > 12; ) tit.style.fontSize = (f -= .5) + 'px';
   globoDorado();
   dibujarRegalos();
   dibujarGuia();
@@ -2222,20 +2232,20 @@ function cambiarModo() {
   const tel = $('telon'), aCafe = !enCafe(), lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
   tel.style.display = 'block'; SON.telonBaja();
   tel.animate([{ transform: 'translateY(-102%)' }, { transform: 'translateY(3%)', offset: .78 }, { transform: 'translateY(-1%)', offset: .9 }, { transform: 'translateY(0)' }],
-    { duration: lento ? 1 : 520, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards' }).finished
+    { duration: lento ? 1 : 400, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards' }).finished
     .then(() => {
       $('panel').classList.remove('ver');
       $('app').classList.toggle('cafe', aCafe);
       if (aCafe) { dibujarCafe(); camara(true); }
       // La primera vez que se ve el tablero, los clientes llegan saludando
       else if (!yaLlegaron) { yaLlegaron = true; S.pedidos.forEach((_, k) => llegada(k, 450 + k * 300)); dibujar(); }
-      return espera(lento ? 0 : 480);
+      return espera(lento ? 0 : 160);
     })
     .then(() => {
       SON.telonSube();
       // La vista nueva se acomoda un poquito (como si la cámara se acercara)
-      if (!lento) (aCafe ? $('cafeVista') : $('zona')).animate([{ scale: '1.1', opacity: .6 }, { scale: '1', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.2,.7,.3,1)' });
-      return tel.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-102%)' }], { duration: lento ? 1 : 560, easing: 'cubic-bezier(.6,0,.8,.45)', fill: 'forwards' }).finished;
+      if (!lento) (aCafe ? $('cafeVista') : $('zona')).animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      return tel.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-102%)' }], { duration: lento ? 1 : 420, easing: 'cubic-bezier(.6,0,.8,.45)', fill: 'forwards' }).finished;
     })
     .then(() => { tel.style.display = 'none'; cambiando = false; });
 }
@@ -2559,26 +2569,26 @@ function novedadesDeNivel(nv) {
 }
 function dibujarFilaNivel() {
   const m = xpNecesaria();
-  $('nivelXP').textContent = `${S.xp}/${m}`;
+  poner('nivelXP', `${S.xp}/${m}`);
   // Tarjeta de metas: tiempo hasta medianoche y estrellas
-  $('tarjMetasT').textContent = tiempoCorto(periodo(1).fin - Date.now());
-  $('tarjMetasN').textContent = metasPorCobrar() ? '!' : `${estrellasMetas()}/5`;
+  poner('tarjMetasT', tiempoCorto(periodo(1).fin - Date.now()));
+  poner('tarjMetasN', metasPorCobrar() ? '!' : `${estrellasMetas()}/5`);
   $('tarjMetas').classList.toggle('alerta', metasPorCobrar());
   const tb = $('turboBtn'), t = turboActual();
   tb.classList.toggle('bloq', S.nivel < TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
-  tb.textContent = `x${t}`;  // apagado o bloqueado dice x1
+  poner('turboBtn', `x${t}`);  // apagado o bloqueado dice x1
   // Minijuego: reloj del evento y las gotas que tienes
   const bloq = S.nivel < MINI_DESDE; $('tarjMini').classList.toggle('bloq', bloq);
-  if (bloq) { $('tarjMiniT').textContent = `Nv ${MINI_DESDE}`; $('tarjMiniN').textContent = ''; }
-  else { const M = miniActual(), g = S.gotas || 0; $('tarjMiniT').textContent = tiempoCorto(periodo(MINI_DIAS).fin - Date.now());
-    $('tarjMiniN').textContent = M.fase > MINI_FASES.length || !g ? '' : g > 99 ? '99+' : g; }
+  if (bloq) { poner('tarjMiniT', `Nv ${MINI_DESDE}`); poner('tarjMiniN', ''); }
+  else { const M = miniActual(), g = S.gotas || 0; poner('tarjMiniT', tiempoCorto(periodo(MINI_DIAS).fin - Date.now()));
+    poner('tarjMiniN', M.fase > MINI_FASES.length || !g ? '' : g > 99 ? '99+' : g); }
   // Pase de temporada: reloj y «!» si hay premios por cobrar
   const cobrarPase = porCobrarPase().length > 0;
-  $('tarjPaseT').textContent = tiempoCorto(periodo(PASE_DIAS).fin - Date.now());
-  $('tarjPaseN').textContent = cobrarPase ? '!' : ''; $('tarjPase').classList.toggle('alerta', cobrarPase);
+  poner('tarjPaseT', tiempoCorto(periodo(PASE_DIAS).fin - Date.now()));
+  poner('tarjPaseN', cobrarPase ? '!' : ''); $('tarjPase').classList.toggle('alerta', cobrarPase);
   const fz = $('felizChip'), quedan = Math.ceil(((S.feliz || 0) - Date.now()) / 1000);
   fz.classList.toggle('ver', quedan > 0);
-  if (quedan > 0) $('felizT').textContent = `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`;
+  if (quedan > 0) poner('felizT', `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`);
 }
 // Camino de niveles: lo que trae cada uno de los próximos niveles
 function abrirCamino() {
@@ -2841,7 +2851,7 @@ function precalentar() {
     im.onerror = () => { imgEstado[id] = 'no'; sig(); };
     im.src = `imagenes/${id}.png`;
   };
-  for (let n = 0; n < 3; n++) sig();
+  for (let n = 0; n < 6; n++) sig();
 }
 
 // ---------- Inicio ----------
@@ -2868,7 +2878,15 @@ setInterval(() => {
 }, 1000);
 mostrarPremio();
 // Como app instalada: guarda una copia para jugar sin internet y pide que el teléfono no borre la partida
-if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && isSecureContext) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Si un dibujo cambió en internet, el service worker avisa y se cambia en pantalla sin recargar
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (!e.data || e.data.tipo !== 'dibujoNuevo') return;
+    const ruta = new URL(e.data.url).pathname;
+    document.querySelectorAll('img').forEach(im => { const u = new URL(im.src, location.href); if (u.pathname === ruta) { u.searchParams.set('n', Date.now()); im.src = u.href; } });
+  });
+}
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 // Versión nueva: al abrir el juego y cada vez que se vuelve a él, pregunta a internet qué versión hay.
 // Si es otra, guarda la partida y recarga sola (una sola vez por versión, para no quedarse recargando).
@@ -2891,13 +2909,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) revi
   c.querySelector('.verC').textContent = 'v' + VERSION.split(' ')[0];
   // La cafetería se arma detrás de la portada, así sus dibujos ya se van cargando
   $('app').classList.add('cafe'); dibujarCafe(); camara(true);
-  await espera(lento ? 300 : 1200);
+  await espera(lento ? 300 : 700);
   c.querySelector('.estudio').classList.add('fuera');
   // La barra sigue a los dibujos que de verdad ya cargaron (dura al menos 2 s; si algo tarda más de 10 s, sigue igual)
   const t0 = performance.now(); let p = 0;
   await new Promise(fin => (function paso() {
     const imgs = [...document.images], real = imgs.length ? imgs.filter(i => i.complete).length / imgs.length : 1, t = (performance.now() - t0) / 1000;
-    const tope = t > 10 ? 1 : Math.min(real, t / (lento ? .3 : 2));
+    const tope = t > 8 ? 1 : Math.min(real, t / (lento ? .3 : 1.2));
     p += (tope - p) * .2; if (tope - p < .004) p = tope;
     barra.style.width = p * 100 + '%';
     txt.textContent = Math.floor(p * 100) + '%';
@@ -2905,10 +2923,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) revi
   })());
   await espera(250);
   c.classList.add('fuera');
-  if (!lento) $('cafeVista').animate([{ scale: '1.1', opacity: .6 }, { scale: '1', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  if (!lento) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
   setTimeout(() => c.remove(), 500);
   // Regalo del día (si es el primer rato de hoy) y, por detrás, el resto de los dibujos
-  setTimeout(() => { revisarRacha(); precalentar(); }, 900);
+  setTimeout(() => { revisarRacha(); precalentar(); }, 300);
 })();
 // Al volver a la app (otro día o después de un rato): regalo del día, metas nuevas y la energía al día
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('carga')) { revisarRacha(); dibujar(); } });

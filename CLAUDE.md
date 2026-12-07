@@ -8,6 +8,7 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
 - **Diseño propio.** Se pueden usar ideas y mecánicas de otros juegos (por ejemplo metas diarias, pase de temporada, minijuegos o turbo), pero **nunca** copiar sus nombres, personajes, dibujos, textos ni pantallas.
 - **No romper las partidas guardadas.** La partida vive en `localStorage` con la clave `cafeteria_v2` (constante `GUARDADO`). Si cambia el formato del estado `S`, hay que agregar la conversión en `leerPartida()` para que las partidas viejas sigan funcionando.
 - **Sube el número de versión en cada cambio que se publique.** Es la constante `VERSION` al principio del `<script>` y se ve en el perfil. Antes de elegir el número, revisa cuál tiene `main`: nunca se repite uno.
+- **Pantallas con esquinas curvas (iPhone, iPad).** El juego usa `viewport-fit=cover`: todo lo que va pegado abajo o a los lados debe dejar libre `env(safe-area-inset-*)`.
 - **Cuidado con los "glitches".** Al dueño no le gustan los parpadeos ni las cosas que saltan. Para redibujar listas (clientes, tablero, minijuego) usa `parchar()`, que cambia solo lo que cambió. No reemplaces todo con `innerHTML`.
 
 ## Cómo está hecho
@@ -18,10 +19,11 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
 - `imagenes/`: dibujos PNG y JPG (ya comprimidos; si agregas nuevos, comprímelos).
 - `icono/` y `manifest.webmanifest`: ícono y datos para instalar el juego como app.
 - `sw.js`: copia para jugar sin internet. La página siempre se pide primero a internet (sin la copia del navegador, porque GitHub Pages la guarda 10 minutos); si no hay internet, se usa la copia guardada.
+  - Los dibujos salen al instante de la copia guardada; por detrás se pregunta si cambiaron y, si cambió uno, el service worker avisa y la página lo cambia en pantalla.
   - Además, `revisarVersion()` en `index.html` pregunta la versión al abrir el juego y al volver a él: si `VERSION` cambió, guarda la partida y recarga sola.
 - Tablero de 7×9 en teléfono y de 8×8 en tableta (`TABLETA`).
 
-## Lo que ya tiene el juego (v2.16)
+## Lo que ya tiene el juego (v2.17)
 - Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
 - Íconos redondos arriba:
   - a la izquierda: hora feliz (solo cuando está activa);
