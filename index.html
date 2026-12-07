@@ -88,10 +88,10 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #felizChip.ver{display:flex}
 /* Tarjetas de eventos (metas del día, tesoros de la marea y pase de temporada) con marco y reloj: en la vista de unir van en fila
    a la izquierda de los clientes; en la cafetería, debajo de la foto */
-#filaClientes{position:relative;--altoCli:154px;--anchoEv:calc(var(--altoCli) * 1.2 + 10px)}
+#filaClientes{position:relative;--altoCli:154px;--anchoEv:calc(var(--altoCli) * 1.128 + 12px)}
 #filaClientes #clientes{padding-left:var(--anchoEv);scroll-padding-left:var(--anchoEv)}
 #filaClientes #clientes::before{display:none}  /* con pocos clientes quedan pegados a las tarjetas, no en el centro */
-#eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) / 2)}
+#eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) * .47)}
 #app.cafe #eventos{left:30px;top:4px;bottom:auto;gap:8px;pointer-events:auto;--h:77.5px}
 .tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:432/540;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
 #tarjMetas{background-image:url(imagenes/tarjeta_metas.webp)}
@@ -120,8 +120,16 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 /* Con pocos clientes quedan en el centro (los bordes invisibles empujan igual sin importar el orden); con más de 3 se asoma el siguiente para que se note que hay más */
 #clientes::before,#clientes::after{content:"";flex:0 0 0;margin:auto}#clientes::before{order:-1}#clientes::after{order:999}
 #clientes.muchos .cliente{flex-basis:calc((100% - 12px) / 3.3)}
-/* En teléfono, al lado de las tarjetas caben 2 clientes (con más se asoma el siguiente); en tableta, 3 */
-@media (max-width:599px){.cliente{flex-basis:calc((100% - 4px) / 2)}#clientes.mas2 .cliente{flex-basis:calc((100% - 8px) / 2.3)}}
+/* Al lado de las tarjetas: en tableta 2 clientes a la vista, en teléfono 1; el siguiente siempre se asoma un poquito.
+   Así la bandeja es ancha y 3 cosas se ven del mismo tamaño que 1 */
+#filaClientes #clientes .cliente{flex-basis:calc((100% - 26px) / 2)}
+@media (max-width:599px){#filaClientes #clientes .cliente{flex-basis:calc(100% - 22px)}}
+/* iPad: clientes más bajitos y 3 a la vista, para que el tablero de 7 × 9 quede grande. Las cosas de la bandeja
+   son un poco más chicas, así 1, 2 o 3 se ven siempre del mismo tamaño */
+html.tableta #clientes{margin-top:44px}
+html.tableta .cliente{height:120px;--obj:36px}html.tableta #filaClientes{--altoCli:120px}
+html.tableta .cliente .cara{font-size:56px}
+html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)}
 /* El que ya recibió su pedido salta de alegría y se va; el puesto vacío espera al siguiente */
 .cliente.sale .cara .pic{animation:feliz .7s ease-out}
 .cliente.sale .cara{animation:saleCli .45s ease-in .8s forwards}
@@ -142,8 +150,8 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 .cliente .chip .pic{width:17px;height:17px;font-size:14px;flex:0 0 auto;-webkit-text-stroke:0;filter:drop-shadow(0 1px 1px #0005)}
 .cliente .nom{position:absolute;left:3px;bottom:41px;z-index:2;font-size:10px;font-weight:600;color:#fff;background:var(--mar);border:2px solid #fff;border-radius:9px;padding:0 6px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .cliente .bandeja{position:absolute;left:0;right:0;bottom:0;height:42px;border:11px solid transparent;border-image:url(imagenes/bandeja.png) 40 fill / 11px stretch;filter:drop-shadow(0 3px 2px #0003);display:flex;align-items:flex-end;justify-content:center;gap:4px;z-index:1}
-.cliente .obj{position:relative;width:48px;height:48px;margin-bottom:-5px;font-size:36px;cursor:pointer}
-.cliente .obj:nth-last-child(3),.cliente .obj:nth-last-child(3)~.obj{width:38px;height:38px;font-size:29px}
+.cliente{container-type:inline-size;--obj:48px}
+.cliente .obj{--t:min(var(--obj), calc((100cqw - 32px) / 3));position:relative;flex:0 0 auto;width:var(--t);height:var(--t);margin-bottom:-5px;font-size:calc(var(--t) * .75);cursor:pointer}
 .cliente .obj .pic{filter:drop-shadow(2px 4px 2px #00000073)}
 .cliente .obj.ok::after,.celda.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:linear-gradient(#5fd85f,#2fae2f);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 0 #0003}
 .cliente .servir{position:absolute;left:-1px;bottom:54px;z-index:3;transform-origin:30% 50%;background:linear-gradient(#ff8a72,var(--coral));color:#fff;border:2px solid #fff;border-radius:12px;padding:3px 9px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #c9432f;animation:late .8s infinite alternate;white-space:nowrap}
@@ -389,8 +397,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
   .cliente .cara{bottom:34px;font-size:46px}
   .cliente .cara .emo{margin-bottom:0}
   .cliente .bandeja{height:36px}.cliente .nom{bottom:35px}
-  .cliente .obj{width:28px;height:28px;font-size:21px}
-  .cliente .obj{width:40px;height:40px;font-size:30px}.cliente .obj:nth-last-child(3),.cliente .obj:nth-last-child(3)~.obj{width:32px;height:32px;font-size:24px}
+  .cliente{--obj:40px}
   .cliente .chip{font-size:13px;height:19px;padding:0 6px 0 2px}.cliente .chip .pic{width:15px;height:15px;font-size:12px}.cliente .premios{bottom:46px}
   .cliente .servir{font-size:12px;padding:2px 7px;bottom:44px}
   #info{height:56px;padding:4px 6px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}#info .ico{width:36px;height:36px;font-size:26px}
@@ -710,7 +717,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 <script>
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.17 · 7 dic 2026';
+const VERSION = '2.18 · 7 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -951,10 +958,11 @@ const CLIENTES = [
   { id: 'christian', nombre: 'Christian',     emo: '👨🏽‍🦱' },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
-// Tablero: 7 × 9 en celular; en iPad 8 × 8: una fila menos y una columna más.
-// Se decide por el aparato (no por la ventana): así al girar el iPad el tablero no cambia ni se reacomoda
+// Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).
+// TABLETA se decide por el aparato (no por la ventana): así al girar el iPad nada se reacomoda
 const TABLETA = Math.min(screen.width, screen.height) >= 700;
-const COLS = TABLETA ? 8 : 7, FILAS = TABLETA ? 8 : 9;
+document.documentElement.classList.toggle('tableta', TABLETA);
+const COLS = 7, FILAS = 9;
 const rc = (r, c) => r * COLS + c;  // número de casilla según fila y columna
 const ENERGIA_MAX = 100;
 const SEGUNDOS_POR_ENERGIA = 60;   // 1 de energía por minuto (gratis): se llena en 1 h 40 min
@@ -1564,11 +1572,11 @@ function vuela(html, r0, r1, { dur = 430, tam, grande = 1.5, chico = .45, arco =
   return a.finished.then(() => v.remove(), () => v.remove());
 }
 const celdaEl = i => $('tablero').children[i];
-// iPad y pantallas grandes: el juego se arma a tamaño de celular (900 de alto, hasta 600 de ancho) y se agranda parejo
+// iPad y pantallas grandes: el juego se arma a tamaño de celular (900 de alto, 960 en tableta; hasta 600 de ancho) y se agranda parejo
 // hasta llenar la pantalla, así todo conserva sus proporciones. ESC = cuánto se agrandó.
 let ESC = 1;
 function escalar() {
-  const vw = innerWidth, vh = innerHeight, k = Math.min(vw / 480, vh / 900), app = $('app');
+  const vw = innerWidth, vh = innerHeight, k = Math.min(vw / 480, vh / (TABLETA ? 960 : 900)), app = $('app');
   if (k > 1.05) {
     ESC = k;
     Object.assign(app.style, { position: 'absolute', left: '50%', top: '0', margin: '0', maxWidth: 'none', width: Math.min(600, vw / k) + 'px', height: vh / k + 'px', transformOrigin: 'top center', transform: `translateX(-50%) scale(${k})` });
@@ -1649,7 +1657,7 @@ function dibujar(animar = -1) {
   // Pedidos: cada puesto de la fila con quien lo pide (solo se cambia el puesto que cambió: nada parpadea ni salta)
   S.pedidos = S.pedidos.map(p => p || null);
   const pedidosAbiertos = [];
-  $('clientes').classList.toggle('muchos', S.pedidos.length > 3); $('clientes').classList.toggle('mas2', S.pedidos.length > 2);
+  $('clientes').classList.toggle('muchos', S.pedidos.length > 3);
   const antesX = [...$('clientes').children].map(el => el.getBoundingClientRect().left);
   parchar($('clientes'), S.pedidos.map((p, k) => {
     const q = p ? p.q : saliendo[k], cl = CLIENTES[q];
