@@ -1,0 +1,112 @@
+# ☕ La Cafetería
+
+Juego de unir objetos en una cafetería de playa caribeña, hecho con cariño para **Majo**.
+
+**Jugar:** https://ciperez10.github.io/la-cafeteria/
+Se puede instalar como app desde el navegador del teléfono (Compartir → «Agregar a inicio»).
+
+---
+
+## Dónde está cada cosa
+
+| Archivo | Qué tiene | ¿Lo toco para…? |
+|---|---|---|
+| `config.js` | **Todos los datos**: comidas, generadores, clientes, pedidos, metas, minijuego, pase, tareas, tienda y la versión | agregar, cambiar o quitar cosas del juego |
+| `juego.js` | Cómo funciona el juego | cambiar reglas o agregar algo nuevo |
+| `estilos.css` | Cómo se ve todo (colores, tamaños) | cambiar tamaños o aspecto |
+| `index.html` | El esqueleto de la pantalla | casi nunca |
+| `imagenes/` | Los dibujos | agregar o cambiar dibujos |
+| `dibujos.js` | Lista de dibujos (se arma sola, **no se edita a mano**) | nunca a mano |
+| `herramientas/dibujos.py` | Prepara dibujos nuevos y arma `dibujos.js` | después de tocar `imagenes/` |
+| `pruebas/probar.py` | Pruebas automáticas | antes de publicar |
+| `sw.js` | Copia para jugar sin internet | casi nunca |
+| `CLAUDE.md` | Reglas y detalles para Claude | — |
+
+No hay nada que compilar: se cambia el archivo, se guarda y listo.
+
+---
+
+## Recetas
+
+### Cambiar el nombre o el emoji de una comida
+En `config.js`, dentro de `CADENAS`, cada comida es `['Nombre', 'emoji']`. Cámbialo ahí.
+
+### Agregar un nivel más a una comida
+1. En `config.js` → `CADENAS` → la cadena (por ejemplo `pan`), agrega `['Nombre nuevo', '🥐']` **al final** de `niveles`.
+2. Pon su dibujo en `imagenes/` con el nombre `<cadena>_<número>`, por ejemplo `pan_16.png`.
+3. Corre `python herramientas/dibujos.py`.
+
+### Cambiar un dibujo
+1. Reemplaza el archivo en `imagenes/` (mismo nombre).
+2. Si es un dibujo nuevo, mejor: `python herramientas/dibujos.py mi_dibujo.png`. Lo achica a 256 px y lo guarda como WebP liviano (necesita `python -m pip install pillow`).
+3. Si no, corre solo `python herramientas/dibujos.py` para rearmar la lista.
+
+Lo que no tiene dibujo se ve con su emoji.
+
+### Agregar un cliente
+1. En `config.js` → `CLIENTES`, agrega `{ id: 'luis', nombre: 'Luis', emo: '👨🏽' }`.
+2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
+3. Corre `python herramientas/dibujos.py`.
+
+### Cambiar qué piden los clientes
+En `config.js` → `PEDIDOS_POR_NIVEL`:
+- `cant` dice cuántas comidas puede pedir (máximo 3).
+- `min` y `max` dicen qué tan altos son los niveles pedidos.
+
+Cada comida de un pedido sale de una cadena distinta, así nunca se repite.
+
+### Cambiar precios de la tienda
+En `config.js` → `TIENDA`: `monedas` o `diamantes` es el precio y `porDia` es cuántas veces se puede comprar al día.
+
+### Cambiar la energía
+En `config.js`:
+- `ENERGIA_MAX` es lo máximo.
+- `SEGUNDOS_POR_ENERGIA` es cada cuánto se recarga.
+- `PRECIO_ENERGIA` es su precio.
+
+Las burbujas de energía del tablero dan 10, 25, 60 y 150: no se cambian.
+
+### Cambiar tamaños en el teléfono o el iPad
+En `estilos.css`, busca **«Teléfono:»** o **«iPad:»**. Ahí están juntas las medidas de clientes, bandejas y tarjetas de cada aparato. El tablero se ajusta solo.
+
+### Quitar algo del juego
+Cuidado: la partida de Majo puede tenerlo guardado.
+1. Quítalo de `config.js`.
+2. En `juego.js` sube `FORMATO_PARTIDA` (por ejemplo de 1 a 2).
+3. Al final de `leerPartida()` agrega `if (g.formato < 2) { … }`, que cambie lo viejo por otra cosa (por ejemplo, monedas).
+
+Así su partida se arregla sola al abrir el juego.
+
+---
+
+## Probar
+
+```
+python -m pip install playwright
+python -m playwright install chromium
+python pruebas/probar.py
+```
+
+La primera y la segunda línea son solo la primera vez. Debe decir **7 de 7 pruebas bien**.
+
+Revisa:
+- que el juego abre;
+- 500 jugadas al azar;
+- los pedidos;
+- el guardado;
+- partidas viejas;
+- las tarjetas;
+- las bandejas en teléfono y iPad.
+
+Las capturas quedan en `pruebas/capturas/`. Si agregas algo nuevo, agrega su prueba ahí.
+
+Para verlo a mano: `python -m http.server 8766` y abre http://localhost:8766/
+
+## Publicar
+
+1. Sube el número `VERSION` en `config.js`. Nunca se repite: mira cuál tiene `main`.
+2. Trabaja en una rama nueva, súbela y abre un *pull request* hacia `main`.
+3. Acéptalo («Merge pull request»). GitHub Pages publica solo en 1 o 2 minutos.
+4. El juego se actualiza solo en los teléfonos al abrirlo: revisa la versión y recarga.
+
+Si creas un **archivo nuevo** para el juego, agrégalo a `.gitignore` con `!/nombre`. Ese archivo es la lista de lo que se publica; lo que no está ahí se queda solo en la PC.

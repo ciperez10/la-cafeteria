@@ -19,6 +19,7 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
 - `juego.js`: cómo funciona. El estado está en `S`; `guardar()` lo guarda y `dibujar()` pinta la pantalla.
 - `dibujos.js`: lista de los dibujos que hay en `imagenes/` (no se edita a mano). Las imágenes se ponen con `pic(id, emoji)`: si el id no está en la lista, se ve el emoji.
 - `herramientas/dibujos.py`: **cada vez que agregas, cambias o borras un dibujo** corre `python herramientas/dibujos.py` (rearma la lista). Con archivos nuevos (`python herramientas/dibujos.py nuevo.png`) además los achica a 256 px y los guarda como WebP liviano (necesita Pillow).
+- `README.md`: guía para el dueño con recetas (agregar comidas, clientes, dibujos, precios, quitar cosas, probar, publicar). **Si cambias cómo se edita algo, actualiza su receta.**
 - `.gitignore` es una lista de lo que se publica: si creas un archivo nuevo para el juego, agrégalo ahí con `!/nombre`.
 - `imagenes/`: dibujos PNG y JPG (ya comprimidos; si agregas nuevos, comprímelos).
 - `icono/` y `manifest.webmanifest`: ícono y datos para instalar el juego como app.

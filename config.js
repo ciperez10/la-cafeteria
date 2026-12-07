@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.22 · 7 dic 2026';
+const VERSION = '2.23 · 7 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -261,5 +261,22 @@ const GUIA = [
   { txt: '¡Eso! Ahora <b>arrastra un grano encima del otro</b> para unirlos.', espera: 'une' },
   { txt: 'Tía Rosa quiere un <b>puñado de granos</b>.<br>Toca <b>¡Servir!</b> arriba.', espera: 'sirve' },
   { txt: 'Lo <b>envuelto</b> se saca poniendo uno igual encima. Las <b>cajas</b> se abren cuando liberas lo que tienen al lado.', espera: 'ok' },
+];
+// Tienda: lo que se compra con monedas o diamantes (lo que no es energía llega a la caja de regalos)
+const TIENDA = [
+  // La energía sube de precio con cada compra del mismo día; al día siguiente vuelve al primero
+  { energia: PRECIO_ENERGIA, monedas: PRECIO_ENERGIA, escalera: [20, 40, 80, 150, 250, 400] },
+  { energia: 120, diamantes: 5, escalera: [5, 10, 20, 40] },
+  { id: 'caja_sorpresa', diamantes: 4 },
+  { id: 'cofre_1', monedas: 150 },
+  { id: 'cofre_2', diamantes: 8 },
+  { id: 'cofre_3', diamantes: 15 },
+  { id: 'cofre_adivino_1', diamantes: 6 },
+  { id: 'gema_arcoiris', diamantes: 10 },
+  // Uno gratis al día, el de energía una vez al día, y los dos grandes cuando quiera
+  { id: 'cofre_sencillo', gratis: true, porDia: 1 },
+  { id: 'cofre_energia', diamantes: 10, porDia: 1 },
+  { id: 'cofre_lazo', diamantes: 15 },
+  { id: 'cofre_girasol', diamantes: 25 },
 ];
 // ====================================================================================
