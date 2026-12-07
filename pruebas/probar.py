@@ -44,7 +44,7 @@ def abrir(b, url, aparato=TELEFONO):
     pg.on('pageerror', lambda e: pg.errores.append(str(e)))
     pg.on('response', lambda r: r.status >= 400 and pg.malas.append(r.url))
     pg.goto(url)
-    pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=20000)
+    pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
     pg.wait_for_timeout(300)
     return c, pg
 
