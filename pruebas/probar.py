@@ -1,0 +1,179 @@
+"""La Cafetería: pruebas automáticas. Abren el juego en un navegador de verdad y revisan que todo funcione.
+
+Uso (desde la carpeta del juego):
+  python -m pip install playwright && python -m playwright install chromium     (solo la primera vez)
+  python pruebas/probar.py
+
+Cada prueba dice OK o FALLA. Al final, si algo falló, termina con error (así GitHub avisa antes de publicar).
+Las capturas quedan en pruebas/capturas/ para mirarlas (no se publican).
+"""
+import http.server
+import random
+import socketserver
+import sys
+import threading
+import traceback
+from functools import partial
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+CARPETA = Path(__file__).resolve().parent.parent
+CAPTURAS = Path(__file__).resolve().parent / 'capturas'
+CAPTURAS.mkdir(exist_ok=True)
+TELEFONO = dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+IPAD = dict(viewport={'width': 810, 'height': 1080}, screen={'width': 810, 'height': 1080}, device_scale_factor=2, is_mobile=True, has_touch=True)
+CERRAR = "() => document.querySelectorAll('.ver').forEach(x => x.id !== 'felizChip' && x.classList.remove('ver'))"
+
+
+class Silencioso(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def servir():
+    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), partial(Silencioso, directory=str(CARPETA)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f'http://127.0.0.1:{srv.server_address[1]}/'
+
+
+def abrir(b, url, aparato=TELEFONO):
+    c = b.new_context(**aparato)
+    pg = c.new_page()
+    pg.errores, pg.malas = [], []
+    pg.on('pageerror', lambda e: pg.errores.append(str(e)))
+    pg.on('response', lambda r: r.status >= 400 and pg.malas.append(r.url))
+    pg.goto(url)
+    pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=20000)
+    pg.wait_for_timeout(300)
+    return c, pg
+
+
+def a_unir(pg, nivel=8):
+    pg.evaluate(f"() => {{ guardar = () => {{}}; S.nivel = {nivel}; S.gotas = 30; }}")
+    pg.evaluate(CERRAR)
+    pg.evaluate("() => { $('app').classList.remove('cafe'); dibujar(); }")
+    pg.wait_for_timeout(300)
+
+
+def p_abre(b, url):
+    c, pg = abrir(b, url)
+    pg.evaluate("() => { S.nivel = 12; dibujar(); }")
+    pg.evaluate('cambiarModo()')
+    pg.wait_for_timeout(3500)
+    pg.screenshot(path=str(CAPTURAS / 'telefono_unir.png'))
+    assert not pg.errores, pg.errores
+    assert not pg.malas, f'archivos que no cargan: {pg.malas[:5]}'
+    assert pg.evaluate("$('tablero').children.length") == 63, 'el tablero no tiene 7 × 9 casillas'
+    c.close()
+
+
+def p_azar(b, url):
+    random.seed(7)
+    c, pg = abrir(b, url)
+    a_unir(pg, 5)
+    for k in range(500):
+        if k % 60 == 0:
+            pg.evaluate("(c) => { $('app').classList.toggle('cafe', c); c ? (dibujarCafe(), camara(true)) : dibujar(); }", k % 120 == 0)
+        pg.evaluate(CERRAR)
+        if random.random() < .8:
+            pg.evaluate("() => { const cs = [...document.querySelectorAll('.celda')]; const a = cs[Math.floor(Math.random() * cs.length)]; a && a.dispatchEvent(new MouseEvent('click', { bubbles: true })); }")
+        else:
+            pg.evaluate(f"() => $('{random.choice(['tarjMetas', 'tarjMini', 'tarjPase', 'nivelBtn', 'turboBtn'])}').click()")
+        pg.wait_for_timeout(10)
+    pg.wait_for_timeout(1000)
+    assert not pg.errores, pg.errores[:5]
+    c.close()
+
+
+def p_pedidos(b, url):
+    c, pg = abrir(b, url)
+    r = pg.evaluate("""() => { guardar = () => {}; let rep = 0, vacios = 0, max = 0;
+      for (let n = 1; n <= 30; n++) { S.nivel = n; for (let i = 0; i < 300; i++) { const q = nuevoPedido();
+        const k = q.items.map(x => x.c + '_' + x.l); if (new Set(k).size !== k.length) rep++; if (!k.length) vacios++; max = Math.max(max, k.length); } }
+      return { rep, vacios, max }; }""")
+    assert r['rep'] == 0, f"{r['rep']} pedidos repiten comida"
+    assert r['vacios'] == 0 and r['max'] <= 3, r
+    c.close()
+
+
+def p_tablero_viejo(b, url):
+    """Una partida del iPad de antes (8 × 8) pasa a 7 × 9 sin perder nada."""
+    c, pg = abrir(b, url)
+    antes = pg.evaluate("""() => { guardar = () => {};
+      const g = JSON.parse(JSON.stringify(S)), b = Array(64).fill(null);
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) b[r * 8 + c] = c === 7 ? { t: 'obj', c: 'cafe', l: 1 + r % 3 } : (S.b[r * 7 + c] && JSON.parse(JSON.stringify(S.b[r * 7 + c])));
+      g.b = b; g.regalos = [];
+      const h = leerPartida(JSON.stringify(g)); const cuenta = a => a.filter(o => o && !o.bloq && o.t !== 'vacia').length;
+      return { antes: cuenta(b), despues: cuenta(h.b) + h.regalos.length, largo: h.b.length }; }""")
+    assert antes['largo'] == 63 and antes['antes'] == antes['despues'], antes
+    c.close()
+
+
+def p_guardar(b, url):
+    """La partida sobrevive a recargar, a un guardado roto y a copiar/pegar el código."""
+    c, pg = abrir(b, url)
+    pg.evaluate("S.nivel = 7; S.tarea = 9; S.monedas = 1234; guardar()")
+    pg.reload(); pg.wait_for_function('() => typeof S !== "undefined"'); pg.wait_for_timeout(1500)
+    assert pg.evaluate("[S.nivel, S.monedas]") == [7, 1234], 'no se recuperó la partida al recargar'
+    pg.evaluate("localStorage.setItem(GUARDADO, '{roto')")
+    pg.reload(); pg.wait_for_function('() => typeof S !== "undefined"'); pg.wait_for_timeout(1500)
+    assert pg.evaluate("[S.nivel, S.monedas]") == [7, 1234], 'con el guardado roto no usó la copia de respaldo'
+    assert pg.evaluate("S.formato") == pg.evaluate("FORMATO_PARTIDA"), 'la partida no tiene el número de formato'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_tarjetas(b, url):
+    c, pg = abrir(b, url)
+    a_unir(pg)
+    for t in ['tarjMetas', 'tarjMini', 'tarjPase']:
+        pg.evaluate(f"() => $('{t}').click()"); pg.wait_for_timeout(500)
+        assert pg.evaluate("$('panel').classList.contains('ver')"), f'{t} no abre su ventana'
+        pg.evaluate(CERRAR); pg.wait_for_timeout(200)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_bandejas(b, url):
+    """Con 1, 2 o 3 comidas, cada comida mide lo mismo (teléfono y iPad)."""
+    for nom, aparato in [('telefono', TELEFONO), ('ipad', IPAD)]:
+        c, pg = abrir(b, url, aparato)
+        a_unir(pg)
+        pg.evaluate("""() => { const base = S.pedidos.find(x => x); const v = [{ c: 'cafe', l: 4 }, { c: 'pan', l: 5 }, { c: 'papas', l: 3 }];
+          const conN = n => { const q = JSON.parse(JSON.stringify(base)); q.items = v.slice(0, n).map(o => Object.assign({}, base.items[0], o)); return q; };
+          S.pedidos = [conN(3), conN(1), conN(2)]; dibujar(); }""")
+        pg.wait_for_timeout(1200)
+        tam = pg.evaluate("() => [...document.querySelectorAll('#clientes .obj')].map(o => Math.round(o.getBoundingClientRect().width))")
+        pg.screenshot(path=str(CAPTURAS / f'{nom}_bandejas.png'), clip={'x': 0, 'y': 0, 'width': aparato['viewport']['width'], 'height': 470 if nom == 'ipad' else 330})
+        assert tam and len(set(tam)) == 1, f'{nom}: las comidas miden distinto {tam}'
+        assert not pg.errores, pg.errores
+        c.close()
+
+
+PRUEBAS = [
+    ('El juego abre sin errores y con todos sus archivos', p_abre),
+    ('500 jugadas al azar sin errores', p_azar),
+    ('Pedidos: máximo 3 comidas y nunca repetidas', p_pedidos),
+    ('Partida vieja de 8 × 8 pasa a 7 × 9 sin perder nada', p_tablero_viejo),
+    ('La partida se guarda y se recupera', p_guardar),
+    ('Las tarjetas de eventos abren su ventana', p_tarjetas),
+    ('Bandejas parejas en teléfono y iPad', p_bandejas),
+]
+
+if __name__ == '__main__':
+    srv, url = servir()
+    fallas = 0
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for nombre, f in PRUEBAS:
+            try:
+                f(b, url)
+                print('OK    ', nombre)
+            except Exception as e:
+                fallas += 1
+                print('FALLA ', nombre, '->', e if isinstance(e, AssertionError) else traceback.format_exc(limit=2))
+        b.close()
+    srv.shutdown()
+    print(f'\n{len(PRUEBAS) - fallas} de {len(PRUEBAS)} pruebas bien')
+    sys.exit(1 if fallas else 0)

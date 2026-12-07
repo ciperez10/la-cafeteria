@@ -1,4 +1,7 @@
-/* La Cafetería: cómo se ve todo. Las medidas que cambian por aparato están en :root y en los @media del final */
+/* La Cafetería: cómo se ve todo.
+   Medidas por aparato: clientes y tarjetas del teléfono (html:not(.tableta)) y del iPad (html.tableta) están juntas, buscando
+   "Teléfono:" e "iPad:". El tablero se calcula solo (medir() en juego.js). Las pantallas bajitas (@media max-height) solo
+   achican la barra de arriba y la de abajo. */
 /* VOICE: juego de celular alegre y cálido
    IDEA: cafetería caribeña frente al mar; el tablero es una bandeja de madera
    PICTURE: toldo de rayas, mar y mostrador arriba; tablero de madera abajo
@@ -373,9 +376,6 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
 /* Teléfonos bajitos: más espacio para el tablero */
 @media (max-height:740px){
   #escena{padding:26px 8px 24px}
-  #clientes{margin-top:38px}
-  .cliente{height:140px}#filaClientes{--altoCli:140px}
-  .cliente .cara{font-size:62px}
   #info{height:62px;padding:4px 8px}#info .txt span{font-size:12px}#abajo{margin-bottom:max(6px, env(safe-area-inset-bottom))}
   #info .ico{width:42px;height:42px;font-size:30px}
 }
@@ -384,15 +384,8 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
   #escena::before{height:12px}#escena::after{top:12px;height:8px}
   .pill{height:32px;font-size:15px}.pill .ico{width:22px;height:22px;font-size:18px}
   #avatar{width:42px;height:42px;padding:3px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:34px;height:34px;font-size:20px}
-  #clientes{margin-top:34px}
   .redondo,#turboBtn{width:32px;height:32px;margin-top:4px}.redondo .ico{width:22px;height:22px;font-size:18px}#turboBtn{font-size:13px}
-  .cliente{height:110px}#filaClientes{--altoCli:110px}
-  .cliente .cara{bottom:34px;font-size:46px}
   .cliente .cara .emo{margin-bottom:0}
-  .cliente .bandeja{height:36px}.cliente .nom{bottom:35px}
-  .cliente{--obj:40px}
-  .cliente .chip{font-size:13px;height:19px;padding:0 6px 0 2px}.cliente .chip .pic{width:15px;height:15px;font-size:12px}.cliente .premios{bottom:46px}
-  .cliente .servir{font-size:12px;padding:2px 7px;bottom:44px}
   #info{height:56px;padding:4px 6px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}#info .ico{width:36px;height:36px;font-size:26px}
   #info b{font-size:14px}#info .txt span{font-size:11px;line-height:1.15}
   #regalos{width:50px;font-size:26px;padding:4px}
