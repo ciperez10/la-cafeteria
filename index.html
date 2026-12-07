@@ -2566,7 +2566,7 @@ function dibujarFilaNivel() {
   $('tarjMetas').classList.toggle('alerta', metasPorCobrar());
   const tb = $('turboBtn'), t = turboActual();
   tb.classList.toggle('bloq', S.nivel < TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
-  tb.textContent = S.nivel < TURBO_DESDE ? 'x4' : `x${t}`;
+  tb.textContent = `x${t}`;  // apagado o bloqueado dice x1
   // Minijuego: reloj del evento y las gotas que tienes
   const bloq = S.nivel < MINI_DESDE; $('tarjMini').classList.toggle('bloq', bloq);
   if (bloq) { $('tarjMiniT').textContent = `Nv ${MINI_DESDE}`; $('tarjMiniN').textContent = ''; }
