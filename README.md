@@ -87,7 +87,7 @@ python -m playwright install chromium
 python pruebas/probar.py
 ```
 
-La primera y la segunda línea son solo la primera vez. Debe decir **7 de 7 pruebas bien**.
+La primera y la segunda línea son solo la primera vez. Debe decir **8 de 8 pruebas bien**.
 
 Revisa:
 - que el juego abre;

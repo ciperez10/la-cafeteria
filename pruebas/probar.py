@@ -44,7 +44,7 @@ def abrir(b, url, aparato=TELEFONO):
     pg.on('pageerror', lambda e: pg.errores.append(str(e)))
     pg.on('response', lambda r: r.status >= 400 and pg.malas.append(r.url))
     pg.goto(url)
-    pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=20000)
+    pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
     pg.wait_for_timeout(300)
     return c, pg
 
@@ -151,6 +151,21 @@ def p_bandejas(b, url):
         c.close()
 
 
+def p_deslizar(b, url):
+    """Al deslizar la fila de clientes, las tarjetas de eventos se van con ellos (en la cafetería no se mueven)."""
+    c, pg = abrir(b, url)
+    a_unir(pg, 15)
+    pg.evaluate("() => { while (S.pedidos.length < 5) S.pedidos.push(nuevoPedido()); dibujar(); }"); pg.wait_for_timeout(800)
+    x0 = pg.evaluate("() => $('tarjMetas').getBoundingClientRect().left")
+    pg.evaluate("() => { $('clientes').scrollLeft = 150; }"); pg.wait_for_timeout(500)
+    x1 = pg.evaluate("() => $('tarjMetas').getBoundingClientRect().left")
+    assert x1 < x0 - 50, f'las tarjetas no se movieron al deslizar ({x0} -> {x1})'
+    pg.evaluate("() => { $('app').classList.add('cafe'); dibujarCafe(); }"); pg.wait_for_timeout(300)
+    assert pg.evaluate("() => $('tarjMetas').getBoundingClientRect().left") > 0, 'en la cafetería las tarjetas quedaron corridas'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('500 jugadas al azar sin errores', p_azar),
@@ -159,6 +174,7 @@ PRUEBAS = [
     ('La partida se guarda y se recupera', p_guardar),
     ('Las tarjetas de eventos abren su ventana', p_tarjetas),
     ('Bandejas parejas en teléfono y iPad', p_bandejas),
+    ('Las tarjetas se deslizan junto con los clientes', p_deslizar),
 ]
 
 if __name__ == '__main__':

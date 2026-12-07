@@ -649,7 +649,7 @@ function dibujarBarra() {
 }
 // Lo que piden los clientes que están a la vista (los de la fila que no se ven no cuentan)
 function pedidosVisibles() {
-  const fila = $('clientes'), z = fila.getBoundingClientRect(), set = new Set(), izq = z.left + parseFloat(getComputedStyle(fila).paddingLeft) * ESC;
+  const fila = $('clientes'), z = fila.getBoundingClientRect(), set = new Set(), izq = z.left + Math.max(0, parseFloat(getComputedStyle(fila).paddingLeft) - fila.scrollLeft) * ESC;  // lo que tapan las tarjetas (se van al deslizar)
   [...fila.children].forEach((el, k) => {
     const r = el.getBoundingClientRect(), centro = (r.left + r.right) / 2;
     if (S.pedidos[k] && centro > izq && centro < z.right) S.pedidos[k].items.forEach(it => set.add(`${it.c}_${it.l}`));
@@ -1289,7 +1289,8 @@ $('clientes').addEventListener('click', e => {
   const o = e.target.closest('.obj'); if (o) abrirCadena(o.dataset.c, +o.dataset.l);
 });
 let esperaFila;
-$('clientes').addEventListener('scroll', () => { clearTimeout(esperaFila); esperaFila = setTimeout(marcarPedidos, 120); });
+// Al deslizar la fila, las tarjetas de eventos se van junto con los clientes (como si estuvieran en la misma fila)
+$('clientes').addEventListener('scroll', () => { $('filaClientes').style.setProperty('--corre', $('clientes').scrollLeft); clearTimeout(esperaFila); esperaFila = setTimeout(marcarPedidos, 120); }, { passive: true });
 $('info').addEventListener('click', e => {
   if (e.target.closest('#vender')) return vender();
   const v = e.target.closest('.ver'); if (v) abrirFicha(S.b[+v.dataset.i]);
