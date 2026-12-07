@@ -4,15 +4,16 @@ const GUARDADO = 'cafeteria_v2';
 let S;
 
 // ---------- Imágenes con emoji de respaldo ----------
-const imgEstado = {};
+// Qué dibujos hay lo dice DIBUJOS (dibujos.js): así no se prueba si existen y no parpadea el emoji
+const archivoDe = id => DIBUJOS[id] ? 'imagenes/' + DIBUJOS[id] : '';
 function pic(id, emo, cls = '') {
   // La energía siempre se ve igual: el rayo con su número dentro de una burbuja dorada
   if (/^energia_\d$/.test(id) && ESPECIALES[id]) return `<span class="pic burbujaE ${cls}"><i>${pic('icono_energia', '⚡')}<b>${ESPECIALES[id].energia}</b></i></span>`;
   if (/^diamante_\d$/.test(id) && ESPECIALES[id]) return `<span class="pic burbujaE dia ${cls}"><i>${pic('icono_diamante', '💎')}<b>${ESPECIALES[id].diamantes}</b></i></span>`;
-  const st = imgEstado[id];
-  if (st === 'no') return `<span class="pic ${cls}"><span class="emo">${emo}</span></span>`;
-  if (st === 'ok') return `<span class="pic hasimg ${cls}"><img src="imagenes/${id}.png" draggable="false"></span>`;
-  return `<span class="pic ${cls}"><span class="emo">${emo}</span><img src="imagenes/${id}.png" draggable="false" onload="imgEstado['${id}']='ok';this.parentNode.classList.add('hasimg')" onerror="imgEstado['${id}']='no';this.remove()"></span>`;
+  const src = archivoDe(id);
+  if (!src) return `<span class="pic ${cls}"><span class="emo">${emo}</span></span>`;
+  // Si el dibujo no llega (por ejemplo sin internet y sin copia), se ve el emoji
+  return `<span class="pic hasimg ${cls}"><span class="emo">${emo}</span><img src="${src}" draggable="false" onerror="this.parentNode.classList.remove('hasimg');this.remove()"></span>`;
 }
 function datos(o) {
   if (!o) return null;
@@ -1436,7 +1437,7 @@ function parchar(cont, htmls) {
 // Caja de regalos (abajo a la izquierda): siempre está; vacía se ve apagada
 function dibujarRegalos() {
   const g = $('regalos'), nr = S.regalos.length;
-  const k = nr ? `${datos(S.regalos[0]).id}|${nr}|${S.manoVista ? 1 : 0}|${imgEstado[datos(S.regalos[0]).id] || ''}` : 'vacia';
+  const k = nr ? `${datos(S.regalos[0]).id}|${nr}|${S.manoVista ? 1 : 0}` : 'vacia';
   g.classList.toggle('vacio', !nr);
   if (g.dataset.k === k) return;
   g.dataset.k = k;
@@ -1874,14 +1875,13 @@ $('panel').addEventListener('click', e => {
 // Al abrir, poco a poco se cargan todos los dibujos: así nada sale primero como emoji, y quedan guardados para jugar sin internet
 function precalentar() {
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id)].filter(id => !imgEstado[id]);
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id)].map(archivoDe).filter(Boolean);
   let k = 0;
   const sig = () => {
     if (k >= ids.length) return;
-    const id = ids[k++], im = new Image();
-    im.onload = () => { imgEstado[id] = 'ok'; sig(); };
-    im.onerror = () => { imgEstado[id] = 'no'; sig(); };
-    im.src = `imagenes/${id}.png`;
+    const im = new Image();
+    im.onload = im.onerror = sig;
+    im.src = ids[k++];
   };
   for (let n = 0; n < 6; n++) sig();
 }

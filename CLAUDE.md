@@ -12,26 +12,31 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
 - **Cuidado con los "glitches".** Al dueño no le gustan los parpadeos ni las cosas que saltan. Para redibujar listas (clientes, tablero, minijuego) usa `parchar()`, que cambia solo lo que cambió. No reemplaces todo con `innerHTML`.
 
 ## Cómo está hecho
-- `index.html`: el juego completo (HTML, CSS y JS en un solo archivo, sin librerías ni compilación).
-  - Al principio del `<script>` está la **configuración**: cadenas de objetos (`CADENAS`), generadores, especiales, clientes, metas, minijuego (`MINI_FASES`), pase (`PASE`), etc.
-  - El estado está en `S`; `guardar()` lo guarda y `dibujar()` pinta la pantalla.
-  - Las imágenes se ponen con `pic(id, emoji)`: si no existe `imagenes/<id>.png` se ve el emoji.
+Sin librerías ni compilación: se abren tal cual en el navegador.
+- `index.html`: solo el esqueleto de la pantalla. Carga, en este orden, `estilos.css`, `dibujos.js`, `config.js` y `juego.js`.
+- `estilos.css`: cómo se ve todo.
+- `config.js`: **los datos del juego**. Aquí se agregan, cambian o quitan objetos (`CADENAS`), generadores, especiales, clientes, pedidos, metas, minijuego (`MINI_FASES`), pase (`PASE`), tareas y tienda. También está `VERSION`.
+- `juego.js`: cómo funciona. El estado está en `S`; `guardar()` lo guarda y `dibujar()` pinta la pantalla.
+- `dibujos.js`: lista de los dibujos que hay en `imagenes/` (no se edita a mano). Las imágenes se ponen con `pic(id, emoji)`: si el id no está en la lista, se ve el emoji.
+- `herramientas/dibujos.py`: **cada vez que agregas, cambias o borras un dibujo** corre `python herramientas/dibujos.py` (rearma la lista). Con archivos nuevos (`python herramientas/dibujos.py nuevo.png`) además los achica a 256 px y los guarda como WebP liviano (necesita Pillow).
+- `.gitignore` es una lista de lo que se publica: si creas un archivo nuevo para el juego, agrégalo ahí con `!/nombre`.
 - `imagenes/`: dibujos PNG y JPG (ya comprimidos; si agregas nuevos, comprímelos).
 - `icono/` y `manifest.webmanifest`: ícono y datos para instalar el juego como app.
-- `sw.js`: copia para jugar sin internet. La página siempre se pide primero a internet (sin la copia del navegador, porque GitHub Pages la guarda 10 minutos); si no hay internet, se usa la copia guardada.
+- `sw.js`: copia para jugar sin internet (si el navegador no deja guardar la copia, todo sale igual desde internet). La página siempre se pide primero a internet (sin la copia del navegador, porque GitHub Pages la guarda 10 minutos); si no hay internet, se usa la copia guardada.
   - Los dibujos salen al instante de la copia guardada; por detrás se pregunta si cambiaron y, si cambió uno, el service worker avisa y la página lo cambia en pantalla.
   - Además, `revisarVersion()` en `index.html` pregunta la versión al abrir el juego y al volver a él: si `VERSION` cambió, guarda la partida y recarga sola.
 - Tablero de 7×9 en todos los aparatos (las partidas viejas de 8×8 del iPad se pasan solas en `cambiarTablero()`).
 - En tableta (`TABLETA`, clase `tableta` en `<html>`) el juego se arma a 600×960 y se agranda parejo (`escalar()`); los clientes son más bajitos y se ven 3 a la vez, así el tablero ocupa casi dos tercios de la pantalla.
+- En teléfono (`html:not(.tableta)` en `estilos.css`) el tablero ocupa casi todo el ancho: clientes de 108 px y 2 a la vista al lado de las tarjetas.
 - Cada pedido trae como máximo 3 comidas, cada una de una cadena distinta (nunca la misma dos veces). En la bandeja cada comida ocupa un tercio y mide lo mismo con 1, 2 o 3 (`--tam` y `cqw` en `.cliente .obj`; no uses `--t` ahí: es el retraso de la animación de llegada).
 
-## Lo que ya tiene el juego (v2.19)
+## Lo que ya tiene el juego (v2.21)
 - Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
 - Íconos redondos arriba:
   - a la izquierda: hora feliz (solo cuando está activa);
   - a la derecha: carita del nivel (camino de niveles) y turbo x1/x2/x4 (desde el nivel 6).
 - Tarjetas de eventos con marco y reloj (`imagenes/tarjeta_metas.webp`, `tarjeta_tesoros.webp` y `tarjeta_pase.webp`): metas del día, minijuego y pase de temporada.
-  - en la vista de unir van en fila a la izquierda de los clientes (en teléfono se ve 1 cliente al lado y el siguiente se asoma; en tableta, 3);
+  - en la vista de unir van en fila a la izquierda de los clientes (en teléfono se ven 2 clientes al lado; en tableta, 3);
   - en la cafetería van debajo de la foto.
 - Metas del día con 5 estrellas y cofre, regalo diario de 7 días y combos al unir.
 - Minijuego "Tesoros de la marea": tablero aparte de 6×7 con 4 fases. Se juega con gotas 💧 que se ganan sirviendo pedidos.
@@ -40,10 +45,9 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
 
 ## Cómo probar
 1. Sirve la carpeta: `python3 -m http.server 8766` y abre `http://localhost:8766/`.
-2. Revisa la sintaxis del script antes de publicar: extrae el `<script>` a un archivo y usa `node --check`.
+2. Revisa la sintaxis antes de publicar: `node --check config.js` y `node --check juego.js`.
 3. Prueba en teléfono y en iPad (con Playwright: por ejemplo `devices['iPhone 13']`, `devices['iPhone SE']` y `devices['iPad (gen 7)']`) y mira capturas de pantalla.
 4. Juega al azar varios cientos de jugadas y confirma que no hay errores en la consola.
-   - Los 404 de imágenes que todavía no existen son normales: se ve el emoji.
    - Al probar con clics, primero cierra las ventanas abiertas (por ejemplo "¡Subiste de nivel!"). Si no, el clic espera y parece que el juego falla.
 
 ## Cómo publicar

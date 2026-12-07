@@ -105,7 +105,16 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 /* Al lado de las tarjetas: en tableta 2 clientes a la vista, en teléfono 1; el siguiente siempre se asoma un poquito.
    Así la bandeja es ancha y 3 cosas se ven del mismo tamaño que 1 */
 #filaClientes #clientes .cliente{flex-basis:calc((100% - 26px) / 2)}
-@media (max-width:599px){#filaClientes #clientes .cliente{flex-basis:calc(100% - 22px)}}
+/* Teléfono: como en la referencia, el tablero ocupa casi todo el ancho. Por eso los clientes y las tarjetas son bajitos
+   y se ven 2 clientes al lado de las tarjetas (el tercero se asoma) */
+html:not(.tableta) #clientes{margin-top:46px}
+html:not(.tableta) .cliente{height:108px}html:not(.tableta) #filaClientes{--altoCli:108px}
+html:not(.tableta) .cliente .cara{bottom:30px;font-size:46px}
+html:not(.tableta) .cliente .bandeja{height:34px}html:not(.tableta) .cliente .nom{bottom:33px}
+html:not(.tableta) .cliente .premios{bottom:42px;right:-2px}
+html:not(.tableta) .cliente .chip{font-size:12px;height:18px;min-width:40px;padding:0 5px 0 2px}html:not(.tableta) .cliente .chip .pic{width:14px;height:14px;font-size:11px}
+html:not(.tableta) .cliente .servir{font-size:12px;padding:2px 7px;bottom:40px}
+html:not(.tableta) #filaClientes #clientes .cliente{flex-basis:calc((100% - 26px) / 2)}
 /* iPad: clientes más bajitos y 3 a la vista, para que el tablero de 7 × 9 quede grande. Las cosas de la bandeja
    son un poco más chicas, así 1, 2 o 3 se ven siempre del mismo tamaño */
 html.tableta #clientes{margin-top:44px}
