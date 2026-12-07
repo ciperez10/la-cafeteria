@@ -33,6 +33,7 @@ class Silencioso(http.server.SimpleHTTPRequestHandler):
 
 def servir():
     srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), partial(Silencioso, directory=str(CARPETA)))
+    srv.handle_error = lambda *a: None  # el navegador a veces corta una descarga al cerrar: no es una falla
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f'http://127.0.0.1:{srv.server_address[1]}/'
 
@@ -174,6 +175,18 @@ def p_deslizar(b, url):
     c.close()
 
 
+def p_ritmo(b, url):
+    """Ritmo: con ~600 de energía al día, el nivel 40 llega en unos 3 meses (entre 70 y 110 días)."""
+    c, pg = abrir(b, url)
+    dias = pg.evaluate("""() => { guardar = () => {}; let d = 0;
+      for (let n = 1; n < 40; n++) { S.nivel = n; S.pedidos = [null, null, null]; S.pedidos.forEach((_, k) => S.pedidos[k] = nuevoPedido());
+        let xp = 0, e = 0; for (let i = 0; i < 150; i++) { const k = i % 3; S.pedidos[k] = null; const q = nuevoPedido(); S.pedidos[k] = q; xp += q.xp; e += costoPedido(q.items); }
+        d += xpNecesaria() / xp * e / 600; }
+      return Math.round(d); }""")
+    assert 70 <= dias <= 110, f'el nivel 40 llegaría en {dias} días'
+    c.close()
+
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('500 jugadas al azar sin errores', p_azar),
@@ -183,6 +196,7 @@ PRUEBAS = [
     ('Las tarjetas de eventos abren su ventana', p_tarjetas),
     ('Bandejas parejas en teléfono y iPad', p_bandejas),
     ('Las tarjetas se deslizan junto con los clientes', p_deslizar),
+    ('Ritmo: nivel 40 en unos 3 meses', p_ritmo),
 ]
 
 if __name__ == '__main__':

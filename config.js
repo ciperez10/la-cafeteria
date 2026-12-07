@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.25 · 7 dic 2026';
+const VERSION = '2.26 · 7 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -111,6 +111,10 @@ const MEZCLA = { facil: 30, normal: 55, reto: 15 };  // de cada 100 pedidos nuev
 const RINDE_TOQUE = nv => Math.min(2.2, 1 + nv * 0.07);
 // Propina sorpresa: de vez en cuando, al servir, el cliente deja algo extra (monedas, energía o un diamante)
 const PROPINA_PROB = 0.12;
+// Ritmo del juego: caritas felices que pide cada nivel para pasar al siguiente.
+// Pensado para que, jugando varias veces al día, se llegue al nivel 10 en 1 o 2 días, al 20 en ~11,
+// al 30 en ~5 semanas y al 40 en ~3 meses (como en el juego que le gusta a Majo). Súbelo para que sea más lento.
+const CARITAS_POR_NIVEL = n => Math.round(6 + 4 * n + n * n + Math.pow(n, 3.2) / 150);
 // Clientes en la fila según el nivel: al empezar solo 2, y van llegando más al subir (en el celular se ven 3 a la vez)
 const FILA_POR_NIVEL = [{ desde: 1, n: 2 }, { desde: 3, n: 3 }, { desde: 8, n: 4 }, { desde: 15, n: 5 }];
 // Turbo de los generadores: desde este nivel cada toque puede gastar 2 o 4 de energía para sacar cosas 1 o 2 niveles más altas
