@@ -81,19 +81,32 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 .redondo>b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:30px;padding:0 4px;border-radius:7px;background:#1d2b37d9;color:#fff;font-size:10.5px;font-weight:700;line-height:14px;text-align:center;white-space:nowrap}
 #nivelBtn{background:linear-gradient(#ffe07a,#f5a623)}
 #nivelBtn.sube{animation:pillSalta .35s ease-out}
-#metasBtn{background:linear-gradient(#a57bff,#7449dc)}
-#metasBtn .estrellaM{font-size:24px;color:#ffd84a;-webkit-text-stroke:1px #a86b00}
+#metasBtn{background:linear-gradient(#5fd6c4,#1b9c8c)}
 #metasBtn.alerta,#paseBtn.alerta{animation:late .8s infinite alternate}
 .redondo.sube{animation:pillSalta .35s ease-out}
 .redondo.alerta::after{content:"!";position:absolute;right:-6px;top:-6px;width:17px;height:17px;border-radius:50%;background:var(--coral);color:#fff;font-size:11px;font-weight:700;border:2px solid #fff;display:flex;align-items:center;justify-content:center}
 #felizChip{display:none;background:linear-gradient(#ffd86b,#f5a623);cursor:default}
-#miniBtn{background:linear-gradient(#6fe3f5,#1f9fc4)}
+#miniBtn{background:linear-gradient(#6aa8f0,#2a5fc0)}
 #paseBtn{background:linear-gradient(#ff9ab5,#e2457a)}
 .redondo .cuenta{position:absolute;right:-7px;top:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 .redondo .cuenta:empty{display:none}
 .redondo.bloq,#turboBtn.bloq{filter:grayscale(1);opacity:.8}
 #turboBtn.bloq::after{content:"🔒";position:absolute;right:-7px;bottom:-7px;font-size:12px;-webkit-text-stroke:0}
 #felizChip.ver{display:flex}
+/* En la cafetería, metas del día y tesoros de la marea se ven como tarjetas con marco y reloj (en la vista de unir siguen en círculo) */
+.tarjeta{display:none;position:relative;flex:0 0 auto;width:62px;aspect-ratio:432/540;margin-top:4px;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
+#app.cafe .tarjeta{display:block}
+#app.cafe #metasBtn,#app.cafe #miniBtn{display:none}
+#tarjMetas{background-image:url(imagenes/tarjeta_metas.webp)}
+#tarjMini{background-image:url(imagenes/tarjeta_tesoros.webp)}
+.tarjeta .tiempo{position:absolute;left:10.65%;width:78.7%;top:77.8%;height:13.5%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:700;line-height:1;-webkit-text-stroke:2.5px #0006;paint-order:stroke fill;white-space:nowrap}
+.tarjeta .cuenta{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
+#tarjMetas .cuenta{background:#f0a020}
+.tarjeta .cuenta:empty{display:none}
+.tarjeta.alerta{animation:late .8s infinite alternate}
+.tarjeta.alerta .cuenta{background:var(--coral)}
+.tarjeta.bloq{filter:grayscale(1) drop-shadow(0 3px 2px #0004);opacity:.85}
+.tarjeta.sube{animation:pillSalta .35s ease-out}
 /* Turbo de los generadores: cuadradito como un botón, x1 gris, x2 azul, x4 naranja */
 #turboBtn{display:block;position:relative;flex:0 0 auto;width:36px;height:36px;margin-top:5px;padding:0;border-radius:11px;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;color:#fff;-webkit-text-stroke:3px #0005;paint-order:stroke fill;background:linear-gradient(#8a98a4,#5d6a75)}
 #turboBtn.x2{background:linear-gradient(#5fd0ff,#2a8ee0)}
@@ -371,7 +384,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
   .pill{height:32px;font-size:15px}.pill .ico{width:22px;height:22px;font-size:18px}
   #avatar{width:42px;height:42px;padding:3px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:34px;height:34px;font-size:20px}
   #clientes{margin-top:34px}
-  .redondo,#turboBtn{width:32px;height:32px;margin-top:4px}.redondo .ico{width:22px;height:22px;font-size:18px}#metasBtn .estrellaM{font-size:21px}#turboBtn{font-size:13px}
+  .redondo,#turboBtn{width:32px;height:32px;margin-top:4px}.redondo .ico{width:22px;height:22px;font-size:18px}#turboBtn{font-size:13px}
   .cliente{height:110px}
   .cliente .cara{bottom:34px;font-size:46px}
   .cliente .cara .emo{margin-bottom:0}
@@ -663,9 +676,11 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
       <div class="pill"><span class="ico" id="icoDiamante"></span><span id="diamantes">0</span></div>
       <button id="tienda" title="Tienda"></button>
     </div>
-    <!-- Botones redondos: a la izquierda metas del día y hora feliz; a la derecha minijuego, pase de temporada, caritas del nivel y turbo -->
+    <!-- Botones redondos: a la izquierda metas del día y hora feliz (en la cafetería, tarjetas de metas y tesoros); a la derecha minijuego, pase de temporada, caritas del nivel y turbo -->
     <div id="filaNivel">
-      <div class="grupo"><button id="metasBtn" class="redondo" title="Metas del día"><span class="ico estrellaM">★</span><b id="metasN"></b></button>
+      <div class="grupo"><button id="metasBtn" class="redondo" title="Metas del día"><span class="ico" id="icoMetas"></span><b id="metasN"></b></button>
+        <button id="tarjMetas" class="tarjeta" title="Metas del día"><b class="tiempo" id="tarjMetasT"></b><i class="cuenta" id="tarjMetasN"></i></button>
+        <button id="tarjMini" class="tarjeta" title="Tesoros de la marea"><b class="tiempo" id="tarjMiniT"></b><i class="cuenta" id="tarjMiniN"></i></button>
         <span id="felizChip" class="redondo" title="Hora feliz: cada pedido te da energía"><span class="ico">🎉</span><b id="felizT"></b></span></div>
       <div class="grupo"><button id="miniBtn" class="redondo" title="Tesoros de la marea (minijuego)"><span class="ico" id="icoMini"></span><b id="miniT"></b><i class="cuenta" id="miniN"></i></button>
         <button id="paseBtn" class="redondo" title="Pase de temporada"><span class="ico" id="icoPase"></span><b id="paseT"></b></button>
@@ -694,7 +709,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 <script>
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.13 · 7 dic 2026';
+const VERSION = '2.14 · 7 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -1272,8 +1287,8 @@ function servir(k) {
   // Cada cosa entregada da una gota 💧 para el minijuego (vuela a su botón)
   const gotas = S.nivel >= MINI_DESDE ? p.items.length : 0;
   if (gotas) { miniActual(); S.gotas = (S.gotas || 0) + gotas;
-    if (band) vuela(picEmo('💧'), band, $('miniBtn').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
-      .then(() => { const b = $('miniBtn'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }); }
+    if (band) vuela(picEmo('💧'), band, miniDestino().getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
+      .then(() => { const b = miniDestino(); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }); }
   S.pedidos[k] = null; saliendo[k] = p.q;
   SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}`);
   contar('servir'); contar('monedas', p.monedas);
@@ -2430,7 +2445,7 @@ function contar(t, n = 1) {
   const x = metasDeHoy().lista.find(y => y.t === t);
   if (!x || x.n >= x.meta || !(n > 0)) return;
   x.n = Math.min(x.meta, x.n + n);
-  if (x.n >= x.meta) avisoLuego(`¡Meta cumplida! ⭐<br>${METAS[t].txt(x.meta)}<br><small>Cóbrala en ★ arriba</small>`, () => SON.nivel());
+  if (x.n >= x.meta) avisoLuego(`¡Meta cumplida! ⭐<br>${METAS[t].txt(x.meta)}<br><small>Cóbrala en Metas del día, arriba</small>`, () => SON.nivel());
 }
 function abrirMetas() {
   const m = metasDeHoy(), est = estrellasMetas(), todas = m.lista.every(x => x.cobrada);
@@ -2448,6 +2463,8 @@ function abrirMetas() {
   $('panel').classList.add('ver');
 }
 $('metasBtn').addEventListener('click', () => { SON.toc(); abrirMetas(); });
+$('tarjMetas').addEventListener('click', () => $('metasBtn').click());
+$('tarjMini').addEventListener('click', () => $('miniBtn').click());
 
 // Regalo por entrar cada día seguido
 function revisarRacha() {
@@ -2543,19 +2560,26 @@ function novedadesDeNivel(nv) {
   if (nv === TURBO_DESDE) t.push('Turbo para los generadores (x2 y x4) ⚡');
   return t;
 }
+// A dónde vuelan las gotas: a la tarjeta en la cafetería, al círculo en la vista de unir
+const miniDestino = () => $('app').classList.contains('cafe') ? $('tarjMini') : $('miniBtn');
 function dibujarFilaNivel() {
   const m = xpNecesaria();
   $('nivelXP').textContent = `${S.xp}/${m}`;
   $('metasN').textContent = `${estrellasMetas()}/5`;
   $('metasBtn').classList.toggle('alerta', metasPorCobrar());
+  // Tarjeta de metas (cafetería): tiempo hasta medianoche y estrellas
+  $('tarjMetasT').textContent = tiempoCorto(periodo(1).fin - Date.now());
+  $('tarjMetasN').textContent = metasPorCobrar() ? '!' : `${estrellasMetas()}/5`;
+  $('tarjMetas').classList.toggle('alerta', metasPorCobrar());
   const tb = $('turboBtn'), t = turboActual();
   tb.classList.toggle('bloq', S.nivel < TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
   tb.textContent = S.nivel < TURBO_DESDE ? 'x4' : `x${t}`;
   // Minijuego: reloj del evento y las gotas que tienes
-  const bloq = S.nivel < MINI_DESDE; $('miniBtn').classList.toggle('bloq', bloq);
+  const bloq = S.nivel < MINI_DESDE; $('miniBtn').classList.toggle('bloq', bloq); $('tarjMini').classList.toggle('bloq', bloq);
   if (bloq) { $('miniT').textContent = `Nv ${MINI_DESDE}`; $('miniN').textContent = ''; }
   else { const M = miniActual(), g = S.gotas || 0; $('miniT').textContent = tiempoCorto(periodo(MINI_DIAS).fin - Date.now());
     $('miniN').textContent = M.fase > MINI_FASES.length || !g ? '' : g > 99 ? '99+' : g; }
+  $('tarjMiniT').textContent = $('miniT').textContent; $('tarjMiniN').textContent = $('miniN').textContent;
   // Pase de temporada: reloj y «!» si hay premios por cobrar
   $('paseT').textContent = tiempoCorto(periodo(PASE_DIAS).fin - Date.now());
   $('paseBtn').classList.toggle('alerta', porCobrarPase().length > 0);
@@ -2832,7 +2856,7 @@ S = cargar();
 llenarPedidos();
 pintarAvatar();
 $('tienda').innerHTML = pic('icono_tienda', '🛒');
-$('icoCarita').innerHTML = pic('icono_carita', '😊'); $('icoMini').innerHTML = pic('concha_5', '🐚'); $('icoPase').innerHTML = pic('cofre_lazo', '🎁');
+$('icoCarita').innerHTML = pic('icono_carita', '😊'); $('icoMini').innerHTML = pic('icono_tesoros', '🐚'); $('icoMetas').innerHTML = pic('icono_metas', '★'); $('icoPase').innerHTML = pic('cofre_lazo', '🎁');
 $('icoEnergia').innerHTML = pic('icono_energia', '⚡');
 $('icoMoneda').innerHTML = pic('icono_moneda', '🪙');
 $('icoDiamante').innerHTML = pic('icono_diamante', '💎');
