@@ -1,7 +1,8 @@
 // La Cafetería como app: guarda una copia del juego para abrirlo rápido y sin internet.
-// La página siempre se pide primero a internet (así llegan las actualizaciones); los dibujos salen de la copia
-// y se renuevan por detrás. La partida NO vive aquí (está en el teléfono, aparte): las actualizaciones no la tocan.
-const CACHE = 'cafeteria';
+// La página siempre se pide primero a internet (así llegan las actualizaciones). Con los dibujos también se pregunta
+// primero si cambiaron (si no cambiaron, la respuesta es mínima), así un dibujo nuevo se ve desde la primera vez;
+// si no hay internet o tarda más de 3 s, sale la copia guardada. La partida NO vive aquí: las actualizaciones no la tocan.
+const CACHE = 'cafeteria', ESPERA = 3000;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
@@ -13,7 +14,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.open(CACHE).then(k => k.match(r).then(x => {
-    const red = fetch(r).then(res => { if (res.ok) k.put(r, res.clone()); return res; }).catch(() => x);
-    return x || red;
+    const red = fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) k.put(r, res.clone()); return res; });
+    if (!x) return red;
+    return Promise.race([red.then(res => res.ok ? res : x, () => x), new Promise(listo => setTimeout(() => listo(x), ESPERA))]);
   })));
 });
