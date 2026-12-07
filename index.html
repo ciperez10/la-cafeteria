@@ -51,7 +51,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #globoCofre .pic{width:44px;height:40px;font-size:32px;filter:drop-shadow(1px 2px 2px #0004)}
 
 /* Escena de arriba: toldo, cielo, mar y mostrador */
-#escena{position:relative;z-index:2;flex:0 0 auto;padding:30px 8px 24px;
+#escena{position:relative;z-index:2;flex:0 0 auto;padding:28px 8px 24px;
   background:url(imagenes/fondo.jpg) center 70%/cover,
   linear-gradient(#86d9f0 0%,#c8f2fb 46%,#3cc0d2 46%,#2aa5bb 62%,#f7e2bb 62%)}
 #escena{--toldo:var(--turq)}
@@ -72,14 +72,44 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #avatar{cursor:pointer}
 /* Tienda (carrito) en la esquina y, debajo, el medidor de caritas (reseñas de los clientes) */
 #tienda{background:linear-gradient(#fff,#f6ecdc);border:2px solid #fff;border-radius:12px;width:40px;height:40px;font-size:24px;cursor:pointer;box-shadow:0 3px 0 #0003;flex:0 0 auto;padding:3px}
-#resenasBtn{--p:0%;position:absolute;right:0;top:calc(100% + 5px);width:40px;height:40px;border-radius:50%;padding:4px;border:2px solid #fff;cursor:pointer;background:conic-gradient(#ffd84a var(--p),#7b4fd6 var(--p));box-shadow:0 3px 0 #0003;transition:--p .4s}
-#resenasBtn .pic{width:100%;height:100%;font-size:24px;border-radius:50%;background:radial-gradient(#9f7bff,#6a3fcf)}
-#resenasBtn b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#6a3fcf;color:#fff;font-size:11px;padding:0 5px;border-radius:8px;border:2px solid #fff;white-space:nowrap;line-height:15px}
+/* Línea de nivel: la carita, la barra de caritas felices y el regalo del próximo nivel. Al lado: metas del día, turbo y hora feliz */
+#filaNivel{position:relative;z-index:2;display:flex;align-items:center;gap:6px;margin-top:8px;height:28px}
+#app.cafe #filaNivel{pointer-events:auto}
+#nivelBtn{position:relative;flex:1 1 auto;min-width:0;display:flex;align-items:center;height:28px;padding:0;border:0;background:none;cursor:pointer}
+#nivelBtn .cara{position:relative;z-index:2;width:30px;height:30px;flex:0 0 auto;margin-right:-11px;font-size:24px;filter:drop-shadow(0 2px 1px #0004)}
+#nivelBtn .barraN{position:relative;flex:1 1 auto;min-width:0;height:22px;border-radius:11px;background:#0d3c46cc;border:2px solid #fff;box-shadow:0 2px 0 #0003;overflow:hidden}
+#nivelBtn .barraN i{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);min-width:10px;background:linear-gradient(#ffe36b,#ffb21f);border-radius:9px;box-shadow:inset 0 -3px 0 #0000001a;transition:width .6s cubic-bezier(.3,.8,.3,1)}
+#nivelBtn .barraN i::after{content:"";position:absolute;left:5px;right:5px;top:3px;height:4px;border-radius:3px;background:#ffffff8c}
+#nivelBtn .barraN b{position:relative;display:block;text-align:center;line-height:18px;font-size:13px;font-weight:700;color:#fff;-webkit-text-stroke:3px #7a4300;paint-order:stroke fill}
+#nivelBtn .prox{position:relative;z-index:2;width:32px;height:32px;flex:0 0 auto;margin-left:-12px;font-size:24px;filter:drop-shadow(0 2px 1px #0004)}
+#nivelBtn .prox small{position:absolute;right:-5px;bottom:-4px;z-index:2;background:#2468d6;color:#fff;border:1.5px solid #fff;border-radius:7px;font-size:9px;font-weight:700;padding:0 3px;line-height:12px;white-space:nowrap}
+#nivelBtn.sube .barraN{animation:pillSalta .35s ease-out}
+#metasBtn,#turboBtn,#felizChip{position:relative;flex:0 0 auto;height:28px;border-radius:14px;border:2px solid #fff;display:flex;align-items:center;gap:3px;padding:0 9px 0 6px;font-family:inherit;font-weight:700;font-size:14px;color:#fff;-webkit-text-stroke:2.5px #0004;paint-order:stroke fill;box-shadow:0 2px 0 #0003;cursor:pointer;white-space:nowrap}
+#metasBtn{background:linear-gradient(#a57bff,#7449dc)}
+#metasBtn .estrellaM{font-size:18px;line-height:1;color:#ffd84a;-webkit-text-stroke:1px #a86b00}
+#metasBtn.alerta{animation:late .8s infinite alternate}
+#metasBtn.alerta::after{content:"!";position:absolute;right:-6px;top:-7px;width:17px;height:17px;border-radius:50%;background:var(--coral);color:#fff;font-size:11px;-webkit-text-stroke:0;border:2px solid #fff;display:flex;align-items:center;justify-content:center}
+#turboBtn{display:none;padding:0 8px;background:linear-gradient(#8a98a4,#5d6a75)}
+#turboBtn.ver{display:flex}
+#turboBtn.x2{background:linear-gradient(#5fd0ff,#2a8ee0)}
+#turboBtn.x4{background:linear-gradient(#ff9a5a,#e0452f);box-shadow:0 2px 0 #0003,0 0 10px 2px #ffb21f99}
+#felizChip{display:none;padding:0 8px 0 5px;background:linear-gradient(#ffd86b,#f5a623);color:#fff;-webkit-text-stroke:2.5px #a0560f;cursor:default}
+#felizChip.ver{display:flex}
+/* ¡Combo! cuando se une rápido una vez tras otra */
+.combo{position:fixed;z-index:57;pointer-events:none;white-space:nowrap;font-weight:700;font-size:calc(22px * var(--esc,1));color:#fff;-webkit-text-stroke:calc(5px * var(--esc,1)) #e0452f;paint-order:stroke fill;animation:combo .95s ease-out forwards}
+@keyframes combo{0%{transform:translate(-50%,-30%) scale(.4);opacity:0}18%{transform:translate(-50%,-75%) scale(1.15);opacity:1}30%{transform:translate(-50%,-80%) scale(1)}100%{transform:translate(-50%,-170%);opacity:0}}
 
 /* Clientes detrás del mostrador: pedido en la bandeja, lo que pagan al lado */
-#clientes{position:relative;z-index:1;display:flex;gap:4px;margin-top:8px;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;scrollbar-width:none}
+#clientes{position:relative;z-index:1;display:flex;gap:4px;margin-top:4px;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;scrollbar-width:none}
 #clientes::-webkit-scrollbar{display:none}
-.cliente{position:relative;flex:0 0 calc((100% - 8px) / 3);min-width:0;height:166px;scroll-snap-align:start}
+.cliente{position:relative;flex:0 0 calc((100% - 8px) / 3);min-width:0;height:154px;scroll-snap-align:start}
+/* Con pocos clientes quedan en el centro; con más de 3 se asoma el siguiente para que se note que hay más */
+.cliente:first-child{margin-left:auto}.cliente:last-child{margin-right:auto}
+#clientes.muchos .cliente{flex-basis:calc((100% - 12px) / 3.3)}
+/* El que ya recibió su pedido salta de alegría y se va; el puesto vacío espera al siguiente */
+.cliente.sale .cara .pic{animation:feliz .7s ease-out}
+.cliente.sale .cara{animation:saleCli .45s ease-in .8s forwards}
+@keyframes saleCli{to{transform:translateY(55%);opacity:0}}
 .cliente .cara{position:absolute;left:0;right:0;top:0;bottom:40px;font-size:72px;line-height:1;clip-path:inset(-30px -30px 0 -30px)}
 .cliente .cara .pic{align-items:flex-end}
 .cliente .cara .emo{margin-bottom:0}
@@ -156,6 +186,53 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #panel .barraDia i{flex:1;height:14px;border-radius:6px;background:#fff8e8}
 #panel .barraDia i.lleno{background:linear-gradient(#ffe36b,#ffb21f)}
 #panel .premioDia{width:44px;height:44px;flex:0 0 auto;font-size:30px}
+/* Metas del día: 5 metas con su barra; cada una da una estrella; con las 5 se abre el cofre del día */
+#panel .estrellas5{display:flex;justify-content:center;gap:6px;margin:0 0 6px;font-size:32px;line-height:1}
+#panel .estrellas5 span{color:#e7d3b3;transition:color .3s}
+#panel .estrellas5 span.on{color:#ffd84a;-webkit-text-stroke:1.5px #c98a00;filter:drop-shadow(0 2px 0 #0002)}
+#panel .meta{display:flex;align-items:center;gap:8px;background:#fff3e4;border-radius:14px;padding:6px 8px;margin:6px 0;text-align:left}
+#panel .meta>.pic{width:38px;height:38px;font-size:28px;flex:0 0 auto;filter:drop-shadow(1px 2px 1px #0003)}
+#panel .meta .t{flex:1 1 auto;min-width:0;font-weight:700;font-size:14px;color:var(--tinta)}
+#panel .meta .barraR{height:17px;margin-top:3px}
+#panel .meta .barraR b{line-height:17px;font-size:12px;-webkit-text-stroke:2.5px #9a5c31}
+#panel .meta .premioM{display:flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--madera);flex:0 0 auto}
+#panel .meta .premioM .pic{width:20px;height:20px;font-size:16px}
+#panel .meta .cobrar{flex:0 0 auto;border:2px solid #fff;border-radius:12px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-weight:700;font-size:14px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d;animation:late .8s infinite alternate}
+#panel .meta .hecho{flex:0 0 auto;color:#3fae2b;font-size:22px;font-weight:700}
+#panel .meta.cobrada{opacity:.55}
+#panel .cofreMetas{display:flex;align-items:center;gap:10px;margin-top:10px;border-top:2px dashed #e7d3b3;padding-top:10px;text-align:left;font-size:13px;font-weight:600;color:var(--madera)}
+#panel .cofreMetas>.pic{width:52px;height:52px;font-size:40px;flex:0 0 auto}
+#panel .cofreMetas div{flex:1 1 auto}
+#panel .cofreMetas b{display:block;color:var(--mar);font-size:15px}
+#panel .cofreMetas .cobrar{flex:0 0 auto;border:3px solid #fff;border-radius:14px;background:linear-gradient(#ffd86b,#f5a623);color:#fff;-webkit-text-stroke:2.5px #a0560f;paint-order:stroke fill;font-weight:700;font-size:16px;padding:7px 14px;cursor:pointer;box-shadow:0 3px 0 #b9741a;animation:late .8s infinite alternate}
+#panel .cofreMetas.no .cobrar{display:none}
+/* Camino de niveles: lo que trae cada nivel que viene */
+#panel .camino{display:flex;flex-direction:column;gap:8px;text-align:left;margin-top:6px}
+#panel .paradaN{display:flex;align-items:center;gap:8px;background:#fff3e4;border-radius:14px;padding:6px 8px}
+#panel .paradaN.prox{background:#eafffb;box-shadow:0 0 0 3px var(--turq)}
+#panel .paradaN .est{position:relative;width:36px;height:36px;flex:0 0 auto;text-align:center}
+#panel .paradaN .est svg{position:absolute;inset:0;width:100%;height:100%}
+#panel .paradaN .est b{position:relative;display:block;line-height:38px;color:#fff;font-size:14px;-webkit-text-stroke:3px #1d4f9e;paint-order:stroke}
+#panel .paradaN .regs{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+#panel .paradaN .regs>span{position:relative;display:inline-flex;align-items:center}
+#panel .paradaN .regs .pic{width:30px;height:30px;font-size:24px;filter:drop-shadow(1px 2px 1px #0003)}
+#panel .paradaN .regs small{font-size:11px;font-weight:700;color:var(--madera);margin-left:-2px}
+#panel .paradaN .nov{display:block;width:100%;font-size:12px;font-weight:700;color:#e0581f;line-height:1.25}
+#panel .paradaN .barraR{width:100%;height:16px;margin:3px 0 1px}
+#panel .paradaN .barraR b{line-height:16px;font-size:11px;-webkit-text-stroke:2.5px #9a5c31}
+/* Regalo por entrar cada día seguido */
+#panel .racha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+#panel .dRacha{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff3e4;border-radius:14px;padding:5px 2px 6px;font-size:11px;font-weight:700;color:var(--madera);box-shadow:inset 0 -3px 0 #0000000f}
+#panel .dRacha .ps{display:flex;align-items:center;justify-content:center;gap:2px;min-height:42px}
+#panel .dRacha .pic{width:36px;height:36px;font-size:28px;filter:drop-shadow(1px 2px 1px #0003)}
+#panel .dRacha .ps>span{position:relative;display:inline-flex;flex-direction:column;align-items:center}
+#panel .dRacha .ps b{font-size:12px;line-height:1;color:var(--tinta);margin-top:-3px}
+#panel .dRacha.d7{grid-column:span 2;background:#ffe9c2}
+#panel .dRacha.ya{opacity:.55}
+#panel .dRacha.ya::after{content:"✔";position:absolute;right:4px;top:2px;color:#3fae2b;font-size:20px;-webkit-text-stroke:2px #fff;paint-order:stroke}
+#panel .dRacha.hoy{opacity:1;background:#ffe36b;box-shadow:0 0 0 3px #fff,0 0 0 6px #ffb21f,0 0 16px 4px #ffd24a99;animation:late .8s infinite alternate}
+/* Sin energía */
+#panel .sinE{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
 /* Adornos de la cafetería (se ganan con las tareas) */
 #deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #deco>span{position:absolute;filter:hue-rotate(var(--h,0deg))}
@@ -220,29 +297,28 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #panel .paso .pct{position:absolute;right:4px;bottom:3px;font-size:12px;font-weight:700;color:#fff;-webkit-text-stroke:3px var(--mar);paint-order:stroke}
 #panel .paso .nuevo{position:absolute;right:-6px;top:-8px;background:var(--coral);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:8px;border:2px solid #fff}
 #panel .nota{margin-top:12px;font-weight:600;color:var(--mar);font-size:14px}
-/* Caja de regalos: a la izquierda del mostrador; cada toque pone uno en el tablero */
-#regalos{position:absolute;left:6px;bottom:26px;z-index:4;width:58px;height:58px;border-radius:14px;background:linear-gradient(#fffdf8,#efe2cc);border:3px solid #fff;box-shadow:0 3px 0 #b98a5a,0 6px 8px #0004;font-size:34px;padding:5px;display:none;cursor:pointer;animation:late .8s infinite alternate}
-#regalos.ver{display:block}
+/* Caja de regalos: abajo a la izquierda (siempre en su sitio, así nada se mueve cuando llega o se vacía); cada toque pone uno en el tablero */
+#regalos{position:relative;flex:0 0 auto;width:62px;border-radius:18px;background:linear-gradient(#fffdf8,#efe2cc);border:3px solid #fff;box-shadow:0 4px 0 #b98a5a;font-size:34px;padding:6px;cursor:pointer;animation:late .8s infinite alternate}
+#regalos.vacio{animation:none;filter:grayscale(.85);opacity:.6;cursor:default}
 #regalos .cuenta{position:absolute;right:-9px;top:-9px;min-width:23px;height:23px;border-radius:12px;background:var(--coral);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 4px}
 #regalos .mano{position:absolute;left:28px;top:30px;width:auto;height:auto;font-size:30px;animation:mano .7s ease-in-out infinite alternate;pointer-events:none}
 @keyframes mano{to{transform:translate(-5px,-8px)}}
-#clientes.con-regalos{padding-left:66px;scroll-padding-left:66px}
 /* Teléfonos bajitos: más espacio para el tablero */
 @media (max-height:740px){
   #escena{padding:26px 8px 24px}
   #clientes{margin-top:6px}
-  .cliente{height:150px}
+  .cliente{height:140px}
   .cliente .cara{font-size:62px}
   #info{height:62px;padding:4px 8px}#info .txt span{font-size:12px}#abajo{margin-bottom:6px}
   #info .ico{width:42px;height:42px;font-size:30px}
-  #regalos{bottom:26px}
 }
 @media (max-height:640px){
   #escena{padding:22px 6px 24px}
   #escena::before{height:12px}#escena::after{top:12px;height:8px}
   .pill{height:32px;font-size:15px}.pill .ico{width:22px;height:22px;font-size:18px}
-  #avatar{width:42px;height:42px;padding:3px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:34px;height:34px;font-size:20px}#resenasBtn{width:36px;height:36px}
-  .cliente{height:116px}
+  #avatar{width:42px;height:42px;padding:3px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:34px;height:34px;font-size:20px}
+  #filaNivel{margin-top:6px;height:24px}#nivelBtn,#metasBtn,#turboBtn,#felizChip{height:24px}#nivelBtn .barraN{height:20px}#nivelBtn .barraN b{line-height:16px;font-size:12px}#metasBtn,#turboBtn,#felizChip{font-size:12px}
+  .cliente{height:110px}
   .cliente .cara{bottom:34px;font-size:46px}
   .cliente .cara .emo{margin-bottom:0}
   .cliente .bandeja{height:36px}.cliente .nom{bottom:35px}
@@ -252,7 +328,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
   .cliente .servir{font-size:12px;padding:2px 7px;bottom:44px}
   #info{height:56px;padding:4px 6px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}#info .ico{width:36px;height:36px;font-size:26px}
   #info b{font-size:14px}#info .txt span{font-size:11px;line-height:1.15}
-  #regalos{bottom:26px;width:48px;height:48px;font-size:28px}#clientes.con-regalos{padding-left:56px;scroll-padding-left:56px}
+  #regalos{width:50px;font-size:26px;padding:4px}
 }
 /* Casillas por descubrir */
 .celda.caja{background:none;cursor:default}
@@ -351,8 +427,6 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #estilo .op.sel{border-color:#ffb21f;box-shadow:0 0 0 3px #ffe36b,0 3px 0 #0002;transform:scale(1.08)}
 #estilo .listo{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:14px;padding:2px 34px;font-size:22px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
 /* Muy buenas reseñas (al tocar la foto de arriba) */
-#panel .resenas{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
-#panel .resenas .pic{width:40px;height:40px;font-size:32px;flex:0 0 auto}
 #panel .barraR{position:relative;flex:1 1 auto;height:24px;background:#e7d3b3;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 0 #0000001a}
 #panel .barraR i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe36b,#ffb21f);border-radius:12px}
 #panel .barraR b{position:relative;display:block;text-align:center;line-height:24px;font-size:15px;color:#fff;-webkit-text-stroke:3px #9a5c31;paint-order:stroke fill}
@@ -534,13 +608,18 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
       <div class="pill"><span class="ico" id="icoMoneda"></span><span id="monedas">0</span></div>
       <div class="pill"><span class="ico" id="icoDiamante"></span><span id="diamantes">0</span></div>
       <button id="tienda" title="Tienda"></button>
-      <button id="resenasBtn" title="Reseñas de tus clientes"></button>
+    </div>
+    <!-- Línea de nivel (caritas felices), metas del día, turbo y hora feliz -->
+    <div id="filaNivel">
+      <button id="nivelBtn" title="Camino de niveles"><span class="cara" id="icoCarita"></span><span class="barraN"><i></i><b id="nivelXP"></b></span><span class="prox" id="nivelProx"></span></button>
+      <button id="metasBtn" title="Metas del día"><span class="estrellaM">★</span><b id="metasN"></b></button>
+      <button id="turboBtn" title="Turbo de los generadores"></button>
+      <span id="felizChip" title="Hora feliz: cada pedido te da energía"></span>
     </div>
     <div id="clientes"></div>
-    <button id="regalos" title="Regalos"></button>
   </div>
   <div id="zona"><div id="tablero"></div></div>
-  <div id="abajo"><div id="info"></div><button id="modoBtn" title="Ir a la cafetería"></button></div>
+  <div id="abajo"><button id="regalos" title="Regalos"></button><div id="info"></div><button id="modoBtn" title="Ir a la cafetería"></button></div>
   <div id="cafe"><div id="cafeVista"><div id="mundo"></div></div>
     <div class="abajoC"><button id="tareasBtn" title="Tareas"></button>
       <svg class="flecha" viewBox="0 0 40 40"><path d="M20 38 6 22h9V3h10v19h9z" fill="#fff" stroke="#1d5f66" stroke-width="2.5" stroke-linejoin="round"/></svg>
@@ -559,7 +638,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 <script>
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.10 · 7 dic 2026';
+const VERSION = '2.11 · 7 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -652,6 +731,26 @@ const PEDIDOS_POR_NIVEL = [
 ];
 // Pedido especial: desde este nivel, 1 de cada 4 clientes pide algo más alto de lo normal y paga diamantes
 const ESPECIAL_DESDE = 5, ESPECIAL_PROB = .25;
+// Clientes en la fila según el nivel: al empezar solo 2, y van llegando más al subir (en el celular se ven 3 a la vez)
+const FILA_POR_NIVEL = [{ desde: 1, n: 2 }, { desde: 3, n: 3 }, { desde: 8, n: 4 }, { desde: 15, n: 5 }];
+// Turbo de los generadores: desde este nivel cada toque puede gastar 2 o 4 de energía para sacar cosas 1 o 2 niveles más altas
+const TURBO_DESDE = 6, TURBOS = [1, 2, 4];
+// Hora feliz (se gana con el cofre de las metas del día y el 7.º día de la racha): cada pedido servido da energía extra
+const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 5;
+// Metas del día: cada día salen 5 (servir y unir siempre, las otras 3 al azar); crecen con el nivel.
+// Cada meta cumplida se cobra (premio chiquito + una estrella); con las 5 estrellas se abre el cofre del día
+const METAS = {
+  servir:  { txt: n => `Sirve ${n} pedidos`,              pic: ['cafe_8', '☕'],          meta: nv => Math.min(12, 4 + Math.floor(nv / 3)),           premio: { energia: 15 } },
+  unir:    { txt: n => `Haz ${n} uniones`,                pic: ['boton_batidor', '🥄'],   meta: nv => Math.min(80, 20 + nv * 4),                      premio: { monedas: 25 } },
+  generar: { txt: n => `Saca ${n} cosas de generadores`, pic: ['espresso_9', '☕'],       meta: nv => Math.min(120, 30 + nv * 3),                     premio: { energia: 10 } },
+  monedas: { txt: n => `Gana ${n} monedas con pedidos`,   pic: ['icono_moneda', '🪙'],    meta: nv => Math.min(900, Math.round((40 + nv * 25) / 10) * 10), premio: { diamantes: 2 } },
+  caritas: { txt: n => `Gana ${n} caritas felices`,       pic: ['icono_carita', '😊'],    meta: nv => Math.min(150, 12 + nv * 4),                     premio: { energia: 15 } },
+  cofres:  { txt: n => `Abre ${n} cofres`,                pic: ['cofre_sencillo', '🧰'],  meta: () => 2,                                              premio: { monedas: 30 } },
+};
+const METAS_FIJAS = ['servir', 'unir'];
+const COFRE_METAS = { id: 'cofre_dorado', feliz: true };
+// Regalo por entrar cada día seguido (después del 7.º vuelve a empezar; si falta un día, vuelve al 1.º)
+const RACHA = [{ energia: 20 }, { monedas: 50 }, { id: 'cofre_1' }, { diamantes: 3 }, { id: 'regalo_2' }, { energia: 60 }, { id: 'cofre_girasol', diamantes: 5, feliz: true }];
 const ESPECIALES = {
   // Energía y monedas: se tocan para recoger, o se unen dos iguales para que den más.
   // La energía se dibuja siempre como burbuja dorada con el rayo y su número (ver pic)
@@ -764,8 +863,9 @@ const CLIENTES = [
   { id: 'christian', nombre: 'Christian',     emo: '👨🏽‍🦱' },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
-// Tablero: 7 × 9 en celular; en iPad (pantalla más ancha) 8 × 8: una fila menos y una columna más
-const TABLETA = Math.min(innerWidth / 480, innerHeight / 900) > 1.05;
+// Tablero: 7 × 9 en celular; en iPad 8 × 8: una fila menos y una columna más.
+// Se decide por el aparato (no por la ventana): así al girar el iPad el tablero no cambia ni se reacomoda
+const TABLETA = Math.min(screen.width, screen.height) >= 700;
 const COLS = TABLETA ? 8 : 7, FILAS = TABLETA ? 8 : 9;
 const rc = (r, c) => r * COLS + c;  // número de casilla según fila y columna
 const ENERGIA_MAX = 100;
@@ -901,8 +1001,8 @@ function nuevoEstado() {
   b[rc(3, 2)] = { t: 'obj', c: 'cafe', l: 1 };
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
-  const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2 }, null, null];
-  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true };
+  const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true };
 }
 function guardar() { try { localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {} }
 // Pasa una partida de 7 × 9 a 8 × 8 (o al revés) sin perder nada: lo que no cabe va a las casillas nuevas;
@@ -919,6 +1019,10 @@ function cambiarTablero(g) {
 }
 function leerPartida(texto) {
   try { const g = JSON.parse(texto); if (g && g.b && (g.b.length === 63 || g.b.length === 64)) { g.regalos = g.regalos || []; cambiarTablero(g); g.vistos = g.vistos || {}; g.tuto = GUIA_ACTIVA ? (g.tuto ?? -1) : -1; g.premios = g.premios || 0; g.regalos = g.regalos || []; g.tarea = g.tarea || 0; g.dia = g.dia || 1; g.diaProg = g.diaProg || 0; g.estilos = g.estilos || {}; g.diamantes = g.diamantes || 0; g.perfil = g.perfil || nuevoPerfil(); if (g.perfil.nombre === 'Jugadora') g.perfil.nombre = 'Majo';
+    // Antes cada puesto de la fila tenía su cliente fijo (8 a la vez): ahora cada pedido dice quién lo pide y la fila crece con el nivel
+    g.pedidos = Array.isArray(g.pedidos) ? g.pedidos : [];
+    g.pedidos.forEach((p, k) => { if (p && p.q == null) p.q = k % CLIENTES.length; });
+    g.turbo = TURBOS.includes(g.turbo) ? g.turbo : 1; g.feliz = g.feliz || 0;
     // Partidas viejas: el cofre y la bolsita de antes pasan a sus versiones nuevas
     const cambio = { cofre: 'cofre_2', monedas_bolsa: 'moneda_3', gen_pan: 'canasta_5' };
     g.b.forEach(o => { if (o && cambio[o.id]) o.id = cambio[o.id]; });
@@ -1035,9 +1139,26 @@ function nuevoPedido() {
   const xp = items.reduce((s, i) => s + i.l, 0);
   // Lo de nivel 6 en adelante paga diamantes (más mientras más alto)
   const diamantes = items.reduce((s, i) => s + Math.max(0, i.l - 5), 0) + (especial ? 1 : 0);
-  return { items, monedas, xp, diamantes, especial };
+  return { items, monedas, xp, diamantes, especial, q: quienLlega() };
 }
-function llenarPedidos() { for (let k = 0; k < CLIENTES.length; k++) if (!S.pedidos[k]) S.pedidos[k] = nuevoPedido(); }
+// ---------- La fila de clientes ----------
+// Cuántos puestos tiene la fila en este nivel (FILA_POR_NIVEL)
+const clientesEnFila = (nv = S.nivel) => FILA_POR_NIVEL.filter(x => nv >= x.desde).pop().n;
+// Puesto → cliente que acaba de recibir su pedido y se está yendo (salta de alegría y baja)
+const saliendo = {};
+// Quién llega: alguien que no esté ya en la fila ni se esté yendo
+function quienLlega() {
+  const estan = new Set([...S.pedidos.filter(Boolean).map(p => p.q), ...Object.values(saliendo)]);
+  const libres = CLIENTES.map((_, k) => k).filter(k => !estan.has(k));
+  return libres.length ? libres[azar(0, libres.length - 1)] : azar(0, CLIENTES.length - 1);
+}
+// La fila tiene los puestos que tocan: los que sobran (partidas de antes tenían 8) se van y los nuevos llegan saludando
+function ajustarFila(animar = false) {
+  const n = clientesEnFila(), antes = S.pedidos.length;
+  if (antes > n) S.pedidos = [...S.pedidos.filter(Boolean), ...S.pedidos.filter(p => !p)].slice(0, n);
+  for (let k = S.pedidos.length; k < n; k++) { S.pedidos.push(nuevoPedido()); if (animar) llegada(k, 900 + (k - antes) * 400); }
+}
+function llenarPedidos() { ajustarFila(); S.pedidos.forEach((p, k) => { if (!p) S.pedidos[k] = nuevoPedido(); }); }
 // Busca en el tablero un objeto distinto para cada cosa del pedido
 function asignar(p) {
   const usados = new Set();
@@ -1049,10 +1170,10 @@ function asignar(p) {
 }
 // Suma caritas felices (reseñas); si alcanzan, sube de nivel y luego sale el premio
 function sumarXP(x) {
-  S.xp += x;
+  S.xp += x; contar('caritas', x);
   let subio = 0;
   while (S.xp >= xpNecesaria()) { S.xp -= xpNecesaria(); S.nivel++; subio++; }
-  if (subio) { S.premios += subio; setTimeout(mostrarPremio, 900); }
+  if (subio) { S.premios += subio; ajustarFila(true); setTimeout(mostrarPremio, 900); }
 }
 function servir(k) {
   const p = S.pedidos[k]; if (!p) return;
@@ -1060,7 +1181,6 @@ function servir(k) {
   const band = $('clientes').children[k]?.querySelector('.bandeja')?.getBoundingClientRect();
   if (band) idx.forEach((i, n) => vuela(picDe(S.b[i]), celdaEl(i).getBoundingClientRect(), band, { tam: 44, grande: 1.3, chico: 1, dur: 380, retraso: n * 60 }));
   idx.forEach(i => { S.b[i] = null; if (S.sel === i) S.sel = -1; });
-  alegre = { k, hasta: Date.now() + 900 };
   if (band) { const dest = $('icoMoneda').getBoundingClientRect();
     // El contador sube a medida que llega cada moneda
     let quedan = p.monedas; monedasEnCamino += p.monedas;
@@ -1073,11 +1193,17 @@ function servir(k) {
     if (p.diamantes) { const dd = $('icoDiamante').getBoundingClientRect();
       for (let n = 0; n < Math.min(5, p.diamantes); n++) vuela(pic('icono_diamante', '💎'), band, dd, { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 560, retraso: 520 + n * 90 }).then(() => saltaPill($('icoDiamante'))); } }
   S.monedas += p.monedas; S.diamantes += p.diamantes || 0;
-  S.pedidos[k] = null;
-  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}`);
+  // Hora feliz: cada cosa del pedido da energía extra (vuela al contador de energía)
+  const extraE = felizActiva() ? FELIZ_ENERGIA * p.items.length : 0;
+  if (extraE) { S.energia += extraE;
+    if (band) for (let n = 0; n < Math.min(4, p.items.length + 1); n++) vuela(pic('icono_energia', '⚡'), band, $('icoEnergia').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 560, retraso: 600 + n * 90 }).then(() => saltaPill($('icoEnergia'))); }
+  S.pedidos[k] = null; saliendo[k] = p.q;
+  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}`);
+  contar('servir'); contar('monedas', p.monedas);
   sumarXP(p.xp);
   guia('sirve');
-  setTimeout(() => { S.pedidos[k] = nuevoPedido(); llegada(k); dibujar(); }, 1800);
+  // El que se fue deja el puesto libre un ratito y llega otra persona
+  setTimeout(() => { if (!S.pedidos[k] && k < S.pedidos.length) { S.pedidos[k] = nuevoPedido(); llegada(k); } delete saliendo[k]; dibujar(); }, 1800);
   dibujar();
 }
 
@@ -1121,11 +1247,15 @@ const esCofre = o => !!o && o.t === 'esp' && !!COFRE_TRAE[o.id];
 function usarGenerador(i) {
   const gen = S.b[i], g = GENERADORES[gen.id], n = gen.n || 1;
   if (!produce(gen.id)) { S.sel = i; dibujar(); return aviso('Todavía no produce.<br>Une 2 iguales para que crezca'); }
-  if (S.energia < 1) { SON.error(); sacudir(i); return aviso(`Sin energía ⚡<br>Se recarga sola (1 por minuto)`); }
+  const t = turboActual();
+  if (S.energia < t) { SON.error(); sacudir(i); return abrirSinEnergia(t); }
   const libre = vecinaLibre(i);
   if (libre < 0) { SON.error(); sacudir(i); return aviso('El tablero está lleno.<br>Une o vende algo'); }
-  S.energia--;
-  S.b[libre] = crear(sortear(tablaGenerador(gen.id, n)));
+  S.energia -= t;
+  const x = crear(sortear(tablaGenerador(gen.id, n)));
+  // Turbo: lo que sale sube 1 nivel (x2) o 2 niveles (x4)
+  if (t > 1 && x.t === 'obj') x.l = Math.min(maxNivel(x.c), x.l + (t === 4 ? 2 : 1));
+  S.b[libre] = x; contar('generar');
   // Cada toque cuenta para que el generador suba de nivel
   gen.p = (gen.p || 0) + 1;
   if (g.cadena && n < GEN_NIVEL_MAX && gen.p >= GEN_TOQUES[n]) {
@@ -1158,7 +1288,7 @@ function usarEspecial(i) {
     // Los cofres medianos y grandes traen también diamantes
     const dia = { cofre_2: 1, cofre_3: 3 }[o.id] || 0;
     if (dia) { S.diamantes += dia; aviso(`+${dia} 💎`); }
-    SON.cofre(); dibujar(); return chispas(i);
+    contar('cofres'); SON.cofre(); dibujar(); return chispas(i);
   }
   else if (o.id === 'caja_sorpresa') {
     S.b[i] = crear({ obj: [2, 4] });
@@ -1171,7 +1301,7 @@ function usarEspecial(i) {
     o.usos = (o.usos ?? e.adivino.usos) - 1;
     if (o.usos <= 0) { S.b[i] = null; S.sel = -1; }
     SON.sale(); dibujar(); salirVolando(i, j);
-    if (!S.b[i]) { chispas(i); aviso('El cofre adivino se gastó'); }
+    if (!S.b[i]) { chispas(i); contar('cofres'); aviso('El cofre adivino se gastó'); }
     return;
   }
   else if (e.suelta) {
@@ -1181,13 +1311,13 @@ function usarEspecial(i) {
     o.usos = (o.usos ?? e.suelta.usos) - 1;
     if (o.usos <= 0) { S.b[i] = null; S.sel = -1; }
     SON.sale(); dibujar(); salirVolando(i, j);
-    if (!S.b[i]) chispas(i);
+    if (!S.b[i]) { chispas(i); contar('cofres'); }
     return;
   }
   else if (o.id === 'gema_arcoiris') return aviso('Arrástrala encima de un objeto<br>para subirlo un nivel');
   else if (e.trae) {
     S.energia += e.trae.energia; S.monedas += e.trae.monedas; S.diamantes += e.trae.diamantes;
-    S.b[i] = null; S.sel = -1; SON.cofre(); dibujar(); chispas(i);
+    S.b[i] = null; S.sel = -1; contar('cofres'); SON.cofre(); dibujar(); chispas(i);
     return aviso(`+${e.trae.energia} ⚡ &nbsp; +${e.trae.monedas} 🪙 &nbsp; +${e.trae.diamantes} 💎`);
   }
   S.b[i] = null; S.sel = -1; dibujar();
@@ -1222,7 +1352,7 @@ function resultadoUnir(A, B) {
   return null;
 }
 function soltar(de, a) {
-  if (de === a) return;
+  if (de === a) return dibujar();
   const A = S.b[de], B = S.b[a];
   if (!B) { S.b[a] = A; S.b[de] = null; S.sel = a; return dibujar(); }
   // Gema arcoíris encima de un objeto: sube un nivel
@@ -1236,12 +1366,12 @@ function soltar(de, a) {
     // Unir encima de algo envuelto lo libera y abre las cajas de al lado
     if (B.bloq === 'envuelto' && R) {
       S.b[a] = R; S.b[de] = null; S.sel = a; abrirAlrededor(S.b, a);
-      SON.une(R.l || 4); dibujar(a); chispas(a); return guia('une');
+      SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); return guia('une');
     }
     SON.error(); dibujar(); sacudir(a);
     return aviso(B.bloq === 'caja' ? 'Esta casilla todavía está tapada de arena' : 'Pon encima uno igual para sacarlo');
   }
-  if (R) { S.b[a] = R; S.b[de] = null; S.sel = a; SON.une(R.l || 4); dibujar(a); chispas(a); return guia('une'); }
+  if (R) { S.b[a] = R; S.b[de] = null; S.sel = a; SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); return guia('une'); }
   // Si no se pueden unir, se intercambian
   S.b[a] = A; S.b[de] = B; S.sel = a; dibujar();
 }
@@ -1275,11 +1405,10 @@ function deshacerVenta() {
 }
 
 // ---------- Dibujo ----------
-let tAviso;
-function aviso(t) { const a = $('aviso'); a.innerHTML = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 1600); }
+let tAviso, avisoHasta = 0;
+function aviso(t) { const a = $('aviso'); a.innerHTML = t; a.classList.add('ver'); clearTimeout(tAviso); avisoHasta = Date.now() + 1600; tAviso = setTimeout(() => a.classList.remove('ver'), 1600); }
 // Fase de una animación infinita según el reloj, para que no salte al redibujar
 const fase = (dur, desfase = 0) => ((Date.now() / 1000 + desfase) % dur).toFixed(2);
-let alegre = { k: -1, hasta: 0 };
 let monedasEnCamino = 0;  // monedas que van volando y todavía no se suman al contador
 // Clientes que acaban de llegar: suben desde el mostrador y saludan
 const FRASES = ['¡Hola!', '¡Ya llegué!', '¡Qué rico huele!', '¿Me atiendes?', '¡Tengo hambre!', '¡Buenas!'];
@@ -1288,9 +1417,9 @@ function llegada(k, retraso = 0) { llegadas[k] = { desde: Date.now() + retraso, 
 const saltaPill = el => { const pl = el.closest('.pill'); pl.classList.remove('salta'); void pl.offsetWidth; pl.classList.add('salta'); };
 // Las caritas felices vuelan al medidor de reseñas (debajo de la tienda)
 function caritasVuelan(r0, retraso = 0) {
-  const dest = $('resenasBtn').getBoundingClientRect();
+  const dest = $('icoCarita').getBoundingClientRect();
   for (let n = 0; n < 4; n++) vuela(pic('icono_carita', '😊'), r0, dest, { tam: 26, grande: 1.5, chico: .8, arco: 40, dur: 560, retraso: retraso + n * 90 })
-    .then(() => $('resenasBtn').animate([{ scale: '1' }, { scale: '1.15' }, { scale: '1' }], { duration: 260 }));
+    .then(() => { $('icoCarita').animate([{ scale: '1' }, { scale: '1.25' }, { scale: '1' }], { duration: 260 }); const b = $('nivelBtn'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); });
 }
 // Anillo suave en la casilla que se toca
 function anillo(i) {
@@ -1329,7 +1458,7 @@ function escalar() {
 // Lo que sale del generador vuela hasta su casilla y aterriza con un rebote
 function salirVolando(de, a) {
   const g = celdaEl(de), d = celdaEl(a); if (!g || !d) return;
-  g.classList.add('aprieta');
+  g.classList.remove('aprieta'); void g.offsetWidth; g.classList.add('aprieta');
   d.classList.add('llega');
   vuela(picDe(S.b[a]), g.getBoundingClientRect(), d.getBoundingClientRect(), { dur: 420 }).then(() => {
     const c = celdaEl(a); if (!c) return;
@@ -1369,8 +1498,7 @@ function dibujarBarra() {
   if (mt && t) { mt.classList.toggle('listo', alcanza); mt.querySelector('b').textContent = alcanza ? t.cuesta : `${S.monedas}/${t.cuesta}`; }
   $('diamantes').textContent = S.diamantes;
   $('nivel') && ($('nivel').textContent = S.nivel);
-  $('resenasBtn').style.setProperty('--p', Math.min(100, Math.round(100 * S.xp / xpNecesaria())) + '%');
-  $('resenasXP') && ($('resenasXP').textContent = `${S.xp}/${xpNecesaria()}`);
+  dibujarFilaNivel();
   $('avatar').title = `Perfil · Nivel ${S.nivel}`;
 }
 // Lo que piden los clientes que están a la vista (los de la fila que no se ven no cuentan)
@@ -1390,29 +1518,30 @@ function marcarPedidos() {
   });
 }
 function dibujar(animar = -1) {
-  // Pedidos
+  // Pedidos: cada puesto de la fila con quien lo pide (solo se cambia el puesto que cambió: nada parpadea ni salta)
   S.pedidos = S.pedidos.map(p => p || null);
   const pedidosAbiertos = [];
-  $('clientes').innerHTML = CLIENTES.map((cl, k) => {
-    const p = S.pedidos[k];
-    const cara = `<div class="cara${cl.voltear ? ' voltear' : ''}" title="${cl.nombre}" style="--d:-${fase(3.2, k * .9)}s">${pic(cl.id, cl.emo)}</div>`;
-    const feliz = alegre.k === k && Date.now() < alegre.hasta ? ' feliz' : '';
-    if (!p) return `<div class="cliente${feliz}">${cara}<div class="bandeja"><div class="espera">…</div></div></div>`;
+  $('clientes').classList.toggle('muchos', S.pedidos.length > 3);
+  parchar($('clientes'), S.pedidos.map((p, k) => {
+    const q = p ? p.q : saliendo[k], cl = CLIENTES[q];
+    if (!cl) return `<div class="cliente vacio"><div class="bandeja"><div class="espera">…</div></div></div>`;
+    const cara = `<div class="cara${cl.voltear ? ' voltear' : ''}" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s">${pic(cl.id, cl.emo)}</div>`;
+    if (!p) return `<div class="cliente sale">${cara}<div class="bandeja"></div></div>`;
     const lg = llegadas[k] && Date.now() - llegadas[k].desde < 2600 ? llegadas[k] : null;
     const llega = lg ? ` llega" style="--t:${((lg.desde - Date.now()) / 1000).toFixed(2)}s` : '';
     pedidosAbiertos.push(p);
     const idx = asignar(p), listo = idx.every(i => i >= 0);
     const objs = p.items.map((it, n) => `<div class="obj ${idx[n] >= 0 ? 'ok' : ''}" data-c="${it.c}" data-l="${it.l}" title="${datos({ t: 'obj', ...it }).nombre}">${picDe({ t: 'obj', ...it })}</div>`).join('');
-    return `<div class="cliente${feliz}${p.especial ? ' especial' : ''}${llega}">${cara}${lg ? `<div class="dice">${lg.frase}</div>` : ''}
+    return `<div class="cliente${p.especial ? ' especial' : ''}${llega}">${cara}${lg ? `<div class="dice">${lg.frase}</div>` : ''}
       ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios"><span class="chip xp">${pic('icono_carita', '😊')}+${p.xp}</span><span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
       <div class="bandeja">${objs}</div></div>`;
-  }).join('');
+  }));
   // Tablero: el ✓ solo para lo que pide un cliente que se ve ahora en la fila
   const pedidos = pedidosVisibles();
   // Lo que ya apareció en el tablero o en un pedido se marca como descubierto
   pedidosAbiertos.forEach(p => p.items.forEach(it => S.vistos[`${it.c}_${it.l}`] = true));
   S.b.forEach(o => { if (o && o.bloq !== 'caja') S.vistos[o.t === 'obj' ? `${o.c}_${o.l}` : o.id] = true; });
-  $('tablero').innerHTML = S.b.map((o, i) => {
+  parchar($('tablero'), S.b.map((o, i) => {
     if (!o) return `<div class="celda" data-i="${i}"></div>`;
     // La arena se voltea en algunas casillas para que no se vean todas iguales
     if (o.bloq === 'caja') return `<div class="celda caja${(i * 5 + Math.floor(i / COLS)) % 3 === 0 ? ' v2' : ''}${i === S.sel ? ' sel' : ''}" data-i="${i}"></div>`;
@@ -1431,7 +1560,7 @@ function dibujar(animar = -1) {
     const extra = (i === S.sel ? '<span class="marco"></span>' : '') + (o.t === 'gen' && produce(o.id) && !o.bloq
       ? `<i class="destello" style="animation-delay:-${fase(2.6, i * .37)}s"></i><i class="destello b" style="animation-delay:-${fase(2.6, i * .37 + 1.3)}s"></i>` : '');
     return `<div class="${cls}" data-i="${i}">${picDe(o)}${o.bloq ? '<span class="film"></span>' : ''}${etq}${extra}</div>`;
-  }).join('');
+  }));
   // Información
   const o = S.b[S.sel];
   if (!o) {
@@ -1444,7 +1573,7 @@ function dibujar(animar = -1) {
     else if (o.t === 'obj') txt = o.l < maxNivel(o.c) ? 'Une 2 iguales para subir.' : '¡Nivel máximo!';
     else if (esCofre(o)) txt = !o.listo ? `Toca otra vez para abrirlo (${duracion(ESPECIALES[o.id].segundos)}).` : Date.now() < o.listo ? 'Se está abriendo. Tócalo para abrirlo ya con 💎.' : '¡Listo! Tócalo otra vez para abrirlo.';
     else if (o.t === 'gen' && !produce(o.id)) txt = 'Une 2 iguales para que crezca. Desde el nivel 4 produce.';
-    else if (o.t === 'gen' && GENERADORES[o.id].produce) txt = 'Toca para sacar cosas (1 ⚡).' + (GENERADORES[o.id].une ? ' Une 2 iguales para que dé más.' : '');
+    else if (o.t === 'gen' && GENERADORES[o.id].produce) txt = `Toca para sacar cosas (${turboActual()} ⚡${turboActual() > 1 ? ', turbo' : ''}).` + (GENERADORES[o.id].une ? ' Une 2 iguales para que dé más.' : '');
     else if (o.t === 'gen') { const n = o.n || 1; txt = `Toca para sacar ${CADENAS[GENERADORES[o.id].cadena].nombre} (1 ⚡). ` + (n < GEN_NIVEL_MAX ? `Sube de nivel en ${GEN_TOQUES[n] - (o.p || 0)} toques.` : '¡Nivel máximo!'); }
     else if (ESPECIALES[o.id].adivino) txt = `Toca para sacar algo de los pedidos, sin ⚡. Le quedan ${o.usos ?? ESPECIALES[o.id].adivino.usos}.`;
     else if (ESPECIALES[o.id].suelta) txt = `Toca para sacar sus cosas, sin ⚡. Le quedan ${o.usos ?? ESPECIALES[o.id].suelta.usos}.` + (ESPECIALES[o.id].une ? ' Une 2 para uno mejor.' : '');
@@ -1461,11 +1590,7 @@ function dibujar(animar = -1) {
   const tit = document.querySelector('#info b');
   if (tit) for (let f = parseFloat(getComputedStyle(tit).fontSize); tit.scrollWidth > tit.clientWidth && f > 12; ) tit.style.fontSize = (f -= .5) + 'px';
   globoDorado();
-  // Caja de regalos (a la izquierda del mostrador)
-  const nr = S.regalos.length;
-  $('regalos').classList.toggle('ver', nr > 0);
-  $('clientes').classList.toggle('con-regalos', nr > 0);
-  if (nr) $('regalos').innerHTML = picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + (S.manoVista ? '' : '<span class="mano">👆</span>');
+  dibujarRegalos();
   dibujarGuia();
   dibujarBarra();
   guardar();
@@ -1496,8 +1621,8 @@ function dibujarGuia() {
 // ---------- Premio al subir de nivel ----------
 // Si en este nivel llega un generador nuevo, se avisa en la ventana del premio
 function genNuevo(nv) {
-  const k = Object.keys(GEN_DESDE).find(x => GEN_DESDE[x] === nv && nv > 1);
-  return k ? `<br><b class="nuevoGen">¡Llegó un generador nuevo: ${GENERADORES[k + '_4'].nombre}! Ahora te pedirán ${cadenasDe(k).map(c => CADENAS[c].nombre).join(' y ')}.</b>` : '';
+  const t = novedadesDeNivel(nv);
+  return t.length ? `<br><b class="nuevoGen">${t.join('<br>')}</b>` : '';
 }
 function mostrarPremio() {
   if (!S.premios || $('estilo').classList.contains('ver')) return;
@@ -1521,7 +1646,7 @@ $('guia').addEventListener('click', e => { if (e.target.closest('.ok')) guia('ok
 // Cada toque a la caja de regalos pone uno en el tablero
 $('regalos').addEventListener('click', () => {
   if (!S.regalos.length) return;
-  const k = vecinaLibre(31);
+  const k = vecinaLibre(rc(Math.floor(FILAS / 2), Math.floor(COLS / 2)));
   if (k < 0) { SON.error(); return aviso('El tablero está lleno.<br>Une o vende algo'); }
   const r0 = $('regalos').getBoundingClientRect();
   S.b[k] = S.regalos.shift(); S.manoVista = true;
@@ -1732,7 +1857,7 @@ function abrirTareas() {
   const barra = Array.from({ length: TAREAS_POR_DIA }, (_, k) => `<i class="${k < S.diaProg ? 'lleno' : ''}"></i>`).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>
     <h2>Tareas</h2><div class="sub">${S.tarea < TAREAS.length ? `Arregla tu cafetería · ${S.tarea} de ${TAREAS.length}` : `¡Cafetería completa! Renovaciones: ${S.tarea - TAREAS.length}`}</div>${cuerpo}
-    <div class="dia"><div class="cal">Día<b>${S.dia}</b></div><div class="barraDia">${barra}</div><div class="premioDia">${pic('cofre_2', '🧰')}</div></div></div>`;
+    <div class="dia"><div class="cal">Día<b>${S.dia}</b></div><div class="barraDia">${barra}</div><div class="premioDia">${pic('cofre_dorado', '🧰')}</div></div></div>`;
   $('panel').classList.add('ver');
 }
 function hacerTarea() {
@@ -1968,7 +2093,7 @@ $('telon').innerHTML = '<div class="tToldo"></div>' +
   ['☕', '🥐', '🍊', '🐚', '🧁', '⭐', '🍹'].map((x, k) => `<div class="cuelga" style="left:${7 + k * 14}%;height:${[22, 40, 14, 32, 20, 46, 26][k]}cqw;--v:${1.8 + k % 3 * .4}s;--r:-${k * .37}s"><b>${x}</b></div>`).join('') +
   Array.from({ length: 14 }, (_, k) => `<i class="burbuja" style="left:${(k * 37) % 100}%;--s:${1.4 + k % 4 * .8}cqw;--v:${3 + k % 5 * .7}s;--r:-${k * .53}s"></i>`).join('') +
   '<div class="tMar"><span class="palma">🌴</span><span class="vela">⛵</span></div>';
-let cambiando = false;
+let cambiando = false, yaLlegaron = false;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 // Taladro: tablero → cafetería. Batidor: cafetería → tablero. El telón baja, se cambia la vista detrás y sube
 function cambiarModo() {
@@ -1982,6 +2107,8 @@ function cambiarModo() {
       $('panel').classList.remove('ver');
       $('app').classList.toggle('cafe', aCafe);
       if (aCafe) { dibujarCafe(); camara(true); }
+      // La primera vez que se ve el tablero, los clientes llegan saludando
+      else if (!yaLlegaron) { yaLlegaron = true; S.pedidos.forEach((_, k) => llegada(k, 450 + k * 300)); dibujar(); }
       return espera(lento ? 0 : 480);
     })
     .then(() => {
@@ -2031,7 +2158,7 @@ function abrirTienda() {
   }).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Tienda</h2>
     <div class="sub">Tienes ${S.monedas} 🪙 y ${S.diamantes} 💎</div><div class="tiendaG">${arts}</div>
-    <div class="nota">El cofre sencillo es gratis una vez al día y el de energía se puede comprar una vez al día. La energía sube de precio con cada compra; mañana vuelve a su precio normal. Los diamantes se ganan con pedidos de nivel alto y tareas.</div></div>`;
+    <div class="nota">El cofre sencillo es gratis una vez al día y el de energía se puede comprar una vez al día. La energía sube de precio con cada compra; mañana vuelve a su precio normal. Los diamantes se ganan con pedidos de nivel alto, tareas, metas del día ★ y el regalo diario.</div></div>`;
   $('panel').classList.add('ver');
 }
 function comprar(i) {
@@ -2042,7 +2169,8 @@ function comprar(i) {
   if (a.escalera || a.porDia) S.compras[i] = (S.compras[i] || 0) + 1;
   if (a.energia) { S.energia += a.energia; aviso(`+${a.energia} ⚡`); }
   else { S.regalos.push({ t: 'esp', id: a.id }); aviso('¡Comprado!<br>Está en tu caja de regalos 🎁'); }
-  SON.une(); dibujar(); abrirTienda();
+  SON.une(); dibujar();
+  if ($('panel').querySelector('.sinE')) $('panel').classList.remove('ver'); else abrirTienda();
 }
 $('tienda').addEventListener('click', abrirTienda);
 $('masEnergia').addEventListener('click', abrirTienda);
@@ -2122,27 +2250,247 @@ $('panel').addEventListener('click', e => {
     borrador = null; $('panel').classList.remove('ver'); pintarAvatar(); SON.une(); guardar(); aviso('¡Perfil guardado!');
   }
 });
-// Muy buenas reseñas: las caritas de los pedidos llenan la barra; al llenarla sube de nivel con regalos
-function abrirResenas() {
-  const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
-  const regalos = [`<div class="paso prod">${pic('icono_energia', '⚡')}<b class="pct">+50</b></div>`, `<div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+3</b></div>`,
-    ...regalosDeNivel(S.nivel + 1).map(o => `<div class="paso prod">${picDe(o)}</div>`)].join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>
-    <h2>Muy buenas reseñas</h2><div class="sub">Nivel ${S.nivel}</div>
-    <div class="resenas">${pic('icono_carita', '😊')}<div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>${pic('caja_sorpresa', '🎁')}</div>
-    <div class="nota">Completa pedidos para ganar caritas felices. Al llenar la barra subes al nivel ${S.nivel + 1} y te llevas:</div>
-    <div class="seccion"></div><div class="grilla">${regalos}</div></div>`;
+// ---------- Para que nada parpadee: solo se cambia lo que cambió ----------
+// Pone en «cont» un hijo por cada html, pero solo reemplaza los que cambiaron: así los dibujos no parpadean,
+// las animaciones no vuelven a empezar a cada toque y la fila de clientes no pierde por dónde iba.
+// (Lo que depende del reloj, como el desfase de las animaciones, no cuenta como cambio)
+const sinReloj = h => h.replace(/(animation-delay:|--d:|--t:)-?[\d.]+s/g, '$1');
+const claseDe = h => (/^<\w+ class="([^"]*)"/.exec(h) || [])[1];
+function parchar(cont, htmls) {
+  const antes = cont._h;
+  if (!antes || antes.length !== htmls.length || cont.children.length !== htmls.length) {
+    cont.innerHTML = htmls.join(''); cont._h = htmls.map(sinReloj); return;
+  }
+  htmls.forEach((h, i) => {
+    const k = sinReloj(h), el = cont.children[i];
+    if (antes[i] === k) {  // igual: solo se le quitan las clases de un momento (aprieta, aterriza, arrastre…)
+      const c = claseDe(h); if (c != null && el.className !== c) el.className = c;
+      return;
+    }
+    const t = document.createElement('template'); t.innerHTML = h;
+    el.replaceWith(t.content.firstElementChild); antes[i] = k;
+  });
+}
+// Caja de regalos (abajo a la izquierda): siempre está; vacía se ve apagada
+function dibujarRegalos() {
+  const g = $('regalos'), nr = S.regalos.length;
+  const k = nr ? `${datos(S.regalos[0]).id}|${nr}|${S.manoVista ? 1 : 0}|${imgEstado[datos(S.regalos[0]).id] || ''}` : 'vacia';
+  g.classList.toggle('vacio', !nr);
+  if (g.dataset.k === k) return;
+  g.dataset.k = k;
+  g.innerHTML = nr ? picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + (S.manoVista ? '' : '<span class="mano">👆</span>') : pic('regalo_1', '🎁');
+}
+
+// ---------- Días: metas, regalo diario y hora feliz ----------
+const claveDia = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const claveAyer = () => { const d = new Date(); d.setDate(d.getDate() - 1); return claveDia(d); };
+const textoDuracion = min => min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
+// Cuánto falta para la medianoche (ahí se renuevan las metas)
+const faltaManana = () => { const d = new Date(), m = new Date(d); m.setHours(24, 0, 0, 0); return textoDuracion(Math.ceil((m - d) / 60000)); };
+// Un premio { energia, monedas, diamantes, id, feliz }: los contadores se suman al momento; los objetos van a la caja de regalos
+function darPremio(r) {
+  if (r.energia) S.energia += r.energia;
+  if (r.monedas) S.monedas += r.monedas;
+  if (r.diamantes) S.diamantes += r.diamantes;
+  if (r.id) S.regalos.push({ t: 'esp', id: r.id });
+  if (r.feliz) empezarFeliz();
+}
+// Los dibujitos de un premio con su cantidad: [[html, cantidad], …]
+const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.energia], r.monedas && [pic('icono_moneda', '🪙'), '+' + r.monedas],
+  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.feliz && ['<span class="pic"><span class="emo">🎉</span></span>', '']].filter(Boolean);
+const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} 🪙`, r.diamantes && `+${r.diamantes} 💎`,
+  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.feliz && `hora feliz 🎉`].filter(Boolean).join(' · ');
+// Un aviso que espera a que se vaya el que está en pantalla
+const avisoLuego = (t, son) => setTimeout(() => { aviso(t); son && son(); }, Math.max(0, avisoHasta - Date.now()) + 150);
+
+// Hora feliz: mientras dura, cada pedido da energía extra
+const felizActiva = () => (S.feliz || 0) > Date.now();
+function empezarFeliz() { S.feliz = Math.max(Date.now(), S.feliz || 0) + FELIZ_MINUTOS * 60000; }
+
+// Metas del día
+function metasDeHoy() {
+  const hoy = claveDia();
+  if (!S.metas || S.metas.dia !== hoy) {
+    const otras = Object.keys(METAS).filter(k => !METAS_FIJAS.includes(k)).sort(() => Math.random() - .5).slice(0, 5 - METAS_FIJAS.length);
+    S.metas = { dia: hoy, lista: [...METAS_FIJAS, ...otras].map(t => ({ t, meta: METAS[t].meta(S.nivel), n: 0, cobrada: false })), cofre: false };
+  }
+  return S.metas;
+}
+const estrellasMetas = () => metasDeHoy().lista.filter(x => x.cobrada).length;
+const metasPorCobrar = () => { const m = metasDeHoy(); return m.lista.some(x => x.n >= x.meta && !x.cobrada) || (!m.cofre && m.lista.every(x => x.cobrada)); };
+// Suma a una meta (servir, unir, generar, monedas, caritas, cofres)
+function contar(t, n = 1) {
+  const x = metasDeHoy().lista.find(y => y.t === t);
+  if (!x || x.n >= x.meta || !(n > 0)) return;
+  x.n = Math.min(x.meta, x.n + n);
+  if (x.n >= x.meta) avisoLuego(`¡Meta cumplida! ⭐<br>${METAS[t].txt(x.meta)}<br><small>Cóbrala en ★ arriba</small>`, () => SON.nivel());
+}
+function abrirMetas() {
+  const m = metasDeHoy(), est = estrellasMetas(), todas = m.lista.every(x => x.cobrada);
+  const filas = m.lista.map((x, k) => {
+    const d = METAS[x.t], pct = Math.round(100 * x.n / x.meta);
+    const fin = x.cobrada ? '<span class="hecho">✔</span>' : x.n >= x.meta ? `<button class="cobrar" data-meta="${k}">¡Cobrar!</button>`
+      : `<span class="premioM">${picsPremio(d.premio).map(([h, n]) => h + n).join('')}</span>`;
+    return `<div class="meta${x.cobrada ? ' cobrada' : ''}">${pic(...d.pic)}<div class="t">${d.txt(x.meta)}<div class="barraR"><i style="width:${pct}%"></i><b>${x.n}/${x.meta}</b></div></div>${fin}</div>`;
+  }).join('');
+  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Metas del día</h2>
+    <div class="sub">Metas nuevas en ${faltaManana()}</div>
+    <div class="estrellas5">${[0, 1, 2, 3, 4].map(k => `<span class="${k < est ? 'on' : ''}">★</span>`).join('')}</div>${filas}
+    <div class="cofreMetas${todas && !m.cofre ? '' : ' no'}">${pic(COFRE_METAS.id, '🧰')}<div><b>${m.cofre ? '¡Ya abriste el cofre de hoy!' : 'Cofre del día'}</b>${m.cofre ? 'Mañana hay metas nuevas.'
+      : `Junta las 5 estrellas: trae ${textoPremio(ESPECIALES[COFRE_METAS.id].trae)} y ${FELIZ_MINUTOS} min de hora feliz 🎉`}</div><button class="cobrar" data-cofre="1">¡Abrir!</button></div></div>`;
   $('panel').classList.add('ver');
 }
-$('resenasBtn').addEventListener('click', abrirResenas);
+$('metasBtn').addEventListener('click', () => { SON.toc(); abrirMetas(); });
+
+// Regalo por entrar cada día seguido
+function revisarRacha() {
+  const hoy = claveDia();
+  if (S.racha && S.racha.dia === hoy) return;
+  const dias = S.racha && S.racha.dia === claveAyer() ? S.racha.dias % RACHA.length + 1 : 1;
+  S.racha = { dia: hoy, dias };
+  darPremio(RACHA[dias - 1]); dibujar();
+  abrirRacha();
+}
+function abrirRacha() {
+  const d = S.racha.dias, r = RACHA[d - 1];
+  const cajas = RACHA.map((x, k) => `<div class="dRacha${k === RACHA.length - 1 ? ' d7' : ''}${k + 1 < d ? ' ya' : ''}${k + 1 === d ? ' hoy' : ''}">Día ${k + 1}
+    <div class="ps">${picsPremio(x).map(([h, n]) => `<span>${h}${n ? `<b>${n}</b>` : ''}</span>`).join('')}</div></div>`).join('');
+  $('panel').innerHTML = `<div class="caja"><h2>¡Regalo de hoy!</h2>
+    <div class="sub">${d > 1 ? `¡Llevas ${d} días seguidos! 🔥 Vuelve mañana por el siguiente` : 'Entra cada día seguido: los regalos crecen hasta el día 7'}</div>
+    <div class="racha">${cajas}</div>
+    <div class="nota">Hoy: ${textoPremio(r)}${r.id ? '<br>(lo que no es energía, monedas o diamantes está en tu caja de regalos 🎁)' : ''}</div>
+    <button class="ajuste" data-racha="1">¡Recoger!</button></div>`;
+  $('panel').classList.add('ver'); SON.nivel();
+}
+
+// Turbo de los generadores (desde el nivel TURBO_DESDE): x1 → x2 → x4
+const turboActual = () => S.nivel >= TURBO_DESDE ? S.turbo || 1 : 1;
+$('turboBtn').addEventListener('click', () => {
+  S.turbo = TURBOS[(TURBOS.indexOf(turboActual()) + 1) % TURBOS.length];
+  SON.toc(); dibujar();
+  aviso(S.turbo === 1 ? 'Turbo apagado<br>Cada toque gasta 1 ⚡' : `Turbo x${S.turbo} ⚡<br>Cada toque gasta ${S.turbo} ⚡ y saca cosas<br>${S.turbo === 2 ? '1 nivel' : '2 niveles'} más alto`);
+});
+
+// Sin energía: cuánto falta para que se llene y la energía de la tienda a la mano
+function abrirSinEnergia(falta = 1) {
+  actualizarEnergia();
+  const sg = Math.max(0, SEGUNDOS_POR_ENERGIA - Math.floor((Date.now() - S.recarga) / 1000));
+  const llena = textoDuracion(Math.ceil(((ENERGIA_MAX - S.energia - 1) * SEGUNDOS_POR_ENERGIA + sg) / 60));
+  const arts = [0, 1].map(i => {
+    const a = precioTienda(i), [n, ico] = precioDe(a), alcanza = a.monedas ? S.monedas >= a.monedas : S.diamantes >= a.diamantes;
+    return `<div class="art">${pic('icono_energia', '⚡')}<small>+${a.energia} de energía</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`;
+  }).join('');
+  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>${S.energia < 1 ? '¡Sin energía!' : 'Falta energía'}</h2>
+    <div class="sub">${falta > 1 ? `El turbo x${falta} gasta ${falta} ⚡ por toque y tienes ${S.energia}.<br>` : ''}+1 ⚡ en ${Math.floor(sg / 60)}:${String(sg % 60).padStart(2, '0')} · se llena en ${llena}</div>
+    <div class="sinE">${arts}</div>
+    ${falta > 1 ? '<button class="ajuste" data-sinturbo="1">Apagar el turbo</button>' : ''}
+    <div class="nota">También ganas energía con las metas del día ★, el regalo diario y la hora feliz 🎉</div></div>`;
+  $('panel').classList.add('ver');
+}
+
+// Botones de las ventanas nuevas
+$('panel').addEventListener('click', e => {
+  const c = e.target.closest('[data-meta]');
+  if (c) {
+    const x = metasDeHoy().lista[+c.dataset.meta]; if (!x || x.cobrada || x.n < x.meta) return;
+    const r = c.getBoundingClientRect();
+    x.cobrada = true; darPremio(METAS[x.t].premio); SON.monedas(); dibujar(); abrirMetas(); chispas(-1, r);
+    return aviso(`⭐ ${estrellasMetas()}/5<br>${textoPremio(METAS[x.t].premio)}`);
+  }
+  const f = e.target.closest('[data-cofre]');
+  if (f) {
+    const m = metasDeHoy(); if (m.cofre || !m.lista.every(x => x.cobrada)) return;
+    const r = f.getBoundingClientRect();
+    m.cofre = true; darPremio(COFRE_METAS); SON.cofre(); $('panel').classList.remove('ver'); dibujar(); chispas(-1, r);
+    return aviso('¡Cofre del día! 🎁 Está en tu caja de regalos<br>¡Empezó la hora feliz! 🎉<br>Cada pedido te da energía');
+  }
+  if (e.target.closest('[data-racha]')) { const r = e.target.closest('[data-racha]').getBoundingClientRect(); $('panel').classList.remove('ver'); SON.cofre(); chispas(-1, r); return; }
+  if (e.target.closest('[data-sinturbo]')) { S.turbo = 1; $('panel').classList.remove('ver'); SON.toc(); dibujar(); return aviso('Turbo apagado<br>Cada toque gasta 1 ⚡'); }
+});
+
+// ¡Combo! Unir una vez tras otra sin parar (cada 5 seguidas, +2 de energía)
+const combo = { n: 0, hasta: 0 };
+function unio(i) {
+  contar('unir');
+  const ahora = Date.now();
+  combo.n = ahora < combo.hasta ? combo.n + 1 : 1; combo.hasta = ahora + 2500;
+  if (combo.n < 3) return;
+  const bono = combo.n % 5 === 0 ? 2 : 0;
+  if (bono) { S.energia += bono; dibujarBarra(); }
+  const r = celdaEl(i)?.getBoundingClientRect(); if (!r) return;
+  const t = document.createElement('div'); t.className = 'combo';
+  t.textContent = `¡Combo x${combo.n}!${bono ? ` +${bono} ⚡` : ''}`;
+  t.style.left = r.left + r.width / 2 + 'px'; t.style.top = r.top + 'px';
+  document.body.appendChild(t); setTimeout(() => t.remove(), 950);
+}
+
+// ---------- Línea de nivel y camino de niveles ----------
+// Lo nuevo que llega con un nivel (además de los regalos)
+function novedadesDeNivel(nv) {
+  const t = [], k = Object.keys(GEN_DESDE).find(x => GEN_DESDE[x] === nv && nv > 1);
+  if (k) t.push(`¡Generador nuevo: ${GENERADORES[k + '_4'].nombre}! Te pedirán ${cadenasDe(k).map(c => CADENAS[c].nombre).join(' y ')}.`);
+  if (nv > 1 && FILA_POR_NIVEL.some(x => x.desde === nv)) t.push('¡Llega un cliente más a la fila!');
+  if (nv === ESPECIAL_DESDE) t.push('Pedidos especiales que pagan 💎');
+  if (nv === TURBO_DESDE) t.push('Turbo para los generadores (x2 y x4) ⚡');
+  return t;
+}
+function dibujarFilaNivel() {
+  const m = xpNecesaria();
+  $('nivelBtn').style.setProperty('--p', Math.min(100, Math.round(100 * S.xp / m)) + '%');
+  $('nivelXP').textContent = `${S.xp}/${m}`;
+  const pr = $('nivelProx');
+  if (pr.dataset.nv !== String(S.nivel)) {  // el regalo del próximo nivel: el generador nuevo si llega uno, si no la caja
+    pr.dataset.nv = S.nivel;
+    const k = Object.keys(GEN_DESDE).find(x => GEN_DESDE[x] === S.nivel + 1);
+    pr.innerHTML = (k ? pic(k + '_4', GENERADORES[k + '_4'].emo) : pic('regalo_1', '🎁')) + `<small>Nv ${S.nivel + 1}</small>`;
+  }
+  $('metasN').textContent = `${estrellasMetas()}/5`;
+  $('metasBtn').classList.toggle('alerta', metasPorCobrar());
+  const tb = $('turboBtn'), t = turboActual();
+  tb.classList.toggle('ver', S.nivel >= TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
+  tb.textContent = `⚡x${t}`;
+  const fz = $('felizChip'), quedan = Math.ceil(((S.feliz || 0) - Date.now()) / 1000);
+  fz.classList.toggle('ver', quedan > 0);
+  if (quedan > 0) fz.textContent = `🎉 ${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`;
+}
+// Camino de niveles: lo que trae cada uno de los próximos niveles
+function abrirCamino() {
+  const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
+  const filas = Array.from({ length: 8 }, (_, k) => S.nivel + 1 + k).map((nv, k) => {
+    const regs = [[pic('icono_energia', '⚡'), '+50'], [pic('icono_diamante', '💎'), '+3'], ...regalosDeNivel(nv).map(o => [picDe(o), ''])]
+      .map(([h, n]) => `<span>${h}${n ? `<small>${n}</small>` : ''}</span>`).join('');
+    const nov = novedadesDeNivel(nv).map(x => `<span class="nov">${x}</span>`).join('');
+    return `<div class="paradaN${k ? '' : ' prox'}"><span class="est">${estrellaSVG}<b>${nv}</b></span><div class="regs">${k ? '' : `<div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>`}${regs}${nov}</div></div>`;
+  }).join('');
+  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Camino de niveles</h2>
+    <div class="sub">Nivel ${S.nivel} · te faltan ${m - S.xp} caritas felices 😊 para el ${S.nivel + 1}</div>
+    <div class="camino">${filas}</div>
+    <div class="nota">Las caritas se ganan sirviendo pedidos y arreglando la cafetería.</div></div>`;
+  $('panel').classList.add('ver');
+}
+$('nivelBtn').addEventListener('click', () => { SON.toc(); abrirCamino(); });
+
+// Al abrir, poco a poco se cargan todos los dibujos: así nada sale primero como emoji, y quedan guardados para jugar sin internet
+function precalentar() {
+  const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id)].filter(id => !imgEstado[id]);
+  let k = 0;
+  const sig = () => {
+    if (k >= ids.length) return;
+    const id = ids[k++], im = new Image();
+    im.onload = () => { imgEstado[id] = 'ok'; sig(); };
+    im.onerror = () => { imgEstado[id] = 'no'; sig(); };
+    im.src = `imagenes/${id}.png`;
+  };
+  for (let n = 0; n < 3; n++) sig();
+}
 
 // ---------- Inicio ----------
 S = cargar();
 llenarPedidos();
-CLIENTES.forEach((_, k) => llegada(k, 300 + k * 350));
 pintarAvatar();
 $('tienda').innerHTML = pic('icono_tienda', '🛒');
-$('resenasBtn').innerHTML = pic('icono_carita', '😊') + '<b id="resenasXP"></b>';
+$('icoCarita').innerHTML = pic('icono_carita', '😊');
 $('icoEnergia').innerHTML = pic('icono_energia', '⚡');
 $('icoMoneda').innerHTML = pic('icono_moneda', '🪙');
 $('icoDiamante').innerHTML = pic('icono_diamante', '💎');
@@ -2153,10 +2501,6 @@ $('batidorBtn').innerHTML = pic('boton_batidor', '🥄');
 document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue al dedo en coordenadas de pantalla
 document.documentElement.style.setProperty('--cols', COLS);
 escalar(); addEventListener('resize', escalar);
-// iPad en pantalla dividida o al cambiar de tamaño: si ahora toca el otro tablero (7×9 ↔ 8×8), se guarda y se vuelve a abrir
-let tModo; addEventListener('resize', () => { clearTimeout(tModo); tModo = setTimeout(() => {
-  if ((Math.min(innerWidth / 480, innerHeight / 900) > 1.05) !== TABLETA && !$('estilo').classList.contains('ver')) { guardar(); location.reload(); }
-}, 600); });
 new ResizeObserver(medir).observe($('zona'));
 if (document.fonts) document.fonts.ready.then(medir);
 setInterval(() => {
@@ -2190,7 +2534,11 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
   c.classList.add('fuera');
   if (!lento) $('cafeVista').animate([{ scale: '1.1', opacity: .6 }, { scale: '1', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.2,.7,.3,1)' });
   setTimeout(() => c.remove(), 500);
+  // Regalo del día (si es el primer rato de hoy) y, por detrás, el resto de los dibujos
+  setTimeout(() => { revisarRacha(); precalentar(); }, 900);
 })();
+// Al volver a la app (otro día o después de un rato): regalo del día, metas nuevas y la energía al día
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('carga')) { revisarRacha(); dibujar(); } });
 </script>
 </body>
 </html>
