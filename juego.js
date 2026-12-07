@@ -623,7 +623,7 @@ function escalar() {
   const vw = innerWidth, vh = innerHeight, k = Math.min(vw / 480, vh / (TABLETA ? 960 : 900)), app = $('app');
   if (k > 1.05) {
     ESC = k;
-    Object.assign(app.style, { position: 'absolute', left: '50%', top: '0', margin: '0', maxWidth: 'none', width: Math.min(600, vw / k) + 'px', height: vh / k + 'px', transformOrigin: 'top center', transform: `translateX(-50%) scale(${k})` });
+    Object.assign(app.style, { position: 'absolute', left: '50%', top: '0', margin: '0', maxWidth: 'none', width: Math.min(TABLETA ? 760 : 600, vw / k) + 'px', height: vh / k + 'px', transformOrigin: 'top center', transform: `translateX(-50%) scale(${k})` });
   } else { ESC = 1; app.removeAttribute('style'); }
   document.documentElement.style.setProperty('--esc', ESC);
 }
@@ -691,11 +691,10 @@ function marcarPedidos() {
     c.classList.toggle('ok', !!o && o.t === 'obj' && !o.bloq && set.has(`${o.c}_${o.l}`));
   });
 }
-// La barra de abajo: el dibujo y el texto se cambian solo si cambiaron (si se reemplaza la imagen, en iPhone parpadea)
-function ponerInfo(ico, resto) {
+// La barra de abajo: se cambia solo si cambió (si se reemplaza la moneda sin motivo, en iPhone parpadea)
+function ponerInfo(html) {
   const el = $('info');
-  if (el.dataset.ico !== ico || !el.firstElementChild) { el.innerHTML = `<div class="ico">${ico}</div><div class="resto"></div>`; el.dataset.ico = ico; }
-  const r = el.querySelector('.resto'); if (r.dataset.html !== resto) { r.innerHTML = resto; r.dataset.html = resto; }
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
 }
 function dibujar(animar = -1) {
   // Pedidos: cada puesto de la fila con quien lo pide (solo se cambia el puesto que cambió: nada parpadea ni salta)
@@ -746,13 +745,13 @@ function dibujar(animar = -1) {
   // Información
   const o = S.b[S.sel];
   if (!o) {
-    ponerInfo(pic(JUGADORA.id, '💡'), `<div class="txt"><b>Tu cafetería</b><span>Toca un objeto para ver qué es.</span></div>`);
+    ponerInfo(`<div class="txt"><div class="tit"><b>Tu cafetería</b></div><span>Toca un objeto para ver qué es.</span></div>`);
   } else if (o.bloq === 'caja') {
-    ponerInfo(pic('casilla_arena', '🏖️'), `<div class="txt"><b>Arena</b><span>Se destapa cuando liberas lo que tiene al lado.</span></div>`);
+    ponerInfo(`<div class="txt"><div class="tit"><b>Arena</b></div><span>Se destapa cuando liberas lo que tiene al lado.</span></div>`);
   } else {
     const d = datos(o); let txt;
     if (o.bloq) txt = 'Arrastra uno igual encima para sacarlo.';
-    else if (o.t === 'obj') txt = o.l < maxNivel(o.c) ? 'Une 2 iguales para subir.' : '¡Nivel máximo!';
+    else if (o.t === 'obj') txt = o.l < maxNivel(o.c) ? '<em>Une 2 iguales</em> para llegar al siguiente nivel.' : '¡Nivel máximo!';
     else if (esCofre(o)) txt = !o.listo ? `Toca otra vez para abrirlo (${duracion(ESPECIALES[o.id].segundos)}).` : Date.now() < o.listo ? 'Se está abriendo. Tócalo para abrirlo ya con 💎.' : '¡Listo! Tócalo otra vez para abrirlo.';
     else if (o.t === 'gen' && !produce(o.id)) txt = 'Une 2 iguales para que crezca. Desde el nivel 4 produce.';
     else if (o.t === 'gen' && GENERADORES[o.id].produce) txt = `Toca para sacar cosas (${turboActual()} ⚡${turboActual() > 1 ? ', turbo' : ''}).` + (GENERADORES[o.id].une ? ' Une 2 iguales para que dé más.' : '');
@@ -762,15 +761,14 @@ function dibujar(animar = -1) {
     else if (o.id === 'gema_arcoiris') txt = 'Arrástrala encima de un objeto para subirlo un nivel.';
     else if (ESPECIALES[o.id].trae) txt = 'Toca otra vez para abrirlo.';
     else { const e = ESPECIALES[o.id]; txt = (e.energia ? `Toca otra vez: +${e.energia} ⚡.` : e.monedas ? `Toca otra vez: +${e.monedas} 🪙.` : e.diamantes ? `Toca otra vez: +${e.diamantes} 💎.` : 'Tócalo otra vez para abrirla.') + (e.une ? ' Une 2 para más.' : ''); }
-    // El nombre va solo en el título; el nivel va en la línea de abajo (así cabe todo y la barra no crece)
+    // Título «Nombre (Nv. N)» con el botón i al lado; abajo, qué hacer; a la derecha, vender
     const nv = o.t === 'obj' ? o.l : o.t === 'gen' && GENERADORES[o.id].cadena ? o.n || 1 : o.t === 'gen' && familia(o.id, GENERADORES).length > 1 ? familia(o.id, GENERADORES).indexOf(o.id) + 1 : 0;
-    const antes = (o.bloq ? 'Envuelto · ' : '') + (nv ? `Nivel ${nv} · ` : '');
-    ponerInfo(pic(d.id, d.emo), `<div class="txt"><b>${d.nombre}</b><span>${antes}${txt}</span></div>
-      <button class="ver" data-i="${S.sel}" title="Ver qué da">i</button>
-      ${o.t === 'obj' && !o.bloq ? '<button id="vender" title="Vender">🗑️</button>' : ''}`);
+    ponerInfo(`<div class="txt"><div class="tit"><b>${d.nombre}</b>${nv ? `<i class="nv">(Nv. ${nv})</i>` : ''}<button class="ver" data-i="${S.sel}" title="Ver qué da">i</button></div><span>${o.bloq ? 'Envuelto · ' : ''}${txt}</span></div>
+      ${o.t === 'obj' && !o.bloq ? `<div class="venta"><small>Vender</small><button id="vender" title="Vender por ${o.l} monedas">${pic('icono_moneda', '🪙')}<b>+${o.l}</b></button></div>` : ''}`);
   }
-  const tit = document.querySelector('#info b');
-  if (tit && !tit.style.fontSize) for (let f = parseFloat(getComputedStyle(tit).fontSize); tit.scrollWidth > tit.clientWidth && f > 12; ) tit.style.fontSize = (f -= .5) + 'px';
+  // Si el nombre no cabe, se achica el título entero (nombre y nivel) antes de cortarlo
+  const tit = document.querySelector('#info .tit'), nom = tit && tit.querySelector('b');
+  if (nom && !tit.style.fontSize) for (let f = parseFloat(getComputedStyle(tit).fontSize); nom.scrollWidth > nom.clientWidth && f > 11; ) tit.style.fontSize = (f -= .5) + 'px';
   globoDorado();
   dibujarRegalos();
   dibujarGuia();
@@ -844,7 +842,7 @@ $('regalos').addEventListener('click', () => {
 
 function medir() {
   const z = $('zona'), w = z.clientWidth - 12, h = z.clientHeight - 22;  // quita el relleno de #zona (16 arriba, 6 abajo)
-  const cell = Math.floor(Math.min((w - 14 - 3 * (COLS - 1)) / COLS, (h - 14 - 3 * (FILAS - 1)) / FILAS));
+  const cell = Math.floor(Math.min((w - 6 - (COLS - 1)) / COLS, (h - 6 - (FILAS - 1)) / FILAS));  // 3 de relleno por lado y 1 de línea
   document.documentElement.style.setProperty('--cell', Math.max(24, cell) + 'px');
 }
 
