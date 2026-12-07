@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.24 · 7 dic 2026';
+const VERSION = '2.25 · 7 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -93,7 +93,24 @@ const PEDIDOS_POR_NIVEL = [
   { desde: 28, cant: [2, 3, 3],    min: 5, max: 9 },
 ];
 // Pedido especial: desde este nivel, 1 de cada 4 clientes pide algo más alto de lo normal y paga diamantes
-const ESPECIAL_DESDE = 5, ESPECIAL_PROB = .25;
+const ESPECIAL_DESDE = 5;
+// ---------- Dificultad: que no sea ni muy fácil ni imposible ----------
+// Cada pedido cuesta cierta energía en armarse (aprox.). Hay 3 tipos:
+//   fácil  = victoria rápida (siempre hay al menos uno en la fila)
+//   normal = lo de todos los días
+//   reto   = cuesta más, su bandeja brilla y paga 1 💎 y 25 % más monedas (desde ESPECIAL_DESDE)
+// Rangos de energía por pedido según el nivel de la jugadora. El reto nunca pasa de la mitad de la barra llena.
+const DIFICULTAD = [
+  { desde: 1,  facil: [2, 5],  normal: [4, 10],  reto: [9, 16] },
+  { desde: 5,  facil: [3, 8],  normal: [8, 18],  reto: [16, 28] },
+  { desde: 10, facil: [5, 12], normal: [12, 26], reto: [24, 40] },
+  { desde: 18, facil: [6, 15], normal: [15, 32], reto: [30, 50] },
+];
+const MEZCLA = { facil: 30, normal: 55, reto: 15 };  // de cada 100 pedidos nuevos, cuántos de cada tipo
+// Cuánto rinde un toque al generador (en piezas de nivel 1): crece con el nivel porque los generadores crecen
+const RINDE_TOQUE = nv => Math.min(2.2, 1 + nv * 0.07);
+// Propina sorpresa: de vez en cuando, al servir, el cliente deja algo extra (monedas, energía o un diamante)
+const PROPINA_PROB = 0.12;
 // Clientes en la fila según el nivel: al empezar solo 2, y van llegando más al subir (en el celular se ven 3 a la vez)
 const FILA_POR_NIVEL = [{ desde: 1, n: 2 }, { desde: 3, n: 3 }, { desde: 8, n: 4 }, { desde: 15, n: 5 }];
 // Turbo de los generadores: desde este nivel cada toque puede gastar 2 o 4 de energía para sacar cosas 1 o 2 niveles más altas

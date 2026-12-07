@@ -55,6 +55,14 @@ En `config.js` → `PEDIDOS_POR_NIVEL`:
 
 Cada comida de un pedido sale de una cadena distinta, así nunca se repite.
 
+### Hacer el juego más fácil o más difícil
+En `config.js`:
+- `DIFICULTAD` dice cuánta energía cuesta un pedido **fácil**, **normal** o **reto** según el nivel. Súbelos para que sea más difícil y bájalos para que sea más fácil. El reto no debería pasar de la mitad de la barra llena.
+- `MEZCLA` dice cuántos de cada tipo salen. Siempre hay al menos un pedido fácil en la fila.
+- `PROPINA_PROB` es qué tan seguido llega una propina sorpresa al servir (0.12 = 12 %).
+
+Las pruebas avisan si un pedido llega a costar más de la mitad de la barra.
+
 ### Cambiar precios de la tienda
 En `config.js` → `TIENDA`: `monedas` o `diamantes` es el precio y `porDia` es cuántas veces se puede comprar al día.
 

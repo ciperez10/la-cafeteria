@@ -227,31 +227,50 @@ function actualizarEnergia() {
 // ---------- Pedidos ----------
 const azar = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const xpNecesaria = () => 5 + S.nivel * 5;
+// Energía aproximada que cuesta armar un pedido (cada nivel pide el doble del anterior)
+const costoPedido = (items, nv = S.nivel) => items.reduce((s, i) => s + Math.pow(2, i.l - 1), 0) / RINDE_TOQUE(nv);
+// Tipo del pedido nuevo (DIFICULTAD y MEZCLA en config.js). Si en la fila no hay uno fácil, este lo es
+function tipoNuevo() {
+  if (!(S.pedidos || []).some(p => p && p.tipo === 'facil')) return 'facil';
+  const reto = S.nivel >= ESPECIAL_DESDE ? MEZCLA.reto : 0;
+  let x = Math.random() * (MEZCLA.facil + MEZCLA.normal + reto);
+  return (x -= MEZCLA.facil) < 0 ? 'facil' : (x -= MEZCLA.normal) < 0 ? 'normal' : 'reto';
+}
 function nuevoPedido() {
-  const r = PEDIDOS_POR_NIVEL.filter(x => S.nivel >= x.desde).pop();
-  // Cada cosa del pedido sale de una cadena distinta: así un cliente nunca pide lo mismo dos veces
-  // (si hay pocas cadenas abiertas, el pedido trae menos cosas)
-  const cadenas = cadenasAbiertas().sort(() => Math.random() - .5), items = [];
-  const cant = Math.min(r.cant[azar(0, r.cant.length - 1)], cadenas.length);
+  const r = PEDIDOS_POR_NIVEL.filter(x => S.nivel >= x.desde).pop(), tipo = tipoNuevo();
+  const [lo, hi] = DIFICULTAD.filter(x => S.nivel >= x.desde).pop()[tipo];
   // Evita que dos clientes pidan exactamente lo mismo
   const yaPedido = new Set((S.pedidos || []).filter(Boolean).flatMap(p => p.items.map(i => `${i.c}_${i.l}`)));
-  const especial = S.nivel >= ESPECIAL_DESDE && Math.random() < ESPECIAL_PROB;
-  for (let k = 0; k < cant; k++) {
-    let it, intentos = 0;
-    do {
-      const c = cadenas[k];
-      // Los niveles bajos salen más seguido que los altos; el especial pide algo más alto (hasta 2 niveles más antes del nivel 10, hasta 4 después)
-      const l = especial && k === 0 ? azar(r.max + 1, r.max + (S.nivel < 10 ? 2 : 4)) : r.min + Math.floor(Math.pow(Math.random(), 1.5) * (r.max - r.min + 1));
-      it = { c, l: Math.min(l, maxNivel(c)) };  // nunca más alto de lo que tiene su cadena
-    } while (yaPedido.has(`${it.c}_${it.l}`) && ++intentos < 20);
-    yaPedido.add(`${it.c}_${it.l}`); items.push(it);
+  // Niveles que se pueden pedir: el fácil puede bajar 2, el reto puede subir 2 (4 desde el nivel 10)
+  const desde = Math.max(1, r.min - (tipo === 'facil' ? 2 : 0)), hasta = r.max + (tipo === 'reto' ? (S.nivel < 10 ? 2 : 4) : 0);
+  // Se arman varios pedidos al azar y se queda el que cuesta lo justo para su tipo
+  let items = null, dist = Infinity;
+  for (let t = 0; t < 40 && dist > 0; t++) {
+    // Cada cosa sale de una cadena distinta: así un cliente nunca pide lo mismo dos veces
+    // (si hay pocas cadenas abiertas, el pedido trae menos cosas)
+    const cadenas = cadenasAbiertas().sort(() => Math.random() - .5), prueba = [], usados = new Set(yaPedido);
+    const cant = Math.min(r.cant[azar(0, r.cant.length - 1)], cadenas.length);
+    for (let k = 0; k < cant; k++) {
+      let it, intentos = 0;
+      do {
+        // Los niveles bajos salen más seguido que los altos; nunca más alto de lo que tiene su cadena
+        const l = desde + Math.floor(Math.pow(Math.random(), 1.5) * (hasta - desde + 1));
+        it = { c: cadenas[k], l: Math.min(l, maxNivel(cadenas[k])) };
+      } while (usados.has(`${it.c}_${it.l}`) && ++intentos < 20);
+      usados.add(`${it.c}_${it.l}`); prueba.push(it);
+    }
+    const e = costoPedido(prueba), d = e < lo ? lo - e : e > hi ? e - hi : 0;
+    if (d < dist) { dist = d; items = prueba; }
   }
-  // Pedidos de varias cosas pagan un 20 % extra
-  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 2, 0) * (cant > 1 ? 1.2 : 1));
+  // Tope firme: nunca más de media barra de energía (se baja la comida más cara hasta que quepa)
+  while (costoPedido(items) > ENERGIA_MAX / 2) { const m = items.reduce((a, i) => i.l > a.l ? i : a); if (m.l <= 1) break; m.l--; }
+  const cant = items.length, especial = tipo === 'reto' && S.nivel >= ESPECIAL_DESDE;
+  // Pedidos de varias cosas pagan un 20 % extra; el reto, un 25 % más
+  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 2, 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1));
   const xp = items.reduce((s, i) => s + i.l, 0);
   // Lo de nivel 6 en adelante paga diamantes (más mientras más alto)
   const diamantes = items.reduce((s, i) => s + Math.max(0, i.l - 5), 0) + (especial ? 1 : 0);
-  return { items, monedas, xp, diamantes, especial, q: quienLlega() };
+  return { items, monedas, xp, diamantes, especial, tipo, q: quienLlega() };
 }
 // ---------- La fila de clientes ----------
 // Cuántos puestos tiene la fila en este nivel (FILA_POR_NIVEL)
@@ -305,6 +324,15 @@ function servir(k) {
     if (p.diamantes) { const dd = $('icoDiamante').getBoundingClientRect();
       for (let n = 0; n < Math.min(5, p.diamantes); n++) vuela(pic('icono_diamante', '💎'), band, dd, { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 560, retraso: 520 + n * 90 }).then(() => saltaPill($('icoDiamante'))); } }
   S.monedas += p.monedas; S.diamantes += p.diamantes || 0;
+  // Propina sorpresa (PROPINA_PROB): no se sabe cuándo llega, por eso da gusto
+  let propina = '';
+  if (Math.random() < PROPINA_PROB) {
+    const t = azar(1, 3);
+    if (t === 1) { S.monedas += p.monedas; propina = `<br>¡Propina sorpresa! +${p.monedas} 🪙`; }
+    else if (t === 2) { S.regalos.push({ t: 'esp', id: 'energia_2' }); propina = '<br>¡Propina sorpresa! ⚡ en tus regalos'; }
+    else { S.diamantes += 1; propina = '<br>¡Propina sorpresa! +1 💎'; }
+    setTimeout(SON.sorpresa, 500);
+  }
   // Hora feliz: cada cosa del pedido da energía extra (vuela al contador de energía)
   const extraE = felizActiva() ? FELIZ_ENERGIA * p.items.length : 0;
   if (extraE) { S.energia += extraE;
@@ -315,7 +343,7 @@ function servir(k) {
     if (band) vuela(picEmo('💧'), band, $('tarjMini').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
       .then(() => { const b = $('tarjMini'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }); }
   S.pedidos[k] = null; saliendo[k] = p.q;
-  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}`);
+  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}${propina}`);
   contar('servir'); contar('monedas', p.monedas);
   sumarXP(p.xp);
   guia('sirve');
