@@ -3,6 +3,9 @@
 !/.gitignore
 !/.nojekyll
 !/index.html
+!/estilos.css
+!/config.js
+!/juego.js
 !/manifest.webmanifest
 !/sw.js
 # Guía para los chats de Claude (en la PC o en la nube)

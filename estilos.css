@@ -1,0 +1,650 @@
+/* La Cafetería: cómo se ve todo. Las medidas que cambian por aparato están en :root y en los @media del final */
+/* VOICE: juego de celular alegre y cálido
+   IDEA: cafetería caribeña frente al mar; el tablero es una bandeja de madera
+   PICTURE: toldo de rayas, mar y mostrador arriba; tablero de madera abajo
+   COLOUR: turquesa del mar (dominante), madera (apoyo), coral (acento)
+   TYPE: Fredoka redondeada para todo */
+:root{--cell:52px;--mar:#17808f;--mar2:#0e5866;--madera:#9a5c31;--madera2:#6e3c1b;--arena:#f8e8cb;--arena2:#f1dcb6;--coral:#ff6b57;--tinta:#4a2a14;--turq:#1fb5a6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--mar2);font-family:Fredoka,"Baloo 2",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tinta);overflow:hidden;touch-action:none}
+button{font-family:inherit}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1c8c9b,var(--mar2) 75%);overflow:hidden;box-shadow:0 0 40px #0006}
+/* iPad acostado o pantalla ancha: a los lados se ve el parque, oscurecido, en vez de un color plano */
+body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) center/cover}
+
+/* Imagen o emoji de respaldo */
+.pic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;line-height:1}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pic.hasimg .emo{display:none}
+#premio .nuevoGen{display:inline-block;margin-top:6px;color:#e0581f}
+/* Energía: burbuja dorada con el rayo y el número */
+.pic.burbujaE{container-type:size}
+.pic.burbujaE>i{position:relative;display:block;width:min(94cqw,94cqh);aspect-ratio:1;border-radius:50%;container-type:size;background:radial-gradient(circle at 50% 40%,#fffcf0c0 0,#fff7e2a0 40%,#fff0cc70 70%,#fff6e0a8 100%);box-shadow:inset 0 0 0 2px #ffffffb8,inset 0 0 9px #ffffffa0,inset 0 -4px 7px #e2b45f33,0 1px 3px #00000026}
+.pic.burbujaE>i>.pic{position:absolute;left:14%;top:4%;width:72%;height:72%}
+.pic.burbujaE.dia b{-webkit-text-stroke-color:#1f4f9a}
+.pic.burbujaE b{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-size:38cqw;line-height:1;font-weight:700;color:#fff;-webkit-text-stroke:.14em #8a4a12;paint-order:stroke fill;font-family:inherit}
+/* Globo con lo que trae el cofre dorado */
+#globoCofre{position:absolute;display:none;gap:6px;padding:8px;background:#fff;border-radius:16px;box-shadow:0 6px 18px #0006;z-index:55;pointer-events:none;transform:translate(-50%,calc(-100% - 10px))}
+#globoCofre.ver{display:flex}
+#globoCofre::after{content:'';position:absolute;left:var(--fl,50%);bottom:-9px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#fff}
+#globoCofre div{width:58px;padding:4px 2px 6px;border-radius:12px;background:#f4ede3;text-align:center}
+#globoCofre b{display:block;font-size:15px;color:#e0a100;-webkit-text-stroke:.5px #9a6b00}
+#globoCofre div:last-child b{color:#e2457a;-webkit-text-stroke-color:#9c1f4d}
+#globoCofre .pic{width:44px;height:40px;font-size:32px;filter:drop-shadow(1px 2px 2px #0004)}
+
+/* Escena de arriba: toldo, cielo, mar y mostrador */
+#escena{position:relative;z-index:2;flex:0 0 auto;padding:28px 8px 24px;
+  background:url(imagenes/fondo.jpg) center 70%/cover,
+  linear-gradient(#86d9f0 0%,#c8f2fb 46%,#3cc0d2 46%,#2aa5bb 62%,#f7e2bb 62%)}
+#escena{--toldo:var(--turq)}
+#escena.deco-toldo{--toldo:var(--coral)}
+#escena::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,var(--toldo) 0 24px,#fff 24px 48px)}
+#escena::after{content:"";position:absolute;left:0;right:0;top:16px;height:10px;background:radial-gradient(circle at 12px 0,var(--toldo) 11px,transparent 12px) 0 0/48px 10px repeat-x,radial-gradient(circle at 12px 0,#fff 11px,transparent 12px) 24px 0/48px 10px repeat-x}
+#barra{position:relative;z-index:2;display:flex;align-items:center;gap:6px;margin-top:-4px}
+@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
+#avatar{--marco:#8fb8ff;position:relative;width:50px;height:50px;padding:4px;border-radius:14px;background:var(--marco);box-shadow:0 0 0 2px #fff,0 3px 0 2px #0003;font-size:32px;flex:0 0 auto}
+#avatar .pic{border-radius:10px;overflow:hidden;background:linear-gradient(#e9fbff,#bfe9f5)}
+#estrellaNivel{position:absolute;left:-11px;bottom:-11px;width:30px;height:30px;filter:drop-shadow(0 2px 1px #0004);z-index:1}
+#estrellaNivel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#nivel{position:absolute;inset:3px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;-webkit-text-stroke:3px #1c4f9c;paint-order:stroke fill}
+.pill{display:flex;align-items:center;gap:4px;background:linear-gradient(#fff,#f6ecdc);border:2px solid #fff;border-radius:18px;padding:2px 6px 2px 3px;font-weight:700;font-size:17px;box-shadow:inset 0 -3px 0 #0000000f,0 3px 0 #00000030;flex:1 1 0;min-width:0;height:38px}
+.pill .ico{width:28px;height:28px;font-size:22px;flex:0 0 auto;filter:drop-shadow(0 2px 1px #0003)}
+.pill small{display:block;font-size:10px;color:#d88400;font-weight:600;margin-top:-3px}
+.pill .mas{margin-left:auto;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;font-weight:700;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 #2b7a1d;padding:0}
+#avatar{cursor:pointer}
+/* Tienda (carrito) en la esquina y, debajo, el medidor de caritas (reseñas de los clientes) */
+#tienda{background:linear-gradient(#fff,#f6ecdc);border:2px solid #fff;border-radius:12px;width:40px;height:40px;font-size:24px;cursor:pointer;box-shadow:0 3px 0 #0003;flex:0 0 auto;padding:3px}
+/* Botones redondos arriba: a la izquierda la hora feliz; a la derecha caritas del nivel y turbo */
+#filaNivel{position:relative;z-index:3;height:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 2px 0 30px}
+#filaNivel .grupo{display:flex;align-items:flex-start;gap:8px}
+#app.cafe #filaNivel{pointer-events:auto}
+.redondo{position:relative;flex:0 0 auto;width:36px;height:36px;margin-top:5px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.redondo .ico{width:26px;height:26px;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 1px #0004)}
+.redondo>b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:30px;padding:0 4px;border-radius:7px;background:#1d2b37d9;color:#fff;font-size:10.5px;font-weight:700;line-height:14px;text-align:center;white-space:nowrap}
+#nivelBtn{background:linear-gradient(#ffe07a,#f5a623)}
+#nivelBtn.sube{animation:pillSalta .35s ease-out}
+.redondo.sube{animation:pillSalta .35s ease-out}
+#felizChip{display:none;background:linear-gradient(#ffd86b,#f5a623);cursor:default}
+#turboBtn.bloq{filter:grayscale(1);opacity:.8}
+#turboBtn.bloq::after{content:"🔒";position:absolute;right:-7px;bottom:-7px;font-size:12px;-webkit-text-stroke:0}
+#felizChip.ver{display:flex}
+/* Tarjetas de eventos (metas del día, tesoros de la marea y pase de temporada) con marco y reloj: en la vista de unir van en fila
+   a la izquierda de los clientes; en la cafetería, debajo de la foto */
+#filaClientes{position:relative;--altoCli:154px;--anchoEv:calc(var(--altoCli) * 1.128 + 12px)}
+#filaClientes #clientes{padding-left:var(--anchoEv);scroll-padding-left:var(--anchoEv)}
+#filaClientes #clientes::before{display:none}  /* con pocos clientes quedan pegados a las tarjetas, no en el centro */
+#eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) * .47)}
+#app.cafe #eventos{left:30px;top:4px;bottom:auto;gap:8px;pointer-events:auto;--h:77.5px}
+.tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:432/540;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
+#tarjMetas{background-image:url(imagenes/tarjeta_metas.webp)}
+#tarjMini{background-image:url(imagenes/tarjeta_tesoros.webp)}
+#tarjPase{background-image:url(imagenes/tarjeta_pase.webp)}
+.tarjeta .tiempo{position:absolute;left:10.65%;width:78.7%;top:77.8%;height:13.5%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--h) * .136);font-weight:700;line-height:1;-webkit-text-stroke:2.5px #0006;paint-order:stroke fill;white-space:nowrap}
+.tarjeta .cuenta{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
+#tarjMetas .cuenta{background:#f0a020}
+.tarjeta .cuenta:empty{display:none}
+.tarjeta.alerta{animation:late .8s infinite alternate}
+.tarjeta.alerta .cuenta{background:var(--coral)}
+.tarjeta.bloq{filter:grayscale(1) drop-shadow(0 3px 2px #0004);opacity:.85}
+.tarjeta.sube{animation:pillSalta .35s ease-out}
+/* Turbo de los generadores: cuadradito como un botón, x1 gris, x2 azul, x4 naranja */
+#turboBtn{display:block;position:relative;flex:0 0 auto;width:36px;height:36px;margin-top:5px;padding:0;border-radius:11px;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;color:#fff;-webkit-text-stroke:3px #0005;paint-order:stroke fill;background:linear-gradient(#8a98a4,#5d6a75)}
+#turboBtn.x2{background:linear-gradient(#5fd0ff,#2a8ee0)}
+#turboBtn.x4{background:linear-gradient(#ff9a5a,#e0452f);box-shadow:0 3px 0 #0003,0 0 10px 2px #ffb21f99}
+/* ¡Combo! cuando se une rápido una vez tras otra */
+.combo{position:fixed;z-index:57;pointer-events:none;white-space:nowrap;font-weight:700;font-size:calc(22px * var(--esc,1));color:#fff;-webkit-text-stroke:calc(5px * var(--esc,1)) #e0452f;paint-order:stroke fill;animation:combo .95s ease-out forwards}
+@keyframes combo{0%{transform:translate(-50%,-30%) scale(.4);opacity:0}18%{transform:translate(-50%,-75%) scale(1.15);opacity:1}30%{transform:translate(-50%,-80%) scale(1)}100%{transform:translate(-50%,-170%);opacity:0}}
+
+/* Clientes detrás del mostrador: pedido en la bandeja, lo que pagan al lado */
+#clientes{position:relative;z-index:1;display:flex;gap:4px;margin-top:40px;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;scrollbar-width:none}
+#clientes::-webkit-scrollbar{display:none}
+.cliente{position:relative;flex:0 0 calc((100% - 8px) / 3);min-width:0;height:154px;scroll-snap-align:start}
+/* Con pocos clientes quedan en el centro (los bordes invisibles empujan igual sin importar el orden); con más de 3 se asoma el siguiente para que se note que hay más */
+#clientes::before,#clientes::after{content:"";flex:0 0 0;margin:auto}#clientes::before{order:-1}#clientes::after{order:999}
+#clientes.muchos .cliente{flex-basis:calc((100% - 12px) / 3.3)}
+/* Al lado de las tarjetas: en tableta 2 clientes a la vista, en teléfono 1; el siguiente siempre se asoma un poquito.
+   Así la bandeja es ancha y 3 cosas se ven del mismo tamaño que 1 */
+#filaClientes #clientes .cliente{flex-basis:calc((100% - 26px) / 2)}
+@media (max-width:599px){#filaClientes #clientes .cliente{flex-basis:calc(100% - 22px)}}
+/* iPad: clientes más bajitos y 3 a la vista, para que el tablero de 7 × 9 quede grande. Las cosas de la bandeja
+   son un poco más chicas, así 1, 2 o 3 se ven siempre del mismo tamaño */
+html.tableta #clientes{margin-top:44px}
+html.tableta .cliente{height:120px}html.tableta #filaClientes{--altoCli:120px}
+html.tableta .cliente .cara{font-size:56px}
+html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)}
+/* El que ya recibió su pedido salta de alegría y se va; el puesto vacío espera al siguiente */
+.cliente.sale .cara .pic{animation:feliz .7s ease-out}
+.cliente.sale .cara{animation:saleCli .45s ease-in .8s forwards}
+@keyframes saleCli{to{transform:translateY(55%);opacity:0}}
+.cliente .cara{position:absolute;left:0;right:0;top:0;bottom:40px;font-size:72px;line-height:1;clip-path:inset(-30px -30px 0 -30px)}
+.cliente .cara .pic{align-items:flex-end}
+.cliente .cara .emo{margin-bottom:0}
+/* La foto se ve de cara y pecho; lo de abajo queda tras el mostrador */
+.cliente .cara .pic img{inset:auto;left:50%;transform:translateX(-50%);top:4px;width:auto;height:calc(100% - 4px);max-width:none;filter:drop-shadow(0 3px 3px #0003)}
+.cliente .cara.voltear .pic img{transform:translateX(-50%) scaleX(-1)}
+.cliente .premios{position:absolute;right:0;bottom:56px;display:flex;flex-direction:column;align-items:stretch;gap:3px;z-index:2}
+.cliente .chip{display:flex;align-items:center;gap:3px;min-width:54px;height:22px;padding:0 8px 0 3px;overflow:hidden;border-radius:11px;background:#1d2b37a6;border:1.5px solid #ffffff59;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-size:15px;font-weight:700;color:#fff;-webkit-text-stroke:3px #1d2b37;paint-order:stroke fill;white-space:nowrap;box-shadow:0 2px 4px #0003}
+/* la ficha que resalta: las caritas felices (reseñas) */
+.cliente .chip.xp{background:linear-gradient(#a57bffd9,#7449dcd9);border-color:#e9dcffd9;-webkit-text-stroke-color:#4b2a9e}
+.cliente .chip.diam{background:linear-gradient(#5fd0ffd9,#2a8ee0d9);border-color:#d8f3ffd9;-webkit-text-stroke-color:#1b5a9e}
+/* Pedido especial: pide algo de nivel alto y paga diamantes; su bandeja brilla */
+.cliente.especial .bandeja{filter:drop-shadow(0 0 5px #7fd8ff) drop-shadow(0 3px 2px #0003)}
+.cliente .chip .pic{width:17px;height:17px;font-size:14px;flex:0 0 auto;-webkit-text-stroke:0;filter:drop-shadow(0 1px 1px #0005)}
+.cliente .nom{position:absolute;left:3px;bottom:41px;z-index:2;font-size:10px;font-weight:600;color:#fff;background:var(--mar);border:2px solid #fff;border-radius:9px;padding:0 6px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.cliente .bandeja{position:absolute;left:0;right:0;bottom:0;height:42px;border:11px solid transparent;border-image:url(imagenes/bandeja.png) 40 fill / 11px stretch;filter:drop-shadow(0 3px 2px #0003);display:flex;align-items:flex-end;justify-content:center;gap:1px;z-index:1}
+/* Como máximo 3 comidas por pedido: cada una ocupa un tercio de la bandeja (casi sin espacio entre ellas) y se para
+   encima, un poco más grande que su lugar. Con 1 o 2 se ven del mismo tamaño que con 3 */
+.cliente{container-type:inline-size;--obj:60px}
+.cliente .obj{--tam:min(var(--obj), calc((100cqw - 24px) / 3));position:relative;flex:0 0 auto;width:var(--tam);height:var(--tam);margin-bottom:-5px;font-size:calc(var(--tam) * .75);cursor:pointer}
+.cliente .obj .pic{filter:drop-shadow(2px 4px 2px #00000073);transform:scale(1.14);transform-origin:50% 90%}
+.cliente .obj.ok::after,.celda.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:linear-gradient(#5fd85f,#2fae2f);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 0 #0003}
+.cliente .servir{position:absolute;left:-1px;bottom:54px;z-index:3;transform-origin:30% 50%;background:linear-gradient(#ff8a72,var(--coral));color:#fff;border:2px solid #fff;border-radius:12px;padding:3px 9px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #c9432f;animation:late .8s infinite alternate;white-space:nowrap}
+.cliente .espera{font-size:18px;color:#bbb}
+@keyframes late{to{transform:scale(1.08)}}
+
+/* Tablero: bandeja de madera */
+#zona{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:0;padding:16px 6px 6px;overflow:hidden}
+#tablero{display:grid;grid-template-columns:repeat(var(--cols,7),var(--cell));gap:3px;padding:7px;background:linear-gradient(#b0703f,#8a512b);border-radius:18px;box-shadow:inset 0 2px 0 #d29a68,inset 0 -2px 0 #6e3c1b,0 5px 0 var(--madera2),0 12px 20px #0005}
+/* Casillas de playa: agua libre; las tapadas son arena; las envueltas, poca arena con telaraña */
+.celda{position:relative;width:var(--cell);height:var(--cell);background:url(imagenes/casilla_vacia.png) center/100% 100%;border-radius:10px;font-size:calc(var(--cell)*.64);cursor:pointer}
+.celda:nth-child(2n){background-image:linear-gradient(#ffffff1f,#ffffff1f),url(imagenes/casilla_vacia.png)}
+/* Sombra como la referencia: oscura y suave, cae abajo a la derecha (proporcional a la casilla) */
+.celda .pic{filter:drop-shadow(calc(var(--cell) * .05) calc(var(--cell) * .075) calc(var(--cell) * .045) #00000080);transition:transform .12s}
+.celda.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--turq),0 0 14px 6px #1fb5a688;z-index:2}
+.celda.sel .pic{transform:scale(1.1)}
+.celda.arrastre .pic{opacity:.25}
+.celda.gen{background:radial-gradient(circle at 50% 40%,#fff8dc,#ffd27a 70%,#f5b54a);animation:brillo 1.6s ease-in-out infinite alternate}
+@keyframes brillo{to{box-shadow:inset 0 -3px 0 #0000001a,0 0 10px 2px #ffd27acc}}
+/* Rayo en la esquina: así se distingue un generador de un objeto */
+.celda.gen::before{content:"";position:absolute;right:2px;bottom:2px;width:calc(var(--cell)*.3);height:calc(var(--cell)*.3);background:url(imagenes/rayo_generador.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(1px 2px 1px #0005);z-index:3;pointer-events:none}
+.celda .etq{position:absolute;left:2px;top:2px;min-width:calc(var(--cell)*.3);height:calc(var(--cell)*.3);padding:0 3px;border-radius:9px;background:#ffffffd9;font-size:calc(var(--cell)*.2);font-weight:700;color:var(--mar);display:flex;align-items:center;justify-content:center;line-height:1}
+.celda .etq.gen{color:#fff;background:linear-gradient(#ff8a72,var(--coral))}
+.celda.pop .pic{animation:pop .35s ease-out}
+/* Especiales del tablero: burbuja crema transparente, más pequeña que la casilla, con el objeto adentro */
+.celda.esp::before{content:"";position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fffcf0c0 0,#fff7e2a0 40%,#fff0cc70 70%,#fff6e0a8 100%);box-shadow:inset 0 0 0 2px #ffffffb8,inset 0 0 9px #ffffffa0,inset 0 -4px 7px #e2b45f33,0 1px 3px #00000026;pointer-events:none}
+.celda.esp>.pic{z-index:1;scale:.78}
+.celda.esp>.pic.burbujaE{scale:.86}
+.celda.esp .burbujaE>i{background:none;box-shadow:none}
+.celda.esp.envuelto::before{opacity:.75}
+.celda.sacude{animation:sacude .3s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes sacude{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#fantasma{position:fixed;pointer-events:none;z-index:50;width:calc(var(--cell)*var(--esc,1));height:calc(var(--cell)*var(--esc,1));font-size:calc(var(--cell)*var(--esc,1)*.72);transform:translate(-50%,-60%) scale(1.2);filter:drop-shadow(0 8px 6px #0006);display:none}
+.chispa{position:fixed;z-index:55;pointer-events:none;color:#fff6a8;font-size:16px;text-shadow:0 0 6px #ffd24a;animation:chispa .6s ease-out forwards}
+@keyframes chispa{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
+
+/* Abajo: botón de tareas + barra de información */
+#abajo{flex:0 0 auto;display:flex;align-items:stretch;gap:6px;margin:0 8px max(10px, env(safe-area-inset-bottom))}
+#tareasBtn{position:relative;flex:0 0 auto;width:62px;border-radius:18px;background:linear-gradient(#5ee0d0,var(--turq));border:3px solid #fff;box-shadow:0 4px 0 #12786e;font-size:30px;padding:2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700}
+#tareasBtn .pic{height:auto;flex:1 1 auto;filter:drop-shadow(0 2px 1px #0003)}
+#tareasBtn small{font-size:11px;line-height:1;margin-bottom:2px}
+#tareasBtn.alerta::after,#modoBtn.alerta::after{content:"!";position:absolute;right:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;font-size:14px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;animation:late .8s infinite alternate}
+/* Ventana de tareas */
+#panel .pide{display:flex;align-items:center;gap:10px;margin:4px 0;text-align:left}
+#panel .retrato{position:relative;width:84px;height:84px;flex:0 0 auto;border-radius:50%;background:radial-gradient(#fff,#d8f3ef);border:4px solid var(--turq);overflow:hidden;font-size:54px}
+#panel .retrato .pic img{inset:auto;top:-4px;left:50%;transform:translateX(-50%);width:auto;height:114%;max-width:none}
+#panel .pide .globo{flex:1 1 auto;background:#e6f6fb;border-radius:14px;padding:10px 12px;font-weight:600;font-size:15px;line-height:1.3;color:var(--tinta)}
+#panel .hacer{display:inline-flex;align-items:center;gap:6px;margin:14px auto 2px;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:16px;padding:9px 28px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
+#panel .hacer .pic{width:24px;height:24px;font-size:20px}
+#panel .hacer.falta{filter:grayscale(.7);opacity:.85}
+#panel .dia{display:flex;align-items:center;gap:8px;margin-top:16px;border-top:2px dashed #e7d3b3;padding-top:12px}
+#panel .cal{width:46px;flex:0 0 auto;background:#fff;border:3px solid var(--coral);border-radius:10px;font-size:11px;font-weight:700;color:var(--coral);line-height:1.1;padding:2px 0}
+#panel .cal b{display:block;font-size:22px;color:var(--tinta)}
+#panel .barraDia{flex:1 1 auto;display:flex;gap:3px;background:#e7d3b3;border-radius:10px;padding:4px}
+#panel .barraDia i{flex:1;height:14px;border-radius:6px;background:#fff8e8}
+#panel .barraDia i.lleno{background:linear-gradient(#ffe36b,#ffb21f)}
+#panel .premioDia{width:44px;height:44px;flex:0 0 auto;font-size:30px}
+/* Metas del día: 5 metas con su barra; cada una da una estrella; con las 5 se abre el cofre del día */
+#panel .estrellas5{display:flex;justify-content:center;gap:6px;margin:0 0 6px;font-size:32px;line-height:1}
+#panel .estrellas5 span{color:#e7d3b3;transition:color .3s}
+#panel .estrellas5 span.on{color:#ffd84a;-webkit-text-stroke:1.5px #c98a00;filter:drop-shadow(0 2px 0 #0002)}
+#panel .meta{display:flex;align-items:center;gap:8px;background:#fff3e4;border-radius:14px;padding:6px 8px;margin:6px 0;text-align:left}
+#panel .meta>.pic{width:38px;height:38px;font-size:28px;flex:0 0 auto;filter:drop-shadow(1px 2px 1px #0003)}
+#panel .meta .t{flex:1 1 auto;min-width:0;font-weight:700;font-size:14px;color:var(--tinta)}
+#panel .meta .barraR{height:17px;margin-top:3px}
+#panel .meta .barraR b{line-height:17px;font-size:12px;-webkit-text-stroke:2.5px #9a5c31}
+#panel .meta .premioM{display:flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--madera);flex:0 0 auto}
+#panel .meta .premioM .pic{width:20px;height:20px;font-size:16px}
+#panel .meta .cobrar{flex:0 0 auto;border:2px solid #fff;border-radius:12px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-weight:700;font-size:14px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d;animation:late .8s infinite alternate}
+#panel .meta .hecho{flex:0 0 auto;color:#3fae2b;font-size:22px;font-weight:700}
+#panel .meta.cobrada{opacity:.55}
+#panel .cofreMetas{display:flex;align-items:center;gap:10px;margin-top:10px;border-top:2px dashed #e7d3b3;padding-top:10px;text-align:left;font-size:13px;font-weight:600;color:var(--madera)}
+#panel .cofreMetas>.pic{width:52px;height:52px;font-size:40px;flex:0 0 auto}
+#panel .cofreMetas div{flex:1 1 auto}
+#panel .cofreMetas b{display:block;color:var(--mar);font-size:15px}
+#panel .cofreMetas .cobrar{flex:0 0 auto;border:3px solid #fff;border-radius:14px;background:linear-gradient(#ffd86b,#f5a623);color:#fff;-webkit-text-stroke:2.5px #a0560f;paint-order:stroke fill;font-weight:700;font-size:16px;padding:7px 14px;cursor:pointer;box-shadow:0 3px 0 #b9741a;animation:late .8s infinite alternate}
+#panel .cofreMetas.no .cobrar{display:none}
+/* Camino de niveles: lo que trae cada nivel que viene */
+#panel .camino{display:flex;flex-direction:column;gap:8px;text-align:left;margin-top:6px}
+#panel .paradaN{display:flex;align-items:center;gap:8px;background:#fff3e4;border-radius:14px;padding:6px 8px}
+#panel .paradaN.prox{background:#eafffb;box-shadow:0 0 0 3px var(--turq)}
+#panel .paradaN .est{position:relative;width:36px;height:36px;flex:0 0 auto;text-align:center}
+#panel .paradaN .est svg{position:absolute;inset:0;width:100%;height:100%}
+#panel .paradaN .est b{position:relative;display:block;line-height:38px;color:#fff;font-size:14px;-webkit-text-stroke:3px #1d4f9e;paint-order:stroke}
+#panel .paradaN .regs{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+#panel .paradaN .regs>span{position:relative;display:inline-flex;align-items:center}
+#panel .paradaN .regs .pic{width:30px;height:30px;font-size:24px;filter:drop-shadow(1px 2px 1px #0003)}
+#panel .paradaN .regs small{font-size:11px;font-weight:700;color:var(--madera);margin-left:-2px}
+#panel .paradaN .nov{display:block;width:100%;font-size:12px;font-weight:700;color:#e0581f;line-height:1.25}
+#panel .paradaN .barraR{width:100%;height:16px;margin:3px 0 1px}
+#panel .paradaN .barraR b{line-height:16px;font-size:11px;-webkit-text-stroke:2.5px #9a5c31}
+/* Minijuego: Tesoros de la marea (un tablerito aparte, se une hasta el tesoro y sale la llave) */
+#panel .caja.mini{max-width:420px;padding:12px 10px;background:linear-gradient(#f2fcff,#d4f1f8);border-color:#17808f;box-shadow:0 6px 0 #0e5866,0 14px 30px #0006}
+#panel .mini h2{background:linear-gradient(#5fd0ff,#2a8ee0);box-shadow:0 3px 0 #1b5a9e}
+#panel .mini .sub{margin-bottom:6px;color:#0e5866}
+#panel .mFase{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:#0e5866;font-size:14px;margin-bottom:6px}
+#panel .mFase .dots{display:flex;gap:5px}
+#panel .mFase .dots span{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #9fd6e2;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0e5866}
+#panel .mFase .dots .ya{background:#ffe48a;border-color:#f5a623}
+#panel .mFase .dots .hoy{border-color:#2a8ee0;box-shadow:0 0 0 3px #2a8ee055}
+#panel .mObj{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:5px 8px;text-align:left;font-size:13px;font-weight:600;color:#0e5866;line-height:1.25}
+#panel .mObj>.pic{width:42px;height:42px;font-size:32px;flex:0 0 auto;filter:drop-shadow(0 0 6px #ffd84a)}
+#panel .mObj b{display:block;color:#e2457a;font-size:14px}
+#panel .mCadena{display:flex;align-items:center;justify-content:center;gap:2px;margin:6px 0}
+#panel .mCadena>span{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#ffffffa0;border-radius:10px}
+#panel .mCadena .pic{width:30px;height:30px;font-size:22px}
+#panel .mCadena .no .pic{filter:brightness(0) opacity(.22)}
+#panel .mCadena .llave{font-size:22px;background:#ffe48a}
+#mTab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px;background:linear-gradient(#2fb4c6,#17808f);border-radius:16px;box-shadow:inset 0 2px 0 #7fe0ea,0 4px 0 #0e5866;touch-action:none;user-select:none;-webkit-user-select:none}
+.mc{position:relative;aspect-ratio:1;border-radius:9px;background:#ffffff40;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
+.mc .pic{width:88%;height:88%;filter:drop-shadow(1px 2px 1px #0005)}
+.mc.arena{background:url(imagenes/casilla_arena.png) center/100% 100%;cursor:default}
+.mc.gen{background:#fff8d8;box-shadow:inset 0 0 0 2px #ffd86b}
+.mc.gen b{position:absolute;right:-3px;bottom:-3px;min-width:20px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:11px;line-height:14px;text-align:center}
+.mc.tope{background:radial-gradient(#fff6b8,#ffd84a80);box-shadow:0 0 12px #ffd84a}
+.mc.lleva .pic{opacity:.3}
+.mc.pop .pic{animation:pop .35s ease-out}
+.mc.aprieta .pic{animation:aprieta .28s ease-out}
+.mc.sacude{animation:sacude .3s}
+.mFantasma{position:fixed;z-index:61;pointer-events:none;transform:translate(-50%,-60%) scale(1.2);filter:drop-shadow(0 8px 6px #0006)}
+#panel .mAbajo{display:flex;align-items:center;gap:8px;margin-top:8px}
+#panel .mGotas{flex:0 0 auto;background:#fff;border:2px solid #9fd6e2;border-radius:14px;padding:3px 10px;font-weight:700;font-size:16px;color:#0e5866}
+#panel .mInfo{flex:1 1 auto;min-width:0;text-align:left;font-size:12px;font-weight:700;color:#0e5866;line-height:1.25}
+#panel .mComprar{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;line-height:1.1;border:2px solid #fff;border-radius:12px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:5px 8px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d}
+#panel .mComprar .pic{width:15px;height:15px;font-size:12px;vertical-align:-2px}
+#panel .mini .nota{margin-top:8px;font-size:12px;color:#0e5866}
+#panel .mFin{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0;font-weight:600;font-size:14px;color:#0e5866}
+#panel .mFin>.pic{width:84px;height:84px;font-size:64px;filter:drop-shadow(0 0 12px #ffd84a)}
+#panel .mFin b{font-size:17px;color:#e2457a}
+#panel .premioFase{display:flex;justify-content:center;gap:12px}
+#panel .premioFase>span{position:relative;width:46px;height:46px;font-size:34px}
+#panel .premioFase b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:13px;color:#fff;-webkit-text-stroke:3px #9a5c31;paint-order:stroke fill;white-space:nowrap}
+/* Pase de temporada: los escalones que ya alcanzaste se cobran; cada 10, uno grande */
+#panel .pase{max-height:52vh;overflow:auto;padding:4px 2px}
+#panel .pase .paradaN.listo{background:#eaffdf;box-shadow:0 0 0 3px #3fae2b}
+#panel .pase .paradaN.cobrado{opacity:.55}
+#panel .pase .paradaN.grande{background:#fff2c4}
+#panel .pase .paradaN.grande.listo{background:#eaffdf}
+#panel .pase .cobrar{flex:0 0 auto;border:2px solid #fff;border-radius:12px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d;animation:late .8s infinite alternate}
+#panel .pase .hecho{flex:0 0 auto;color:#3fae2b;font-size:22px;font-weight:700}
+#panel .pase .candado{flex:0 0 auto;font-size:18px;opacity:.6}
+/* Regalo por entrar cada día seguido */
+#panel .racha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+#panel .dRacha{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff3e4;border-radius:14px;padding:5px 2px 6px;font-size:11px;font-weight:700;color:var(--madera);box-shadow:inset 0 -3px 0 #0000000f}
+#panel .dRacha .ps{display:flex;align-items:center;justify-content:center;gap:2px;min-height:42px}
+#panel .dRacha .pic{width:36px;height:36px;font-size:28px;filter:drop-shadow(1px 2px 1px #0003)}
+#panel .dRacha .ps>span{position:relative;display:inline-flex;flex-direction:column;align-items:center}
+#panel .dRacha .ps b{font-size:12px;line-height:1;color:var(--tinta);margin-top:-3px}
+#panel .dRacha.d7{grid-column:span 2;background:#ffe9c2}
+#panel .dRacha.ya{opacity:.55}
+#panel .dRacha.ya::after{content:"✔";position:absolute;right:4px;top:2px;color:#3fae2b;font-size:20px;-webkit-text-stroke:2px #fff;paint-order:stroke}
+#panel .dRacha.hoy{opacity:1;background:#ffe36b;box-shadow:0 0 0 3px #fff,0 0 0 6px #ffb21f,0 0 16px 4px #ffd24a99;animation:late .8s infinite alternate}
+/* Sin energía */
+#panel .sinE{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+/* Adornos de la cafetería (se ganan con las tareas) */
+#deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#deco>span{position:absolute;filter:hue-rotate(var(--h,0deg))}
+#mostrador{position:absolute;left:0;right:0;bottom:-7px;height:40px;background:url(imagenes/mostrador.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 3px #0003) hue-rotate(var(--h,0deg));pointer-events:none}
+#escena.deco-mostrador #mostrador::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#fff;opacity:.9}
+#deco .luces{left:0;right:0;bottom:3px;height:8px;border-top:1px solid #6e3c1b80;background:radial-gradient(circle at 50% 70%,#ffe36b 0 3px,transparent 3.5px) 0 0/24px 8px repeat-x,radial-gradient(circle at 50% 70%,#ff8a72 0 3px,transparent 3.5px) 12px 0/24px 8px repeat-x;filter:drop-shadow(0 0 3px #ffe36b) hue-rotate(var(--h,0deg))}
+#deco .banderitas{left:0;right:0;top:25px;height:11px;background:conic-gradient(from 135deg at 50% 0,#ffd24a 90deg,transparent 0) 0 0/48px 11px repeat-x,conic-gradient(from 135deg at 50% 0,#ff6b57 90deg,transparent 0) 16px 0/48px 11px repeat-x,conic-gradient(from 135deg at 50% 0,#3fae2b 90deg,transparent 0) 32px 0/48px 11px repeat-x}
+#deco .globo{font-size:24px;bottom:30%;animation:flota 3s ease-in-out infinite alternate}
+#deco .globo.g1{left:3px}#deco .globo.g2{right:3px;animation-delay:-1.5s;filter:hue-rotate(var(--h,160deg))}
+@keyframes flota{to{transform:translateY(-10px) rotate(6deg)}}
+#deco .planta{bottom:1px;font-size:21px;line-height:1}#deco .planta.izq{left:3px}#deco .planta.der{right:3px}
+#deco .letrero{left:50%;bottom:1px;transform:translateX(-50%);background:var(--madera2);color:#ffe9b8;border:2px solid #ffd27a;border-radius:7px;font-size:11px;font-weight:700;padding:0 8px;line-height:14px;white-space:nowrap}
+/* Adornos nuevos: unos sobre el frente del mostrador, otros a los lados detrás de los clientes */
+#deco .gato,#deco .radio,#deco .conchas,#deco .guitarra,#deco .campana,#deco .flores{bottom:1px;font-size:17px;line-height:1}
+#deco .gato{left:28px}#deco .radio{left:52px}#deco .conchas{left:76px}#deco .guitarra{left:100px}#deco .campana{right:72px}#deco .flores{right:96px}
+/* El rincón de la izquierda, encima de la caja de regalos, es el único hueco que no tapan los clientes */
+#deco .pinata,#deco .gaviota,#deco .sombrilla,#deco .salvavidas,#deco .palmera{line-height:1;filter:hue-rotate(var(--h,0deg)) drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 2px #0005)}
+#deco .pinata{left:6px;top:80px;font-size:20px;animation:flota 2.6s ease-in-out infinite alternate}
+#deco .gaviota{font-size:13px;animation:flota 3.4s ease-in-out infinite alternate}#deco .gaviota.v1{left:34px;top:79px}#deco .gaviota.v2{left:52px;top:88px;animation-delay:-1.7s}
+#deco .sombrilla{left:2px;top:104px;font-size:24px}#deco .salvavidas{left:38px;top:106px;font-size:19px}#deco .palmera{left:36px;top:130px;font-size:28px}
+#deco .pizarra{right:30px;bottom:1px;background:#2f4a3a;color:#fff;border:2px solid #9a5c31;border-radius:4px;font-size:9px;font-weight:600;padding:0 5px;line-height:13px}
+/* Barra de información */
+#info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;background:linear-gradient(#fff,#fbf3e6);border:3px solid #fff;border-radius:18px;padding:6px 8px;height:68px;box-shadow:0 4px 0 #00000040}
+#info .ico{width:50px;height:50px;font-size:36px;flex:0 0 auto;background:var(--arena);border-radius:12px;filter:drop-shadow(0 2px 1px #0002)}
+#info .txt{flex:1 1 auto;min-width:0}
+#info b{display:block;font-size:16px;font-weight:700;color:var(--mar);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info .txt span{font-size:13px;color:#7a5a40;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#vender{background:linear-gradient(#ff8a72,var(--coral));color:#fff;border:2px solid #fff;border-radius:12px;font-size:20px;width:46px;height:42px;cursor:pointer;box-shadow:0 3px 0 #c9432f;flex:0 0 auto;padding:0}
+
+#aviso{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#0e5866ee;border:3px solid #fff;color:#fff;padding:10px 18px;border-radius:16px;font-weight:600;font-size:16px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:85%;box-shadow:0 6px 16px #0005}
+#aviso.ver{opacity:1}
+/* Deshacer la venta: aparece encima de la barra de abajo unos segundos */
+#deshacer{position:absolute;left:50%;bottom:calc(92px + max(0px, env(safe-area-inset-bottom) - 10px));transform:translate(-50%,12px);display:flex;align-items:center;gap:10px;background:#0e5866ee;border:3px solid #fff;border-radius:16px;padding:6px 6px 6px 14px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px #0005;z-index:45;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#deshacer.ver{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#deshacer button{border:2px solid #fff;border-radius:12px;background:linear-gradient(#ffd86b,#f5a623);color:#6b3a10;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;box-shadow:0 2px 0 #b9741a}
+
+/* Panel de cadena */
+#info .ver{background:linear-gradient(#3fd0c0,var(--turq));color:#fff;border:2px solid #fff;border-radius:50%;width:30px;height:30px;font-weight:700;font-style:italic;font-family:Georgia,serif;font-size:16px;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 #12786e;padding:0}
+#panel{position:absolute;inset:0;background:#06323acc;display:none;align-items:center;justify-content:center;z-index:40;padding:14px}
+#panel.ver{display:flex}
+#panel .caja{position:relative;width:100%;max-width:400px;max-height:100%;overflow:auto;background:#fffaf0;border:6px solid var(--madera);border-radius:22px;padding:14px 12px 16px;text-align:center;box-shadow:0 6px 0 var(--madera2),0 14px 30px #0006}
+#panel h2{margin:-4px auto 4px;display:inline-block;background:linear-gradient(#3fd0c0,var(--turq));color:#fff;font-size:20px;font-weight:700;padding:6px 20px;border-radius:14px;border:3px solid #fff;box-shadow:0 3px 0 #12786e}
+#panel .sub{color:var(--madera);font-weight:600;font-size:14px;margin-bottom:10px}
+#panel .cerrar{position:absolute;right:8px;top:8px;background:linear-gradient(#ff8a72,var(--coral));color:#fff;border:2px solid #fff;border-radius:50%;width:32px;height:32px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #c9432f;padding:0}
+#panel .grilla{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
+#panel .paso{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#d8f3ef;border-radius:14px;padding:5px;font-size:38px;box-shadow:inset 0 -3px 0 #0000000f}
+#panel .paso:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:20px;color:#7cc8bf;font-weight:700}
+#panel .paso .pic{height:82%;filter:drop-shadow(2px 3px 2px #00000059)}
+#panel .paso .n{display:none}
+#panel .paso.actual{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--turq);background:#eafffb}
+#panel .paso.oculto{background:var(--arena2);color:#fff;font-weight:700}
+#panel .paso.oculto .pic{font-size:30px;filter:none;color:#c9a77c}
+#panel .origen{margin-top:14px;border-top:2px dashed #e7d3b3;padding-top:10px;font-weight:600;color:var(--madera);font-size:13px}
+#panel .origen .gen{display:inline-flex;align-items:center;background:#cdf3f8;border-radius:14px;padding:6px;margin-top:6px}
+#panel .origen .gen .pic{width:56px;height:56px;font-size:42px}
+#panel .seccion{margin:14px 0 8px;border-top:2px dashed #e7d3b3;padding-top:10px;font-weight:700;color:var(--madera);font-size:14px}
+#panel .paso.prod{background:#cdf3f8}
+#panel .seccion+.grilla{display:flex;flex-wrap:wrap;justify-content:center}
+#panel .seccion+.grilla>.paso{width:calc((100% - 30px) / 4)}
+#panel .paso .cuantos{position:absolute;left:-7px;top:-9px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;cursor:pointer;background:#5cbf4a;color:#fff;font-size:13px;line-height:20px;border:2px solid #fff;box-shadow:0 1px 2px #0003}
+#panel .paso.prod::after{content:none}
+#panel .paso .pct{position:absolute;right:4px;bottom:3px;font-size:12px;font-weight:700;color:#fff;-webkit-text-stroke:3px var(--mar);paint-order:stroke}
+#panel .paso .nuevo{position:absolute;right:-6px;top:-8px;background:var(--coral);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:8px;border:2px solid #fff}
+#panel .nota{margin-top:12px;font-weight:600;color:var(--mar);font-size:14px}
+/* Caja de regalos: abajo a la izquierda (siempre en su sitio, así nada se mueve cuando llega o se vacía); cada toque pone uno en el tablero */
+#regalos{position:relative;flex:0 0 auto;width:62px;border-radius:18px;background:linear-gradient(#fffdf8,#efe2cc);border:3px solid #fff;box-shadow:0 4px 0 #b98a5a;font-size:34px;padding:6px;cursor:pointer;animation:late .8s infinite alternate}
+#regalos.vacio{animation:none;filter:grayscale(.85);opacity:.6;cursor:default}
+#regalos .cuenta{position:absolute;right:-9px;top:-9px;min-width:23px;height:23px;border-radius:12px;background:var(--coral);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 4px}
+#regalos .mano{position:absolute;left:28px;top:30px;width:auto;height:auto;font-size:30px;animation:mano .7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes mano{to{transform:translate(-5px,-8px)}}
+/* Teléfonos bajitos: más espacio para el tablero */
+@media (max-height:740px){
+  #escena{padding:26px 8px 24px}
+  #clientes{margin-top:38px}
+  .cliente{height:140px}#filaClientes{--altoCli:140px}
+  .cliente .cara{font-size:62px}
+  #info{height:62px;padding:4px 8px}#info .txt span{font-size:12px}#abajo{margin-bottom:max(6px, env(safe-area-inset-bottom))}
+  #info .ico{width:42px;height:42px;font-size:30px}
+}
+@media (max-height:640px){
+  #escena{padding:22px 6px 24px}
+  #escena::before{height:12px}#escena::after{top:12px;height:8px}
+  .pill{height:32px;font-size:15px}.pill .ico{width:22px;height:22px;font-size:18px}
+  #avatar{width:42px;height:42px;padding:3px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:34px;height:34px;font-size:20px}
+  #clientes{margin-top:34px}
+  .redondo,#turboBtn{width:32px;height:32px;margin-top:4px}.redondo .ico{width:22px;height:22px;font-size:18px}#turboBtn{font-size:13px}
+  .cliente{height:110px}#filaClientes{--altoCli:110px}
+  .cliente .cara{bottom:34px;font-size:46px}
+  .cliente .cara .emo{margin-bottom:0}
+  .cliente .bandeja{height:36px}.cliente .nom{bottom:35px}
+  .cliente{--obj:40px}
+  .cliente .chip{font-size:13px;height:19px;padding:0 6px 0 2px}.cliente .chip .pic{width:15px;height:15px;font-size:12px}.cliente .premios{bottom:46px}
+  .cliente .servir{font-size:12px;padding:2px 7px;bottom:44px}
+  #info{height:56px;padding:4px 6px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}#info .ico{width:36px;height:36px;font-size:26px}
+  #info b{font-size:14px}#info .txt span{font-size:11px;line-height:1.15}
+  #regalos{width:50px;font-size:26px;padding:4px}
+}
+/* Casillas por descubrir */
+.celda.caja{background:none;cursor:default}
+.celda.caja::before{content:"";position:absolute;inset:0;background:url(imagenes/casilla_arena.png) center/100% 100%}
+.celda.caja.v2::before{transform:scaleX(-1)}
+.celda.envuelto,.celda.envuelto:nth-child(2n){background:url(imagenes/casilla_poca_arena.png) center/100% 100%}
+.celda.envuelto .pic{opacity:.9;filter:saturate(.8) drop-shadow(calc(var(--cell) * .05) calc(var(--cell) * .075) calc(var(--cell) * .045) #00000060)}
+.celda .film{position:absolute;inset:0;background:url(imagenes/casilla_telarana.png) center/100% 100%;pointer-events:none;z-index:1}
+.celda.marca{animation:marca .9s ease-in-out infinite alternate;z-index:3}
+.celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
+@keyframes resalta{from{transform:scale(1);box-shadow:0 0 0 3px #fff,0 0 0 6px #5cbf4a}to{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 0 7px #5cbf4a,0 0 16px 6px #5cbf4acc}}
+@keyframes marca{from{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--coral)}to{box-shadow:0 0 0 3px #fff,0 0 0 9px var(--coral),0 0 18px 8px #ff6b5788}}
+
+/* Guía */
+#guia{position:absolute;left:8px;right:8px;bottom:calc(86px + max(0px, env(safe-area-inset-bottom) - 10px));display:none;align-items:flex-end;gap:6px;z-index:30;pointer-events:none}
+#guia.ver{display:flex}
+#guia .cara{width:62px;height:62px;font-size:46px;flex:0 0 auto;background:radial-gradient(#fff,#ffe9c9);border:3px solid #fff;border-radius:50%;box-shadow:0 4px 0 #0003;overflow:hidden}
+#guia .globo{position:relative;flex:1 1 auto;background:#fff;border:3px solid var(--turq);border-radius:16px;padding:9px 12px;font-size:15px;font-weight:500;line-height:1.3;box-shadow:0 4px 0 #0003;animation:entra .3s ease-out}
+#guia .globo::before{content:"";position:absolute;left:-11px;bottom:16px;border:8px solid transparent;border-right-color:var(--turq);border-left:0}
+#guia b{color:var(--mar)}
+#guia .ok{pointer-events:auto;display:block;margin:8px auto 0;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff;border-radius:12px;padding:6px 18px;font-weight:700;font-size:15px;box-shadow:0 3px 0 #2b7a1d;cursor:pointer}
+@keyframes entra{from{transform:scale(.8);opacity:0}}
+
+/* Premio al subir de nivel */
+#premio{position:absolute;inset:0;background:#06323ae0;display:none;align-items:center;justify-content:center;z-index:45;padding:20px}
+#premio.ver{display:flex}
+#premio .caja{position:relative;width:100%;max-width:340px;background:#fffaf0;border:6px solid var(--madera);border-radius:24px;padding:60px 16px 20px;text-align:center;box-shadow:0 6px 0 var(--madera2),0 14px 30px #0006;animation:entra .35s ease-out}
+#premio .estrella{position:absolute;left:50%;top:-58px;transform:translateX(-50%);filter:drop-shadow(0 4px 0 #c47b00) drop-shadow(0 0 16px #ffd24a)}
+#premio .estrella span{display:flex;align-items:center;justify-content:center;width:112px;height:108px;padding-top:16px;font-size:38px;font-weight:700;color:#7a4300;background:linear-gradient(#ffe877,#ffb21f);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+#premio h2{margin:0;font-size:24px;font-weight:700;color:var(--mar)}
+#premio .sub{color:var(--madera);font-weight:500;margin:2px 0 14px}
+#premio .regalos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:18px}
+#premio .regalos>div{position:relative;width:64px;height:72px;background:#d8f3ef;border-radius:14px;font-size:38px;padding-top:8px;box-shadow:inset 0 -3px 0 #0000000f}
+#premio .regalos .pic{height:42px}
+#premio .regalos b{position:absolute;right:7px;bottom:3px;font-size:15px;color:var(--tinta)}
+#premio .recoger{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:16px;padding:10px 42px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
+@media (max-height:640px){#guia{bottom:calc(62px + max(0px, env(safe-area-inset-bottom) - 10px))}#guia .cara{width:46px;height:46px;font-size:34px}#guia .globo{font-size:13px;padding:7px 10px}}
+/* ---------- Vida: movimientos y brillos ---------- */
+/* Clientes: respiran y se mecen; saltan de alegría al recibir su pedido */
+.cliente .cara .pic{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes respira{0%,100%{transform:rotate(-1.3deg) scaleY(1)}50%{transform:rotate(1.3deg) scaleY(1.02)}}
+.cliente.feliz .cara .pic{animation:feliz .7s ease-out}
+/* El salto se hace estirando desde abajo (origen en los hombros): la base nunca se despega de la bandeja, así no se ve el corte */
+@keyframes feliz{0%{transform:none}25%{transform:scale(.94,1.12) rotate(-1.5deg)}45%{transform:scale(1.08,.93)}65%{transform:scale(.97,1.06) rotate(1.2deg)}82%{transform:scale(1.02,.98)}100%{transform:none}}
+/* Selección: esquinas cian que laten */
+.celda.sel{box-shadow:0 0 12px 4px #5fe6ff55}
+.celda .marco{position:absolute;inset:-4px;pointer-events:none;z-index:3;--c:#35dcf0;
+  background:linear-gradient(var(--c),var(--c)) left top/13px 4px,linear-gradient(var(--c),var(--c)) left top/4px 13px,
+  linear-gradient(var(--c),var(--c)) right top/13px 4px,linear-gradient(var(--c),var(--c)) right top/4px 13px,
+  linear-gradient(var(--c),var(--c)) left bottom/13px 4px,linear-gradient(var(--c),var(--c)) left bottom/4px 13px,
+  linear-gradient(var(--c),var(--c)) right bottom/13px 4px,linear-gradient(var(--c),var(--c)) right bottom/4px 13px;
+  background-repeat:no-repeat;filter:drop-shadow(0 0 1px #0a6b7a) drop-shadow(0 0 3px #35dcf099);animation:marcoLate .55s ease-in-out infinite alternate}
+@keyframes marcoLate{from{transform:scale(1)}to{transform:scale(1.09)}}
+/* Generadores: destellos que titilan en las esquinas */
+.destello{position:absolute;width:42%;height:42%;left:-8%;top:-8%;pointer-events:none;z-index:2;background:#fff;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #fff6a0);
+  transform:scale(0);animation:destello 2.6s ease-in-out infinite}
+.destello.b{left:auto;top:auto;right:-6%;bottom:6%;width:32%;height:32%}
+@keyframes destello{0%,62%{transform:scale(0) rotate(0)}74%{transform:scale(1) rotate(45deg)}88%,100%{transform:scale(0) rotate(90deg)}}
+/* Generador que se aprieta al tocarlo y objeto que aterriza */
+.celda.aprieta .pic{animation:aprieta .28s ease-out}
+@keyframes aprieta{0%{transform:scale(1)}35%{transform:scale(.8,.88)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.celda.llega .pic{opacity:0}
+.celda.aterriza{animation:aterrizaBrillo .5s ease-out}
+.celda.aterriza .pic{animation:aterriza .4s ease-out}
+@keyframes aterriza{0%{transform:scale(1.2,.8)}45%{transform:scale(.92,1.1)}100%{transform:scale(1)}}
+@keyframes aterrizaBrillo{0%{box-shadow:0 0 0 0 #fff,0 0 16px 8px #fff8}100%{box-shadow:0 0 0 0 #fff0,0 0 0 0 #fff0}}
+/* Lo que vuela (del generador a la casilla, del tablero a la bandeja, monedas al contador) */
+.vuela{position:fixed;left:0;top:0;z-index:56;pointer-events:none;display:flex;filter:drop-shadow(0 6px 5px #0005)}
+/* Resplandor al unir */
+.resplandor{position:fixed;z-index:54;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%) scale(.3);
+  background:radial-gradient(circle,#fff 0 22%,#c9f7ffcc 40%,#7fe7ff55 58%,transparent 72%);animation:resplandor .55s ease-out forwards}
+@keyframes resplandor{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}60%{opacity:.9}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.chispa{animation:chispa .7s cubic-bezier(.2,.7,.4,1) forwards}
+/* El contador da un saltito cuando llegan monedas */
+.pill.salta{animation:pillSalta .3s ease-out}
+@keyframes pillSalta{50%{transform:scale(1.12)}}
+/* Cliente que llega: sube desde detrás del mostrador y saluda con un globito */
+.cliente.llega .cara{animation:llegaCli .55s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:var(--t)}
+@keyframes llegaCli{from{transform:translateY(45%);opacity:0}}
+.cliente.llega .obj{animation:pop .35s ease-out both;animation-delay:calc(var(--t) + .35s)}
+.cliente .dice{position:absolute;right:2px;top:2px;z-index:4;background:#fff;color:var(--mar);border-radius:12px;padding:3px 8px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 #0002,0 2px 6px #0002;transform-origin:20% 100%;pointer-events:none;animation:dice 2.6s ease-out both;animation-delay:var(--t)}
+.cliente .dice::after{content:"";position:absolute;left:10px;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes dice{0%{transform:scale(0);opacity:0}12%{transform:scale(1.12);opacity:1}20%{transform:scale(1)}88%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:0}}
+/* Anillo suave donde se toca */
+.toque{position:fixed;z-index:53;pointer-events:none;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%) scale(.4);opacity:.9;animation:toque .38s ease-out forwards}
+@keyframes toque{to{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+/* Elegir el color de un adorno nuevo */
+#estilo{position:absolute;left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom));z-index:42;display:none;flex-direction:column;align-items:center;gap:8px;background:#fffaf0;border:4px solid #fff;border-radius:20px;padding:10px 12px 12px;box-shadow:0 5px 0 #00000030,0 10px 24px #0005;animation:entra .3s ease-out}
+#estilo.ver{display:flex}
+#estilo b{font-size:16px;color:var(--mar);line-height:1.1}
+#estilo small{font-size:12px;color:var(--madera);font-weight:600;margin-top:-6px}
+#estilo .ops{display:flex;gap:14px}
+#estilo .op{width:58px;height:58px;border-radius:16px;border:3px solid #fff;background:#d8f3ef;box-shadow:0 3px 0 #0002;cursor:pointer;padding:7px;transition:transform .12s}
+#estilo .op i{display:block;width:100%;height:100%;border-radius:50%;background:conic-gradient(#ff6b57 0 33%,#ffd24a 0 66%,#3fae2b 0);filter:hue-rotate(var(--h))}
+#estilo .op.sel{border-color:#ffb21f;box-shadow:0 0 0 3px #ffe36b,0 3px 0 #0002;transform:scale(1.08)}
+#estilo .listo{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:14px;padding:2px 34px;font-size:22px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
+/* Muy buenas reseñas (al tocar la foto de arriba) */
+#panel .barraR{position:relative;flex:1 1 auto;height:24px;background:#e7d3b3;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 0 #0000001a}
+#panel .barraR i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe36b,#ffb21f);border-radius:12px}
+#panel .barraR b{position:relative;display:block;text-align:center;line-height:24px;font-size:15px;color:#fff;-webkit-text-stroke:3px #9a5c31;paint-order:stroke fill}
+/* Ajustes */
+/* Perfil de jugadora */
+#panel .perfil{display:flex;gap:10px;align-items:center;background:#fff3e4;border-radius:16px;padding:10px;text-align:left}
+#panel .perfil .foto{width:74px;height:74px;flex:0 0 auto;padding:5px;border-radius:16px;font-size:48px;box-shadow:0 0 0 2px #fff,0 3px 0 #0002}
+#panel .perfil .foto .pic,#panel .avs .pic{border-radius:11px;overflow:hidden;background:linear-gradient(#e9fbff,#bfe9f5)}
+#panel .perfil .datos{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+#panel .campo{display:flex;align-items:center;gap:6px;background:#f6e4cc;border-radius:10px;padding:3px 3px 3px 9px;font-weight:700;color:#6b4a2f;font-size:14px}
+#panel .campo input{flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;color:inherit;outline:none;padding:0}
+#panel .campo span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#panel .campo button{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:2px solid #fff;background:linear-gradient(#86e466,#3fae2b);font-size:14px;cursor:pointer;padding:0;box-shadow:0 2px 0 #2b7a1d}
+#panel .nivelP{position:relative;display:flex;align-items:center;gap:6px;margin:10px 0 2px}
+#panel .nivelP .est{position:relative;width:34px;height:34px;flex:0 0 auto}
+#panel .nivelP .est svg{position:absolute;inset:0;width:100%;height:100%}
+#panel .nivelP .est b{position:relative;display:block;line-height:36px;color:#fff;font-size:14px;-webkit-text-stroke:3px #1d4f9e;paint-order:stroke}
+#panel .nivelP .regaloN{width:40px;height:40px;flex:0 0 auto;font-size:30px;background:none;border:0;padding:0;cursor:pointer}
+#panel .falta{font-size:12px;font-weight:600;color:var(--mar)}
+#panel .globoR{position:absolute;right:0;top:calc(100% + 4px);z-index:2;background:#fff;border-radius:14px;padding:8px;box-shadow:0 4px 14px #0004;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:220px}
+#panel .globoR b.t{width:100%;color:var(--mar);font-size:13px}
+#panel .globoR .pic{width:38px;height:38px;font-size:28px}
+#panel .tabs{display:flex;gap:6px;margin-top:12px}
+#panel .tabs button{flex:1;border:0;border-radius:12px 12px 0 0;padding:7px;font-weight:700;font-size:16px;background:#f3c9a6;color:#9a5c31;cursor:pointer}
+#panel .tabs button.on{background:#ffd86b;color:#8a4b17}
+#panel .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#ffe7c8;border:3px solid #ffd86b;border-radius:0 0 14px 14px;padding:10px}
+#panel .avs button{position:relative;aspect-ratio:1;padding:4px;border-radius:14px;border:0;background:var(--m,#8fb8ff);font-size:34px;cursor:pointer;box-shadow:0 3px 0 #0002}
+#panel .avs button .pic{width:100%;height:100%}
+#panel .avs button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #ffd84a}
+#panel .avs button.on::after{content:"✔";position:absolute;right:-4px;bottom:-6px;color:#3fae2b;font-size:22px;-webkit-text-stroke:2px #fff;paint-order:stroke}
+#panel .avs .silueta{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:11px;background:#d9dde3;color:#fff;font-size:34px}
+#panel .filaAj{display:flex;gap:8px}
+#panel .pegarP textarea{display:block;width:100%;margin-top:10px;padding:8px;border:3px solid var(--turq);border-radius:12px;font:16px/1.3 inherit;resize:none;user-select:text;-webkit-user-select:text}
+#panel .filaAj .ajuste{flex:1;width:auto;font-size:15px;padding:8px 4px}
+#panel .version{margin-top:10px;font-size:11px;font-weight:600;color:#b08a6a}
+#panel .guardar{display:block;margin:14px auto 0;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:16px;padding:9px 40px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
+/* Tienda */
+#panel .tiendaG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#panel .art{background:#fff3e4;border-radius:14px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:inset 0 -3px 0 #0000000f}
+#panel .art .pic{width:54px;height:54px;font-size:42px;filter:drop-shadow(2px 3px 2px #00000040)}
+#panel .art small{font-size:12px;font-weight:700;color:#6b4a2f;min-height:28px;display:flex;align-items:center;line-height:1.1}
+#panel .art .compra{width:100%;border:2px solid #fff;border-radius:10px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-weight:700;font-size:15px;padding:4px 0;cursor:pointer;box-shadow:0 2px 0 #2b7a1d;display:flex;align-items:center;justify-content:center;gap:2px}
+#panel .art .compra .pic{width:18px;height:18px;font-size:15px;filter:none}
+#panel .art .compra.no{filter:grayscale(.8);opacity:.7}
+#panel .ajuste{display:block;width:85%;margin:12px auto 0;background:linear-gradient(#5ee0d0,var(--turq));color:#fff;border:3px solid #fff;border-radius:16px;padding:10px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #12786e;cursor:pointer}
+#panel .ajuste.rojo{background:linear-gradient(#ff8a72,var(--coral));box-shadow:0 4px 0 #c9432f}
+/* ---------- Taladro ↔ batidor: tablero y cafetería ---------- */
+#modoBtn,#batidorBtn{position:relative;flex:0 0 auto;width:68px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#modoBtn .pic,#batidorBtn .pic{filter:drop-shadow(0 4px 0 #0003) drop-shadow(0 2px 6px #0003);transition:scale .12s}
+#modoBtn:active .pic,#batidorBtn:active .pic{scale:.86}
+#modoBtn.alerta .pic{animation:taladra 2.8s ease-in-out infinite}
+@keyframes taladra{0%,64%,100%{transform:none}68%{transform:rotate(-12deg) scale(1.08)}72%{transform:rotate(9deg) scale(1.08)}76%{transform:rotate(-8deg) scale(1.08)}80%{transform:rotate(6deg) scale(1.05)}84%{transform:rotate(-3deg)}88%{transform:none}}
+/* La cafetería grande (se ve con el taladro) */
+#cafe{position:absolute;inset:0;z-index:1;display:none;overflow:hidden;background:#8bd553}
+#app.cafe #cafe{display:block}
+#app.cafe #escena{background:none;pointer-events:none}
+#app.cafe #escena::before,#app.cafe #escena::after{display:none}
+#app.cafe #clientes,#app.cafe #mostrador,#app.cafe #deco,#app.cafe #regalos,#app.cafe #zona,#app.cafe #abajo{visibility:hidden}
+#app.cafe #barra{pointer-events:auto}
+#info .resto{display:contents}
+#cafeVista{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+/* El mundo se dibuja a 760×900 y se agranda/mueve con la cámara */
+#mundo{position:absolute;left:0;top:0;width:760px;height:900px;transform-origin:0 0}
+#mundo>*{position:absolute}
+#mundo .capa{left:0;top:0;width:760px;height:900px;pointer-events:none;overflow:visible}
+#mundo .w{line-height:1;translate:-50% -100%;white-space:nowrap;filter:hue-rotate(var(--h,0deg)) drop-shadow(1px 3px 2px #0005);pointer-events:none}
+#mundo .pared{translate:-50% -50%}
+#mundo .pi{transform:skewY(-26.565deg)}
+#mundo .pd{transform:skewY(26.565deg)}
+/* Piezas dibujadas (imágenes): van en su lugar exacto del mundo, con left/top/width/height */
+#mundo .pieza{pointer-events:none}
+#mundo .fondoLocal{left:0;top:-120px;width:760px;height:1140px}
+#mundo .cesped{left:-1334px;top:-1454px;width:3428px;height:4048px;background:radial-gradient(circle at 30% 40%,#a9e569 0 7px,#0000 8px) 0 0/46px 46px,radial-gradient(circle at 70% 75%,#71c03f 0 5px,#0000 6px) 0 0/58px 58px,#8bd553}
+#mundo .letreroI{display:flex;align-items:center;justify-content:center;padding-top:5px;background:url(imagenes/mundo_letrero.png) 0 0/100% 100%;font-size:20px;font-weight:700;white-space:nowrap}
+#mundo .letreroI b{color:#ffd76a;filter:hue-rotate(var(--h,0deg));text-shadow:0 2px 0 #4a2a14}
+#mundo .lucesI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 0 4px #ffe36b);animation:titila 1.6s ease-in-out infinite alternate}
+@keyframes titila{to{opacity:.75}}
+#mundo .banderitasI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 2px 1px #0003)}
+#mundo .toldoW{height:26px;background:linear-gradient(#ffffff55,#0000 40%,#0002),repeating-linear-gradient(90deg,var(--tc) 0 16px,#fff 16px 32px);border-radius:4px 4px 0 0;filter:drop-shadow(0 3px 2px #0003)}
+#mundo .toldoW::after{content:"";position:absolute;left:0;right:0;top:100%;height:9px;background:radial-gradient(ellipse 8px 8px at 8px 0,var(--tc) 97%,#0000) 0 0/32px 100% repeat-x,radial-gradient(ellipse 8px 8px at 8px 0,#fff 97%,#0000) 16px 0/32px 100% repeat-x}
+#mundo .pizarraI{display:flex;align-items:center;justify-content:center;background:url(imagenes/mundo_pizarra.png) 0 0/100% 100%}
+#mundo .pizarraI>span{transform:skewY(-26.565deg);color:#fff;font-size:13px;font-weight:600;text-align:center;line-height:1.25}
+#mundo .pizarraI b{display:block;font-size:17px;color:#ffe36b;filter:hue-rotate(var(--h,0deg))}
+#mundo .globoW{animation:flota 3s ease-in-out infinite alternate}
+#mundo .pinataW{transform-origin:50% -40px;animation:columpio 2.4s ease-in-out infinite alternate}
+#mundo .pinataW::before{content:"";position:absolute;left:50%;bottom:90%;width:2px;height:40px;background:#6e3c1b}
+@keyframes columpio{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+#mundo .gaviotaW{animation:flota 3.4s ease-in-out infinite alternate}
+#mundo .gatoW{transform-origin:50% 100%;animation:respira 3s ease-in-out infinite}
+#mundo .guitarraW{rotate:-14deg}
+#mundo .maquina{height:62px;translate:-50% -100%;filter:drop-shadow(1px 3px 2px #0005)}
+#mundo .persona{translate:-50% -100%;transform-origin:50% 100%;animation:respira 3.6s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(2px 4px 3px #0004);pointer-events:none}
+#mundo .sombraP{z-index:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#3a1f0c55,#3a1f0c26 55%,#3a1f0c00);pointer-events:none}
+#mundo .ola{animation:ola 3.2s linear infinite}#mundo .ola.b{animation-duration:4.4s;animation-direction:reverse}
+@keyframes ola{to{stroke-dashoffset:-46}}
+/* Vapor de los cafés: tres nubecitas que suben y se deshacen */
+#mundo .vapor{width:0;height:0;pointer-events:none}
+#mundo .vapor i{position:absolute;left:-5px;bottom:0;width:10px;height:14px;border-radius:50%;background:#ffffffb0;filter:blur(2.5px);opacity:0;animation:vapor 2.6s ease-out infinite}
+#mundo .vapor i:nth-child(2){animation-delay:-.9s;left:-1px}#mundo .vapor i:nth-child(3){animation-delay:-1.8s;left:-8px}
+@keyframes vapor{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.9}100%{transform:translate(4px,-34px) scale(1.6);opacity:0}}
+/* Mariposas que revolotean y gaviota que cruza el cielo con su sombra en la grama */
+#mundo .mariposa{z-index:2500;font-size:22px;line-height:1;pointer-events:none;animation:mariposa 7s ease-in-out infinite}
+@keyframes mariposa{0%,100%{transform:translate(0,0) scaleX(1)}25%{transform:translate(34px,-18px) scaleX(1)}26%{transform:translate(34px,-18px) scaleX(-1)}50%{transform:translate(10px,-40px) scaleX(-1)}75%{transform:translate(-26px,-12px) scaleX(-1)}76%{transform:translate(-26px,-12px) scaleX(1)}}
+#mundo .vuelo{left:0;top:0;z-index:3000;pointer-events:none;animation:vuela 22s linear infinite}
+#mundo .vuelo i{display:block;font-size:34px;line-height:1;font-style:normal;transform:scaleX(-1);animation:aletea .35s ease-in-out infinite alternate}
+#mundo .vuelo.sombraV{z-index:1;animation-name:vuelaS}
+#mundo .vuelo.sombraV i{width:34px;height:12px;border-radius:50%;background:#3a1f0c33;filter:blur(2px);animation:none}
+@keyframes vuela{0%{transform:translate(-80px,300px)}55%{transform:translate(840px,40px)}100%{transform:translate(840px,40px)}}
+@keyframes vuelaS{0%{transform:translate(-60px,620px)}55%{transform:translate(860px,360px)}100%{transform:translate(860px,360px)}}
+@keyframes aletea{from{transform:scaleX(-1) scaleY(1)}to{transform:scaleX(-1) scaleY(.55)}}
+/* Polvito cuando aparece un adorno nuevo */
+.polvo{position:fixed;z-index:56;pointer-events:none;border-radius:50%;background:#fff;opacity:.9;translate:-50% -50%;animation:polvo .7s ease-out forwards}
+@keyframes polvo{to{transform:translate(var(--dx),var(--dy)) scale(2.2);opacity:0}}
+/* Burbuja de la tarea: dónde va lo siguiente que se arregla */
+#mundo .sitio{z-index:2000;width:86px;height:43px;translate:-50% -50%;border-radius:50%;border:3px dashed #fff;background:#ffffff40;animation:sitio 1.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sitio{to{scale:1.18;opacity:.55}}
+#mundo .marcaT{z-index:2001;translate:-50% -100%;margin-top:-12px;display:flex;align-items:center;gap:5px;padding:5px 13px 5px 7px;border-radius:22px;border:3px solid #fff;background:linear-gradient(#ffffff,#f3e6d2);box-shadow:0 5px 0 #0003;font:700 21px/1 inherit;color:var(--tinta);cursor:pointer;animation:boya 1s ease-in-out infinite alternate}
+#mundo .marcaT::after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+#mundo .marcaT .pic{width:32px;height:32px;font-size:26px}
+#mundo .marcaT.listo{background:linear-gradient(#7be36a,#3fae2b);color:#fff;-webkit-text-stroke:1px #1f6e14;paint-order:stroke fill;box-shadow:0 5px 0 #0003,0 0 18px 4px #fff9}
+@keyframes boya{to{transform:translateY(-10px)}}
+/* Abajo en la cafetería: libreta de tareas y batidor para volver */
+#cafe .abajoC{position:absolute;left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));bottom:max(10px, env(safe-area-inset-bottom));height:68px;display:flex;justify-content:space-between;align-items:stretch;z-index:400}
+#cafe .flecha{position:absolute;right:70px;bottom:calc(52px + max(0px, env(safe-area-inset-bottom) - 10px));width:46px;height:46px;rotate:-40deg;pointer-events:none;display:none;filter:drop-shadow(0 3px 2px #0005);animation:flechaV .55s ease-in-out infinite alternate}
+#cafe.sinMonedas .flecha{display:block}
+@keyframes flechaV{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+/* Telón del cambio: baja, se cambia la vista y sube */
+#telon{position:absolute;inset:0;z-index:80;display:none;overflow:hidden;container-type:size;transform:translateY(-102%);
+  background:radial-gradient(circle,#ffffff22 0 1.1cqw,#0000 1.3cqw) 0 0/14cqw 14cqw,repeating-linear-gradient(100deg,#ffffff0d 0 3cqw,#0000 3cqw 9cqw),radial-gradient(circle at 50% 40%,#36d3c2,#12877d 80%)}
+#telon .tToldo{position:absolute;left:0;right:0;top:0;height:13cqw;background:linear-gradient(#0003,#0000 60%),repeating-linear-gradient(90deg,var(--coral) 0 8cqw,#fff 8cqw 16cqw);z-index:2}
+#telon .tToldo::after{content:"";position:absolute;left:0;right:0;top:100%;height:4cqw;background:radial-gradient(ellipse 4cqw 3.8cqw at 4cqw 0,var(--coral) 97%,#0000) 0 0/16cqw 100% repeat-x,radial-gradient(ellipse 4cqw 3.8cqw at 4cqw 0,#fff 97%,#0000) 8cqw 0/16cqw 100% repeat-x;filter:drop-shadow(0 1cqw 1cqw #0003)}
+#telon .cuelga{position:absolute;top:13cqw;width:.5cqw;background:#ffffffaa;transform-origin:50% 0;animation:columpio var(--v,2.2s) ease-in-out infinite alternate;animation-delay:var(--r,0s)}
+#telon .cuelga b{position:absolute;left:50%;top:100%;translate:-50% -10%;font-size:13cqw;line-height:1;filter:drop-shadow(0 1cqw 1cqw #0004)}
+#telon .burbuja{position:absolute;bottom:-4cqw;width:var(--s,2cqw);height:var(--s,2cqw);border-radius:50%;background:#fff;opacity:.75;animation:subeB var(--v,4s) linear infinite;animation-delay:var(--r,0s)}
+@keyframes subeB{from{transform:translateY(0)}to{transform:translateY(-110cqh)}}
+#telon .tMar{position:absolute;left:-5%;right:-5%;bottom:0;height:25cqh;background:radial-gradient(ellipse 9cqw 3.4cqw at 9cqw 3.4cqw,#a8f0f7 97%,#0000) 0 0/18cqw 3.4cqw repeat-x,linear-gradient(#0000 3.4cqw,#5fd6e4 0)}
+#telon .tMar::before{content:"";position:absolute;left:-12%;width:78%;bottom:0;height:15cqh;background:#f7e2bb;border-radius:50% 50% 0 0/100% 100% 0 0}
+#telon .tMar::after{content:"";position:absolute;right:-12%;width:72%;bottom:0;height:10cqh;background:#f1d29c;border-radius:50% 50% 0 0/100% 100% 0 0}
+#telon .tMar span{position:absolute;z-index:1;line-height:1}
+#telon .tMar .palma{left:9%;bottom:6cqh;font-size:22cqw;filter:brightness(0);opacity:.13}
+#telon .tMar .vela{right:16%;bottom:13cqh;font-size:14cqw;filter:brightness(0) invert(1);opacity:.75;animation:flota 2.2s ease-in-out infinite alternate}
+@media (max-height:740px){#cafe .abajoC{bottom:max(6px, env(safe-area-inset-bottom));height:62px}}
+@media (max-height:640px){#cafe .abajoC{height:56px}#modoBtn,#batidorBtn{width:58px}}
+@media (prefers-reduced-motion:reduce){.cliente.llega .cara,.cliente.llega .obj,.toque{animation:none}.cliente .cara .pic,.celda .marco,.destello,.celda.aterriza,.celda.aterriza .pic,.celda.aprieta .pic,.celda.gen,.cliente .servir,.celda.marca,#regalos,#regalos .mano,#tareasBtn.alerta::after,#deco .globo,#deco .pinata,#deco .gaviota,#modoBtn .pic,#cafe *,#telon *{animation:none}}
+/* ---------- Pantalla de inicio (como al abrir el original): el estudio, la portada (dibujo de la usuaria) con la barra de carga y luego la cafetería ---------- */
+#carga{position:fixed;inset:0;z-index:100000;overflow:hidden;background:#fffaf2;transition:opacity .45s}
+#carga.fuera{opacity:0;pointer-events:none}
+#carga .estudio{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffaf2;color:var(--tinta);transition:opacity .35s}
+#carga .estudio.fuera{opacity:0}
+#carga .marca{position:relative;width:min(26vw,15vh);aspect-ratio:1;border-radius:30%;display:grid;place-items:center;font-size:min(14vw,8vh);background:linear-gradient(145deg,var(--turq),#13867b);box-shadow:0 1vh 0 var(--mar2),0 2vh 4vh #0e586640;animation:latido 1.1s ease-in-out infinite alternate}
+#carga .marca::after{content:"♥";position:absolute;right:-9%;top:-12%;font-size:min(9vw,5vh);color:var(--coral);text-shadow:0 .3vh 0 #fff,0 -.3vh 0 #fff,.3vh 0 0 #fff,-.3vh 0 0 #fff}
+@keyframes latido{to{scale:1.06}}
+#carga .estudio b{margin-top:3.4vh;font-size:min(7vw,4vh);font-weight:700}
+#carga .estudio small{font-size:min(5vw,2.8vh);font-weight:600;color:#a0703f}
+#carga .portada{position:absolute;inset:0;display:grid;place-items:center;background:#48200d}
+#carga .portada::before{content:"";position:absolute;inset:-60px;background:url(imagenes/portada.jpg) center/cover;filter:blur(35px) brightness(.58)}
+#carga .verC{position:absolute;left:3vw;top:1.2vh;z-index:2;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 2px #0009}
+#carga .arteP{position:relative;width:min(100vw,45.946vh);width:min(100vw,45.946dvh);aspect-ratio:850/1850;container-type:inline-size;box-shadow:0 0 42px #180e0866}
+#carga .arteP img{position:absolute;inset:0;width:100%;height:100%}
+#carga .barraC{position:absolute;left:11.53%;top:90.65%;width:76.94%;height:3.02%;border-radius:12cqw;overflow:hidden;background:linear-gradient(#002028,#005554 70%,#003433);box-shadow:inset 0 .25cqw .45cqw #120c05cc}
+#carga .barraC i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:10cqw;background:linear-gradient(#a2ff00,#d6ff3d 12%,#82ee00 27%,#47d900 58%,#10a800 93%,#038700);box-shadow:inset 0 -.28cqw .35cqw #065c00,0 0 .4cqw #002817}
+#carga .barraC i::before{content:"";position:absolute;top:10%;left:5%;width:90%;height:10%;border-radius:80%;background:#ffffffda;filter:blur(.08cqw)}
+#carga .barraC b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:italic 900 4.7cqw/1 system-ui,sans-serif;-webkit-text-stroke:.5cqw #21420f;paint-order:stroke fill;text-shadow:0 .32cqw .35cqw #092e00}
