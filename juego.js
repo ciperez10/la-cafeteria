@@ -1,6 +1,10 @@
 // La Cafetería: cómo funciona el juego (usa los datos de config.js, que se carga antes).
 const $ = id => document.getElementById(id);
 const GUARDADO = 'cafeteria_v2';
+// Número de formato de la partida guardada. Si cambias cómo se guarda algo, súbelo y agrega al final de
+// leerPartida() su paso:  if (g.formato < 2) { …pasar lo viejo a lo nuevo… }
+// Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
+const FORMATO_PARTIDA = 1;
 let S;
 
 // ---------- Imágenes con emoji de respaldo ----------
@@ -120,7 +124,7 @@ function nuevoEstado() {
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
   return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true };
 }
-function guardar() { try { localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {} }
+function guardar() { try { S.formato = FORMATO_PARTIDA; localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {} }
 // Pasa una partida de 7 × 9 a 8 × 8 (o al revés) sin perder nada: lo que no cabe va a las casillas nuevas;
 // si aun así sobra algo suelto, va a la caja de regalos
 function cambiarTablero(g) {
@@ -206,6 +210,10 @@ function leerPartida(texto) {
     g.b = g.b.map(sinPropinero); g.regalos = g.regalos.map(sinPropinero); delete g.propinero;
     // Llegaron conchas, mariscos, flotadores y buceo: sus 3 generadores van a la caja de regalos
     if (!g.mar) { g.regalos.push({ t: 'gen', id: 'arrecife_4' }, { t: 'gen', id: 'pesca_4' }, { t: 'gen', id: 'acuatico_4' }); g.mar = true; }
+    // Pasos por formato (todo lo de arriba es de antes de que existiera el número; esas partidas son formato 0)
+    g.formato = g.formato || 0;
+    // if (g.formato < 2) { … } ← aquí van los pasos nuevos, uno por formato
+    g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;
 }
