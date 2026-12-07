@@ -157,12 +157,18 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
 
 /* Tablero: bandeja de madera */
 #zona{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:0;padding:16px 6px 6px;overflow:hidden}
-#tablero{display:grid;grid-template-columns:repeat(var(--cols,7),var(--cell));gap:3px;padding:7px;background:linear-gradient(#b0703f,#8a512b);border-radius:18px;box-shadow:inset 0 2px 0 #d29a68,inset 0 -2px 0 #6e3c1b,0 5px 0 var(--madera2),0 12px 20px #0005}
+/* Tablero de una sola pieza: casillas pegadas con líneas finitas (el color de fondo se ve por el hueco de 1 px) y un marco blanco delgado.
+   Si cambias gap o padding, cambia también medir() en juego.js. */
+#tablero{display:grid;grid-template-columns:repeat(var(--cols,7),var(--cell));gap:1px;padding:3px;background:#62bfe2;border-radius:14px;box-shadow:0 0 0 3px #ffffffd9,0 4px 0 3px #2a7fa866,0 10px 18px #0004}
 /* Casillas de playa: agua libre; las tapadas son arena; las envueltas, poca arena con telaraña */
-.celda{position:relative;width:var(--cell);height:var(--cell);background:url(imagenes/casilla_vacia.png) center/100% 100%;border-radius:10px;font-size:calc(var(--cell)*.64);cursor:pointer}
-.celda:nth-child(2n){background-image:linear-gradient(#ffffff1f,#ffffff1f),url(imagenes/casilla_vacia.png)}
+.celda{position:relative;width:var(--cell);height:var(--cell);background:#9ee0f6;box-shadow:inset 0 1px 0 #ffffff40;font-size:calc(var(--cell)*.64);cursor:pointer}
+.celda:nth-child(2n){background:#8bd6f1}
+.celda:first-child{border-top-left-radius:11px}.celda:nth-child(7){border-top-right-radius:11px}.celda:nth-last-child(7){border-bottom-left-radius:11px}.celda:last-child{border-bottom-right-radius:11px}
 /* Sombra como la referencia: oscura y suave, cae abajo a la derecha (proporcional a la casilla) */
-.celda .pic{filter:drop-shadow(calc(var(--cell) * .05) calc(var(--cell) * .075) calc(var(--cell) * .045) #00000080);transition:transform .12s}
+.celda .pic{filter:drop-shadow(0 calc(var(--cell) * .03) calc(var(--cell) * .03) #00000059);transition:transform .12s}
+/* Sombra de apoyo: una mancha ovalada suave debajo de cada cosa, para que se vea puesta sobre el tablero */
+.celda>.pic::before{content:"";position:absolute;left:16%;right:16%;bottom:5%;height:16%;border-radius:50%;background:radial-gradient(closest-side,#0b4a6a66,#0b4a6a33 55%,#0b4a6a00);pointer-events:none}
+.celda.esp>.pic::before{display:none}
 .celda.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--turq),0 0 14px 6px #1fb5a688;z-index:2}
 .celda.sel .pic{transform:scale(1.1)}
 .celda.arrastre .pic{opacity:.25}
@@ -326,12 +332,19 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
 #deco .sombrilla{left:2px;top:104px;font-size:24px}#deco .salvavidas{left:38px;top:106px;font-size:19px}#deco .palmera{left:36px;top:130px;font-size:28px}
 #deco .pizarra{right:30px;bottom:1px;background:#2f4a3a;color:#fff;border:2px solid #9a5c31;border-radius:4px;font-size:9px;font-weight:600;padding:0 5px;line-height:13px}
 /* Barra de información */
-#info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;background:linear-gradient(#fff,#fbf3e6);border:3px solid #fff;border-radius:18px;padding:6px 8px;height:68px;box-shadow:0 4px 0 #00000040}
-#info .ico{width:50px;height:50px;font-size:36px;flex:0 0 auto;background:var(--arena);border-radius:12px;filter:drop-shadow(0 2px 1px #0002)}
+#info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;background:linear-gradient(#fff,#fbf3e6);border:3px solid #fff;border-radius:18px;padding:6px 8px 6px 12px;height:68px;box-shadow:0 4px 0 #00000040}
 #info .txt{flex:1 1 auto;min-width:0}
-#info b{display:block;font-size:16px;font-weight:700;color:var(--mar);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#info .txt span{font-size:13px;color:#7a5a40;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#vender{background:linear-gradient(#ff8a72,var(--coral));color:#fff;border:2px solid #fff;border-radius:12px;font-size:20px;width:46px;height:42px;cursor:pointer;box-shadow:0 3px 0 #c9432f;flex:0 0 auto;padding:0}
+#info .tit{display:flex;align-items:center;gap:5px;min-width:0;font-size:16px}
+#info .tit .nv{flex:0 0 auto;font-style:normal;font-size:.92em;font-weight:600;color:var(--mar)}
+#info .tit b{min-width:0;font-size:1em;font-weight:700;color:var(--mar);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info .txt em{font-style:normal;font-weight:700;color:var(--turq)}
+#info .txt span{margin-top:2px;font-size:13px;color:#7a5a40;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Vender: «Vender» arriba y el botón azul con la moneda y lo que pagan */
+#info .venta{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px}
+#info .venta small{font-size:12px;font-weight:600;color:#7a5a40;line-height:1}
+#vender{display:flex;align-items:center;justify-content:center;gap:3px;background:linear-gradient(#6fd0ff,#2a8fe0);color:#fff;border:2px solid #fff;border-radius:12px;font:inherit;width:56px;height:36px;cursor:pointer;box-shadow:0 3px 0 #1d65a8;padding:0 4px}
+#vender .pic{width:20px;height:20px;font-size:18px;flex:0 0 auto}
+#vender b{font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 0 #1d65a8}
 
 #aviso{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#0e5866ee;border:3px solid #fff;color:#fff;padding:10px 18px;border-radius:16px;font-weight:600;font-size:16px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:85%;box-shadow:0 6px 16px #0005}
 #aviso.ver{opacity:1}
@@ -341,7 +354,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
 #deshacer button{border:2px solid #fff;border-radius:12px;background:linear-gradient(#ffd86b,#f5a623);color:#6b3a10;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;box-shadow:0 2px 0 #b9741a}
 
 /* Panel de cadena */
-#info .ver{background:linear-gradient(#3fd0c0,var(--turq));color:#fff;border:2px solid #fff;border-radius:50%;width:30px;height:30px;font-weight:700;font-style:italic;font-family:Georgia,serif;font-size:16px;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 #12786e;padding:0}
+#info .ver{background:linear-gradient(#3fd0c0,var(--turq));color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;font-size:14px!important;line-height:1;font-weight:700;font-style:italic;font-family:Georgia,serif;font-size:16px;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 #12786e;padding:0}
 #panel{position:absolute;inset:0;background:#06323acc;display:none;align-items:center;justify-content:center;z-index:40;padding:14px}
 #panel.ver{display:flex}
 #panel .caja{position:relative;width:100%;max-width:400px;max-height:100%;overflow:auto;background:#fffaf0;border:6px solid var(--madera);border-radius:22px;padding:14px 12px 16px;text-align:center;box-shadow:0 6px 0 var(--madera2),0 14px 30px #0006}
@@ -378,7 +391,6 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
 @media (max-height:740px){
   #escena{padding:26px 8px 24px}
   #info{height:62px;padding:4px 8px}#info .txt span{font-size:12px}#abajo{margin-bottom:max(6px, env(safe-area-inset-bottom))}
-  #info .ico{width:42px;height:42px;font-size:30px}
 }
 @media (max-height:640px){
   #escena{padding:22px 6px 24px}
@@ -387,16 +399,16 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
   #avatar{width:42px;height:42px;padding:3px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:34px;height:34px;font-size:20px}
   .redondo,#turboBtn{width:32px;height:32px;margin-top:4px}.redondo .ico{width:22px;height:22px;font-size:18px}#turboBtn{font-size:13px}
   .cliente .cara .emo{margin-bottom:0}
-  #info{height:56px;padding:4px 6px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}#info .ico{width:36px;height:36px;font-size:26px}
-  #info b{font-size:14px}#info .txt span{font-size:11px;line-height:1.15}
+  #info{height:56px;padding:4px 6px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}
+  #info .tit{font-size:14px}#info .txt span{font-size:11px;line-height:1.15}
   #regalos{width:50px;font-size:26px;padding:4px}
 }
 /* Casillas por descubrir */
 .celda.caja{background:none;cursor:default}
-.celda.caja::before{content:"";position:absolute;inset:0;background:url(imagenes/casilla_arena.png) center/100% 100%}
+.celda.caja::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url(imagenes/casilla_arena.png) center/120% 120%}  /* se recorta el borde del dibujo: la arena se ve de una pieza */
 .celda.caja.v2::before{transform:scaleX(-1)}
-.celda.envuelto,.celda.envuelto:nth-child(2n){background:url(imagenes/casilla_poca_arena.png) center/100% 100%}
-.celda.envuelto .pic{opacity:.9;filter:saturate(.8) drop-shadow(calc(var(--cell) * .05) calc(var(--cell) * .075) calc(var(--cell) * .045) #00000060)}
+.celda.envuelto,.celda.envuelto:nth-child(2n){background:url(imagenes/casilla_poca_arena.png) 50% 70%/120% 120% no-repeat,#9ee0f6}
+.celda.envuelto .pic{opacity:.9;filter:saturate(.8) drop-shadow(0 calc(var(--cell) * .03) calc(var(--cell) * .03) #00000040)}
 .celda .film{position:absolute;inset:0;background:url(imagenes/casilla_telarana.png) center/100% 100%;pointer-events:none;z-index:1}
 .celda.marca{animation:marca .9s ease-in-out infinite alternate;z-index:3}
 .celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
@@ -547,7 +559,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
 #app.cafe #escena::before,#app.cafe #escena::after{display:none}
 #app.cafe #clientes,#app.cafe #mostrador,#app.cafe #deco,#app.cafe #regalos,#app.cafe #zona,#app.cafe #abajo{visibility:hidden}
 #app.cafe #barra{pointer-events:auto}
-#info .resto{display:contents}
+
 #cafeVista{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
 /* El mundo se dibuja a 760×900 y se agranda/mueve con la cámara */
 #mundo{position:absolute;left:0;top:0;width:760px;height:900px;transform-origin:0 0}

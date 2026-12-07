@@ -27,7 +27,7 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
   - Los dibujos salen al instante de la copia guardada; por detrás se pregunta si cambiaron y, si cambió uno, el service worker avisa y la página lo cambia en pantalla.
   - Además, `revisarVersion()` en `index.html` pregunta la versión al abrir el juego y al volver a él: si `VERSION` cambió, guarda la partida y recarga sola.
 - Tablero de 7×9 en todos los aparatos (las partidas viejas de 8×8 del iPad se pasan solas en `cambiarTablero()`).
-- En tableta (`TABLETA`, clase `tableta` en `<html>`) el juego se arma a 600×960 y se agranda parejo (`escalar()`); los clientes son más bajitos y se ven 3 a la vez, así el tablero ocupa casi dos tercios de la pantalla.
+- En tableta (`TABLETA`, clase `tableta` en `<html>`) el juego se arma a 960 de alto (ancho de 600 a 760, según la pantalla, para llenarla de lado a lado) y se agranda parejo (`escalar()`); los clientes son más bajitos y se ven 3 a la vez, así el tablero ocupa casi dos tercios de la pantalla.
 - En teléfono (`html:not(.tableta)` en `estilos.css`) el tablero ocupa casi todo el ancho: clientes de 108 px y 2 a la vista al lado de las tarjetas.
 - Cada pedido trae como máximo 3 comidas, cada una de una cadena distinta (nunca la misma dos veces). En la bandeja cada comida ocupa un tercio y mide lo mismo con 1, 2 o 3 (`--tam` y `cqw` en `.cliente .obj`; no uses `--t` ahí: es el retraso de la animación de llegada).
 
