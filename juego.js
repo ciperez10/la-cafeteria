@@ -226,7 +226,7 @@ function actualizarEnergia() {
 
 // ---------- Pedidos ----------
 const azar = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const xpNecesaria = () => 5 + S.nivel * 5;
+const xpNecesaria = () => CARITAS_POR_NIVEL(S.nivel);  // en config.js
 // Energía aproximada que cuesta armar un pedido (cada nivel pide el doble del anterior)
 const costoPedido = (items, nv = S.nivel) => items.reduce((s, i) => s + Math.pow(2, i.l - 1), 0) / RINDE_TOQUE(nv);
 // Tipo del pedido nuevo (DIFICULTAD y MEZCLA en config.js). Si en la fila no hay uno fácil, este lo es
