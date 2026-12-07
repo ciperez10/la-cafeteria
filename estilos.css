@@ -77,6 +77,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #filaClientes #clientes{padding-left:var(--anchoEv);scroll-padding-left:var(--anchoEv)}
 #filaClientes #clientes::before{display:none}  /* con pocos clientes quedan pegados a las tarjetas, no en el centro */
 #eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) * .47)}
+#app:not(.cafe) #eventos{transform:translateX(calc(var(--corre, 0) * -1px))}
 #app.cafe #eventos{left:30px;top:4px;bottom:auto;gap:8px;pointer-events:auto;--h:77.5px}
 .tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:432/540;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
 #tarjMetas{background-image:url(imagenes/tarjeta_metas.webp)}
