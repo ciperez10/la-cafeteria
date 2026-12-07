@@ -20,12 +20,14 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
 - `sw.js`: copia para jugar sin internet. La página siempre se pide primero a internet; si no hay internet, se usa la copia guardada.
 - Tablero de 7×9 en teléfono y de 8×8 en tableta (`TABLETA`).
 
-## Lo que ya tiene el juego (v2.14)
+## Lo que ya tiene el juego (v2.15)
 - Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
 - Íconos redondos arriba:
-  - a la izquierda: metas del día y hora feliz;
-  - a la derecha: minijuego, pase de temporada, carita del nivel (camino de niveles) y turbo x2/x4 (desde el nivel 6).
-  - en la cafetería, metas del día y minijuego se ven como tarjetas con marco y reloj (`imagenes/tarjeta_metas.webp` y `tarjeta_tesoros.webp`) debajo de la foto; en la vista de unir siguen en círculo.
+  - a la izquierda: hora feliz (solo cuando está activa);
+  - a la derecha: carita del nivel (camino de niveles) y turbo x1/x2/x4 (desde el nivel 6).
+- Tarjetas de eventos con marco y reloj (`imagenes/tarjeta_metas.webp`, `tarjeta_tesoros.webp` y `tarjeta_pase.webp`): metas del día, minijuego y pase de temporada.
+  - en la vista de unir van en fila a la izquierda de los clientes (en teléfono caben 2 clientes al lado; en tableta, 3);
+  - en la cafetería van debajo de la foto.
 - Metas del día con 5 estrellas y cofre, regalo diario de 7 días y combos al unir.
 - Minijuego "Tesoros de la marea": tablero aparte de 6×7 con 4 fases. Se juega con gotas 💧 que se ganan sirviendo pedidos.
 - Pase de temporada de 14 días con 30 premios, uno cada 25 caritas felices.
