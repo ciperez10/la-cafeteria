@@ -23,9 +23,9 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
   - Además, `revisarVersion()` en `index.html` pregunta la versión al abrir el juego y al volver a él: si `VERSION` cambió, guarda la partida y recarga sola.
 - Tablero de 7×9 en todos los aparatos (las partidas viejas de 8×8 del iPad se pasan solas en `cambiarTablero()`).
 - En tableta (`TABLETA`, clase `tableta` en `<html>`) el juego se arma a 600×960 y se agranda parejo (`escalar()`); los clientes son más bajitos y se ven 3 a la vez, así el tablero ocupa casi dos tercios de la pantalla.
-- Las cosas de la bandeja de cada cliente miden lo mismo con 1, 2 o 3 pedidos (`--obj` y `cqw` en `.cliente .obj`).
+- Cada pedido trae como máximo 3 comidas, cada una de una cadena distinta (nunca la misma dos veces). En la bandeja cada comida ocupa un tercio y mide lo mismo con 1, 2 o 3 (`--tam` y `cqw` en `.cliente .obj`; no uses `--t` ahí: es el retraso de la animación de llegada).
 
-## Lo que ya tiene el juego (v2.18)
+## Lo que ya tiene el juego (v2.19)
 - Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
 - Íconos redondos arriba:
   - a la izquierda: hora feliz (solo cuando está activa);
