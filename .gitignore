@@ -5,6 +5,8 @@
 !/index.html
 !/manifest.webmanifest
 !/sw.js
+# Guía para los chats de Claude (en la PC o en la nube)
+!/CLAUDE.md
 !/icono/
 !/imagenes/
 /icono/*.py

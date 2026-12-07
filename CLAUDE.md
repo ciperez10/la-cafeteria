@@ -1,0 +1,49 @@
+# La Cafetería: guía para trabajar en el juego
+
+Juego de unir objetos ("merge") en una cafetería de playa caribeña, hecho con cariño para **Majo**, que es la protagonista.
+Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde la rama `main`.
+
+## Reglas
+- **Todo en español:** textos del juego, comentarios del código, mensajes de commit y respuestas al dueño del proyecto.
+- **Diseño propio.** Se pueden usar ideas y mecánicas de otros juegos (por ejemplo metas diarias, pase de temporada, minijuegos o turbo), pero **nunca** copiar sus nombres, personajes, dibujos, textos ni pantallas.
+- **No romper las partidas guardadas.** La partida vive en `localStorage` con la clave `cafeteria_v2` (constante `GUARDADO`). Si cambia el formato del estado `S`, hay que agregar la conversión en `leerPartida()` para que las partidas viejas sigan funcionando.
+- **Sube el número de versión en cada cambio que se publique.** Es la constante `VERSION` al principio del `<script>` y se ve en el perfil. Antes de elegir el número, revisa cuál tiene `main`: nunca se repite uno.
+- **Cuidado con los "glitches".** Al dueño no le gustan los parpadeos ni las cosas que saltan. Para redibujar listas (clientes, tablero, minijuego) usa `parchar()`, que cambia solo lo que cambió. No reemplaces todo con `innerHTML`.
+
+## Cómo está hecho
+- `index.html`: el juego completo (HTML, CSS y JS en un solo archivo, sin librerías ni compilación).
+  - Al principio del `<script>` está la **configuración**: cadenas de objetos (`CADENAS`), generadores, especiales, clientes, metas, minijuego (`MINI_FASES`), pase (`PASE`), etc.
+  - El estado está en `S`; `guardar()` lo guarda y `dibujar()` pinta la pantalla.
+  - Las imágenes se ponen con `pic(id, emoji)`: si no existe `imagenes/<id>.png` se ve el emoji.
+- `imagenes/`: dibujos PNG y JPG (ya comprimidos; si agregas nuevos, comprímelos).
+- `icono/` y `manifest.webmanifest`: ícono y datos para instalar el juego como app.
+- `sw.js`: copia para jugar sin internet. La página siempre se pide primero a internet; si no hay internet, se usa la copia guardada.
+- Tablero de 7×9 en teléfono y de 8×8 en tableta (`TABLETA`).
+
+## Lo que ya tiene el juego (v2.13)
+- Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
+- Íconos redondos arriba:
+  - a la izquierda: metas del día y hora feliz;
+  - a la derecha: minijuego, pase de temporada, carita del nivel (camino de niveles) y turbo x2/x4 (desde el nivel 6).
+- Metas del día con 5 estrellas y cofre, regalo diario de 7 días y combos al unir.
+- Minijuego "Tesoros de la marea": tablero aparte de 6×7 con 4 fases. Se juega con gotas 💧 que se ganan sirviendo pedidos.
+- Pase de temporada de 14 días con 30 premios, uno cada 25 caritas felices.
+- Cafetería para decorar (modo con el taladro), tareas y tienda.
+
+## Cómo probar
+1. Sirve la carpeta: `python3 -m http.server 8766` y abre `http://localhost:8766/`.
+2. Revisa la sintaxis del script antes de publicar: extrae el `<script>` a un archivo y usa `node --check`.
+3. Prueba en teléfono y en iPad (con Playwright: por ejemplo `devices['iPhone 13']`, `devices['iPhone SE']` y `devices['iPad (gen 7)']`) y mira capturas de pantalla.
+4. Juega al azar varios cientos de jugadas y confirma que no hay errores en la consola.
+   - Los 404 de imágenes que todavía no existen son normales: se ve el emoji.
+   - Al probar con clics, primero cierra las ventanas abiertas (por ejemplo "¡Subiste de nivel!"). Si no, el clic espera y parece que el juego falla.
+
+## Cómo publicar
+1. Trabaja en una rama nueva, nunca directo en `main`.
+2. Sube la rama y abre un pull request hacia `main`.
+3. El dueño lo acepta con "Merge pull request", y GitHub Pages publica solo en 1 o 2 minutos.
+4. Si la publicación se queda trabada en GitHub (en la pestaña Actions, "pages build and deployment" en cola mucho tiempo), un commit nuevo en `main` la vuelve a lanzar.
+
+## Para cambiar entre la PC y la nube
+- Antes de cambiar, sube todo a GitHub.
+- Al empezar en el otro lado, trae lo último de `main` antes de tocar nada.
