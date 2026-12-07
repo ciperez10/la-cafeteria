@@ -17,10 +17,11 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
   - Las imágenes se ponen con `pic(id, emoji)`: si no existe `imagenes/<id>.png` se ve el emoji.
 - `imagenes/`: dibujos PNG y JPG (ya comprimidos; si agregas nuevos, comprímelos).
 - `icono/` y `manifest.webmanifest`: ícono y datos para instalar el juego como app.
-- `sw.js`: copia para jugar sin internet. La página siempre se pide primero a internet; si no hay internet, se usa la copia guardada.
+- `sw.js`: copia para jugar sin internet. La página siempre se pide primero a internet (sin la copia del navegador, porque GitHub Pages la guarda 10 minutos); si no hay internet, se usa la copia guardada.
+  - Además, `revisarVersion()` en `index.html` pregunta la versión al abrir el juego y al volver a él: si `VERSION` cambió, guarda la partida y recarga sola.
 - Tablero de 7×9 en teléfono y de 8×8 en tableta (`TABLETA`).
 
-## Lo que ya tiene el juego (v2.15)
+## Lo que ya tiene el juego (v2.16)
 - Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
 - Íconos redondos arriba:
   - a la izquierda: hora feliz (solo cuando está activa);
