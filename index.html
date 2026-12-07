@@ -72,35 +72,38 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #avatar{cursor:pointer}
 /* Tienda (carrito) en la esquina y, debajo, el medidor de caritas (reseñas de los clientes) */
 #tienda{background:linear-gradient(#fff,#f6ecdc);border:2px solid #fff;border-radius:12px;width:40px;height:40px;font-size:24px;cursor:pointer;box-shadow:0 3px 0 #0003;flex:0 0 auto;padding:3px}
-/* Línea de nivel: la carita, la barra de caritas felices y el regalo del próximo nivel. Al lado: metas del día, turbo y hora feliz */
-#filaNivel{position:relative;z-index:2;display:flex;align-items:center;gap:6px;margin-top:8px;height:28px}
+/* Botones redondos arriba a la derecha: hora feliz, caritas del nivel, metas del día y turbo */
+#filaNivel{position:relative;z-index:3;height:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 2px 0 30px}
+#filaNivel .grupo{display:flex;align-items:flex-start;gap:8px}
 #app.cafe #filaNivel{pointer-events:auto}
-#nivelBtn{position:relative;flex:1 1 auto;min-width:0;display:flex;align-items:center;height:28px;padding:0;border:0;background:none;cursor:pointer}
-#nivelBtn .cara{position:relative;z-index:2;width:30px;height:30px;flex:0 0 auto;margin-right:-11px;font-size:24px;filter:drop-shadow(0 2px 1px #0004)}
-#nivelBtn .barraN{position:relative;flex:1 1 auto;min-width:0;height:22px;border-radius:11px;background:#0d3c46cc;border:2px solid #fff;box-shadow:0 2px 0 #0003;overflow:hidden}
-#nivelBtn .barraN i{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);min-width:10px;background:linear-gradient(#ffe36b,#ffb21f);border-radius:9px;box-shadow:inset 0 -3px 0 #0000001a;transition:width .6s cubic-bezier(.3,.8,.3,1)}
-#nivelBtn .barraN i::after{content:"";position:absolute;left:5px;right:5px;top:3px;height:4px;border-radius:3px;background:#ffffff8c}
-#nivelBtn .barraN b{position:relative;display:block;text-align:center;line-height:18px;font-size:13px;font-weight:700;color:#fff;-webkit-text-stroke:3px #7a4300;paint-order:stroke fill}
-#nivelBtn .prox{position:relative;z-index:2;width:32px;height:32px;flex:0 0 auto;margin-left:-12px;font-size:24px;filter:drop-shadow(0 2px 1px #0004)}
-#nivelBtn .prox small{position:absolute;right:-5px;bottom:-4px;z-index:2;background:#2468d6;color:#fff;border:1.5px solid #fff;border-radius:7px;font-size:9px;font-weight:700;padding:0 3px;line-height:12px;white-space:nowrap}
-#nivelBtn.sube .barraN{animation:pillSalta .35s ease-out}
-#metasBtn,#turboBtn,#felizChip{position:relative;flex:0 0 auto;height:28px;border-radius:14px;border:2px solid #fff;display:flex;align-items:center;gap:3px;padding:0 9px 0 6px;font-family:inherit;font-weight:700;font-size:14px;color:#fff;-webkit-text-stroke:2.5px #0004;paint-order:stroke fill;box-shadow:0 2px 0 #0003;cursor:pointer;white-space:nowrap}
+.redondo{position:relative;flex:0 0 auto;width:36px;height:36px;margin-top:5px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.redondo .ico{width:26px;height:26px;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 1px #0004)}
+.redondo>b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:30px;padding:0 4px;border-radius:7px;background:#1d2b37d9;color:#fff;font-size:10.5px;font-weight:700;line-height:14px;text-align:center;white-space:nowrap}
+#nivelBtn{background:linear-gradient(#ffe07a,#f5a623)}
+#nivelBtn.sube{animation:pillSalta .35s ease-out}
 #metasBtn{background:linear-gradient(#a57bff,#7449dc)}
-#metasBtn .estrellaM{font-size:18px;line-height:1;color:#ffd84a;-webkit-text-stroke:1px #a86b00}
-#metasBtn.alerta{animation:late .8s infinite alternate}
-#metasBtn.alerta::after{content:"!";position:absolute;right:-6px;top:-7px;width:17px;height:17px;border-radius:50%;background:var(--coral);color:#fff;font-size:11px;-webkit-text-stroke:0;border:2px solid #fff;display:flex;align-items:center;justify-content:center}
-#turboBtn{display:none;padding:0 8px;background:linear-gradient(#8a98a4,#5d6a75)}
-#turboBtn.ver{display:flex}
-#turboBtn.x2{background:linear-gradient(#5fd0ff,#2a8ee0)}
-#turboBtn.x4{background:linear-gradient(#ff9a5a,#e0452f);box-shadow:0 2px 0 #0003,0 0 10px 2px #ffb21f99}
-#felizChip{display:none;padding:0 8px 0 5px;background:linear-gradient(#ffd86b,#f5a623);color:#fff;-webkit-text-stroke:2.5px #a0560f;cursor:default}
+#metasBtn .estrellaM{font-size:24px;color:#ffd84a;-webkit-text-stroke:1px #a86b00}
+#metasBtn.alerta,#paseBtn.alerta{animation:late .8s infinite alternate}
+.redondo.sube{animation:pillSalta .35s ease-out}
+.redondo.alerta::after{content:"!";position:absolute;right:-6px;top:-6px;width:17px;height:17px;border-radius:50%;background:var(--coral);color:#fff;font-size:11px;font-weight:700;border:2px solid #fff;display:flex;align-items:center;justify-content:center}
+#felizChip{display:none;background:linear-gradient(#ffd86b,#f5a623);cursor:default}
+#miniBtn{background:linear-gradient(#6fe3f5,#1f9fc4)}
+#paseBtn{background:linear-gradient(#ff9ab5,#e2457a)}
+.redondo .cuenta{position:absolute;right:-7px;top:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
+.redondo .cuenta:empty{display:none}
+.redondo.bloq,#turboBtn.bloq{filter:grayscale(1);opacity:.8}
+#turboBtn.bloq::after{content:"🔒";position:absolute;right:-7px;bottom:-7px;font-size:12px;-webkit-text-stroke:0}
 #felizChip.ver{display:flex}
+/* Turbo de los generadores: cuadradito como un botón, x1 gris, x2 azul, x4 naranja */
+#turboBtn{display:block;position:relative;flex:0 0 auto;width:36px;height:36px;margin-top:5px;padding:0;border-radius:11px;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;color:#fff;-webkit-text-stroke:3px #0005;paint-order:stroke fill;background:linear-gradient(#8a98a4,#5d6a75)}
+#turboBtn.x2{background:linear-gradient(#5fd0ff,#2a8ee0)}
+#turboBtn.x4{background:linear-gradient(#ff9a5a,#e0452f);box-shadow:0 3px 0 #0003,0 0 10px 2px #ffb21f99}
 /* ¡Combo! cuando se une rápido una vez tras otra */
 .combo{position:fixed;z-index:57;pointer-events:none;white-space:nowrap;font-weight:700;font-size:calc(22px * var(--esc,1));color:#fff;-webkit-text-stroke:calc(5px * var(--esc,1)) #e0452f;paint-order:stroke fill;animation:combo .95s ease-out forwards}
 @keyframes combo{0%{transform:translate(-50%,-30%) scale(.4);opacity:0}18%{transform:translate(-50%,-75%) scale(1.15);opacity:1}30%{transform:translate(-50%,-80%) scale(1)}100%{transform:translate(-50%,-170%);opacity:0}}
 
 /* Clientes detrás del mostrador: pedido en la bandeja, lo que pagan al lado */
-#clientes{position:relative;z-index:1;display:flex;gap:4px;margin-top:4px;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;scrollbar-width:none}
+#clientes{position:relative;z-index:1;display:flex;gap:4px;margin-top:40px;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;scrollbar-width:none}
 #clientes::-webkit-scrollbar{display:none}
 .cliente{position:relative;flex:0 0 calc((100% - 8px) / 3);min-width:0;height:154px;scroll-snap-align:start}
 /* Con pocos clientes quedan en el centro; con más de 3 se asoma el siguiente para que se note que hay más */
@@ -220,6 +223,56 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #panel .paradaN .nov{display:block;width:100%;font-size:12px;font-weight:700;color:#e0581f;line-height:1.25}
 #panel .paradaN .barraR{width:100%;height:16px;margin:3px 0 1px}
 #panel .paradaN .barraR b{line-height:16px;font-size:11px;-webkit-text-stroke:2.5px #9a5c31}
+/* Minijuego: Tesoros de la marea (un tablerito aparte, se une hasta el tesoro y sale la llave) */
+#panel .caja.mini{max-width:420px;padding:12px 10px;background:linear-gradient(#f2fcff,#d4f1f8);border-color:#17808f;box-shadow:0 6px 0 #0e5866,0 14px 30px #0006}
+#panel .mini h2{background:linear-gradient(#5fd0ff,#2a8ee0);box-shadow:0 3px 0 #1b5a9e}
+#panel .mini .sub{margin-bottom:6px;color:#0e5866}
+#panel .mFase{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:#0e5866;font-size:14px;margin-bottom:6px}
+#panel .mFase .dots{display:flex;gap:5px}
+#panel .mFase .dots span{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #9fd6e2;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0e5866}
+#panel .mFase .dots .ya{background:#ffe48a;border-color:#f5a623}
+#panel .mFase .dots .hoy{border-color:#2a8ee0;box-shadow:0 0 0 3px #2a8ee055}
+#panel .mObj{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:5px 8px;text-align:left;font-size:13px;font-weight:600;color:#0e5866;line-height:1.25}
+#panel .mObj>.pic{width:42px;height:42px;font-size:32px;flex:0 0 auto;filter:drop-shadow(0 0 6px #ffd84a)}
+#panel .mObj b{display:block;color:#e2457a;font-size:14px}
+#panel .mCadena{display:flex;align-items:center;justify-content:center;gap:2px;margin:6px 0}
+#panel .mCadena>span{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#ffffffa0;border-radius:10px}
+#panel .mCadena .pic{width:30px;height:30px;font-size:22px}
+#panel .mCadena .no .pic{filter:brightness(0) opacity(.22)}
+#panel .mCadena .llave{font-size:22px;background:#ffe48a}
+#mTab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px;background:linear-gradient(#2fb4c6,#17808f);border-radius:16px;box-shadow:inset 0 2px 0 #7fe0ea,0 4px 0 #0e5866;touch-action:none;user-select:none;-webkit-user-select:none}
+.mc{position:relative;aspect-ratio:1;border-radius:9px;background:#ffffff40;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
+.mc .pic{width:88%;height:88%;filter:drop-shadow(1px 2px 1px #0005)}
+.mc.arena{background:url(imagenes/casilla_arena.png) center/100% 100%;cursor:default}
+.mc.gen{background:#fff8d8;box-shadow:inset 0 0 0 2px #ffd86b}
+.mc.gen b{position:absolute;right:-3px;bottom:-3px;min-width:20px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:11px;line-height:14px;text-align:center}
+.mc.tope{background:radial-gradient(#fff6b8,#ffd84a80);box-shadow:0 0 12px #ffd84a}
+.mc.lleva .pic{opacity:.3}
+.mc.pop .pic{animation:pop .35s ease-out}
+.mc.aprieta .pic{animation:aprieta .28s ease-out}
+.mc.sacude{animation:sacude .3s}
+.mFantasma{position:fixed;z-index:61;pointer-events:none;transform:translate(-50%,-60%) scale(1.2);filter:drop-shadow(0 8px 6px #0006)}
+#panel .mAbajo{display:flex;align-items:center;gap:8px;margin-top:8px}
+#panel .mGotas{flex:0 0 auto;background:#fff;border:2px solid #9fd6e2;border-radius:14px;padding:3px 10px;font-weight:700;font-size:16px;color:#0e5866}
+#panel .mInfo{flex:1 1 auto;min-width:0;text-align:left;font-size:12px;font-weight:700;color:#0e5866;line-height:1.25}
+#panel .mComprar{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;line-height:1.1;border:2px solid #fff;border-radius:12px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:5px 8px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d}
+#panel .mComprar .pic{width:15px;height:15px;font-size:12px;vertical-align:-2px}
+#panel .mini .nota{margin-top:8px;font-size:12px;color:#0e5866}
+#panel .mFin{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0;font-weight:600;font-size:14px;color:#0e5866}
+#panel .mFin>.pic{width:84px;height:84px;font-size:64px;filter:drop-shadow(0 0 12px #ffd84a)}
+#panel .mFin b{font-size:17px;color:#e2457a}
+#panel .premioFase{display:flex;justify-content:center;gap:12px}
+#panel .premioFase>span{position:relative;width:46px;height:46px;font-size:34px}
+#panel .premioFase b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:13px;color:#fff;-webkit-text-stroke:3px #9a5c31;paint-order:stroke fill;white-space:nowrap}
+/* Pase de temporada: los escalones que ya alcanzaste se cobran; cada 10, uno grande */
+#panel .pase{max-height:52vh;overflow:auto;padding:4px 2px}
+#panel .pase .paradaN.listo{background:#eaffdf;box-shadow:0 0 0 3px #3fae2b}
+#panel .pase .paradaN.cobrado{opacity:.55}
+#panel .pase .paradaN.grande{background:#fff2c4}
+#panel .pase .paradaN.grande.listo{background:#eaffdf}
+#panel .pase .cobrar{flex:0 0 auto;border:2px solid #fff;border-radius:12px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d;animation:late .8s infinite alternate}
+#panel .pase .hecho{flex:0 0 auto;color:#3fae2b;font-size:22px;font-weight:700}
+#panel .pase .candado{flex:0 0 auto;font-size:18px;opacity:.6}
 /* Regalo por entrar cada día seguido */
 #panel .racha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
 #panel .dRacha{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff3e4;border-radius:14px;padding:5px 2px 6px;font-size:11px;font-weight:700;color:var(--madera);box-shadow:inset 0 -3px 0 #0000000f}
@@ -306,7 +359,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 /* Teléfonos bajitos: más espacio para el tablero */
 @media (max-height:740px){
   #escena{padding:26px 8px 24px}
-  #clientes{margin-top:6px}
+  #clientes{margin-top:38px}
   .cliente{height:140px}
   .cliente .cara{font-size:62px}
   #info{height:62px;padding:4px 8px}#info .txt span{font-size:12px}#abajo{margin-bottom:6px}
@@ -317,7 +370,8 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
   #escena::before{height:12px}#escena::after{top:12px;height:8px}
   .pill{height:32px;font-size:15px}.pill .ico{width:22px;height:22px;font-size:18px}
   #avatar{width:42px;height:42px;padding:3px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:34px;height:34px;font-size:20px}
-  #filaNivel{margin-top:6px;height:24px}#nivelBtn,#metasBtn,#turboBtn,#felizChip{height:24px}#nivelBtn .barraN{height:20px}#nivelBtn .barraN b{line-height:16px;font-size:12px}#metasBtn,#turboBtn,#felizChip{font-size:12px}
+  #clientes{margin-top:34px}
+  .redondo,#turboBtn{width:32px;height:32px;margin-top:4px}.redondo .ico{width:22px;height:22px;font-size:18px}#metasBtn .estrellaM{font-size:21px}#turboBtn{font-size:13px}
   .cliente{height:110px}
   .cliente .cara{bottom:34px;font-size:46px}
   .cliente .cara .emo{margin-bottom:0}
@@ -609,12 +663,14 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
       <div class="pill"><span class="ico" id="icoDiamante"></span><span id="diamantes">0</span></div>
       <button id="tienda" title="Tienda"></button>
     </div>
-    <!-- Línea de nivel (caritas felices), metas del día, turbo y hora feliz -->
+    <!-- Botones redondos: a la izquierda metas del día y hora feliz; a la derecha minijuego, pase de temporada, caritas del nivel y turbo -->
     <div id="filaNivel">
-      <button id="nivelBtn" title="Camino de niveles"><span class="cara" id="icoCarita"></span><span class="barraN"><i></i><b id="nivelXP"></b></span><span class="prox" id="nivelProx"></span></button>
-      <button id="metasBtn" title="Metas del día"><span class="estrellaM">★</span><b id="metasN"></b></button>
-      <button id="turboBtn" title="Turbo de los generadores"></button>
-      <span id="felizChip" title="Hora feliz: cada pedido te da energía"></span>
+      <div class="grupo"><button id="metasBtn" class="redondo" title="Metas del día"><span class="ico estrellaM">★</span><b id="metasN"></b></button>
+        <span id="felizChip" class="redondo" title="Hora feliz: cada pedido te da energía"><span class="ico">🎉</span><b id="felizT"></b></span></div>
+      <div class="grupo"><button id="miniBtn" class="redondo" title="Tesoros de la marea (minijuego)"><span class="ico" id="icoMini"></span><b id="miniT"></b><i class="cuenta" id="miniN"></i></button>
+        <button id="paseBtn" class="redondo" title="Pase de temporada"><span class="ico" id="icoPase"></span><b id="paseT"></b></button>
+        <button id="nivelBtn" class="redondo" title="Camino de niveles"><span class="ico" id="icoCarita"></span><b id="nivelXP"></b></button>
+        <button id="turboBtn" title="Turbo de los generadores"></button></div>
     </div>
     <div id="clientes"></div>
   </div>
@@ -737,6 +793,22 @@ const FILA_POR_NIVEL = [{ desde: 1, n: 2 }, { desde: 3, n: 3 }, { desde: 8, n: 4
 const TURBO_DESDE = 6, TURBOS = [1, 2, 4];
 // Hora feliz (se gana con el cofre de las metas del día y el 7.º día de la racha): cada pedido servido da energía extra
 const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 5;
+// Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar; cada fase pide unir hasta su tesoro (top)
+const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, MINI_COMPRA = { gotas: 10, diamantes: 3 };
+const MINI_FASES = [
+  { c: 'concha', top: 5, gen: 'arrecife_5', premio: { energia: 30, monedas: 40 } },
+  { c: 'flotador', top: 6, gen: 'acuatico_5', premio: { diamantes: 3, gotas: 10, id: 'cofre_sencillo' } },
+  { c: 'buceo', top: 6, gen: 'acuatico_7', premio: { energia: 60, diamantes: 3 } },
+  { c: 'mariscos', top: 7, gen: 'pesca_5', premio: { id: 'cofre_girasol', diamantes: 8, feliz: true } },
+];
+// Pase de temporada: dura PASE_DIAS; cada PASE_COSTO caritas felices abren el premio siguiente
+const PASE_DIAS = 14, PASE_COSTO = 25;
+const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
+  if (n === 30) return { id: 'cofre_girasol', diamantes: 10, feliz: true };
+  if (n % 10 === 0) return { id: 'cofre_dorado', diamantes: 5, feliz: true };
+  if (n % 5 === 0) return { id: n < 15 ? 'cofre_sencillo' : 'cofre_lazo', diamantes: 3 };
+  return [{ energia: 10 + n * 2 }, { monedas: 20 + n * 5 }, { gotas: 5 + Math.floor(n / 4) * 2 }, { diamantes: 1 + Math.floor(n / 10) }][(n - 1) % 4];
+});
 // Metas del día: cada día salen 5 (servir y unir siempre, las otras 3 al azar); crecen con el nivel.
 // Cada meta cumplida se cobra (premio chiquito + una estrella); con las 5 estrellas se abre el cofre del día
 const METAS = {
@@ -1022,7 +1094,7 @@ function leerPartida(texto) {
     // Antes cada puesto de la fila tenía su cliente fijo (8 a la vez): ahora cada pedido dice quién lo pide y la fila crece con el nivel
     g.pedidos = Array.isArray(g.pedidos) ? g.pedidos : [];
     g.pedidos.forEach((p, k) => { if (p && p.q == null) p.q = k % CLIENTES.length; });
-    g.turbo = TURBOS.includes(g.turbo) ? g.turbo : 1; g.feliz = g.feliz || 0;
+    g.turbo = TURBOS.includes(g.turbo) ? g.turbo : 1; g.feliz = g.feliz || 0; g.gotas = g.gotas || 0;
     // Partidas viejas: el cofre y la bolsita de antes pasan a sus versiones nuevas
     const cambio = { cofre: 'cofre_2', monedas_bolsa: 'moneda_3', gen_pan: 'canasta_5' };
     g.b.forEach(o => { if (o && cambio[o.id]) o.id = cambio[o.id]; });
@@ -1170,7 +1242,7 @@ function asignar(p) {
 }
 // Suma caritas felices (reseñas); si alcanzan, sube de nivel y luego sale el premio
 function sumarXP(x) {
-  S.xp += x; contar('caritas', x);
+  S.xp += x; contar('caritas', x); sumarPase(x);
   let subio = 0;
   while (S.xp >= xpNecesaria()) { S.xp -= xpNecesaria(); S.nivel++; subio++; }
   if (subio) { S.premios += subio; ajustarFila(true); setTimeout(mostrarPremio, 900); }
@@ -1197,8 +1269,13 @@ function servir(k) {
   const extraE = felizActiva() ? FELIZ_ENERGIA * p.items.length : 0;
   if (extraE) { S.energia += extraE;
     if (band) for (let n = 0; n < Math.min(4, p.items.length + 1); n++) vuela(pic('icono_energia', '⚡'), band, $('icoEnergia').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 560, retraso: 600 + n * 90 }).then(() => saltaPill($('icoEnergia'))); }
+  // Cada cosa entregada da una gota 💧 para el minijuego (vuela a su botón)
+  const gotas = S.nivel >= MINI_DESDE ? p.items.length : 0;
+  if (gotas) { miniActual(); S.gotas = (S.gotas || 0) + gotas;
+    if (band) vuela(picEmo('💧'), band, $('miniBtn').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
+      .then(() => { const b = $('miniBtn'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }); }
   S.pedidos[k] = null; saliendo[k] = p.q;
-  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}`);
+  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}`);
   contar('servir'); contar('monedas', p.monedas);
   sumarXP(p.xp);
   guia('sirve');
@@ -2126,7 +2203,7 @@ $('tareasBtn').addEventListener('click', abrirTareas);
 $('deshacer').addEventListener('click', e => { if (e.target.closest('button')) deshacerVenta(); });
 $('panel').addEventListener('click', e => { if (e.target.closest('.hacer')) hacerTarea(); });
 $('panel').addEventListener('click', e => {
-  if (e.target === $('panel') || e.target.closest('.cerrar')) $('panel').classList.remove('ver');
+  if ((e.target === $('panel') && Date.now() > noCerrarHasta) || e.target.closest('.cerrar')) $('panel').classList.remove('ver');
   const b = e.target.closest('.cuantos'); if (b) resaltar(b.dataset.id);
 });
 
@@ -2292,13 +2369,14 @@ function darPremio(r) {
   if (r.energia) S.energia += r.energia;
   if (r.monedas) S.monedas += r.monedas;
   if (r.diamantes) S.diamantes += r.diamantes;
+  if (r.gotas) S.gotas = (S.gotas || 0) + r.gotas;
   if (r.id) S.regalos.push({ t: 'esp', id: r.id });
   if (r.feliz) empezarFeliz();
 }
 // Los dibujitos de un premio con su cantidad: [[html, cantidad], …]
 const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.energia], r.monedas && [pic('icono_moneda', '🪙'), '+' + r.monedas],
-  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.feliz && ['<span class="pic"><span class="emo">🎉</span></span>', '']].filter(Boolean);
-const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} 🪙`, r.diamantes && `+${r.diamantes} 💎`,
+  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [picEmo('💧'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.feliz && ['<span class="pic"><span class="emo">🎉</span></span>', '']].filter(Boolean);
+const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} 🪙`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} 💧`,
   r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.feliz && `hora feliz 🎉`].filter(Boolean).join(' · ');
 // Un aviso que espera a que se vaya el que está en pantalla
 const avisoLuego = (t, son) => setTimeout(() => { aviso(t); son && son(); }, Math.max(0, avisoHasta - Date.now()) + 150);
@@ -2366,6 +2444,7 @@ function abrirRacha() {
 // Turbo de los generadores (desde el nivel TURBO_DESDE): x1 → x2 → x4
 const turboActual = () => S.nivel >= TURBO_DESDE ? S.turbo || 1 : 1;
 $('turboBtn').addEventListener('click', () => {
+  if (S.nivel < TURBO_DESDE) { SON.error(); return aviso(`Turbo x2 y x4 ⚡<br>Se abre en el nivel ${TURBO_DESDE}`); }
   S.turbo = TURBOS[(TURBOS.indexOf(turboActual()) + 1) % TURBOS.length];
   SON.toc(); dibujar();
   aviso(S.turbo === 1 ? 'Turbo apagado<br>Cada toque gasta 1 ⚡' : `Turbo x${S.turbo} ⚡<br>Cada toque gasta ${S.turbo} ⚡ y saca cosas<br>${S.turbo === 2 ? '1 nivel' : '2 niveles'} más alto`);
@@ -2431,27 +2510,29 @@ function novedadesDeNivel(nv) {
   if (k) t.push(`¡Generador nuevo: ${GENERADORES[k + '_4'].nombre}! Te pedirán ${cadenasDe(k).map(c => CADENAS[c].nombre).join(' y ')}.`);
   if (nv > 1 && FILA_POR_NIVEL.some(x => x.desde === nv)) t.push('¡Llega un cliente más a la fila!');
   if (nv === ESPECIAL_DESDE) t.push('Pedidos especiales que pagan 💎');
+  if (nv === MINI_DESDE) t.push('¡Minijuego: Tesoros de la marea! 🐚 Une con las gotas 💧 que ganas sirviendo');
   if (nv === TURBO_DESDE) t.push('Turbo para los generadores (x2 y x4) ⚡');
   return t;
 }
 function dibujarFilaNivel() {
   const m = xpNecesaria();
-  $('nivelBtn').style.setProperty('--p', Math.min(100, Math.round(100 * S.xp / m)) + '%');
   $('nivelXP').textContent = `${S.xp}/${m}`;
-  const pr = $('nivelProx');
-  if (pr.dataset.nv !== String(S.nivel)) {  // el regalo del próximo nivel: el generador nuevo si llega uno, si no la caja
-    pr.dataset.nv = S.nivel;
-    const k = Object.keys(GEN_DESDE).find(x => GEN_DESDE[x] === S.nivel + 1);
-    pr.innerHTML = (k ? pic(k + '_4', GENERADORES[k + '_4'].emo) : pic('regalo_1', '🎁')) + `<small>Nv ${S.nivel + 1}</small>`;
-  }
   $('metasN').textContent = `${estrellasMetas()}/5`;
   $('metasBtn').classList.toggle('alerta', metasPorCobrar());
   const tb = $('turboBtn'), t = turboActual();
-  tb.classList.toggle('ver', S.nivel >= TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
-  tb.textContent = `⚡x${t}`;
+  tb.classList.toggle('bloq', S.nivel < TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
+  tb.textContent = S.nivel < TURBO_DESDE ? 'x4' : `x${t}`;
+  // Minijuego: reloj del evento y las gotas que tienes
+  const bloq = S.nivel < MINI_DESDE; $('miniBtn').classList.toggle('bloq', bloq);
+  if (bloq) { $('miniT').textContent = `Nv ${MINI_DESDE}`; $('miniN').textContent = ''; }
+  else { const M = miniActual(), g = S.gotas || 0; $('miniT').textContent = tiempoCorto(periodo(MINI_DIAS).fin - Date.now());
+    $('miniN').textContent = M.fase > MINI_FASES.length || !g ? '' : g > 99 ? '99+' : g; }
+  // Pase de temporada: reloj y «!» si hay premios por cobrar
+  $('paseT').textContent = tiempoCorto(periodo(PASE_DIAS).fin - Date.now());
+  $('paseBtn').classList.toggle('alerta', porCobrarPase().length > 0);
   const fz = $('felizChip'), quedan = Math.ceil(((S.feliz || 0) - Date.now()) / 1000);
   fz.classList.toggle('ver', quedan > 0);
-  if (quedan > 0) fz.textContent = `🎉 ${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`;
+  if (quedan > 0) $('felizT').textContent = `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`;
 }
 // Camino de niveles: lo que trae cada uno de los próximos niveles
 function abrirCamino() {
@@ -2469,6 +2550,238 @@ function abrirCamino() {
   $('panel').classList.add('ver');
 }
 $('nivelBtn').addEventListener('click', () => { SON.toc(); abrirCamino(); });
+
+// ---------- Eventos con reloj: el minijuego (cada 3 días) y el pase de temporada (cada 14 días) ----------
+const INICIO_EVENTOS = new Date(2026, 0, 5);  // un lunes: de ahí se cuentan los turnos
+function periodo(dias) {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const id = Math.floor(Math.round((hoy - INICIO_EVENTOS) / 864e5) / dias);
+  const fin = new Date(INICIO_EVENTOS); fin.setDate(fin.getDate() + (id + 1) * dias);
+  return { id, fin: +fin };
+}
+// "2d 5h", "13h 59m" o "45m" (como los relojitos de los botones)
+const tiempoCorto = ms => { const m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m}m`; };
+const picEmo = e => `<span class="pic"><span class="emo">${e}</span></span>`;
+
+// ---------- Minijuego: Tesoros de la marea ----------
+// Un tablerito aparte: el generador gasta gotas 💧 (se ganan sirviendo pedidos), se une hasta el tesoro de la fase,
+// el tesoro da la llave 🔑 y abre la fase siguiente. La arena esconde sorpresas: se destapa al unir al lado.
+const MINI_COLS = 6, MINI_FILAS = 7, MINI_GEN = 3 * MINI_COLS + 2;
+function miniActual() {
+  const p = periodo(MINI_DIAS);
+  if (!S.mini || S.mini.ev !== p.id) {
+    S.mini = { ev: p.id, fase: 1, b: tableroMini(1), vistos: [] };
+    S.gotas = (S.gotas || 0) + MINI_GOTAS_INICIO;
+  }
+  return S.mini;
+}
+const faseMini = () => MINI_FASES[S.mini.fase - 1];
+function tableroMini(f) {
+  const F = MINI_FASES[f - 1], b = Array(MINI_COLS * MINI_FILAS).fill(null);
+  b[MINI_GEN] = { gen: 1 };
+  const libres = () => b.map((o, i) => o ? -1 : i).filter(i => i >= 0);
+  const al = () => { const l = libres(); return l[azar(0, l.length - 1)]; };
+  for (let n = 0; n < 8; n++) b[al()] = { arena: 1, c: F.c, l: 1 };
+  for (let n = 0; n < 3; n++) b[al()] = { c: F.c, l: 1 };
+  return b;
+}
+const idMini = o => `${o.c}_${o.l}`;
+const nombreMini = o => CADENAS[o.c].niveles[o.l - 1][0];
+const picMini = o => pic(idMini(o), CADENAS[o.c].niveles[o.l - 1][1]);
+const totalMini = () => MINI_FASES.reduce((s, f) => s + f.top, 0);
+function verMini(o) {  // anota lo descubierto (para la colección)
+  const M = S.mini, id = idMini(o);
+  if (M.vistos.includes(id)) return false;
+  M.vistos.push(id); return true;
+}
+function celdaMini(o, i) {
+  if (!o) return `<div class="mc" data-i="${i}"></div>`;
+  if (o.gen) { const F = faseMini(), g = GENERADORES[F.gen];
+    return `<div class="mc gen" data-i="${i}">${pic(F.gen, g.emo)}<b>${S.gotas || 0}</b></div>`; }
+  if (o.arena) return `<div class="mc arena" data-i="${i}"></div>`;
+  return `<div class="mc${o.l >= faseMini().top ? ' tope' : ''}" data-i="${i}">${picMini(o)}</div>`;
+}
+function abrirMini() {
+  const M = miniActual(), p = periodo(MINI_DIAS);
+  M.b.forEach(o => { if (o && o.c && !o.arena) verMini(o); });  // lo que ya está a la vista cuenta para la colección
+  const fases = MINI_FASES.map((_, k) => `<span class="${k + 1 < M.fase ? 'ya' : k + 1 === M.fase ? 'hoy' : ''}">${k + 1 < M.fase ? '🔑' : k + 1}</span>`).join('');
+  if (M.fase > MINI_FASES.length) {
+    $('panel').innerHTML = `<div class="caja mini"><button class="cerrar" title="Cerrar">✕</button><h2>Tesoros de la marea</h2>
+      <div class="mFase"><div class="dots">${fases}</div><span>📖 ${M.vistos.length}/${totalMini()}</span></div>
+      <div class="mFin">${pic('cofre_girasol', '🧰')}<b>¡Encontraste todos los tesoros!</b>Vuelve en ${tiempoCorto(p.fin - Date.now())}: llega una marea nueva con más tesoros.</div></div>`;
+    return $('panel').classList.add('ver');
+  }
+  const F = faseMini(), top = { c: F.c, l: F.top };
+  const cadena = Array.from({ length: F.top }, (_, k) => ({ c: F.c, l: k + 1 }))
+    .map(o => `<span class="${M.vistos.includes(idMini(o)) ? '' : 'no'}">${picMini(o)}</span>`).join('') + '<span class="llave">🔑</span>';
+  $('panel').innerHTML = `<div class="caja mini"><button class="cerrar" title="Cerrar">✕</button><h2>Tesoros de la marea</h2>
+    <div class="mFase"><div class="dots">${fases}</div><span>📖 <b id="mCol">${M.vistos.length}/${totalMini()}</b> · ⏱ ${tiempoCorto(p.fin - Date.now())}</span></div>
+    <div class="mObj">${picMini(top)}<div><b>Fase ${M.fase} de ${MINI_FASES.length}</b>Une ${CADENAS[F.c].nombre} hasta «${nombreMini(top)}» y saca la llave 🔑</div></div>
+    <div class="mCadena" id="mCadena">${cadena}</div>
+    <div id="mTab"></div>
+    <div class="mAbajo"><span class="mGotas">💧 <b id="mGotas">${S.gotas || 0}</b></span><span class="mInfo" id="mInfo">Toca el generador: cada toque gasta 1 💧 (las ganas sirviendo pedidos)</span>
+      <button class="mComprar" data-mcomprar="1">+${MINI_COMPRA.gotas} 💧<br>${MINI_COMPRA.diamantes} ${pic('icono_diamante', '💎')}</button></div></div>`;
+  $('panel').classList.add('ver');
+  dibujarMini(); ajustarMini();
+  if (M.b.some(o => o && o.c && !o.arena && o.l >= F.top)) setTimeout(faseLista, 500);
+}
+function dibujarMini() {
+  const t = $('mTab'); if (!t || !S.mini) return;
+  parchar(t, S.mini.b.map(celdaMini));
+  $('mGotas').textContent = S.gotas || 0;
+  $('mCol').textContent = `${S.mini.vistos.length}/${totalMini()}`;
+  const F = faseMini(); if (!F) return;
+  [...$('mCadena').children].forEach((el, k) => { if (k < F.top) el.className = S.mini.vistos.includes(`${F.c}_${k + 1}`) ? '' : 'no'; });
+}
+// Si la ventana no cabe en la pantalla, el tablerito se achica lo justo (así nunca hay que desplazar mientras se arrastra)
+function ajustarMini() {
+  const t = $('mTab'), caja = t && t.closest('.caja'); if (!caja) return;
+  t.style.width = '';
+  const sobra = caja.scrollHeight - caja.clientHeight;
+  if (sobra > 0) { t.style.width = Math.max(180, t.offsetWidth * (t.offsetHeight - sobra - 2) / t.offsetHeight) + 'px'; t.style.margin = '0 auto'; }
+}
+const mcEl = i => $('mTab')?.children[i];
+function mMarca(i, cls) { const c = mcEl(i); if (!c) return; c.classList.remove(cls); void c.offsetWidth; c.classList.add(cls); }
+function mInfo(t) { const el = $('mInfo'); if (el) el.innerHTML = t; }
+function mGenerar() {
+  const M = S.mini;
+  if (!(S.gotas > 0)) { SON.error(); mMarca(MINI_GEN, 'sacude'); return mInfo('¡Sin gotas! 💧 Sirve pedidos para ganar más'); }
+  const r0 = Math.floor(MINI_GEN / MINI_COLS), c0 = MINI_GEN % MINI_COLS;
+  let mejor = -1, dist = 1e9;
+  M.b.forEach((o, i) => { if (o) return; const d = Math.hypot(Math.floor(i / MINI_COLS) - r0, i % MINI_COLS - c0) + Math.random() * .3; if (d < dist) { dist = d; mejor = i; } });
+  if (mejor < 0) { SON.error(); mMarca(MINI_GEN, 'sacude'); return mInfo('¡No hay espacio! Une cosas iguales'); }
+  S.gotas--;
+  const o = { c: faseMini().c, l: Math.random() < MINI_NIVEL2 ? 2 : 1 };
+  M.b[mejor] = o; const nuevo = verMini(o);
+  SON.sale(); dibujarMini(); mMarca(mejor, 'pop'); mMarca(MINI_GEN, 'aprieta');
+  if (nuevo) mInfo(`¡Nuevo! ${nombreMini(o)} ✨`);
+  guardar();
+}
+function mSoltar(a, b) {
+  const M = S.mini, A = M.b[a], B = M.b[b], F = faseMini();
+  if (a === b || !A || A.gen || A.arena) return dibujarMini();
+  if (B && (B.gen || B.arena)) { SON.error(); mMarca(b, 'sacude'); return dibujarMini(); }
+  if (B && B.c === A.c && B.l === A.l && A.l < F.top) {
+    const o = { c: A.c, l: A.l + 1 }; M.b[a] = null; M.b[b] = o;
+    const nuevo = verMini(o);
+    // Unir al lado de la arena la destapa: sale lo que escondía
+    const r = Math.floor(b / MINI_COLS), c = b % MINI_COLS, dest = [];
+    [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([y, x]) => {
+      if (y < 0 || x < 0 || y >= MINI_FILAS || x >= MINI_COLS) return;
+      const j = y * MINI_COLS + x, q = M.b[j];
+      if (q && q.arena) { M.b[j] = { c: q.c, l: q.l }; verMini(M.b[j]); dest.push(j); }
+    });
+    SON.une(o.l); dibujarMini(); mMarca(b, 'pop'); dest.forEach(j => mMarca(j, 'pop'));
+    if (dest.length) SON.sorpresa();
+    mInfo(o.l >= F.top ? `¡${nombreMini(o)}! 🔑 ¡Sacaste la llave!` : nuevo ? `¡Nuevo! ${nombreMini(o)} ✨ (${o.l} de ${F.top})` : `${nombreMini(o)} (${o.l} de ${F.top})`);
+    if (o.l >= F.top) setTimeout(faseLista, 700);
+  } else if (!B) { M.b[b] = A; M.b[a] = null; dibujarMini(); }
+  else { M.b[b] = A; M.b[a] = B; dibujarMini(); }
+  guardar();
+}
+function faseLista() {
+  const M = S.mini, F = faseMini(); if (!F || !M.b.some(o => o && o.c && !o.arena && o.l >= F.top)) return;
+  darPremio(F.premio); M.fase++;
+  if (M.fase <= MINI_FASES.length) M.b = tableroMini(M.fase);
+  SON.cofre(); guardar(); dibujar();
+  const ultima = M.fase > MINI_FASES.length;
+  $('panel').innerHTML = `<div class="caja mini"><h2>${ultima ? '¡Tesoros completos!' : `¡Fase ${M.fase - 1} lista!`}</h2>
+    <div class="mFin">${picMini({ c: F.c, l: F.top })}<b>🔑 ¡Abriste el cofre de la fase!</b></div>
+    <div class="premioFase">${picsPremio(F.premio).map(([h, n]) => `<span>${h}${n ? `<b>${n}</b>` : ''}</span>`).join('')}</div>
+    <div class="nota">${textoPremio(F.premio)}${F.premio.id ? '<br>(lo que no es energía, monedas o diamantes está en tu caja de regalos 🎁)' : ''}</div>
+    <button class="ajuste" data-mseguir="1">${ultima ? '¡Genial!' : `¡A la fase ${M.fase}!`}</button></div>`;
+  chispas(-1, $('panel').querySelector('.mFin').getBoundingClientRect());
+}
+// Arrastrar en el tablerito (el dedo lleva una copia; al soltar se une, se mueve o se cambia de lugar)
+let mArr = null, noCerrarHasta = 0;
+$('panel').addEventListener('pointerdown', e => {
+  const c = e.target.closest('#mTab .mc'); if (!c) return;
+  const i = +c.dataset.i, o = S.mini.b[i];
+  if (!o) return;
+  if (o.gen) return mGenerar();
+  if (o.arena) { mMarca(i, 'sacude'); return mInfo('Arena: une algo al lado para destaparla 🏖️'); }
+  e.preventDefault();
+  const r = c.getBoundingClientRect();
+  mArr = { i, x0: e.clientX, y0: e.clientY, movio: false, tam: r.width };
+  mInfo(`${nombreMini(o)} (${o.l} de ${faseMini().top})`);
+});
+addEventListener('pointermove', e => {
+  if (!mArr) return;
+  if (!mArr.movio && Math.hypot(e.clientX - mArr.x0, e.clientY - mArr.y0) < 6) return;
+  if (!mArr.movio) {
+    mArr.movio = true;
+    const f = mArr.f = document.createElement('div'); f.className = 'mFantasma';
+    f.style.width = f.style.height = mArr.tam + 'px'; f.style.fontSize = mArr.tam * .7 + 'px';
+    f.innerHTML = picMini(S.mini.b[mArr.i]); document.body.appendChild(f);
+    mcEl(mArr.i)?.classList.add('lleva');
+  }
+  mArr.f.style.left = e.clientX + 'px'; mArr.f.style.top = e.clientY + 'px';
+});
+addEventListener('pointerup', e => {
+  if (!mArr) return;
+  const a = mArr; mArr = null;
+  if (!a.movio) return;
+  a.f.remove(); noCerrarHasta = Date.now() + 400;
+  const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('#mTab .mc');
+  if (!c) return dibujarMini();
+  mSoltar(a.i, +c.dataset.i);
+});
+addEventListener('pointercancel', () => { if (mArr) { mArr.f && mArr.f.remove(); mArr = null; dibujarMini(); } });
+$('miniBtn').addEventListener('click', () => {
+  if (S.nivel < MINI_DESDE) { SON.error(); return aviso(`Tesoros de la marea 🐚<br>Se abre en el nivel ${MINI_DESDE}`); }
+  SON.toc(); abrirMini();
+});
+
+// ---------- Pase de temporada: cada PASE_COSTO caritas felices abren un premio ----------
+function paseActual() {
+  const p = periodo(PASE_DIAS);
+  if (!S.pase || S.pase.t !== p.id) S.pase = { t: p.id, pts: 0, cob: [] };
+  return S.pase;
+}
+const escalonPase = () => Math.min(PASE.length, Math.floor(paseActual().pts / PASE_COSTO));
+const porCobrarPase = () => { const P = paseActual(), e = escalonPase(); return Array.from({ length: e }, (_, k) => k + 1).filter(k => !P.cob.includes(k)); };
+function sumarPase(x) {
+  const antes = escalonPase(); paseActual().pts += x;
+  if (escalonPase() > antes) { const b = $('paseBtn'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }
+}
+function abrirPase() {
+  const P = paseActual(), e = escalonPase(), p = periodo(PASE_DIAS), cob = porCobrarPase();
+  const en = P.pts - e * PASE_COSTO, pct = e >= PASE.length ? 100 : Math.round(100 * en / PASE_COSTO);
+  const filas = PASE.map((r, k) => {
+    const n = k + 1, listo = n <= e, hecho = P.cob.includes(n);
+    const regs = picsPremio(r).map(([h, q]) => `<span>${h}${q ? `<small>${q}</small>` : ''}</span>`).join('');
+    const fin = hecho ? '<span class="hecho">✔</span>' : listo ? `<button class="cobrar" data-pase="${n}">¡Cobrar!</button>` : '<span class="candado">🔒</span>';
+    const barra = n === e + 1 ? `<div class="barraR"><i style="width:${pct}%"></i><b>${en}/${PASE_COSTO} 😊</b></div>` : '';
+    return `<div class="paradaN${n === e + 1 ? ' prox' : ''}${hecho ? ' cobrado' : ''}${listo && !hecho ? ' listo' : ''}${n % 10 === 0 ? ' grande' : ''}" data-n="${n}"><span class="est">${estrellaSVG}<b>${n}</b></span><div class="regs">${barra}${regs}</div>${fin}</div>`;
+  }).join('');
+  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Pase de temporada</h2>
+    <div class="sub">Termina en ${tiempoCorto(p.fin - Date.now())} · cada ${PASE_COSTO} caritas felices 😊 abren un premio</div>
+    ${cob.length > 1 ? `<button class="ajuste" data-pasetodo="1">¡Cobrar todo! (${cob.length})</button>` : ''}
+    <div class="camino pase">${filas}</div>
+    <div class="nota">Las caritas se ganan sirviendo pedidos. Al terminar la temporada empieza otra con premios nuevos.</div></div>`;
+  $('panel').classList.add('ver');
+  const ir = $('panel').querySelector('.paradaN.listo') || $('panel').querySelector('.paradaN.prox');
+  if (ir) ir.scrollIntoView({ block: 'center' });
+}
+$('paseBtn').addEventListener('click', () => { SON.toc(); abrirPase(); });
+function cobrarPase(ns, rect) {
+  const P = paseActual(), r = {};
+  ns.forEach(n => { if (P.cob.includes(n) || n > escalonPase()) return; P.cob.push(n); darPremio(PASE[n - 1]);
+    Object.entries(PASE[n - 1]).forEach(([k, v]) => { if (typeof v === 'number') r[k] = (r[k] || 0) + v; else if (k === 'id') r.id = r.id ? r.id : v; else r[k] = v; }); });
+  SON.monedas(); dibujar(); abrirPase(); if (rect) chispas(-1, rect);
+  aviso(`¡Premio del pase! 🎟️<br>${textoPremio(r)}${ns.length > 1 ? '<br><small>Los cofres están en tu caja de regalos 🎁</small>' : ''}`);
+}
+$('panel').addEventListener('click', e => {
+  const a = e.target.closest('[data-pase]'); if (a) return cobrarPase([+a.dataset.pase], a.getBoundingClientRect());
+  const t = e.target.closest('[data-pasetodo]'); if (t) return cobrarPase(porCobrarPase(), t.getBoundingClientRect());
+  if (e.target.closest('[data-mseguir]')) { SON.toc(); return abrirMini(); }
+  if (e.target.closest('[data-mcomprar]')) {
+    if (S.diamantes < MINI_COMPRA.diamantes) { SON.error(); return mInfo(`Te faltan ${MINI_COMPRA.diamantes - S.diamantes} 💎`); }
+    S.diamantes -= MINI_COMPRA.diamantes; S.gotas = (S.gotas || 0) + MINI_COMPRA.gotas; SON.monedas(); guardar(); dibujar(); dibujarMini();
+    return mInfo(`+${MINI_COMPRA.gotas} 💧 ¡A seguir uniendo!`);
+  }
+});
 
 // Al abrir, poco a poco se cargan todos los dibujos: así nada sale primero como emoji, y quedan guardados para jugar sin internet
 function precalentar() {
@@ -2490,7 +2803,7 @@ S = cargar();
 llenarPedidos();
 pintarAvatar();
 $('tienda').innerHTML = pic('icono_tienda', '🛒');
-$('icoCarita').innerHTML = pic('icono_carita', '😊');
+$('icoCarita').innerHTML = pic('icono_carita', '😊'); $('icoMini').innerHTML = pic('concha_5', '🐚'); $('icoPase').innerHTML = pic('cofre_lazo', '🎁');
 $('icoEnergia').innerHTML = pic('icono_energia', '⚡');
 $('icoMoneda').innerHTML = pic('icono_moneda', '🪙');
 $('icoDiamante').innerHTML = pic('icono_diamante', '💎');
