@@ -94,6 +94,14 @@ def p_pedidos(b, url):
       return { rep, vacios, max }; }""")
     assert r['rep'] == 0, f"{r['rep']} pedidos repiten comida"
     assert r['vacios'] == 0 and r['max'] <= 3, r
+    # Ni fácil ni imposible: ningún pedido cuesta más de la mitad de la barra de energía, y siempre hay uno fácil en la fila
+    d = pg.evaluate("""() => { let caro = 0, sinFacil = 0;
+      for (let n = 1; n <= 30; n++) { S.nivel = n; S.pedidos = [null, null, null, null]; S.pedidos.forEach((_, k) => S.pedidos[k] = nuevoPedido());
+        for (let i = 0; i < 200; i++) { const k = Math.floor(Math.random() * 4); S.pedidos[k] = null; S.pedidos[k] = nuevoPedido();  // uno se va y llega otro
+          caro = Math.max(caro, costoPedido(S.pedidos[k].items)); if (!S.pedidos.some(p => p.tipo === 'facil')) sinFacil++; } }
+      return { caro: Math.round(caro), sinFacil, mitad: ENERGIA_MAX / 2 }; }""")
+    assert d['caro'] <= d['mitad'] * 1.1, f"hay pedidos que cuestan {d['caro']} de energía (la barra llena es {d['mitad'] * 2})"
+    assert d['sinFacil'] == 0, d
     c.close()
 
 
@@ -169,7 +177,7 @@ def p_deslizar(b, url):
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('500 jugadas al azar sin errores', p_azar),
-    ('Pedidos: máximo 3 comidas y nunca repetidas', p_pedidos),
+    ('Pedidos: máximo 3 comidas, nunca repetidas, ni fáciles ni imposibles', p_pedidos),
     ('Partida vieja de 8 × 8 pasa a 7 × 9 sin perder nada', p_tablero_viejo),
     ('La partida se guarda y se recupera', p_guardar),
     ('Las tarjetas de eventos abren su ventana', p_tarjetas),
