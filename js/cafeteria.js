@@ -8,8 +8,8 @@ const pts = (...ps) => ps.map(p => iso(...p).map(n => n.toFixed(1)).join(',')).j
 const prof = (u, v) => Math.round((u + v) * 10);  // lo que pisa más adelante queda encima
 // Dónde va cada adorno [u, v, altura] (ahí sale la burbuja de la tarea). piso: marca el lugar en el suelo
 const SITIOS = { mostrador: [6, 4.4, 88], toldo: [8, 0, 190], luces: [0, 4, 172], letrero: [0, 0, 232], banderitas: [6, 0, 155], globos: [2.6, 4.6, 128],
-  plantas: [0.9, 0.9, 62, 1], pizarra: [0, 2.6, 148], gato: [5.2, 6.4, 46, 1], radio: [3.8, 0.3, 158], conchas: [5.3, 3.9, 104], sombrilla: [1.6, 12.6, 92, 1],
-  campana: [7.8, 3.8, 104], pinata: [8.5, 7, 250], salvavidas: [11, 0, 140], flores: [12.8, 10.6, 50, 1], guitarra: [0.5, 9.6, 60, 1], palmera: [13.4, 1.6, 150, 1], gaviotas: [9, 0, 205] };
+  plantas: [0.9, 0.9, 62, 1], pizarra: [0, 1.45, 148], gato: [5.2, 6.4, 46, 1], radio: [0.2, 5.5, 104], conchas: [5.3, 3.9, 104], sombrilla: [1.6, 12.6, 92, 1],
+  campana: [7.8, 3.8, 104], pinata: [8.5, 7, 250], salvavidas: [11.65, 0, 140], flores: [12.8, 10.6, 50, 1], guitarra: [0.5, 9.6, 60, 1], palmera: [13.4, 1.6, 150, 1], gaviotas: [9, 0, 205] };
 // Muñecos de cuerpo entero: dónde pisan (u, v), dónde tienen los ojos en el dibujo y cómo están (de pie, en silla o en el piso).
 // REGLA DE TAMAÑO: todos los que están igual tienen los OJOS A LA MISMA ALTURA del piso, aunque cada dibujo venga
 // de otro tamaño o con otras proporciones. Así los de pie se ven todos del mismo alto, y los sentados también.
@@ -39,12 +39,12 @@ const MESITAS = [[3.2, 9.9], [9, 7.9], [6.6, 10.6]];
 // Encima: la sombra del mostrador y brillitos de olas que se mueven en las ventanas
 function salaSVG() {
   const olas = (a, b, izq) => { const P = (x, h) => izq ? [0, x, h] : [x, 0, h];
-    return `<polyline class="ola" points="${pts(P(a + .25, 96), P(b - .25, 96))}" stroke="#ffffffcc" stroke-width="2.5" stroke-dasharray="7 16" fill="none"/>
-      <polyline class="ola b" points="${pts(P(a + .25, 103), P(b - .25, 103))}" stroke="#ffffff99" stroke-width="2" stroke-dasharray="5 19" fill="none"/>`; };
+    return `<polyline class="ola" points="${pts(P(a + .25, 84), P(b - .25, 84))}" stroke="#ffffffcc" stroke-width="2.5" stroke-dasharray="7 16" fill="none"/>
+      <polyline class="ola b" points="${pts(P(a + .25, 90), P(b - .25, 90))}" stroke="#ffffff99" stroke-width="2" stroke-dasharray="5 19" fill="none"/>`; };
   return `<div class="pieza cesped"></div><img class="pieza fondoLocal" src="${archivoDe('mundo_local')}" alt="">
     <svg class="capa" viewBox="0 0 760 900"><defs><filter id="difuso" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter></defs>
     <polygon points="${pts([2.9, 2.9], [9.8, 2.9], [9.8, 5.2], [2.9, 5.2])}" fill="#3a1f0c" opacity=".22" filter="url(#difuso)"/>
-    ${olas(5, 8.5, true)}${olas(6, 10, false)}</svg>`;
+    ${olas(5, 8, true)}${olas(6.7, 9.5, false)}</svg>`;
 }
 // Una pieza dibujada en su caja exacta del mundo [x, y, ancho, alto] (salió de las plantillas)
 const pieza = (cls, [x, y, an, al], z, mas = '', html = '', css = '') => `<${html ? 'span' : 'img'} class="pieza ${cls}" style="left:${x}px;top:${y}px;width:${an}px;height:${al}px;z-index:${z};${css}"${mas}${html ? `>${html}</span>` : ' alt="">'}`;
@@ -75,9 +75,10 @@ function dibujarCafe() {
     (hay('luces') ? pieza('lucesI', [25, 211, 710, 214], 2, ` data-d="luces" src="${archivoDe('mundo_luces')}"`, '', `--h:${tono('luces')}deg`) : '') +
     (hay('banderitas') ? pieza('banderitasI', [25, 227, 710, 218], 2, ` data-d="banderitas" src="${archivoDe('mundo_banderitas')}"`, '', `--h:${tono('banderitas')}deg`) : '') +
     (hay('letrero') ? pieza('letreroI', [249.3, 168, 231.4, 54], 5, ' data-d="letrero"', '<b>☕ La Cafetería ☕</b>', `--h:${tono('letrero')}deg`) : '') +
-    (hay('pizarra') ? pieza('pizarraI', [234.6, 252.9, 104.8, 132.2], 3, ' data-d="pizarra"', '<span><b>Menú</b>Café · Pan<br>Té frío</span>', `--h:${tono('pizarra')}deg`) : '') +
-    w('salvavidas', 'pared pd', '🛟', [11, 0, 108], { z: 3, tam: 42 }) +
-    w('', '', '☕🫖', [2.4, 0.2, 120], { z: 4, tam: 22 }) + (hay('radio') ? w('radio', '', '📻', [3.9, 0.2, 120], { z: 4, tam: 34 }) : w('', '', '🥐🍩', [3.9, 0.2, 120], { z: 4, tam: 22 })) +
+    (hay('pizarra') ? pieza('pizarraI', [269.6, 235.4, 104.8, 132.2], 3, ' data-d="pizarra"', '<span><b>Menú</b>Café · Pan<br>Té frío</span>', `--h:${tono('pizarra')}deg`) : '') +
+    w('salvavidas', 'pared pd', '🛟', [11.65, 0, 108], { z: 3, tam: 42 }) +
+    // En el marco de la ventana de la izquierda (el dibujo de la casa de campo no tiene repisa)
+    w('', '', '☕🫖', [0.2, 7.25, 66], { z: 4, tam: 22 }) + (hay('radio') ? w('radio', '', '📻', [0.2, 5.5, 66], { z: 4, tam: 34 }) : w('', '', '🥐🍩', [0.2, 5.5, 66], { z: 4, tam: 22 })) +
     w('plantas', '', '🪴', [0.9, 0.9], { tam: 52, sombra: 44 }) + w('plantas', '', '🪴', [11.1, 0.9], { tam: 52, sombra: 44 }) +
     w('guitarra', 'guitarraW', '🎸', [0.5, 9.6], { tam: 46, sombra: 30 }) + w('gato', 'gatoW', '🐈', [5.2, 6.4], { tam: 40, sombra: 40 }) +
     MESITAS.map(([u, v]) => sombra(u, v, 50) + vapor(...iso(u + .12, v - .12, 52), prof(u, v) + 1)).join('') + vapor(...iso(4.1, 3.5, 128), prof(9, 4.4) + 4) +

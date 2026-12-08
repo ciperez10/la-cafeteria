@@ -25,7 +25,9 @@
 /* Piezas dibujadas (imágenes): van en su lugar exacto del mundo, con left/top/width/height */
 #mundo .pieza{pointer-events:none}
 #mundo .fondoLocal{left:0;top:-120px;width:760px;height:1140px}
-#mundo .cesped{left:-1334px;top:-1454px;width:3428px;height:4048px;background:radial-gradient(circle at 30% 40%,#a9e569 0 7px,#0000 8px) 0 0/46px 46px,radial-gradient(circle at 70% 75%,#71c03f 0 5px,#0000 6px) 0 0/58px 58px,#8bd553}
+/* Pasto de alrededor: un pedazo del pasto del dibujo del salón, a su misma escala (256 px = 190), que empieza justo en su esquina
+   (4px 4px). Así no se nota dónde termina el dibujo. Sale de taller/guia-mundo/fuente/hacer_cesped.py */
+#mundo .cesped{left:-1334px;top:-1454px;width:3428px;height:4048px;background:url(../imagenes/mundo_cesped.webp) 4px 4px/190px 190px,#86ab1c}
 #mundo .letreroI{display:flex;align-items:center;justify-content:center;padding-top:5px;background:url(../imagenes/mundo_letrero.webp) 0 0/100% 100%;font-size:20px;font-weight:700;white-space:nowrap}
 #mundo .letreroI b{color:#ffd76a;filter:hue-rotate(var(--h,0deg));text-shadow:0 2px 0 #4a2a14}
 #mundo .lucesI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 0 4px #ffe36b);animation:brilloSuave 1.6s ease-in-out infinite alternate}
