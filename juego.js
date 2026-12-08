@@ -115,7 +115,18 @@ function nuevoEstado() {
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
   return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS };
 }
-function guardar() { try { S.formato = FORMATO_PARTIDA; localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {} }
+// Nube (NUBE_URL en config.js): la partida también se guarda en internet con correo y clave, para seguir en cualquier aparato.
+// localStorage 'cafeteria_nube' = { correo, token, rev (última versión de la nube que tiene este aparato), sucio (hay cambios sin subir) }
+const NUBE = 'cafeteria_nube';
+let nube = (() => { try { return NUBE_URL && JSON.parse(localStorage.getItem(NUBE)) || null; } catch (e) { return null; } })();
+let recargando = false, tSubir = 0;  // recargando: se está cambiando a la partida de la nube; no se guarda encima
+function guardar() {
+  if (recargando) return;
+  try { S.formato = FORMATO_PARTIDA; localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {}
+  // Con cuenta: se sube a los 15 s (así se juntan muchos cambios en una sola subida) y también al salir de la app
+  if (nube && nube.token) { if (!nube.sucio) { nube.sucio = true; guardarNube(); } if (!tSubir) tSubir = setTimeout(() => { tSubir = 0; subirNube(); }, 15000); }
+}
+function guardarNube() { try { nube ? localStorage.setItem(NUBE, JSON.stringify(nube)) : localStorage.removeItem(NUBE); } catch (e) {} }
 // Pasa una partida de 7 × 9 a 8 × 8 (o al revés) sin perder nada: lo que no cabe va a las casillas nuevas;
 // si aun así sobra algo suelto, va a la caja de regalos
 function cambiarTablero(g) {
@@ -1520,6 +1531,7 @@ function abrirPerfil() {
     <div class="seccion">Ajustes</div>
     <div class="filaAj"><button class="ajuste" data-p="sonido">${mudo ? '🔇 Sonido apagado' : '🔊 Sonido encendido'}</button>
       <button class="ajuste rojo" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button></div>
+    ${seccionNube()}
     <div class="filaAj"><button class="ajuste" data-p="copiarP">📋 Copiar partida</button><button class="ajuste" data-p="pegarP">📥 Pegar partida</button></div>
     ${b.pegar ? `<div class="pegarP"><textarea id="codigoP" rows="3" placeholder="Pega aquí el código de tu partida"></textarea><button class="ajuste" data-p="cargarP">Cargar esta partida</button></div>` : ''}
     <button class="guardar" data-p="guardar">Guardar</button>
@@ -1548,6 +1560,9 @@ $('panel').addEventListener('click', e => {
     return;
   }
   if (a === 'pegarP') { borrador.pegar = !borrador.pegar; return abrirPerfil(); }
+  if (a === 'nubeCrear' || a === 'nubeEntrar') return entrarNube(a === 'nubeCrear');
+  if (a === 'nubeSalir') { if (Date.now() > salirHasta) { salirHasta = Date.now() + 3000; abrirPerfil(); return setTimeout(() => { if ($('panel').querySelector('.perfil')) abrirPerfil(); }, 3100); }
+    salirHasta = 0; nube = null; guardarNube(); abrirPerfil(); return aviso('Saliste de la cuenta<br>Tu partida sigue guardada en la nube'); }
   if (a === 'cargarP') {
     const m = /^CAFE1:([A-Za-z0-9+/=\s]+)$/.exec(($('codigoP').value || '').trim());
     let g = null; try { g = m && leerPartida(decodeURIComponent(escape(atob(m[1].replace(/\s/g, ''))))); } catch (er) {}
@@ -1558,7 +1573,7 @@ $('panel').addEventListener('click', e => {
     return aviso('¡Partida cargada!');
   }
   if (a === 'borrar') {
-    if (Date.now() < borrarHasta) { try { localStorage.removeItem(GUARDADO + '_respaldo'); localStorage.removeItem(GUARDADO + '_rescate'); } catch (er) {} borrarHasta = 0; borrador = null; $('panel').classList.remove('ver'); S = nuevoEstado(); llenarPedidos(); dibujarDeco(); pintarAvatar(); dibujar(); return aviso('Partida nueva'); }
+    if (Date.now() < borrarHasta) { try { localStorage.removeItem(GUARDADO + '_respaldo'); localStorage.removeItem(GUARDADO + '_rescate'); } catch (er) {} borrarHasta = 0; nube = null; guardarNube(); borrador = null; $('panel').classList.remove('ver'); S = nuevoEstado(); llenarPedidos(); dibujarDeco(); pintarAvatar(); dibujar(); return aviso('Partida nueva'); }
     borrarHasta = Date.now() + 3000; abrirPerfil();
     return setTimeout(() => { if ($('panel').querySelector('.perfil')) abrirPerfil(); }, 3100);
   }
@@ -1567,6 +1582,86 @@ $('panel').addEventListener('click', e => {
     borrador = null; $('panel').classList.remove('ver'); pintarAvatar(); SON.une(); guardar(); aviso('¡Perfil guardado!');
   }
 });
+// ---------- Nube: entrar, subir y bajar la partida ----------
+let salirHasta = 0, subiendo = false, estadoNube = '';
+// Cuánto avanzó una partida (para elegir la más avanzada si dos aparatos jugaron a la vez)
+const avanceDe = g => g ? (g.nivel || 0) * 1e6 + (g.tarea || 0) * 1e3 + Math.min(999, g.xp || 0) : -1;
+function pedirNube(ruta, metodo = 'GET', cuerpo, keepalive = false) {
+  const h = { 'Content-Type': 'application/json' }; if (nube && nube.token) h.Authorization = 'Bearer ' + nube.token;
+  return fetch(NUBE_URL + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined, keepalive, cache: 'no-store' })
+    .then(r => r.json().catch(() => ({})).then(d => ({ status: r.status, d })));
+}
+function seccionNube() {
+  if (!NUBE_URL) return '';
+  if (nube && nube.token) {
+    const estado = estadoNube || (nube.sucio ? 'Guardando…' : 'Todo guardado ✓');
+    return `<div class="seccion">Tu partida en la nube</div><div class="nubeP"><div class="nubeYa">☁️ <b>${nube.correo.replace(/</g, '&lt;')}</b><small>${estado}</small></div>
+      <button class="ajuste chico" data-p="nubeSalir">${Date.now() < salirHasta ? '¿Segura? Toca otra vez' : 'Salir de la cuenta'}</button></div>`;
+  }
+  return `<div class="seccion">Guarda tu partida en la nube</div><div class="nubeP"><p>Con tu correo y una clave, tu partida sigue igual en el iPad, en el teléfono o donde juegues.</p>
+    <input id="nubeCorreo" type="email" autocomplete="email" inputmode="email" placeholder="Tu correo" value="${(nube && nube.correo || '').replace(/"/g, '&quot;')}">
+    <input id="nubeClave" type="password" autocomplete="current-password" placeholder="Una clave (mínimo 4)">
+    <div class="filaAj"><button class="ajuste" data-p="nubeEntrar">Entrar</button><button class="ajuste" data-p="nubeCrear">Crear cuenta</button></div>
+    <small>¿Ya jugaste en otro aparato? Usa <b>Entrar</b> con el mismo correo: se queda la partida más avanzada.</small></div>`;
+}
+// Crear cuenta: sube la partida de este aparato. Entrar: baja la de la nube y se queda la más avanzada (la otra queda apartada en «_anterior»)
+async function entrarNube(crear) {
+  const correo = ($('nubeCorreo')?.value || '').trim().toLowerCase(), clave = $('nubeClave')?.value || '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { SON.error(); return aviso('Escribe tu correo'); }
+  if (clave.length < 4) { SON.error(); return aviso('La clave debe tener al menos 4 letras o números'); }
+  aviso(crear ? 'Creando tu cuenta…' : 'Entrando…');
+  guardar();
+  let r;
+  try { r = await pedirNube(crear ? '/crear' : '/entrar', 'POST', { correo, clave, partida: crear ? localStorage.getItem(GUARDADO) : undefined }); }
+  catch (e) { SON.error(); return aviso('No hay internet<br>Inténtalo otra vez'); }
+  if (r.status !== 200) { SON.error(); return aviso(r.d.error || 'No se pudo. Inténtalo otra vez'); }
+  nube = { correo, token: r.d.token, rev: r.d.rev, sucio: false }; guardarNube(); SON.une();
+  if (crear) { abrirPerfil(); return aviso('¡Listo! Tu partida está en la nube ☁️'); }
+  const g = r.d.partida && leerPartida(r.d.partida);
+  if (g && avanceDe(g) >= avanceDe(S)) return usarPartidaNube(r.d, `¡Hola otra vez!<br>Seguimos donde ibas: nivel ${g.nivel}`);
+  // La de este aparato va más avanzada (o la nube está vacía): se sube esta
+  nube.sucio = true; guardarNube(); abrirPerfil(); subirNube();
+  aviso('¡Listo! Tu partida está en la nube ☁️');
+}
+// Cambia a la partida de la nube: la de este aparato queda apartada y se recarga el juego
+function usarPartidaNube(d, msg) {
+  if (!leerPartida(d.partida)) return;
+  try { localStorage.setItem(GUARDADO + '_anterior', localStorage.getItem(GUARDADO) || ''); localStorage.setItem(GUARDADO, d.partida); localStorage.setItem(GUARDADO + '_respaldo', d.partida); } catch (e) { return; }
+  nube.rev = d.rev; nube.sucio = false; guardarNube();
+  recargando = true;
+  try { sessionStorage.setItem('cafeteria_msg', msg || ''); } catch (e) {}
+  location.reload();
+}
+// Sube la partida si hay cambios. Si otro aparato guardó antes (409), se queda la más avanzada
+async function subirNube(alSalir = false) {
+  if (!NUBE_URL || !nube || !nube.token || !nube.sucio || subiendo || recargando) return;
+  subiendo = true;
+  const datos = localStorage.getItem(GUARDADO);
+  try {
+    const r = await pedirNube('/partida', 'PUT', { partida: datos, base: nube.rev }, alSalir);
+    if (r.status === 200) { nube.rev = r.d.rev; if (localStorage.getItem(GUARDADO) === datos) nube.sucio = false; estadoNube = ''; }
+    else if (r.status === 409) {
+      if (avanceDe(leerPartida(r.d.partida)) > avanceDe(S)) { subiendo = false; return usarPartidaNube(r.d, 'Seguimos con tu partida más avanzada<br>(la jugaste en otro aparato)'); }
+      nube.rev = r.d.rev; setTimeout(subirNube, 500);  // esta va más avanzada: se sube encima
+    }
+    else if (r.status === 401) { nube.token = null; estadoNube = ''; aviso('Entra otra vez a tu cuenta<br>(Perfil › nube)'); }
+    else estadoNube = 'Se subirá cuando haya internet';
+  } catch (e) { estadoNube = 'Se subirá cuando haya internet'; }
+  subiendo = false; guardarNube();
+}
+// Al abrir y al volver a la app: si otro aparato guardó una más nueva, se usa esa (o la más avanzada si este también cambió)
+async function bajarNube() {
+  if (!NUBE_URL || !nube || !nube.token || recargando) return;
+  try {
+    const r = await pedirNube('/partida');
+    if (r.status === 401) { nube.token = null; guardarNube(); return aviso('Entra otra vez a tu cuenta<br>(Perfil › nube)'); }
+    if (r.status !== 200 || !(r.d.rev > nube.rev)) return subirNube();
+    if (!nube.sucio || avanceDe(leerPartida(r.d.partida)) >= avanceDe(S)) return usarPartidaNube(r.d, 'Tu partida se puso al día ☁️');
+    nube.rev = r.d.rev; guardarNube(); subirNube();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(tSubir); tSubir = 0; subirNube(true); } else bajarNube(); });
+addEventListener('pagehide', () => subirNube(true));
 // ---------- Para que nada parpadee: solo se cambia lo que cambió ----------
 // Pone en «cont» un hijo por cada html, pero solo reemplaza los que cambiaron: así los dibujos no parpadean,
 // las animaciones no vuelven a empezar a cada toque y la fila de clientes no pierde por dónde iba.
@@ -2442,6 +2537,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) revi
   setTimeout(() => c.remove(), 500);
   // Regalo del día (si es el primer rato de hoy) y, por detrás, el resto de los dibujos
   setTimeout(() => { revisarRacha(); precalentar(); }, 300);
+  bajarNube();
+  { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => aviso(m), 900); }
 })();
 // Al volver a la app (otro día o después de un rato): regalo del día, metas nuevas y la energía al día
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('carga')) { revisarRacha(); dibujar(); } });

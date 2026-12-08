@@ -559,8 +559,9 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .celda.caja.v2::before{transform:scaleX(-1)}
 .celda.caja.a1::before{background-image:url(imagenes/casilla_arena_2.png)}.celda.caja.a2::before{background-image:url(imagenes/casilla_arena_3.png)}.celda.caja.a3::before{background-image:url(imagenes/casilla_arena_4.png)}
 .celda.envuelto,.celda.envuelto:nth-child(2n){background:url(imagenes/casilla_poca_arena.png) 50% 70%/120% 120% no-repeat,#9ee0f6}
-.celda.envuelto .pic{opacity:.95;filter:saturate(.9) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203370)}
-.celda .film{position:absolute;inset:0;background:url(imagenes/casilla_telarana.png) center/100% 100%;opacity:.45;pointer-events:none;z-index:1}
+/* Envuelto: objeto un poco apagado y telaraña bien marcada (hilos blancos con borde azul oscuro) para que se note encima del agua */
+.celda.envuelto .pic{opacity:.8;filter:saturate(.6) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203350)}
+.celda .film{position:absolute;inset:0;background:url(imagenes/casilla_telarana.png) center/100% 100%;filter:drop-shadow(0 0 .7px #24526b) drop-shadow(0 0 .7px #24526bcc) drop-shadow(0 0 2px #ffffffaa);pointer-events:none;z-index:1}
 .celda.marca{animation:marca .9s ease-in-out infinite alternate;z-index:3}
 .celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
 @keyframes resalta{from{transform:scale(1);box-shadow:0 0 0 3px #fff,0 0 0 6px #5cbf4a}to{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 0 7px #5cbf4a,0 0 16px 6px #5cbf4acc}}
@@ -719,6 +720,15 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 @media (max-width:340px){#panel .tiendaG{gap:8px}#panel .art .compra{width:calc(100% + 12px);margin:0 -6px;border-width:10px 8px 12px}}
 #panel .art .compra.no{filter:grayscale(.8);opacity:.7}
 #panel .ajuste{display:block;width:85%;margin:12px auto 0;background:linear-gradient(#5ee0d0,var(--turq));color:#fff;border:3px solid #fff;border-radius:16px;padding:10px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #12786e;cursor:pointer}
+/* Perfil: la partida en la nube */
+#panel .nubeP{margin:4px 6px 0;padding:10px;border-radius:14px;background:linear-gradient(#eafcff,#d4f3f7);border:2px solid #fff;text-align:left;font-size:13px;color:#2c5a66}
+#panel .nubeP p{margin:0 0 6px;line-height:1.25}
+#panel .nubeP input{display:block;box-sizing:border-box;width:100%;margin:0 0 6px;padding:9px 10px;border:2px solid #9fd6df;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#20414a}
+#panel .nubeP .filaAj .ajuste{margin-top:2px}
+#panel .nubeP>small{display:block;margin-top:8px;line-height:1.2;color:#4f7c86}
+#panel .nubeYa{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
+#panel .nubeYa small{flex:1 0 100%;font-size:12px;color:#3c8a5a}
+#panel .ajuste.chico{font-size:14px;padding:6px;margin-top:8px;width:100%}
 #panel .ajuste.rojo{background:linear-gradient(#ff8a72,var(--coral));box-shadow:0 4px 0 #c9432f}
 /* ---------- Taladro ↔ batidor: tablero y cafetería ---------- */
 #modoBtn,#batidorBtn{position:relative;flex:0 0 auto;width:68px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
