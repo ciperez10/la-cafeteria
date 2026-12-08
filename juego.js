@@ -729,7 +729,7 @@ function dibujar(animar = -1) {
     const objs = p.items.map((it, n) => `<div class="obj ${idx[n] >= 0 ? 'ok' : ''}" data-c="${it.c}" data-l="${it.l}" title="${datos({ t: 'obj', ...it }).nombre}">${picDe({ t: 'obj', ...it })}</div>`).join('');
     return `<div class="cliente${p.especial ? ' especial' : ''}${llega}">${cara}${lg ? `<div class="dice">${lg.frase}</div>` : ''}
       ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios"><span class="chip xp">${pic('icono_carita', '😊')}+${p.xp}</span><span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
-      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${picEmo('💧')}${p.gotas || p.items.length}</span>` : ''}${objs}</div></div>`;
+      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${picEmo('💧')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}</div></div>`;
   }));
   ordenarFila(antesX);
   // Tablero: el ✓ solo para lo que pide un cliente que se ve ahora en la fila
