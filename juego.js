@@ -609,7 +609,11 @@ function anillo(i) {
 }
 const centro = r => [r.left + r.width / 2, r.top + r.height / 2];
 // Hace volar un dibujo de un rectángulo a otro, en arco, creciendo a mitad de camino
-function vuela(html, r0, r1, { dur = 430, tam, grande = 1.5, chico = .45, arco = 46, retraso = 0 } = {}) {
+function vuela(html, r0, r1, op = {}) {
+  // Cada cosa aparece recién cuando le toca volar: si esperara su turno quieta en el origen, todo se amontona
+  // (en la bandeja la gota 💧 quedaba encima de una carita y parecía una carita llorando)
+  if (op.retraso > 0) return espera(op.retraso).then(() => vuela(html, r0, r1, { ...op, retraso: 0 }));
+  let { dur = 430, tam, grande = 1.5, chico = .45, arco = 46 } = op;
   tam = tam ? tam * ESC : r1.width; arco *= ESC;
   const v = document.createElement('div'); v.className = 'vuela'; v.innerHTML = html;
   v.style.width = v.style.height = tam + 'px'; v.style.fontSize = tam * .72 + 'px';
@@ -619,7 +623,7 @@ function vuela(html, r0, r1, { dur = 430, tam, grande = 1.5, chico = .45, arco =
     { transform: `translate(${x0 - h}px,${y0 - h}px) scale(${chico})` },
     { transform: `translate(${(x0 + x1) / 2 - h}px,${Math.min(y0, y1) - arco - h}px) scale(${grande})`, offset: .45 },
     { transform: `translate(${x1 - h}px,${y1 - h}px) scale(1)` }
-  ], { duration: dur, delay: retraso, easing: 'ease-in-out', fill: 'backwards' });
+  ], { duration: dur, easing: 'ease-in-out', fill: 'backwards' });
   return a.finished.then(() => v.remove(), () => v.remove());
 }
 const celdaEl = i => $('tablero').children[i];
