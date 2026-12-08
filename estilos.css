@@ -78,6 +78,34 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo_marina.w
 #nivelBtn.alerta{animation:late .8s infinite alternate}
 #nivelBtn.alerta>b{background:var(--coral)}
 #nivelBtn.bloq{filter:grayscale(1);opacity:.8}
+/* Anillo verde alrededor de la carita: cuánto falta para llenar la ronda */
+#nivelBtn::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#6fe04f var(--p,0%),#0b2a4a80 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,#0000 calc(100% - 3.5px),#000 calc(100% - 3px));pointer-events:none}
+#nivelBtn.bloq::before{display:none}
+/* Llena: la carita se ríe, el anillo brilla verde y sale un «!» rojo que late */
+#nivelBtn.alerta{filter:drop-shadow(0 0 5px #8cff6a) drop-shadow(0 2px 2px #0004)}
+#nivelBtn.alerta>b{background:#2f9e44}
+#nivelBtn .excl,.barraRes .excl{display:none;position:absolute;right:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:#ff3b30;border:2px solid #fff;color:#fff;font:900 11px/12px inherit;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005}
+#nivelBtn.alerta .excl{display:block;animation:excl .9s ease-in-out infinite}
+@keyframes excl{0%,100%{transform:scale(1)}50%{transform:scale(1.25) rotate(-8deg)}}
+.pic.rie svg{width:100%;height:100%;overflow:visible}
+/* Lo que sale de la carita vuela con luz y deja una estela */
+.vuela.conLuz{filter:drop-shadow(0 0 6px #fff7b0) drop-shadow(0 0 12px #ffd84a) drop-shadow(0 5px 4px #0004)}
+.vuela.estela{filter:none;z-index:55}
+.vuela .brillo{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(#fffbe0,#ffe46b 45%,#ffd84a00 72%);opacity:.8}
+/* Anuncio de la ronda nueva: destello, la carita grande que se ríe y el título */
+#rondaNueva{position:fixed;inset:0;z-index:57;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#0000 0,#06323a99 60%);animation:rnEntra .3s ease-out}
+#rondaNueva.fuera{transition:opacity .45s;opacity:0}
+#rondaNueva .sol{position:absolute;left:50%;top:45%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:radial-gradient(#fffbe0,#ffe46bcc 35%,#ffd84a00 70%);animation:rnSol 1.5s ease-out both}
+#rondaNueva .cara{position:relative;width:120px;height:120px;margin-top:-10%;animation:rnCara 1.5s cubic-bezier(.2,.9,.3,1.3) both}
+#rondaNueva .cara .pic{width:100%;height:100%}
+#rondaNueva .tit{position:relative;margin-top:12px;color:#fff;font-size:26px;font-weight:700;-webkit-text-stroke:5px #b8620f;paint-order:stroke fill;text-shadow:0 3px 0 #7a3b06;animation:rnTit 1.5s ease-out both}
+#rondaNueva .ch,#panel .fiestaR .ch{position:absolute;color:#fff6a8;font-style:normal;text-shadow:0 0 8px #ffd84a;animation:titila 1.1s ease-in-out infinite}
+#rondaNueva .c1{left:30%;top:34%;font-size:22px}#rondaNueva .c2{right:28%;top:38%;font-size:16px;animation-delay:-.4s}#rondaNueva .c3{left:34%;top:56%;font-size:14px;animation-delay:-.7s}#rondaNueva .c4{right:32%;top:54%;font-size:20px;animation-delay:-.2s}
+@keyframes rnEntra{from{opacity:0}}
+@keyframes rnSol{0%{transform:scale(.1);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1.6);opacity:.35}}
+@keyframes rnCara{0%,15%{transform:scale(0) rotate(-30deg)}45%{transform:scale(1.15) rotate(6deg)}60%{transform:scale(.95)}75%,100%{transform:scale(1)}}
+@keyframes rnTit{0%,30%{opacity:0;transform:translateY(12px) scale(.8)}50%,100%{opacity:1;transform:none}}
+@keyframes titila{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2) rotate(20deg)}}
 @keyframes brillaSuper{0%,100%{box-shadow:0 0 0 2px #ffb347}50%{box-shadow:0 0 0 2px #ffd24a,0 0 14px 4px #ffd24a}}
 /* Experiencia: la estrella azul del nivel, como dibujo */
 .pic.xpIco svg{width:100%;height:100%;overflow:visible}
@@ -170,9 +198,23 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .prisaB.poco{background:linear-gradient(#ff8a72,#e0452f);animation:late .6s infinite alternate}
 .cliente.prisa .bandeja{filter:drop-shadow(0 0 5px #ffa53a) drop-shadow(0 3px 2px #0003)}
 /* Ventana de reseñas */
-#panel .resenas .estrellaR{margin:6px auto 2px;width:64px;height:64px}
-#panel .resenas .estrellaR .pic{width:64px;height:64px;font-size:52px}
-#panel .resenas .barraR{margin:6px 10px 10px}
+#panel .resenas .barraRes{position:relative;display:flex;align-items:center;gap:6px;margin:6px 8px 10px}
+#panel .resenas .barraRes>.pic{width:34px;height:34px;font-size:28px;flex:0 0 auto;filter:drop-shadow(0 2px 2px #0003)}
+#panel .resenas .barraRes .barraR{margin:0}
+#panel .resenas.llena .barraR i{background:linear-gradient(#8cf06a,#3fae2b)}
+#panel .resenas .barraRes .excl{display:block;right:-4px;top:-4px;animation:excl .9s ease-in-out infinite}
+/* Fiesta de la ronda llena: rayos que giran, la carita que se ríe y el premio saltando alrededor */
+#panel .fiestaR{position:relative;height:190px;margin:4px 0 8px;overflow:hidden;border-radius:18px;background:radial-gradient(circle at 50% 50%,#fff8d6,#ffe9a8 45%,#ffd27a)}
+#panel .fiestaR .rayos{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(#fff6 0 10deg,#fff0 10deg 20deg);animation:gira 9s linear infinite}
+#panel .fiestaR .grande{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;animation:rieSalta 1s ease-in-out infinite}
+#panel .fiestaR .grande .pic{width:100%;height:100%}
+#panel .fiestaR .salta{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;animation:premioSale .7s cubic-bezier(.2,.9,.3,1.3) both,premioFlota 2.2s ease-in-out .7s infinite alternate;animation-delay:var(--t),calc(var(--t) + .7s)}
+#panel .fiestaR .salta .pic{width:100%;height:100%;filter:drop-shadow(0 3px 2px #0004)}
+#panel .fiestaR .c1{left:12%;top:16%;font-size:20px}#panel .fiestaR .c2{right:12%;top:22%;font-size:15px;animation-delay:-.5s}#panel .fiestaR .c3{left:20%;bottom:14%;font-size:14px;animation-delay:-.8s}#panel .fiestaR .c4{right:18%;bottom:12%;font-size:19px;animation-delay:-.3s}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes rieSalta{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.08) rotate(4deg)}}
+@keyframes premioSale{from{transform:rotate(var(--a)) translateX(0) rotate(calc(-1 * var(--a))) scale(.2);opacity:0}to{transform:rotate(var(--a)) translateX(68px) rotate(calc(-1 * var(--a))) scale(1);opacity:1}}
+@keyframes premioFlota{from{transform:rotate(var(--a)) translateX(68px) rotate(calc(-1 * var(--a))) translateY(-4px)}to{transform:rotate(var(--a)) translateX(74px) rotate(calc(-1 * var(--a))) translateY(4px)}}
 #panel .resenas .superR{display:flex;align-items:center;gap:8px;margin:0 6px 10px;padding:8px 10px;border-radius:14px;background:linear-gradient(#fff6d6,#ffe9a8);border:2px solid #f5c04a;text-align:left;font-size:13px}
 #panel .resenas .superR .pic{width:30px;height:30px;font-size:24px;flex:0 0 auto}
 #panel .resenas .superR b{display:block;font-size:14px}
@@ -546,7 +588,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 /* Generador que se aprieta al tocarlo y objeto que aterriza */
 .celda.aprieta .pic{animation:aprieta .28s ease-out}
 @keyframes aprieta{0%{transform:scale(1)}35%{transform:scale(.8,.88)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
-.celda.llega .pic{opacity:0}
+.celda.llega .pic,.celda.llega .etq,.celda.llega::before,.celda.llega::after{opacity:0}
 .celda.aterriza{animation:aterrizaBrillo .5s ease-out}
 .celda.aterriza .pic{animation:aterriza .4s ease-out}
 @keyframes aterriza{0%{transform:scale(1.2,.8)}45%{transform:scale(.92,1.1)}100%{transform:scale(1)}}

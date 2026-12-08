@@ -637,7 +637,7 @@ function vuela(html, r0, r1, op = {}) {
   if (op.retraso > 0) return espera(op.retraso).then(() => vuela(html, r0, r1, { ...op, retraso: 0 }));
   let { dur = 430, tam, grande = 1.5, chico = .45, arco = 46 } = op;
   tam = tam ? tam * ESC : r1.width; arco *= ESC;
-  const v = document.createElement('div'); v.className = 'vuela'; v.innerHTML = html;
+  const v = document.createElement('div'); v.className = 'vuela' + (op.cls ? ' ' + op.cls : ''); v.innerHTML = html;
   v.style.width = v.style.height = tam + 'px'; v.style.fontSize = tam * .72 + 'px';
   document.body.appendChild(v);
   const [x0, y0] = centro(r0), [x1, y1] = centro(r1), h = tam / 2;
@@ -649,6 +649,8 @@ function vuela(html, r0, r1, op = {}) {
   return a.finished.then(() => v.remove(), () => v.remove());
 }
 const celdaEl = i => $('tablero').children[i];
+// Casillas cuya cosa todavía viene volando (se ven vacías hasta que aterriza, aunque el tablero se redibuje)
+const enVuelo = new Set();
 // iPad y pantallas grandes: el juego se arma a tamaño de celular (900 de alto, 960 en tableta; hasta 600 de ancho) y se agranda parejo
 // hasta llenar la pantalla, así todo conserva sus proporciones. ESC = cuánto se agrandó.
 let ESC = 1;
@@ -773,6 +775,7 @@ function dibujar(animar = -1) {
     if (o.t === 'esp' && ESPECIALES[o.id].adivino) etq = `<span class="etq gen">${o.usos ?? ESPECIALES[o.id].adivino.usos}</span>`;
     if (o.t === 'esp' && ESPECIALES[o.id].suelta) etq = `<span class="etq gen">${o.usos ?? ESPECIALES[o.id].suelta.usos}</span>`;
     if (i === S.sel) cls += ' sel';
+    if (enVuelo.has(i)) cls += ' llega';
     if (i === animar) cls += ' pop';
     if (resalto && Date.now() < resalto.hasta && (o.t === 'obj' ? `${o.c}_${o.l}` : o.id) === resalto.id) cls += ' resalta';
     const extra = (i === S.sel ? '<span class="marco"></span>' : '') + (o.t === 'gen' && produce(o.id) && !o.bloq
@@ -1440,6 +1443,13 @@ $('masEnergia').addEventListener('click', abrirTienda);
 // ---------- Perfil de jugadora (al tocar la foto): nombre, ID, nivel, foto, marco y ajustes ----------
 let borrarHasta = 0, borrador = null;  // borrador: lo elegido que aún no se guarda
 const fotoDe = k => { const a = AVATARES[k] || AVATARES[0]; return a.id ? pic(a.id, a.emo) : `<span class="pic"><span class="emo">${a.emo}</span></span>`; };
+// Carita que se ríe a carcajadas (ronda de reseñas llena): ojitos cerrados y boca abierta
+const caritaRieSVG = `<svg viewBox="0 0 100 100"><defs><radialGradient id="rieG" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#fff27a"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#f39a00"/></radialGradient></defs>
+<circle cx="50" cy="50" r="46" fill="url(#rieG)" stroke="#e08a00" stroke-width="2"/><ellipse cx="36" cy="22" rx="17" ry="9" fill="#fff" opacity=".55" transform="rotate(-20 36 22)"/>
+<ellipse cx="22" cy="58" rx="9" ry="6" fill="#ff7b6b" opacity=".45"/><ellipse cx="78" cy="58" rx="9" ry="6" fill="#ff7b6b" opacity=".45"/>
+<path d="M24 40 L38 46 L24 52" fill="none" stroke="#5a2a0c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 40 L62 46 L76 52" fill="none" stroke="#5a2a0c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27 58 Q50 60 73 58 Q71 86 50 87 Q29 86 27 58 Z" fill="#8a1f12"/><path d="M36 77 Q50 70 64 77 Q58 86 50 86 Q42 86 36 77 Z" fill="#ff6f6f"/><path d="M29 58 Q50 61 71 58 L70 63 Q50 66 30 63 Z" fill="#fff"/></svg>`;
+const caritaRie = () => `<span class="pic rie">${caritaRieSVG}</span>`;
 const estrellaSVG = `<svg viewBox="0 0 50 50"><polygon points="25.0,3.0 32.6,15.5 46.9,18.9 37.4,30.0 38.5,44.6 25.0,39.0 11.5,44.6 12.6,30.0 3.1,18.9 17.4,15.5" fill="url(#azulNivel)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
 function pintarAvatar() {
   $('avatar').innerHTML = fotoDe(S.perfil.avatar) + `<span id="estrellaNivel"><svg viewBox="0 0 50 50"><defs><linearGradient id="azulNivel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb3ff"/><stop offset="1" stop-color="#2468d6"/></linearGradient></defs><polygon points="25.0,3.0 32.6,15.5 46.9,18.9 37.4,30.0 38.5,44.6 25.0,39.0 11.5,44.6 12.6,30.0 3.1,18.9 17.4,15.5" fill="url(#azulNivel)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><b id="nivel">${S.nivel}</b></span>`;
@@ -1562,26 +1572,65 @@ function cosasParaPedidos(cant) {
   for (let k = 0; k < cant; k++) { const it = pide[k % pide.length]; cosas.push({ t: 'obj', c: it.c, l: Math.max(1, it.l - 1 - Math.floor(k / pide.length)) }); }
   return cosas;
 }
-function abrirResenas(cobradas) {
+// Ventana de la carita. Llena: fiesta con la carita que se ríe y lo que trae el premio saltando alrededor
+let premioVisto = null;  // lo que se mostró en la ventana: es lo mismo que se cobra
+function abrirResenas() {
   const R = S.res, m = RESENA_META(R.r), llena = R.n >= m, pct = Math.min(100, Math.round(100 * R.n / m));
   const sup = superActiva() ? `<div class="superR">${picEmo('⏱️')}<div><b>¡Súper reseñas!</b>Llénala en ${tiempoCorto(R.sup - Date.now())} y el premio trae 60 % más.</div></div>`
     : R.supOk ? `<div class="superR">${picEmo('🌟')}<div><b>¡La llenaste a tiempo!</b>Tu premio trae 60 % más.</div></div>` : '';
-  const cuerpo = cobradas ? `<div class="sub">¡Te llegaron a la caja de regalos!</div><div class="lGrid">${cobradas.map(o => `<div class="lItem">${picDe(o)}<small>Nv. ${o.l}</small></div>`).join('')}</div>`
-    : `<div class="sub">Sirve pedidos con ${caritaT()} para llenar la ronda.</div>
-      <div class="estrellaR">${pic('icono_carita', '😊')}</div><div class="barraR"><i style="width:${pct}%"></i><b>${Math.min(R.n, m)}/${m}</b></div>${sup}
-      <div class="premioR">Premio: <b>${premioRonda()} cosas</b> de lo que piden tus clientes.${llena ? ' Cóbralo cuando te convenga: trae lo que pidan en ese momento.' : ''}</div>
-      ${llena ? '<button class="cobrar" data-res="1">¡Cobrar!</button>' : ''}`;
-  $('panel').innerHTML = `<div class="caja resenas"><button class="cerrar" title="Cerrar">✕</button><h2>Reseñas</h2>${cuerpo}</div>`;
+  const barra = `<div class="barraRes">${llena ? caritaRie() : pic('icono_carita', '😊')}<div class="barraR"><i style="width:${pct}%"></i><b>${Math.min(R.n, m)}/${m}</b></div>${pic('regalo_1', '🎁')}${llena ? '<i class="excl">!</i>' : ''}</div>`;
+  let cuerpo;
+  if (llena) {
+    premioVisto = cosasParaPedidos(premioRonda());
+    const n = premioVisto.length, saltan = premioVisto.map((o, k) => { const a = (k / n) * 360 - 90;
+      return `<span class="salta" style="--a:${a}deg;--t:${(k * .9 / n).toFixed(2)}s">${picDe(o)}</span>`; }).join('');
+    cuerpo = `${barra}${sup}<div class="fiestaR"><span class="rayos"></span>${saltan}<span class="grande">${caritaRie()}</span><i class="ch c1">✦</i><i class="ch c2">✦</i><i class="ch c3">✦</i><i class="ch c4">✦</i></div>
+      <div class="premioR">¡A tus clientes les encantó! Tu premio: <b>${n} cosas</b> listas para lo que piden ahora.</div>
+      <button class="cobrar" data-res="1">¡Cobrar!</button>`;
+  } else cuerpo = `<div class="sub">Sirve pedidos con ${caritaT()} para llenar la ronda.</div>${barra}${sup}
+      <div class="premioR">Premio: <b>${premioRonda()} cosas</b> de lo que piden tus clientes. Cóbralo cuando te convenga: trae lo que pidan en ese momento.</div>`;
+  $('panel').innerHTML = `<div class="caja resenas${llena ? ' llena' : ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${llena ? '¡Reseñas completas!' : 'Reseñas'}</h2>${cuerpo}</div>`;
   $('panel').classList.add('ver');
 }
-function cobrarResenas(rect) {
+// Cobrar: cada cosa sale volando de la carita a una casilla libre (lo que no cabe, a la caja de regalos); luego empieza otra ronda
+function cobrarResenas() {
   const R = S.res, m = RESENA_META(R.r); if (R.n < m) return;
-  const cosas = cosasParaPedidos(premioRonda()), sobra = R.n - m;
-  S.regalos.push(...cosas);
+  const cosas = premioVisto && premioVisto.length === premioRonda() ? premioVisto : cosasParaPedidos(premioRonda()), sobra = R.n - m;
+  premioVisto = null;
+  const centroT = rc(Math.floor(FILAS / 2), Math.floor(COLS / 2)), destinos = cosas.map(o => {
+    const k = vecinaLibre(centroT); if (k < 0) { S.regalos.push(o); return -1; }
+    S.b[k] = o; enVuelo.add(k); return k;
+  });
   S.res = nuevaRonda(R.r + 1); S.res.n = Math.min(sobra, RESENA_META(R.r + 1) - 1);
-  SON.cofre(); chispas(-1, rect); abrirResenas(cosas); dibujar();
+  $('panel').classList.remove('ver'); SON.cofre(); dibujar();
+  const r0 = $('icoCarita').getBoundingClientRect(), paso = 170;
+  cosas.forEach((o, n) => {
+    // En la cafetería el tablero no se ve: vuelan al botón que lleva al tablero
+    const k = destinos[n], r1 = enCafe() ? $('modoBtn').getBoundingClientRect() : k < 0 ? $('regalos').getBoundingClientRect() : celdaEl(k).getBoundingClientRect(), op = { dur: 620, arco: 70, grande: 1.6, retraso: n * paso };
+    // Estela de luz detrás de cada cosa
+    for (let e = 1; e <= 4; e++) vuela('<i class="brillo"></i>', r0, r1, { ...op, tam: 22 - e * 3, cls: 'estela', retraso: op.retraso + e * 30 });
+    vuela(picDe(o), r0, r1, { ...op, cls: 'conLuz' }).then(() => {
+      if (k < 0) return; enVuelo.delete(k); const c = celdaEl(k); if (!c) return;
+      c.classList.remove('llega'); c.classList.add('aterriza'); chispas(k); SON.sale();
+    });
+  });
+  if (destinos.includes(-1)) avisoLuego('No cupo todo en el tablero<br>Lo demás está en la caja de regalos 🎁');
+  setTimeout(rondaNuevaAnuncio, cosas.length * paso + 900);
+  return cosas;
 }
-$('panel').addEventListener('click', e => { const c = e.target.closest('[data-res]'); if (c) cobrarResenas(c.getBoundingClientRect()); });
+// Anuncio de la ronda nueva: un destello, la carita grande riéndose y luego vuela a su botón
+function rondaNuevaAnuncio() {
+  const d = document.createElement('div'); d.id = 'rondaNueva';
+  d.innerHTML = `<div class="sol"></div><div class="cara">${caritaRie()}</div><div class="tit">¡Nueva ronda de reseñas!</div><i class="ch c1">✦</i><i class="ch c2">✦</i><i class="ch c3">✦</i><i class="ch c4">✦</i>`;
+  document.body.appendChild(d); SON.nivel();
+  setTimeout(() => {
+    const cara = d.querySelector('.cara'), r = cara.getBoundingClientRect(); cara.style.visibility = 'hidden'; d.classList.add('fuera');
+    vuela(pic('icono_carita', '😊'), r, $('icoCarita').getBoundingClientRect(), { tam: r.width / ESC, grande: 1, chico: 1, arco: 30, dur: 650, cls: 'conLuz' })
+      .then(() => { $('icoCarita').animate([{ scale: '1' }, { scale: '1.35' }, { scale: '1' }], { duration: 320 }); const b = $('nivelBtn'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); });
+    setTimeout(() => d.remove(), 500);
+  }, 1500);
+}
+$('panel').addEventListener('click', e => { if (e.target.closest('[data-res]')) cobrarResenas(); });
 // Reloj de los clientes con prisa (se escribe aparte, así el cliente no se redibuja cada minuto)
 function relojesPrisa() {
   document.querySelectorAll('#clientes [data-prisa]').forEach(el => { const p = S.pedidos[+el.dataset.prisa];
@@ -1789,7 +1838,11 @@ function dibujarFilaNivel() {
   if (!abierta) poner('nivelXP', `Nv ${RESENA_DESDE}`);
   else { const m = RESENA_META(R.r), llena = R.n >= m;
     rb.classList.toggle('super', superActiva() || (llena && !!R.supOk)); rb.classList.toggle('alerta', llena);
-    poner('nivelXP', llena ? '¡Listo!' : `${R.n}/${m}`); }
+    rb.style.setProperty('--p', Math.min(100, Math.round(100 * R.n / m)) + '%');
+    poner('nivelXP', `${Math.min(R.n, m)}/${m}`); }
+  // Llena: la carita se ríe (se cambia solo cuando cambia, así no parpadea)
+  const rie = abierta && R.n >= RESENA_META(R.r);
+  if (rb.dataset.rie !== String(rie)) { rb.dataset.rie = rie; $('icoCarita').innerHTML = rie ? caritaRie() : pic('icono_carita', '😊'); }
   const fz = $('felizChip'), quedan = Math.ceil(((S.feliz || 0) - Date.now()) / 1000);
   fz.classList.toggle('ver', quedan > 0);
   if (quedan > 0) poner('felizT', `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`);
