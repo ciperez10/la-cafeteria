@@ -1170,7 +1170,8 @@ const PERSONAS = [
   { id: 'yaneth', u: 5.2, v: 12.2, ojos: 77 / 520 },     // con su cafecito
   { id: 'fiorella', u: 12.4, v: 8.6, ojos: 110 / 866 },
   { id: 'laura', u: 9.9, v: 9.4, ojos: 117 / 751, pose: 'silla' },      // sentada en su silla, cerca de una mesita
-  { id: 'gabriella', u: 12.2, v: 5.6, ojos: 78 / 520 } ];   // saludando
+  { id: 'gabriella', u: 12.2, v: 5.6, ojos: 78 / 520 },    // saludando
+  { id: 'sasha', u: 3.4, v: 5.4, ojos: 64 / 520 } ];       // saludando, con su medallón
 // Alto en pantalla (px del mundo) que pone sus ojos a la altura que le toca
 const altoPersona = p => OJOS_ALTO[p.pose || 'pie'] * (p.nino ? OJOS_NINO : 1) / (1 - p.ojos);
 const MESITAS = [[3.2, 9.9], [9, 7.9], [6.6, 10.6]];

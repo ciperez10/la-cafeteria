@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.36 · 8 dic 2026';
+const VERSION = '2.37 · 8 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -267,6 +267,7 @@ const CLIENTES = [
   { id: 'fiorella',  nombre: 'Fiorella',      emo: '👩🏽' },
   { id: 'laura',     nombre: 'Laura Valeria', emo: '👩🏻' },
   { id: 'gabriella', nombre: 'Gabriella',     emo: '👱🏽‍♀️' },
+  { id: 'sasha',     nombre: 'Sasha',         emo: '👩🏽' },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
 // Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).
