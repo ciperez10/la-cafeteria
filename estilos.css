@@ -634,6 +634,8 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 @keyframes boya{to{transform:translateY(-10px)}}
 /* Abajo en la cafetería: libreta de tareas y batidor para volver */
 #cafe .abajoC{position:absolute;left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));bottom:max(10px, env(safe-area-inset-bottom));height:68px;display:flex;justify-content:space-between;align-items:stretch;z-index:400}
+/* iPhone: sobre el césped de la cafetería, Safari dejaba el botón de tareas sin su cuadro y la libreta parpadeando (solo el «!», que tiene capa propia por su animación, se veía siempre). Con capa propia se pintan siempre completos */
+#cafe .abajoC>button{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 #cafe .flecha{position:absolute;right:70px;bottom:calc(52px + max(0px, env(safe-area-inset-bottom) - 10px));width:46px;height:46px;rotate:-40deg;pointer-events:none;display:none;filter:drop-shadow(0 3px 2px #0005);animation:flechaV .55s ease-in-out infinite alternate}
 #cafe.sinMonedas .flecha{display:block}
 @keyframes flechaV{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
