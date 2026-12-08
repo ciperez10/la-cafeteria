@@ -35,9 +35,10 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
 
 ## Lo que ya tiene el juego (v2.22)
 - Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
+- Novedades una por nivel (v2.50, la lista está en config.js junto a `FILA_POR_NIVEL`): 2 minijuego, 3 naranjo, 4 reseñas, 5 arrecife, 6 pedidos especiales, 7 pesca, 8 4.º cliente, 9 acuático, 10 turbo x2, 11 prisa, 13 turbo x4. Cada novedad sale en la ventana de nivel y en el camino (`avisosDeNivel`).
 - Íconos redondos arriba:
   - a la izquierda: hora feliz (solo cuando está activa);
-  - a la derecha: carita del nivel (camino de niveles) y turbo x1/x2/x4 (desde el nivel 6).
+  - a la derecha: carita de las reseñas y turbo x1/x2/x4 (x2 desde el nivel 10, x4 desde el 13).
 - Tarjetas de eventos con marco y reloj (`imagenes/tarjeta_metas.webp`, `tarjeta_tesoros.webp` y `tarjeta_pase.webp`): metas del día, minijuego y pase de temporada.
   - en la vista de unir van en fila a la izquierda de los clientes (en teléfono se ven 2 clientes al lado; en tableta, 3);
   - en la cafetería van debajo de la foto.
@@ -51,7 +52,7 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
   - Cada ronda pide de 6 a 12 y se cobra cuando la jugadora quiera, tocando la carita: trae de 7 a 12 cosas de lo que piden los clientes en ese momento (un nivel menos que lo pedido), a la caja de regalos.
   - Cada 3.ª ronda es súper: si se llena en 2 horas, trae 60 % más.
 - Nivel y experiencia (v2.47): la experiencia (estrella azul, `xpIco()`) se gana sirviendo pedidos y con las tareas, y vuela a la estrella del nivel en la foto. Su barra se ve en el perfil (con «Ver camino ›» al camino de niveles). También llena el pase y la meta «Gana N de experiencia» (su clave sigue siendo `caritas`).
-- Clientes con prisa ⏰ (v2.46, desde el nivel 6, `PRISA_*`): uno a la vez, con reloj de 60 a 90 minutos. Pagan 50 % más monedas, 2 diamantes y 2 reseñas; si se acaba el tiempo se van y llega otro.
+- Clientes con prisa ⏰ (v2.46, desde el nivel 11, `PRISA_*`): uno a la vez, con reloj de 60 a 90 minutos. Pagan 50 % más monedas, 2 diamantes y 2 reseñas; si se acaba el tiempo se van y llega otro.
 - Cafetería para decorar (modo con el taladro), tareas y tienda.
 
 ## Cómo probar

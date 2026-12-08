@@ -1685,13 +1685,14 @@ function abrirRacha() {
   $('panel').classList.add('ver'); SON.nivel();
 }
 
-// Turbo de los generadores (desde el nivel TURBO_DESDE): x1 → x2 → x4
-const turboActual = () => S.nivel >= TURBO_DESDE ? S.turbo || 1 : 1;
+// Turbo de los generadores: x1 → x2 (desde TURBO_DESDE) → x4 (desde TURBO4_DESDE)
+const turbosAbiertos = () => TURBOS.filter(t => t === 1 || S.nivel >= (t === 2 ? TURBO_DESDE : TURBO4_DESDE));
+const turboActual = () => turbosAbiertos().filter(t => t <= (S.turbo || 1)).pop();
 $('turboBtn').addEventListener('click', () => {
-  if (S.nivel < TURBO_DESDE) { SON.error(); return aviso(`Turbo x2 y x4 ⚡<br>Se abre en el nivel ${TURBO_DESDE}`); }
-  S.turbo = TURBOS[(TURBOS.indexOf(turboActual()) + 1) % TURBOS.length];
+  if (S.nivel < TURBO_DESDE) { SON.error(); return aviso(`Turbo x2 ⚡<br>Se abre en el nivel ${TURBO_DESDE}`); }
+  const ab = turbosAbiertos(); S.turbo = ab[(ab.indexOf(turboActual()) + 1) % ab.length];
   SON.toc(); dibujar();
-  aviso(S.turbo === 1 ? 'Turbo apagado<br>Cada toque gasta 1 ⚡' : `Turbo x${S.turbo} ⚡<br>Cada toque gasta ${S.turbo} ⚡ y saca cosas<br>${S.turbo === 2 ? '1 nivel' : '2 niveles'} más alto`);
+  aviso(S.turbo === 1 ? 'Turbo apagado<br>Cada toque gasta 1 ⚡' : `Turbo x${S.turbo} ⚡<br>Cada toque gasta ${S.turbo} ⚡ y saca cosas<br>${S.turbo === 2 ? '1 nivel' : '2 niveles'} más alto${S.turbo === 2 && S.nivel < TURBO4_DESDE ? `<br>El x4 llega en el nivel ${TURBO4_DESDE}` : ''}`);
 });
 
 // Sin energía: cuánto falta para que se llene y la energía de la tienda a la mano
@@ -1757,7 +1758,10 @@ function avisosDeNivel(nv) {
   if (nv > 1 && FILA_POR_NIVEL.some(x => x.desde === nv)) t.push({ etq: 'Novedad', tit: '¡Un cliente más!', txt: 'Llega un cliente más a la fila.', ico: pic('cliente_1', '🧑'), linea: '¡Llega un cliente más a la fila!' });
   if (nv === ESPECIAL_DESDE) t.push({ etq: 'Novedad', tit: 'Pedidos especiales', txt: 'Algunos clientes pagan con diamantes.', ico: pic('icono_diamante', '💎'), linea: 'Pedidos especiales que pagan 💎' });
   if (nv === MINI_DESDE) t.push({ etq: 'Minijuego', tit: 'Tesoros de la marea', txt: 'Gana gotas al servir y úsalas para unir piezas.', ico: pic('aviso_minijuego', '🐚'), linea: '¡Minijuego: Tesoros de la marea! 🐚 Une con las gotas 💧 que ganas sirviendo' });
-  if (nv === TURBO_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo', txt: 'Los generadores pueden ir a x2 y x4.', ico: pic('icono_energia', '⚡'), linea: 'Turbo para los generadores (x2 y x4) ⚡' });
+  if (nv === RESENA_DESDE) t.push({ etq: 'Novedad', tit: 'Reseñas', txt: 'Algunos clientes dejan reseñas. Llena la carita y gana cosas.', ico: pic('icono_carita', '😊'), linea: 'Reseñas 😊: llena la carita y gana cosas' });
+  if (nv === TURBO_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo x2', txt: 'Los generadores sacan cosas 1 nivel más alto.', ico: pic('icono_energia', '⚡'), linea: 'Turbo x2 para los generadores ⚡' });
+  if (nv === PRISA_DESDE) t.push({ etq: 'Novedad', tit: 'Clientes con prisa', txt: 'Pagan más, pero si tardas se van.', ico: picEmo('⏰'), linea: 'Clientes con prisa ⏰: pagan más, pero si tardas se van' });
+  if (nv === TURBO4_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo x4', txt: 'Los generadores sacan cosas 2 niveles más alto.', ico: pic('icono_energia', '⚡'), linea: 'Turbo x4 para los generadores ⚡⚡' });
   return t;
 }
 const novedadesDeNivel = nv => avisosDeNivel(nv).map(a => a.linea);
