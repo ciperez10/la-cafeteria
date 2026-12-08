@@ -2,6 +2,9 @@
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
 const VERSION = '2.52 · 8 dic 2026';
+// Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
+// Vacía = sin nube (no se ve en el perfil)
+const NUBE_URL = '';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
