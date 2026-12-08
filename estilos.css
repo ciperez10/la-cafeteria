@@ -41,42 +41,44 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
   linear-gradient(#86d9f0 0%,#c8f2fb 46%,#3cc0d2 46%,#2aa5bb 62%,#f7e2bb 62%)}
 #escena{--toldo:var(--turq)}
 #escena.deco-toldo{--toldo:var(--coral)}
-#escena::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,var(--toldo) 0 24px,#fff 24px 48px)}
-#escena::after{content:"";position:absolute;left:0;right:0;top:16px;height:10px;background:radial-gradient(circle at 12px 0,var(--toldo) 11px,transparent 12px) 0 0/48px 10px repeat-x,radial-gradient(circle at 12px 0,#fff 11px,transparent 12px) 24px 0/48px 10px repeat-x}
+/* Toldo marinero (dibujo del kit Casa de Campo): un tramo de 4 ondas que se repite de lado a lado */
+#escena::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:url(imagenes/toldo.webp) 0 0/auto 100% repeat-x;filter:drop-shadow(0 2px 2px #0003)}
+#escena::after{display:none}
 #barra{position:relative;z-index:2;display:flex;align-items:center;gap:6px;margin-top:-4px}
 @property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
-#avatar{--marco:#8fb8ff;position:relative;width:50px;height:50px;padding:4px;border-radius:14px;background:var(--marco);box-shadow:0 0 0 2px #fff,0 3px 0 2px #0003;font-size:32px;flex:0 0 auto}
-#avatar .pic{border-radius:10px;overflow:hidden;background:linear-gradient(#e9fbff,#bfe9f5)}
-#estrellaNivel{position:absolute;left:-11px;bottom:-11px;width:30px;height:30px;filter:drop-shadow(0 2px 1px #0004);z-index:1}
+/* Foto en un ojo de buey de latón (el aro va encima de la foto; el color de «Marco» queda de fondo de la foto) */
+#avatar{--marco:#8fb8ff;position:relative;width:52px;height:52px;padding:6px;border-radius:50%;font-size:32px;flex:0 0 auto;filter:drop-shadow(0 3px 2px #0004)}
+#avatar .pic{border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,var(--marco))}
+#avatar::after{content:"";position:absolute;inset:0;background:url(imagenes/marco_foto.webp) center/100% 100%;pointer-events:none}
+#estrellaNivel{position:absolute;left:-11px;bottom:-11px;width:30px;height:30px;filter:drop-shadow(0 2px 1px #0004);z-index:2}
 #estrellaNivel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #nivel{position:absolute;inset:3px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;-webkit-text-stroke:3px #1c4f9c;paint-order:stroke fill}
-.pill{display:flex;align-items:center;gap:4px;background:linear-gradient(#fff,#f6ecdc);border:2px solid #fff;border-radius:18px;padding:2px 6px 2px 3px;font-weight:700;font-size:17px;box-shadow:inset 0 -3px 0 #0000000f,0 3px 0 #00000030;flex:1 1 0;min-width:0;height:38px}
+.pill{display:flex;align-items:center;gap:4px;border:solid transparent;border-width:0 8px 0 6px;border-image:url(imagenes/barra_capsula.webp) 0 57 fill / 0 19px stretch;padding:0;font-weight:700;font-size:17px;flex:1 1 0;min-width:0;height:38px}
 .pill .ico{width:28px;height:28px;font-size:22px;flex:0 0 auto;filter:drop-shadow(0 2px 1px #0003)}
 .pill small{display:block;font-size:10px;color:#d88400;font-weight:600;margin-top:-3px}
 .pill .mas{margin-left:auto;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;font-weight:700;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 #2b7a1d;padding:0}
 #avatar{cursor:pointer}
 /* Tienda (carrito) en la esquina y, debajo, el medidor de caritas (reseñas de los clientes) */
-#tienda{background:linear-gradient(#fff,#f6ecdc);border:2px solid #fff;border-radius:12px;width:40px;height:40px;font-size:24px;cursor:pointer;box-shadow:0 3px 0 #0003;flex:0 0 auto;padding:3px}
+#tienda{background:url(imagenes/boton_tienda.webp) center/100% 100%;border:0;border-radius:12px;width:42px;height:42px;font-size:24px;cursor:pointer;flex:0 0 auto;padding:7px;filter:drop-shadow(0 2px 2px #0003)}
 /* Botones redondos arriba: a la izquierda la hora feliz; a la derecha caritas del nivel y turbo */
 #filaNivel{position:relative;z-index:3;height:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 2px 0 30px}
 #filaNivel .grupo{display:flex;align-items:flex-start;gap:5px}
 #app.cafe #filaNivel{pointer-events:auto}
-.redondo{position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.redondo{position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:50%;border:0;background:url(imagenes/boton_redondo.webp) center/100% 100%;filter:drop-shadow(0 2px 2px #0004);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
 .redondo .ico{width:23px;height:23px;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 1px #0004)}
 .redondo>b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:30px;padding:0 4px;border-radius:7px;background:#1d2b37d9;color:#fff;font-size:10.5px;font-weight:700;line-height:14px;text-align:center;white-space:nowrap}
-#nivelBtn{background:linear-gradient(#ffe07a,#f5a623)}
 #nivelBtn.sube{animation:pillSalta .35s ease-out}
 .redondo.sube{animation:pillSalta .35s ease-out}
-#felizChip{display:none;background:linear-gradient(#ffd86b,#f5a623);cursor:default}
+#felizChip{display:none;cursor:default}
 #turboBtn.bloq{filter:grayscale(1);opacity:.8}
 #turboBtn.bloq::after{content:"🔒";position:absolute;right:-7px;bottom:-7px;font-size:12px;-webkit-text-stroke:0}
 #felizChip.ver{display:flex}
 /* Ronda de reseñas en la carita: en súper, naranja y brillando; llena, salta para que la cobres; antes del nivel 3, apagada */
-#nivelBtn.super{background:linear-gradient(#ffb347,#e2641c);animation:brillaSuper 1.6s ease-in-out infinite}
+#nivelBtn.super{animation:brillaSuper 1.6s ease-in-out infinite}
 #nivelBtn.alerta{animation:late .8s infinite alternate}
 #nivelBtn.alerta>b{background:var(--coral)}
 #nivelBtn.bloq{filter:grayscale(1);opacity:.8}
-@keyframes brillaSuper{50%{box-shadow:0 3px 0 #0003,0 0 12px 3px #ffd24a}}
+@keyframes brillaSuper{0%,100%{box-shadow:0 0 0 2px #ffb347}50%{box-shadow:0 0 0 2px #ffd24a,0 0 14px 4px #ffd24a}}
 /* Experiencia: la estrella azul del nivel, como dibujo */
 .pic.xpIco svg{width:100%;height:100%;overflow:visible}
 /* Tarjetas de eventos (metas del día, tesoros de la marea y pase de temporada) con marco y reloj: en la vista de unir van en fila
@@ -105,9 +107,9 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 .tarjeta.bloq{filter:grayscale(1) drop-shadow(0 3px 2px #0004);opacity:.85}
 .tarjeta.sube{animation:pillSalta .35s ease-out}
 /* Turbo de los generadores: cuadradito como un botón, x1 gris, x2 azul, x4 naranja */
-#turboBtn{display:block;position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:10px;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;color:#fff;-webkit-text-stroke:3px #0005;paint-order:stroke fill;background:linear-gradient(#8a98a4,#5d6a75)}
-#turboBtn.x2{background:linear-gradient(#5fd0ff,#2a8ee0)}
-#turboBtn.x4{background:linear-gradient(#ff9a5a,#e0452f);box-shadow:0 3px 0 #0003,0 0 10px 2px #ffb21f99}
+#turboBtn{display:block;position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:50%;border:0;background:url(imagenes/boton_redondo.webp) center/100% 100%;filter:drop-shadow(0 2px 2px #0004);cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;color:#fff;-webkit-text-stroke:3px #0005;paint-order:stroke fill}
+#turboBtn.x2{box-shadow:0 0 0 2px #5fd0ff,0 0 10px 2px #5fd0ffaa}
+#turboBtn.x4{box-shadow:0 0 0 2px #ff9a5a,0 0 10px 3px #ffb21fcc}
 /* ¡Combo! cuando se une rápido una vez tras otra */
 .combo{position:fixed;z-index:57;pointer-events:none;white-space:nowrap;font-weight:700;font-size:calc(22px * var(--esc,1));color:#fff;-webkit-text-stroke:calc(5px * var(--esc,1)) #e0452f;paint-order:stroke fill;animation:combo .95s ease-out forwards}
 @keyframes combo{0%{transform:translate(-50%,-30%) scale(.4);opacity:0}18%{transform:translate(-50%,-75%) scale(1.15);opacity:1}30%{transform:translate(-50%,-80%) scale(1)}100%{transform:translate(-50%,-170%);opacity:0}}
@@ -453,9 +455,9 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 @media (max-height:640px){
   #escena{padding:22px 6px 24px}
   #filaClientes #clientes{margin:0 -6px;padding-left:calc(var(--anchoEv) + 6px);scroll-padding-left:calc(var(--anchoEv) + 6px)}
-  #escena::before{height:12px}#escena::after{top:12px;height:8px}
-  .pill{height:32px;font-size:15px}.pill .ico{width:22px;height:22px;font-size:18px}
-  #avatar{width:42px;height:42px;padding:3px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:34px;height:34px;font-size:20px}
+  #escena::before{height:20px}
+  .pill{height:32px;font-size:15px;border-image-width:0 16px}.pill .ico{width:22px;height:22px;font-size:18px}
+  #avatar{width:44px;height:44px;padding:5px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:36px;height:36px;padding:6px;font-size:20px}
   .redondo,#turboBtn{width:28px;height:28px;margin-top:3px}.redondo .ico{width:20px;height:20px;font-size:16px}#turboBtn{font-size:12px}
   .cliente .cara .emo{margin-bottom:0}
   #info{height:56px;padding:4px 6px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}
