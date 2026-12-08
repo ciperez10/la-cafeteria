@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.37 · 8 dic 2026';
+const VERSION = '2.38 · 8 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -185,7 +185,7 @@ const ESPECIALES = {
   cofre_sencillo: { nombre: 'Cofre sencillo', emo: '🧰', suelta: { usos: 4, tabla: [{ id: 'moneda_1', p: 37.5 }, { id: 'moneda_2', p: 12.5 }, { id: 'energia_1', p: 37.5 }, { id: 'energia_2', p: 12.5 }] } },
   cofre_energia:  { nombre: 'Cofre de energía', emo: '⚡', suelta: { usos: 5, tabla: [{ id: 'energia_1', p: 40 }, { id: 'energia_2', p: 30 }, { id: 'energia_3', p: 20 }, { id: 'energia_4', p: 10 }] } },
   // Cofre dorado: al tocarlo muestra lo que trae; al abrirlo da energía, monedas y diamantes de una vez
-  cofre_dorado: { nombre: 'Cofre dorado', emo: '🧰', trae: { energia: 100, monedas: 50, diamantes: 10 } },
+  cofre_dorado: { nombre: 'Cofre dorado', emo: '🧰', trae: { energia: 60, monedas: 50, diamantes: 10 } },
 };
 // Qué trae cada cofre: cuántos regalos y la probabilidad (%) de cada uno.
 // { obj: [desde, hasta] } = un objeto de cualquier cadena entre esos niveles
@@ -279,6 +279,10 @@ const rc = (r, c) => r * COLS + c;  // número de casilla según fila y columna
 const ENERGIA_MAX = 100;
 const SEGUNDOS_POR_ENERGIA = 60;   // 1 de energía por minuto (gratis): se llena en 1 h 40 min
 const PRECIO_ENERGIA = 20;         // 20 monedas = 20 de energía
+// Energía que regala cada nivel nuevo (antes 50: sobraba mucha energía y el juego era muy fácil)
+const ENERGIA_POR_NIVEL = 30;
+// Los generadores sueltan más de lo que piden los clientes en la fila: cada cadena pedida pesa esto (1 = parejo)
+const PEDIDO_PESA = 3;
 const maxNivel = c => CADENAS[c].niveles.length;
 // Casillas libres al empezar (el resto del tablero está tapado)
 const ZONA_INICIAL = [3, 4, 5].flatMap(r => [1, 2, 3, 4, 5].map(c => rc(r, c)));
