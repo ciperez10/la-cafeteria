@@ -42,7 +42,10 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
   - en la vista de unir van en fila a la izquierda de los clientes (en teléfono se ven 2 clientes al lado; en tableta, 3);
   - en la cafetería van debajo de la foto.
 - Metas del día con 5 estrellas y cofre, regalo diario de 7 días y combos al unir.
-- Minijuego "Tesoros de la marea": tablero aparte de 6×7 con 4 fases. Se juega con gotas 💧 que se ganan sirviendo pedidos.
+- Minijuego "Tesoros de la marea" (v2.43): tablero aparte de 6×7. Una sola serie (flotadores) en 4 fases; cada fase pide un flotador más alto (`llave` en `MINI_FASES`).
+  - Gotas 💧: cada pedido trae 1 a 3 según lo difícil (`GOTAS_PEDIDO`), se ven en la insignia de la bandeja. El generador tiene multiplicador ×1/×2/×4/×8 (`MINI_MULTI`).
+  - Al pasar de fase, lo suelto va a la reserva 🎒 (sale primero del generador). Arena que esconde cosas, piezas medio enterradas (`atr`, se liberan con una igual) y cosas propias de cada fase (`extra`: monedas, energía, cofres, diamantes; se tocan para cobrar).
+  - Segunda colección: conchas (`MINI_CONCHAS`) que salen al unir flotadores grandes, hasta la Concha con perla (`MINI_PERLA`). Libro 📖 con premio por cada cosa nueva (`MINI_LIBRO`).
 - Pase de temporada de 14 días con 30 premios, uno cada 25 caritas felices.
 - Cafetería para decorar (modo con el taladro), tareas y tienda.
 

@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.42 · 8 dic 2026';
+const VERSION = '2.43 · 8 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -121,14 +121,26 @@ const FILA_POR_NIVEL = [{ desde: 1, n: 2 }, { desde: 3, n: 3 }, { desde: 8, n: 4
 const TURBO_DESDE = 6, TURBOS = [1, 2, 4];
 // Hora feliz (se gana con el cofre de las metas del día y el 7.º día de la racha): cada pedido servido da energía extra
 const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 5;
-// Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar; cada fase pide unir hasta su tesoro (top)
+// Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar. Una sola serie (los flotadores) en 4 fases:
+// cada fase pide un flotador más alto (llave); lo que sobra pasa a la reserva 🎒 de la fase siguiente.
 const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, MINI_COMPRA = { gotas: 10, diamantes: 3 };
+const MINI_SERIE = 'flotador';
+// Multiplicador del generador: ×N gasta N gotas y saca de una vez la pieza que valen (×8 = una de nivel 4)
+const MINI_MULTI = [1, 2, 4, 8];
+// Gotas que trae cada pedido según lo difícil que es (se ven en la tarjeta del cliente)
+const GOTAS_PEDIDO = { facil: 1, normal: 2, reto: 3 };
+// Cada fase: llave = nivel del flotador que la abre; en la arena salen sus cosas propias (extra); atrapadas = niveles de las piezas medio enterradas
 const MINI_FASES = [
-  { c: 'concha', top: 5, gen: 'arrecife_5', premio: { energia: 30, monedas: 40 } },
-  { c: 'flotador', top: 6, gen: 'acuatico_5', premio: { diamantes: 3, gotas: 10, id: 'cofre_sencillo' } },
-  { c: 'buceo', top: 6, gen: 'acuatico_7', premio: { energia: 60, diamantes: 3 } },
-  { c: 'mariscos', top: 7, gen: 'pesca_5', premio: { id: 'cofre_girasol', diamantes: 8, feliz: true } },
+  { llave: 4, gen: 'acuatico_4', extra: [],                                   atrapadas: [1, 2, 2],    premio: { energia: 30, monedas: 40 } },
+  { llave: 5, gen: 'acuatico_5', extra: ['moneda_1', 'moneda_1', 'moneda_2'], atrapadas: [2, 3, 3],    premio: { diamantes: 3, gotas: 10, id: 'cofre_sencillo' } },
+  { llave: 6, gen: 'acuatico_6', extra: ['energia_1', 'energia_1', 'cofre_1'], atrapadas: [3, 3, 4],   premio: { energia: 60, diamantes: 3 } },
+  { llave: 8, gen: 'acuatico_7', extra: ['diamante_1', 'diamante_1', 'gema_arcoiris'], atrapadas: [4, 5, 5, 6], premio: { id: 'cofre_girasol', diamantes: 8, feliz: true } },
 ];
+// Segunda colección: las conchas. Al unir un flotador de nivel 3 o más, a veces sale una concha; se unen hasta la Concha con perla.
+// MINI_CONCHAS = qué concha es cada paso (de las 12 de la cadena se usan 6)
+const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { diamantes: 10, id: 'cofre_dorado' };
+// Libro: cada cosa nueva que descubres se cobra una vez
+const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 10 * k } : { energia: k + 1 };
 // Pase de temporada: dura PASE_DIAS; cada PASE_COSTO caritas felices abren el premio siguiente
 const PASE_DIAS = 14, PASE_COSTO = 25;
 const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
