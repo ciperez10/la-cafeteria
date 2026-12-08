@@ -39,8 +39,6 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo_marina.w
 #escena{position:relative;z-index:2;flex:0 0 auto;padding:28px 8px 24px;
   background:url(imagenes/fondo_marina.webp) center top/cover,
   linear-gradient(#86d9f0 0%,#c8f2fb 46%,#3cc0d2 46%,#2aa5bb 62%,#f7e2bb 62%)}
-#escena{--toldo:var(--turq)}
-#escena.deco-toldo{--toldo:var(--coral)}
 /* Toldo marinero (dibujo del kit Casa de Campo): un tramo de 4 ondas que se repite de lado a lado */
 #escena::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:url(imagenes/toldo.webp) 0 0/auto 100% repeat-x;filter:drop-shadow(0 2px 2px #0003)}
 #escena::after{display:none}
@@ -49,7 +47,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo_marina.w
 /* Foto en un ojo de buey de latón (el aro va encima de la foto; el color de «Marco» queda de fondo de la foto) */
 #avatar{--marco:#8fb8ff;position:relative;width:52px;height:52px;padding:6px;border-radius:50%;font-size:32px;flex:0 0 auto;filter:drop-shadow(0 3px 2px #0004)}
 #avatar .pic{border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,var(--marco))}
-#avatar::after{content:"";position:absolute;inset:0;background:url(imagenes/marco_foto.webp) center/100% 100%;pointer-events:none}
+#avatar::after{content:"";position:absolute;inset:0;background:url(imagenes/marco_foto.webp) center/100% 100%;filter:var(--marcoF,none);pointer-events:none}
 #estrellaNivel{position:absolute;left:-11px;bottom:-11px;width:30px;height:30px;filter:drop-shadow(0 2px 1px #0004);z-index:2}
 #estrellaNivel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #nivel{position:absolute;inset:3px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;-webkit-text-stroke:3px #1c4f9c;paint-order:stroke fill}
@@ -119,11 +117,9 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo_marina.w
    a la izquierda de los clientes; en la cafetería, debajo de la foto */
 /* Las 3 tarjetas van una al lado de la otra, altas como en la referencia, a la izquierda de los clientes; se deslizan junto con ellos.
    Cada tarjeta mide el 62 % del alto de los clientes; el ancho sale de ahí (la tarjeta es 432 × 540: 3 tarjetas + huecos). */
-#filaClientes{position:relative;--altoCli:154px;--anchoEv:calc(var(--altoCli) * .62 * .8 * 3 + 20px)}
-#filaClientes.conIzq{--anchoEv:calc(var(--altoCli) * .62 * .8 * 3 + 24px + var(--altoCli) * .62 * .5)}  /* + la columna de regalos/libreta */
+#filaClientes{position:relative;--altoCli:154px;--anchoEv:0px}  /* --anchoEv: ancho real de las tarjetas, lo pone el juego */
 /* En el teléfono no sobra ancho: con la columna, las tarjetas se achican un poco y el cliente queda donde estaba */
 html:not(.tableta) #app:not(.cafe) #filaClientes.conIzq #eventos{--h:calc(var(--altoCli) * .62 * .83)}
-html:not(.tableta) #filaClientes.conIzq{--anchoEv:calc(var(--altoCli) * .62 * .83 * 2.9 + 24px)}
 /* La fila llega hasta los bordes de la pantalla (quita el relleno de 8 px de #escena): el cliente que se asoma lo corta el borde, no una línea antes */
 #filaClientes #clientes{scroll-snap-type:none;margin:0 -8px;padding-left:calc(var(--anchoEv) + 8px);scroll-padding-left:calc(var(--anchoEv) + 8px)}
 /* En la PC (columna en el centro, clase .columna que pone escalar()) no hay borde de pantalla: los clientes se desvanecen en la orilla */
@@ -424,28 +420,9 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 #panel .dRacha.hoy{opacity:1;background:#ffe36b;box-shadow:0 0 0 3px #fff,0 0 0 6px #ffb21f,0 0 16px 4px #ffd24a99;animation:late .8s infinite alternate}
 /* Sin energía */
 #panel .sinE{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
-/* Adornos de la cafetería (se ganan con las tareas) */
-#deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#deco>span{position:absolute;filter:hue-rotate(var(--h,0deg))}
 /* Mostrador de yate (dibujo del kit): un tramo de madera, latón y cuerda que se repite de lado a lado */
-#mostrador{position:absolute;left:0;right:0;bottom:-7px;height:40px;background:url(imagenes/mostrador_teca.webp) 0 0/auto 100% repeat-x;filter:drop-shadow(0 3px 3px #0003) hue-rotate(var(--h,0deg));pointer-events:none}
-#escena.deco-mostrador #mostrador::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#fff;opacity:.9}
-#deco .luces{left:0;right:0;bottom:3px;height:8px;border-top:1px solid #6e3c1b80;background:radial-gradient(circle at 50% 70%,#ffe36b 0 3px,transparent 3.5px) 0 0/24px 8px repeat-x,radial-gradient(circle at 50% 70%,#ff8a72 0 3px,transparent 3.5px) 12px 0/24px 8px repeat-x;filter:drop-shadow(0 0 3px #ffe36b) hue-rotate(var(--h,0deg))}
-#deco .banderitas{left:0;right:0;top:25px;height:11px;background:conic-gradient(from 135deg at 50% 0,#ffd24a 90deg,transparent 0) 0 0/48px 11px repeat-x,conic-gradient(from 135deg at 50% 0,#ff6b57 90deg,transparent 0) 16px 0/48px 11px repeat-x,conic-gradient(from 135deg at 50% 0,#3fae2b 90deg,transparent 0) 32px 0/48px 11px repeat-x}
-#deco .globo{font-size:24px;bottom:30%;animation:flota 3s ease-in-out infinite alternate}
-#deco .globo.g1{left:3px}#deco .globo.g2{right:3px;animation-delay:-1.5s;filter:hue-rotate(var(--h,160deg))}
+#mostrador{position:absolute;left:0;right:0;bottom:-7px;height:40px;background:url(imagenes/mostrador_teca.webp) 0 0/auto 100% repeat-x;filter:drop-shadow(0 3px 3px #0003);pointer-events:none}
 @keyframes flota{to{transform:translateY(-10px) rotate(6deg)}}
-#deco .planta{bottom:1px;font-size:21px;line-height:1}#deco .planta.izq{left:3px}#deco .planta.der{right:3px}
-#deco .letrero{left:50%;bottom:1px;transform:translateX(-50%);background:var(--madera2);color:#ffe9b8;border:2px solid #ffd27a;border-radius:7px;font-size:11px;font-weight:700;padding:0 8px;line-height:14px;white-space:nowrap}
-/* Adornos nuevos: unos sobre el frente del mostrador, otros a los lados detrás de los clientes */
-#deco .gato,#deco .radio,#deco .conchas,#deco .guitarra,#deco .campana,#deco .flores{bottom:1px;font-size:17px;line-height:1}
-#deco .gato{left:28px}#deco .radio{left:52px}#deco .conchas{left:76px}#deco .guitarra{left:100px}#deco .campana{right:72px}#deco .flores{right:96px}
-/* El rincón de la izquierda, encima de la caja de regalos, es el único hueco que no tapan los clientes */
-#deco .pinata,#deco .gaviota,#deco .sombrilla,#deco .salvavidas,#deco .palmera{line-height:1;filter:hue-rotate(var(--h,0deg)) drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 2px #0005)}
-#deco .pinata{left:6px;top:80px;font-size:20px;animation:flota 2.6s ease-in-out infinite alternate}
-#deco .gaviota{font-size:13px;animation:flota 3.4s ease-in-out infinite alternate}#deco .gaviota.v1{left:34px;top:79px}#deco .gaviota.v2{left:52px;top:88px;animation-delay:-1.7s}
-#deco .sombrilla{left:2px;top:104px;font-size:24px}#deco .salvavidas{left:38px;top:106px;font-size:19px}#deco .palmera{left:36px;top:130px;font-size:28px}
-#deco .pizarra{right:30px;bottom:1px;background:#2f4a3a;color:#fff;border:2px solid #9a5c31;border-radius:4px;font-size:9px;font-weight:600;padding:0 5px;line-height:13px}
 /* Barra de información */
 #info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;background:linear-gradient(#fff,#fbf3e6);border:3px solid #fff;border-radius:18px;padding:6px 8px 6px 12px;height:68px;box-shadow:0 4px 0 #00000040}
 #info .txt{flex:1 1 auto;min-width:0}
@@ -503,6 +480,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 #colIzq{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;width:calc(var(--h) * .5);height:var(--h)}
 #colIzq>button{position:relative;flex:0 0 auto;width:100%;height:calc((var(--h) - 4px) / 2);padding:3px;border-radius:12px;background:linear-gradient(#fffdf8,#f0e2c8);border:2px solid #fff;box-shadow:0 3px 0 #b98a5a,0 3px 5px #0003;cursor:pointer;font-size:24px;-webkit-tap-highlight-color:transparent}
 #colIzq>button[hidden]{display:none}
+#filaClientes:not(.conIzq) #colIzq{display:none}  /* sin regalos ni libreta: las tarjetas se pegan a la esquina */
 #colIzq>button:active{scale:.92}
 #colIzq .pic{filter:drop-shadow(0 2px 1px #0003)}
 #regalos .cuenta{position:absolute;right:-7px;top:-7px;min-width:19px;height:19px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 3px;box-sizing:border-box}
@@ -675,8 +653,12 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 /* Ajustes */
 /* Perfil de jugadora */
 #panel .perfil{display:flex;gap:10px;align-items:center;background:#fff3e4;border-radius:16px;padding:10px;text-align:left}
-#panel .perfil .foto{width:74px;height:74px;flex:0 0 auto;padding:5px;border-radius:16px;font-size:48px;box-shadow:0 0 0 2px #fff,0 3px 0 #0002}
-#panel .perfil .foto .pic,#panel .avs .pic{border-radius:11px;overflow:hidden;background:linear-gradient(#e9fbff,#bfe9f5)}
+#panel .perfil .foto{width:78px;height:78px;flex:0 0 auto;font-size:44px}
+/* Foto redonda con el aro dibujado (igual que la de arriba); --marco = fondo, --marcoF = color del aro */
+.fotoM{position:relative;display:block;width:100%;height:100%;padding:12%;box-sizing:border-box;filter:drop-shadow(0 3px 2px #0003)}
+.fotoM>.pic{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,var(--marco))}
+.fotoM::after{content:"";position:absolute;inset:0;background:url(imagenes/marco_foto.webp) center/100% 100%;filter:var(--marcoF,none);pointer-events:none}
+#panel .avs button:not(.mc) .pic{border-radius:11px;overflow:hidden;background:linear-gradient(#e9fbff,#bfe9f5)}
 #panel .perfil .datos{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
 #panel .campo{display:flex;align-items:center;gap:6px;background:#f6e4cc;border-radius:10px;padding:3px 3px 3px 9px;font-weight:700;color:#6b4a2f;font-size:14px}
 #panel .campo input{flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;color:inherit;outline:none;padding:0}
@@ -686,8 +668,9 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 #panel .nivelP .est{position:relative;width:34px;height:34px;flex:0 0 auto}
 #panel .nivelP .est svg{position:absolute;inset:0;width:100%;height:100%}
 #panel .nivelP .est b{position:relative;display:block;line-height:36px;color:#fff;font-size:14px;-webkit-text-stroke:3px #1d4f9e;paint-order:stroke}
-#panel .nivelP .regaloN{width:40px;height:40px;flex:0 0 auto;font-size:30px;background:none;border:0;padding:0;cursor:pointer}
-#panel .falta{font-size:12px;font-weight:600;color:var(--mar)}
+#panel .nivelP .regaloN{position:relative;width:40px;height:40px;flex:0 0 auto;font-size:30px;background:none;border:0;padding:0;cursor:pointer}
+/* «!» blanco en un círculo azul: el regalo tiene información */
+#panel .regaloN .info{position:absolute;right:-6px;top:-6px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fd0ff,#2f86e8 55%,#1c5fc4);border:2px solid #fff;box-shadow:0 2px 3px #0005;color:#fff;font-style:normal;font-size:13px;font-weight:800;line-height:19px;text-align:center;text-shadow:0 1px 0 #0003}
 #panel .globoR{position:absolute;right:0;top:calc(100% + 4px);z-index:2;background:#fff;border-radius:14px;padding:8px;box-shadow:0 4px 14px #0004;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:220px}
 #panel .globoR b.t{width:100%;color:var(--mar);font-size:13px}
 #panel .globoR .pic{width:38px;height:38px;font-size:28px}
@@ -696,16 +679,37 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 #panel .tabs{margin-bottom:6px}
 #panel .tabs button{flex:1;height:40px;box-sizing:border-box;background:none;border:solid transparent;border-width:12px;border-image:url(imagenes/pestana_off.webp) 36 fill / 12px stretch;padding:0;font-weight:700;font-size:16px;line-height:16px;color:#8a6a45;cursor:pointer}
 #panel .tabs button.on{border-image-source:url(imagenes/pestana_on.webp);color:#fff;text-shadow:0 2px 0 #071d4d}
-#panel .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#ffe7c8;border:3px solid #ffd86b;border-radius:14px;padding:10px}
+#panel .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#ffe7c8;border:3px solid #ffd86b;border-radius:14px;padding:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}  /* el juego deja ver 2 filas; lo demás se desliza aquí */
 #panel .avs button{position:relative;aspect-ratio:1;padding:4px;border-radius:14px;border:0;background:var(--m,#8fb8ff);font-size:34px;cursor:pointer;box-shadow:0 3px 0 #0002}
 #panel .avs button .pic{width:100%;height:100%}
 #panel .avs button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #ffd84a}
 #panel .avs button.on::after{content:"✔";position:absolute;right:-4px;bottom:-6px;color:#3fae2b;font-size:22px;-webkit-text-stroke:2px #fff;paint-order:stroke}
-#panel .avs .silueta{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:11px;background:#d9dde3;color:#fff;font-size:34px}
+#panel .avs button.mc{background:#fff6e8;padding:2px}
+/* Perfil sin deslizar la ventana: todo más junto (solo la lista de fotos se desliza) */
+#panel:has(.perfilV){padding-top:18px;padding-bottom:6px}
+#panel .perfilV .avs{position:relative;box-sizing:border-box;gap:6px;padding:6px}
+#panel .perfilV .perfil{padding:4px 8px}
+#panel .perfilV .perfil .datos{gap:4px}
+#panel .perfilV .perfil .foto{width:66px;height:66px}
+#panel .perfilV .nivelP{margin:6px 0 0}
+#panel .perfilV .tabs{margin:6px 0}
+#panel .perfilV .tabs button{height:36px}
+#panel .perfilV .seccion{margin:8px 0 4px;padding-top:6px;font-size:13px}
+#panel .perfilV .filaAj .ajuste{margin-top:0;font-size:14px;padding:8px 4px;white-space:nowrap}
+#panel .perfilV h2{margin-bottom:2px}
+#panel .perfilV .guardar{margin-top:6px;padding:6px 40px;font-size:19px}
+#panel .perfilV .pieP{margin-top:4px}
+@media (max-height:620px){
+  #panel .perfilV .perfil .foto{width:54px;height:54px}
+  #panel .perfilV .avs{grid-template-columns:repeat(4,minmax(0,46px));justify-content:space-evenly}
+  #panel .perfilV .filaAj .ajuste{font-size:13px;padding:6px 4px}
+}
 #panel .filaAj{display:flex;gap:8px}
-#panel .pegarP textarea{display:block;width:100%;margin-top:10px;padding:8px;border:3px solid var(--turq);border-radius:12px;font:16px/1.3 inherit;resize:none;user-select:text;-webkit-user-select:text}
 #panel .filaAj .ajuste{flex:1;width:auto;font-size:15px;padding:8px 4px}
 #panel .version{margin-top:10px;font-size:11px;font-weight:600;color:#b08a6a}
+#panel .pieP{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+#panel .pieP .version{margin:0}
+#panel .borrarP{background:none;border:2px solid #f2a596;border-radius:10px;padding:4px 10px;color:#d2533b;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 #panel .guardar{display:block;margin:14px auto 0;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:16px;padding:9px 40px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
 /* Tienda */
 #panel .tiendaG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -729,6 +733,9 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 #panel .nubeYa{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
 #panel .nubeYa small{flex:1 0 100%;font-size:12px;color:#3c8a5a}
 #panel .ajuste.chico{font-size:14px;padding:6px;margin-top:8px;width:100%}
+#panel .ajuste.verde{background:linear-gradient(#86e466,#3fae2b);box-shadow:0 4px 0 #2b7a1d}
+#panel .sesionV .nubeP{margin:4px 0 0}
+#panel .nubeP .nota{margin:8px 0 0;font-size:13px;line-height:1.25}
 #panel .ajuste.rojo{background:linear-gradient(#ff8a72,var(--coral));box-shadow:0 4px 0 #c9432f}
 /* ---------- Taladro ↔ batidor: tablero y cafetería ---------- */
 #modoBtn,#batidorBtn{position:relative;flex:0 0 auto;width:68px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -741,7 +748,7 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 #app.cafe #cafe{display:block}
 #app.cafe #escena{background:none;pointer-events:none}
 #app.cafe #escena::before,#app.cafe #escena::after{display:none}
-#app.cafe #clientes,#app.cafe #mostrador,#app.cafe #deco,#app.cafe #zona,#app.cafe #abajo{visibility:hidden}
+#app.cafe #clientes,#app.cafe #mostrador,#app.cafe #zona,#app.cafe #abajo{visibility:hidden}
 #app.cafe #barra{pointer-events:auto}
 
 #cafeVista{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
@@ -829,7 +836,7 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 #telon .tMar .vela{right:16%;bottom:13cqh;font-size:14cqw;filter:brightness(0) invert(1);opacity:.75;animation:flota 2.2s ease-in-out infinite alternate}
 @media (max-height:740px){#cafe .abajoC{bottom:max(6px, env(safe-area-inset-bottom));height:62px}}
 @media (max-height:640px){#cafe .abajoC{height:56px}#modoBtn,#batidorBtn{width:58px}}
-@media (prefers-reduced-motion:reduce){.cliente.llega .cara,.cliente.llega .obj,.toque{animation:none}.cliente .cara .pic,.celda .marco,.destello,.celda.aterriza,.celda.aterriza .pic,.celda.aprieta .pic,.celda.gen,.cliente .servir,.celda.marca,#regalos .flechaR,#libretaBtn .alertaR,#tareasBtn.alerta::after,#deco .globo,#deco .pinata,#deco .gaviota,#modoBtn .pic,#cafe *,#telon *{animation:none}}
+@media (prefers-reduced-motion:reduce){.cliente.llega .cara,.cliente.llega .obj,.toque{animation:none}.cliente .cara .pic,.celda .marco,.destello,.celda.aterriza,.celda.aterriza .pic,.celda.aprieta .pic,.celda.gen,.cliente .servir,.celda.marca,#regalos .flechaR,#libretaBtn .alertaR,#tareasBtn.alerta::after,#modoBtn .pic,#cafe *,#telon *{animation:none}}
 /* ---------- Pantalla de inicio (como al abrir el original): el estudio, la portada (dibujo de la usuaria) con la barra de carga y luego la cafetería ---------- */
 #carga{position:fixed;inset:0;z-index:100000;overflow:hidden;background:#fffaf2;transition:opacity .45s}
 #carga.fuera{opacity:0;pointer-events:none}
@@ -854,3 +861,4 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
    (portada_ipad.jpg, 1500×2000) a todo el alto; en el teléfono se corta un poco a los lados, en la PC quedan bordes borrosos */
 @media (min-width:700px),(min-aspect-ratio:13/25){#carga .arteP{--w:75dvh;aspect-ratio:1500/2000;top:0}#carga .portada::before{background-image:url(imagenes/portada_ipad.jpg)}#carga .barraC{left:26.87%;top:90.5%;width:46.47%;height:2.7%}#carga .barraC b{font-size:2.6cqw;-webkit-text-stroke:.3cqw #21420f}}
 #panel .verCamino{border:0;background:none;padding:0;color:#2a8ee0;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+#panel .globoR .verCamino{flex:1 0 100%;margin-top:4px;font-size:13px}

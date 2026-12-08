@@ -95,7 +95,13 @@ function abrirAlrededor(b, i) {
 const nuevoPerfil = () => ({ nombre: 'Majo', id: Array.from({ length: 7 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[azar(0, 31)]).join(''), avatar: 0, marco: 0 });
 // Fotos para elegir: la protagonista y los mismos clientes del mostrador (con sus dibujos)
 const AVATARES = [JUGADORA, ...CLIENTES];
-const MARCOS = ['#8fb8ff', '#6cc24a', '#a66bff', '#ff7a45'];
+// Marcos de la foto: el mismo aro dibujado (imagenes/marco_foto) en 4 colores, con el fondo de la foto a juego
+const MARCOS = [
+  { fondo: '#8fb8ff', filtro: 'none' },                                // dorado
+  { fondo: '#a8e58a', filtro: 'hue-rotate(65deg) saturate(1.15)' },   // verde
+  { fondo: '#c9a4ff', filtro: 'hue-rotate(225deg) saturate(1.1)' },   // morado
+  { fondo: '#ffb08a', filtro: 'hue-rotate(-38deg) saturate(1.35)' },  // coral
+];
 function nuevoEstado() {
   const b = Array(COLS * FILAS).fill(null), claves = ['pan', 'papas', 'cafe', 'tefrio'];  // lo de colmado y espresso
   for (let i = 0; i < b.length; i++) {
@@ -1162,17 +1168,12 @@ function hacerTarea() {
   SON.nivel(); dibujarDeco(); sumarXP(t.xp); dibujar();
   aparecerDeco(t.deco);
 }
-// Dónde está cada adorno en la escena
-const DECO_SEL = { mostrador: '#mostrador', luces: '#deco .luces', banderitas: '#deco .banderitas', globos: '#deco .globo', plantas: '#deco .planta', letrero: '#deco .letrero', pizarra: '#deco .pizarra',
-  gato: '#deco .gato', radio: '#deco .radio', conchas: '#deco .conchas', sombrilla: '#deco .sombrilla', campana: '#deco .campana', pinata: '#deco .pinata', salvavidas: '#deco .salvavidas', flores: '#deco .flores', guitarra: '#deco .guitarra', palmera: '#deco .palmera', gaviotas: '#deco .gaviota' };
 const TONOS = [0, 110, 220];  // los 3 colores para elegir (giro de tono)
 // El adorno nuevo aparece creciendo con destellos (el mostrador, que ya estaba, solo brilla)
-// El toldo no es un elemento: es la franja de arriba de la escena
 // En la cafetería grande cada adorno lleva data-d con su nombre
 const enCafe = () => $('app').classList.contains('cafe');
-const elsDeco = x => enCafe() ? [...document.querySelectorAll(`#cafeVista [data-d="${x}"]`)] : [...document.querySelectorAll(DECO_SEL[x])];
-const rectsDeco = x => enCafe() ? elsDeco(x).map(el => el.getBoundingClientRect()) : x === 'toldo' ? [(r => ({ left: r.left, top: r.top, width: r.width, height: 26 }))($('escena').getBoundingClientRect())]
-  : [...document.querySelectorAll(DECO_SEL[x])].map(el => el.getBoundingClientRect());
+const elsDeco = x => enCafe() ? [...document.querySelectorAll(`#cafeVista [data-d="${x}"]`)] : [];
+const rectsDeco = x => elsDeco(x).map(el => el.getBoundingClientRect());
 function polvo(r) {
   const x = r.left + r.width / 2, y = r.bottom - 4;
   for (let k = 0; k < 8; k++) {
@@ -1183,7 +1184,6 @@ function polvo(r) {
   }
 }
 function aparecerDeco(x) {
-  if (x === 'toldo' && !enCafe()) return rectsDeco(x).forEach(r => chispas(-1, r));
   if (enCafe() && !['mostrador', 'toldo', 'luces', 'banderitas', 'pizarra', 'salvavidas'].includes(x)) return elsDeco(x).forEach((el, n) => {
     el.animate([{ transform: 'translateY(-140px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1, offset: .55 }, { transform: 'translateY(-18px)', offset: .75 }, { transform: 'translateY(0)' }],
       { duration: 750, delay: n * 150, easing: 'ease-in', fill: 'backwards' });
@@ -1224,26 +1224,8 @@ $('estilo').addEventListener('click', e => {
   setTimeout(mostrarPremio, 900);
 });
 // Adornos que ya se ganaron con las tareas
-function dibujarDeco() {
-  const d = TAREAS.slice(0, S.tarea).map(t => t.deco), hay = x => d.includes(x), e = (x, cls, emo, mas) => hay(x) ? `<span class="${cls}"${h(x, mas)}>${emo}</span>` : '';
-  // Cada adorno con el color que se eligió
-  const h = (x, mas = 0) => ` style="--h:${TONOS[S.estilos[x] || 0] + mas}deg"`;
-  $('escena').className = d.map(x => 'deco-' + x).join(' ');
-  $('mostrador').style.setProperty('--h', TONOS[S.estilos.mostrador || 0] + 'deg');
-  // El toldo nuevo es coral; los otros colores giran el tono igual que los demás adornos
-  if (hay('toldo')) $('escena').style.setProperty('--toldo', `hsl(${7 + TONOS[S.estilos.toldo || 0]} 100% 67%)`);
-  $('deco').innerHTML =
-    (hay('luces') ? `<span class="luces"${h('luces')}></span>` : '') +
-    (hay('banderitas') ? `<span class="banderitas"${h('banderitas')}></span>` : '') +
-    (hay('globos') ? `<span class="globo g1"${h('globos')}>🎈</span><span class="globo g2"${h('globos', 160)}>🎈</span>` : '') +
-    (hay('plantas') ? `<span class="planta izq"${h('plantas')}>🪴</span><span class="planta der"${h('plantas')}>🪴</span>` : '') +
-    (hay('letrero') ? `<span class="letrero"${h('letrero')}>☕ La Cafetería ☕</span>` : '') +
-    (hay('pizarra') ? `<span class="pizarra"${h('pizarra')}>Menú</span>` : '') +
-    e('gato', 'gato', '🐈') + e('radio', 'radio', '📻') + e('conchas', 'conchas', '🐚') + e('sombrilla', 'sombrilla', '⛱️') + e('campana', 'campana', '🛎️') +
-    e('pinata', 'pinata', '🪅') + e('salvavidas', 'salvavidas', '🛟') + e('flores', 'flores', '🌺') + e('guitarra', 'guitarra', '🎸') + e('palmera', 'palmera', '🌴') +
-    e('gaviotas', 'gaviota v1', '🕊️') + e('gaviotas', 'gaviota v2', '🕊️');
-  dibujarCafe();
-}
+// Los adornos de las tareas se ven solo en la cafetería grande: la pantalla del tablero no cambia
+function dibujarDeco() { dibujarCafe(); }
 // ---------- La cafetería grande (taladro): salón visto en perspectiva isométrica ----------
 // Piso de U×V baldosas. u corre por la pared de la derecha, v por la de la izquierda, h es la altura.
 // La esquina del fondo (u=0, v=0) queda en (x0, y0) del mundo de 760×900.
@@ -1411,6 +1393,7 @@ function cambiarModo() {
       if (aCafe) { dibujarCafe(); camara(true); }
       // La primera vez que se ve el tablero, los clientes llegan saludando
       else if (!yaLlegaron) { yaLlegaron = true; S.pedidos.forEach((_, k) => llegada(k, 450 + k * 300)); dibujar(); }
+      if (!aCafe) medirEventos();
       return espera(lento ? 0 : 160);
     })
     .then(() => {
@@ -1508,41 +1491,58 @@ const caritaRie = () => `<span class="pic rie">${caritaRieSVG}</span>`;
 const estrellaSVG = `<svg viewBox="0 0 50 50"><polygon points="25.0,3.0 32.6,15.5 46.9,18.9 37.4,30.0 38.5,44.6 25.0,39.0 11.5,44.6 12.6,30.0 3.1,18.9 17.4,15.5" fill="url(#azulNivel)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
 function pintarAvatar() {
   $('avatar').innerHTML = fotoDe(S.perfil.avatar) + `<span id="estrellaNivel"><svg viewBox="0 0 50 50"><defs><linearGradient id="azulNivel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb3ff"/><stop offset="1" stop-color="#2468d6"/></linearGradient></defs><polygon points="25.0,3.0 32.6,15.5 46.9,18.9 37.4,30.0 38.5,44.6 25.0,39.0 11.5,44.6 12.6,30.0 3.1,18.9 17.4,15.5" fill="url(#azulNivel)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><b id="nivel">${S.nivel}</b></span>`;
-  $('avatar').style.setProperty('--marco', MARCOS[S.perfil.marco] || MARCOS[0]);
+  const mc = MARCOS[S.perfil.marco] || MARCOS[0];
+  $('avatar').style.setProperty('--marco', mc.fondo); $('avatar').style.setProperty('--marcoF', mc.filtro);
 }
+// Foto redonda con el aro dibujado, igual que la de arriba (cada marco es el aro en otro color)
+const fotoConMarco = (av, mc) => { const m = MARCOS[mc] || MARCOS[0]; return `<span class="fotoM" style="--marco:${m.fondo};--marcoF:${m.filtro}">${fotoDe(av)}</span>`; };
+// Botón de la sesión en Ajustes: «Iniciar sesión» o «Sesión iniciada» (la sesión queda guardada en el aparato)
+const botonSesion = () => !NUBE_URL ? '' : nube && nube.token
+  ? '<button class="ajuste verde" data-p="sesion">✅ Sesión iniciada</button>' : '<button class="ajuste" data-p="sesion">☁️ Iniciar sesión</button>';
 function abrirPerfil() {
   const b = borrador = borrador || { ...S.perfil, tab: 'avatar', globo: false };
+  // Si se vuelve a dibujar la misma pestaña, la lista de fotos/marcos se queda donde estaba
+  const antes = $('panel').querySelector('.perfilV .avs'), scrollAntes = antes && antes.dataset.tab === b.tab ? antes.scrollTop : null;
   const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
   const premios = [pic('icono_energia', '⚡'), pic('icono_diamante', '💎'), ...regalosDeNivel(S.nivel + 1).map(picDe)].join('');
   const opciones = b.tab === 'avatar'
-    ? AVATARES.map((_, k) => `<button class="${k === b.avatar ? 'on' : ''}" data-av="${k}" style="--m:${MARCOS[b.marco]}">${fotoDe(k)}</button>`).join('')
-    : MARCOS.map((c, k) => `<button class="${k === b.marco ? 'on' : ''}" data-mc="${k}" style="--m:${c}"><span class="silueta">👤</span></button>`).join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugadora</h2>
-    <div class="perfil"><div class="foto" style="background:${MARCOS[b.marco]}">${fotoDe(b.avatar)}</div>
+    ? AVATARES.map((_, k) => `<button class="${k === b.avatar ? 'on' : ''}" data-av="${k}">${fotoDe(k)}</button>`).join('')
+    : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
+  $('panel').innerHTML = `<div class="caja perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugadora</h2>
+    <div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco)}</div>
       <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">✏️</button></label>
       <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">📋</button></div></div></div>
     <div class="nivelP"><span class="est">${estrellaSVG}<b>${S.nivel}</b></span>
       <div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>
-      <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}</button>
-      ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}</div>` : ''}</div>
-    <div class="falta">Te faltan ${m - S.xp} ${xpT()} de experiencia para el nivel ${S.nivel + 1} · <button class="verCamino" data-p="camino">Ver camino ›</button></div>
+      <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}<i class="info">!</i></button>
+      ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}<button class="verCamino" data-p="camino">Ver camino de niveles ›</button></div>` : ''}</div>
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
-    <div class="avs">${opciones}</div>
+    <div class="avs" data-tab="${b.tab}">${opciones}</div>
     <div class="seccion">Ajustes</div>
-    <div class="filaAj"><button class="ajuste" data-p="sonido">${mudo ? '🔇 Sonido apagado' : '🔊 Sonido encendido'}</button>
-      <button class="ajuste rojo" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button></div>
-    ${seccionNube()}
-    <div class="filaAj"><button class="ajuste" data-p="copiarP">📋 Copiar partida</button><button class="ajuste" data-p="pegarP">📥 Pegar partida</button></div>
-    ${b.pegar ? `<div class="pegarP"><textarea id="codigoP" rows="3" placeholder="Pega aquí el código de tu partida"></textarea><button class="ajuste" data-p="cargarP">Cargar esta partida</button></div>` : ''}
+    <div class="filaAj"><button class="ajuste" data-p="sonido">${mudo ? '🔇 Sonido apagado' : '🔊 Sonido encendido'}</button>${botonSesion()}</div>
     <button class="guardar" data-p="guardar">Guardar</button>
-    <div class="version">Versión ${VERSION}</div></div>`;
+    <div class="pieP"><button class="borrarP" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button><span class="version">Versión ${VERSION}</span></div></div>`;
+  $('panel').classList.add('ver');
+  // Se ven 2 filas (8 fotos); las demás se ven deslizando solo esa parte, no toda la ventana
+  const avs = $('panel').querySelector('.avs'), fila3 = avs.children[8];
+  if (fila3) {
+    const cs = getComputedStyle(avs), px = k => parseFloat(cs[k]) || 0;
+    avs.style.maxHeight = fila3.offsetTop - px('rowGap') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') + 'px';
+    const on = avs.querySelector('.on');
+    avs.scrollTop = scrollAntes ?? (on ? Math.max(0, on.offsetTop - avs.firstElementChild.offsetTop) : 0);
+  }
+}
+// Ventana de la sesión (desde Ajustes): entrar o crear cuenta, o ver que ya está iniciada y cerrarla
+function abrirSesion() {
+  $('panel').innerHTML = `<div class="caja sesionV"><button class="cerrar" title="Volver">✕</button><h2>${nube && nube.token ? 'Sesión iniciada' : 'Iniciar sesión'}</h2>${seccionNube()}</div>`;
   $('panel').classList.add('ver');
 }
 $('avatar').addEventListener('click', () => { borrador = null; abrirPerfil(); });
 $('panel').addEventListener('input', e => { if (e.target.id === 'nombreP' && borrador) borrador.nombre = e.target.value; });
 $('panel').addEventListener('click', e => {
   const c = e.target.closest('.compra'); if (c) return comprar(+c.dataset.i);
-  if (!borrador || !$('panel').querySelector('.perfil')) return;
+  if (!borrador || !$('panel').querySelector('.perfil, .sesionV')) return;
+  if (e.target.closest('.sesionV .cerrar')) return abrirPerfil();  // la ✕ de la sesión vuelve al perfil
   const av = e.target.closest('[data-av]'), mc = e.target.closest('[data-mc]'), a = e.target.closest('[data-p]')?.dataset.p;
   if (av) { borrador.avatar = +av.dataset.av; SON.toc(); return abrirPerfil(); }
   if (mc) { borrador.marco = +mc.dataset.mc; SON.toc(); return abrirPerfil(); }
@@ -1552,26 +1552,10 @@ $('panel').addEventListener('click', e => {
   if (a === 'editar') { e.preventDefault(); const i = $('nombreP'); i.focus(); i.select(); return; }
   if (a === 'copiar') { try { navigator.clipboard.writeText(S.perfil.id).then(() => aviso('ID copiado'), () => aviso(`Tu ID: ${S.perfil.id}`)); } catch (er) { aviso(`Tu ID: ${S.perfil.id}`); } return; }
   if (a === 'sonido') { mudo = !mudo; localStorage.setItem('cafeteria_mudo', mudo ? '1' : '0'); if (!mudo) SON.toc(); return abrirPerfil(); }
-  // Copiar partida: un código con todo lo avanzado, para pasarlo a otro teléfono, tableta o a la app
-  if (a === 'copiarP') {
-    const cod = 'CAFE1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-    const mostrar = () => { borrador.pegar = true; abrirPerfil(); $('codigoP').value = cod; $('codigoP').select(); aviso('Copia este código'); };
-    try { navigator.clipboard.writeText(cod).then(() => aviso('Partida copiada ✨<br>Pégala donde quieras seguir jugando'), mostrar); } catch (er) { mostrar(); }
-    return;
-  }
-  if (a === 'pegarP') { borrador.pegar = !borrador.pegar; return abrirPerfil(); }
+  if (a === 'sesion') { SON.toc(); return abrirSesion(); }
   if (a === 'nubeCrear' || a === 'nubeEntrar') return entrarNube(a === 'nubeCrear');
-  if (a === 'nubeSalir') { if (Date.now() > salirHasta) { salirHasta = Date.now() + 3000; abrirPerfil(); return setTimeout(() => { if ($('panel').querySelector('.perfil')) abrirPerfil(); }, 3100); }
-    salirHasta = 0; nube = null; guardarNube(); abrirPerfil(); return aviso('Saliste de la cuenta<br>Tu partida sigue guardada en la nube'); }
-  if (a === 'cargarP') {
-    const m = /^CAFE1:([A-Za-z0-9+/=\s]+)$/.exec(($('codigoP').value || '').trim());
-    let g = null; try { g = m && leerPartida(decodeURIComponent(escape(atob(m[1].replace(/\s/g, ''))))); } catch (er) {}
-    if (!g) { SON.error(); return aviso('Ese código no es una partida'); }
-    try { localStorage.setItem(GUARDADO + '_anterior', JSON.stringify(S)); } catch (er) {}  // la de antes queda apartada por si acaso
-    borrador = null; $('panel').classList.remove('ver');
-    S = g; llenarPedidos(); dibujarDeco(); pintarAvatar(); dibujar(); if (enCafe()) dibujarCafe(); guardar(); SON.une();
-    return aviso('¡Partida cargada!');
-  }
+  if (a === 'nubeSalir') { if (Date.now() > salirHasta) { salirHasta = Date.now() + 3000; abrirSesion(); return setTimeout(() => { if ($('panel').querySelector('.sesionV')) abrirSesion(); }, 3100); }
+    salirHasta = 0; nube = null; guardarNube(); abrirPerfil(); return aviso('Cerraste la sesión<br>Tu partida sigue guardada en la nube'); }
   if (a === 'borrar') {
     if (Date.now() < borrarHasta) { try { localStorage.removeItem(GUARDADO + '_respaldo'); localStorage.removeItem(GUARDADO + '_rescate'); } catch (er) {} borrarHasta = 0; nube = null; guardarNube(); borrador = null; $('panel').classList.remove('ver'); S = nuevoEstado(); llenarPedidos(); dibujarDeco(); pintarAvatar(); dibujar(); return aviso('Partida nueva'); }
     borrarHasta = Date.now() + 3000; abrirPerfil();
@@ -1595,10 +1579,11 @@ function seccionNube() {
   if (!NUBE_URL) return '';
   if (nube && nube.token) {
     const estado = estadoNube || (nube.sucio ? 'Guardando…' : 'Todo guardado ✓');
-    return `<div class="seccion">Tu partida en la nube</div><div class="nubeP"><div class="nubeYa">☁️ <b>${nube.correo.replace(/</g, '&lt;')}</b><small>${estado}</small></div>
-      <button class="ajuste chico" data-p="nubeSalir">${Date.now() < salirHasta ? '¿Segura? Toca otra vez' : 'Salir de la cuenta'}</button></div>`;
+    return `<div class="nubeP"><div class="nubeYa">☁️ <b>${nube.correo.replace(/</g, '&lt;')}</b><small>${estado}</small></div>
+      <p class="nota">Tu partida se guarda sola. En este aparato no tienes que volver a entrar.</p>
+      <button class="ajuste chico rojo" data-p="nubeSalir">${Date.now() < salirHasta ? '¿Segura? Toca otra vez' : 'Cerrar sesión'}</button></div>`;
   }
-  return `<div class="seccion">Guarda tu partida en la nube</div><div class="nubeP"><p>Con tu correo y una clave, tu partida sigue igual en el iPad, en el teléfono o donde juegues.</p>
+  return `<div class="nubeP"><p>Con tu correo y una clave, tu partida sigue igual en el iPad, en el teléfono o donde juegues.</p>
     <input id="nubeCorreo" type="email" autocomplete="email" inputmode="email" placeholder="Tu correo" value="${(nube && nube.correo || '').replace(/"/g, '&quot;')}">
     <input id="nubeClave" type="password" autocomplete="current-password" placeholder="Una clave (mínimo 4)">
     <div class="filaAj"><button class="ajuste" data-p="nubeEntrar">Entrar</button><button class="ajuste" data-p="nubeCrear">Crear cuenta</button></div>
@@ -1644,7 +1629,7 @@ async function subirNube(alSalir = false) {
       if (avanceDe(leerPartida(r.d.partida)) > avanceDe(S)) { subiendo = false; return usarPartidaNube(r.d, 'Seguimos con tu partida más avanzada<br>(la jugaste en otro aparato)'); }
       nube.rev = r.d.rev; setTimeout(subirNube, 500);  // esta va más avanzada: se sube encima
     }
-    else if (r.status === 401) { nube.token = null; estadoNube = ''; aviso('Entra otra vez a tu cuenta<br>(Perfil › nube)'); }
+    else if (r.status === 401) { nube.token = null; estadoNube = ''; aviso('Inicia sesión otra vez<br>(Perfil › Ajustes)'); }
     else estadoNube = 'Se subirá cuando haya internet';
   } catch (e) { estadoNube = 'Se subirá cuando haya internet'; }
   subiendo = false; guardarNube();
@@ -1654,7 +1639,7 @@ async function bajarNube() {
   if (!NUBE_URL || !nube || !nube.token || recargando) return;
   try {
     const r = await pedirNube('/partida');
-    if (r.status === 401) { nube.token = null; guardarNube(); return aviso('Entra otra vez a tu cuenta<br>(Perfil › nube)'); }
+    if (r.status === 401) { nube.token = null; guardarNube(); return aviso('Inicia sesión otra vez<br>(Perfil › Ajustes)'); }
     if (r.status !== 200 || !(r.d.rev > nube.rev)) return subirNube();
     if (!nube.sucio || avanceDe(leerPartida(r.d.partida)) >= avanceDe(S)) return usarPartidaNube(r.d, 'Tu partida se puso al día ☁️');
     nube.rev = r.d.rev; guardarNube(); subirNube();
@@ -1693,11 +1678,15 @@ function dibujarRegalos() {
   if (g.dataset.k !== k) { g.dataset.k = k; g.innerHTML = nr ? picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + flechaAbajo : ''; }
   dibujarColIzq();
 }
+// Los clientes empiezan justo donde terminan las tarjetas de eventos (medidas de verdad): nunca quedan tapados
+function medirEventos() { const ev = $('eventos'); if (!enCafe() && ev.offsetWidth) $('filaClientes').style.setProperty('--anchoEv', ev.offsetLeft + ev.offsetWidth + 6 + 'px'); }
+new ResizeObserver(medirEventos).observe($('eventos'));
 function dibujarColIzq() {
   const t = tareaActual(), lib = $('libretaBtn');
   lib.hidden = !(t && S.monedas >= t.cuesta);
   if (!lib.innerHTML) lib.innerHTML = pic('icono_tareas', '📋') + '<i class="alertaR">!</i>';
   $('filaClientes').classList.toggle('conIzq', !lib.hidden || !$('regalos').hidden);
+  medirEventos();
 }
 // La libreta lleva a la cafetería y abre las tareas
 $('libretaBtn').addEventListener('click', () => { SON.toc(); if (!enCafe()) { cambiarModo(); setTimeout(abrirTareas, 1150); } else abrirTareas(); });

@@ -265,6 +265,34 @@ def p_inventario(b, url):
     c.close()
 
 
+def p_perfil(b, url):
+    """Perfil sin deslizar la ventana (8 fotos a la vista; la lista se desliza sola), sin copiar/pegar, con su ventana de sesión.
+    En el tablero: las tarjetas de eventos no tapan al primer cliente (con y sin regalos) y no quedan adornos viejos."""
+    for aparato in (dict(TELEFONO, viewport={'width': 390, 'height': 664}), IPAD):
+        c, pg = abrir(b, url, aparato)
+        pg.evaluate(CERRAR); pg.evaluate("$('app').classList.remove('cafe'); dibujar()")
+        for regalos in ([], [{'t': 'esp', 'id': 'cofre_1'}]):
+            pg.evaluate("r => { S.regalos = r; S.monedas = 0; dibujar(); }", regalos); pg.wait_for_timeout(300)
+            r = pg.evaluate("() => [$('eventos').getBoundingClientRect().right, document.querySelector('#clientes .cliente').getBoundingClientRect().left]")
+            assert r[0] <= r[1], f'las tarjetas tapan al primer cliente (tarjetas hasta {r[0]}, cliente desde {r[1]})'
+        assert not pg.evaluate("!!document.getElementById('deco')"), 'quedan adornos viejos en el tablero'
+        pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(300)
+        r = pg.evaluate("""() => { const p = $('panel'), avs = p.querySelector('.avs'), f = avs.children[8];
+          return { sobra: p.scrollHeight - p.clientHeight, fila3oculta: !f || f.offsetTop >= avs.clientHeight - 4,
+            viejos: !!p.querySelector('[data-p=copiarP],[data-p=pegarP],.falta'), sesion: !!p.querySelector('[data-p=sesion]') } }""")
+        pg.screenshot(path=str(CAPTURAS / f'perfil_{aparato["viewport"]["width"]}.png'))
+        assert r['sobra'] <= 4, f'hay que deslizar el perfil ({r["sobra"]} px de más)'
+        assert r['fila3oculta'], 'la lista de fotos muestra más de 2 filas'
+        assert not r['viejos'], 'quedan copiar/pegar partida o el texto de «te faltan»'
+        assert r['sesion'], 'falta el botón de iniciar sesión'
+        pg.click('[data-p=sesion]'); pg.wait_for_timeout(200)
+        assert pg.evaluate("!!document.querySelector('#panel.ver .sesionV #nubeCorreo')"), 'no abrió la ventana de sesión'
+        pg.click('.sesionV .cerrar'); pg.wait_for_timeout(200)
+        assert pg.evaluate("!!document.querySelector('#panel.ver .perfilV')"), 'la ✕ de la sesión no volvió al perfil'
+        assert not pg.errores, pg.errores
+        c.close()
+
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('500 jugadas al azar sin errores', p_azar),
@@ -278,6 +306,7 @@ PRUEBAS = [
     ('Tesoros de la marea: multiplicador, reserva, libro y gotas', p_mini),
     ('Reseñas: la ronda se llena y se cobra; el cliente con prisa se va', p_resenas),
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
+    ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
 ]
 
 if __name__ == '__main__':
