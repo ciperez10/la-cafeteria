@@ -1150,29 +1150,29 @@ const prof = (u, v) => Math.round((u + v) * 10);  // lo que pisa más adelante q
 const SITIOS = { mostrador: [6, 4.4, 88], toldo: [8, 0, 190], luces: [0, 4, 172], letrero: [0, 0, 232], banderitas: [6, 0, 155], globos: [2.6, 4.6, 128],
   plantas: [0.9, 0.9, 62, 1], pizarra: [0, 2.6, 148], gato: [5.2, 6.4, 46, 1], radio: [3.8, 0.3, 158], conchas: [5.3, 3.9, 104], sombrilla: [1.6, 12.6, 92, 1],
   campana: [7.8, 3.8, 104], pinata: [8.5, 7, 250], salvavidas: [11, 0, 140], flores: [12.8, 10.6, 50, 1], guitarra: [0.5, 9.6, 60, 1], palmera: [13.4, 1.6, 150, 1], gaviotas: [9, 0, 205] };
-// Muñecos de cuerpo entero: dónde pisan (u, v) y el tamaño de su cara en el dibujo.
-// REGLA DE TAMAÑO: todos tienen la cabeza del mismo tamaño en el salón (los niños, más chica), aunque
-// cada dibujo venga de otro tamaño o con otras proporciones. Así nadie se ve gigante ni pequeñito.
-//   cara: de las pupilas a la barbilla, en px del dibujo, dividido entre el alto del dibujo
-//         (ej.: 39 px en un dibujo de 520 de alto → 39 / 520). Para uno nuevo, mídelo igual.
-//   sentado / nino: solo cambian la sombra del piso y, en los niños, el tamaño de la cabeza.
-const CARA_MUNDO = 13, CARA_NINO = .72;  // niños: cabeza al 72 %, así al lado de un adulto se ven niños (Sofi, sentada en el piso)
+// Muñecos de cuerpo entero: dónde pisan (u, v), dónde tienen los ojos en el dibujo y cómo están (de pie, en silla o en el piso).
+// REGLA DE TAMAÑO: todos los que están igual tienen los OJOS A LA MISMA ALTURA del piso, aunque cada dibujo venga
+// de otro tamaño o con otras proporciones. Así los de pie se ven todos del mismo alto, y los sentados también.
+//   ojos: de arriba del dibujo a las pupilas, dividido entre el alto del dibujo (ej.: 122 px en uno de 520 → 122 / 520).
+//         El dibujo va recortado: arriba el pelo o el sombrero, abajo la suela. Para uno nuevo, mídelo igual.
+//   pose: 'silla' (sentado en silla) o 'piso' (sentado en el piso); sin pose = de pie. nino: niño de pie (más bajito).
+const OJOS_ALTO = { pie: 124, silla: 89, piso: 45 }, OJOS_NINO = .7;  // px del mundo, del piso a los ojos
 const PERSONAS = [
-  { id: 'jugadora', u: 6.4, v: 2.4, cara: 36 / 520 },   // Majo detrás del mostrador
-  { id: 'cliente_2', u: 1.8, v: 9.7, cara: 60 / 520, sentado: 1 },  // Don Pedro con su cafecito
-  { id: 'mariela', u: 2.2, v: 7.4, cara: 39 / 520 },
-  { id: 'nina', u: 4.6, v: 8.4, cara: 43 / 350, nino: 1 },       // Sofi con sus bloques
-  { id: 'christian', u: 7.65, v: 9.85, cara: 55 / 520, sentado: 1 },
-  { id: 'cliente_1', u: 7.75, v: 7.25, cara: 48 / 520 },  // Tía Rosa saludando
-  { id: 'dona_ines', u: 10, v: 7, cara: 55 / 520, sentado: 1 },
-  { id: 'nico', u: 10.5, v: 5, cara: 47 / 520 },
-  { id: 'capitan', u: 11.6, v: 3.4, cara: 52 / 520 },
-  { id: 'yaneth', u: 5.2, v: 12.2, cara: 43 / 520 },     // con su cafecito
-  { id: 'fiorella', u: 12.4, v: 8.6, cara: 41 / 520 },
-  { id: 'laura', u: 9.9, v: 9.4, cara: 44 / 520, sentado: 1 },      // sentada en su silla, cerca de una mesita (mira de lado: su cara se mide más corta, se corrige a ojo)
-  { id: 'gabriella', u: 12.2, v: 5.6, cara: 47 / 520 } ];   // saludando
-// Alto en pantalla (px del mundo) que hace que su cabeza mida CARA_MUNDO
-const altoPersona = p => CARA_MUNDO * (p.nino ? CARA_NINO : 1) / p.cara;
+  { id: 'jugadora', u: 6.4, v: 2.4, ojos: 112 / 868 },   // Majo detrás del mostrador
+  { id: 'cliente_2', u: 1.8, v: 9.7, ojos: 128 / 520, pose: 'silla' },  // Don Pedro con su cafecito
+  { id: 'mariela', u: 2.2, v: 7.4, ojos: 122 / 520 },
+  { id: 'nina', u: 4.6, v: 8.4, ojos: 142 / 350, pose: 'piso' },       // Sofi con sus bloques
+  { id: 'christian', u: 7.65, v: 9.85, ojos: 140 / 520, pose: 'silla' },
+  { id: 'cliente_1', u: 7.75, v: 7.25, ojos: 115 / 520 },  // Tía Rosa saludando
+  { id: 'dona_ines', u: 10, v: 7, ojos: 150 / 520, pose: 'silla' },
+  { id: 'nico', u: 10.5, v: 5, ojos: 115 / 520 },
+  { id: 'capitan', u: 11.6, v: 3.4, ojos: 98 / 520 },
+  { id: 'yaneth', u: 5.2, v: 12.2, ojos: 77 / 520 },     // con su cafecito
+  { id: 'fiorella', u: 12.4, v: 8.6, ojos: 110 / 866 },
+  { id: 'laura', u: 9.9, v: 9.4, ojos: 117 / 751, pose: 'silla' },      // sentada en su silla, cerca de una mesita
+  { id: 'gabriella', u: 12.2, v: 5.6, ojos: 78 / 520 } ];   // saludando
+// Alto en pantalla (px del mundo) que pone sus ojos a la altura que le toca
+const altoPersona = p => OJOS_ALTO[p.pose || 'pie'] * (p.nino ? OJOS_NINO : 1) / (1 - p.ojos);
 const MESITAS = [[3.2, 9.9], [9, 7.9], [6.6, 10.6]];
 // El salón es un dibujo (mundo_local.jpg: 1024×1536 = el mundo de 760×900 con 120 px de césped arriba).
 // Encima: la sombra del mostrador y brillitos de olas que se mueven en las ventanas
@@ -1231,7 +1231,7 @@ function dibujarCafe() {
     // Vida afuera: mariposas cerca de las matas y una gaviota que cruza de vez en cuando (con su sombra)
     [[5.5, 15.2, 0], [15.8, 7.2, 2.3]].map(([u, v, r]) => { const [px, py] = iso(u, v, 70); return `<span class="mariposa" style="left:${px}px;top:${py}px;animation-delay:-${r}s">🦋</span>`; }).join('') +
     `<span class="vuelo"><i>🕊️</i></span><span class="vuelo sombraV"><i></i></span>` +
-    enSalon.map((p, k) => { const [px, py] = iso(p.u, p.v); return sombra(p.u, p.v, p.nino ? 56 : p.sentado ? 84 : 68) + `<img class="persona" src="imagenes/cuerpo_${p.id}.png" alt="" onerror="this.remove()" style="left:${px}px;top:${py}px;z-index:${prof(p.u, p.v)};height:${altoPersona(p).toFixed(1)}px;--d:-${(k * .7) % 3.6}s">`; }).join('') +
+    enSalon.map((p, k) => { const [px, py] = iso(p.u, p.v); return sombra(p.u, p.v, p.pose === 'piso' || p.nino ? 56 : p.pose === 'silla' ? 84 : 68) + `<img class="persona" src="imagenes/cuerpo_${p.id}.png" alt="" onerror="this.remove()" style="left:${px}px;top:${py}px;z-index:${prof(p.u, p.v)};height:${altoPersona(p).toFixed(1)}px;--d:-${(k * .7) % 3.6}s">`; }).join('') +
     (enPiso ? `<div class="sitio" style="left:${sx}px;top:${sy}px"></div>` : '') +
     `<button class="marcaT" title="${t.que}" style="left:${bx}px;top:${by}px">${pic('icono_moneda', '🪙')}<b></b></button>`;
   dibujarBarra();

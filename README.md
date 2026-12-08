@@ -48,7 +48,7 @@ Lo que no tiene dibujo se ve con su emoji.
    - Siempre al **final** de la lista (los pedidos guardados apuntan a su lugar).
    - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
 2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
-   - Para que salga en la cafetería, agrégalo en `juego.js` → `PERSONAS` con dónde pisa y su `cara` (de las pupilas a la barbilla en el dibujo, dividido entre el alto del dibujo). Con eso el juego le pone la cabeza del mismo tamaño que a los demás; si es niño, agrega `nino: 1` (su cabeza sale al 72 %), y si está sentado, `sentado: 1`.
+   - Para que salga en la cafetería, agrégalo en `juego.js` → `PERSONAS` con dónde pisa y sus `ojos` (de arriba del dibujo recortado a las pupilas, dividido entre el alto del dibujo). Con eso el juego le pone los ojos a la misma altura que a los demás. Si está sentado en silla, agrega `pose: 'silla'`; en el piso, `pose: 'piso'`; si es niño de pie, `nino: 1`.
 3. Corre `python herramientas/dibujos.py`.
 
 ### Cambiar qué piden los clientes
