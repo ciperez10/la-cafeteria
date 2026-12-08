@@ -126,7 +126,7 @@ html:not(.tableta) #filaClientes #clientes .cliente{flex-basis:112px}  /* ancho 
 html.tableta #clientes{margin-top:10px}
 html.tableta .cliente{height:154px}html.tableta #filaClientes{--altoCli:154px}
 html.tableta .cliente .cara{font-size:74px}
-html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)}
+html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: nunca se aprietan; los que no caben se ven deslizando */
 /* El que ya recibió su pedido salta de alegría y se va; el puesto vacío espera al siguiente */
 .cliente.sale .cara .pic{animation:feliz .7s ease-out}
 .cliente.sale .cara{animation:saleCli .45s ease-in .8s forwards}
