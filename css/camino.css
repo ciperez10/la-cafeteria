@@ -1,0 +1,15 @@
+/* La Cafetería · camino de niveles. */
+/* Camino de niveles: lo que trae cada nivel que viene */
+#panel .camino{display:flex;flex-direction:column;gap:8px;text-align:left;margin-top:6px}
+#panel .paradaN{display:flex;align-items:center;gap:8px;background:#fff3e4;border-radius:14px;padding:6px 8px}
+#panel .paradaN.prox{background:#eafffb;box-shadow:0 0 0 3px var(--turq)}
+#panel .paradaN .est{position:relative;width:36px;height:36px;flex:0 0 auto;text-align:center}
+#panel .paradaN .est svg{position:absolute;inset:0;width:100%;height:100%}
+#panel .paradaN .est b{position:relative;display:block;line-height:38px;color:#fff;font-size:14px;-webkit-text-stroke:3px #1d4f9e;paint-order:stroke}
+#panel .paradaN .regs{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+#panel .paradaN .regs>span{position:relative;display:inline-flex;align-items:center}
+#panel .paradaN .regs .pic{width:30px;height:30px;font-size:24px;filter:drop-shadow(1px 2px 1px #0003)}
+#panel .paradaN .regs small{font-size:11px;font-weight:700;color:var(--madera);margin-left:-2px}
+#panel .paradaN .nov{display:block;width:100%;font-size:12px;font-weight:700;color:#e0581f;line-height:1.25}
+#panel .paradaN .barraR{width:100%;height:16px;margin:3px 0 1px}
+#panel .paradaN .barraR b{line-height:16px;font-size:11px;-webkit-text-stroke:2.5px #9a5c31}

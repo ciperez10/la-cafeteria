@@ -16,13 +16,30 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css">
+<!-- Cómo se ve, por temas (el orden importa: lo de después gana). Mapa en CLAUDE.md -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/arriba.css">
+<link rel="stylesheet" href="css/clientes.css">
+<link rel="stylesheet" href="css/tablero.css">
+<link rel="stylesheet" href="css/ventanas.css">
+<link rel="stylesheet" href="css/tareas.css">
+<link rel="stylesheet" href="css/dias.css">
+<link rel="stylesheet" href="css/camino.css">
+<link rel="stylesheet" href="css/minijuego.css">
+<link rel="stylesheet" href="css/pase.css">
+<link rel="stylesheet" href="css/inventario.css">
+<link rel="stylesheet" href="css/perfil.css">
+<link rel="stylesheet" href="css/tienda.css">
+<link rel="stylesheet" href="css/vida.css">
+<link rel="stylesheet" href="css/cafeteria.css">
+<link rel="stylesheet" href="css/inicio.css">
+<link rel="stylesheet" href="css/pantallas.css">
 </head>
 <body>
 <div id="carga">
   <div class="estudio"><div class="marca">☕</div><b>Hecho con cariño</b><small>para Majo</small></div>
   <div class="portada"><div class="verC"></div>
-    <div class="arteP"><picture><source media="(min-width: 700px), (min-aspect-ratio: 13/25)" srcset="imagenes/portada_ipad.jpg"><img src="imagenes/portada.jpg" alt="La Cafetería"></picture><div class="barraC"><i></i><b>0%</b></div></div>
+    <div class="arteP"><picture><source media="(min-width: 700px), (min-aspect-ratio: 13/25)" srcset="imagenes/portada_ipad.webp"><img src="imagenes/portada.webp" alt="La Cafetería"></picture><div class="barraC"><i></i><b>0%</b></div></div>
   </div>
 </div>
 <div id="app">
@@ -67,6 +84,26 @@
 
 <script src="dibujos.js"></script>
 <script src="config.js"></script>
-<script src="juego.js"></script>
+<!-- El juego, por partes (en este orden: cada parte usa lo de las anteriores). Mapa en CLAUDE.md -->
+<script src="js/base.js"></script>
+<script src="js/partida.js"></script>
+<script src="js/clientes.js"></script>
+<script src="js/tablero.js"></script>
+<script src="js/dibujo.js"></script>
+<script src="js/nivel.js"></script>
+<script src="js/toques.js"></script>
+<script src="js/cadena.js"></script>
+<script src="js/tareas.js"></script>
+<script src="js/cafeteria.js"></script>
+<script src="js/tienda.js"></script>
+<script src="js/perfil.js"></script>
+<script src="js/nube.js"></script>
+<script src="js/inventario.js"></script>
+<script src="js/resenas.js"></script>
+<script src="js/dias.js"></script>
+<script src="js/camino.js"></script>
+<script src="js/minijuego.js"></script>
+<script src="js/pase.js"></script>
+<script src="js/inicio.js"></script>
 </body>
 </html>

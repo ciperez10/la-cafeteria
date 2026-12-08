@@ -12,17 +12,18 @@ Se puede instalar como app desde el navegador del teléfono (Compartir → «Agr
 | Archivo | Qué tiene | ¿Lo toco para…? |
 |---|---|---|
 | `config.js` | **Todos los datos**: comidas, generadores, clientes, pedidos, metas, minijuego, pase, tareas, tienda y la versión | agregar, cambiar o quitar cosas del juego |
-| `juego.js` | Cómo funciona el juego | cambiar reglas o agregar algo nuevo |
-| `estilos.css` | Cómo se ve todo (colores, tamaños) | cambiar tamaños o aspecto |
+| `js/` | Cómo funciona el juego, un archivo por tema (clientes, tablero, cafetería, tienda, perfil…) | cambiar reglas o agregar algo nuevo |
+| `css/` | Cómo se ve todo, un archivo por tema (colores, tamaños) | cambiar tamaños o aspecto |
 | `index.html` | El esqueleto de la pantalla | casi nunca |
-| `imagenes/` | Los dibujos | agregar o cambiar dibujos |
+| `imagenes/` | Los dibujos que usa el juego (casi todos WebP, que pesa poco) | agregar o cambiar dibujos |
 | `dibujos.js` | Lista de dibujos (se arma sola, **no se edita a mano**) | nunca a mano |
 | `herramientas/dibujos.py` | Prepara dibujos nuevos y arma `dibujos.js` | después de tocar `imagenes/` |
 | `pruebas/probar.py` | Pruebas automáticas | antes de publicar |
 | `sw.js` | Copia para jugar sin internet | casi nunca |
-| `CLAUDE.md` | Reglas y detalles para Claude | — |
+| `CLAUDE.md` | Reglas, detalles y **el mapa de qué hay en cada archivo de `js/` y `css/`** | — |
+| `taller/` | Cosas de trabajo que no usa el juego (dibujos viejos, plantillas). Solo en la PC | no se publica |
 
-No hay nada que compilar: se cambia el archivo, se guarda y listo.
+No hay nada que compilar: se cambia el archivo, se guarda y listo. Cada archivo de `js/` y `css/` dice en su primera línea qué tiene.
 
 ---
 
@@ -48,7 +49,7 @@ Lo que no tiene dibujo se ve con su emoji.
    - Siempre al **final** de la lista (los pedidos guardados apuntan a su lugar).
    - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
 2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
-   - Para que salga en la cafetería, agrégalo en `juego.js` → `PERSONAS` con dónde pisa y sus `ojos` (de arriba del dibujo recortado a las pupilas, dividido entre el alto del dibujo). Con eso el juego le pone los ojos a la misma altura que a los demás. Si está sentado en silla, agrega `pose: 'silla'`; en el piso, `pose: 'piso'`; si es niño de pie, `nino: 1`.
+   - Para que salga en la cafetería, agrégalo en `js/cafeteria.js` → `PERSONAS` con dónde pisa y sus `ojos` (de arriba del dibujo recortado a las pupilas, dividido entre el alto del dibujo). Con eso el juego le pone los ojos a la misma altura que a los demás. Si está sentado en silla, agrega `pose: 'silla'`; en el piso, `pose: 'piso'`; si es niño de pie, `nino: 1`.
 3. Corre `python herramientas/dibujos.py`.
 
 ### Cambiar qué piden los clientes
@@ -79,13 +80,13 @@ En `config.js`:
 Las burbujas de energía del tablero dan 10, 25, 60 y 150: no se cambian.
 
 ### Cambiar tamaños en el teléfono o el iPad
-En `estilos.css`, busca **«Teléfono:»** o **«iPad:»**. Ahí están juntas las medidas de clientes, bandejas y tarjetas de cada aparato. El tablero se ajusta solo.
+En `css/clientes.css`, busca **«Teléfono:»** o **«iPad:»**. Ahí están juntas las medidas de clientes, bandejas y tarjetas de cada aparato. El tablero se ajusta solo (`medir()` en `js/nivel.js`).
 
 ### Quitar algo del juego
 Cuidado: la partida de Majo puede tenerlo guardado.
 1. Quítalo de `config.js`.
-2. En `juego.js` sube `FORMATO_PARTIDA` (por ejemplo de 1 a 2).
-3. Al final de `leerPartida()` agrega `if (g.formato < 2) { … }`, que cambie lo viejo por otra cosa (por ejemplo, monedas).
+2. En `js/base.js` sube `FORMATO_PARTIDA` (por ejemplo de 4 a 5).
+3. Al final de `leerPartida()` (en `js/partida.js`) agrega `if (g.formato < 5) { … }`, que cambie lo viejo por otra cosa (por ejemplo, monedas).
 
 Así su partida se arregla sola al abrir el juego.
 
@@ -121,4 +122,4 @@ Para verlo a mano: `python -m http.server 8766` y abre http://localhost:8766/
 3. Cambios grandes (cómo se guarda la partida, la nube): rama nueva y *pull request* hacia `main`; acéptalo («Merge pull request») cuando las pruebas salgan en verde.
 4. El juego se actualiza solo en los teléfonos al abrirlo: revisa la versión y recarga.
 
-Si creas un **archivo nuevo** para el juego, agrégalo a `.gitignore` con `!/nombre`. Ese archivo es la lista de lo que se publica; lo que no está ahí se queda solo en la PC.
+Si creas un **archivo nuevo** para el juego, agrégalo a `.gitignore` con `!/nombre` (lo que va dentro de `js/`, `css/` o `imagenes/` ya se publica; un archivo nuevo de `js/` o `css/` hay que agregarlo también en `index.html`). Ese archivo es la lista de lo que se publica; lo que no está ahí se queda solo en la PC.

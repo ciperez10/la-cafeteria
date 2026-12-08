@@ -1,0 +1,148 @@
+// La Cafetería · días: metas, regalo diario y hora feliz.
+// ---------- Días: metas, regalo diario y hora feliz ----------
+const claveDia = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const claveAyer = () => { const d = new Date(); d.setDate(d.getDate() - 1); return claveDia(d); };
+const textoDuracion = min => min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
+// Cuánto falta para la medianoche (ahí se renuevan las metas)
+const faltaManana = () => { const d = new Date(), m = new Date(d); m.setHours(24, 0, 0, 0); return textoDuracion(Math.ceil((m - d) / 60000)); };
+// Un premio { energia, monedas, diamantes, id, feliz }: los contadores se suman al momento; los objetos van a la caja de regalos
+function darPremio(r) {
+  if (r.energia) S.energia += r.energia;
+  if (r.monedas) S.monedas += r.monedas;
+  if (r.diamantes) S.diamantes += r.diamantes;
+  if (r.gotas) S.gotas = (S.gotas || 0) + r.gotas;
+  if (r.id) S.regalos.push({ t: 'esp', id: r.id });
+  if (r.feliz) empezarFeliz();
+}
+// Los dibujitos de un premio con su cantidad: [[html, cantidad], …]
+const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.energia], r.monedas && [pic('icono_moneda', '🪙'), '+' + r.monedas],
+  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [picEmo('💧'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.feliz && ['<span class="pic"><span class="emo">🎉</span></span>', '']].filter(Boolean);
+const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} ${monedaT()}`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} 💧`,
+  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.feliz && `hora feliz 🎉`].filter(Boolean).join(' · ');
+// Un aviso que espera a que se vaya el que está en pantalla
+const avisoLuego = (t, son) => setTimeout(() => { aviso(t); son && son(); }, Math.max(0, avisoHasta - Date.now()) + 150);
+
+// Hora feliz: mientras dura, cada pedido da energía extra
+const felizActiva = () => (S.feliz || 0) > Date.now();
+function empezarFeliz() { S.feliz = Math.max(Date.now(), S.feliz || 0) + FELIZ_MINUTOS * 60000; }
+
+// Metas del día
+function metasDeHoy() {
+  const hoy = claveDia();
+  if (!S.metas || S.metas.dia !== hoy) {
+    const otras = Object.keys(METAS).filter(k => !METAS_FIJAS.includes(k)).sort(() => Math.random() - .5).slice(0, 5 - METAS_FIJAS.length);
+    S.metas = { dia: hoy, lista: [...METAS_FIJAS, ...otras].map(t => ({ t, meta: METAS[t].meta(S.nivel), n: 0, cobrada: false })), cofre: false };
+  }
+  return S.metas;
+}
+const estrellasMetas = () => metasDeHoy().lista.filter(x => x.cobrada).length;
+const metasPorCobrar = () => { const m = metasDeHoy(); return m.lista.some(x => x.n >= x.meta && !x.cobrada) || (!m.cofre && m.lista.every(x => x.cobrada)); };
+// Suma a una meta (servir, unir, generar, monedas, caritas, cofres)
+function contar(t, n = 1) {
+  const x = metasDeHoy().lista.find(y => y.t === t);
+  if (!x || x.n >= x.meta || !(n > 0)) return;
+  x.n = Math.min(x.meta, x.n + n);
+  if (x.n >= x.meta) avisoLuego(`¡Meta cumplida! ⭐<br>${METAS[t].txt(x.meta)}<br><small>Cóbrala en Metas del día, arriba</small>`, () => SON.nivel());
+}
+function abrirMetas() {
+  const m = metasDeHoy(), est = estrellasMetas(), todas = m.lista.every(x => x.cobrada);
+  const filas = m.lista.map((x, k) => {
+    const d = METAS[x.t], pct = Math.round(100 * x.n / x.meta);
+    const fin = x.cobrada ? '<span class="hecho">✔</span>' : x.n >= x.meta ? `<button class="cobrar" data-meta="${k}">¡Cobrar!</button>`
+      : `<span class="premioM">${picsPremio(d.premio).map(([h, n]) => h + n).join('')}</span>`;
+    return `<div class="meta${x.cobrada ? ' cobrada' : ''}">${d.pic === 'xp' ? xpIco() : pic(...d.pic)}<div class="t">${d.txt(x.meta)}<div class="barraR"><i style="width:${pct}%"></i><b>${x.n}/${x.meta}</b></div></div>${fin}</div>`;
+  }).join('');
+  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Metas del día</h2>
+    <div class="sub">Metas nuevas en ${faltaManana()}</div>
+    <div class="estrellas5">${[0, 1, 2, 3, 4].map(k => `<span class="${k < est ? 'on' : ''}">★</span>`).join('')}</div>${filas}
+    <div class="cofreMetas${todas && !m.cofre ? '' : ' no'}">${pic(COFRE_METAS.id, '🧰')}<div><b>${m.cofre ? '¡Ya abriste el cofre de hoy!' : 'Cofre del día'}</b>${m.cofre ? 'Mañana hay metas nuevas.'
+      : `Junta las 5 estrellas: trae ${textoPremio(ESPECIALES[COFRE_METAS.id].trae)} y ${FELIZ_MINUTOS} min de hora feliz 🎉`}</div><button class="cobrar" data-cofre="1">¡Abrir!</button></div></div>`;
+  $('panel').classList.add('ver');
+}
+$('tarjMetas').addEventListener('click', () => { SON.toc(); abrirMetas(); });
+
+// Regalo por entrar cada día seguido
+function revisarRacha() {
+  const hoy = claveDia();
+  if (S.racha && S.racha.dia === hoy) return;
+  // Si tiene una ventana abierta (minijuego, tienda, premio…), el regalo espera a que la cierre
+  if ($('panel').classList.contains('ver') || $('premio').classList.contains('ver') || $('estilo').classList.contains('ver')) { clearTimeout(revisarRacha.t); revisarRacha.t = setTimeout(revisarRacha, 1500); return; }
+  const dias = S.racha && S.racha.dia === claveAyer() ? S.racha.dias % RACHA.length + 1 : 1;
+  S.racha = { dia: hoy, dias };
+  darPremio(RACHA[dias - 1]); dibujar();
+  abrirRacha();
+}
+function abrirRacha() {
+  const d = S.racha.dias, r = RACHA[d - 1];
+  const cajas = RACHA.map((x, k) => `<div class="dRacha${k === RACHA.length - 1 ? ' d7' : ''}${k + 1 < d ? ' ya' : ''}${k + 1 === d ? ' hoy' : ''}">Día ${k + 1}
+    <div class="ps">${picsPremio(x).map(([h, n]) => `<span>${h}${n ? `<b>${n}</b>` : ''}</span>`).join('')}</div></div>`).join('');
+  $('panel').innerHTML = `<div class="caja"><h2>¡Regalo de hoy!</h2>
+    <div class="sub">${d > 1 ? `¡Llevas ${d} días seguidos! 🔥 Vuelve mañana por el siguiente` : 'Entra cada día seguido: los regalos crecen hasta el día 7'}</div>
+    <div class="racha">${cajas}</div>
+    <div class="nota">Hoy: ${textoPremio(r)}${r.id ? '<br>(lo que no es energía, monedas o diamantes está en tu caja de regalos 🎁)' : ''}</div>
+    <button class="ajuste" data-racha="1">¡Recoger!</button></div>`;
+  $('panel').classList.add('ver'); SON.nivel();
+}
+
+// Turbo de los generadores: x1 → x2 (desde TURBO_DESDE) → x4 (desde TURBO4_DESDE)
+const turbosAbiertos = () => TURBOS.filter(t => t === 1 || S.nivel >= (t === 2 ? TURBO_DESDE : TURBO4_DESDE));
+const turboActual = () => turbosAbiertos().filter(t => t <= (S.turbo || 1)).pop();
+$('turboBtn').addEventListener('click', () => {
+  if (S.nivel < TURBO_DESDE) { SON.error(); return aviso(`Turbo x2 ⚡<br>Se abre en el nivel ${TURBO_DESDE}`); }
+  const ab = turbosAbiertos(); S.turbo = ab[(ab.indexOf(turboActual()) + 1) % ab.length];
+  SON.toc(); dibujar();
+  aviso(S.turbo === 1 ? 'Turbo apagado<br>Cada toque gasta 1 ⚡' : `Turbo x${S.turbo} ⚡<br>Cada toque gasta ${S.turbo} ⚡ y saca cosas<br>${S.turbo === 2 ? '1 nivel' : '2 niveles'} más alto${S.turbo === 2 && S.nivel < TURBO4_DESDE ? `<br>El x4 llega en el nivel ${TURBO4_DESDE}` : ''}`);
+});
+
+// Sin energía: cuánto falta para que se llene y la energía de la tienda a la mano
+function abrirSinEnergia(falta = 1) {
+  actualizarEnergia();
+  const sg = Math.max(0, SEGUNDOS_POR_ENERGIA - Math.floor((Date.now() - S.recarga) / 1000));
+  const llena = textoDuracion(Math.ceil(((ENERGIA_MAX - S.energia - 1) * SEGUNDOS_POR_ENERGIA + sg) / 60));
+  const arts = [0, 1].map(i => {
+    const a = precioTienda(i), [n, ico] = precioDe(a), alcanza = a.monedas ? S.monedas >= a.monedas : S.diamantes >= a.diamantes;
+    return `<div class="art">${pic('icono_energia', '⚡')}<small>+${a.energia} de energía</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`;
+  }).join('');
+  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>${S.energia < 1 ? '¡Sin energía!' : 'Falta energía'}</h2>
+    <div class="sub">${falta > 1 ? `El turbo x${falta} gasta ${falta} ⚡ por toque y tienes ${S.energia}.<br>` : ''}+1 ⚡ en ${Math.floor(sg / 60)}:${String(sg % 60).padStart(2, '0')} · se llena en ${llena}</div>
+    <div class="sinE">${arts}</div>
+    ${falta > 1 ? '<button class="ajuste" data-sinturbo="1">Apagar el turbo</button>' : ''}
+    <div class="nota">También ganas energía con las metas del día ★, el regalo diario y la hora feliz 🎉</div></div>`;
+  $('panel').classList.add('ver');
+}
+
+// Botones de las ventanas nuevas
+$('panel').addEventListener('click', e => {
+  const c = e.target.closest('[data-meta]');
+  if (c) {
+    const x = metasDeHoy().lista[+c.dataset.meta]; if (!x || x.cobrada || x.n < x.meta) return;
+    const r = c.getBoundingClientRect();
+    x.cobrada = true; darPremio(METAS[x.t].premio); SON.monedas(); dibujar(); abrirMetas(); chispas(-1, r);
+    return aviso(`⭐ ${estrellasMetas()}/5<br>${textoPremio(METAS[x.t].premio)}`);
+  }
+  const f = e.target.closest('[data-cofre]');
+  if (f) {
+    const m = metasDeHoy(); if (m.cofre || !m.lista.every(x => x.cobrada)) return;
+    const r = f.getBoundingClientRect();
+    m.cofre = true; darPremio(COFRE_METAS); SON.cofre(); $('panel').classList.remove('ver'); dibujar(); chispas(-1, r);
+    return aviso('¡Cofre del día! 🎁 Está en tu caja de regalos<br>¡Empezó la hora feliz! 🎉<br>Cada pedido te da energía');
+  }
+  if (e.target.closest('[data-racha]')) { const r = e.target.closest('[data-racha]').getBoundingClientRect(); $('panel').classList.remove('ver'); SON.cofre(); chispas(-1, r); return; }
+  if (e.target.closest('[data-sinturbo]')) { S.turbo = 1; $('panel').classList.remove('ver'); SON.toc(); dibujar(); return aviso('Turbo apagado<br>Cada toque gasta 1 ⚡'); }
+});
+
+// ¡Combo! Unir una vez tras otra sin parar (cada 5 seguidas, +2 de energía)
+const combo = { n: 0, hasta: 0 };
+function unio(i) {
+  contar('unir');
+  const ahora = Date.now();
+  combo.n = ahora < combo.hasta ? combo.n + 1 : 1; combo.hasta = ahora + 2500;
+  if (combo.n < 3) return;
+  const bono = combo.n % 5 === 0 ? 2 : 0;
+  if (bono) { S.energia += bono; dibujarBarra(); }
+  const r = celdaEl(i)?.getBoundingClientRect(); if (!r) return;
+  const t = document.createElement('div'); t.className = 'combo';
+  t.textContent = `¡Combo x${combo.n}!${bono ? ` +${bono} ⚡` : ''}`;
+  t.style.left = r.left + r.width / 2 + 'px'; t.style.top = r.top + 'px';
+  document.body.appendChild(t); setTimeout(() => t.remove(), 950);
+}

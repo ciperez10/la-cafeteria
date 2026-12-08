@@ -1,0 +1,80 @@
+/* La Cafetería · perfil de jugador, muy buenas reseñas y la sesión en la nube. */
+/* Muy buenas reseñas (al tocar la foto de arriba) */
+#panel .barraR{position:relative;flex:1 1 auto;height:24px;background:#e7d3b3;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 0 #0000001a}
+#panel .barraR i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe36b,#ffb21f);border-radius:12px}
+#panel .barraR b{position:relative;display:block;text-align:center;line-height:24px;font-size:15px;color:#fff;-webkit-text-stroke:3px #9a5c31;paint-order:stroke fill}
+/* Ajustes */
+/* Perfil de jugadora */
+#panel .perfil{display:flex;gap:10px;align-items:center;background:#fff3e4;border-radius:16px;padding:10px;text-align:left}
+#panel .perfil .foto{width:78px;height:78px;flex:0 0 auto;font-size:44px}
+/* Foto redonda con el aro dibujado (igual que la de arriba); --marco = fondo, --marcoF = color del aro */
+.fotoM{position:relative;display:block;width:100%;height:100%;padding:12%;box-sizing:border-box;filter:drop-shadow(0 3px 2px #0003)}
+.fotoM>.pic{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,var(--marco))}
+.fotoM::after{content:"";position:absolute;inset:0;background:url(../imagenes/marco_foto.webp) center/100% 100%;filter:var(--marcoF,none);pointer-events:none}
+#panel .avs button:not(.mc) .pic{border-radius:11px;overflow:hidden;background:linear-gradient(#e9fbff,#bfe9f5)}
+#panel .perfil .datos{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+#panel .campo{display:flex;align-items:center;gap:6px;background:#f6e4cc;border-radius:10px;padding:3px 3px 3px 9px;font-weight:700;color:#6b4a2f;font-size:14px}
+#panel .campo input{flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;color:inherit;outline:none;padding:0}
+#panel .campo span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#panel .campo button{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:2px solid #fff;background:linear-gradient(#86e466,#3fae2b);font-size:14px;cursor:pointer;padding:0;box-shadow:0 2px 0 #2b7a1d}
+#panel .nivelP{position:relative;display:flex;align-items:center;gap:6px;margin:10px 0 2px}
+#panel .nivelP .est{position:relative;width:34px;height:34px;flex:0 0 auto}
+#panel .nivelP .est svg{position:absolute;inset:0;width:100%;height:100%}
+#panel .nivelP .est b{position:relative;display:block;line-height:36px;color:#fff;font-size:14px;-webkit-text-stroke:3px #1d4f9e;paint-order:stroke}
+#panel .nivelP .regaloN{position:relative;width:40px;height:40px;flex:0 0 auto;font-size:30px;background:none;border:0;padding:0;cursor:pointer}
+/* «!» blanco en un círculo azul: el regalo tiene información */
+#panel .regaloN .info{position:absolute;right:-6px;top:-6px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fd0ff,#2f86e8 55%,#1c5fc4);border:2px solid #fff;box-shadow:0 2px 3px #0005;color:#fff;font-style:normal;font-size:13px;font-weight:800;line-height:19px;text-align:center;text-shadow:0 1px 0 #0003}
+#panel .globoR{position:absolute;right:0;top:calc(100% + 4px);z-index:2;background:#fff;border-radius:14px;padding:8px;box-shadow:0 4px 14px #0004;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:220px}
+#panel .globoR b.t{width:100%;color:var(--mar);font-size:13px}
+#panel .globoR .pic{width:38px;height:38px;font-size:28px}
+#panel .tabs{display:flex;gap:6px;margin-top:12px}
+/* Pestañas del kit: la elegida azul marino; la otra crema arena */
+#panel .tabs{margin-bottom:6px}
+#panel .tabs button{flex:1;height:40px;box-sizing:border-box;background:none;border:solid transparent;border-width:12px;border-image:url(../imagenes/pestana_off.webp) 36 fill / 12px stretch;padding:0;font-weight:700;font-size:16px;line-height:16px;color:#8a6a45;cursor:pointer}
+#panel .tabs button.on{border-image-source:url(../imagenes/pestana_on.webp);color:#fff;text-shadow:0 2px 0 #071d4d}
+#panel .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#ffe7c8;border:3px solid #ffd86b;border-radius:14px;padding:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}  /* el juego deja ver 2 filas; lo demás se desliza aquí */
+#panel .avs button{position:relative;aspect-ratio:1;padding:4px;border-radius:14px;border:0;background:var(--m,#8fb8ff);font-size:34px;cursor:pointer;box-shadow:0 3px 0 #0002}
+#panel .avs button .pic{width:100%;height:100%}
+#panel .avs button>.pic{display:flex}  /* sin el espacio de la línea de texto: casillas cuadradas, iguales en Foto y Marco */
+#panel .avs button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #ffd84a}
+#panel .avs button.on::after{content:"✔";position:absolute;right:-4px;bottom:-6px;color:#3fae2b;font-size:22px;-webkit-text-stroke:2px #fff;paint-order:stroke}
+#panel .avs button.mc{background:#fff6e8;padding:2px}
+/* Perfil sin deslizar la ventana: todo más junto (solo la lista de fotos se desliza) */
+#panel:has(.perfilV){padding-top:18px;padding-bottom:6px}
+#panel .perfilV .avs{position:relative;box-sizing:border-box;gap:6px;padding:6px}
+#panel .perfilV .perfil{padding:4px 8px}
+#panel .perfilV .perfil .datos{gap:4px}
+#panel .perfilV .perfil .foto{width:66px;height:66px}
+#panel .perfilV .nivelP{margin:6px 0 0}
+#panel .perfilV .tabs{margin:6px 0}
+#panel .perfilV .tabs button{height:36px}
+#panel .perfilV .seccion{margin:8px 0 4px;padding-top:6px;font-size:13px}
+#panel .perfilV .filaAj .ajuste{margin-top:0;font-size:14px;padding:8px 4px;white-space:nowrap}
+#panel .perfilV h2{margin-bottom:2px}
+#panel .perfilV .guardar{margin-top:6px;padding:6px 40px;font-size:19px}
+#panel .perfilV .pieP{margin-top:4px}
+@media (max-height:620px){
+  #panel .perfilV .perfil .foto{width:54px;height:54px}
+  #panel .perfilV .avs{grid-template-columns:repeat(4,minmax(0,46px));justify-content:space-evenly}
+  #panel .perfilV .filaAj .ajuste{font-size:13px;padding:6px 4px}
+}
+#panel .filaAj{display:flex;gap:8px}
+#panel .filaAj .ajuste{flex:1;width:auto;font-size:15px;padding:8px 4px}
+#panel .version{margin-top:10px;font-size:11px;font-weight:600;color:#b08a6a}
+#panel .pieP{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+#panel .pieP .version{margin:0}
+#panel .borrarP{background:none;border:2px solid #f2a596;border-radius:10px;padding:4px 10px;color:#d2533b;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#panel .guardar{display:block;margin:14px auto 0;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:16px;padding:9px 40px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
+/* Perfil: la partida en la nube */
+#panel .nubeP{margin:4px 6px 0;padding:10px;border-radius:14px;background:linear-gradient(#eafcff,#d4f3f7);border:2px solid #fff;text-align:left;font-size:13px;color:#2c5a66}
+#panel .nubeP p{margin:0 0 6px;line-height:1.25}
+#panel .nubeP input{display:block;box-sizing:border-box;width:100%;margin:0 0 6px;padding:9px 10px;border:2px solid #9fd6df;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#20414a}
+#panel .nubeP .filaAj .ajuste{margin-top:2px}
+#panel .nubeP>small{display:block;margin-top:8px;line-height:1.2;color:#4f7c86}
+#panel .nubeYa{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
+#panel .nubeYa small{flex:1 0 100%;font-size:12px;color:#3c8a5a}
+#panel .ajuste.chico{font-size:14px;padding:6px;margin-top:8px;width:100%}
+#panel .ajuste.verde{background:linear-gradient(#86e466,#3fae2b);box-shadow:0 4px 0 #2b7a1d}
+#panel .sesionV .nubeP{margin:4px 0 0}
+#panel .nubeP .nota{margin:8px 0 0;font-size:13px;line-height:1.25}
+#panel .ajuste.rojo{background:linear-gradient(#ff8a72,var(--coral));box-shadow:0 4px 0 #c9432f}

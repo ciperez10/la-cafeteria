@@ -1,0 +1,70 @@
+/* La Cafetería · ventanas: marco, cinta, ✕ y piezas comunes (#panel), ventana de cadena, la guía y la ventana de nivel. */
+/* Panel de cadena */
+#info .ver{background:linear-gradient(#3fd0c0,var(--turq));color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;font-size:14px!important;line-height:1;font-weight:700;font-style:italic;font-family:Georgia,serif;font-size:16px;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 #12786e;padding:0}
+/* Lo que no cabe se desliza con toda la ventana (así la cinta y la ✕ pueden ir encima del marco) */
+#panel{position:absolute;inset:0;background:#06323acc;display:none;align-items:flex-start;justify-content:center;z-index:40;padding:30px 14px 14px;overflow:auto;overscroll-behavior:contain}
+#panel.ver{display:flex}
+/* Ventanas con el mismo marco turquesa de la ventana de nivel (imagenes/ventana_marco.webp) y la cinta azul marino del título (kit Casa de Campo) */
+#panel .caja{position:relative;width:100%;max-width:400px;margin:auto 0;box-sizing:border-box;background:none;border:solid transparent;border-width:46px 26px 38px;border-image:url(../imagenes/ventana_marco.webp) 120 64 100 fill / 46px 26px 38px stretch;padding:0 2px 4px;text-align:center;filter:drop-shadow(0 12px 22px #0007)}
+#panel h2{margin:-34px auto 6px;display:inline-block;box-sizing:border-box;height:42px;min-width:170px;background:none;border:solid transparent;border-width:0 28px;border-image:url(../imagenes/ventana_cinta.webp) 0 82 fill / 0 28px stretch;color:#fff;font-size:20px;font-weight:700;line-height:40px;padding:0 8px;text-shadow:0 2px 0 #071d4d;filter:drop-shadow(0 3px 2px #0003)}
+#panel .sub{color:var(--madera);font-weight:600;font-size:14px;margin-bottom:10px}
+#panel .cerrar{position:absolute;right:-18px;top:-36px;z-index:3;background:url(../imagenes/boton_cerrar.webp) center/100% 100%;color:transparent;border:0;border-radius:50%;width:36px;height:36px;font-size:0;cursor:pointer;padding:0;filter:drop-shadow(0 2px 2px #0004)}
+#panel .grilla{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
+#panel .paso{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#d8f3ef;border-radius:14px;padding:5px;font-size:38px;box-shadow:inset 0 -3px 0 #0000000f}
+#panel .paso:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:20px;color:#7cc8bf;font-weight:700}
+#panel .paso .pic{height:82%;filter:drop-shadow(2px 3px 2px #00000059)}
+#panel .paso .n{display:none}
+#panel .paso.actual{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--turq);background:#eafffb}
+#panel .paso.oculto{background:var(--arena2);color:#fff;font-weight:700}
+#panel .paso.oculto .pic{font-size:30px;filter:none;color:#c9a77c}
+#panel .origen{margin-top:14px;border-top:2px dashed #e7d3b3;padding-top:10px;font-weight:600;color:var(--madera);font-size:13px}
+#panel .origen .gen{display:inline-flex;align-items:center;background:#cdf3f8;border-radius:14px;padding:6px;margin-top:6px}
+#panel .origen .gen .pic{width:56px;height:56px;font-size:42px}
+#panel .seccion{margin:14px 0 8px;border-top:2px dashed #e7d3b3;padding-top:10px;font-weight:700;color:var(--madera);font-size:14px}
+#panel .paso.prod{background:#cdf3f8}
+#panel .seccion+.grilla{display:flex;flex-wrap:wrap;justify-content:center}
+#panel .seccion+.grilla>.paso{width:calc((100% - 30px) / 4)}
+#panel .paso .cuantos{position:absolute;left:-7px;top:-9px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;cursor:pointer;background:#5cbf4a;color:#fff;font-size:13px;line-height:20px;border:2px solid #fff;box-shadow:0 1px 2px #0003}
+#panel .paso.prod::after{content:none}
+#panel .paso .pct{position:absolute;right:4px;bottom:3px;font-size:12px;font-weight:700;color:#fff;-webkit-text-stroke:3px var(--mar);paint-order:stroke}
+#panel .paso .nuevo{position:absolute;right:-6px;top:-8px;background:var(--coral);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:8px;border:2px solid #fff}
+#panel .nota{margin-top:12px;font-weight:600;color:var(--mar);font-size:14px}
+/* Guía */
+#guia{position:absolute;left:8px;right:8px;bottom:calc(86px + max(0px, env(safe-area-inset-bottom) - 10px));display:none;align-items:flex-end;gap:6px;z-index:30;pointer-events:none}
+#guia.ver{display:flex}
+#guia .cara{width:62px;height:62px;font-size:46px;flex:0 0 auto;background:radial-gradient(#fff,#ffe9c9);border:3px solid #fff;border-radius:50%;box-shadow:0 4px 0 #0003;overflow:hidden}
+#guia .globo{position:relative;flex:1 1 auto;background:#fff;border:3px solid var(--turq);border-radius:16px;padding:9px 12px;font-size:15px;font-weight:500;line-height:1.3;box-shadow:0 4px 0 #0003;animation:entra .3s ease-out}
+#guia .globo::before{content:"";position:absolute;left:-11px;bottom:16px;border:8px solid transparent;border-right-color:var(--turq);border-left:0}
+#guia b{color:var(--mar)}
+#guia .ok{pointer-events:auto;display:block;margin:8px auto 0;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff;border-radius:12px;padding:6px 18px;font-weight:700;font-size:15px;box-shadow:0 3px 0 #2b7a1d;cursor:pointer}
+@keyframes entra{from{transform:scale(.8);opacity:0}}
+
+/* Premio al subir de nivel */
+#premio{position:absolute;inset:0;background:#06323ae0;display:none;align-items:center;justify-content:center;z-index:45;padding:0;overflow:hidden}
+#premio.ver{display:flex}
+/* Ventana de nivel: marco de mar (imagenes/ventana_marco.webp, se estira a lo alto), estrella, recuadros de novedades, casillas de premios y botón verde */
+#premio .escalaNv{flex:0 0 auto;display:flex;justify-content:center}
+#premio .caja{position:relative;width:355px;flex:0 0 auto;box-sizing:border-box;border:solid transparent;border-width:60px 45px 50px;border-image:url(../imagenes/ventana_marco.webp) 120 90 100 fill / 60px 45px 50px stretch;padding:4px 0 0;margin-top:56px;text-align:center;filter:drop-shadow(0 12px 22px #0007);animation:entra .35s ease-out}
+#premio .estrella{position:absolute;left:50%;top:-117px;width:103px;height:100px;transform:translateX(-50%);background:url(../imagenes/ventana_estrella.webp) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center}
+#premio .estrella::before,#premio .estrella::after{content:"✦";position:absolute;color:#fff6c9;text-shadow:0 0 6px #ffe27a;animation:titila 1.4s ease-in-out infinite alternate}
+#premio .estrella::before{left:-18px;top:18px;font-size:14px}#premio .estrella::after{right:-20px;top:30px;font-size:18px;animation-delay:-.7s}
+#premio .estrella span{margin-top:6px;font-size:40px;font-weight:700;line-height:1;color:#6b3c10}
+#premio .nvEtq{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 -20px 4px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#2f6b67}
+#premio .nvEtq::before,#premio .nvEtq::after,#premio .nvTit::before,#premio .nvTit::after{content:"";flex:0 1 46px;height:2px;background:radial-gradient(circle,#e0a64a 2.5px,#0000 3px) right/8px 6px no-repeat,linear-gradient(#9fc9bf,#9fc9bf) left center/calc(100% - 10px) 2px no-repeat;height:6px}
+#premio .nvEtq::after,#premio .nvTit::after{transform:scaleX(-1)}
+#premio h2{margin:0 -24px;font-size:26px;font-weight:700;line-height:1.15;color:#12474a}
+#premio .sub{color:#4f6b68;font-weight:500;font-size:16px;margin:2px 0 12px}
+#premio .nvAviso{display:flex;align-items:center;gap:10px;min-height:86px;box-sizing:border-box;margin:0 -24px 10px;padding:8px 12px 8px 9px;text-align:left;background:url(../imagenes/ventana_aviso.webp) center/100% 100% no-repeat;color:#3c6461;font-size:14px;line-height:1.2}
+#premio .nvAviso .ico{flex:0 0 auto;width:50px;height:50px;display:flex;align-items:center;justify-content:center;font-size:30px}
+#premio .nvAviso .ico .pic{width:44px;height:44px}
+#premio .nvAviso small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#2f6b67}
+#premio .nvAviso b{display:block;font-size:19px;color:#12474a;margin:1px 0 2px}
+#premio .nvTit{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px -24px 8px;font-size:16px;font-weight:700;color:#2f6b67}
+#premio .nvTit::before,#premio .nvTit::after{flex:1 1 auto}
+#premio .regalos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 -24px 18px}
+#premio .nvPremio{position:relative;width:56px;height:75px;background:url(../imagenes/ventana_casilla.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center}
+#premio .nvPremio .pic{width:42px;height:42px;margin-top:6px;font-size:30px;flex:0 0 auto}
+#premio .nvPremio b{position:absolute;left:0;right:0;bottom:4px;font-size:16px;font-weight:700;color:#12474a}
+#premio .recoger{display:block;width:218px;height:54px;margin:0 auto -20px;padding:0 0 4px;border:0;background:url(../imagenes/boton_verde.webp) center/100% 100% no-repeat;color:#fff;font-size:24px;font-weight:700;text-shadow:0 2px 0 #0c5a22;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s,filter .08s}
+#premio .recoger:active{transform:translateY(2px) scale(.98);filter:brightness(.92)}
+@media (max-height:640px){#guia{bottom:calc(62px + max(0px, env(safe-area-inset-bottom) - 10px))}#guia .cara{width:46px;height:46px;font-size:34px}#guia .globo{font-size:13px;padding:7px 10px}}

@@ -1,0 +1,93 @@
+/* La Cafetería · la fila de clientes: bustos, bandejas, pedidos especiales, gotas, prisa y la ventana/fiesta de reseñas. */
+/* Clientes detrás del mostrador: pedido en la bandeja, lo que pagan al lado */
+#clientes{position:relative;z-index:1;display:flex;gap:4px;margin-top:40px;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;scrollbar-width:none}
+#clientes::-webkit-scrollbar{display:none}
+.cliente{position:relative;flex:0 0 calc((100% - 8px) / 3);min-width:0;height:154px;scroll-snap-align:start}
+/* Con pocos clientes quedan en el centro (los bordes invisibles empujan igual sin importar el orden); con más de 3 se asoma el siguiente para que se note que hay más */
+#clientes::before,#clientes::after{content:"";flex:0 0 0;margin:auto}#clientes::before{order:-1}#clientes::after{order:999}
+#clientes.muchos .cliente{flex-basis:calc((100% - 12px) / 3.3)}
+/* Al lado de las tarjetas: en tableta 2 clientes a la vista, en teléfono 1; el siguiente siempre se asoma un poquito.
+   Así la bandeja es ancha y 3 cosas se ven del mismo tamaño que 1 */
+#filaClientes #clientes .cliente{flex-basis:calc((100% - 26px) / 2)}
+/* Teléfono: como en la referencia, el tablero ocupa casi todo el ancho. Los clientes son altos (suben casi hasta la barra de arriba)
+   y miden siempre lo mismo: al lado de las tarjetas se ve uno entero y el siguiente se asoma; los demás se ven deslizando */
+html:not(.tableta) #clientes{margin-top:8px}  /* los clientes suben casi hasta la barra de arriba; el tablero queda igual */
+html:not(.tableta) .cliente{height:146px}html:not(.tableta) #filaClientes{--altoCli:146px}
+html:not(.tableta) .cliente .cara{bottom:30px;font-size:62px}
+html:not(.tableta) .cliente .bandeja{height:34px}html:not(.tableta) .cliente .nom{bottom:33px}
+html:not(.tableta) .cliente .premios{bottom:42px;right:-15px}
+html:not(.tableta) .cliente .chip{font-size:12px;height:18px;min-width:40px;padding:0 5px 0 2px}html:not(.tableta) .cliente .chip .pic{width:14px;height:14px;font-size:11px}
+html:not(.tableta) .cliente .servir{font-size:14px;padding:3px 10px;bottom:37px}html:not(.tableta) .cliente .prisaB{bottom:40px;height:18px;font-size:11px}
+html:not(.tableta) #filaClientes #clientes .cliente{flex-basis:112px}  /* ancho fijo: las tarjetas no los aprietan; los demás se ven deslizando */
+/* iPad: clientes más bajitos y 3 a la vista, para que el tablero de 7 × 9 quede grande. Las cosas de la bandeja
+   son un poco más chicas, así 1, 2 o 3 se ven siempre del mismo tamaño */
+html.tableta #clientes{margin-top:10px}
+html.tableta .cliente{height:154px}html.tableta #filaClientes{--altoCli:154px}
+html.tableta .cliente .cara{font-size:74px}
+html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: nunca se aprietan; los que no caben se ven deslizando */
+/* El que ya recibió su pedido salta de alegría y se va; el puesto vacío espera al siguiente */
+.cliente.sale .cara .pic{animation:feliz .7s ease-out}
+.cliente.sale .cara{animation:saleCli .45s ease-in .8s forwards}
+@keyframes saleCli{to{transform:translateY(55%);opacity:0}}
+.cliente .cara{position:absolute;left:0;right:0;top:0;bottom:40px;font-size:72px;line-height:1;clip-path:inset(-60px -100vw 0 -100vw)}  /* solo se corta abajo (detrás de la bandeja): a los lados el busto sigue entero, sin corte */
+.cliente .cara .pic{align-items:flex-end}
+.cliente .cara .emo{margin-bottom:0}
+/* La foto se ve de cara y pecho; lo de abajo queda tras el mostrador */
+.cliente .cara .pic img{inset:auto;left:50%;transform:translateX(-50%);bottom:0;width:auto;height:calc((100% - 4px) * var(--k,1));max-width:none;filter:drop-shadow(0 3px 3px #0003)}
+.cliente .cara.voltear .pic img{transform:translateX(-50%) scaleX(-1)}
+.cliente .premios{position:absolute;right:-16px;bottom:56px;display:flex;flex-direction:column;align-items:stretch;gap:3px;z-index:4}  /* encima de la orilla de ¡Servir! */
+.cliente .chip{display:flex;align-items:center;gap:3px;min-width:54px;height:22px;padding:0 8px 0 3px;overflow:hidden;border-radius:11px;background:#1d2b37a6;border:1.5px solid #ffffff59;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-size:15px;font-weight:700;color:#fff;-webkit-text-stroke:3px #1d2b37;paint-order:stroke fill;white-space:nowrap;box-shadow:0 2px 4px #0003}
+/* la ficha que resalta: las caritas felices (reseñas) */
+.cliente .chip.xp{background:linear-gradient(#a57bffd9,#7449dcd9);border-color:#e9dcffd9;-webkit-text-stroke-color:#4b2a9e}
+.cliente .chip.diam{background:linear-gradient(#5fd0ffd9,#2a8ee0d9);border-color:#d8f3ffd9;-webkit-text-stroke-color:#1b5a9e}
+/* Pedido especial: pide algo de nivel alto y paga diamantes; su bandeja brilla */
+.cliente.especial .bandeja{filter:drop-shadow(0 0 5px #7fd8ff) drop-shadow(0 3px 2px #0003)}
+.cliente .chip .pic{width:17px;height:17px;font-size:14px;flex:0 0 auto;-webkit-text-stroke:0;filter:drop-shadow(0 1px 1px #0005)}
+.cliente .nom{position:absolute;left:3px;bottom:41px;z-index:2;font-size:10px;font-weight:600;color:#fff;background:var(--mar);border:2px solid #fff;border-radius:9px;padding:0 6px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.cliente .bandeja{position:absolute;left:0;right:0;bottom:0;height:42px;border:11px solid transparent;border-image:url(../imagenes/bandeja.webp) 40 fill / 11px stretch;filter:drop-shadow(0 3px 2px #0003);display:flex;align-items:flex-end;justify-content:center;gap:1px;z-index:1}
+/* Gotas para Tesoros de la marea: bolita en la esquina de abajo a la izquierda de la bandeja (no se suma a los chips, que no caben) */
+.cliente .gotaB{position:absolute;left:-15px;bottom:-10px;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#d9f4ff 45%,#8fd3f0);border:1.5px solid #fff;box-shadow:0 2px 3px #0004,inset 0 -2px 3px #1aa6d855;z-index:3;pointer-events:none}
+.cliente .gotaB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
+.cliente .gotaB b{position:absolute;right:-8px;bottom:1px;font-size:13px;line-height:1;color:#fff;-webkit-text-stroke:3px #0f6a8e;paint-order:stroke fill}
+/* Cliente con prisa ⏰: reloj arriba a la izquierda y la bandeja brilla naranja; con menos de 10 min, el reloj se pone rojo y late */
+.cliente .prisaB{position:absolute;left:-1px;bottom:56px;z-index:3;display:flex;align-items:center;gap:2px;height:20px;padding:0 6px 0 2px;border-radius:10px;background:linear-gradient(#ffb65c,#f07a1a);border:1.5px solid #fff;color:#fff;font-size:12px;font-weight:700;-webkit-text-stroke:2.5px #9a4300;paint-order:stroke fill;box-shadow:0 2px 3px #0003;pointer-events:none}
+.cliente .prisaB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
+.cliente .prisaB.poco{background:linear-gradient(#ff8a72,#e0452f);animation:late .6s infinite alternate}
+.cliente.prisa .bandeja{filter:drop-shadow(0 0 5px #ffa53a) drop-shadow(0 3px 2px #0003)}
+/* Ventana de reseñas */
+#panel .resenas .barraRes{position:relative;display:flex;align-items:center;gap:6px;margin:6px 8px 10px}
+#panel .resenas .barraRes>.pic{width:34px;height:34px;font-size:28px;flex:0 0 auto;filter:drop-shadow(0 2px 2px #0003)}
+#panel .resenas .barraRes .barraR{margin:0}
+#panel .resenas.llena .barraR i{background:linear-gradient(#8cf06a,#3fae2b)}
+#panel .resenas .barraRes .excl{display:block;right:-4px;top:-4px;animation:excl .9s ease-in-out infinite}
+/* Fiesta de la ronda llena: rayos que giran, la carita que se ríe y el premio saltando alrededor */
+#panel .fiestaR{position:relative;height:190px;margin:4px 0 8px;overflow:hidden;border-radius:18px;background:radial-gradient(circle at 50% 50%,#fff8d6,#ffe9a8 45%,#ffd27a)}
+#panel .fiestaR .rayos{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(#fff6 0 10deg,#fff0 10deg 20deg);animation:gira 9s linear infinite}
+#panel .fiestaR .grande{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;animation:rieSalta 1s ease-in-out infinite}
+#panel .fiestaR .grande .pic{width:100%;height:100%}
+#panel .fiestaR .salta{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;animation:premioSale .7s cubic-bezier(.2,.9,.3,1.3) both,premioFlota 2.2s ease-in-out .7s infinite alternate;animation-delay:var(--t),calc(var(--t) + .7s)}
+#panel .fiestaR .salta .pic{width:100%;height:100%;filter:drop-shadow(0 3px 2px #0004)}
+#panel .fiestaR .c1{left:12%;top:16%;font-size:20px}#panel .fiestaR .c2{right:12%;top:22%;font-size:15px;animation-delay:-.5s}#panel .fiestaR .c3{left:20%;bottom:14%;font-size:14px;animation-delay:-.8s}#panel .fiestaR .c4{right:18%;bottom:12%;font-size:19px;animation-delay:-.3s}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes rieSalta{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.08) rotate(4deg)}}
+@keyframes premioSale{from{transform:rotate(var(--a)) translateX(0) rotate(calc(-1 * var(--a))) scale(.2);opacity:0}to{transform:rotate(var(--a)) translateX(68px) rotate(calc(-1 * var(--a))) scale(1);opacity:1}}
+@keyframes premioFlota{from{transform:rotate(var(--a)) translateX(68px) rotate(calc(-1 * var(--a))) translateY(-4px)}to{transform:rotate(var(--a)) translateX(74px) rotate(calc(-1 * var(--a))) translateY(4px)}}
+#panel .resenas .superR{display:flex;align-items:center;gap:8px;margin:0 6px 10px;padding:8px 10px;border-radius:14px;background:linear-gradient(#fff6d6,#ffe9a8);border:2px solid #f5c04a;text-align:left;font-size:13px}
+#panel .resenas .superR .pic{width:30px;height:30px;font-size:24px;flex:0 0 auto}
+#panel .resenas .superR b{display:block;font-size:14px}
+#panel .resenas .premioR{margin:0 6px 10px;font-size:14px}
+#panel .resenas .cobrar{border:3px solid #fff;border-radius:14px;background:linear-gradient(#ffd86b,#f5a623);color:#fff;-webkit-text-stroke:2.5px #a0560f;paint-order:stroke fill;font-family:inherit;font-weight:700;font-size:18px;padding:8px 28px;cursor:pointer;box-shadow:0 3px 0 #b9741a;animation:late .8s infinite alternate}
+#panel .resenas .lGrid{margin:8px 4px 4px}
+/* Como máximo 3 comidas por pedido: cada una ocupa un tercio de la bandeja (casi sin espacio entre ellas) y se para
+   encima, un poco más grande que su lugar. Con 1 o 2 se ven del mismo tamaño que con 3 */
+.cliente{container-type:inline-size;--obj:60px}
+.cliente .obj{--tam:min(var(--obj), calc((100cqw - 24px) / 3));position:relative;flex:0 0 auto;width:var(--tam);height:var(--tam);margin-bottom:-5px;font-size:calc(var(--tam) * .75);cursor:pointer}
+.cliente .obj .pic{filter:drop-shadow(2px 4px 2px #00000073);transform:scale(1.14);transform-origin:50% 90%}
+.cliente .obj.ok::after,.celda.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:linear-gradient(#5fd85f,#2fae2f);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 0 #0003}
+.cliente .servir{position:absolute;left:50%;translate:-50% 0;bottom:50px;z-index:3;transform-origin:50% 50%;background:linear-gradient(#ff8a72,var(--coral));color:#fff;border:2px solid #fff;border-radius:14px;padding:5px 14px;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 3px 0 #c9432f;animation:late .8s infinite alternate;white-space:nowrap}
+/* Puesto vacío mientras llega el siguiente: una silueta suave que respira y un letrero en la bandeja */
+.cliente.vacio .cara .pic img{filter:brightness(0) invert(1) drop-shadow(0 0 3px #4f9fc4);opacity:.8}
+.cliente.vacio .cara{animation:espera 1.6s ease-in-out infinite alternate}
+@keyframes espera{from{opacity:.55}to{opacity:1}}
+.cliente .espera{align-self:center;font-size:11px;font-weight:600;color:#6a8a94;line-height:1.05;text-align:center;white-space:normal}
+@keyframes late{to{transform:scale(1.08)}}

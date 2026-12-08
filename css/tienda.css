@@ -1,0 +1,14 @@
+/* La Cafetería · tienda. */
+/* Tienda */
+#panel .tiendaG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* Tarjeta de producto: cartel de menú con borde de teca y conchita arriba */
+#panel .art{border:solid transparent;border-width:10px;border-image:url(../imagenes/tarjeta_producto.webp) 30 fill / 10px stretch;padding:4px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px;filter:drop-shadow(0 2px 2px #0002)}
+#panel .art .pic{width:54px;height:54px;font-size:42px;filter:drop-shadow(2px 3px 2px #00000040)}
+#panel .art small{font-size:12px;font-weight:700;color:#6b4a2f;min-height:28px;display:flex;align-items:center;line-height:1.1}
+/* Botón de precio turquesa (misma forma que el verde de «Recoger») */
+#panel .art .compra{width:100%;height:34px;box-sizing:border-box;background:none;border:solid transparent;border-width:10px 11px 12px;border-image:url(../imagenes/boton_precio.webp) 34 36 40 fill / 10px 11px 12px stretch;color:#fff;font-weight:700;font-size:15px;padding:0;cursor:pointer;text-shadow:0 1px 0 #0b6b70;display:flex;align-items:center;justify-content:center;gap:2px}
+#panel .art .compra .pic{width:18px;height:18px;font-size:15px;filter:none}
+/* iPhone pequeño: el botón de precio se sale un poquito sobre el borde de la tarjeta para que quepan «300» y la moneda */
+@media (max-width:340px){#panel .tiendaG{gap:8px}#panel .art .compra{width:calc(100% + 12px);margin:0 -6px;border-width:10px 8px 12px}}
+#panel .art .compra.no{filter:grayscale(.8);opacity:.7}
+#panel .ajuste{display:block;width:85%;margin:12px auto 0;background:linear-gradient(#5ee0d0,var(--turq));color:#fff;border:3px solid #fff;border-radius:16px;padding:10px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #12786e;cursor:pointer}

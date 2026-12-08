@@ -1,0 +1,100 @@
+// La Cafetería · base: atajos, dibujos con emoji de respaldo, sonidos y parchar() (redibujar sin parpadeos).
+// El juego está repartido en js/ y se carga en el orden de index.html: cada parte usa lo de las anteriores.
+// Los datos (cadenas, clientes, precios…) están en config.js, que se carga antes. Mapa de qué hay en cada archivo: CLAUDE.md.
+const $ = id => document.getElementById(id);
+const GUARDADO = 'cafeteria_v2';
+// Número de formato de la partida guardada. Si cambias cómo se guarda algo, súbelo y agrega al final de
+// leerPartida() su paso:  if (g.formato < 2) { …pasar lo viejo a lo nuevo… }
+// Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
+const FORMATO_PARTIDA = 4;
+let S;
+
+// ---------- Imágenes con emoji de respaldo ----------
+// Qué dibujos hay lo dice DIBUJOS (dibujos.js): así no se prueba si existen y no parpadea el emoji
+const archivoDe = id => DIBUJOS[id] ? 'imagenes/' + DIBUJOS[id] : '';
+function pic(id, emo, cls = '') {
+  // La energía siempre se ve igual: el rayo con su número dentro de una burbuja dorada
+  if (/^energia_\d$/.test(id) && ESPECIALES[id]) return `<span class="pic burbujaE ${cls}"><i>${pic('icono_energia', '⚡')}<b>${ESPECIALES[id].energia}</b></i></span>`;
+  if (/^diamante_\d$/.test(id) && ESPECIALES[id]) return `<span class="pic burbujaE dia ${cls}"><i>${pic('icono_diamante', '💎')}<b>${ESPECIALES[id].diamantes}</b></i></span>`;
+  const src = archivoDe(id);
+  if (!src) return `<span class="pic ${cls}"><span class="emo">${emo}</span></span>`;
+  // Si el dibujo no llega (por ejemplo sin internet y sin copia), se ve el emoji
+  return `<span class="pic hasimg ${cls}"><span class="emo">${emo}</span><img src="${src}" draggable="false" onerror="this.parentNode.classList.remove('hasimg');this.remove()"></span>`;
+}
+// La moneda dentro de un texto: el emoji 🪙 en iPhone se ve gris (parece una luna), así que va el dibujo del juego
+const monedaT = () => pic('icono_moneda', '🪙', 'enTexto');
+// Experiencia (sube el nivel): la estrella azul del nivel. Reseñas: la carita (llenan la ronda del botón de la carita)
+const xpIco = (cls = '') => `<span class="pic xpIco ${cls}">${estrellaSVG}</span>`;
+const xpT = () => xpIco('enTexto');
+const caritaT = () => pic('icono_carita', '😊', 'enTexto');
+function datos(o) {
+  if (!o) return null;
+  if (o.t === 'obj') { const [n, e] = CADENAS[o.c].niveles[o.l - 1]; return { id: `${o.c}_${o.l}`, nombre: n, emo: e }; }
+  if (o.t === 'gen') { const g = GENERADORES[o.id]; return { id: o.id, nombre: g.nombre, emo: g.emo }; }
+  const e = ESPECIALES[o.id]; return { id: o.id, nombre: e.nombre, emo: e.emo };
+}
+const picDe = o => { const d = datos(o); return pic(d.id, d.emo); };
+
+// ---------- Sonidos ----------
+let AC;
+function audio() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; } catch (e) { return null; }
+}
+// Una nota con subida y caída suaves; f2 hace que el tono se deslice (para el "pop")
+// Sonido encendido o apagado (se guarda aparte: «Empezar de cero» no lo cambia)
+let mudo = localStorage.getItem('cafeteria_mudo') === '1';
+function nota(f, { f2 = f, d = .12, tipo = 'sine', vol = .14, ret = 0 } = {}) {
+  if (mudo) return;
+  const ac = audio(); if (!ac) return;
+  try {
+    const t = ac.currentTime + ret, o = ac.createOscillator(), g = ac.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, t);
+    if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d * .7);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .03);
+  } catch (e) {}
+}
+// Campanita: varios armónicos que se apagan despacio
+const campana = (f, ret = 0, vol = .1) => [[1, 1, 1.4], [2.76, .35, .7], [5.4, .15, .35]].forEach(([m, v, d]) => nota(f * m, { d, vol: vol * v, ret }));
+const SON = {
+  sale: () => nota(380, { f2: 620, d: .09, tipo: 'triangle', vol: .1 }),
+  // "Pop" al unir: más agudo mientras más alto el nivel que sale
+  une: (l = 2) => { const s = Math.pow(2, (Math.min(l, 9) - 2) / 6); nota(260 * s, { f2: 820 * s, d: .1, vol: .18 }); nota(980 * s, { d: .16, tipo: 'triangle', vol: .07, ret: .07 }); },
+  sirve: () => { campana(1318); campana(1760, .14); [2093, 2637, 3136].forEach((f, k) => nota(f, { d: .07, tipo: 'triangle', vol: .05, ret: .3 + k * .05 })); },
+  toc: () => { nota(200, { f2: 120, d: .06, tipo: 'triangle', vol: .12 }); nota(240, { f2: 140, d: .06, tipo: 'triangle', vol: .1, ret: .1 }); },
+  cofre: () => { nota(110, { f2: 70, d: .35, tipo: 'sawtooth', vol: .05 }); [784, 988, 1175, 1568, 1976].forEach((f, k) => nota(f, { d: .25, tipo: 'triangle', vol: .08, ret: .3 + k * .07 })); campana(2093, .7, .07); },
+  sorpresa: () => { nota(400, { f2: 1200, d: .18, vol: .08 }); nota(900, { f2: 1300, d: .12, vol: .1, ret: .16 }); },
+  monedas: () => [1568, 2093, 2637].forEach((f, k) => nota(f, { d: .09, tipo: 'triangle', vol: .06, ret: k * .06 })),
+  error: () => nota(180, { f2: 140, d: .16, tipo: 'square', vol: .04 }),
+  nivel: () => { [523, 659, 784, 1046].forEach((f, k) => nota(f, { d: .22, tipo: 'triangle', vol: .1, ret: k * .1 })); campana(1568, .42); },
+  // Telón: baja con un "fuuu" grave y sube con uno agudo
+  telonBaja: () => { nota(620, { f2: 160, d: .42, vol: .07 }); nota(90, { f2: 60, d: .2, tipo: 'triangle', vol: .12, ret: .4 }); },
+  telonSube: () => { nota(180, { f2: 700, d: .45, vol: .06 }); campana(1568, .3, .05); },
+  // Cada moneda (o diamante) que llega al contador: un «tin» que sube un poquito
+  tin: (k = 0) => nota(1900 + Math.min(k, 9) * 70, { d: .06, tipo: 'triangle', vol: .05 }),
+  subeGen: () => { [659, 880, 1175].forEach((f, k) => nota(f, { d: .18, tipo: 'triangle', vol: .1, ret: k * .08 })); campana(1760, .26, .08); },
+};
+// El iPhone solo deja sonar después de que ella toca la pantalla
+['pointerdown', 'touchend'].forEach(ev => window.addEventListener(ev, audio, { passive: true }));
+
+// ---------- Para que nada parpadee: solo se cambia lo que cambió ----------
+// Pone en «cont» un hijo por cada html, pero solo reemplaza los que cambiaron: así los dibujos no parpadean,
+// las animaciones no vuelven a empezar a cada toque y la fila de clientes no pierde por dónde iba.
+// (Lo que depende del reloj, como el desfase de las animaciones, no cuenta como cambio)
+const sinReloj = h => h.replace(/(animation-delay:|--d:|--t:)-?[\d.]+s/g, '$1');
+const claseDe = h => (/^<\w+ class="([^"]*)"/.exec(h) || [])[1];
+function parchar(cont, htmls) {
+  const antes = cont._h;
+  if (!antes || antes.length !== htmls.length || cont.children.length !== htmls.length) {
+    cont.innerHTML = htmls.join(''); cont._h = htmls.map(sinReloj); return;
+  }
+  htmls.forEach((h, i) => {
+    const k = sinReloj(h), el = cont.children[i];
+    if (antes[i] === k) {  // igual: solo se le quitan las clases de un momento (aprieta, aterriza, arrastre…)
+      const c = claseDe(h); if (c != null && el.className !== c) el.className = c;
+      return;
+    }
+    const t = document.createElement('template'); t.innerHTML = h;
+    el.replaceWith(t.content.firstElementChild); antes[i] = k;
+  });
+}
