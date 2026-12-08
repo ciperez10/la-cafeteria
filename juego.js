@@ -817,22 +817,33 @@ function dibujarGuia() {
 
 // ---------- Premio al subir de nivel ----------
 // Si en este nivel llega un generador nuevo, se avisa en la ventana del premio
-function genNuevo(nv) {
-  const t = novedadesDeNivel(nv);
-  return t.length ? `<br><b class="nuevoGen">${t.join('<br>')}</b>` : '';
-}
+// Ventana de nivel (diseño propio con marco de mar): estrella con el nivel, lo nuevo en recuadros, premios en casillas y Recoger
 function mostrarPremio() {
   if (!S.premios || $('estilo').classList.contains('ver')) return;
   SON.nivel();
   // Si subió varios niveles de una vez, se muestran los regalos de todos (los mismos que da «Recoger»)
   const n = S.premios, niveles = Array.from({ length: n }, (_, k) => S.nivel - n + 1 + k), cuenta = new Map();
   niveles.flatMap(nv => regalosDeNivel(nv)).forEach(o => { const id = datos(o).id; cuenta.set(id, { o, n: (cuenta.get(id)?.n || 0) + 1 }); });
-  $('premio').innerHTML = `<div class="caja"><div class="estrella"><span>${S.nivel}</span></div>
-    <h2>¡Muy buenas reseñas!</h2><div class="sub">Subiste al nivel ${S.nivel}: tus clientes están felices${niveles.map(genNuevo).join('')}</div>
-    <div class="regalos"><div>${pic('icono_energia', '⚡')}<b>+${ENERGIA_POR_NIVEL * n}</b></div><div>${pic('icono_diamante', '💎')}<b>+${DIAMANTES_POR_NIVEL * n}</b></div>${[...cuenta.values()].map(x => `<div>${picDe(x.o)}<b>${x.n}</b></div>`).join('')}</div>
-    <button class="recoger">Recoger</button></div>`;
+  const avisos = niveles.flatMap(avisosDeNivel).map(a => `<div class="nvAviso"><span class="ico">${a.ico}</span><div><small>${a.etq}</small><b>${a.tit}</b>${a.txt}</div></div>`).join('');
+  const casilla = (h, q) => `<div class="nvPremio">${h}<b>${q}</b></div>`;
+  $('premio').innerHTML = `<div class="escalaNv"><div class="caja ventanaNv"><div class="estrella"><span>${S.nivel}</span></div>
+    <div class="nvEtq">Subiste al nivel ${S.nivel}</div>
+    <h2>¡Muy buenas reseñas!</h2><div class="sub">¡Tus clientes están felices!</div>
+    ${avisos}
+    <div class="nvTit">Tus recompensas</div>
+    <div class="regalos">${casilla(pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL * n)}${casilla(pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL * n)}${[...cuenta.values()].map(x => casilla(picDe(x.o), '×' + x.n)).join('')}</div>
+    <button class="recoger">Recoger</button></div></div>`;
   $('premio').classList.add('ver');
+  ajustarPremio();
 }
+// La ventana mide siempre como el diseño (355 de ancho); si no cabe (iPhone SE, o muchos premios juntos), se achica entera
+function ajustarPremio() {
+  const w = $('premio').querySelector('.escalaNv'); if (!w) return;
+  const caja = w.firstElementChild, P = $('premio');
+  const k = Math.min(1, (P.clientWidth - 16) / caja.offsetWidth, (P.clientHeight - 16) / (caja.offsetHeight + 60));
+  w.style.transform = k < 1 ? `scale(${k})` : '';
+}
+addEventListener('resize', ajustarPremio);
 $('premio').addEventListener('click', e => {
   if (!e.target.closest('.recoger')) return;
   for (let nv = S.nivel - S.premios + 1; S.premios > 0; S.premios--, nv++) {
@@ -1661,15 +1672,18 @@ function unio(i) {
 
 // ---------- Línea de nivel y camino de niveles ----------
 // Lo nuevo que llega con un nivel (además de los regalos)
-function novedadesDeNivel(nv) {
+// Lo nuevo que trae un nivel: etiqueta, título, texto y dibujo (la ventana de nivel los muestra en recuadros; el camino, en una línea)
+function avisosDeNivel(nv) {
   const t = [], k = Object.keys(GEN_DESDE).find(x => GEN_DESDE[x] === nv && nv > 1);
-  if (k) t.push(`¡Generador nuevo: ${GENERADORES[k + '_4'].nombre}! Te pedirán ${cadenasDe(k).map(c => CADENAS[c].nombre).join(' y ')}.`);
-  if (nv > 1 && FILA_POR_NIVEL.some(x => x.desde === nv)) t.push('¡Llega un cliente más a la fila!');
-  if (nv === ESPECIAL_DESDE) t.push('Pedidos especiales que pagan 💎');
-  if (nv === MINI_DESDE) t.push('¡Minijuego: Tesoros de la marea! 🐚 Une con las gotas 💧 que ganas sirviendo');
-  if (nv === TURBO_DESDE) t.push('Turbo para los generadores (x2 y x4) ⚡');
+  if (k) { const g = GENERADORES[k + '_4'], que = cadenasDe(k).map(c => CADENAS[c].nombre).join(' y ');
+    t.push({ etq: 'Generador nuevo', tit: g.nombre, txt: `Te pedirán ${que}.`, ico: pic(k + '_4', g.emo), linea: `¡Generador nuevo: ${g.nombre}! Te pedirán ${que}.` }); }
+  if (nv > 1 && FILA_POR_NIVEL.some(x => x.desde === nv)) t.push({ etq: 'Novedad', tit: '¡Un cliente más!', txt: 'Llega un cliente más a la fila.', ico: pic('cliente_1', '🧑'), linea: '¡Llega un cliente más a la fila!' });
+  if (nv === ESPECIAL_DESDE) t.push({ etq: 'Novedad', tit: 'Pedidos especiales', txt: 'Algunos clientes pagan con diamantes.', ico: pic('icono_diamante', '💎'), linea: 'Pedidos especiales que pagan 💎' });
+  if (nv === MINI_DESDE) t.push({ etq: 'Minijuego', tit: 'Tesoros de la marea', txt: 'Gana gotas al servir y úsalas para unir piezas.', ico: pic('aviso_minijuego', '🐚'), linea: '¡Minijuego: Tesoros de la marea! 🐚 Une con las gotas 💧 que ganas sirviendo' });
+  if (nv === TURBO_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo', txt: 'Los generadores pueden ir a x2 y x4.', ico: pic('icono_energia', '⚡'), linea: 'Turbo para los generadores (x2 y x4) ⚡' });
   return t;
 }
+const novedadesDeNivel = nv => avisosDeNivel(nv).map(a => a.linea);
 function dibujarFilaNivel() {
   const m = xpNecesaria();
   poner('nivelXP', `${S.xp}/${m}`);
@@ -2071,7 +2085,8 @@ $('panel').addEventListener('click', e => {
 // Al abrir, poco a poco se cargan todos los dibujos: así nada sale primero como emoji, y quedan guardados para jugar sin internet
 function precalentar() {
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id)].map(archivoDe).filter(Boolean);
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id),
+    'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego'].map(archivoDe).filter(Boolean);
   let k = 0;
   const sig = () => {
     if (k >= ids.length) return;
