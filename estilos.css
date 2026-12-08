@@ -71,6 +71,13 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #turboBtn.bloq{filter:grayscale(1);opacity:.8}
 #turboBtn.bloq::after{content:"🔒";position:absolute;right:-7px;bottom:-7px;font-size:12px;-webkit-text-stroke:0}
 #felizChip.ver{display:flex}
+/* Ronda de reseñas ⭐: botón redondo morado; en súper, dorado y brillando; lleno, salta para que la cobres */
+#resBtn{display:none;background:linear-gradient(#b48cff,#7a4fd6)}
+#resBtn.on{display:flex}
+#resBtn.super{background:linear-gradient(#ffb347,#e2641c);animation:brillaSuper 1.6s ease-in-out infinite}
+#resBtn.alerta{animation:late .8s infinite alternate}
+#resBtn.alerta>b{background:var(--coral)}
+@keyframes brillaSuper{50%{box-shadow:0 3px 0 #0003,0 0 12px 3px #ffd24a}}
 /* Tarjetas de eventos (metas del día, tesoros de la marea y pase de temporada) con marco y reloj: en la vista de unir van en fila
    a la izquierda de los clientes; en la cafetería, debajo de la foto */
 /* Las 3 tarjetas van una al lado de la otra, altas como en la referencia, a la izquierda de los clientes; se deslizan junto con ellos.
@@ -122,7 +129,7 @@ html:not(.tableta) .cliente .cara{bottom:30px;font-size:62px}
 html:not(.tableta) .cliente .bandeja{height:34px}html:not(.tableta) .cliente .nom{bottom:33px}
 html:not(.tableta) .cliente .premios{bottom:42px;right:-2px}
 html:not(.tableta) .cliente .chip{font-size:12px;height:18px;min-width:40px;padding:0 5px 0 2px}html:not(.tableta) .cliente .chip .pic{width:14px;height:14px;font-size:11px}
-html:not(.tableta) .cliente .servir{font-size:12px;padding:2px 7px;bottom:40px}
+html:not(.tableta) .cliente .servir{font-size:12px;padding:2px 7px;bottom:40px}html:not(.tableta) .cliente .prisaB{bottom:40px;height:18px;font-size:11px}
 html:not(.tableta) #filaClientes #clientes .cliente{flex-basis:112px}  /* ancho fijo: las tarjetas no los aprietan; los demás se ven deslizando */
 /* iPad: clientes más bajitos y 3 a la vista, para que el tablero de 7 × 9 quede grande. Las cosas de la bandeja
    son un poco más chicas, así 1, 2 o 3 se ven siempre del mismo tamaño */
@@ -154,6 +161,24 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .gotaB{position:absolute;left:-15px;bottom:-10px;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#d9f4ff 45%,#8fd3f0);border:1.5px solid #fff;box-shadow:0 2px 3px #0004,inset 0 -2px 3px #1aa6d855;z-index:3;pointer-events:none}
 .cliente .gotaB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
 .cliente .gotaB b{position:absolute;right:-8px;bottom:1px;font-size:13px;line-height:1;color:#fff;-webkit-text-stroke:3px #0f6a8e;paint-order:stroke fill}
+.cliente .resB{position:absolute;right:-6px;bottom:-10px;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#ffe9a8 45%,#f5b83a);border:1.5px solid #fff;box-shadow:0 2px 3px #0004;z-index:3;pointer-events:none}
+.cliente .resB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
+.cliente .resB b{position:absolute;left:-7px;bottom:1px;font-size:13px;line-height:1;color:#fff;-webkit-text-stroke:3px #a55d00;paint-order:stroke fill}
+/* Cliente con prisa ⏰: reloj arriba a la izquierda y la bandeja brilla naranja; con menos de 10 min, el reloj se pone rojo y late */
+.cliente .prisaB{position:absolute;left:-1px;bottom:56px;z-index:3;display:flex;align-items:center;gap:2px;height:20px;padding:0 6px 0 2px;border-radius:10px;background:linear-gradient(#ffb65c,#f07a1a);border:1.5px solid #fff;color:#fff;font-size:12px;font-weight:700;-webkit-text-stroke:2.5px #9a4300;paint-order:stroke fill;box-shadow:0 2px 3px #0003;pointer-events:none}
+.cliente .prisaB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
+.cliente .prisaB.poco{background:linear-gradient(#ff8a72,#e0452f);animation:late .6s infinite alternate}
+.cliente.prisa .bandeja{filter:drop-shadow(0 0 5px #ffa53a) drop-shadow(0 3px 2px #0003)}
+/* Ventana de reseñas */
+#panel .resenas .estrellaR{margin:6px auto 2px;width:64px;height:64px}
+#panel .resenas .estrellaR .pic{width:64px;height:64px;font-size:52px}
+#panel .resenas .barraR{margin:6px 10px 10px}
+#panel .resenas .superR{display:flex;align-items:center;gap:8px;margin:0 6px 10px;padding:8px 10px;border-radius:14px;background:linear-gradient(#fff6d6,#ffe9a8);border:2px solid #f5c04a;text-align:left;font-size:13px}
+#panel .resenas .superR .pic{width:30px;height:30px;font-size:24px;flex:0 0 auto}
+#panel .resenas .superR b{display:block;font-size:14px}
+#panel .resenas .premioR{margin:0 6px 10px;font-size:14px}
+#panel .resenas .cobrar{border:3px solid #fff;border-radius:14px;background:linear-gradient(#ffd86b,#f5a623);color:#fff;-webkit-text-stroke:2.5px #a0560f;paint-order:stroke fill;font-family:inherit;font-weight:700;font-size:18px;padding:8px 28px;cursor:pointer;box-shadow:0 3px 0 #b9741a;animation:late .8s infinite alternate}
+#panel .resenas .lGrid{margin:8px 4px 4px}
 /* Como máximo 3 comidas por pedido: cada una ocupa un tercio de la bandeja (casi sin espacio entre ellas) y se para
    encima, un poco más grande que su lugar. Con 1 o 2 se ven del mismo tamaño que con 3 */
 .cliente{container-type:inline-size;--obj:60px}
