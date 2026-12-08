@@ -424,7 +424,9 @@ function usarGenerador(i) {
   const libre = vecinaLibre(i);
   if (libre < 0) { SON.error(); sacudir(i); return aviso('El tablero está lleno.<br>Une o vende algo'); }
   S.energia -= t;
-  const x = crear(sortear(tablaGenerador(gen.id, n)));
+  // Lo que piden los clientes de la fila sale más seguido (PEDIDO_PESA): así no se llena de cosas que nadie pide
+  const pedidas = new Set(S.pedidos.filter(Boolean).flatMap(p => p.items.map(it => it.c)));
+  const x = crear(sortear(tablaGenerador(gen.id, n).map(y => y.c && pedidas.has(y.c) ? { ...y, p: y.p * PEDIDO_PESA } : y)));
   // Turbo: lo que sale sube 1 nivel (x2) o 2 niveles (x4)
   if (t > 1 && x.t === 'obj') x.l = Math.min(maxNivel(x.c), x.l + (t === 4 ? 2 : 1));
   S.b[libre] = x; contar('generar');
@@ -811,16 +813,19 @@ function genNuevo(nv) {
 function mostrarPremio() {
   if (!S.premios || $('estilo').classList.contains('ver')) return;
   SON.nivel();
+  // Si subió varios niveles de una vez, se muestran los regalos de todos (los mismos que da «Recoger»)
+  const n = S.premios, niveles = Array.from({ length: n }, (_, k) => S.nivel - n + 1 + k), cuenta = new Map();
+  niveles.flatMap(nv => regalosDeNivel(nv)).forEach(o => { const id = datos(o).id; cuenta.set(id, { o, n: (cuenta.get(id)?.n || 0) + 1 }); });
   $('premio').innerHTML = `<div class="caja"><div class="estrella"><span>${S.nivel}</span></div>
-    <h2>¡Muy buenas reseñas!</h2><div class="sub">Subiste al nivel ${S.nivel}: tus clientes están felices${genNuevo(S.nivel)}</div>
-    <div class="regalos"><div>${pic('icono_energia', '⚡')}<b>+50</b></div><div>${pic('icono_diamante', '💎')}<b>+3</b></div>${regalosDeNivel(S.nivel).map(o => `<div>${picDe(o)}<b>1</b></div>`).join('')}</div>
+    <h2>¡Muy buenas reseñas!</h2><div class="sub">Subiste al nivel ${S.nivel}: tus clientes están felices${niveles.map(genNuevo).join('')}</div>
+    <div class="regalos"><div>${pic('icono_energia', '⚡')}<b>+${ENERGIA_POR_NIVEL * n}</b></div><div>${pic('icono_diamante', '💎')}<b>+${3 * n}</b></div>${[...cuenta.values()].map(x => `<div>${picDe(x.o)}<b>${x.n}</b></div>`).join('')}</div>
     <button class="recoger">Recoger</button></div>`;
   $('premio').classList.add('ver');
 }
 $('premio').addEventListener('click', e => {
   if (!e.target.closest('.recoger')) return;
   for (let nv = S.nivel - S.premios + 1; S.premios > 0; S.premios--, nv++) {
-    S.energia += 50; S.diamantes += 3;
+    S.energia += ENERGIA_POR_NIVEL; S.diamantes += 3;
     S.regalos.push(...regalosDeNivel(nv, true));
   }
   $('premio').classList.remove('ver'); SON.une(); dibujar();
@@ -1562,6 +1567,8 @@ $('tarjMetas').addEventListener('click', () => { SON.toc(); abrirMetas(); });
 function revisarRacha() {
   const hoy = claveDia();
   if (S.racha && S.racha.dia === hoy) return;
+  // Si tiene una ventana abierta (minijuego, tienda, premio…), el regalo espera a que la cierre
+  if ($('panel').classList.contains('ver') || $('premio').classList.contains('ver') || $('estilo').classList.contains('ver')) { clearTimeout(revisarRacha.t); revisarRacha.t = setTimeout(revisarRacha, 1500); return; }
   const dias = S.racha && S.racha.dia === claveAyer() ? S.racha.dias % RACHA.length + 1 : 1;
   S.racha = { dia: hoy, dias };
   darPremio(RACHA[dias - 1]); dibujar();
@@ -1679,7 +1686,7 @@ function dibujarFilaNivel() {
 function abrirCamino() {
   const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
   const filas = Array.from({ length: 8 }, (_, k) => S.nivel + 1 + k).map((nv, k) => {
-    const regs = [[pic('icono_energia', '⚡'), '+50'], [pic('icono_diamante', '💎'), '+3'], ...regalosDeNivel(nv).map(o => [picDe(o), ''])]
+    const regs = [[pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL], [pic('icono_diamante', '💎'), '+3'], ...regalosDeNivel(nv).map(o => [picDe(o), ''])]
       .map(([h, n]) => `<span>${h}${n ? `<small>${n}</small>` : ''}</span>`).join('');
     const nov = novedadesDeNivel(nv).map(x => `<span class="nov">${x}</span>`).join('');
     return `<div class="paradaN${k ? '' : ' prox'}"><span class="est">${estrellaSVG}<b>${nv}</b></span><div class="regs">${k ? '' : `<div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>`}${regs}${nov}</div></div>`;
