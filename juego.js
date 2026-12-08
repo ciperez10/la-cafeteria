@@ -4,7 +4,7 @@ const GUARDADO = 'cafeteria_v2';
 // Número de formato de la partida guardada. Si cambias cómo se guarda algo, súbelo y agrega al final de
 // leerPartida() su paso:  if (g.formato < 2) { …pasar lo viejo a lo nuevo… }
 // Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
-const FORMATO_PARTIDA = 2;
+const FORMATO_PARTIDA = 3;
 let S;
 
 // ---------- Imágenes con emoji de respaldo ----------
@@ -107,7 +107,7 @@ function nuevoEstado() {
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
-  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true };
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0) };
 }
 function guardar() { try { S.formato = FORMATO_PARTIDA; localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {} }
 // Pasa una partida de 7 × 9 a 8 × 8 (o al revés) sin perder nada: lo que no cabe va a las casillas nuevas;
@@ -199,7 +199,9 @@ function leerPartida(texto) {
     g.formato = g.formato || 0;
     // Formato 2: Tesoros de la marea nuevo (una serie en 4 fases, reserva, libro). Se conserva la fase en la que iba; el tablero se arma de nuevo
     if (g.formato < 2 && g.mini && !g.mini.v) g.mini = { v: 2, ev: g.mini.ev, fase: g.mini.fase };
-    // if (g.formato < 3) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 3: ronda de reseñas ⭐ (empieza en la primera ronda)
+    if (g.formato < 3 || !g.res) g.res = g.res || nuevaRonda(0);
+    // if (g.formato < 4) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;
@@ -269,12 +271,17 @@ function nuevoPedido() {
   // Tope firme: nunca más de media barra de energía (se baja la comida más cara hasta que quepa)
   while (costoPedido(items) > ENERGIA_MAX / 2) { const m = items.reduce((a, i) => i.l > a.l ? i : a); if (m.l <= 1) break; m.l--; }
   const cant = items.length, especial = tipo === 'reto' && S.nivel >= ESPECIAL_DESDE;
+  // Cliente con prisa: uno a la vez, nunca el fácil. Tiene reloj, paga más y trae reseñas
+  const prisa = S.nivel >= PRISA_DESDE && tipo !== 'facil' && !(S.pedidos || []).some(p => p && p.prisa) && Math.random() < PRISA_PROB
+    ? Date.now() + azar(...PRISA_MIN) * 60000 : 0;
   // Pedidos de varias cosas pagan un 20 % extra; el reto, un 25 % más
-  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 1.5, 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1));
+  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 1.5, 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1) * (prisa ? PRISA_PAGA.monedas : 1));
   const xp = items.reduce((s, i) => s + i.l, 0);
   // Lo de nivel 6 en adelante paga diamantes (más mientras más alto)
-  const diamantes = items.reduce((s, i) => s + Math.max(0, i.l - 5), 0) + (especial ? 1 : 0);
-  return { items, monedas, xp, diamantes, especial, tipo, gotas: GOTAS_PEDIDO[tipo] || 1, q: quienLlega() };
+  const diamantes = items.reduce((s, i) => s + Math.max(0, i.l - 5), 0) + (especial ? 1 : 0) + (prisa ? PRISA_PAGA.diamantes : 0);
+  // Reseñas ⭐: solo algunos pedidos (el reto siempre, y trae 2)
+  const resenas = S.nivel < RESENA_DESDE ? 0 : prisa ? PRISA_PAGA.resenas : Math.random() < RESENA_PROB[tipo] ? RESENA_CANT[tipo] : 0;
+  return { items, monedas, xp, diamantes, especial, tipo, gotas: GOTAS_PEDIDO[tipo] || 1, q: quienLlega(), ...(resenas ? { resenas } : {}), ...(prisa ? { prisa } : {}) };
 }
 // ---------- La fila de clientes ----------
 // Cuántos puestos tiene la fila en este nivel (FILA_POR_NIVEL)
@@ -346,8 +353,11 @@ function servir(k) {
   if (gotas) { miniActual(); S.gotas = (S.gotas || 0) + gotas;
     if (band) vuela(picEmo('💧'), band, $('tarjMini').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
       .then(() => { const b = $('tarjMini'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }); }
+  // Reseñas ⭐: vuelan a su botón y llenan la ronda
+  const res = S.nivel >= RESENA_DESDE ? p.resenas || 0 : 0;
+  if (res) sumarResenas(res, band);
   S.pedidos[k] = null; saliendo[k] = p.q;
-  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}${propina}`);
+  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}${res ? ` +${res} ⭐` : ''}${propina}`);
   contar('servir'); contar('monedas', p.monedas);
   sumarXP(p.xp);
   guia('sirve');
@@ -727,11 +737,11 @@ function dibujar(animar = -1) {
     pedidosAbiertos.push(p);
     const idx = asignar(p), listo = idx.every(i => i >= 0);
     const objs = p.items.map((it, n) => `<div class="obj ${idx[n] >= 0 ? 'ok' : ''}" data-c="${it.c}" data-l="${it.l}" title="${datos({ t: 'obj', ...it }).nombre}">${picDe({ t: 'obj', ...it })}</div>`).join('');
-    return `<div class="cliente${p.especial ? ' especial' : ''}${llega}">${cara}${lg ? `<div class="dice">${lg.frase}</div>` : ''}
+    return `<div class="cliente${p.especial ? ' especial' : ''}${p.prisa ? ' prisa' : ''}${llega}">${cara}${lg ? `<div class="dice">${lg.frase}</div>` : ''}${p.prisa && !listo ? `<span class="prisaB" title="Tiene prisa: si se acaba el tiempo, se va">${picEmo('⏰')}<b data-prisa="${k}"></b></span>` : ''}
       ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios"><span class="chip xp">${pic('icono_carita', '😊')}+${p.xp}</span><span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
-      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${picEmo('💧')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}</div></div>`;
+      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${picEmo('💧')}<b>${p.gotas || p.items.length}</b></span>` : ''}${p.resenas && S.nivel >= RESENA_DESDE ? `<span class="resB" title="Reseñas para la ronda">${picEmo('⭐')}<b>${p.resenas}</b></span>` : ''}${objs}</div></div>`;
   }));
-  ordenarFila(antesX);
+  ordenarFila(antesX); relojesPrisa();
   // Tablero: el ✓ solo para lo que pide un cliente que se ve ahora en la fila
   const pedidos = pedidosVisibles();
   // Lo que ya apareció en el tablero o en un pedido se marca como descubierto
@@ -1523,6 +1533,64 @@ function dibujarRegalos() {
   g.innerHTML = nr ? picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + (S.manoVista ? '' : '<span class="mano">👆</span>') : pic('regalo_1', '🎁');
 }
 
+// ---------- Ronda de reseñas ⭐ y clientes con prisa ⏰ ----------
+// S.res = { n: reseñas juntadas, r: rondas cobradas, sup: hora en que se acaba la súper (0 = normal), supOk: se llenó a tiempo }
+function nuevaRonda(r) { return { n: 0, r, sup: (r + 1) % RESENA_SUPER.cada === 0 ? Date.now() + RESENA_SUPER.minutos * 60000 : 0 }; }
+const superActiva = () => (S.res.sup || 0) > Date.now();
+const premioRonda = () => { const R = S.res, c = RESENA_PREMIO(R.r); return R.supOk ? Math.round(c * RESENA_SUPER.extra) : c; };
+function sumarResenas(n, r0) {
+  const R = S.res, m = RESENA_META(R.r), antes = R.n;
+  R.n += n;
+  if (antes < m && R.n >= m) { if (superActiva()) R.supOk = true; avisoLuego('¡Ronda de reseñas completa! ⭐<br>Toca la estrella para cobrarla', SON.nivel); }
+  if (r0) vuela(picEmo('⭐'), r0, $('resBtn').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 640 })
+    .then(() => { const b = $('resBtn'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); });
+}
+// Cosas para lo que piden los clientes: primero un nivel menos de cada cosa pedida, luego dos menos, y así
+function cosasParaPedidos(cant) {
+  const pide = S.pedidos.filter(Boolean).flatMap(p => p.items).sort((a, b) => b.l - a.l), cosas = [];
+  if (!pide.length) cadenasAbiertas().forEach(c => pide.push({ c, l: 3 }));
+  for (let k = 0; k < cant; k++) { const it = pide[k % pide.length]; cosas.push({ t: 'obj', c: it.c, l: Math.max(1, it.l - 1 - Math.floor(k / pide.length)) }); }
+  return cosas;
+}
+function abrirResenas(cobradas) {
+  const R = S.res, m = RESENA_META(R.r), llena = R.n >= m, pct = Math.min(100, Math.round(100 * R.n / m));
+  const sup = superActiva() ? `<div class="superR">${picEmo('⏱️')}<div><b>¡Súper reseñas!</b>Llénala en ${tiempoCorto(R.sup - Date.now())} y el premio trae 60 % más.</div></div>`
+    : R.supOk ? `<div class="superR">${picEmo('🌟')}<div><b>¡La llenaste a tiempo!</b>Tu premio trae 60 % más.</div></div>` : '';
+  const cuerpo = cobradas ? `<div class="sub">¡Te llegaron a la caja de regalos!</div><div class="lGrid">${cobradas.map(o => `<div class="lItem">${picDe(o)}<small>Nv. ${o.l}</small></div>`).join('')}</div>`
+    : `<div class="sub">Sirve pedidos con ⭐ en la bandeja para llenar la ronda.</div>
+      <div class="estrellaR">${picEmo('⭐')}</div><div class="barraR"><i style="width:${pct}%"></i><b>${Math.min(R.n, m)}/${m}</b></div>${sup}
+      <div class="premioR">Premio: <b>${premioRonda()} cosas</b> de lo que piden tus clientes.${llena ? ' Cóbralo cuando te convenga: trae lo que pidan en ese momento.' : ''}</div>
+      ${llena ? '<button class="cobrar" data-res="1">¡Cobrar!</button>' : ''}`;
+  $('panel').innerHTML = `<div class="caja resenas"><button class="cerrar" title="Cerrar">✕</button><h2>Reseñas</h2>${cuerpo}</div>`;
+  $('panel').classList.add('ver');
+}
+function cobrarResenas(rect) {
+  const R = S.res, m = RESENA_META(R.r); if (R.n < m) return;
+  const cosas = cosasParaPedidos(premioRonda()), sobra = R.n - m;
+  S.regalos.push(...cosas);
+  S.res = nuevaRonda(R.r + 1); S.res.n = Math.min(sobra, RESENA_META(R.r + 1) - 1);
+  SON.cofre(); chispas(-1, rect); abrirResenas(cosas); dibujar();
+}
+$('resBtn').addEventListener('click', () => { SON.toc(); abrirResenas(); });
+$('panel').addEventListener('click', e => { const c = e.target.closest('[data-res]'); if (c) cobrarResenas(c.getBoundingClientRect()); });
+// Reloj de los clientes con prisa (se escribe aparte, así el cliente no se redibuja cada minuto)
+function relojesPrisa() {
+  document.querySelectorAll('#clientes [data-prisa]').forEach(el => { const p = S.pedidos[+el.dataset.prisa];
+    const t = p && p.prisa ? tiempoCorto(p.prisa - Date.now()) : ''; if (el.textContent !== t) el.textContent = t;
+    el.parentNode.classList.toggle('poco', !!p && p.prisa - Date.now() < 10 * 60000); });
+}
+// Si a uno se le acabó el tiempo, se va (sin llevarse nada del tablero) y llega otra persona
+function revisarPrisa() {
+  S.pedidos.forEach((p, k) => {
+    if (!p || !p.prisa || Date.now() < p.prisa) return;
+    S.pedidos[k] = null; saliendo[k] = p.q;
+    aviso(`${CLIENTES[p.q].nombre} no pudo esperar más y se fue 😢`);
+    setTimeout(() => { if (!S.pedidos[k] && k < S.pedidos.length) { S.pedidos[k] = nuevoPedido(); llegada(k); } delete saliendo[k]; dibujar(); }, 1800);
+    dibujar();
+  });
+  relojesPrisa();
+}
+
 // ---------- Días: metas, regalo diario y hora feliz ----------
 const claveDia = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const claveAyer = () => { const d = new Date(); d.setDate(d.getDate() - 1); return claveDia(d); };
@@ -1703,6 +1771,12 @@ function dibujarFilaNivel() {
   const cobrarPase = porCobrarPase().length > 0;
   poner('tarjPaseT', tiempoCorto(periodo(PASE_DIAS).fin - Date.now()));
   poner('tarjPaseN', cobrarPase ? '!' : ''); $('tarjPase').classList.toggle('alerta', cobrarPase);
+  // Ronda de reseñas: cuántas lleva; «súper» brilla mientras le queda tiempo; llena, avisa para cobrar
+  const rb = $('resBtn'), R = S.res;
+  rb.classList.toggle('on', S.nivel >= RESENA_DESDE);
+  if (S.nivel >= RESENA_DESDE) { const m = RESENA_META(R.r), llena = R.n >= m;
+    rb.classList.toggle('super', superActiva() || (llena && R.supOk)); rb.classList.toggle('alerta', llena);
+    poner('resN', llena ? '¡Listo!' : `${R.n}/${m}`); }
   const fz = $('felizChip'), quedan = Math.ceil(((S.feliz || 0) - Date.now()) / 1000);
   fz.classList.toggle('ver', quedan > 0);
   if (quedan > 0) poner('felizT', `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`);
@@ -2117,6 +2191,7 @@ new ResizeObserver(medir).observe($('zona'));
 if (document.fonts) document.fonts.ready.then(medir);
 setInterval(() => {
   const antes = S.energia; dibujarBarra(); if (S.energia !== antes) guardar();
+  revisarPrisa();
   document.querySelectorAll('[data-cofre]').forEach(el => { const o = S.b[+el.dataset.cofre]; if (esCofre(o)) el.textContent = etqCofre(o); });
 }, 1000);
 mostrarPremio();

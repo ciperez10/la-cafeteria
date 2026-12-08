@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.45 · 8 dic 2026';
+const VERSION = '2.46 · 8 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -121,6 +121,16 @@ const FILA_POR_NIVEL = [{ desde: 1, n: 2 }, { desde: 3, n: 3 }, { desde: 8, n: 4
 const TURBO_DESDE = 6, TURBOS = [1, 2, 4];
 // Hora feliz (se gana con el cofre de las metas del día y el 7.º día de la racha): cada pedido servido da energía extra
 const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 5;
+// Ronda de reseñas ⭐ (desde RESENA_DESDE): algunos pedidos traen reseñas (la estrella dorada en la esquina de la bandeja).
+// Al llenar la ronda se cobra cuando quieras: trae cosas de lo que piden los clientes en ese momento (llegan a la caja de regalos).
+// Cada ronda pide 1 reseña más (de 6 a 12) y trae 1 cosa más (de 7 a 12). Cada 3.ª ronda es súper: si se llena a tiempo, trae 60 % más.
+const RESENA_DESDE = 3;
+const RESENA_PROB = { facil: .3, normal: .45, reto: 1 }, RESENA_CANT = { facil: 1, normal: 1, reto: 2 };
+const RESENA_META = r => Math.min(12, 6 + r);
+const RESENA_PREMIO = r => Math.min(12, 7 + r);
+const RESENA_SUPER = { cada: 3, minutos: 120, extra: 1.6 };
+// Cliente con prisa ⏰ (desde PRISA_DESDE): a veces llega uno con reloj (uno a la vez). Paga más y trae 2 reseñas; si se acaba el tiempo, se va.
+const PRISA_DESDE = 6, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { monedas: 1.5, diamantes: 2, resenas: 2 };
 // Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar. Una sola serie (los flotadores) en 4 fases:
 // cada fase pide un flotador más alto (llave); lo que sobra pasa a la reserva 🎒 de la fase siguiente.
 const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, MINI_COMPRA = { gotas: 10, diamantes: 3 };

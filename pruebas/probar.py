@@ -209,6 +209,32 @@ def p_mini(b, url):
     c.close()
 
 
+
+def p_resenas(b, url):
+    """Ronda de reseñas (se llena, se cobra con cosas de los pedidos, la súper trae más) y cliente con prisa (se va al acabarse el tiempo)."""
+    c, pg = abrir(b, url)
+    a_unir(pg)
+    r = pg.evaluate("""() => {
+      S.pedidos = S.pedidos.map(() => nuevoPedido()); S.res = nuevaRonda(0);
+      const p = S.pedidos[0]; p.resenas = 2;
+      p.items.forEach(it => { const i = S.b.findIndex(o => !o); S.b[i] = { t: 'obj', c: it.c, l: it.l }; });
+      servir(0); const tras = S.res.n;
+      S.res.n = RESENA_META(0); const r0 = S.regalos.length, pide = new Set(S.pedidos.filter(Boolean).flatMap(q => q.items.map(i => i.c)));
+      cobrarResenas({ left: 0, top: 0, width: 1, height: 1 });
+      const nuevas = S.regalos.slice(r0), bien = nuevas.every(o => o.t === 'obj' && pide.has(o.c));
+      S.res = nuevaRonda(2); const sup = superActiva(); S.res.n = RESENA_META(2) - 1; sumarResenas(1); const cant = premioRonda();
+      S.pedidos[1].prisa = Date.now() - 1000; revisarPrisa();
+      return { tras, cobradas: nuevas.length, bien, ronda: S.res.r, sup, cant, base: RESENA_PREMIO(2), seFue: !S.pedidos[1] }; }""")
+    assert r['tras'] == 2, f'servir no sumó las reseñas: {r}'
+    assert r['cobradas'] == 7 and r['bien'], f'la ronda no trajo 7 cosas de lo que piden: {r}'
+    assert r['sup'] and r['cant'] > r['base'], f'la súper no trae más: {r}'
+    assert r['seFue'], 'el cliente con prisa no se fue al acabarse el tiempo'
+    pg.wait_for_timeout(2200)
+    assert pg.evaluate("!!S.pedidos[1]"), 'no llegó nadie en lugar del que se fue'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('500 jugadas al azar sin errores', p_azar),
@@ -220,6 +246,7 @@ PRUEBAS = [
     ('Las tarjetas se deslizan junto con los clientes', p_deslizar),
     ('Ritmo: nivel 40 en unos 3 meses', p_ritmo),
     ('Tesoros de la marea: multiplicador, reserva, libro y gotas', p_mini),
+    ('Reseñas: la ronda se llena y se cobra; el cliente con prisa se va', p_resenas),
 ]
 
 if __name__ == '__main__':
