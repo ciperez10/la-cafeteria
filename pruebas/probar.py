@@ -235,6 +235,36 @@ def p_resenas(b, url):
     c.close()
 
 
+def p_inventario(b, url):
+    """Inventario: se abre en el nivel 2, guarda arrastrando, se llena, se saca al tablero, se compra espacio y las partidas viejas lo reciben vacío."""
+    c, pg = abrir(b, url)
+    a_unir(pg, 1)
+    r = pg.evaluate("""() => {
+      const i = S.b.findIndex(o => !o); S.b[i] = { t: 'obj', c: 'pan', l: 3 }; S.inv = []; S.invEsp = INV_GRATIS; dibujar();
+      guardarInv(i); const bloqueado = S.inv.length === 0 && !!S.b[i];
+      S.nivel = 5; guardarInv(i); const guardo = S.inv.length === 1 && !S.b[i];
+      for (let k = 0; k < 6; k++) { const j = S.b.findIndex(o => !o); S.b[j] = { t: 'esp', id: 'moneda_1' }; guardarInv(j); }
+      const lleno = S.inv.length === INV_GRATIS && S.b.some(o => o && o.id === 'moneda_1');
+      const enTablero = S.b.filter(Boolean).length; sacarInv(0); const saco = S.inv.length === INV_GRATIS - 1 && S.b.filter(Boolean).length === enTablero + 1;
+      S.diamantes = 100; comprarEspacio(); const pregunto = S.invEsp === INV_GRATIS; comprarEspacio();
+      const compro = S.invEsp === INV_GRATIS + 1 && S.diamantes === 100 - INV_PRECIOS[0];
+      const g = leerPartida(JSON.stringify(S)), viejo = JSON.parse(JSON.stringify(S)); delete viejo.inv; delete viejo.invEsp; viejo.formato = 3;
+      const v = leerPartida(JSON.stringify(viejo));
+      $('panel').classList.remove('ver');
+      return { bloqueado, guardo, lleno, saco, pregunto, compro, conserva: g.inv.length === S.inv.length && g.invEsp === S.invEsp, viejo: v.inv.length === 0 && v.invEsp === INV_GRATIS }; }""")
+    assert all(r.values()), f'inventario: {r}'
+    # Arrastre de verdad: de una casilla al botón del inventario
+    pg.evaluate("() => { S.inv = []; const i = S.b.findIndex(o => !o); S.b[i] = { t: 'obj', c: 'cafe', l: 2 }; window._i = i; dibujar(); }")
+    pg.wait_for_timeout(300)
+    a = pg.evaluate("() => { const r = celdaEl(window._i).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+    z = pg.evaluate("() => { const r = $('inventario').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+    pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(a[0] + 15, a[1] + 15, steps=3); pg.mouse.move(*z, steps=8); pg.mouse.up()
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("S.inv.length === 1 && !S.b[window._i]"), 'arrastrar al inventario no lo guardó'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('500 jugadas al azar sin errores', p_azar),
@@ -247,6 +277,7 @@ PRUEBAS = [
     ('Ritmo: nivel 40 en unos 3 meses', p_ritmo),
     ('Tesoros de la marea: multiplicador, reserva, libro y gotas', p_mini),
     ('Reseñas: la ronda se llena y se cobra; el cliente con prisa se va', p_resenas),
+    ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
 ]
 
 if __name__ == '__main__':

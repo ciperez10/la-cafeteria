@@ -4,7 +4,7 @@ const GUARDADO = 'cafeteria_v2';
 // Número de formato de la partida guardada. Si cambias cómo se guarda algo, súbelo y agrega al final de
 // leerPartida() su paso:  if (g.formato < 2) { …pasar lo viejo a lo nuevo… }
 // Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
-const FORMATO_PARTIDA = 3;
+const FORMATO_PARTIDA = 4;
 let S;
 
 // ---------- Imágenes con emoji de respaldo ----------
@@ -68,6 +68,8 @@ const SON = {
   // Telón: baja con un "fuuu" grave y sube con uno agudo
   telonBaja: () => { nota(620, { f2: 160, d: .42, vol: .07 }); nota(90, { f2: 60, d: .2, tipo: 'triangle', vol: .12, ret: .4 }); },
   telonSube: () => { nota(180, { f2: 700, d: .45, vol: .06 }); campana(1568, .3, .05); },
+  // Cada moneda (o diamante) que llega al contador: un «tin» que sube un poquito
+  tin: (k = 0) => nota(1900 + Math.min(k, 9) * 70, { d: .06, tipo: 'triangle', vol: .05 }),
   subeGen: () => { [659, 880, 1175].forEach((f, k) => nota(f, { d: .18, tipo: 'triangle', vol: .1, ret: k * .08 })); campana(1760, .26, .08); },
 };
 // El iPhone solo deja sonar después de que ella toca la pantalla
@@ -111,7 +113,7 @@ function nuevoEstado() {
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
-  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0) };
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS };
 }
 function guardar() { try { S.formato = FORMATO_PARTIDA; localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {} }
 // Pasa una partida de 7 × 9 a 8 × 8 (o al revés) sin perder nada: lo que no cabe va a las casillas nuevas;
@@ -205,7 +207,9 @@ function leerPartida(texto) {
     if (g.formato < 2 && g.mini && !g.mini.v) g.mini = { v: 2, ev: g.mini.ev, fase: g.mini.fase };
     // Formato 3: ronda de reseñas 😊 (empieza en la primera ronda)
     if (g.formato < 3 || !g.res) g.res = g.res || nuevaRonda(0);
-    // if (g.formato < 4) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 4: inventario (empieza vacío, con los espacios gratis)
+    if (g.formato < 4 || !Array.isArray(g.inv)) { g.inv = Array.isArray(g.inv) ? g.inv : []; g.invEsp = Math.max(INV_GRATIS, Math.min(INV_MAX, g.invEsp || 0)); }
+    // if (g.formato < 5) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;
@@ -329,11 +333,11 @@ function servir(k) {
   idx.forEach(i => { S.b[i] = null; if (S.sel === i) S.sel = -1; });
   if (band) { const dest = $('icoMoneda').getBoundingClientRect();
     // El contador sube a medida que llega cada moneda
-    let quedan = p.monedas; monedasEnCamino += p.monedas;
+    let quedan = p.monedas; enCamino.monedas += p.monedas;
     for (let n = 0; n < 6; n++) {
       const parte = n < 5 ? Math.floor(p.monedas / 6) : quedan; quedan -= parte;
       vuela(pic('icono_moneda', '🪙'), band, dest, { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 520, retraso: 380 + n * 70 })
-        .then(() => { monedasEnCamino -= parte; $('monedas').textContent = S.monedas - monedasEnCamino; saltaPill($('icoMoneda')); });
+        .then(() => { enCamino.monedas -= parte; $('monedas').textContent = S.monedas - enCamino.monedas; saltaPill($('icoMoneda')); });
     }
     xpVuela(band, 460);
     if (p.diamantes) { const dd = $('icoDiamante').getBoundingClientRect();
@@ -459,10 +463,10 @@ function usarGenerador(i) {
   SON.sale(); dibujar(); salirVolando(i, libre); guia('genera');
 }
 function usarEspecial(i) {
-  const o = S.b[i], e = ESPECIALES[o.id];
-  if (e.energia) { S.energia += e.energia; aviso(`+${e.energia} ⚡`); SON.une(4); }
-  else if (e.diamantes) { S.diamantes += e.diamantes; aviso(`+${e.diamantes} 💎`); SON.monedas(); }
-  else if (e.monedas) { S.monedas += e.monedas; aviso(`+${e.monedas} 🪙`); SON.monedas(); }
+  const o = S.b[i], e = ESPECIALES[o.id], r0 = celdaEl(i)?.getBoundingClientRect();
+  if (e.energia) { S.energia += e.energia; recursoVuela('energia', e.energia, r0); SON.une(4); }
+  else if (e.diamantes) { S.diamantes += e.diamantes; recursoVuela('diamantes', e.diamantes, r0); SON.monedas(); }
+  else if (e.monedas) { S.monedas += e.monedas; recursoVuela('monedas', e.monedas, r0); SON.monedas(); }
   else if (esCofre(o)) {
     if (!o.listo) { o.listo = Date.now() + e.segundos * 1000; SON.toc(); aviso('El cofre se está abriendo ⏳'); return dibujar(); }
     if (Date.now() < o.listo) {
@@ -510,7 +514,10 @@ function usarEspecial(i) {
   else if (e.trae) {
     S.energia += e.trae.energia; S.monedas += e.trae.monedas; S.diamantes += e.trae.diamantes;
     S.b[i] = null; S.sel = -1; contar('cofres'); SON.cofre(); dibujar(); chispas(i);
-    return aviso(`+${e.trae.energia} ⚡ &nbsp; +${e.trae.monedas} 🪙 &nbsp; +${e.trae.diamantes} 💎`);
+    // Sale todo del cofre y sube a la barra: primero la energía, luego las monedas y los diamantes
+    recursoVuela('energia', e.trae.energia, r0);
+    setTimeout(() => recursoVuela('monedas', e.trae.monedas, r0), 350);
+    return setTimeout(() => recursoVuela('diamantes', e.trae.diamantes, r0), 700);
   }
   S.b[i] = null; S.sel = -1; dibujar();
 }
@@ -604,7 +611,40 @@ let tAviso, avisoHasta = 0;
 function aviso(t) { const a = $('aviso'); a.innerHTML = String(t).replace(/🪙/g, monedaT); a.classList.add('ver'); clearTimeout(tAviso); avisoHasta = Date.now() + 1600; tAviso = setTimeout(() => a.classList.remove('ver'), 1600); }
 // Fase de una animación infinita según el reloj, para que no salte al redibujar
 const fase = (dur, desfase = 0) => ((Date.now() / 1000 + desfase) % dur).toFixed(2);
-let monedasEnCamino = 0;  // monedas que van volando y todavía no se suman al contador
+// Lo que va volando a la barra de arriba y todavía no se suma al contador (se suma a medida que llega)
+const enCamino = { monedas: 0, diamantes: 0, energia: 0 };
+// Monedas, diamantes y energía que se cobran en el tablero: salen tantas como valen (hasta 10), se riegan un momento
+// alrededor de la casilla y suben una tras otra a su contador, que va sumando con cada una que llega
+const RECURSO = { monedas: ['icono_moneda', '🪙', 'icoMoneda'], diamantes: ['icono_diamante', '💎', 'icoDiamante'], energia: ['icono_energia', '⚡', 'icoEnergia'] };
+function recursoVuela(tipo, cant, r0) {
+  if (!cant || !r0) return;
+  const [id, emo, ico] = RECURSO[tipo], n = Math.min(cant, 10), [x0, y0] = centro(r0), [x1, y1] = centro($(ico).getBoundingClientRect());
+  const tam = 28 * ESC, h = tam / 2, sale = 280, junta = 140, cada = 75, sube = 560;
+  enCamino[tipo] += cant; poner(tipo, S[tipo] - enCamino[tipo]);
+  // «+8» que sube desde la casilla
+  const t = document.createElement('div'); t.className = 'masN ' + tipo; t.innerHTML = `+${cant}`;
+  t.style.left = x0 + 'px'; t.style.top = y0 + 'px'; t.style.fontSize = 22 * ESC + 'px';
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1000);
+  let quedan = cant;
+  for (let k = 0; k < n; k++) {
+    const parte = k < n - 1 ? Math.floor(cant / n) : quedan; quedan -= parte;
+    const v = document.createElement('div'); v.className = 'vuela recurso'; v.innerHTML = pic(id, emo);
+    v.style.width = v.style.height = tam + 'px'; document.body.appendChild(v);
+    // Se riegan alrededor de la casilla (en círculo, un poco al azar), esperan su turno y suben acelerando
+    const a = (k / n) * Math.PI * 2 - Math.PI / 2 + Math.random() * .6, d = (n === 1 ? 0 : 20 + Math.random() * 16) * ESC;
+    const xs = x0 + Math.cos(a) * d, ys = y0 + Math.sin(a) * d * .8, T = sale + junta + k * cada + sube;
+    const p = (x, y, s) => `translate(${x - h}px,${y - h}px) scale(${s})`;
+    v.animate([
+      { transform: p(x0, y0, .2), opacity: 0 },
+      { transform: p(xs, ys - 6 * ESC, 1.2), opacity: 1, offset: sale * .6 / T, easing: 'ease-out' },
+      { transform: p(xs, ys, 1), offset: sale / T },
+      { transform: p(xs, ys - 3 * ESC, 1.05), offset: (sale + junta + k * cada) / T, easing: 'cubic-bezier(.55,0,.9,.5)' },
+      { transform: p(x1, y1, .75), opacity: 1 }
+    ], { duration: T, fill: 'both' }).finished.then(() => {
+      v.remove(); enCamino[tipo] -= parte; poner(tipo, S[tipo] - enCamino[tipo]); saltaPill($(ico)); SON.tin(k);
+    }, () => v.remove());
+  }
+}
 // Clientes que acaban de llegar: suben desde el mostrador y saludan
 const FRASES = ['¡Hola!', '¡Ya llegué!', '¡Qué rico huele!', '¿Me atiendes?', '¡Tengo hambre!', '¡Buenas!'];
 let llegadas = {};
@@ -693,12 +733,12 @@ function sacudir(i) { const c = $('tablero').children[i]; c.classList.remove('sa
 const poner = (id, t) => { const el = $(id); if (el && el.textContent !== String(t)) el.textContent = t; };
 function dibujarBarra() {
   actualizarEnergia();
-  poner('energia', S.energia);
+  poner('energia', S.energia - enCamino.energia);
   if (S.energia < ENERGIA_MAX) {
     const falta = Math.max(0, SEGUNDOS_POR_ENERGIA - Math.floor((Date.now() - S.recarga) / 1000));
     poner('reloj', Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0'));
   } else poner('reloj', 'lleno');
-  poner('monedas', S.monedas - monedasEnCamino);
+  poner('monedas', S.monedas - enCamino.monedas);
   const t = tareaActual();
   const alcanza = !!t && S.monedas >= t.cuesta;
   $('tareasBtn').classList.toggle('alerta', alcanza);
@@ -707,7 +747,7 @@ function dibujarBarra() {
   $('cafe').classList.toggle('sinMonedas', !alcanza);
   const mt = $('cafe').querySelector('.marcaT');
   if (mt && t) { mt.classList.toggle('listo', alcanza); { const b = mt.querySelector('b'), v = String(alcanza ? t.cuesta : `${S.monedas}/${t.cuesta}`); if (b.textContent !== v) b.textContent = v; } }
-  poner('diamantes', S.diamantes);
+  poner('diamantes', S.diamantes - enCamino.diamantes);
   poner('nivel', S.nivel);
   dibujarFilaNivel();
   $('avatar').title = `Perfil · Nivel ${S.nivel}`;
@@ -811,6 +851,7 @@ function dibujar(animar = -1) {
   if (nom && !tit.style.fontSize) for (let f = parseFloat(getComputedStyle(tit).fontSize); nom.scrollWidth > nom.clientWidth && f > 11; ) tit.style.fontSize = (f -= .5) + 'px';
   globoDorado();
   dibujarRegalos();
+  dibujarInventario();
   dibujarGuia();
   dibujarBarra();
   guardar();
@@ -874,7 +915,7 @@ $('premio').addEventListener('click', e => {
     S.regalos.push(...regalosDeNivel(nv, true));
   }
   $('premio').classList.remove('ver'); SON.une(); dibujar();
-  aviso('Tus regalos están en la caja 🎁<br>Tócala para sacarlos');
+  aviso('Tus regalos están arriba a la izquierda 🎁<br>Tócalos para sacarlos');
 });
 $('guia').addEventListener('click', e => { if (e.target.closest('.ok')) guia('ok'); });
 // Cada toque a la caja de regalos pone uno en el tablero
@@ -914,18 +955,21 @@ window.addEventListener('pointermove', e => {
     const f = $('fantasma'); f.innerHTML = picDe(S.b[arr.i]); f.style.display = 'block';
     $('tablero').children[arr.i].classList.add('arrastre');
   }
-  if (arr.movido) { const f = $('fantasma'); f.style.left = e.clientX + 'px'; f.style.top = e.clientY + 'px'; }
+  if (arr.movido) { const f = $('fantasma'); f.style.left = e.clientX + 'px'; f.style.top = e.clientY + 'px';
+    $('inventario').classList.toggle('sobre', !!document.elementFromPoint(e.clientX, e.clientY)?.closest('#inventario')); }
 });
 window.addEventListener('pointerup', e => {
   if (!arr) return;
   const a = arr; arr = null;
   $('fantasma').style.display = 'none';
   if (a.movido) {
-    const destino = document.elementFromPoint(e.clientX, e.clientY)?.closest('.celda');
-    if (destino) soltar(a.i, +destino.dataset.i); else dibujar();
+    $('inventario').classList.remove('sobre');
+    const bajo = document.elementFromPoint(e.clientX, e.clientY), destino = bajo?.closest('.celda');
+    if (bajo?.closest('#inventario')) guardarInv(a.i);
+    else if (destino) soltar(a.i, +destino.dataset.i); else dibujar();
   } else { anillo(a.i); tocar(a.i); }
 });
-window.addEventListener('pointercancel', () => { arr = null; $('fantasma').style.display = 'none'; dibujar(); });
+window.addEventListener('pointercancel', () => { arr = null; $('fantasma').style.display = 'none'; $('inventario').classList.remove('sobre'); dibujar(); });
 
 // ---------- Pista: si no tocas nada unos segundos, dos iguales se asoman una hacia la otra ----------
 const PISTA_ESPERA = 3000, PISTA_REPITE = 3000;
@@ -1544,15 +1588,101 @@ function parchar(cont, htmls) {
     el.replaceWith(t.content.firstElementChild); antes[i] = k;
   });
 }
-// Caja de regalos (abajo a la izquierda): siempre está; vacía se ve apagada
+// Columna a la izquierda de los eventos (arriba): los regalos con una flecha hacia abajo (solo si hay)
+// y la libreta de tareas (solo si ya alcanza para hacer una). Si están las dos, una encima de la otra
+const flechaAbajo = '<svg class="flechaR" viewBox="0 0 40 40"><path d="M20 38 6 22h9V3h10v19h9z" fill="#fff" stroke="#1d5f66" stroke-width="3" stroke-linejoin="round"/></svg>';
 function dibujarRegalos() {
   const g = $('regalos'), nr = S.regalos.length;
-  const k = nr ? `${datos(S.regalos[0]).id}|${nr}|${S.manoVista ? 1 : 0}` : 'vacia';
-  g.classList.toggle('vacio', !nr);
+  const k = nr ? `${datos(S.regalos[0]).id}|${nr}` : 'vacia';
+  g.hidden = !nr;
+  if (g.dataset.k !== k) { g.dataset.k = k; g.innerHTML = nr ? picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + flechaAbajo : ''; }
+  dibujarColIzq();
+}
+function dibujarColIzq() {
+  const t = tareaActual(), lib = $('libretaBtn');
+  lib.hidden = !(t && S.monedas >= t.cuesta);
+  if (!lib.innerHTML) lib.innerHTML = pic('icono_tareas', '📋') + '<i class="alertaR">!</i>';
+  $('filaClientes').classList.toggle('conIzq', !lib.hidden || !$('regalos').hidden);
+}
+// La libreta lleva a la cafetería y abre las tareas
+$('libretaBtn').addEventListener('click', () => { SON.toc(); if (!enCafe()) { cambiarModo(); setTimeout(abrirTareas, 1150); } else abrirTareas(); });
+
+// ---------- Inventario (abajo a la izquierda) ----------
+// Se arrastra algo del tablero encima del botón para guardarlo; se toca en la ventana para sacarlo.
+// Trae INV_GRATIS espacios y se compran más con diamantes (INV_PRECIOS, cada uno más caro), hasta INV_MAX
+const invSVG = `<svg class="invIco" viewBox="0 0 64 64"><defs><linearGradient id="invG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fe6d8"/><stop offset="1" stop-color="#17a294"/></linearGradient><linearGradient id="invV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fdff"/><stop offset="1" stop-color="#a9ddeb"/></linearGradient></defs>
+  <path d="M9 21Q9 9 32 9t23 12v34q0 5-5 5H14q-5 0-5-5z" fill="url(#invG)" stroke="#0b6a62" stroke-width="2.6"/>
+  <rect x="15.5" y="19" width="33" height="35" rx="4" fill="url(#invV)" stroke="#0b6a62" stroke-width="2.2"/>
+  <path d="M15.5 37h33" stroke="#c98b4f" stroke-width="3.2"/><path d="M15.5 53.5h33" stroke="#c98b4f" stroke-width="2"/>
+  <circle cx="24" cy="30.5" r="4.6" fill="#ff8a72" stroke="#b9472f" stroke-width="1.4"/><rect x="31" y="25.5" width="10" height="9.5" rx="2" fill="#ffd25a" stroke="#b77d10" stroke-width="1.4"/>
+  <path d="M21 50q5-8 11 0z" fill="#f5a623" stroke="#a0560f" stroke-width="1.4"/><circle cx="40" cy="47.5" r="4.3" fill="#7fd8ff" stroke="#2a7fb0" stroke-width="1.4"/>
+  <path d="M18 21.5h7l-9 12z" fill="#fff" opacity=".7"/>
+  <path d="M25 10.5q7-9 14 0" fill="#ffc2d1" stroke="#0b6a62" stroke-width="2.2"/><path d="M29 9l3-5 3 5" fill="none" stroke="#0b6a62" stroke-width="1.6"/></svg>`;
+const invAbierto = () => S.nivel >= INVENTARIO_DESDE;
+const precioEspacio = () => S.invEsp < INV_MAX ? INV_PRECIOS[S.invEsp - INV_GRATIS] : 0;
+function dibujarInventario() {
+  const g = $('inventario'), n = S.inv.length, k = `${invAbierto() ? 1 : 0}|${n}|${S.invEsp}`;
+  g.classList.toggle('bloq', !invAbierto());
+  g.classList.toggle('lleno', invAbierto() && n >= S.invEsp);
   if (g.dataset.k === k) return;
   g.dataset.k = k;
-  g.innerHTML = nr ? picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + (S.manoVista ? '' : '<span class="mano">👆</span>') : pic('regalo_1', '🎁');
+  g.innerHTML = invSVG + (!invAbierto() ? `<span class="candado">🔒<b>Nv. ${INVENTARIO_DESDE}</b></span>` : n ? `<span class="cuenta">${n}</span>` : '');
 }
+function guardarInv(i) {
+  const o = S.b[i];
+  if (!libre(o) || enVuelo.has(i)) return dibujar();
+  if (!invAbierto()) { SON.error(); dibujar(); return aviso(`El inventario se abre en el nivel ${INVENTARIO_DESDE}`); }
+  if (S.inv.length >= S.invEsp) { SON.error(); dibujar(); return aviso('El inventario está lleno<br>Tócalo para sacar algo o comprar espacio'); }
+  const r0 = celdaEl(i).getBoundingClientRect();
+  S.inv.push(o); S.b[i] = null; if (S.sel === i) S.sel = -1;
+  SON.sale(); dibujar();
+  vuela(picDe(o), r0, $('inventario').getBoundingClientRect(), { dur: 380, arco: 20, grande: 1.1, chico: 1 })
+    .then(() => $('inventario').animate([{ scale: '1' }, { scale: '1.15' }, { scale: '.94' }, { scale: '1' }], { duration: 320, easing: 'ease-out' }));
+}
+let confirmaEspacio = 0;
+function abrirInventario() {
+  const casillas = [];
+  for (let k = 0; k < S.invEsp; k++) { const o = S.inv[k];
+    casillas.push(o ? `<button class="invC lleno" data-inv="${k}" title="${datos(o).nombre}: toca para sacarlo al tablero">${picDe(o)}</button>` : '<div class="invC vacia"></div>'); }
+  if (S.invEsp < INV_MAX) { const p = precioEspacio(), seguro = Date.now() < confirmaEspacio;
+    casillas.push(`<div class="invC nuevo"><small>${seguro ? '¿Lo compras?' : 'Espacio nuevo'}</small><button class="compraEsp${seguro ? ' seguro' : ''}" data-espacio="1">${pic('icono_diamante', '💎')}<b>${p}</b></button></div>`); }
+  while (casillas.length % 4) casillas.push('<div class="invC"></div>');
+  const filas = []; for (let k = 0; k < casillas.length; k += 4) filas.push(`<div class="estante">${casillas.slice(k, k + 4).join('')}</div>`);
+  $('panel').innerHTML = `<div class="caja inventarioV"><button class="cerrar" title="Cerrar">✕</button><h2>Inventario</h2>
+    <div class="sub">${S.inv.length ? 'Toca algo para sacarlo al tablero.' : 'Arrastra algo del tablero encima del botón para guardarlo.'} <b>${S.inv.length}/${S.invEsp}</b></div>
+    <div class="estantes">${filas.join('')}</div></div>`;
+  $('panel').classList.add('ver');
+}
+function sacarInv(k) {
+  const o = S.inv[k]; if (!o) return;
+  const j = vecinaLibre(rc(Math.floor(FILAS / 2), Math.floor(COLS / 2)));
+  if (j < 0) { SON.error(); return aviso('El tablero está lleno.<br>Une o vende algo'); }
+  const r0 = $('panel').querySelector(`[data-inv="${k}"]`)?.getBoundingClientRect() || $('inventario').getBoundingClientRect();
+  S.inv.splice(k, 1); S.b[j] = o; enVuelo.add(j);
+  SON.sale(); dibujar(); abrirInventario();
+  vuela(picDe(o), r0, celdaEl(j).getBoundingClientRect(), { dur: 520, arco: 50 }).then(() => {
+    enVuelo.delete(j); const c = celdaEl(j); if (!c) return;
+    c.classList.remove('llega'); c.classList.add('aterriza'); chispas(j);
+  });
+}
+function comprarEspacio() {
+  const p = precioEspacio(); if (!p) return;
+  if (S.diamantes < p) { SON.error(); return aviso(`Te faltan ${p - S.diamantes} 💎`); }
+  // Dos toques: el primero pregunta (así no se gastan diamantes sin querer)
+  if (Date.now() > confirmaEspacio) { confirmaEspacio = Date.now() + 3000; SON.toc(); abrirInventario(); return setTimeout(() => { if ($('panel').querySelector('.compraEsp.seguro')) abrirInventario(); }, 3050); }
+  confirmaEspacio = 0; S.diamantes -= p; S.invEsp++;
+  SON.cofre(); dibujar(); abrirInventario();
+  const nueva = $('panel').querySelectorAll('.invC')[S.invEsp - 1]; if (nueva) chispas(-1, nueva.getBoundingClientRect());
+  aviso('¡Espacio nuevo en el inventario!');
+}
+$('inventario').addEventListener('click', () => {
+  if (!invAbierto()) { SON.error(); return aviso(`El inventario se abre en el nivel ${INVENTARIO_DESDE}`); }
+  SON.toc(); abrirInventario();
+});
+$('panel').addEventListener('click', e => {
+  const c = e.target.closest('[data-inv]'); if (c) return sacarInv(+c.dataset.inv);
+  if (e.target.closest('[data-espacio]')) comprarEspacio();
+});
 
 // ---------- Ronda de reseñas 😊 (botón de la carita) y clientes con prisa ⏰ ----------
 // S.res = { n: reseñas juntadas, r: rondas cobradas, sup: hora en que se acaba la súper (0 = normal), supOk: se llenó a tiempo }

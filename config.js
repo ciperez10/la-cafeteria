@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.51 · 8 dic 2026';
+const VERSION = '2.52 · 8 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -123,6 +123,11 @@ const FILA_POR_NIVEL = [{ desde: 1, n: 2 }, { desde: 3, n: 3 }, { desde: 8, n: 4
 // Turbo de los generadores: cada toque puede gastar 2 o 4 de energía para sacar cosas 1 o 2 niveles más altas.
 // El x2 se abre en TURBO_DESDE y el x4 más tarde, en TURBO4_DESDE (v2.50: antes llegaban los dos juntos en el nivel 6)
 const TURBO_DESDE = 10, TURBO4_DESDE = 13, TURBOS = [1, 2, 4];
+// Inventario (botón de abajo a la izquierda, desde el nivel INVENTARIO_DESDE): se arrastra algo del tablero encima para guardarlo
+// y se toca en la ventana para sacarlo. Trae INV_GRATIS espacios; los demás (hasta INV_MAX) se compran con diamantes, cada uno más caro.
+// INV_PRECIOS[k] = precio del espacio número INV_GRATIS + 1 + k. Es la mitad de lo del juego de referencia, porque aquí se ganan menos diamantes.
+const INVENTARIO_DESDE = 2, INV_GRATIS = 5, INV_MAX = 32;
+const INV_PRECIOS = [25, 28, 33, 40, 50, 65, 83, 113, 153, 210, 290, 403, 563, 790, 1108, 1563, 2200, 3105, 4385, 6175, 8755, 12375, 17495, 24735, 34975, 34975, 34975];
 // Hora feliz (se gana con el cofre de las metas del día y el 7.º día de la racha): cada pedido servido da energía extra
 const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 5;
 // Ronda de reseñas 😊 (desde RESENA_DESDE): algunos pedidos traen reseñas (la carita morada en sus premios). Se llenan en el botón de la carita.
