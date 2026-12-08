@@ -1,0 +1,234 @@
+// La Cafetería · la partida: estado, guardado y migraciones, energía y pedidos.
+// ---------- Estado y guardado ----------
+const libre = o => !!o && !o.bloq;
+const vecinos = i => {
+  const r = Math.floor(i / COLS), c = i % COLS, v = [];
+  if (r > 0) v.push(i - COLS); if (r < FILAS - 1) v.push(i + COLS);
+  if (c > 0) v.push(i - 1); if (c < COLS - 1) v.push(i + 1);
+  return v;
+};
+// Al quedar libre una casilla, las cajas de al lado se abren: si están vacías desaparecen
+// (y abren a sus vecinas); si tienen algo, queda a la vista pero envuelto.
+function abrirAlrededor(b, i) {
+  vecinos(i).forEach(n => {
+    const o = b[n]; if (!o || o.bloq !== 'caja') return;
+    if (o.t === 'vacia') { b[n] = null; abrirAlrededor(b, n); } else o.bloq = 'envuelto';
+  });
+}
+// Perfil: nombre, ID (se inventa una vez), foto y marco elegidos
+const nuevoPerfil = () => ({ nombre: 'Majo', id: Array.from({ length: 7 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[azar(0, 31)]).join(''), avatar: 0, marco: 0 });
+// Fotos para elegir: la protagonista y los mismos clientes del mostrador (con sus dibujos)
+const AVATARES = [JUGADORA, ...CLIENTES];
+// Marcos de la foto: el mismo aro dibujado (imagenes/marco_foto) en 4 colores, con el fondo de la foto a juego
+const MARCOS = [
+  { fondo: '#8fb8ff', filtro: 'none' },                                // dorado
+  { fondo: '#a8e58a', filtro: 'hue-rotate(65deg) saturate(1.15)' },   // verde
+  { fondo: '#c9a4ff', filtro: 'hue-rotate(225deg) saturate(1.1)' },   // morado
+  { fondo: '#ffb08a', filtro: 'hue-rotate(-38deg) saturate(1.35)' },  // coral
+];
+function nuevoEstado() {
+  const b = Array(COLS * FILAS).fill(null), claves = ['pan', 'papas', 'cafe', 'tefrio'];  // lo de colmado y espresso
+  for (let i = 0; i < b.length; i++) {
+    if (ZONA_INICIAL.includes(i)) continue;
+    const r = Math.random(), q = Math.random();
+    if (r < .3) b[i] = { t: 'vacia', bloq: 'caja' };
+    else if (r < .88) b[i] = { t: 'obj', c: claves[azar(0, claves.length - 1)], l: q < .5 ? 1 : q < .85 ? 2 : 3, bloq: 'caja' };
+    else b[i] = { t: 'esp', id: 'energia_1', bloq: 'caja' };
+  }
+  // Al empezar solo hay 2 generadores; los demás llegan al subir de nivel (GEN_DESDE)
+  b[rc(4, 2)] = { t: 'gen', id: 'colmado_4' };
+  b[rc(4, 4)] = { t: 'gen', id: 'espresso_4' };
+  b[rc(3, 1)] = { t: 'obj', c: 'cafe', l: 1 };
+  b[rc(3, 2)] = { t: 'obj', c: 'cafe', l: 1 };
+  b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
+  ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
+  const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS };
+}
+// Nube (NUBE_URL en config.js): la partida también se guarda en internet con correo y clave, para seguir en cualquier aparato.
+// localStorage 'cafeteria_nube' = { correo, token, rev (última versión de la nube que tiene este aparato), sucio (hay cambios sin subir) }
+const NUBE = 'cafeteria_nube';
+let nube = (() => { try { return NUBE_URL && JSON.parse(localStorage.getItem(NUBE)) || null; } catch (e) { return null; } })();
+let recargando = false, tSubir = 0;  // recargando: se está cambiando a la partida de la nube; no se guarda encima
+function guardar() {
+  if (recargando) return;
+  try { S.formato = FORMATO_PARTIDA; localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {}
+  // Con cuenta: se sube a los 15 s (así se juntan muchos cambios en una sola subida) y también al salir de la app
+  if (nube && nube.token) { if (!nube.sucio) { nube.sucio = true; guardarNube(); } if (!tSubir) tSubir = setTimeout(() => { tSubir = 0; subirNube(); }, 15000); }
+}
+function guardarNube() { try { nube ? localStorage.setItem(NUBE, JSON.stringify(nube)) : localStorage.removeItem(NUBE); } catch (e) {} }
+// Pasa una partida de 7 × 9 a 8 × 8 (o al revés) sin perder nada: lo que no cabe va a las casillas nuevas;
+// si aun así sobra algo suelto, va a la caja de regalos
+function cambiarTablero(g) {
+  const [oc, of] = g.b.length === 64 ? [8, 8] : [7, 9];
+  if (oc === COLS) return;
+  const b = Array(COLS * FILAS).fill(null), sobra = [], nuevas = [];
+  g.b.forEach((o, i) => { const r = Math.floor(i / oc), c = i % oc; if (r < FILAS && c < COLS) b[rc(r, c)] = o; else if (o) sobra.push(o); });
+  for (let i = 0; i < b.length; i++) { const r = Math.floor(i / COLS), c = i % COLS; if (r >= of || c >= oc) nuevas.push(i); }
+  nuevas.forEach(i => { b[i] = sobra.shift() || { t: 'vacia', bloq: 'caja' }; });
+  sobra.forEach(o => { if (!o.bloq && o.t !== 'vacia') g.regalos.push(o); });
+  g.b = b; g.sel = -1;
+}
+function leerPartida(texto) {
+  try { const g = JSON.parse(texto); if (g && g.b && (g.b.length === 63 || g.b.length === 64)) { g.regalos = g.regalos || []; cambiarTablero(g); g.vistos = g.vistos || {}; g.tuto = GUIA_ACTIVA ? (g.tuto ?? -1) : -1; g.premios = g.premios || 0; g.regalos = g.regalos || []; g.tarea = g.tarea || 0; g.dia = g.dia || 1; g.diaProg = g.diaProg || 0; g.estilos = g.estilos || {}; g.diamantes = g.diamantes || 0; g.perfil = g.perfil || nuevoPerfil(); if (g.perfil.nombre === 'Jugadora') g.perfil.nombre = 'Majo';
+    // Antes cada puesto de la fila tenía su cliente fijo (8 a la vez): ahora cada pedido dice quién lo pide y la fila crece con el nivel
+    g.pedidos = Array.isArray(g.pedidos) ? g.pedidos : [];
+    g.pedidos.forEach((p, k) => { if (p && p.q == null) p.q = k % CLIENTES.length; });
+    // Un pedido trae como máximo 3 comidas (por si alguna partida vieja tiene más)
+    g.pedidos.forEach(p => { if (p && Array.isArray(p.items) && p.items.length > 3) p.items = p.items.slice(0, 3); });
+    // …y nunca dos veces lo mismo en un pedido
+    g.pedidos.forEach(p => { if (p && Array.isArray(p.items)) p.items = p.items.filter((it, i, a) => a.findIndex(x => x.c === it.c && x.l === it.l) === i); });
+    g.turbo = TURBOS.includes(g.turbo) ? g.turbo : 1; g.feliz = g.feliz || 0; g.gotas = g.gotas || 0;
+    // Partidas viejas: el cofre y la bolsita de antes pasan a sus versiones nuevas
+    const cambio = { cofre: 'cofre_2', monedas_bolsa: 'moneda_3', gen_pan: 'canasta_5' };
+    g.b.forEach(o => { if (o && cambio[o.id]) o.id = cambio[o.id]; });
+    // La canasta pasó de 9 a 7 niveles: cada una va al nivel guardado más cercano por debajo.
+    // El pan es la excepción y tiene 15 niveles (las partidas que nunca bajaron a 7 lo dejan igual).
+    // Las que sí bajaron a 7 (max7 sin pan15) vuelven al pan de 15 con su equivalente.
+    const remapear = (c, mapa) => {
+      const arreglar = o => {
+        if (!o) return;
+        if (c === 'pan' && o.t === 'obj' && o.c === 'pan' && mapa[o.l]) o.l = mapa[o.l];
+        const m = c === 'canasta' && /^canasta_(\d)$/.exec(o.id || ''); if (m) o.id = 'canasta_' + mapa[+m[1]];
+      };
+      g.b.forEach(arreglar); g.regalos.forEach(arreglar);
+      if (c === 'pan') (g.pedidos || []).forEach(p => p && p.items.forEach(it => { if (it.c === 'pan' && mapa[it.l]) it.l = mapa[it.l]; }));
+      const vistos = {}, re = new RegExp('^' + c + '_(\\d+)$');
+      Object.keys(g.vistos).forEach(k => { const m = re.exec(k); vistos[m ? c + '_' + mapa[+m[1]] : k] = true; });
+      g.vistos = vistos;
+    };
+    if (!g.max7) { remapear('canasta', [0, 1, 1, 2, 3, 4, 5, 5, 6, 7]); g.max7 = true; g.pan15 = true; }
+    if (!g.pan15) { remapear('pan', [0, 1, 2, 4, 6, 9, 13, 15]); g.pan15 = true; }
+    // Solo quedan pan, papas y té dulce: café y jugo pasan a té del mismo nivel, plátano a papas;
+    // la canasta y los generadores viejos pasan a los nuevos (panera, saco de papas, tetera)
+    if (!g.soloNuevas) {
+      const cadena = { cafe: 'te', jugo: 'te', platano: 'papas' }, gen = { gen_cafe: 'gen_te', gen_jugo: 'gen_papas' };
+      const arreglar = o => {
+        if (!o) return;
+        if (o.t === 'obj' && cadena[o.c]) o.c = cadena[o.c];
+        if (o.t === 'gen' && gen[o.id]) o.id = gen[o.id];
+        const m = o.t === 'gen' && /^canasta_(\d)$/.exec(o.id || '');
+        if (m) { o.id = 'gen_panes'; o.n = Math.min(GEN_NIVEL_MAX, Math.max(1, +m[1] - 2)); o.p = 0; }
+      };
+      g.b.forEach(arreglar); g.regalos.forEach(arreglar);
+      (g.pedidos || []).forEach(p => p && p.items.forEach(it => { if (cadena[it.c]) it.c = cadena[it.c]; }));
+      const vistos = {};
+      Object.keys(g.vistos).forEach(k => { const m = /^(cafe|jugo|platano)_(\d+)$/.exec(k); if (/^canasta_/.test(k)) return; vistos[m ? cadena[m[1]] + '_' + m[2] : k] = true; });
+      g.vistos = vistos; g.soloNuevas = true;
+      g.regalos.push({ t: 'gen', id: 'gen_naranja' }, { t: 'gen', id: 'gen_tefrio' });
+    }
+    // Los generadores de emoji pasan a los dibujados (colmado, espresso, naranjo): nivel 4 + lo que habían subido
+    if (!g.genUne) {
+      const nuevo = { gen_panes: 'colmado', gen_papas: 'colmado', gen_te: 'espresso', gen_tefrio: 'espresso', gen_naranja: 'naranjo' };
+      const arreglar = o => {
+        if (!o || o.t !== 'gen' || !nuevo[o.id]) return;
+        const k = nuevo[o.id];
+        o.id = `${k}_${Math.min(GEN_UNE[k].niveles.length, 3 + (o.n || 1))}`; delete o.n; delete o.p;
+      };
+      g.b.forEach(arreglar); g.regalos.forEach(arreglar);
+      g.genUne = true;
+    }
+    // El té dulce era en realidad el café: mismo nivel, ahora con los dibujos de café
+    if (!g.cafe14) {
+      const arreglar = o => { if (o && o.t === 'obj' && o.c === 'te') o.c = 'cafe'; };
+      g.b.forEach(arreglar); g.regalos.forEach(arreglar);
+      (g.pedidos || []).forEach(p => p && p.items.forEach(it => { if (it.c === 'te') it.c = 'cafe'; }));
+      const vistos = {};
+      Object.keys(g.vistos).forEach(k => { const m = /^te_(\d+)$/.exec(k); vistos[m ? 'cafe_' + m[1] : k] = true; });
+      g.vistos = vistos; g.cafe14 = true;
+    }
+    // Se quitó el propinero: si ya lo tenía, se cambia por una pila de monedas
+    const sinPropinero = o => o && o.t === 'gen' && o.id === 'propinero' ? { t: 'esp', id: 'moneda_2' } : o;
+    g.b = g.b.map(sinPropinero); g.regalos = g.regalos.map(sinPropinero); delete g.propinero;
+    // Llegaron conchas, mariscos, flotadores y buceo: sus 3 generadores van a la caja de regalos
+    if (!g.mar) { g.regalos.push({ t: 'gen', id: 'arrecife_4' }, { t: 'gen', id: 'pesca_4' }, { t: 'gen', id: 'acuatico_4' }); g.mar = true; }
+    // Pasos por formato (todo lo de arriba es de antes de que existiera el número; esas partidas son formato 0)
+    g.formato = g.formato || 0;
+    // Formato 2: Tesoros de la marea nuevo (una serie en 4 fases, reserva, libro). Se conserva la fase en la que iba; el tablero se arma de nuevo
+    if (g.formato < 2 && g.mini && !g.mini.v) g.mini = { v: 2, ev: g.mini.ev, fase: g.mini.fase };
+    // Formato 3: ronda de reseñas 😊 (empieza en la primera ronda)
+    if (g.formato < 3 || !g.res) g.res = g.res || nuevaRonda(0);
+    // Formato 4: inventario (empieza vacío, con los espacios gratis)
+    if (g.formato < 4 || !Array.isArray(g.inv)) { g.inv = Array.isArray(g.inv) ? g.inv : []; g.invEsp = Math.max(INV_GRATIS, Math.min(INV_MAX, g.invEsp || 0)); }
+    // if (g.formato < 5) { … } ← aquí van los pasos nuevos, uno por formato
+    g.formato = FORMATO_PARTIDA;
+    return g; } } catch (e) {}
+  return null;
+}
+// Al abrir: la partida guardada. Las actualizaciones nunca la borran: si una no la pudiera leer, se aparta
+// («_rescate», nunca se pisa) y se usa la última copia buena («_respaldo»); cuando se pueda leer otra vez, vuelve sola
+function cargar() {
+  const R = GUARDADO + '_rescate', B = GUARDADO + '_respaldo';
+  const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, escribir = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const crudo = leer(GUARDADO);
+  if (crudo && !leerPartida(crudo) && !leer(R)) escribir(R, crudo);
+  const [g, gr, gb] = [crudo, leer(R), leer(B)].map(t => t ? leerPartida(t) : null), avance = x => x ? (x.nivel || 0) * 1000 + (x.tarea || 0) : -1;
+  let mejor = g;
+  if (gr && avance(gr) >= avance(mejor)) mejor = gr;  // la apartada ya se puede leer y va igual o más avanzada
+  if (!mejor) mejor = gb;
+  if (gr) try { localStorage.removeItem(R); } catch (e) {}
+  if (mejor) { escribir(B, JSON.stringify(mejor)); return mejor; }
+  return nuevoEstado();
+}
+
+// ---------- Energía ----------
+function actualizarEnergia() {
+  const ms = SEGUNDOS_POR_ENERGIA * 1000, ahora = Date.now();
+  if (S.energia >= ENERGIA_MAX) { S.recarga = ahora; return; }
+  const n = Math.floor((ahora - S.recarga) / ms);
+  if (n > 0) { S.energia = Math.min(ENERGIA_MAX, S.energia + n); S.recarga += n * ms; if (S.energia >= ENERGIA_MAX) S.recarga = ahora; }
+}
+
+// ---------- Pedidos ----------
+const azar = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const xpNecesaria = () => CARITAS_POR_NIVEL(S.nivel);  // en config.js
+// Energía aproximada que cuesta armar un pedido (cada nivel pide el doble del anterior)
+const costoPedido = (items, nv = S.nivel) => items.reduce((s, i) => s + Math.pow(2, i.l - 1), 0) / RINDE_TOQUE(nv);
+// Tipo del pedido nuevo (DIFICULTAD y MEZCLA en config.js). Si en la fila no hay uno fácil, este lo es
+function tipoNuevo() {
+  if (!(S.pedidos || []).some(p => p && p.tipo === 'facil')) return 'facil';
+  const reto = S.nivel >= ESPECIAL_DESDE ? MEZCLA.reto : 0;
+  let x = Math.random() * (MEZCLA.facil + MEZCLA.normal + reto);
+  return (x -= MEZCLA.facil) < 0 ? 'facil' : (x -= MEZCLA.normal) < 0 ? 'normal' : 'reto';
+}
+function nuevoPedido() {
+  const r = PEDIDOS_POR_NIVEL.filter(x => S.nivel >= x.desde).pop(), tipo = tipoNuevo();
+  const [lo, hi] = DIFICULTAD.filter(x => S.nivel >= x.desde).pop()[tipo];
+  // Evita que dos clientes pidan exactamente lo mismo
+  const yaPedido = new Set((S.pedidos || []).filter(Boolean).flatMap(p => p.items.map(i => `${i.c}_${i.l}`)));
+  // Niveles que se pueden pedir: el fácil puede bajar 2, el reto puede subir 2 (4 desde el nivel 10)
+  const desde = Math.max(1, r.min - (tipo === 'facil' ? 2 : 0)), hasta = r.max + (tipo === 'reto' ? (S.nivel < 10 ? 2 : 4) : 0);
+  // Se arman varios pedidos al azar y se queda el que cuesta lo justo para su tipo
+  let items = null, dist = Infinity;
+  for (let t = 0; t < 40 && dist > 0; t++) {
+    // Cada cosa sale de una cadena distinta: así un cliente nunca pide lo mismo dos veces
+    // (si hay pocas cadenas abiertas, el pedido trae menos cosas)
+    const cadenas = cadenasAbiertas().sort(() => Math.random() - .5), prueba = [], usados = new Set(yaPedido);
+    const cant = Math.min(r.cant[azar(0, r.cant.length - 1)], cadenas.length);
+    for (let k = 0; k < cant; k++) {
+      let it, intentos = 0;
+      do {
+        // Los niveles bajos salen más seguido que los altos; nunca más alto de lo que tiene su cadena
+        const l = desde + Math.floor(Math.pow(Math.random(), 1.5) * (hasta - desde + 1));
+        it = { c: cadenas[k], l: Math.min(l, maxNivel(cadenas[k])) };
+      } while (usados.has(`${it.c}_${it.l}`) && ++intentos < 20);
+      usados.add(`${it.c}_${it.l}`); prueba.push(it);
+    }
+    const e = costoPedido(prueba), d = e < lo ? lo - e : e > hi ? e - hi : 0;
+    if (d < dist) { dist = d; items = prueba; }
+  }
+  // Tope firme: nunca más de media barra de energía (se baja la comida más cara hasta que quepa)
+  while (costoPedido(items) > ENERGIA_MAX / 2) { const m = items.reduce((a, i) => i.l > a.l ? i : a); if (m.l <= 1) break; m.l--; }
+  const cant = items.length, especial = tipo === 'reto' && S.nivel >= ESPECIAL_DESDE;
+  // Cliente con prisa: uno a la vez, nunca el fácil. Tiene reloj, paga más y trae reseñas
+  const prisa = S.nivel >= PRISA_DESDE && tipo !== 'facil' && !(S.pedidos || []).some(p => p && p.prisa) && Math.random() < PRISA_PROB
+    ? Date.now() + azar(...PRISA_MIN) * 60000 : 0;
+  // Pedidos de varias cosas pagan un 20 % extra; el reto, un 25 % más
+  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 1.5, 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1) * (prisa ? PRISA_PAGA.monedas : 1));
+  const xp = items.reduce((s, i) => s + i.l, 0);
+  // Lo de nivel 6 en adelante paga diamantes (más mientras más alto)
+  const diamantes = items.reduce((s, i) => s + Math.max(0, i.l - 5), 0) + (especial ? 1 : 0) + (prisa ? PRISA_PAGA.diamantes : 0);
+  // Reseñas 😊: solo algunos pedidos (el reto siempre, y trae 2)
+  const resenas = S.nivel < RESENA_DESDE ? 0 : prisa ? PRISA_PAGA.resenas : Math.random() < RESENA_PROB[tipo] ? RESENA_CANT[tipo] : 0;
+  return { items, monedas, xp, diamantes, especial, tipo, gotas: GOTAS_PEDIDO[tipo] || 1, q: quienLlega(), ...(resenas ? { resenas } : {}), ...(prisa ? { prisa } : {}) };
+}

@@ -1,0 +1,273 @@
+// La Cafetería · dibujar la pantalla del tablero (dibujar(), barra, casillas, clientes) y la guía.
+// ---------- Dibujo ----------
+let tAviso, avisoHasta = 0;
+function aviso(t) { const a = $('aviso'); a.innerHTML = String(t).replace(/🪙/g, monedaT); a.classList.add('ver'); clearTimeout(tAviso); avisoHasta = Date.now() + 1600; tAviso = setTimeout(() => a.classList.remove('ver'), 1600); }
+// Fase de una animación infinita según el reloj, para que no salte al redibujar
+const fase = (dur, desfase = 0) => ((Date.now() / 1000 + desfase) % dur).toFixed(2);
+// Lo que va volando a la barra de arriba y todavía no se suma al contador (se suma a medida que llega)
+const enCamino = { monedas: 0, diamantes: 0, energia: 0 };
+// Monedas, diamantes y energía que se cobran en el tablero: salen tantas como valen (hasta 10), se riegan un momento
+// alrededor de la casilla y suben una tras otra a su contador, que va sumando con cada una que llega
+const RECURSO = { monedas: ['icono_moneda', '🪙', 'icoMoneda'], diamantes: ['icono_diamante', '💎', 'icoDiamante'], energia: ['icono_energia', '⚡', 'icoEnergia'] };
+function recursoVuela(tipo, cant, r0) {
+  if (!cant || !r0) return;
+  const [id, emo, ico] = RECURSO[tipo], n = Math.min(cant, 10), [x0, y0] = centro(r0), [x1, y1] = centro($(ico).getBoundingClientRect());
+  const tam = 28 * ESC, h = tam / 2, sale = 280, junta = 140, cada = 75, sube = 560;
+  enCamino[tipo] += cant; poner(tipo, S[tipo] - enCamino[tipo]);
+  // «+8» que sube desde la casilla
+  const t = document.createElement('div'); t.className = 'masN ' + tipo; t.innerHTML = `+${cant}`;
+  t.style.left = x0 + 'px'; t.style.top = y0 + 'px'; t.style.fontSize = 22 * ESC + 'px';
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1000);
+  let quedan = cant;
+  for (let k = 0; k < n; k++) {
+    const parte = k < n - 1 ? Math.floor(cant / n) : quedan; quedan -= parte;
+    const v = document.createElement('div'); v.className = 'vuela recurso'; v.innerHTML = pic(id, emo);
+    v.style.width = v.style.height = tam + 'px'; document.body.appendChild(v);
+    // Se riegan alrededor de la casilla (en círculo, un poco al azar), esperan su turno y suben acelerando
+    const a = (k / n) * Math.PI * 2 - Math.PI / 2 + Math.random() * .6, d = (n === 1 ? 0 : 20 + Math.random() * 16) * ESC;
+    const xs = x0 + Math.cos(a) * d, ys = y0 + Math.sin(a) * d * .8, T = sale + junta + k * cada + sube;
+    const p = (x, y, s) => `translate(${x - h}px,${y - h}px) scale(${s})`;
+    v.animate([
+      { transform: p(x0, y0, .2), opacity: 0 },
+      { transform: p(xs, ys - 6 * ESC, 1.2), opacity: 1, offset: sale * .6 / T, easing: 'ease-out' },
+      { transform: p(xs, ys, 1), offset: sale / T },
+      { transform: p(xs, ys - 3 * ESC, 1.05), offset: (sale + junta + k * cada) / T, easing: 'cubic-bezier(.55,0,.9,.5)' },
+      { transform: p(x1, y1, .75), opacity: 1 }
+    ], { duration: T, fill: 'both' }).finished.then(() => {
+      v.remove(); enCamino[tipo] -= parte; poner(tipo, S[tipo] - enCamino[tipo]); saltaPill($(ico)); SON.tin(k);
+    }, () => v.remove());
+  }
+}
+// Clientes que acaban de llegar: suben desde el mostrador y saludan
+const FRASES = ['¡Hola!', '¡Ya llegué!', '¡Qué rico huele!', '¿Me atiendes?', '¡Tengo hambre!', '¡Buenas!'];
+let llegadas = {};
+function llegada(k, retraso = 0) { llegadas[k] = { desde: Date.now() + retraso, frase: FRASES[azar(0, FRASES.length - 1)] }; }
+const saltaPill = el => { const pl = el.closest('.pill'); pl.classList.remove('salta'); void pl.offsetWidth; pl.classList.add('salta'); };
+// La experiencia vuela a la estrella del nivel (en la foto)
+function xpVuela(r0, retraso = 0) {
+  const dest = $('estrellaNivel').getBoundingClientRect();
+  for (let n = 0; n < 3; n++) vuela(xpIco(), r0, dest, { tam: 24, grande: 1.4, chico: .8, arco: 40, dur: 560, retraso: retraso + n * 90 })
+    .then(() => $('estrellaNivel').animate([{ scale: '1' }, { scale: '1.3' }, { scale: '1' }], { duration: 260 }));
+}
+// Las caritas (reseñas) vuelan al botón de la carita
+function caritasVuelan(r0, retraso = 0, cuantas = 4) {
+  const dest = $('icoCarita').getBoundingClientRect();
+  for (let n = 0; n < cuantas; n++) vuela(pic('icono_carita', '😊'), r0, dest, { tam: 26, grande: 1.5, chico: .8, arco: 40, dur: 560, retraso: retraso + n * 90 })
+    .then(() => { $('icoCarita').animate([{ scale: '1' }, { scale: '1.25' }, { scale: '1' }], { duration: 260 }); const b = $('nivelBtn'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); });
+}
+// Anillo suave en la casilla que se toca
+function anillo(i) {
+  const r = celdaEl(i)?.getBoundingClientRect(); if (!r) return;
+  const [x, y] = centro(r), a = document.createElement('div');
+  a.className = 'toque'; a.style.left = x + 'px'; a.style.top = y + 'px'; a.style.width = a.style.height = r.width * 1.1 + 'px';
+  document.body.appendChild(a); setTimeout(() => a.remove(), 420);
+}
+const centro = r => [r.left + r.width / 2, r.top + r.height / 2];
+// Hace volar un dibujo de un rectángulo a otro, en arco, creciendo a mitad de camino
+function vuela(html, r0, r1, op = {}) {
+  // Cada cosa aparece recién cuando le toca volar: si esperara su turno quieta en el origen, todo se amontona
+  // (en la bandeja la gota 💧 quedaba encima de una carita y parecía una carita llorando)
+  if (op.retraso > 0) return espera(op.retraso).then(() => vuela(html, r0, r1, { ...op, retraso: 0 }));
+  let { dur = 430, tam, grande = 1.5, chico = .45, arco = 46 } = op;
+  tam = tam ? tam * ESC : r1.width; arco *= ESC;
+  const v = document.createElement('div'); v.className = 'vuela' + (op.cls ? ' ' + op.cls : ''); v.innerHTML = html;
+  v.style.width = v.style.height = tam + 'px'; v.style.fontSize = tam * .72 + 'px';
+  document.body.appendChild(v);
+  const [x0, y0] = centro(r0), [x1, y1] = centro(r1), h = tam / 2;
+  const a = v.animate([
+    { transform: `translate(${x0 - h}px,${y0 - h}px) scale(${chico})` },
+    { transform: `translate(${(x0 + x1) / 2 - h}px,${Math.min(y0, y1) - arco - h}px) scale(${grande})`, offset: .45 },
+    { transform: `translate(${x1 - h}px,${y1 - h}px) scale(1)` }
+  ], { duration: dur, easing: 'ease-in-out', fill: 'backwards' });
+  return a.finished.then(() => v.remove(), () => v.remove());
+}
+const celdaEl = i => $('tablero').children[i];
+// Casillas cuya cosa todavía viene volando (se ven vacías hasta que aterriza, aunque el tablero se redibuje)
+const enVuelo = new Set();
+// iPad y pantallas grandes: el juego se arma a tamaño de celular (900 de alto, 960 en tableta; hasta 600 de ancho) y se agranda parejo
+// hasta llenar la pantalla, así todo conserva sus proporciones. ESC = cuánto se agrandó.
+let ESC = 1;
+function escalar() {
+  const vw = innerWidth, vh = innerHeight, k = Math.min(vw / 480, vh / (TABLETA ? 960 : 900)), app = $('app');
+  if (k > 1.05) {
+    ESC = k;
+    Object.assign(app.style, { position: 'absolute', left: '50%', top: '0', margin: '0', maxWidth: 'none', width: Math.min(TABLETA ? 760 : 600, vw / k) + 'px', height: vh / k + 'px', transformOrigin: 'top center', transform: `translateX(-50%) scale(${k})` });
+  } else { ESC = 1; app.removeAttribute('style'); }
+  document.documentElement.style.setProperty('--esc', ESC);
+  // En la PC el juego es una columna en el centro: ahí los clientes se desvanecen en la orilla en vez de cortarse en línea recta
+  document.documentElement.classList.toggle('columna', app.getBoundingClientRect().width < vw - 4);
+}
+// Lo que sale del generador vuela hasta su casilla y aterriza con un rebote
+function salirVolando(de, a) {
+  const g = celdaEl(de), d = celdaEl(a); if (!g || !d) return;
+  g.classList.remove('aprieta'); void g.offsetWidth; g.classList.add('aprieta');
+  d.classList.add('llega');
+  vuela(picDe(S.b[a]), g.getBoundingClientRect(), d.getBoundingClientRect(), { dur: 420 }).then(() => {
+    const c = celdaEl(a); if (!c) return;
+    c.classList.remove('llega'); c.classList.add('aterriza');
+  });
+}
+function chispas(i, rect) {
+  const r = rect || celdaEl(i).getBoundingClientRect(), [x, y] = centro(r);
+  { const b = document.createElement('div');
+    b.className = 'resplandor'; b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.width = b.style.height = Math.min(r.width, 60 * ESC) * 2.3 + 'px';
+    document.body.appendChild(b); setTimeout(() => b.remove(), 600); }
+  for (let k = 0; k < 10; k++) {
+    const a = k / 10 * Math.PI * 2 + Math.random() * .4, d = Math.min(r.width, 60 * ESC) * (.6 + Math.random() * .6), c = document.createElement('span');
+    c.className = 'chispa'; c.textContent = '✦'; c.style.fontSize = (10 + Math.random() * 10) * ESC + 'px';
+    c.style.left = x + 'px'; c.style.top = y + 'px';
+    c.style.setProperty('--dx', Math.cos(a) * d + 'px'); c.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    document.body.appendChild(c); setTimeout(() => c.remove(), 750);
+  }
+}
+function sacudir(i) { const c = $('tablero').children[i]; c.classList.remove('sacude'); void c.offsetWidth; c.classList.add('sacude'); }
+
+// Escribe un texto solo si cambió (menos redibujo cada segundo, nada titila)
+const poner = (id, t) => { const el = $(id); if (el && el.textContent !== String(t)) el.textContent = t; };
+function dibujarBarra() {
+  actualizarEnergia();
+  poner('energia', S.energia - enCamino.energia);
+  if (S.energia < ENERGIA_MAX) {
+    const falta = Math.max(0, SEGUNDOS_POR_ENERGIA - Math.floor((Date.now() - S.recarga) / 1000));
+    poner('reloj', Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0'));
+  } else poner('reloj', 'lleno');
+  poner('monedas', S.monedas - enCamino.monedas);
+  const t = tareaActual();
+  const alcanza = !!t && S.monedas >= t.cuesta;
+  $('tareasBtn').classList.toggle('alerta', alcanza);
+  $('modoBtn').classList.toggle('alerta', alcanza);
+  // Burbuja de la tarea en la cafetería: monedas que tienes / lo que cuesta
+  $('cafe').classList.toggle('sinMonedas', !alcanza);
+  const mt = $('cafe').querySelector('.marcaT');
+  if (mt && t) { mt.classList.toggle('listo', alcanza); { const b = mt.querySelector('b'), v = String(alcanza ? t.cuesta : `${S.monedas}/${t.cuesta}`); if (b.textContent !== v) b.textContent = v; } }
+  poner('diamantes', S.diamantes - enCamino.diamantes);
+  poner('nivel', S.nivel);
+  dibujarFilaNivel();
+  $('avatar').title = `Perfil · Nivel ${S.nivel}`;
+}
+// Lo que piden los clientes que están a la vista (los de la fila que no se ven no cuentan)
+function pedidosVisibles() {
+  const fila = $('clientes'), z = fila.getBoundingClientRect(), set = new Set(), izq = z.left + Math.max(0, parseFloat(getComputedStyle(fila).paddingLeft) - fila.scrollLeft) * ESC;  // lo que tapan las tarjetas (se van al deslizar)
+  [...fila.children].forEach((el, k) => {
+    const r = el.getBoundingClientRect(), centro = (r.left + r.right) / 2;
+    if (S.pedidos[k] && centro > izq && centro < z.right) S.pedidos[k].items.forEach(it => set.add(`${it.c}_${it.l}`));
+  });
+  return set;
+}
+function marcarPedidos() {
+  const set = pedidosVisibles();
+  document.querySelectorAll('#tablero .celda').forEach(c => {
+    const o = S.b[+c.dataset.i];
+    c.classList.toggle('ok', !!o && o.t === 'obj' && !o.bloq && set.has(`${o.c}_${o.l}`));
+  });
+}
+// La barra de abajo: se cambia solo si cambió (si se reemplaza la moneda sin motivo, en iPhone parpadea)
+function ponerInfo(html) {
+  const el = $('info');
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+}
+function dibujar(animar = -1) {
+  // Pedidos: cada puesto de la fila con quien lo pide (solo se cambia el puesto que cambió: nada parpadea ni salta)
+  S.pedidos = S.pedidos.map(p => p || null);
+  const pedidosAbiertos = [];
+  $('clientes').classList.toggle('muchos', S.pedidos.length > 3);
+  const antesX = [...$('clientes').children].map(el => el.getBoundingClientRect().left);
+  parchar($('clientes'), S.pedidos.map((p, k) => {
+    const q = p ? p.q : saliendo[k], cl = CLIENTES[q];
+    if (!cl) return `<div class="cliente vacio"><div class="cara">${pic('christian', '👤')}</div><div class="bandeja"><div class="espera">Ya viene alguien</div></div></div>`;
+    const cara = `<div class="cara${cl.voltear ? ' voltear' : ''}" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${pic(cl.id, cl.emo)}</div>`;
+    if (!p) return `<div class="cliente sale">${cara}<div class="bandeja"></div></div>`;
+    const lg = llegadas[k] && Date.now() - llegadas[k].desde < 2600 ? llegadas[k] : null;
+    const llega = lg ? ` llega" style="--t:${((lg.desde - Date.now()) / 1000).toFixed(2)}s` : '';
+    pedidosAbiertos.push(p);
+    const idx = asignar(p), listo = idx.every(i => i >= 0);
+    const objs = p.items.map((it, n) => `<div class="obj ${idx[n] >= 0 ? 'ok' : ''}" data-c="${it.c}" data-l="${it.l}" title="${datos({ t: 'obj', ...it }).nombre}">${picDe({ t: 'obj', ...it })}</div>`).join('');
+    return `<div class="cliente${p.especial ? ' especial' : ''}${p.prisa ? ' prisa' : ''}${llega}">${cara}${lg ? `<div class="dice">${lg.frase}</div>` : ''}${p.prisa && !listo ? `<span class="prisaB" title="Tiene prisa: si se acaba el tiempo, se va">${picEmo('⏰')}<b data-prisa="${k}"></b></span>` : ''}
+      ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios">${p.resenas && S.nivel >= RESENA_DESDE ? `<span class="chip xp" title="Reseñas">${pic('icono_carita', '😊')}+${p.resenas}</span>` : ''}<span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
+      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${picEmo('💧')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}</div></div>`;
+  }));
+  ordenarFila(antesX); relojesPrisa();
+  // Tablero: el ✓ solo para lo que pide un cliente que se ve ahora en la fila
+  const pedidos = pedidosVisibles();
+  // Lo que ya apareció en el tablero o en un pedido se marca como descubierto
+  pedidosAbiertos.forEach(p => p.items.forEach(it => S.vistos[`${it.c}_${it.l}`] = true));
+  S.b.forEach(o => { if (o && o.bloq !== 'caja') S.vistos[o.t === 'obj' ? `${o.c}_${o.l}` : o.id] = true; });
+  parchar($('tablero'), S.b.map((o, i) => {
+    if (!o) return `<div class="celda" data-i="${i}"></div>`;
+    // Arena: 4 dibujos distintos (concha, estrella, caracol, gota) y a veces volteados, para que no se vean todas iguales.
+    // Siempre el mismo para la misma casilla (nada cambia ni parpadea al redibujar)
+    if (o.bloq === 'caja') { const h = (i % COLS + Math.floor(i / COLS) * 2) % 8;  // nunca dos iguales juntas, ni en diagonal
+      return `<div class="celda caja a${h % 4}${h > 4 ? ' v2' : ''}${i === S.sel ? ' sel' : ''}" data-i="${i}"></div>`; }
+    let cls = 'celda', etq = '';
+    if (o.t === 'gen' && produce(o.id)) cls += ' gen';
+    if (o.bloq) cls += ' envuelto';
+    if (o.t === 'esp') cls += ' esp';
+    if (o.t === 'obj' && !o.bloq && pedidos.has(`${o.c}_${o.l}`)) cls += ' ok';
+    if (o.t === 'esp' && ESPECIALES[o.id].etq) etq = `<span class="etq gen">${ESPECIALES[o.id].etq}</span>`;
+    if (esCofre(o)) etq = `<span class="etq gen" data-cofre="${i}">${etqCofre(o)}</span>`;
+    if (o.t === 'esp' && ESPECIALES[o.id].adivino) etq = `<span class="etq gen">${o.usos ?? ESPECIALES[o.id].adivino.usos}</span>`;
+    if (o.t === 'esp' && ESPECIALES[o.id].suelta) etq = `<span class="etq gen">${o.usos ?? ESPECIALES[o.id].suelta.usos}</span>`;
+    if (i === S.sel) cls += ' sel';
+    if (enVuelo.has(i)) cls += ' llega';
+    if (i === animar) cls += ' pop';
+    if (resalto && Date.now() < resalto.hasta && (o.t === 'obj' ? `${o.c}_${o.l}` : o.id) === resalto.id) cls += ' resalta';
+    const extra = (i === S.sel ? '<span class="marco"></span>' : '') + (o.t === 'gen' && produce(o.id) && !o.bloq
+      ? `<i class="destello" style="animation-delay:-${fase(2.6, i * .37)}s"></i><i class="destello b" style="animation-delay:-${fase(2.6, i * .37 + 1.3)}s"></i>` : '');
+    return `<div class="${cls}" data-i="${i}">${picDe(o)}${o.bloq ? '<span class="film"></span>' : ''}${etq}${extra}</div>`;
+  }));
+  // Información
+  const o = S.b[S.sel];
+  if (!o) {
+    ponerInfo(`<div class="txt"><div class="tit"><b>Tu cafetería</b></div><span>Toca un objeto para ver qué es.</span></div>`);
+  } else if (o.bloq === 'caja') {
+    ponerInfo(`<div class="txt"><div class="tit"><b>Arena</b></div><span>Se destapa cuando liberas lo que tiene al lado.</span></div>`);
+  } else {
+    const d = datos(o); let txt;
+    if (o.bloq) txt = 'Arrastra uno igual encima para sacarlo.';
+    else if (o.t === 'obj') txt = o.l < maxNivel(o.c) ? '<em>Une 2 iguales</em> para llegar al siguiente nivel.' : '¡Nivel máximo!';
+    else if (esCofre(o)) txt = !o.listo ? `Toca otra vez para abrirlo (${duracion(ESPECIALES[o.id].segundos)}).` : Date.now() < o.listo ? 'Se está abriendo. Tócalo para abrirlo ya con 💎.' : '¡Listo! Tócalo otra vez para abrirlo.';
+    else if (o.t === 'gen' && !produce(o.id)) txt = 'Une 2 iguales para que crezca. Desde el nivel 4 produce.';
+    else if (o.t === 'gen' && GENERADORES[o.id].produce) txt = `Toca para sacar cosas (${turboActual()} ⚡${turboActual() > 1 ? ', turbo' : ''}).` + (GENERADORES[o.id].une ? ' Une 2 iguales para que dé más.' : '');
+    else if (o.t === 'gen') { const n = o.n || 1; txt = `Toca para sacar ${CADENAS[GENERADORES[o.id].cadena].nombre} (1 ⚡). ` + (n < GEN_NIVEL_MAX ? `Sube de nivel en ${GEN_TOQUES[n] - (o.p || 0)} toques.` : '¡Nivel máximo!'); }
+    else if (ESPECIALES[o.id].adivino) txt = `Toca para sacar algo de los pedidos, sin ⚡. Le quedan ${o.usos ?? ESPECIALES[o.id].adivino.usos}.`;
+    else if (ESPECIALES[o.id].suelta) txt = `Toca para sacar sus cosas, sin ⚡. Le quedan ${o.usos ?? ESPECIALES[o.id].suelta.usos}.` + (ESPECIALES[o.id].une ? ' Une 2 para uno mejor.' : '');
+    else if (o.id === 'gema_arcoiris') txt = 'Arrástrala encima de un objeto para subirlo un nivel.';
+    else if (ESPECIALES[o.id].trae) txt = 'Toca otra vez para abrirlo.';
+    else { const e = ESPECIALES[o.id]; txt = (e.energia ? `Toca otra vez: +${e.energia} ⚡.` : e.monedas ? `Toca otra vez: +${e.monedas} ${monedaT()}.` : e.diamantes ? `Toca otra vez: +${e.diamantes} 💎.` : 'Tócalo otra vez para abrirla.') + (e.une ? ' Une 2 para más.' : ''); }
+    // Título «Nombre (Nv. N)» con el botón i al lado; abajo, qué hacer; a la derecha, vender
+    const nv = o.t === 'obj' ? o.l : o.t === 'gen' && GENERADORES[o.id].cadena ? o.n || 1 : o.t === 'gen' && familia(o.id, GENERADORES).length > 1 ? familia(o.id, GENERADORES).indexOf(o.id) + 1 : 0;
+    ponerInfo(`<div class="txt"><div class="tit"><b>${d.nombre}</b>${nv ? `<i class="nv">(Nv. ${nv})</i>` : ''}<button class="ver" data-i="${S.sel}" title="Ver qué da">i</button></div><span>${o.bloq ? 'Envuelto · ' : ''}${txt}</span></div>
+      ${seVende(o) ? `<div class="venta"><small>Vender</small><button id="vender" title="Vender por ${precioVenta(o)} monedas">${pic('icono_moneda', '🪙')}<b>+${precioVenta(o)}</b></button></div>` : ''}`);
+  }
+  // Si el nombre no cabe, se achica el título entero (nombre y nivel) antes de cortarlo
+  const tit = document.querySelector('#info .tit'), nom = tit && tit.querySelector('b');
+  if (nom && !tit.style.fontSize) for (let f = parseFloat(getComputedStyle(tit).fontSize); nom.scrollWidth > nom.clientWidth && f > 11; ) tit.style.fontSize = (f -= .5) + 'px';
+  globoDorado();
+  dibujarRegalos();
+  dibujarInventario();
+  dibujarGuia();
+  dibujarBarra();
+  guardar();
+}
+
+const duracion = s => s < 60 ? `${s} s` : `${Math.round(s / 60)} min`;
+function etqCofre(o) {
+  if (!o.listo) return 'Abrir';
+  const s = Math.ceil((o.listo - Date.now()) / 1000);
+  return s <= 0 ? '¡Ya!' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// ---------- Guía ----------
+function guia(ev) {
+  if (S.tuto < 0 || !GUIA[S.tuto] || GUIA[S.tuto].espera !== ev) return;
+  S.tuto = S.tuto + 1 < GUIA.length ? S.tuto + 1 : -1;
+  dibujarGuia(); guardar();
+}
+function dibujarGuia() {
+  const g = S.tuto >= 0 && GUIA[S.tuto];
+  $('guia').classList.toggle('ver', !!g);
+  document.querySelectorAll('.celda.marca').forEach(c => c.classList.remove('marca'));
+  if (!g) return;
+  $('guia').innerHTML = `<div class="cara">${pic(JUGADORA.id, JUGADORA.emo)}</div><div class="globo">${g.txt}${g.espera === 'ok' ? '<button class="ok">¡Entendido!</button>' : ''}</div>`;
+  if (g.marca) { const i = S.b.findIndex(o => o && o.id === g.marca); if (i >= 0) $('tablero').children[i].classList.add('marca'); }
+}

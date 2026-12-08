@@ -3,9 +3,11 @@
 // Los dibujos salen al instante de la copia guardada. Por detrás, una vez cada vez que se abre el juego, se pregunta a internet
 // si cambiaron (si no cambiaron, la respuesta es mínima); si cambió, se guarda el nuevo y se avisa a la página para que lo cambie
 // en pantalla. Sin internet todo sale de la copia. La partida NO vive aquí: las actualizaciones no la tocan.
-const CACHE = 'cafeteria', revisados = new Set();
+// v2.57: los dibujos pasaron a WebP; la copia nueva se llama distinto y la vieja (con los PNG) se borra
+const CACHE = 'cafeteria2', revisados = new Set();
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  .catch(() => {}).then(() => self.clients.claim())));
 // Mismo dibujo si no cambió su ETag (o su fecha)
 const igual = (a, b) => (a.headers.get('etag') || a.headers.get('last-modified')) === (b.headers.get('etag') || b.headers.get('last-modified'));
 self.addEventListener('fetch', e => {

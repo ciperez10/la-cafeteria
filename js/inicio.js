@@ -1,0 +1,109 @@
+// La Cafetería · inicio: precarga de dibujos, arranque, versión nueva y pantalla de carga.
+// Todo lo que el juego dibuja: objetos, generadores, especiales, clientes, ventanas, las personas y piezas de la cafetería (cuerpo_*, mundo_*),
+// los fondos de css/ y lo que ya está en pantalla
+function archivosDelJuego() {
+  const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo|mundo)_/.test(id)),
+    'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
+  const css = [];
+  for (const h of document.styleSheets) {
+    let reglas; try { reglas = h.cssRules; } catch (e) { continue; }  // la hoja de la letra viene de Google: no se puede leer, y no hace falta
+    for (const r of reglas) for (const m of r.cssText.matchAll(/url\("?([^")]+\.(?:png|webp|jpe?g))"?\)/g)) css.push(new URL(m[1], h.href || location.href).href);
+  }
+  const abs = x => new URL(x, location.href).href;
+  return [...new Set([...ids.map(abs), ...css, ...[...document.images].map(i => i.currentSrc || i.src).filter(Boolean)])];
+}
+// Baja todos los archivos (6 a la vez) y avisa cuántos van. Quedan guardados: después el juego no espera a ningún dibujo y sirve sin internet
+function cargarTodo(alAvanzar) {
+  const lista = archivosDelJuego(), total = lista.length + 1;  // +1: la letra
+  let listos = 0, k = 0;
+  return new Promise(fin => {
+    const uno = () => { listos++; alAvanzar(listos / total); if (listos >= total) fin(); };
+    const sig = () => { if (k >= lista.length) return; const im = new Image(); im.onload = im.onerror = () => { uno(); sig(); }; im.src = lista[k++]; };
+    for (let n = 0; n < 6; n++) sig();
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(uno, uno);
+  });
+}
+
+// ---------- Inicio ----------
+S = cargar();
+llenarPedidos();
+pintarAvatar();
+$('tienda').innerHTML = pic('icono_tienda', '🛒');
+$('icoCarita').innerHTML = pic('icono_carita', '😊');
+$('icoEnergia').innerHTML = pic('icono_energia', '⚡');
+$('icoMoneda').innerHTML = pic('icono_moneda', '🪙');
+$('icoDiamante').innerHTML = pic('icono_diamante', '💎');
+dibujarDeco(); dibujar(); medir();
+$('tareasBtn').innerHTML = pic('icono_tareas', '📋') + '<small>Tareas</small>';
+$('modoBtn').innerHTML = pic('boton_taladro', '🛠️');
+$('batidorBtn').innerHTML = pic('boton_batidor', '🥄');
+document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue al dedo en coordenadas de pantalla
+document.documentElement.style.setProperty('--cols', COLS);
+escalar(); addEventListener('resize', escalar);
+new ResizeObserver(medir).observe($('zona'));
+if (document.fonts) document.fonts.ready.then(medir);
+setInterval(() => {
+  const antes = S.energia; dibujarBarra(); if (S.energia !== antes) guardar();
+  revisarPrisa();
+  document.querySelectorAll('[data-cofre]').forEach(el => { const o = S.b[+el.dataset.cofre]; if (esCofre(o)) el.textContent = etqCofre(o); });
+}, 1000);
+mostrarPremio();
+// Como app instalada: guarda una copia para jugar sin internet y pide que el teléfono no borre la partida
+if ('serviceWorker' in navigator && isSecureContext) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Si un dibujo cambió en internet, el service worker avisa y se cambia en pantalla sin recargar
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (!e.data || e.data.tipo !== 'dibujoNuevo') return;
+    const ruta = new URL(e.data.url).pathname;
+    document.querySelectorAll('img').forEach(im => { const u = new URL(im.src, location.href); if (u.pathname === ruta) { u.searchParams.set('n', Date.now()); im.src = u.href; } });
+  });
+}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+// Versión nueva: al abrir el juego y cada vez que se vuelve a él, pregunta a internet qué versión hay.
+// Si es otra, guarda la partida y recarga sola (una sola vez por versión, para no quedarse recargando).
+let ultimaRevision = 0;
+function revisarVersion() {
+  if (!navigator.onLine || Date.now() - ultimaRevision < 30000) return;
+  ultimaRevision = Date.now();
+  // La versión vive en config.js: se pide ese archivo (sin copia guardada) y se compara
+  fetch('config.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const v = (t.match(/const VERSION = '([^']*)'/) || [])[1];
+    if (!v || v === VERSION || sessionStorage.getItem('recargaPara') === v) return;
+    sessionStorage.setItem('recargaPara', v); guardar(); location.reload();
+  }).catch(() => {});
+}
+revisarVersion();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarVersion(); });
+// ---------- Pantalla de inicio: la dedicatoria, la portada (dibujo de la usuaria) con la barra de carga y luego se abre en la cafetería (como el original) ----------
+(async () => {
+  const c = $('carga'), barra = c.querySelector('.barraC i'), txt = c.querySelector('.barraC b'),
+    lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  c.querySelector('.verC').textContent = 'v' + VERSION.split(' ')[0];
+  // La cafetería se arma detrás de la portada, así sus dibujos ya se van cargando
+  $('app').classList.add('cafe'); dibujarCafe(); camara(true);
+  // La carga empieza ya, mientras se ve la dedicatoria. La barra muestra lo que de verdad va bajando:
+  // se llena cuando están todos los dibujos y la letra (si algo no llega en 25 s, el juego abre igual)
+  let real = 0;
+  const todo = Promise.race([cargarTodo(f => { real = f; }), espera(25000)]).then(() => { real = 1; });
+  await espera(lento ? 300 : 1700);  // la dedicatoria a Majo
+  c.querySelector('.estudio').classList.add('fuera');
+  let p = 0;
+  await new Promise(fin => (function paso() {
+    p += (real - p) * .25; if (real - p < .004) p = real;  // la barra corre suave hasta lo que ya cargó, nunca se adelanta
+    barra.style.width = p * 100 + '%';
+    txt.textContent = Math.floor(p * 100) + '%';
+    if (p >= 1) fin(); else setTimeout(paso, 33);
+  })());
+  await todo;
+  await espera(250);
+  c.classList.add('fuera');
+  if (!lento) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  setTimeout(() => c.remove(), 500);
+  // Regalo del día (si es el primer rato de hoy)
+  setTimeout(revisarRacha, 300);
+  bajarNube();
+  { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => aviso(m), 900); }
+})();
+// Al volver a la app (otro día o después de un rato): regalo del día, metas nuevas y la energía al día
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('carga')) { revisarRacha(); dibujar(); } });

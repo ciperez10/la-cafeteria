@@ -1,0 +1,53 @@
+/* La Cafetería · movimientos y brillos: respirar, seleccionar, generar, volar, unir, llegar. */
+/* ---------- Vida: movimientos y brillos ---------- */
+/* Clientes: respiran y se mecen; saltan de alegría al recibir su pedido */
+.cliente .cara .pic{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes respira{0%,100%{transform:rotate(-1.3deg) scaleY(1)}50%{transform:rotate(1.3deg) scaleY(1.02)}}
+.cliente.feliz .cara .pic{animation:feliz .7s ease-out}
+/* El salto se hace estirando desde abajo (origen en los hombros): la base nunca se despega de la bandeja, así no se ve el corte */
+@keyframes feliz{0%{transform:none}25%{transform:scale(.94,1.12) rotate(-1.5deg)}45%{transform:scale(1.08,.93)}65%{transform:scale(.97,1.06) rotate(1.2deg)}82%{transform:scale(1.02,.98)}100%{transform:none}}
+/* Selección: esquinas cian que laten */
+.celda.sel{box-shadow:0 0 12px 4px #5fe6ff55}
+.celda .marco{position:absolute;inset:-4px;pointer-events:none;z-index:3;--c:#35dcf0;
+  background:linear-gradient(var(--c),var(--c)) left top/13px 4px,linear-gradient(var(--c),var(--c)) left top/4px 13px,
+  linear-gradient(var(--c),var(--c)) right top/13px 4px,linear-gradient(var(--c),var(--c)) right top/4px 13px,
+  linear-gradient(var(--c),var(--c)) left bottom/13px 4px,linear-gradient(var(--c),var(--c)) left bottom/4px 13px,
+  linear-gradient(var(--c),var(--c)) right bottom/13px 4px,linear-gradient(var(--c),var(--c)) right bottom/4px 13px;
+  background-repeat:no-repeat;filter:drop-shadow(0 0 1px #0a6b7a) drop-shadow(0 0 3px #35dcf099);animation:marcoLate .55s ease-in-out infinite alternate}
+@keyframes marcoLate{from{transform:scale(1)}to{transform:scale(1.09)}}
+/* Generadores: destellos que titilan en las esquinas */
+.destello{position:absolute;width:42%;height:42%;left:-8%;top:-8%;pointer-events:none;z-index:2;background:#fff;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #fff6a0);
+  transform:scale(0);animation:destello 2.6s ease-in-out infinite}
+.destello.b{left:auto;top:auto;right:-6%;bottom:6%;width:32%;height:32%}
+@keyframes destello{0%,62%{transform:scale(0) rotate(0)}74%{transform:scale(1) rotate(45deg)}88%,100%{transform:scale(0) rotate(90deg)}}
+/* Generador que se aprieta al tocarlo y objeto que aterriza */
+.celda.aprieta .pic{animation:aprieta .28s ease-out}
+@keyframes aprieta{0%{transform:scale(1)}35%{transform:scale(.8,.88)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.celda.llega .pic,.celda.llega .etq,.celda.llega::before,.celda.llega::after{opacity:0}
+.celda.aterriza{animation:aterrizaBrillo .5s ease-out}
+.celda.aterriza .pic{animation:aterriza .4s ease-out}
+@keyframes aterriza{0%{transform:scale(1.2,.8)}45%{transform:scale(.92,1.1)}100%{transform:scale(1)}}
+@keyframes aterrizaBrillo{0%{box-shadow:0 0 0 0 #fff,0 0 16px 8px #fff8}100%{box-shadow:0 0 0 0 #fff0,0 0 0 0 #fff0}}
+/* Lo que vuela (del generador a la casilla, del tablero a la bandeja, monedas al contador) */
+.vuela{position:fixed;left:0;top:0;z-index:56;pointer-events:none;display:flex;filter:drop-shadow(0 6px 5px #0005)}
+/* Resplandor al unir */
+.resplandor{position:fixed;z-index:54;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%) scale(.3);
+  background:radial-gradient(circle,#fff 0 22%,#c9f7ffcc 40%,#7fe7ff55 58%,transparent 72%);animation:resplandor .55s ease-out forwards}
+@keyframes resplandor{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}60%{opacity:.9}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.chispa{animation:chispa .7s cubic-bezier(.2,.7,.4,1) forwards}
+/* El contador da un saltito cuando llegan monedas */
+.pill.salta{animation:pillSalta .3s ease-out}
+@keyframes pillSalta{50%{transform:scale(1.12)}}
+/* Cliente que llega: sube desde detrás del mostrador y saluda con un globito */
+.cliente.llega .cara{animation:llegaCli .55s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:var(--t)}
+@keyframes llegaCli{from{transform:translateY(45%);opacity:0}}
+.cliente.llega .obj{animation:pop .35s ease-out both;animation-delay:calc(var(--t) + .35s)}
+/* El globo va abajo a la izquierda, a la altura de los hombros: arriba lo tapaban la carita y el turbo */
+.cliente .dice{position:absolute;left:0;bottom:50px;z-index:4;background:#fff;color:#123f4a;border:2px solid #0e58662e;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:700;max-width:60%;width:max-content;white-space:normal;text-align:center;line-height:1.1;box-shadow:0 3px 0 #0003,0 3px 8px #0003;transform-origin:20% 0;pointer-events:none;animation:dice 2.6s ease-out both;animation-delay:var(--t)}
+.cliente .dice::after{content:"";position:absolute;left:14px;top:-7px;border:6px solid transparent;border-bottom-color:#fff;border-top:0}
+html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
+@keyframes dice{0%{transform:scale(0);opacity:0}12%{transform:scale(1.12);opacity:1}20%{transform:scale(1)}88%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:0}}
+/* Anillo suave donde se toca */
+.toque{position:fixed;z-index:53;pointer-events:none;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%) scale(.4);opacity:.9;animation:toque .38s ease-out forwards}
+@keyframes toque{to{transform:translate(-50%,-50%) scale(1.25);opacity:0}}

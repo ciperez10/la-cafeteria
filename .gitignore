@@ -3,9 +3,9 @@
 !/.gitignore
 !/.nojekyll
 !/index.html
-!/estilos.css
+!/css/
 !/config.js
-!/juego.js
+!/js/
 !/dibujos.js
 !/herramientas/
 !/pruebas/

@@ -1,0 +1,100 @@
+/* La Cafetería · la cafetería grande: salón, piezas, personas, mariposas, burbuja de tarea, botones de abajo y telón. */
+/* ---------- Taladro ↔ batidor: tablero y cafetería ---------- */
+#modoBtn,#batidorBtn{position:relative;flex:0 0 auto;width:68px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#modoBtn .pic,#batidorBtn .pic{filter:drop-shadow(0 4px 0 #0003) drop-shadow(0 2px 6px #0003);transition:scale .12s}
+#modoBtn:active .pic,#batidorBtn:active .pic{scale:.86}
+#modoBtn.alerta .pic{animation:taladra 2.8s ease-in-out infinite}
+@keyframes taladra{0%,64%,100%{transform:none}68%{transform:rotate(-12deg) scale(1.08)}72%{transform:rotate(9deg) scale(1.08)}76%{transform:rotate(-8deg) scale(1.08)}80%{transform:rotate(6deg) scale(1.05)}84%{transform:rotate(-3deg)}88%{transform:none}}
+/* La cafetería grande (se ve con el taladro) */
+#cafe{position:absolute;inset:0;z-index:1;display:none;overflow:hidden;background:#8bd553}
+#app.cafe #cafe{display:block}
+#app.cafe #escena{background:none;pointer-events:none}
+#app.cafe #escena::before,#app.cafe #escena::after{display:none}
+#app.cafe #clientes,#app.cafe #mostrador,#app.cafe #zona,#app.cafe #abajo{visibility:hidden}
+#app.cafe #barra{pointer-events:auto}
+
+#cafeVista{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+/* El mundo se dibuja a 760×900 y se agranda/mueve con la cámara */
+#mundo{position:absolute;left:0;top:0;width:760px;height:900px;transform-origin:0 0}
+#mundo>*{position:absolute}
+#mundo .capa{left:0;top:0;width:760px;height:900px;pointer-events:none;overflow:visible}
+#mundo .w{line-height:1;translate:-50% -100%;white-space:nowrap;filter:hue-rotate(var(--h,0deg)) drop-shadow(1px 3px 2px #0005);pointer-events:none}
+#mundo .pared{translate:-50% -50%}
+#mundo .pi{transform:skewY(-26.565deg)}
+#mundo .pd{transform:skewY(26.565deg)}
+/* Piezas dibujadas (imágenes): van en su lugar exacto del mundo, con left/top/width/height */
+#mundo .pieza{pointer-events:none}
+#mundo .fondoLocal{left:0;top:-120px;width:760px;height:1140px}
+#mundo .cesped{left:-1334px;top:-1454px;width:3428px;height:4048px;background:radial-gradient(circle at 30% 40%,#a9e569 0 7px,#0000 8px) 0 0/46px 46px,radial-gradient(circle at 70% 75%,#71c03f 0 5px,#0000 6px) 0 0/58px 58px,#8bd553}
+#mundo .letreroI{display:flex;align-items:center;justify-content:center;padding-top:5px;background:url(../imagenes/mundo_letrero.webp) 0 0/100% 100%;font-size:20px;font-weight:700;white-space:nowrap}
+#mundo .letreroI b{color:#ffd76a;filter:hue-rotate(var(--h,0deg));text-shadow:0 2px 0 #4a2a14}
+#mundo .lucesI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 0 4px #ffe36b);animation:titila 1.6s ease-in-out infinite alternate}
+@keyframes titila{to{opacity:.75}}
+#mundo .banderitasI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 2px 1px #0003)}
+#mundo .toldoW{height:26px;background:linear-gradient(#ffffff55,#0000 40%,#0002),repeating-linear-gradient(90deg,var(--tc) 0 16px,#fff 16px 32px);border-radius:4px 4px 0 0;filter:drop-shadow(0 3px 2px #0003)}
+#mundo .toldoW::after{content:"";position:absolute;left:0;right:0;top:100%;height:9px;background:radial-gradient(ellipse 8px 8px at 8px 0,var(--tc) 97%,#0000) 0 0/32px 100% repeat-x,radial-gradient(ellipse 8px 8px at 8px 0,#fff 97%,#0000) 16px 0/32px 100% repeat-x}
+#mundo .pizarraI{display:flex;align-items:center;justify-content:center;background:url(../imagenes/mundo_pizarra.webp) 0 0/100% 100%}
+#mundo .pizarraI>span{transform:skewY(-26.565deg);color:#fff;font-size:13px;font-weight:600;text-align:center;line-height:1.25}
+#mundo .pizarraI b{display:block;font-size:17px;color:#ffe36b;filter:hue-rotate(var(--h,0deg))}
+#mundo .globoW{animation:flota 3s ease-in-out infinite alternate}
+#mundo .pinataW{transform-origin:50% -40px;animation:columpio 2.4s ease-in-out infinite alternate}
+#mundo .pinataW::before{content:"";position:absolute;left:50%;bottom:90%;width:2px;height:40px;background:#6e3c1b}
+@keyframes columpio{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+#mundo .gaviotaW{animation:flota 3.4s ease-in-out infinite alternate}
+#mundo .gatoW{transform-origin:50% 100%;animation:respira 3s ease-in-out infinite}
+#mundo .guitarraW{rotate:-14deg}
+#mundo .maquina{height:62px;translate:-50% -100%;filter:drop-shadow(1px 3px 2px #0005)}
+#mundo .persona{translate:-50% -100%;transform-origin:50% 100%;animation:respira 3.6s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(2px 4px 3px #0004);pointer-events:none}
+#mundo .sombraP{z-index:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#3a1f0c55,#3a1f0c26 55%,#3a1f0c00);pointer-events:none}
+#mundo .ola{animation:ola 3.2s linear infinite}#mundo .ola.b{animation-duration:4.4s;animation-direction:reverse}
+@keyframes ola{to{stroke-dashoffset:-46}}
+/* Vapor de los cafés: tres nubecitas que suben y se deshacen */
+#mundo .vapor{width:0;height:0;pointer-events:none}
+#mundo .vapor i{position:absolute;left:-5px;bottom:0;width:10px;height:14px;border-radius:50%;background:#ffffffb0;filter:blur(2.5px);opacity:0;animation:vapor 2.6s ease-out infinite}
+#mundo .vapor i:nth-child(2){animation-delay:-.9s;left:-1px}#mundo .vapor i:nth-child(3){animation-delay:-1.8s;left:-8px}
+@keyframes vapor{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.9}100%{transform:translate(4px,-34px) scale(1.6);opacity:0}}
+/* Mariposas que revolotean y gaviota que cruza el cielo con su sombra en la grama */
+#mundo .mariposa{z-index:2500;font-size:22px;line-height:1;pointer-events:none;animation:mariposa 7s ease-in-out infinite}
+@keyframes mariposa{0%,100%{transform:translate(0,0) scaleX(1)}25%{transform:translate(34px,-18px) scaleX(1)}26%{transform:translate(34px,-18px) scaleX(-1)}50%{transform:translate(10px,-40px) scaleX(-1)}75%{transform:translate(-26px,-12px) scaleX(-1)}76%{transform:translate(-26px,-12px) scaleX(1)}}
+#mundo .vuelo{left:0;top:0;z-index:3000;pointer-events:none;animation:vuela 22s linear infinite}
+#mundo .vuelo i{display:block;font-size:34px;line-height:1;font-style:normal;transform:scaleX(-1);animation:aletea .35s ease-in-out infinite alternate}
+#mundo .vuelo.sombraV{z-index:1;animation-name:vuelaS}
+#mundo .vuelo.sombraV i{width:34px;height:12px;border-radius:50%;background:#3a1f0c33;filter:blur(2px);animation:none}
+@keyframes vuela{0%{transform:translate(-80px,300px)}55%{transform:translate(840px,40px)}100%{transform:translate(840px,40px)}}
+@keyframes vuelaS{0%{transform:translate(-60px,620px)}55%{transform:translate(860px,360px)}100%{transform:translate(860px,360px)}}
+@keyframes aletea{from{transform:scaleX(-1) scaleY(1)}to{transform:scaleX(-1) scaleY(.55)}}
+/* Polvito cuando aparece un adorno nuevo */
+.polvo{position:fixed;z-index:56;pointer-events:none;border-radius:50%;background:#fff;opacity:.9;translate:-50% -50%;animation:polvo .7s ease-out forwards}
+@keyframes polvo{to{transform:translate(var(--dx),var(--dy)) scale(2.2);opacity:0}}
+/* Burbuja de la tarea: dónde va lo siguiente que se arregla */
+#mundo .sitio{z-index:2000;width:86px;height:43px;translate:-50% -50%;border-radius:50%;border:3px dashed #fff;background:#ffffff40;animation:sitio 1.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sitio{to{scale:1.18;opacity:.55}}
+#mundo .marcaT{z-index:2001;translate:-50% -100%;margin-top:-12px;display:flex;align-items:center;gap:5px;padding:5px 13px 5px 7px;border-radius:22px;border:3px solid #fff;background:linear-gradient(#ffffff,#f3e6d2);box-shadow:0 5px 0 #0003;font:700 21px/1 inherit;color:var(--tinta);cursor:pointer;animation:boya 1s ease-in-out infinite alternate}
+#mundo .marcaT::after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+#mundo .marcaT .pic{width:32px;height:32px;font-size:26px}
+#mundo .marcaT.listo{background:linear-gradient(#7be36a,#3fae2b);color:#fff;-webkit-text-stroke:1px #1f6e14;paint-order:stroke fill;box-shadow:0 5px 0 #0003,0 0 18px 4px #fff9}
+@keyframes boya{to{transform:translateY(-10px)}}
+/* Abajo en la cafetería: libreta de tareas y batidor para volver */
+#cafe .abajoC{position:absolute;left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));bottom:max(10px, env(safe-area-inset-bottom));height:68px;display:flex;justify-content:space-between;align-items:stretch;z-index:400}
+/* iPhone: sobre el césped de la cafetería, Safari dejaba el botón de tareas sin su cuadro y la libreta parpadeando (solo el «!», que tiene capa propia por su animación, se veía siempre). Con capa propia se pintan siempre completos */
+#cafe .abajoC>button{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#cafe .flecha{position:absolute;right:70px;bottom:calc(52px + max(0px, env(safe-area-inset-bottom) - 10px));width:46px;height:46px;rotate:-40deg;pointer-events:none;display:none;filter:drop-shadow(0 3px 2px #0005);animation:flechaV .55s ease-in-out infinite alternate}
+#cafe.sinMonedas .flecha{display:block}
+@keyframes flechaV{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+/* Telón del cambio: baja, se cambia la vista y sube */
+#telon{position:absolute;inset:0;z-index:80;display:none;overflow:hidden;container-type:size;transform:translateY(-102%);
+  background:radial-gradient(circle,#ffffff22 0 1.1cqw,#0000 1.3cqw) 0 0/14cqw 14cqw,repeating-linear-gradient(100deg,#ffffff0d 0 3cqw,#0000 3cqw 9cqw),radial-gradient(circle at 50% 40%,#36d3c2,#12877d 80%)}
+#telon .tToldo{position:absolute;left:0;right:0;top:0;height:13cqw;background:linear-gradient(#0003,#0000 60%),repeating-linear-gradient(90deg,var(--coral) 0 8cqw,#fff 8cqw 16cqw);z-index:2}
+#telon .tToldo::after{content:"";position:absolute;left:0;right:0;top:100%;height:4cqw;background:radial-gradient(ellipse 4cqw 3.8cqw at 4cqw 0,var(--coral) 97%,#0000) 0 0/16cqw 100% repeat-x,radial-gradient(ellipse 4cqw 3.8cqw at 4cqw 0,#fff 97%,#0000) 8cqw 0/16cqw 100% repeat-x;filter:drop-shadow(0 1cqw 1cqw #0003)}
+#telon .cuelga{position:absolute;top:13cqw;width:.5cqw;background:#ffffffaa;transform-origin:50% 0;animation:columpio var(--v,2.2s) ease-in-out infinite alternate;animation-delay:var(--r,0s)}
+#telon .cuelga b{position:absolute;left:50%;top:100%;translate:-50% -10%;font-size:13cqw;line-height:1;filter:drop-shadow(0 1cqw 1cqw #0004)}
+#telon .burbuja{position:absolute;bottom:-4cqw;width:var(--s,2cqw);height:var(--s,2cqw);border-radius:50%;background:#fff;opacity:.75;animation:subeB var(--v,4s) linear infinite;animation-delay:var(--r,0s)}
+@keyframes subeB{from{transform:translateY(0)}to{transform:translateY(-110cqh)}}
+#telon .tMar{position:absolute;left:-5%;right:-5%;bottom:0;height:25cqh;background:radial-gradient(ellipse 9cqw 3.4cqw at 9cqw 3.4cqw,#a8f0f7 97%,#0000) 0 0/18cqw 3.4cqw repeat-x,linear-gradient(#0000 3.4cqw,#5fd6e4 0)}
+#telon .tMar::before{content:"";position:absolute;left:-12%;width:78%;bottom:0;height:15cqh;background:#f7e2bb;border-radius:50% 50% 0 0/100% 100% 0 0}
+#telon .tMar::after{content:"";position:absolute;right:-12%;width:72%;bottom:0;height:10cqh;background:#f1d29c;border-radius:50% 50% 0 0/100% 100% 0 0}
+#telon .tMar span{position:absolute;z-index:1;line-height:1}
+#telon .tMar .palma{left:9%;bottom:6cqh;font-size:22cqw;filter:brightness(0);opacity:.13}
+#telon .tMar .vela{right:16%;bottom:13cqh;font-size:14cqw;filter:brightness(0) invert(1);opacity:.75;animation:flota 2.2s ease-in-out infinite alternate}
+@media (max-height:740px){#cafe .abajoC{bottom:max(6px, env(safe-area-inset-bottom));height:62px}}
+@media (max-height:640px){#cafe .abajoC{height:56px}#modoBtn,#batidorBtn{width:58px}}

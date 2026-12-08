@@ -6,35 +6,89 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
 ## Reglas
 - **Todo en español:** textos del juego, comentarios del código, mensajes de commit y respuestas al dueño del proyecto.
 - **Diseño propio.** Se pueden usar ideas y mecánicas de otros juegos (por ejemplo metas diarias, pase de temporada, minijuegos o turbo), pero **nunca** copiar sus nombres, personajes, dibujos, textos ni pantallas.
-- **No romper las partidas guardadas.** La partida vive en `localStorage` con la clave `cafeteria_v2` (constante `GUARDADO`) y lleva su número de formato (`S.formato`). Si cambia cómo se guarda algo en `S`: sube `FORMATO_PARTIDA` en `juego.js` y agrega al final de `leerPartida()` el paso `if (g.formato < N) { … }` que pasa lo viejo a lo nuevo.
-- **Sube el número de versión en cada cambio que se publique.** Es la constante `VERSION` al principio del `<script>` y se ve en el perfil. Antes de elegir el número, revisa cuál tiene `main`: nunca se repite uno.
+- **No romper las partidas guardadas.** La partida vive en `localStorage` con la clave `cafeteria_v2` (constante `GUARDADO`) y lleva su número de formato (`S.formato`). Si cambia cómo se guarda algo en `S`: sube `FORMATO_PARTIDA` en `js/base.js` y agrega al final de `leerPartida()` (`js/partida.js`) el paso `if (g.formato < N) { … }` que pasa lo viejo a lo nuevo.
+- **Sube el número de versión en cada cambio que se publique.** Es la constante `VERSION` al principio de `config.js` y se ve en el perfil. Antes de elegir el número, revisa cuál tiene `main`: nunca se repite uno.
 - **Pantallas con esquinas curvas (iPhone, iPad).** El juego usa `viewport-fit=cover`: todo lo que va pegado abajo o a los lados debe dejar libre `env(safe-area-inset-*)`.
 - **Cuidado con los "glitches".** Al dueño no le gustan los parpadeos ni las cosas que saltan. Para redibujar listas (clientes, tablero, minijuego) usa `parchar()`, que cambia solo lo que cambió. No reemplaces todo con `innerHTML`.
 
 ## Cómo está hecho
 Sin librerías ni compilación: se abren tal cual en el navegador.
-- `index.html`: solo el esqueleto de la pantalla. Carga, en este orden, `estilos.css`, `dibujos.js`, `config.js` y `juego.js`.
-- `estilos.css`: cómo se ve todo.
+- `index.html`: solo el esqueleto de la pantalla. Carga, en este orden, los estilos de `css/`, `dibujos.js`, `config.js` y los archivos de `js/` (v2.57: antes eran un solo `estilos.css` y un solo `juego.js`).
 - `config.js`: **los datos del juego**. Aquí se agregan, cambian o quitan objetos (`CADENAS`), generadores, especiales, clientes, pedidos, metas, minijuego (`MINI_FASES`), pase (`PASE`), tareas y tienda. También está `VERSION`.
-- `juego.js`: cómo funciona. El estado está en `S`; `guardar()` lo guarda y `dibujar()` pinta la pantalla.
-- `dibujos.js`: lista de los dibujos que hay en `imagenes/` (no se edita a mano). Las imágenes se ponen con `pic(id, emoji)`: si el id no está en la lista, se ve el emoji.
+- `js/`: cómo funciona, repartido por temas (mapa abajo). El estado está en `S`; `guardar()` lo guarda y `dibujar()` pinta la pantalla.
+- `css/`: cómo se ve, repartido por temas (mapa abajo).
+- **El orden de `index.html` importa.**
+  - `js/` son scripts comunes (no módulos): todo lo de arriba de un archivo se ve desde los demás. Una función se puede llamar desde cualquier archivo, pero lo que corre apenas se carga un archivo (constantes calculadas, `addEventListener` sueltos) solo ve lo de los archivos anteriores. El arranque está en `inicio.js`, que va último.
+  - `css/`: con la misma fuerza, gana la regla que va después. `pantallas.css` va al final porque corrige lo de antes. Si mueves una regla a otro archivo, revisa que no cambie cuál gana.
+  - Archivo nuevo en `js/` o `css/`: agrégalo en `index.html` en su lugar (`.gitignore` ya publica las dos carpetas enteras).
+- `dibujos.js`: lista de los dibujos que hay en `imagenes/` (no se edita a mano). Las imágenes se ponen con `pic(id, emoji)`: si el id no está en la lista, se ve el emoji. Para la ruta de un dibujo usa `archivoDe(id)` (sabe si es `.webp` o `.png`); no escribas `imagenes/…png` a mano.
 - `herramientas/dibujos.py`: **cada vez que agregas, cambias o borras un dibujo** corre `python herramientas/dibujos.py` (rearma la lista). Con archivos nuevos (`python herramientas/dibujos.py nuevo.png`) además los achica a 256 px y los guarda como WebP liviano (necesita Pillow).
 - `README.md`: guía para el dueño con recetas (agregar comidas, clientes, dibujos, precios, quitar cosas, probar, publicar). **Si cambias cómo se edita algo, actualiza su receta.**
 - `.gitignore` es una lista de lo que se publica: si creas un archivo nuevo para el juego, agrégalo ahí con `!/nombre`.
-- `imagenes/`: dibujos PNG y JPG (ya comprimidos; si agregas nuevos, comprímelos).
+- `imagenes/`: solo los dibujos que el juego usa. Casi todos en WebP (v2.57: pesan la mitad que los PNG y se ven igual); quedan unos pocos PNG que en WebP no achicaban. Si agregas uno, pásalo por `herramientas/dibujos.py`.
+- `taller/` (solo en la PC, no se publica): dibujos viejos de respaldo, plantillas del salón y sus scripts, la lista de dibujos y `guia-mundo/` (ideas para el mundo de la cafetería). Ver `taller/LEEME.md`.
 - `icono/` y `manifest.webmanifest`: ícono y datos para instalar el juego como app.
 - `sw.js`: copia para jugar sin internet (si el navegador no deja guardar la copia, todo sale igual desde internet). La página siempre se pide primero a internet (sin la copia del navegador, porque GitHub Pages la guarda 10 minutos); si no hay internet, se usa la copia guardada.
   - Los dibujos salen al instante de la copia guardada; por detrás se pregunta si cambiaron y, si cambió uno, el service worker avisa y la página lo cambia en pantalla.
-  - Además, `revisarVersion()` en `index.html` pregunta la versión al abrir el juego y al volver a él: si `VERSION` cambió, guarda la partida y recarga sola.
-- Pantalla de carga (v2.55): la dedicatoria a Majo dura 1,7 s; después la barra sigue la descarga de verdad. `archivosDelJuego()` junta todos los dibujos (cadenas, generadores, especiales, clientes, interfaz y los `url()` de `estilos.css`) y `cargarTodo()` los baja de 6 en 6, más la letra. El juego abre cuando todo está listo (máximo 25 s, por si falla internet). Si agregas un dibujo que se usa fuera de esas listas, súmalo en `archivosDelJuego()`.
+  - La copia se llama `cafeteria2` (v2.57, al pasar a WebP); al activarse borra las copias con otro nombre. Si algún día cambian casi todos los archivos de golpe, sube el número.
+  - Además, `revisarVersion()` en `js/inicio.js` pregunta la versión al abrir el juego y al volver a él: si `VERSION` cambió, guarda la partida y recarga sola.
+- Pantalla de carga (v2.55): la dedicatoria a Majo dura 1,7 s; después la barra sigue la descarga de verdad. `archivosDelJuego()` (`js/inicio.js`) junta todos los dibujos (cadenas, generadores, especiales, clientes, interfaz, las personas y piezas de la cafetería `cuerpo_*`/`mundo_*` y los `url()` de `css/`) y `cargarTodo()` los baja de 6 en 6, más la letra. El juego abre cuando todo está listo (máximo 25 s, por si falla internet). Si agregas un dibujo que se usa fuera de esas listas, súmalo en `archivosDelJuego()`.
 - Tablero de 7×9 en todos los aparatos (las partidas viejas de 8×8 del iPad se pasan solas en `cambiarTablero()`).
 - En tableta (`TABLETA`, clase `tableta` en `<html>`) el juego se arma a 960 de alto (ancho de 600 a 760, según la pantalla, para llenarla de lado a lado) y se agranda parejo (`escalar()`); los clientes miden 154 px de alto y 150 de ancho fijo (nunca se aprietan; los que no caben se ven deslizando), así el tablero ocupa casi dos tercios de la pantalla.
-- En teléfono (`html:not(.tableta)` en `estilos.css`) el tablero ocupa casi todo el ancho. Los clientes son altos (146 px, suben casi hasta la barra de arriba) y de ancho fijo (112 px): al lado de las 3 tarjetas, que van una al lado de la otra, se ve uno entero y el siguiente se asoma; los demás se ven deslizando.
+- En teléfono (`html:not(.tableta)` en `css/clientes.css`) el tablero ocupa casi todo el ancho. Los clientes son altos (146 px, suben casi hasta la barra de arriba) y de ancho fijo (112 px): al lado de las 3 tarjetas, que van una al lado de la otra, se ve uno entero y el siguiente se asoma; los demás se ven deslizando.
 - **Regla de tamaño de las personas:** en la fila de clientes los bustos se igualan con `cara` en `CLIENTES` (achica el busto; 1 = igual). En la cafetería, los que están igual tienen los ojos a la misma altura del piso (el dueño lo pidió así: que todos se vean del mismo alto): `altoPersona()` usa `OJOS_ALTO` (de pie, en silla, en el piso) y los `ojos` medidos en cada dibujo de `PERSONAS`. Nunca pongas un alto a mano.
 - Tarjetas de eventos: miden el 62 % del alto de los clientes (`--h` en `#eventos`). Van pegadas a la esquina izquierda y los clientes empiezan justo donde terminan: `medirEventos()` mide `#eventos` de verdad y pone `--anchoEv` (nunca tapan una bandeja). Sin regalos ni libreta, `#colIzq` no ocupa sitio.
 - Cada pedido trae como máximo 3 comidas, cada una de una cadena distinta (nunca la misma dos veces). En la bandeja cada comida ocupa un tercio y mide lo mismo con 1, 2 o 3 (`--tam` y `cqw` en `.cliente .obj`; no uses `--t` ahí: es el retraso de la animación de llegada).
 
-## Lo que ya tiene el juego (v2.22)
+## Mapa: dónde está cada cosa
+Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dice en su primera línea qué tiene.
+
+**`js/`** (en el orden en que se cargan)
+| Archivo | Qué tiene |
+|---|---|
+| `base.js` | Atajos (`$`), `S`, `GUARDADO`, `FORMATO_PARTIDA`, `pic()`, `xpIco()`, sonidos (`SON`), `parchar()` |
+| `partida.js` | Estado nuevo, `AVATARES`, `MARCOS`, `guardar()`, `leerPartida()` (migraciones), `cargar()`, energía, `nuevoPedido()` |
+| `clientes.js` | Fila de clientes (quién llega, servir, ordenar), caja de regalos, libreta (`#colIzq`), `medirEventos()` |
+| `tablero.js` | Unir, generar, especiales, cofres, vender y deshacer |
+| `dibujo.js` | `dibujar()`, barra de arriba, casillas, vuelos (`recursoVuela`, `enVuelo`, `enCamino`), `escalar()`, la guía |
+| `nivel.js` | Ventana de subir de nivel y `medir()` (tamaño del tablero) |
+| `toques.js` | Arrastrar y tocar en el tablero, la pista |
+| `cadena.js` | Ventana de una cadena y ficha de un objeto |
+| `tareas.js` | Tareas, elegir color de un adorno, `dibujarDeco()` |
+| `cafeteria.js` | Salón isométrico: `SITIOS`, `OJOS_ALTO`, `PERSONAS`, `MESITAS`, `altoPersona()`, cámara y `cambiarModo()` |
+| `tienda.js` | Tienda |
+| `perfil.js` | Perfil de jugador, `caritaRieSVG`, ventana de la sesión |
+| `nube.js` | Entrar, subir y bajar la partida (`avanceDe`) |
+| `inventario.js` | Inventario (`invSVG`) |
+| `resenas.js` | Ronda de reseñas y clientes con prisa |
+| `dias.js` | Metas del día, regalo diario, hora feliz, falta energía |
+| `camino.js` | Novedades de cada nivel (`avisosDeNivel`), línea y camino de niveles |
+| `minijuego.js` | Eventos con reloj y el minijuego Tesoros de la marea |
+| `pase.js` | Pase de temporada |
+| `inicio.js` | Precarga (`archivosDelJuego`, `cargarTodo`), arranque, `revisarVersion()`, pantalla de carga |
+
+**`css/`** (en el orden en que se cargan)
+| Archivo | Qué tiene |
+|---|---|
+| `base.css` | Colores (`:root`), `#app`, fondo de los lados, `.pic` (dibujo o emoji), burbuja de energía, globo del cofre |
+| `arriba.css` | Mar, foto, barra de recursos, carita y turbo, vuelos, anuncio de ronda nueva |
+| `clientes.css` | Fila de clientes, bandejas, pedidos especiales, prisa, ventana de reseñas. **Medidas «Teléfono:» e «iPad:»** |
+| `tablero.css` | Casillas, generadores, especiales, barra de información, vender, avisos |
+| `ventanas.css` | Marco, cinta, ✕, `#panel`, ventana de cadena, guía, nivel |
+| `tareas.css` | Botón y ventana de tareas, elegir color |
+| `dias.css` | Metas, regalo diario, falta energía |
+| `camino.css` | Camino de niveles |
+| `minijuego.css` | Minijuego |
+| `pase.css` | Pase |
+| `inventario.css` | Inventario |
+| `perfil.css` | Perfil, muy buenas reseñas, sesión |
+| `tienda.css` | Tienda |
+| `vida.css` | Movimientos y brillos (`@keyframes`) |
+| `cafeteria.css` | Cafetería grande: salón, personas, mariposas, botones de abajo |
+| `inicio.css` | Dedicatoria, portada y barra de carga |
+| `pantallas.css` | Teléfonos bajitos y movimiento reducido (va último a propósito) |
+
+## Lo que ya tiene el juego
 - Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
 - Novedades una por nivel (v2.50, la lista está en config.js junto a `FILA_POR_NIVEL`): 2 minijuego, 3 naranjo, 4 reseñas, 5 arrecife, 6 pedidos especiales, 7 pesca, 8 4.º cliente, 9 acuático, 10 turbo x2, 11 prisa, 13 turbo x4. Cada novedad sale en la ventana de nivel y en el camino (`avisosDeNivel`).
 - Íconos redondos arriba:
@@ -69,7 +123,7 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
 - **Pruebas automáticas:** `python pruebas/probar.py` (la primera vez: `python -m pip install playwright` y `python -m playwright install chromium`). Abre el juego, juega 500 jugadas al azar y revisa pedidos, guardado, partida vieja, tarjetas y bandejas en teléfono y iPad. Las capturas quedan en `pruebas/capturas/`.
   - GitHub las corre solo en cada pull request y en cada cambio de `main` (`.github/workflows/pruebas.yml`); si fallan, sale en rojo. Si agregas algo nuevo al juego, agrega su prueba en `pruebas/probar.py`.
 1. Para verlo a mano: sirve la carpeta con `python3 -m http.server 8766` y abre `http://localhost:8766/`.
-2. Revisa la sintaxis antes de publicar: `node --check config.js` y `node --check juego.js`.
+2. Revisa la sintaxis antes de publicar: `for f in config.js sw.js js/*.js; do node --check $f; done` (en bash).
 3. Prueba en teléfono y en iPad (con Playwright: por ejemplo `devices['iPhone 13']`, `devices['iPhone SE']` y `devices['iPad (gen 7)']`) y mira capturas de pantalla.
 4. Juega al azar varios cientos de jugadas y confirma que no hay errores en la consola.
    - Al probar con clics, primero cierra las ventanas abiertas (por ejemplo "¡Subiste de nivel!"). Si no, el clic espera y parece que el juego falla.

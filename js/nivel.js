@@ -1,0 +1,62 @@
+// La Cafetería · premio al subir de nivel.
+// ---------- Premio al subir de nivel ----------
+// Si en este nivel llega un generador nuevo, se avisa en la ventana del premio
+// Ventana de nivel (diseño propio con marco de mar): estrella con el nivel, lo nuevo en recuadros, premios en casillas y Recoger
+function mostrarPremio() {
+  if (!S.premios || $('estilo').classList.contains('ver')) return;
+  SON.nivel();
+  // Si subió varios niveles de una vez, se muestran los regalos de todos (los mismos que da «Recoger»)
+  const n = S.premios, niveles = Array.from({ length: n }, (_, k) => S.nivel - n + 1 + k), cuenta = new Map();
+  niveles.flatMap(nv => regalosDeNivel(nv)).forEach(o => { const id = datos(o).id; cuenta.set(id, { o, n: (cuenta.get(id)?.n || 0) + 1 }); });
+  const avisos = niveles.flatMap(avisosDeNivel).map(a => `<div class="nvAviso"><span class="ico">${a.ico}</span><div><small>${a.etq}</small><b>${a.tit}</b>${a.txt}</div></div>`).join('');
+  const casilla = (h, q) => `<div class="nvPremio">${h}<b>${q}</b></div>`;
+  $('premio').innerHTML = `<div class="escalaNv"><div class="caja ventanaNv"><div class="estrella"><span>${S.nivel}</span></div>
+    <div class="nvEtq">Subiste al nivel ${S.nivel}</div>
+    <h2>¡Muy buenas reseñas!</h2><div class="sub">¡Tus clientes están felices!</div>
+    ${avisos}
+    <div class="nvTit">Tus recompensas</div>
+    <div class="regalos">${casilla(pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL * n)}${casilla(pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL * n)}${[...cuenta.values()].map(x => casilla(picDe(x.o), '×' + x.n)).join('')}</div>
+    <button class="recoger">Recoger</button></div></div>`;
+  $('premio').classList.add('ver');
+  ajustarPremio();
+}
+// La ventana mide siempre como el diseño (355 de ancho); si no cabe (iPhone SE, o muchos premios juntos), se achica entera
+function ajustarPremio() {
+  const w = $('premio').querySelector('.escalaNv'); if (!w) return;
+  const caja = w.firstElementChild, P = $('premio');
+  const k = Math.min(1, (P.clientWidth - 16) / caja.offsetWidth, (P.clientHeight - 16) / (caja.offsetHeight + 60));
+  w.style.transform = k < 1 ? `scale(${k})` : '';
+}
+addEventListener('resize', ajustarPremio);
+$('premio').addEventListener('click', e => {
+  if (!e.target.closest('.recoger')) return;
+  for (let nv = S.nivel - S.premios + 1; S.premios > 0; S.premios--, nv++) {
+    S.energia += ENERGIA_POR_NIVEL; S.diamantes += DIAMANTES_POR_NIVEL;
+    S.regalos.push(...regalosDeNivel(nv, true));
+  }
+  $('premio').classList.remove('ver'); SON.une(); dibujar();
+  aviso('Tus regalos están arriba a la izquierda 🎁<br>Tócalos para sacarlos');
+});
+$('guia').addEventListener('click', e => { if (e.target.closest('.ok')) guia('ok'); });
+// Cada toque a la caja de regalos pone uno en el tablero
+$('regalos').addEventListener('click', () => {
+  if (!S.regalos.length) return;
+  const k = vecinaLibre(rc(Math.floor(FILAS / 2), Math.floor(COLS / 2)));
+  if (k < 0) { SON.error(); return aviso('El tablero está lleno.<br>Une o vende algo'); }
+  const r0 = $('regalos').getBoundingClientRect();
+  S.b[k] = S.regalos.shift(); S.manoVista = true;
+  SON.sale(); dibujar();
+  $('regalos').animate([{ scale: '1' }, { scale: '.8' }, { scale: '1.1' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
+  // Sale volando de la caja hasta su casilla y aterriza
+  celdaEl(k).classList.add('llega');
+  vuela(picDe(S.b[k]), r0, celdaEl(k).getBoundingClientRect(), { dur: 520, arco: 60 }).then(() => {
+    const c = celdaEl(k); if (!c) return;
+    c.classList.remove('llega'); c.classList.add('aterriza'); chispas(k);
+  });
+});
+
+function medir() {
+  const z = $('zona'), w = z.clientWidth - 12, h = z.clientHeight - 22;  // quita el relleno de #zona (16 arriba, 6 abajo)
+  const cell = Math.floor(Math.min((w - 6 - (COLS - 1)) / COLS, (h - 6 - (FILAS - 1)) / FILAS));  // 3 de relleno por lado y 1 de línea
+  document.documentElement.style.setProperty('--cell', Math.max(24, cell) + 'px');
+}
