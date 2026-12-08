@@ -9,7 +9,7 @@
    TYPE: Fredoka redondeada para todo */
 :root{--cell:52px;--mar:#17808f;--mar2:#0e5866;--madera:#9a5c31;--madera2:#6e3c1b;--arena:#f8e8cb;--arena2:#f1dcb6;--coral:#ff6b57;--tinta:#4a2a14;--turq:#1fb5a6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:var(--mar2);font-family:Fredoka,"Baloo 2",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tinta);overflow:hidden;touch-action:none}
+html,body{font-variant-ligatures:none;margin:0;height:100%;background:var(--mar2);font-family:Fredoka,"Baloo 2",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tinta);overflow:hidden;touch-action:none}
 button{font-family:inherit}
 #app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1c8c9b,var(--mar2) 75%);overflow:hidden;box-shadow:0 0 40px #0006}
 /* iPad acostado o pantalla ancha: a los lados se ve el parque, oscurecido, en vez de un color plano */
@@ -59,10 +59,10 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #tienda{background:linear-gradient(#fff,#f6ecdc);border:2px solid #fff;border-radius:12px;width:40px;height:40px;font-size:24px;cursor:pointer;box-shadow:0 3px 0 #0003;flex:0 0 auto;padding:3px}
 /* Botones redondos arriba: a la izquierda la hora feliz; a la derecha caritas del nivel y turbo */
 #filaNivel{position:relative;z-index:3;height:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 2px 0 30px}
-#filaNivel .grupo{display:flex;align-items:flex-start;gap:8px}
+#filaNivel .grupo{display:flex;align-items:flex-start;gap:5px}
 #app.cafe #filaNivel{pointer-events:auto}
-.redondo{position:relative;flex:0 0 auto;width:36px;height:36px;margin-top:5px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
-.redondo .ico{width:26px;height:26px;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 1px #0004)}
+.redondo{position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.redondo .ico{width:23px;height:23px;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 1px #0004)}
 .redondo>b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:30px;padding:0 4px;border-radius:7px;background:#1d2b37d9;color:#fff;font-size:10.5px;font-weight:700;line-height:14px;text-align:center;white-space:nowrap}
 #nivelBtn{background:linear-gradient(#ffe07a,#f5a623)}
 #nivelBtn.sube{animation:pillSalta .35s ease-out}
@@ -97,7 +97,7 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 .tarjeta.bloq{filter:grayscale(1) drop-shadow(0 3px 2px #0004);opacity:.85}
 .tarjeta.sube{animation:pillSalta .35s ease-out}
 /* Turbo de los generadores: cuadradito como un botón, x1 gris, x2 azul, x4 naranja */
-#turboBtn{display:block;position:relative;flex:0 0 auto;width:36px;height:36px;margin-top:5px;padding:0;border-radius:11px;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;color:#fff;-webkit-text-stroke:3px #0005;paint-order:stroke fill;background:linear-gradient(#8a98a4,#5d6a75)}
+#turboBtn{display:block;position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:10px;border:2px solid #fff;box-shadow:0 3px 0 #0003;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;color:#fff;-webkit-text-stroke:3px #0005;paint-order:stroke fill;background:linear-gradient(#8a98a4,#5d6a75)}
 #turboBtn.x2{background:linear-gradient(#5fd0ff,#2a8ee0)}
 #turboBtn.x4{background:linear-gradient(#ff9a5a,#e0452f);box-shadow:0 3px 0 #0003,0 0 10px 2px #ffb21f99}
 /* ¡Combo! cuando se une rápido una vez tras otra */
@@ -400,7 +400,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
   #escena::before{height:12px}#escena::after{top:12px;height:8px}
   .pill{height:32px;font-size:15px}.pill .ico{width:22px;height:22px;font-size:18px}
   #avatar{width:42px;height:42px;padding:3px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:34px;height:34px;font-size:20px}
-  .redondo,#turboBtn{width:32px;height:32px;margin-top:4px}.redondo .ico{width:22px;height:22px;font-size:18px}#turboBtn{font-size:13px}
+  .redondo,#turboBtn{width:28px;height:28px;margin-top:3px}.redondo .ico{width:20px;height:20px;font-size:16px}#turboBtn{font-size:12px}
   .cliente .cara .emo{margin-bottom:0}
   #info{height:56px;padding:4px 6px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}
   #info .tit{font-size:14px}#info .txt span{font-size:11px;line-height:1.15}
@@ -486,8 +486,10 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente.llega .cara{animation:llegaCli .55s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:var(--t)}
 @keyframes llegaCli{from{transform:translateY(45%);opacity:0}}
 .cliente.llega .obj{animation:pop .35s ease-out both;animation-delay:calc(var(--t) + .35s)}
-.cliente .dice{position:absolute;right:2px;top:2px;z-index:4;background:#fff;color:var(--mar);border-radius:12px;padding:3px 8px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 0 #0002,0 2px 6px #0002;transform-origin:20% 100%;pointer-events:none;animation:dice 2.6s ease-out both;animation-delay:var(--t)}
-.cliente .dice::after{content:"";position:absolute;left:10px;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+/* El globo va abajo a la izquierda, a la altura de los hombros: arriba lo tapaban la carita y el turbo */
+.cliente .dice{position:absolute;left:0;bottom:50px;z-index:4;background:#fff;color:#123f4a;border:2px solid #0e58662e;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:700;max-width:60%;width:max-content;white-space:normal;text-align:center;line-height:1.1;box-shadow:0 3px 0 #0003,0 3px 8px #0003;transform-origin:20% 0;pointer-events:none;animation:dice 2.6s ease-out both;animation-delay:var(--t)}
+.cliente .dice::after{content:"";position:absolute;left:14px;top:-7px;border:6px solid transparent;border-bottom-color:#fff;border-top:0}
+html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 @keyframes dice{0%{transform:scale(0);opacity:0}12%{transform:scale(1.12);opacity:1}20%{transform:scale(1)}88%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:0}}
 /* Anillo suave donde se toca */
 .toque{position:fixed;z-index:53;pointer-events:none;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%) scale(.4);opacity:.9;animation:toque .38s ease-out forwards}
