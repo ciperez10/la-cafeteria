@@ -1151,12 +1151,12 @@ const SITIOS = { mostrador: [6, 4.4, 88], toldo: [8, 0, 190], luces: [0, 4, 172]
   plantas: [0.9, 0.9, 62, 1], pizarra: [0, 2.6, 148], gato: [5.2, 6.4, 46, 1], radio: [3.8, 0.3, 158], conchas: [5.3, 3.9, 104], sombrilla: [1.6, 12.6, 92, 1],
   campana: [7.8, 3.8, 104], pinata: [8.5, 7, 250], salvavidas: [11, 0, 140], flores: [12.8, 10.6, 50, 1], guitarra: [0.5, 9.6, 60, 1], palmera: [13.4, 1.6, 150, 1], gaviotas: [9, 0, 205] };
 // Muñecos de cuerpo entero: dónde pisan (u, v) y el tamaño de su cara en el dibujo.
-// REGLA DE TAMAÑO: todos tienen la cabeza del mismo tamaño en el salón (los niños, un poco más chica), aunque
+// REGLA DE TAMAÑO: todos tienen la cabeza del mismo tamaño en el salón (los niños, más chica), aunque
 // cada dibujo venga de otro tamaño o con otras proporciones. Así nadie se ve gigante ni pequeñito.
 //   cara: de las pupilas a la barbilla, en px del dibujo, dividido entre el alto del dibujo
 //         (ej.: 39 px en un dibujo de 520 de alto → 39 / 520). Para uno nuevo, mídelo igual.
 //   sentado / nino: solo cambian la sombra del piso y, en los niños, el tamaño de la cabeza.
-const CARA_MUNDO = 13, CARA_NINO = .85;
+const CARA_MUNDO = 13, CARA_NINO = .72;  // niños: cabeza al 72 %, así al lado de un adulto se ven niños (Sofi, sentada en el piso)
 const PERSONAS = [
   { id: 'jugadora', u: 6.4, v: 2.4, cara: 36 / 520 },   // Majo detrás del mostrador
   { id: 'cliente_2', u: 1.8, v: 9.7, cara: 60 / 520, sentado: 1 },  // Don Pedro con su cafecito
