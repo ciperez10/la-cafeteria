@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.49 · 8 dic 2026';
+const VERSION = '2.50 · 8 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -93,7 +93,7 @@ const PEDIDOS_POR_NIVEL = [
   { desde: 28, cant: [2, 3, 3],    min: 5, max: 9 },
 ];
 // Pedido especial: desde este nivel, 1 de cada 4 clientes pide algo más alto de lo normal y paga diamantes
-const ESPECIAL_DESDE = 5;
+const ESPECIAL_DESDE = 6;
 // ---------- Dificultad: que no sea ni muy fácil ni imposible ----------
 // Cada pedido cuesta cierta energía en armarse (aprox.). Hay 3 tipos:
 //   fácil  = victoria rápida (siempre hay al menos uno en la fila)
@@ -116,21 +116,25 @@ const PROPINA_PROB = 0.08;
 // al 30 en ~5 semanas y al 40 en ~3 meses (como en el juego que le gusta a Majo). Súbelo para que sea más lento.
 const CARITAS_POR_NIVEL = n => Math.round(6 + 4 * n + n * n + Math.pow(n, 3.2) / 150);
 // Clientes en la fila según el nivel: al empezar solo 2, y van llegando más al subir (en el celular se ven 3 a la vez)
+// Lo nuevo llega poco a poco, una cosa por nivel (v2.50):
+//   1 colmado y espresso · 2 Tesoros de la marea · 3 naranjo y 3.er cliente · 4 reseñas · 5 arrecife · 6 pedidos especiales 💎
+//   7 pesca · 8 4.º cliente · 9 acuático · 10 turbo x2 · 11 clientes con prisa · 13 turbo x4 · 15 5.º cliente
 const FILA_POR_NIVEL = [{ desde: 1, n: 2 }, { desde: 3, n: 3 }, { desde: 8, n: 4 }, { desde: 15, n: 5 }];
-// Turbo de los generadores: desde este nivel cada toque puede gastar 2 o 4 de energía para sacar cosas 1 o 2 niveles más altas
-const TURBO_DESDE = 6, TURBOS = [1, 2, 4];
+// Turbo de los generadores: cada toque puede gastar 2 o 4 de energía para sacar cosas 1 o 2 niveles más altas.
+// El x2 se abre en TURBO_DESDE y el x4 más tarde, en TURBO4_DESDE (v2.50: antes llegaban los dos juntos en el nivel 6)
+const TURBO_DESDE = 10, TURBO4_DESDE = 13, TURBOS = [1, 2, 4];
 // Hora feliz (se gana con el cofre de las metas del día y el 7.º día de la racha): cada pedido servido da energía extra
 const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 5;
 // Ronda de reseñas 😊 (desde RESENA_DESDE): algunos pedidos traen reseñas (la carita morada en sus premios). Se llenan en el botón de la carita.
 // Al llenar la ronda se cobra cuando quieras: trae cosas de lo que piden los clientes en ese momento (llegan a la caja de regalos).
 // Cada ronda pide 1 reseña más (de 6 a 12) y trae 1 cosa más (de 7 a 12). Cada 3.ª ronda es súper: si se llena a tiempo, trae 60 % más.
-const RESENA_DESDE = 3;
+const RESENA_DESDE = 4;
 const RESENA_PROB = { facil: .3, normal: .45, reto: 1 }, RESENA_CANT = { facil: 1, normal: 1, reto: 2 };
 const RESENA_META = r => Math.min(12, 6 + r);
 const RESENA_PREMIO = r => Math.min(12, 7 + r);
 const RESENA_SUPER = { cada: 3, minutos: 120, extra: 1.6 };
 // Cliente con prisa ⏰ (desde PRISA_DESDE): a veces llega uno con reloj (uno a la vez). Paga más y trae 2 reseñas; si se acaba el tiempo, se va.
-const PRISA_DESDE = 6, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { monedas: 1.5, diamantes: 2, resenas: 2 };
+const PRISA_DESDE = 11, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { monedas: 1.5, diamantes: 2, resenas: 2 };
 // Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar. Una sola serie (los flotadores) en 4 fases:
 // cada fase pide un flotador más alto (llave); lo que sobra pasa a la reserva 🎒 de la fase siguiente.
 const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, MINI_COMPRA = { gotas: 10, diamantes: 3 };
