@@ -117,8 +117,8 @@ Para verlo a mano: `python -m http.server 8766` y abre http://localhost:8766/
 ## Publicar
 
 1. Sube el número `VERSION` en `config.js`. Nunca se repite: mira cuál tiene `main`.
-2. Trabaja en una rama nueva, súbela y abre un *pull request* hacia `main`.
-3. Acéptalo («Merge pull request»). GitHub Pages publica solo en 1 o 2 minutos.
+2. Cambios normales: súbelos directo a `main`. GitHub Pages publica en menos de un minuto y las pruebas corren solas después; si salen en rojo, se arregla o se deshace.
+3. Cambios grandes (cómo se guarda la partida, la nube): rama nueva y *pull request* hacia `main`; acéptalo («Merge pull request») cuando las pruebas salgan en verde.
 4. El juego se actualiza solo en los teléfonos al abrirlo: revisa la versión y recarga.
 
 Si creas un **archivo nuevo** para el juego, agrégalo a `.gitignore` con `!/nombre`. Ese archivo es la lista de lo que se publica; lo que no está ahí se queda solo en la PC.

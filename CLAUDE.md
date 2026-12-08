@@ -73,9 +73,10 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
    - Al probar con clics, primero cierra las ventanas abiertas (por ejemplo "¡Subiste de nivel!"). Si no, el clic espera y parece que el juego falla.
 
 ## Cómo publicar
-1. Trabaja en una rama nueva, nunca directo en `main`.
-2. Sube la rama y abre un pull request hacia `main`.
-3. El dueño lo acepta con "Merge pull request", y GitHub Pages publica solo en 1 o 2 minutos.
+Decisión del dueño (8 dic 2026), para que cada cambio salga rápido:
+1. **Cambios normales: directo a `main`** (commit y push). GitHub Pages publica en unos 40 s. Las pruebas de GitHub corren igual después del push: revisa que salgan en verde y, si fallan, arregla o deshaz (`git revert`) enseguida.
+2. **Cambios grandes** (la forma de guardar la partida / `FORMATO_PARTIDA`, la nube, migraciones): rama nueva + pull request, esperar las pruebas en verde y después unirlo.
+3. Ya no se actualiza el artefacto de claude.ai: Majo juega en la página de GitHub.
 4. Si la publicación se queda trabada en GitHub (en la pestaña Actions, "pages build and deployment" en cola mucho tiempo), un commit nuevo en `main` la vuelve a lanzar.
 
 ## Para cambiar entre la PC y la nube
