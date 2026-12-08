@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.33 · 7 dic 2026';
+const VERSION = '2.34 · 8 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -261,11 +261,12 @@ const CLIENTES = [
   { id: 'cliente_2', nombre: 'Don Pedro',     emo: '👨🏾‍🦳' },
   { id: 'capitan',   nombre: 'Capitán Beto',  emo: '🧔🏽' },
   { id: 'christian', nombre: 'Christian',     emo: '👨🏽‍🦱' },
-  // Nuevas (dic 2026): siempre se agregan al final, así los pedidos guardados no cambian de cliente
-  { id: 'yaneth',    nombre: 'Yaneth',        emo: '👩🏽‍🦱' },
-  { id: 'fiorella',  nombre: 'Fiorella',      emo: '👩🏽' },
-  { id: 'laura',     nombre: 'Laura Valeria', emo: '👩🏻' },
-  { id: 'gabriella', nombre: 'Gabriella',     emo: '👱🏽‍♀️' },
+  // Nuevas (dic 2026): siempre se agregan al final, así los pedidos guardados no cambian de cliente.
+  // cara: achica el busto (1 = igual) cuando el dibujo viene más de cerca, así todas las caras se ven del mismo tamaño
+  { id: 'yaneth',    nombre: 'Yaneth',        emo: '👩🏽‍🦱', cara: .86 },
+  { id: 'fiorella',  nombre: 'Fiorella',      emo: '👩🏽', cara: .9 },
+  { id: 'laura',     nombre: 'Laura Valeria', emo: '👩🏻', cara: .92 },
+  { id: 'gabriella', nombre: 'Gabriella',     emo: '👱🏽‍♀️', cara: .86 },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
 // Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).

@@ -45,7 +45,10 @@ Lo que no tiene dibujo se ve con su emoji.
 
 ### Agregar un cliente
 1. En `config.js` → `CLIENTES`, agrega `{ id: 'luis', nombre: 'Luis', emo: '👨🏽' }`.
+   - Siempre al **final** de la lista (los pedidos guardados apuntan a su lugar).
+   - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
 2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
+   - Para que salga en la cafetería, agrégalo en `juego.js` → `PERSONAS` con dónde pisa y su `cara` (de las pupilas a la barbilla en el dibujo, dividido entre el alto del dibujo). Con eso el juego le pone la cabeza del mismo tamaño que a los demás; si es niño, agrega `nino: 1`, y si está sentado, `sentado: 1`.
 3. Corre `python herramientas/dibujos.py`.
 
 ### Cambiar qué piden los clientes

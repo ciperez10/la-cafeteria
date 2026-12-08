@@ -706,8 +706,8 @@ function dibujar(animar = -1) {
   const antesX = [...$('clientes').children].map(el => el.getBoundingClientRect().left);
   parchar($('clientes'), S.pedidos.map((p, k) => {
     const q = p ? p.q : saliendo[k], cl = CLIENTES[q];
-    if (!cl) return `<div class="cliente vacio"><div class="bandeja"><div class="espera">…</div></div></div>`;
-    const cara = `<div class="cara${cl.voltear ? ' voltear' : ''}" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s">${pic(cl.id, cl.emo)}</div>`;
+    if (!cl) return `<div class="cliente vacio"><div class="cara">${pic('christian', '👤')}</div><div class="bandeja"><div class="espera">Ya viene alguien</div></div></div>`;
+    const cara = `<div class="cara${cl.voltear ? ' voltear' : ''}" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${pic(cl.id, cl.emo)}</div>`;
     if (!p) return `<div class="cliente sale">${cara}<div class="bandeja"></div></div>`;
     const lg = llegadas[k] && Date.now() - llegadas[k].desde < 2600 ? llegadas[k] : null;
     const llega = lg ? ` llega" style="--t:${((lg.desde - Date.now()) / 1000).toFixed(2)}s` : '';
@@ -726,8 +726,10 @@ function dibujar(animar = -1) {
   S.b.forEach(o => { if (o && o.bloq !== 'caja') S.vistos[o.t === 'obj' ? `${o.c}_${o.l}` : o.id] = true; });
   parchar($('tablero'), S.b.map((o, i) => {
     if (!o) return `<div class="celda" data-i="${i}"></div>`;
-    // La arena se voltea en algunas casillas para que no se vean todas iguales
-    if (o.bloq === 'caja') return `<div class="celda caja${(i * 5 + Math.floor(i / COLS)) % 3 === 0 ? ' v2' : ''}${i === S.sel ? ' sel' : ''}" data-i="${i}"></div>`;
+    // Arena: 4 dibujos distintos (concha, estrella, caracol, gota) y a veces volteados, para que no se vean todas iguales.
+    // Siempre el mismo para la misma casilla (nada cambia ni parpadea al redibujar)
+    if (o.bloq === 'caja') { const h = (i % COLS + Math.floor(i / COLS) * 2) % 8;  // nunca dos iguales juntas, ni en diagonal
+      return `<div class="celda caja a${h % 4}${h > 4 ? ' v2' : ''}${i === S.sel ? ' sel' : ''}" data-i="${i}"></div>`; }
     let cls = 'celda', etq = '';
     if (o.t === 'gen' && produce(o.id)) cls += ' gen';
     if (o.bloq) cls += ' envuelto';
@@ -1148,21 +1150,29 @@ const prof = (u, v) => Math.round((u + v) * 10);  // lo que pisa más adelante q
 const SITIOS = { mostrador: [6, 4.4, 88], toldo: [8, 0, 190], luces: [0, 4, 172], letrero: [0, 0, 232], banderitas: [6, 0, 155], globos: [2.6, 4.6, 128],
   plantas: [0.9, 0.9, 62, 1], pizarra: [0, 2.6, 148], gato: [5.2, 6.4, 46, 1], radio: [3.8, 0.3, 158], conchas: [5.3, 3.9, 104], sombrilla: [1.6, 12.6, 92, 1],
   campana: [7.8, 3.8, 104], pinata: [8.5, 7, 250], salvavidas: [11, 0, 140], flores: [12.8, 10.6, 50, 1], guitarra: [0.5, 9.6, 60, 1], palmera: [13.4, 1.6, 150, 1], gaviotas: [9, 0, 205] };
-// Muñecos de cuerpo entero: dónde pisan (u, v) y su alto en el dibujo original (de pie ≈ 860)
+// Muñecos de cuerpo entero: dónde pisan (u, v) y el tamaño de su cara en el dibujo.
+// REGLA DE TAMAÑO: todos tienen la cabeza del mismo tamaño en el salón (los niños, un poco más chica), aunque
+// cada dibujo venga de otro tamaño o con otras proporciones. Así nadie se ve gigante ni pequeñito.
+//   cara: de las pupilas a la barbilla, en px del dibujo, dividido entre el alto del dibujo
+//         (ej.: 39 px en un dibujo de 520 de alto → 39 / 520). Para uno nuevo, mídelo igual.
+//   sentado / nino: solo cambian la sombra del piso y, en los niños, el tamaño de la cabeza.
+const CARA_MUNDO = 13, CARA_NINO = .85;
 const PERSONAS = [
-  { id: 'jugadora', u: 6.4, v: 2.4, alto: 860 },   // Majo detrás del mostrador
-  { id: 'cliente_2', u: 1.8, v: 9.7, alto: 645 },  // Don Pedro con su cafecito
-  { id: 'mariela', u: 2.2, v: 7.4, alto: 860 },
-  { id: 'nina', u: 4.6, v: 8.4, alto: 354 },       // Sofi con sus bloques
-  { id: 'christian', u: 7.65, v: 9.85, alto: 670 },
-  { id: 'cliente_1', u: 7.75, v: 7.25, alto: 860 },  // Tía Rosa saludando
-  { id: 'dona_ines', u: 10, v: 7, alto: 645 },
-  { id: 'nico', u: 10.5, v: 5, alto: 850 },
-  { id: 'capitan', u: 11.6, v: 3.4, alto: 900 },
-  { id: 'yaneth', u: 5.2, v: 12.2, alto: 860 },     // con su cafecito
-  { id: 'fiorella', u: 12.4, v: 8.6, alto: 860 },
-  { id: 'laura', u: 9.9, v: 9.4, alto: 650 },      // sentada en su silla, cerca de una mesita
-  { id: 'gabriella', u: 12.2, v: 5.6, alto: 860 } ];   // saludando
+  { id: 'jugadora', u: 6.4, v: 2.4, cara: 36 / 520 },   // Majo detrás del mostrador
+  { id: 'cliente_2', u: 1.8, v: 9.7, cara: 60 / 520, sentado: 1 },  // Don Pedro con su cafecito
+  { id: 'mariela', u: 2.2, v: 7.4, cara: 39 / 520 },
+  { id: 'nina', u: 4.6, v: 8.4, cara: 43 / 350, nino: 1 },       // Sofi con sus bloques
+  { id: 'christian', u: 7.65, v: 9.85, cara: 55 / 520, sentado: 1 },
+  { id: 'cliente_1', u: 7.75, v: 7.25, cara: 48 / 520 },  // Tía Rosa saludando
+  { id: 'dona_ines', u: 10, v: 7, cara: 55 / 520, sentado: 1 },
+  { id: 'nico', u: 10.5, v: 5, cara: 47 / 520 },
+  { id: 'capitan', u: 11.6, v: 3.4, cara: 52 / 520 },
+  { id: 'yaneth', u: 5.2, v: 12.2, cara: 43 / 520 },     // con su cafecito
+  { id: 'fiorella', u: 12.4, v: 8.6, cara: 41 / 520 },
+  { id: 'laura', u: 9.9, v: 9.4, cara: 44 / 520, sentado: 1 },      // sentada en su silla, cerca de una mesita (mira de lado: su cara se mide más corta, se corrige a ojo)
+  { id: 'gabriella', u: 12.2, v: 5.6, cara: 47 / 520 } ];   // saludando
+// Alto en pantalla (px del mundo) que hace que su cabeza mida CARA_MUNDO
+const altoPersona = p => CARA_MUNDO * (p.nino ? CARA_NINO : 1) / p.cara;
 const MESITAS = [[3.2, 9.9], [9, 7.9], [6.6, 10.6]];
 // El salón es un dibujo (mundo_local.jpg: 1024×1536 = el mundo de 760×900 con 120 px de césped arriba).
 // Encima: la sombra del mostrador y brillitos de olas que se mueven en las ventanas
@@ -1193,7 +1203,7 @@ function dibujarCafe() {
   const [ux, vx] = [8, 0], [tx, ty] = iso(ux, vx, 168);
   // La burbuja de la tarea va encima de quien la pide (si no está en el salón, en el sitio del adorno)
   const t = tareaActual(), [mu, mv, mh, enPiso] = SITIOS[t.deco], [sx, sy] = iso(mu, mv), pq = PERSONAS.find(p => p.id === t.quien);
-  const [bx, by] = pq ? iso(pq.u, pq.v, pq.alto / 860 * 150 + 4) : iso(mu, mv, mh);
+  const [bx, by] = pq ? iso(pq.u, pq.v, altoPersona(pq) + 4) : iso(mu, mv, mh);
   // En el salón: Majo siempre, quien pide la tarea y dos más (cambian con cada tarea)
   const otros = PERSONAS.filter(p => p.id !== 'jugadora' && p.id !== t.quien), k0 = S.tarea * 2 % otros.length;
   const enSalon = PERSONAS.filter(p => p.id === 'jugadora' || p.id === t.quien || p === otros[k0] || p === otros[(k0 + 3) % otros.length]);
@@ -1221,7 +1231,7 @@ function dibujarCafe() {
     // Vida afuera: mariposas cerca de las matas y una gaviota que cruza de vez en cuando (con su sombra)
     [[5.5, 15.2, 0], [15.8, 7.2, 2.3]].map(([u, v, r]) => { const [px, py] = iso(u, v, 70); return `<span class="mariposa" style="left:${px}px;top:${py}px;animation-delay:-${r}s">🦋</span>`; }).join('') +
     `<span class="vuelo"><i>🕊️</i></span><span class="vuelo sombraV"><i></i></span>` +
-    enSalon.map((p, k) => { const [px, py] = iso(p.u, p.v); return sombra(p.u, p.v, p.alto < 400 ? 56 : p.alto < 700 ? 84 : 68) + `<img class="persona" src="imagenes/cuerpo_${p.id}.png" alt="" onerror="this.remove()" style="left:${px}px;top:${py}px;z-index:${prof(p.u, p.v)};height:${(p.alto / 860 * 150).toFixed(1)}px;--d:-${(k * .7) % 3.6}s">`; }).join('') +
+    enSalon.map((p, k) => { const [px, py] = iso(p.u, p.v); return sombra(p.u, p.v, p.nino ? 56 : p.sentado ? 84 : 68) + `<img class="persona" src="imagenes/cuerpo_${p.id}.png" alt="" onerror="this.remove()" style="left:${px}px;top:${py}px;z-index:${prof(p.u, p.v)};height:${altoPersona(p).toFixed(1)}px;--d:-${(k * .7) % 3.6}s">`; }).join('') +
     (enPiso ? `<div class="sitio" style="left:${sx}px;top:${sy}px"></div>` : '') +
     `<button class="marcaT" title="${t.que}" style="left:${bx}px;top:${by}px">${pic('icono_moneda', '🪙')}<b></b></button>`;
   dibujarBarra();

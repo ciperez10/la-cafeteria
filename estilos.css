@@ -138,7 +138,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .cara .pic{align-items:flex-end}
 .cliente .cara .emo{margin-bottom:0}
 /* La foto se ve de cara y pecho; lo de abajo queda tras el mostrador */
-.cliente .cara .pic img{inset:auto;left:50%;transform:translateX(-50%);top:4px;width:auto;height:calc(100% - 4px);max-width:none;filter:drop-shadow(0 3px 3px #0003)}
+.cliente .cara .pic img{inset:auto;left:50%;transform:translateX(-50%);bottom:0;width:auto;height:calc((100% - 4px) * var(--k,1));max-width:none;filter:drop-shadow(0 3px 3px #0003)}
 .cliente .cara.voltear .pic img{transform:translateX(-50%) scaleX(-1)}
 .cliente .premios{position:absolute;right:0;bottom:56px;display:flex;flex-direction:column;align-items:stretch;gap:3px;z-index:2}
 .cliente .chip{display:flex;align-items:center;gap:3px;min-width:54px;height:22px;padding:0 8px 0 3px;overflow:hidden;border-radius:11px;background:#1d2b37a6;border:1.5px solid #ffffff59;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-size:15px;font-weight:700;color:#fff;-webkit-text-stroke:3px #1d2b37;paint-order:stroke fill;white-space:nowrap;box-shadow:0 2px 4px #0003}
@@ -157,7 +157,11 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .obj .pic{filter:drop-shadow(2px 4px 2px #00000073);transform:scale(1.14);transform-origin:50% 90%}
 .cliente .obj.ok::after,.celda.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:linear-gradient(#5fd85f,#2fae2f);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 0 #0003}
 .cliente .servir{position:absolute;left:-1px;bottom:54px;z-index:3;transform-origin:30% 50%;background:linear-gradient(#ff8a72,var(--coral));color:#fff;border:2px solid #fff;border-radius:12px;padding:3px 9px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #c9432f;animation:late .8s infinite alternate;white-space:nowrap}
-.cliente .espera{font-size:18px;color:#bbb}
+/* Puesto vacío mientras llega el siguiente: una silueta suave que respira y un letrero en la bandeja */
+.cliente.vacio .cara .pic img{filter:brightness(0) invert(1) drop-shadow(0 0 3px #4f9fc4);opacity:.8}
+.cliente.vacio .cara{animation:espera 1.6s ease-in-out infinite alternate}
+@keyframes espera{from{opacity:.55}to{opacity:1}}
+.cliente .espera{align-self:center;font-size:11px;font-weight:600;color:#6a8a94;line-height:1.05;text-align:center;white-space:normal}
 @keyframes late{to{transform:scale(1.08)}}
 
 /* Tablero: bandeja de madera */
@@ -410,9 +414,10 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .celda.caja{background:none;cursor:default}
 .celda.caja::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url(imagenes/casilla_arena.png) center/120% 120%}  /* se recorta el borde del dibujo: la arena se ve de una pieza */
 .celda.caja.v2::before{transform:scaleX(-1)}
+.celda.caja.a1::before{background-image:url(imagenes/casilla_arena_2.png)}.celda.caja.a2::before{background-image:url(imagenes/casilla_arena_3.png)}.celda.caja.a3::before{background-image:url(imagenes/casilla_arena_4.png)}
 .celda.envuelto,.celda.envuelto:nth-child(2n){background:url(imagenes/casilla_poca_arena.png) 50% 70%/120% 120% no-repeat,#9ee0f6}
-.celda.envuelto .pic{opacity:.9;filter:saturate(.8) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203370)}
-.celda .film{position:absolute;inset:0;background:url(imagenes/casilla_telarana.png) center/100% 100%;pointer-events:none;z-index:1}
+.celda.envuelto .pic{opacity:.95;filter:saturate(.9) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203370)}
+.celda .film{position:absolute;inset:0;background:url(imagenes/casilla_telarana.png) center/100% 100%;opacity:.45;pointer-events:none;z-index:1}
 .celda.marca{animation:marca .9s ease-in-out infinite alternate;z-index:3}
 .celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
 @keyframes resalta{from{transform:scale(1);box-shadow:0 0 0 3px #fff,0 0 0 6px #5cbf4a}to{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 0 7px #5cbf4a,0 0 16px 6px #5cbf4acc}}
