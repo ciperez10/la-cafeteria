@@ -12,8 +12,8 @@
 html,body{font-variant-ligatures:none;margin:0;height:100%;background:var(--mar2);font-family:Fredoka,"Baloo 2",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tinta);overflow:hidden;touch-action:none}
 button{font-family:inherit}
 #app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1c8c9b,var(--mar2) 75%);overflow:hidden;box-shadow:0 0 40px #0006}
-/* iPad acostado o pantalla ancha: a los lados se ve el parque, oscurecido, en vez de un color plano */
-body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) center/cover}
+/* iPad acostado o pantalla ancha: a los lados se ve la marina, oscurecida, en vez de un color plano */
+body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo_marina.webp) center/cover}
 
 /* Imagen o emoji de respaldo */
 .pic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;line-height:1}
@@ -37,7 +37,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 
 /* Escena de arriba: toldo, cielo, mar y mostrador */
 #escena{position:relative;z-index:2;flex:0 0 auto;padding:28px 8px 24px;
-  background:url(imagenes/fondo.jpg) center 70%/cover,
+  background:url(imagenes/fondo_marina.webp) center top/cover,
   linear-gradient(#86d9f0 0%,#c8f2fb 46%,#3cc0d2 46%,#2aa5bb 62%,#f7e2bb 62%)}
 #escena{--toldo:var(--turq)}
 #escena.deco-toldo{--toldo:var(--coral)}
@@ -373,7 +373,8 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 /* Adornos de la cafetería (se ganan con las tareas) */
 #deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #deco>span{position:absolute;filter:hue-rotate(var(--h,0deg))}
-#mostrador{position:absolute;left:0;right:0;bottom:-7px;height:40px;background:url(imagenes/mostrador.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 3px #0003) hue-rotate(var(--h,0deg));pointer-events:none}
+/* Mostrador de yate (dibujo del kit): un tramo de madera, latón y cuerda que se repite de lado a lado */
+#mostrador{position:absolute;left:0;right:0;bottom:-7px;height:40px;background:url(imagenes/mostrador_teca.webp) 0 0/auto 100% repeat-x;filter:drop-shadow(0 3px 3px #0003) hue-rotate(var(--h,0deg));pointer-events:none}
 #escena.deco-mostrador #mostrador::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#fff;opacity:.9}
 #deco .luces{left:0;right:0;bottom:3px;height:8px;border-top:1px solid #6e3c1b80;background:radial-gradient(circle at 50% 70%,#ffe36b 0 3px,transparent 3.5px) 0 0/24px 8px repeat-x,radial-gradient(circle at 50% 70%,#ff8a72 0 3px,transparent 3.5px) 12px 0/24px 8px repeat-x;filter:drop-shadow(0 0 3px #ffe36b) hue-rotate(var(--h,0deg))}
 #deco .banderitas{left:0;right:0;top:25px;height:11px;background:conic-gradient(from 135deg at 50% 0,#ffd24a 90deg,transparent 0) 0 0/48px 11px repeat-x,conic-gradient(from 135deg at 50% 0,#ff6b57 90deg,transparent 0) 16px 0/48px 11px repeat-x,conic-gradient(from 135deg at 50% 0,#3fae2b 90deg,transparent 0) 32px 0/48px 11px repeat-x}
