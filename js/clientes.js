@@ -121,7 +121,6 @@ function dibujarRegalos() {
 }
 // Los clientes empiezan justo donde terminan las tarjetas de eventos (medidas de verdad): nunca quedan tapados
 function medirEventos() { const ev = $('eventos'); if (!enCafe() && ev.offsetWidth) $('filaClientes').style.setProperty('--anchoEv', ev.offsetLeft + ev.offsetWidth + 6 + 'px'); }
-new ResizeObserver(medirEventos).observe($('eventos'));
 function dibujarColIzq() {
   const t = tareaActual(), lib = $('libretaBtn');
   lib.hidden = !(t && S.monedas >= t.cuesta);

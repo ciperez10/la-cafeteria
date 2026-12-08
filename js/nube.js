@@ -69,7 +69,7 @@ async function subirNube(alSalir = false) {
 }
 // Al abrir y al volver a la app: si otro aparato guardó una más nueva, se usa esa (o la más avanzada si este también cambió)
 async function bajarNube() {
-  if (!NUBE_URL || !nube || !nube.token || recargando) return;
+  if (!NUBE_URL || !nube || !nube.token || recargando || !S) return;  // !S: el juego todavía no terminó de arrancar
   try {
     const r = await pedirNube('/partida');
     if (r.status === 401) { nube.token = null; guardarNube(); return aviso('Inicia sesión otra vez<br>(Perfil › Ajustes)'); }

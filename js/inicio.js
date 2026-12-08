@@ -26,6 +26,8 @@ function cargarTodo(alAvanzar) {
 }
 
 // ---------- Inicio ----------
+// Lo que corre solo (relojes, observadores) se arranca aquí y no en su archivo: los archivos de js/ llegan de internet uno por uno
+// y entre uno y otro el navegador ya dibuja, así que un reloj arrancado antes llamaría a cosas que todavía no llegaron
 S = cargar();
 llenarPedidos();
 pintarAvatar();
@@ -42,12 +44,14 @@ document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue a
 document.documentElement.style.setProperty('--cols', COLS);
 escalar(); addEventListener('resize', escalar);
 new ResizeObserver(medir).observe($('zona'));
+new ResizeObserver(medirEventos).observe($('eventos'));  // los clientes empiezan donde terminan las tarjetas (js/clientes.js)
 if (document.fonts) document.fonts.ready.then(medir);
 setInterval(() => {
   const antes = S.energia; dibujarBarra(); if (S.energia !== antes) guardar();
   revisarPrisa();
   document.querySelectorAll('[data-cofre]').forEach(el => { const o = S.b[+el.dataset.cofre]; if (esCofre(o)) el.textContent = etqCofre(o); });
 }, 1000);
+setInterval(pista, 250);  // la pista (js/toques.js)
 mostrarPremio();
 // Como app instalada: guarda una copia para jugar sin internet y pide que el teléfono no borre la partida
 if ('serviceWorker' in navigator && isSecureContext) {

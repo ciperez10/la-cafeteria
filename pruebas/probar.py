@@ -9,9 +9,11 @@ Las capturas quedan en pruebas/capturas/ para mirarlas (no se publican).
 """
 import http.server
 import random
+import re
 import socketserver
 import sys
 import threading
+import time
 import traceback
 from functools import partial
 from pathlib import Path
@@ -67,6 +69,31 @@ def p_abre(b, url):
     assert not pg.malas, f'archivos que no cargan: {pg.malas[:5]}'
     assert pg.evaluate("$('tablero').children.length") == 63, 'el tablero no tiene 7 × 9 casillas'
     c.close()
+
+
+
+def p_lento(b, url):
+    """Internet lento: los archivos de js/ llegan uno por uno, como en el teléfono. Entre uno y otro el navegador ya dibuja,
+    así que nada puede correr solo (relojes, observadores) antes de que llegue el último: eso se arranca en js/inicio.js."""
+    orden = re.findall(r'<script src="(js/[^"]+)"', (CARPETA / 'index.html').read_text(encoding='utf-8'))
+
+    class Lento(Silencioso):
+        def do_GET(self):
+            ruta = self.path.split('?')[0].lstrip('/')
+            if ruta in orden:
+                time.sleep(.12 * (orden.index(ruta) + 1))
+            return super().do_GET()
+    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), partial(Lento, directory=str(CARPETA)))
+    srv.handle_error = lambda *a: None
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        for aparato in (TELEFONO, IPAD):
+            c, pg = abrir(b, f'http://127.0.0.1:{srv.server_address[1]}/', aparato)
+            pg.wait_for_timeout(1000)
+            assert not pg.errores, pg.errores
+            c.close()
+    finally:
+        srv.shutdown()
 
 
 def p_azar(b, url):
@@ -295,6 +322,7 @@ def p_perfil(b, url):
 
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
+    ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
     ('500 jugadas al azar sin errores', p_azar),
     ('Pedidos: máximo 3 comidas, nunca repetidas, ni fáciles ni imposibles', p_pedidos),
     ('Partida vieja de 8 × 8 pasa a 7 × 9 sin perder nada', p_tablero_viejo),

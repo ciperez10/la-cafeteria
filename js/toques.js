@@ -27,7 +27,7 @@ window.addEventListener('pointerup', e => {
     else if (destino) soltar(a.i, +destino.dataset.i); else dibujar();
   } else { anillo(a.i); tocar(a.i); }
 });
-window.addEventListener('pointercancel', () => { arr = null; $('fantasma').style.display = 'none'; $('inventario').classList.remove('sobre'); dibujar(); });
+window.addEventListener('pointercancel', () => { arr = null; $('fantasma').style.display = 'none'; $('inventario').classList.remove('sobre'); if (S) dibujar(); });
 
 // ---------- Pista: si no tocas nada unos segundos, dos iguales se asoman una hacia la otra ----------
 const PISTA_ESPERA = 3000, PISTA_REPITE = 3000;
@@ -69,4 +69,3 @@ function pista() {
     p.animate([{ transform: ini }, { transform: ida, offset: .35 }, { transform: ida, offset: .65 }, { transform: ini }], { duration: 650, easing: 'ease-in-out', id: 'pista' });
   });
 }
-setInterval(pista, 250);

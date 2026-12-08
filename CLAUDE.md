@@ -18,7 +18,8 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
 - `js/`: cómo funciona, repartido por temas (mapa abajo). El estado está en `S`; `guardar()` lo guarda y `dibujar()` pinta la pantalla.
 - `css/`: cómo se ve, repartido por temas (mapa abajo).
 - **El orden de `index.html` importa.**
-  - `js/` son scripts comunes (no módulos): todo lo de arriba de un archivo se ve desde los demás. Una función se puede llamar desde cualquier archivo, pero lo que corre apenas se carga un archivo (constantes calculadas, `addEventListener` sueltos) solo ve lo de los archivos anteriores. El arranque está en `inicio.js`, que va último.
+  - `js/` son scripts comunes (no módulos): todo lo de arriba de un archivo se ve desde los demás. Una función se puede llamar desde cualquier archivo, pero lo que corre apenas se carga un archivo (constantes calculadas) solo ve lo de los archivos anteriores. El arranque está en `inicio.js`, que va último.
+  - **Lo que corre solo (`setInterval`, `ResizeObserver`, `setTimeout`) se arranca en `inicio.js`, nunca en su archivo.** En internet los archivos llegan uno por uno y entre uno y otro el navegador ya dibuja: un reloj arrancado antes llama a cosas que todavía no llegaron (pasó en v2.57). En la PC no se nota porque todo llega junto; la prueba `p_lento` lo simula.
   - `css/`: con la misma fuerza, gana la regla que va después. `pantallas.css` va al final porque corrige lo de antes. Si mueves una regla a otro archivo, revisa que no cambie cuál gana.
   - Archivo nuevo en `js/` o `css/`: agrégalo en `index.html` en su lugar (`.gitignore` ya publica las dos carpetas enteras).
 - `dibujos.js`: lista de los dibujos que hay en `imagenes/` (no se edita a mano). Las imágenes se ponen con `pic(id, emoji)`: si el id no está en la lista, se ve el emoji. Para la ruta de un dibujo usa `archivoDe(id)` (sabe si es `.webp` o `.png`); no escribas `imagenes/…png` a mano.
