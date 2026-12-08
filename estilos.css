@@ -559,8 +559,9 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .celda.caja.v2::before{transform:scaleX(-1)}
 .celda.caja.a1::before{background-image:url(imagenes/casilla_arena_2.png)}.celda.caja.a2::before{background-image:url(imagenes/casilla_arena_3.png)}.celda.caja.a3::before{background-image:url(imagenes/casilla_arena_4.png)}
 .celda.envuelto,.celda.envuelto:nth-child(2n){background:url(imagenes/casilla_poca_arena.png) 50% 70%/120% 120% no-repeat,#9ee0f6}
-.celda.envuelto .pic{opacity:.95;filter:saturate(.9) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203370)}
-.celda .film{position:absolute;inset:0;background:url(imagenes/casilla_telarana.png) center/100% 100%;opacity:.45;pointer-events:none;z-index:1}
+/* Envuelto: objeto un poco apagado y telaraña bien marcada (hilos blancos con borde azul oscuro) para que se note encima del agua */
+.celda.envuelto .pic{opacity:.8;filter:saturate(.6) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203350)}
+.celda .film{position:absolute;inset:0;background:url(imagenes/casilla_telarana.png) center/100% 100%;filter:drop-shadow(0 0 .7px #24526b) drop-shadow(0 0 .7px #24526bcc) drop-shadow(0 0 2px #ffffffaa);pointer-events:none;z-index:1}
 .celda.marca{animation:marca .9s ease-in-out infinite alternate;z-index:3}
 .celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
 @keyframes resalta{from{transform:scale(1);box-shadow:0 0 0 3px #fff,0 0 0 6px #5cbf4a}to{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 0 7px #5cbf4a,0 0 16px 6px #5cbf4acc}}
