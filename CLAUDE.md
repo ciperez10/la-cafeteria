@@ -47,9 +47,10 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
   - Al pasar de fase, lo suelto va a la reserva 🎒 (sale primero del generador). Arena que esconde cosas, piezas medio enterradas (`atr`, se liberan con una igual) y cosas propias de cada fase (`extra`: monedas, energía, cofres, diamantes; se tocan para cobrar).
   - Segunda colección: conchas (`MINI_CONCHAS`) que salen al unir flotadores grandes, hasta la Concha con perla (`MINI_PERLA`). Libro 📖 con premio por cada cosa nueva (`MINI_LIBRO`).
 - Pase de temporada de 14 días con 30 premios, uno cada 25 caritas felices.
-- Ronda de reseñas ⭐ (v2.46, desde el nivel 3, `RESENA_*` en `config.js`, estado en `S.res`): algunos pedidos traen reseñas (estrella dorada en la esquina de abajo a la derecha de la bandeja; el reto siempre trae 2).
-  - Cada ronda pide de 6 a 12 y se cobra cuando la jugadora quiera, con el botón ⭐ de arriba a la izquierda: trae de 7 a 12 cosas de lo que piden los clientes en ese momento (un nivel menos que lo pedido), a la caja de regalos.
+- Ronda de reseñas 😊 (v2.46; en la carita desde v2.47, `RESENA_*` en `config.js`, estado en `S.res`): el botón redondo de la carita (arriba a la derecha) es la ronda de reseñas, no el nivel. Algunos pedidos traen reseñas (la ficha morada con carita; el reto siempre trae 2).
+  - Cada ronda pide de 6 a 12 y se cobra cuando la jugadora quiera, tocando la carita: trae de 7 a 12 cosas de lo que piden los clientes en ese momento (un nivel menos que lo pedido), a la caja de regalos.
   - Cada 3.ª ronda es súper: si se llena en 2 horas, trae 60 % más.
+- Nivel y experiencia (v2.47): la experiencia (estrella azul, `xpIco()`) se gana sirviendo pedidos y con las tareas, y vuela a la estrella del nivel en la foto. Su barra se ve en el perfil (con «Ver camino ›» al camino de niveles). También llena el pase y la meta «Gana N de experiencia» (su clave sigue siendo `caritas`).
 - Clientes con prisa ⏰ (v2.46, desde el nivel 6, `PRISA_*`): uno a la vez, con reloj de 60 a 90 minutos. Pagan 50 % más monedas, 2 diamantes y 2 reseñas; si se acaba el tiempo se van y llega otro.
 - Cafetería para decorar (modo con el taladro), tareas y tienda.
 

@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.46 · 8 dic 2026';
+const VERSION = '2.47 · 8 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -111,7 +111,7 @@ const MEZCLA = { facil: 30, normal: 55, reto: 15 };  // de cada 100 pedidos nuev
 const RINDE_TOQUE = nv => Math.min(2.2, 1 + nv * 0.07);
 // Propina sorpresa: de vez en cuando, al servir, el cliente deja algo extra (monedas, energía o un diamante)
 const PROPINA_PROB = 0.08;
-// Ritmo del juego: caritas felices que pide cada nivel para pasar al siguiente.
+// Ritmo del juego: experiencia que pide cada nivel para pasar al siguiente (se gana sirviendo pedidos y con las tareas).
 // Pensado para que, jugando varias veces al día, se llegue al nivel 10 en 1 o 2 días, al 20 en ~11,
 // al 30 en ~5 semanas y al 40 en ~3 meses (como en el juego que le gusta a Majo). Súbelo para que sea más lento.
 const CARITAS_POR_NIVEL = n => Math.round(6 + 4 * n + n * n + Math.pow(n, 3.2) / 150);
@@ -121,7 +121,7 @@ const FILA_POR_NIVEL = [{ desde: 1, n: 2 }, { desde: 3, n: 3 }, { desde: 8, n: 4
 const TURBO_DESDE = 6, TURBOS = [1, 2, 4];
 // Hora feliz (se gana con el cofre de las metas del día y el 7.º día de la racha): cada pedido servido da energía extra
 const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 5;
-// Ronda de reseñas ⭐ (desde RESENA_DESDE): algunos pedidos traen reseñas (la estrella dorada en la esquina de la bandeja).
+// Ronda de reseñas 😊 (desde RESENA_DESDE): algunos pedidos traen reseñas (la carita morada en sus premios). Se llenan en el botón de la carita.
 // Al llenar la ronda se cobra cuando quieras: trae cosas de lo que piden los clientes en ese momento (llegan a la caja de regalos).
 // Cada ronda pide 1 reseña más (de 6 a 12) y trae 1 cosa más (de 7 a 12). Cada 3.ª ronda es súper: si se llena a tiempo, trae 60 % más.
 const RESENA_DESDE = 3;
@@ -151,7 +151,7 @@ const MINI_FASES = [
 const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { diamantes: 10, id: 'cofre_dorado' };
 // Libro: cada cosa nueva que descubres se cobra una vez
 const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 10 * k } : { energia: k + 1 };
-// Pase de temporada: dura PASE_DIAS; cada PASE_COSTO caritas felices abren el premio siguiente
+// Pase de temporada: dura PASE_DIAS; cada PASE_COSTO de experiencia abren el premio siguiente
 const PASE_DIAS = 14, PASE_COSTO = 25;
 const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
   if (n === 30) return { id: 'cofre_girasol', diamantes: 10, feliz: true };
@@ -166,7 +166,7 @@ const METAS = {
   unir:    { txt: n => `Haz ${n} uniones`,                pic: ['boton_batidor', '🥄'],   meta: nv => Math.min(80, 20 + nv * 4),                      premio: { monedas: 25 } },
   generar: { txt: n => `Saca ${n} cosas de generadores`, pic: ['espresso_9', '☕'],       meta: nv => Math.min(120, 30 + nv * 3),                     premio: { energia: 10 } },
   monedas: { txt: n => `Gana ${n} monedas con pedidos`,   pic: ['icono_moneda', '🪙'],    meta: nv => Math.min(900, Math.round((40 + nv * 25) / 10) * 10), premio: { diamantes: 2 } },
-  caritas: { txt: n => `Gana ${n} caritas felices`,       pic: ['icono_carita', '😊'],    meta: nv => Math.min(150, 12 + nv * 4),                     premio: { energia: 10 } },
+  caritas: { txt: n => `Gana ${n} de experiencia`,        pic: 'xp',    meta: nv => Math.min(150, 12 + nv * 4),                     premio: { energia: 10 } },
   cofres:  { txt: n => `Abre ${n} cofres`,                pic: ['cofre_sencillo', '🧰'],  meta: () => 2,                                              premio: { monedas: 30 } },
 };
 const METAS_FIJAS = ['servir', 'unir'];
