@@ -28,8 +28,10 @@
 #mundo .cesped{left:-1334px;top:-1454px;width:3428px;height:4048px;background:radial-gradient(circle at 30% 40%,#a9e569 0 7px,#0000 8px) 0 0/46px 46px,radial-gradient(circle at 70% 75%,#71c03f 0 5px,#0000 6px) 0 0/58px 58px,#8bd553}
 #mundo .letreroI{display:flex;align-items:center;justify-content:center;padding-top:5px;background:url(../imagenes/mundo_letrero.webp) 0 0/100% 100%;font-size:20px;font-weight:700;white-space:nowrap}
 #mundo .letreroI b{color:#ffd76a;filter:hue-rotate(var(--h,0deg));text-shadow:0 2px 0 #4a2a14}
-#mundo .lucesI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 0 4px #ffe36b);animation:titila 1.6s ease-in-out infinite alternate}
-@keyframes titila{to{opacity:.75}}
+#mundo .lucesI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 0 4px #ffe36b);animation:brilloSuave 1.6s ease-in-out infinite alternate}
+/* Brillo suave (luces del salón y destellos de la estrella de nivel). Antes se llamaba igual que el titilar de
+   css/arriba.css y lo pisaba: las chispas de la ronda nueva y de la fiesta de reseñas no titilaban (v2.59) */
+@keyframes brilloSuave{to{opacity:.75}}
 #mundo .banderitasI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 2px 1px #0003)}
 #mundo .toldoW{height:26px;background:linear-gradient(#ffffff55,#0000 40%,#0002),repeating-linear-gradient(90deg,var(--tc) 0 16px,#fff 16px 32px);border-radius:4px 4px 0 0;filter:drop-shadow(0 3px 2px #0003)}
 #mundo .toldoW::after{content:"";position:absolute;left:0;right:0;top:100%;height:9px;background:radial-gradient(ellipse 8px 8px at 8px 0,var(--tc) 97%,#0000) 0 0/32px 100% repeat-x,radial-gradient(ellipse 8px 8px at 8px 0,#fff 97%,#0000) 16px 0/32px 100% repeat-x}

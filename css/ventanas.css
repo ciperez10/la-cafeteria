@@ -46,7 +46,7 @@
 #premio .escalaNv{flex:0 0 auto;display:flex;justify-content:center}
 #premio .caja{position:relative;width:355px;flex:0 0 auto;box-sizing:border-box;border:solid transparent;border-width:60px 45px 50px;border-image:url(../imagenes/ventana_marco.webp) 120 90 100 fill / 60px 45px 50px stretch;padding:4px 0 0;margin-top:56px;text-align:center;filter:drop-shadow(0 12px 22px #0007);animation:entra .35s ease-out}
 #premio .estrella{position:absolute;left:50%;top:-117px;width:103px;height:100px;transform:translateX(-50%);background:url(../imagenes/ventana_estrella.webp) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center}
-#premio .estrella::before,#premio .estrella::after{content:"✦";position:absolute;color:#fff6c9;text-shadow:0 0 6px #ffe27a;animation:titila 1.4s ease-in-out infinite alternate}
+#premio .estrella::before,#premio .estrella::after{content:"✦";position:absolute;color:#fff6c9;text-shadow:0 0 6px #ffe27a;animation:brilloSuave 1.4s ease-in-out infinite alternate}
 #premio .estrella::before{left:-18px;top:18px;font-size:14px}#premio .estrella::after{right:-20px;top:30px;font-size:18px;animation-delay:-.7s}
 #premio .estrella span{margin-top:6px;font-size:40px;font-weight:700;line-height:1;color:#6b3c10}
 #premio .nvEtq{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 -20px 4px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#2f6b67}
