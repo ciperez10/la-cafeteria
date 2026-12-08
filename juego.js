@@ -266,7 +266,7 @@ function nuevoPedido() {
   while (costoPedido(items) > ENERGIA_MAX / 2) { const m = items.reduce((a, i) => i.l > a.l ? i : a); if (m.l <= 1) break; m.l--; }
   const cant = items.length, especial = tipo === 'reto' && S.nivel >= ESPECIAL_DESDE;
   // Pedidos de varias cosas pagan un 20 % extra; el reto, un 25 % más
-  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 2, 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1));
+  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 1.5, 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1));
   const xp = items.reduce((s, i) => s + i.l, 0);
   // Lo de nivel 6 en adelante paga diamantes (más mientras más alto)
   const diamantes = items.reduce((s, i) => s + Math.max(0, i.l - 5), 0) + (especial ? 1 : 0);
@@ -395,7 +395,7 @@ const produce = id => { const g = GENERADORES[id]; return !!(g.cadena || g.produ
 function tablaGenerador(id, n = 1) {
   const g = GENERADORES[id];
   if (!produce(id)) return [];
-  const extra = [{ id: 'energia_1', p: 3 }, { id: 'caja_sorpresa', p: 2 }, { id: 'moneda_1', p: 1 }];
+  const extra = [{ id: 'energia_1', p: 2 }, { id: 'caja_sorpresa', p: 2 }, { id: 'moneda_1', p: 1 }];
   const resto = 100 - extra.reduce((s, x) => s + x.p, 0);
   const base = g.produce || (GEN_SUELTA[n] || GEN_SUELTA[1]).map((p, k) => ({ c: g.cadena, obj: [k + 1, k + 1], p }));
   return [...base.map(x => ({ ...x, p: x.p * resto / 100 })).filter(x => x.p > 0), ...extra];
@@ -821,14 +821,14 @@ function mostrarPremio() {
   niveles.flatMap(nv => regalosDeNivel(nv)).forEach(o => { const id = datos(o).id; cuenta.set(id, { o, n: (cuenta.get(id)?.n || 0) + 1 }); });
   $('premio').innerHTML = `<div class="caja"><div class="estrella"><span>${S.nivel}</span></div>
     <h2>¡Muy buenas reseñas!</h2><div class="sub">Subiste al nivel ${S.nivel}: tus clientes están felices${niveles.map(genNuevo).join('')}</div>
-    <div class="regalos"><div>${pic('icono_energia', '⚡')}<b>+${ENERGIA_POR_NIVEL * n}</b></div><div>${pic('icono_diamante', '💎')}<b>+${3 * n}</b></div>${[...cuenta.values()].map(x => `<div>${picDe(x.o)}<b>${x.n}</b></div>`).join('')}</div>
+    <div class="regalos"><div>${pic('icono_energia', '⚡')}<b>+${ENERGIA_POR_NIVEL * n}</b></div><div>${pic('icono_diamante', '💎')}<b>+${DIAMANTES_POR_NIVEL * n}</b></div>${[...cuenta.values()].map(x => `<div>${picDe(x.o)}<b>${x.n}</b></div>`).join('')}</div>
     <button class="recoger">Recoger</button></div>`;
   $('premio').classList.add('ver');
 }
 $('premio').addEventListener('click', e => {
   if (!e.target.closest('.recoger')) return;
   for (let nv = S.nivel - S.premios + 1; S.premios > 0; S.premios--, nv++) {
-    S.energia += ENERGIA_POR_NIVEL; S.diamantes += 3;
+    S.energia += ENERGIA_POR_NIVEL; S.diamantes += DIAMANTES_POR_NIVEL;
     S.regalos.push(...regalosDeNivel(nv, true));
   }
   $('premio').classList.remove('ver'); SON.une(); dibujar();
@@ -1689,7 +1689,7 @@ function dibujarFilaNivel() {
 function abrirCamino() {
   const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
   const filas = Array.from({ length: 8 }, (_, k) => S.nivel + 1 + k).map((nv, k) => {
-    const regs = [[pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL], [pic('icono_diamante', '💎'), '+3'], ...regalosDeNivel(nv).map(o => [picDe(o), ''])]
+    const regs = [[pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL], [pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL], ...regalosDeNivel(nv).map(o => [picDe(o), ''])]
       .map(([h, n]) => `<span>${h}${n ? `<small>${n}</small>` : ''}</span>`).join('');
     const nov = novedadesDeNivel(nv).map(x => `<span class="nov">${x}</span>`).join('');
     return `<div class="paradaN${k ? '' : ' prox'}"><span class="est">${estrellaSVG}<b>${nv}</b></span><div class="regs">${k ? '' : `<div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>`}${regs}${nov}</div></div>`;

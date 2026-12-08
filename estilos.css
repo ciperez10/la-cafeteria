@@ -667,11 +667,13 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 #carga .portada{position:absolute;inset:0;display:grid;place-items:center;background:#48200d}
 #carga .portada::before{content:"";position:absolute;inset:-60px;background:url(imagenes/portada.jpg) center/cover;filter:blur(35px) brightness(.58)}
 #carga .verC{position:absolute;left:3vw;top:1.2vh;z-index:2;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 2px #0009}
-#carga .arteP{position:relative;width:min(100vw,45.946vh);width:min(100vw,45.946dvh);aspect-ratio:850/1850;container-type:inline-size;box-shadow:0 0 42px #180e0866}
+/* La portada llena la pantalla del teléfono: si sobra alto se corta un poquito arriba y abajo (más abajo que arriba, así el letrero y la barra se ven enteros) */
+#carga .arteP{position:absolute;--w:max(100vw,45.946dvh);width:var(--w);aspect-ratio:850/1850;left:calc(50vw - var(--w) / 2);top:calc((100dvh - var(--w) * 2.17647) * .4);container-type:inline-size;box-shadow:0 0 42px #180e0866}
 #carga .arteP img{position:absolute;inset:0;width:100%;height:100%}
 #carga .barraC{position:absolute;left:11.53%;top:90.65%;width:76.94%;height:3.02%;border-radius:12cqw;overflow:hidden;background:linear-gradient(#002028,#005554 70%,#003433);box-shadow:inset 0 .25cqw .45cqw #120c05cc}
 #carga .barraC i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:10cqw;background:linear-gradient(#a2ff00,#d6ff3d 12%,#82ee00 27%,#47d900 58%,#10a800 93%,#038700);box-shadow:inset 0 -.28cqw .35cqw #065c00,0 0 .4cqw #002817}
 #carga .barraC i::before{content:"";position:absolute;top:10%;left:5%;width:90%;height:10%;border-radius:80%;background:#ffffffda;filter:blur(.08cqw)}
 #carga .barraC b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:italic 900 4.7cqw/1 system-ui,sans-serif;-webkit-text-stroke:.5cqw #21420f;paint-order:stroke fill;text-shadow:0 .32cqw .35cqw #092e00}
-/* iPad (y pantallas anchas): portada más ancha (portada_ipad.jpg, 1500×2000) con su barra en otro lugar */
-@media (min-width:700px){#carga .arteP{width:min(100vw,75vh);width:min(100vw,75dvh);aspect-ratio:1500/2000}#carga .portada::before{background-image:url(imagenes/portada_ipad.jpg)}#carga .barraC{left:26.87%;top:90.5%;width:46.47%;height:2.7%}#carga .barraC b{font-size:2.6cqw;-webkit-text-stroke:.3cqw #21420f}}
+/* iPad, teléfonos con la barra del navegador (pantalla más ancha que la portada del teléfono) y PC: la portada ancha
+   (portada_ipad.jpg, 1500×2000) a todo el alto; en el teléfono se corta un poco a los lados, en la PC quedan bordes borrosos */
+@media (min-width:700px),(min-aspect-ratio:13/25){#carga .arteP{--w:75dvh;aspect-ratio:1500/2000;top:0}#carga .portada::before{background-image:url(imagenes/portada_ipad.jpg)}#carga .barraC{left:26.87%;top:90.5%;width:46.47%;height:2.7%}#carga .barraC b{font-size:2.6cqw;-webkit-text-stroke:.3cqw #21420f}}
