@@ -557,12 +557,15 @@ function tocar(i) {
   if (o.t === 'esp' && S.sel === i) return usarEspecial(i);
   S.sel = i; dibujar();
 }
-// Vender: solo objetos de las cadenas (cofres, termos, monedas y cajas no se botan).
+// Vender: objetos de las cadenas y piezas de generador que todavía no producen (cofres, monedas y cajas no se botan).
 // Durante unos segundos sale «Deshacer» por si fue sin querer.
 let ultimaVenta = null, tVenta;
+// Las piezas de generador que no producen pagan según su nivel (1, 2 o 3 monedas): así no se quedan ocupando el tablero
+const seVende = o => libre(o) && (o.t === 'obj' || (o.t === 'gen' && !produce(o.id)));
+const precioVenta = o => o.t === 'obj' ? o.l : familia(o.id, GENERADORES).indexOf(o.id) + 1;
 function vender() {
-  const i = S.sel, o = S.b[i]; if (!libre(o) || o.t !== 'obj') return;
-  const pago = o.l;
+  const i = S.sel, o = S.b[i]; if (!seVende(o)) return;
+  const pago = precioVenta(o);
   S.monedas += pago; S.b[i] = null; S.sel = -1; ultimaVenta = { i, o, pago };
   SON.monedas(); dibujar();
   $('deshacer').innerHTML = `<span>Vendido: +${pago} 🪙</span><button>↩️ Deshacer</button>`;
@@ -770,7 +773,7 @@ function dibujar(animar = -1) {
     // Título «Nombre (Nv. N)» con el botón i al lado; abajo, qué hacer; a la derecha, vender
     const nv = o.t === 'obj' ? o.l : o.t === 'gen' && GENERADORES[o.id].cadena ? o.n || 1 : o.t === 'gen' && familia(o.id, GENERADORES).length > 1 ? familia(o.id, GENERADORES).indexOf(o.id) + 1 : 0;
     ponerInfo(`<div class="txt"><div class="tit"><b>${d.nombre}</b>${nv ? `<i class="nv">(Nv. ${nv})</i>` : ''}<button class="ver" data-i="${S.sel}" title="Ver qué da">i</button></div><span>${o.bloq ? 'Envuelto · ' : ''}${txt}</span></div>
-      ${o.t === 'obj' && !o.bloq ? `<div class="venta"><small>Vender</small><button id="vender" title="Vender por ${o.l} monedas">${pic('icono_moneda', '🪙')}<b>+${o.l}</b></button></div>` : ''}`);
+      ${seVende(o) ? `<div class="venta"><small>Vender</small><button id="vender" title="Vender por ${precioVenta(o)} monedas">${pic('icono_moneda', '🪙')}<b>+${precioVenta(o)}</b></button></div>` : ''}`);
   }
   // Si el nombre no cabe, se achica el título entero (nombre y nivel) antes de cortarlo
   const tit = document.querySelector('#info .tit'), nom = tit && tit.querySelector('b');
