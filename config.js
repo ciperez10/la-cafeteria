@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.38 · 8 dic 2026';
+const VERSION = '2.39 · 8 dic 2026';
 // Cada objeto busca su imagen en imagenes/<id>.png. Si no existe, se ve el emoji.
 const CADENAS = {
   pan: { nombre: 'pan', niveles: [
@@ -110,7 +110,7 @@ const MEZCLA = { facil: 30, normal: 55, reto: 15 };  // de cada 100 pedidos nuev
 // Cuánto rinde un toque al generador (en piezas de nivel 1): crece con el nivel porque los generadores crecen
 const RINDE_TOQUE = nv => Math.min(2.2, 1 + nv * 0.07);
 // Propina sorpresa: de vez en cuando, al servir, el cliente deja algo extra (monedas, energía o un diamante)
-const PROPINA_PROB = 0.12;
+const PROPINA_PROB = 0.08;
 // Ritmo del juego: caritas felices que pide cada nivel para pasar al siguiente.
 // Pensado para que, jugando varias veces al día, se llegue al nivel 10 en 1 o 2 días, al 20 en ~11,
 // al 30 en ~5 semanas y al 40 en ~3 meses (como en el juego que le gusta a Majo). Súbelo para que sea más lento.
@@ -140,11 +140,11 @@ const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
 // Metas del día: cada día salen 5 (servir y unir siempre, las otras 3 al azar); crecen con el nivel.
 // Cada meta cumplida se cobra (premio chiquito + una estrella); con las 5 estrellas se abre el cofre del día
 const METAS = {
-  servir:  { txt: n => `Sirve ${n} pedidos`,              pic: ['cafe_8', '☕'],          meta: nv => Math.min(12, 4 + Math.floor(nv / 3)),           premio: { energia: 15 } },
+  servir:  { txt: n => `Sirve ${n} pedidos`,              pic: ['cafe_8', '☕'],          meta: nv => Math.min(12, 4 + Math.floor(nv / 3)),           premio: { energia: 10 } },
   unir:    { txt: n => `Haz ${n} uniones`,                pic: ['boton_batidor', '🥄'],   meta: nv => Math.min(80, 20 + nv * 4),                      premio: { monedas: 25 } },
   generar: { txt: n => `Saca ${n} cosas de generadores`, pic: ['espresso_9', '☕'],       meta: nv => Math.min(120, 30 + nv * 3),                     premio: { energia: 10 } },
   monedas: { txt: n => `Gana ${n} monedas con pedidos`,   pic: ['icono_moneda', '🪙'],    meta: nv => Math.min(900, Math.round((40 + nv * 25) / 10) * 10), premio: { diamantes: 2 } },
-  caritas: { txt: n => `Gana ${n} caritas felices`,       pic: ['icono_carita', '😊'],    meta: nv => Math.min(150, 12 + nv * 4),                     premio: { energia: 15 } },
+  caritas: { txt: n => `Gana ${n} caritas felices`,       pic: ['icono_carita', '😊'],    meta: nv => Math.min(150, 12 + nv * 4),                     premio: { energia: 10 } },
   cofres:  { txt: n => `Abre ${n} cofres`,                pic: ['cofre_sencillo', '🧰'],  meta: () => 2,                                              premio: { monedas: 30 } },
 };
 const METAS_FIJAS = ['servir', 'unir'];
@@ -178,43 +178,43 @@ const ESPECIALES = {
   diamante_3: { nombre: 'Puñado de diamantes', emo: '💎', diamantes: 5 },
   // Cofres que sueltan sus cosas toque a toque, sin gastar energía, hasta vaciarse (suelta.usos = cuántas cosas trae)
   cofre_lazo:     { nombre: 'Cofre de lazo', emo: '🎀', suelta: { usos: 8, tabla: [{ id: 'diamante_1', p: 25 }, { id: 'diamante_2', p: 25 }, { id: 'energia_1', p: 25 }, { id: 'energia_2', p: 12.5 }, { id: 'energia_3', p: 12.5 }] } },
-  regalo_1:       { nombre: 'Cofre regalo', emo: '🎁', une: 'regalo_2', suelta: { usos: 6, tabla: [{ id: 'energia_1', p: 50 }, { id: 'moneda_1', p: 50 }] } },
+  regalo_1:       { nombre: 'Cofre regalo', emo: '🎁', une: 'regalo_2', suelta: { usos: 4, tabla: [{ id: 'energia_1', p: 50 }, { id: 'moneda_1', p: 50 }] } },
   regalo_2:       { nombre: 'Cofre regalo', emo: '🎁', une: 'regalo_3', suelta: { usos: 10, tabla: [{ id: 'energia_1', p: 20 }, { id: 'energia_2', p: 20 }, { id: 'moneda_1', p: 30 }, { id: 'moneda_2', p: 10 }, { id: 'diamante_1', p: 10 }, { id: 'diamante_2', p: 10 }] } },
   regalo_3:       { nombre: 'Cofre regalo', emo: '🎁', suelta: { usos: 15, tabla: [{ id: 'energia_1', p: 20.3 }, { id: 'energia_2', p: 20 }, { id: 'energia_3', p: 6.6 }, { id: 'moneda_1', p: 20 }, { id: 'moneda_2', p: 13.3 }, { id: 'moneda_3', p: 6.6 }, { id: 'diamante_2', p: 6.6 }, { id: 'diamante_3', p: 6.6 }] } },
   cofre_girasol:  { nombre: 'Cofre girasol', emo: '🌻', suelta: { usos: 12, tabla: [{ id: 'diamante_1', p: 16.6 }, { id: 'diamante_2', p: 21.1 }, { id: 'diamante_3', p: 4.1 }, { id: 'energia_1', p: 20.8 }, { id: 'energia_2', p: 20.8 }, { id: 'energia_3', p: 26.6 }] } },
   cofre_sencillo: { nombre: 'Cofre sencillo', emo: '🧰', suelta: { usos: 4, tabla: [{ id: 'moneda_1', p: 37.5 }, { id: 'moneda_2', p: 12.5 }, { id: 'energia_1', p: 37.5 }, { id: 'energia_2', p: 12.5 }] } },
   cofre_energia:  { nombre: 'Cofre de energía', emo: '⚡', suelta: { usos: 5, tabla: [{ id: 'energia_1', p: 40 }, { id: 'energia_2', p: 30 }, { id: 'energia_3', p: 20 }, { id: 'energia_4', p: 10 }] } },
   // Cofre dorado: al tocarlo muestra lo que trae; al abrirlo da energía, monedas y diamantes de una vez
-  cofre_dorado: { nombre: 'Cofre dorado', emo: '🧰', trae: { energia: 60, monedas: 50, diamantes: 10 } },
+  cofre_dorado: { nombre: 'Cofre dorado', emo: '🧰', trae: { energia: 40, monedas: 30, diamantes: 6 } },
 };
 // Qué trae cada cofre: cuántos regalos y la probabilidad (%) de cada uno.
 // { obj: [desde, hasta] } = un objeto de cualquier cadena entre esos niveles
 const COFRE_TRAE = {
-  cofre_1: { cant: 2, tabla: [{ obj: [1, 2], p: 35 }, ...['colmado', 'espresso', 'naranjo', 'arrecife', 'pesca', 'acuatico'].map(k => ({ gen: k + '_1', p: 2.5 })), { id: 'moneda_1', p: 25 }, { id: 'energia_1', p: 25 }] },
+  cofre_1: { cant: 2, tabla: [{ obj: [1, 2], p: 50 }, ...['colmado', 'espresso', 'naranjo', 'arrecife', 'pesca', 'acuatico'].map(k => ({ gen: k + '_1', p: 2.5 })), { id: 'moneda_1', p: 20 }, { id: 'energia_1', p: 15 }] },
   cofre_2: { cant: 3, tabla: [{ obj: [2, 3], p: 40 }, ...['colmado', 'espresso', 'naranjo', 'arrecife', 'pesca', 'acuatico'].map(k => ({ gen: k + '_1', p: 2.5 })), { id: 'moneda_2', p: 18 }, { id: 'energia_1', p: 17 }, { id: 'caja_sorpresa', p: 10 }, { id: 'cofre_adivino_1', p: 5 }] },
   cofre_3: { cant: 4, tabla: [{ obj: [3, 4], p: 35 }, ...['colmado', 'espresso', 'naranjo', 'arrecife', 'pesca', 'acuatico'].map(k => ({ gen: k + '_2', p: 2.5 })), { id: 'moneda_3', p: 18 }, { id: 'energia_2', p: 22 }, { id: 'caja_sorpresa', p: 10 }, { id: 'cofre_adivino_2', p: 4 }, { id: 'gema_arcoiris', p: 4 }] },
 };
 // Tareas para arreglar la cafetería: cuestan monedas, dan premios (a la caja de regalos) y ponen un adorno en el local
 const TAREAS = [
-  { quien: 'mariela',   dice: '¡Este mostrador está muy feo! ¿Lo pintamos?', que: 'Pintar el mostrador', cuesta: 20, xp: 8, premios: ['cofre_1'], deco: 'mostrador' },
-  { quien: 'nico',      dice: 'Con unas lucecitas esto se vería precioso de noche.', que: 'Colgar luces', cuesta: 35, xp: 10, premios: ['energia_2'], deco: 'luces' },
-  { quien: 'dona_ines', dice: 'Mija, ese toldo está desteñido. Pongamos uno alegre.', que: 'Toldo nuevo', cuesta: 50, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], deco: 'toldo' },
-  { quien: 'mariela',   dice: '¿Y si ponemos matas a los lados del mostrador?', que: 'Poner plantas', cuesta: 70, xp: 15, premios: ['cofre_2'], deco: 'plantas' },
-  { quien: 'nico',      dice: '¡Hace falta un letrero! Que todo el mundo sepa dónde está lo bueno.', que: 'Letrero nuevo', cuesta: 90, xp: 18, premios: ['energia_3'], deco: 'letrero' },
-  { quien: 'dona_ines', dice: 'Unas banderitas de colores, como en las fiestas del pueblo.', que: 'Banderitas', cuesta: 120, xp: 22, premios: ['cofre_2', 'moneda_3'], deco: 'banderitas' },
-  { quien: 'mariela',   dice: '¡Unos globos de colores para que todo el mundo se fije!', que: 'Globos', cuesta: 150, xp: 26, premios: ['cofre_3'], deco: 'globos' },
-  { quien: 'nico',      dice: 'Una pizarrita con el menú del día y quedamos listos.', que: 'Pizarra del menú', cuesta: 200, xp: 30, premios: ['cofre_3', 'energia_3'], deco: 'pizarra' },
-  { quien: 'nina',      dice: '¡Quiero un gatito en la cafetería! Le pondremos Canela.', que: 'Adoptar a Canela', cuesta: 250, xp: 32, premios: ['cofre_2', 'caja_sorpresa'], deco: 'gato' },
-  { quien: 'cliente_2', dice: 'Un radiecito con bachata y esto se llena, mija.', que: 'Radio con música', cuesta: 320, xp: 34, premios: ['energia_3'], deco: 'radio' },
-  { quien: 'capitan',   dice: 'Traje conchas del mar para adornar el mostrador.', que: 'Conchas en el mostrador', cuesta: 400, xp: 36, premios: ['cofre_3'], deco: 'conchas' },
-  { quien: 'cliente_1', dice: 'Una sombrilla de playa, que la gente quiere sentarse a la sombra.', que: 'Sombrilla de playa', cuesta: 480, xp: 38, premios: ['cofre_2', 'moneda_3'], deco: 'sombrilla' },
-  { quien: 'christian', dice: 'Una campanita en el mostrador, para que sepas cuando llega alguien.', que: 'Campanita', cuesta: 570, xp: 40, premios: ['cofre_3', 'energia_2'], deco: 'campana' },
-  { quien: 'nina',      dice: '¡Una piñata! Así parece fiesta todos los días.', que: 'Piñata', cuesta: 670, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_3'], deco: 'pinata' },
-  { quien: 'capitan',   dice: 'Todo negocio frente al mar necesita su salvavidas.', que: 'Salvavidas', cuesta: 780, xp: 44, premios: ['cofre_3'], diamantes: 4, deco: 'salvavidas' },
-  { quien: 'cliente_1', dice: 'Unas flores de cayena le dan alegría a cualquiera.', que: 'Flores de cayena', cuesta: 900, xp: 46, premios: ['cofre_3', 'moneda_4'], deco: 'flores' },
-  { quien: 'cliente_2', dice: 'Mi guitarra vieja se vería bonita ahí, al lado del letrero.', que: 'Guitarra de Don Pedro', cuesta: 1030, xp: 48, premios: ['cofre_3', 'energia_3'], diamantes: 4, deco: 'guitarra' },
-  { quien: 'christian', dice: '¡Una palmera! Para que se sienta el Caribe de verdad.', que: 'Palmera', cuesta: 1170, xp: 50, premios: ['cofre_3', 'energia_4'], diamantes: 5, deco: 'palmera' },
-  { quien: 'capitan',   dice: 'Si les dejas pancito, las gaviotas vienen solas.', que: 'Gaviotas', cuesta: 1320, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 6, deco: 'gaviotas' },
+  { quien: 'mariela',   dice: '¡Este mostrador está muy feo! ¿Lo pintamos?', que: 'Pintar el mostrador', cuesta: 60, xp: 8, premios: ['cofre_1'], deco: 'mostrador' },
+  { quien: 'nico',      dice: 'Con unas lucecitas esto se vería precioso de noche.', que: 'Colgar luces', cuesta: 105, xp: 10, premios: ['energia_2'], deco: 'luces' },
+  { quien: 'dona_ines', dice: 'Mija, ese toldo está desteñido. Pongamos uno alegre.', que: 'Toldo nuevo', cuesta: 150, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], deco: 'toldo' },
+  { quien: 'mariela',   dice: '¿Y si ponemos matas a los lados del mostrador?', que: 'Poner plantas', cuesta: 210, xp: 15, premios: ['cofre_2'], deco: 'plantas' },
+  { quien: 'nico',      dice: '¡Hace falta un letrero! Que todo el mundo sepa dónde está lo bueno.', que: 'Letrero nuevo', cuesta: 270, xp: 18, premios: ['energia_3'], deco: 'letrero' },
+  { quien: 'dona_ines', dice: 'Unas banderitas de colores, como en las fiestas del pueblo.', que: 'Banderitas', cuesta: 360, xp: 22, premios: ['cofre_2', 'moneda_3'], deco: 'banderitas' },
+  { quien: 'mariela',   dice: '¡Unos globos de colores para que todo el mundo se fije!', que: 'Globos', cuesta: 450, xp: 26, premios: ['cofre_3'], deco: 'globos' },
+  { quien: 'nico',      dice: 'Una pizarrita con el menú del día y quedamos listos.', que: 'Pizarra del menú', cuesta: 600, xp: 30, premios: ['cofre_3', 'energia_3'], deco: 'pizarra' },
+  { quien: 'nina',      dice: '¡Quiero un gatito en la cafetería! Le pondremos Canela.', que: 'Adoptar a Canela', cuesta: 750, xp: 32, premios: ['cofre_2', 'caja_sorpresa'], deco: 'gato' },
+  { quien: 'cliente_2', dice: 'Un radiecito con bachata y esto se llena, mija.', que: 'Radio con música', cuesta: 960, xp: 34, premios: ['energia_3'], deco: 'radio' },
+  { quien: 'capitan',   dice: 'Traje conchas del mar para adornar el mostrador.', que: 'Conchas en el mostrador', cuesta: 1200, xp: 36, premios: ['cofre_3'], deco: 'conchas' },
+  { quien: 'cliente_1', dice: 'Una sombrilla de playa, que la gente quiere sentarse a la sombra.', que: 'Sombrilla de playa', cuesta: 1440, xp: 38, premios: ['cofre_2', 'moneda_3'], deco: 'sombrilla' },
+  { quien: 'christian', dice: 'Una campanita en el mostrador, para que sepas cuando llega alguien.', que: 'Campanita', cuesta: 1710, xp: 40, premios: ['cofre_3', 'energia_2'], deco: 'campana' },
+  { quien: 'nina',      dice: '¡Una piñata! Así parece fiesta todos los días.', que: 'Piñata', cuesta: 2010, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_3'], deco: 'pinata' },
+  { quien: 'capitan',   dice: 'Todo negocio frente al mar necesita su salvavidas.', que: 'Salvavidas', cuesta: 2340, xp: 44, premios: ['cofre_3'], diamantes: 4, deco: 'salvavidas' },
+  { quien: 'cliente_1', dice: 'Unas flores de cayena le dan alegría a cualquiera.', que: 'Flores de cayena', cuesta: 2700, xp: 46, premios: ['cofre_3', 'moneda_4'], deco: 'flores' },
+  { quien: 'cliente_2', dice: 'Mi guitarra vieja se vería bonita ahí, al lado del letrero.', que: 'Guitarra de Don Pedro', cuesta: 3090, xp: 48, premios: ['cofre_3', 'energia_3'], diamantes: 4, deco: 'guitarra' },
+  { quien: 'christian', dice: '¡Una palmera! Para que se sienta el Caribe de verdad.', que: 'Palmera', cuesta: 3510, xp: 50, premios: ['cofre_3', 'energia_4'], diamantes: 5, deco: 'palmera' },
+  { quien: 'capitan',   dice: 'Si les dejas pancito, las gaviotas vienen solas.', que: 'Gaviotas', cuesta: 3960, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 6, deco: 'gaviotas' },
 ];
 // Nombres de los adornos (para las tareas de renovar)
 const DECO_NOMBRE = { mostrador: 'el mostrador', luces: 'las luces', toldo: 'el toldo', plantas: 'las plantas', letrero: 'el letrero', banderitas: 'las banderitas', globos: 'los globos', pizarra: 'la pizarra',
@@ -227,7 +227,7 @@ function tareaActual() {
   if (S.tarea < TAREAS.length) return TAREAS[S.tarea];
   const n = S.tarea - TAREAS.length, decos = TAREAS.map(t => t.deco), x = decos[n % decos.length];
   const quien = CLIENTES[(n * 3 + 1) % CLIENTES.length], dice = RENOVAR_DICE[n % RENOVAR_DICE.length].replace('{x}', DECO_NOMBRE[x]).replace(' a el ', ' al ');
-  return { quien: quien.id, dice: dice.charAt(0).toUpperCase() + dice.slice(1), que: 'Renovar ' + DECO_NOMBRE[x], cuesta: Math.min(4000, 1500 + n * 150), xp: 55 + n * 2,
+  return { quien: quien.id, dice: dice.charAt(0).toUpperCase() + dice.slice(1), que: 'Renovar ' + DECO_NOMBRE[x], cuesta: Math.min(12000, 4500 + n * 450), xp: 55 + n * 2,
     premios: RENOVAR_PREMIOS[n % RENOVAR_PREMIOS.length], diamantes: 3, deco: x, renovar: true };
 }
 // Cada tarea llena un pedazo de la barra del día; al llenarla, un cofre dorado
@@ -243,13 +243,15 @@ const cadenasDe = k => [...new Set(GEN_UNE[k].da.map(s => s.split('_')[0]))];
 const cadenasAbiertas = () => [...new Set(tiposAbiertos().flatMap(cadenasDe))].filter(c => CADENAS[c]);
 // Regalos de cada nivel nuevo (van a la caja de regalos; la energía se suma directo)
 function regalosDeNivel(nv, dar = false) {
-  const r = [{ t: 'esp', id: 'regalo_1' }, { t: 'esp', id: nv < 4 ? 'cofre_1' : nv < 8 ? 'cofre_2' : 'cofre_3' }];
+  // Más reto (v2.39): un cofre y una pieza por nivel; el cofre regalo cada 2 niveles, el adivino cada 4 y la gema cada 5
+  const r = [{ t: 'esp', id: nv < 4 ? 'cofre_1' : nv < 8 ? 'cofre_2' : 'cofre_3' }];
+  if (nv % 2 === 0) r.unshift({ t: 'esp', id: 'regalo_1' });
   // Generador nuevo en los niveles de GEN_DESDE; si no, una pieza de uno de los que ya tiene (más grande mientras más nivel)
   const nuevo = Object.keys(GEN_DESDE).find(k => GEN_DESDE[k] === nv && nv > 1);
   if (nuevo) r.push({ t: 'gen', id: nuevo + '_4' });
   else { const ab = Object.keys(GEN_DESDE).filter(k => GEN_DESDE[k] <= nv); r.push({ t: 'gen', id: ab[nv % ab.length] + '_' + (nv < 3 ? 1 : nv < 8 ? 2 : nv < 14 ? 3 : 4) }); }
-  r.push({ t: 'esp', id: nv < 8 ? 'cofre_adivino_1' : 'cofre_adivino_2' });
-  if (nv % 3 === 0) r.push({ t: 'esp', id: 'gema_arcoiris' });
+  if (nv % 4 === 0) r.push({ t: 'esp', id: nv < 8 ? 'cofre_adivino_1' : 'cofre_adivino_2' });
+  if (nv % 5 === 0) r.push({ t: 'esp', id: 'gema_arcoiris' });
   return r;
 }
 const CLIENTES = [
@@ -278,9 +280,9 @@ const COLS = 7, FILAS = 9;
 const rc = (r, c) => r * COLS + c;  // número de casilla según fila y columna
 const ENERGIA_MAX = 100;
 const SEGUNDOS_POR_ENERGIA = 60;   // 1 de energía por minuto (gratis): se llena en 1 h 40 min
-const PRECIO_ENERGIA = 20;         // 20 monedas = 20 de energía
-// Energía que regala cada nivel nuevo (antes 50: sobraba mucha energía y el juego era muy fácil)
-const ENERGIA_POR_NIVEL = 30;
+const PRECIO_ENERGIA = 20;         // la tienda vende 20 de energía (en monedas cuesta 40, y sube con cada compra del día)
+// Energía y diamantes que regala cada nivel nuevo (antes 50 y 3: sobraba mucho y el juego era muy fácil)
+const ENERGIA_POR_NIVEL = 15, DIAMANTES_POR_NIVEL = 2;
 // Los generadores sueltan más de lo que piden los clientes en la fila: cada cadena pedida pesa esto (1 = parejo)
 const PEDIDO_PESA = 3;
 const maxNivel = c => CADENAS[c].niveles.length;
@@ -297,10 +299,10 @@ const GUIA = [
 // Tienda: lo que se compra con monedas o diamantes (lo que no es energía llega a la caja de regalos)
 const TIENDA = [
   // La energía sube de precio con cada compra del mismo día; al día siguiente vuelve al primero
-  { energia: PRECIO_ENERGIA, monedas: PRECIO_ENERGIA, escalera: [20, 40, 80, 150, 250, 400] },
+  { energia: PRECIO_ENERGIA, monedas: PRECIO_ENERGIA, escalera: [40, 80, 150, 250, 400, 600] },
   { energia: 120, diamantes: 5, escalera: [5, 10, 20, 40] },
   { id: 'caja_sorpresa', diamantes: 4 },
-  { id: 'cofre_1', monedas: 150 },
+  { id: 'cofre_1', monedas: 300 },
   { id: 'cofre_2', diamantes: 8 },
   { id: 'cofre_3', diamantes: 15 },
   { id: 'cofre_adivino_1', diamantes: 6 },
