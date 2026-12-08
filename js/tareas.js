@@ -14,16 +14,23 @@ function abrirTareas() {
   }
   const barra = Array.from({ length: TAREAS_POR_DIA }, (_, k) => `<i class="${k < S.diaProg ? 'lleno' : ''}"></i>`).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>
-    <h2>Tareas</h2><div class="sub">${S.tarea < TAREAS.length ? `Arregla tu cafetería · ${S.tarea} de ${TAREAS.length}` : `¡Cafetería completa! Renovaciones: ${S.tarea - TAREAS.length}`}</div>${cuerpo}
+    <h2>Tareas</h2><div class="sub">${subTareas()}</div>${cuerpo}
     <div class="dia"><div class="cal">Día<b>${S.dia}</b></div><div class="barraDia">${barra}</div><div class="premioDia">${pic('cofre_dorado', '🧰')}</div></div></div>`;
   $('panel').classList.add('ver');
+}
+// Debajo del título: cuánto va de la zona que se está arreglando (el salón o una zona nueva)
+function subTareas() {
+  if (S.tarea >= TAREAS.length) return `¡Cafetería completa! Renovaciones: ${S.renov}`;
+  const zona = TAREAS[S.tarea].zona, de = TAREAS.filter(t => t.zona === zona), hechas = TAREAS.slice(0, S.tarea).filter(t => t.zona === zona).length;
+  const nombre = zona ? ZONAS.find(z => z.id === zona).nombre : 'Tu cafetería';
+  return `Arregla ${nombre.charAt(0).toLowerCase() + nombre.slice(1)} · ${hechas} de ${de.length}`;
 }
 function hacerTarea() {
   const t = tareaActual();
   if (S.monedas < t.cuesta) { SON.error(); return aviso(`Te faltan ${t.cuesta - S.monedas} 🪙<br>Gánalas sirviendo pedidos`); }
   // Desde el tablero: primero se va a la cafetería y ahí se hace la tarea (así se ve el adorno nuevo)
   if (!enCafe()) { if (!cambiando) { cambiarModo(); setTimeout(hacerTarea, 1150); } return; }
-  S.monedas -= t.cuesta; S.tarea++; S.diamantes += t.diamantes || 2;
+  S.monedas -= t.cuesta; if (t.renovar) S.renov++; else S.tarea++; S.diamantes += t.diamantes || 2;
   t.premios.forEach(id => S.regalos.push({ t: 'esp', id }));
   let extra = '';
   if (++S.diaProg >= TAREAS_POR_DIA) { S.diaProg = 0; S.dia++; S.regalos.push({ t: 'esp', id: 'cofre_dorado' }); extra = '<br>¡Completaste el día! +1 cofre dorado'; }
@@ -49,6 +56,8 @@ function polvo(r) {
   }
 }
 function aparecerDeco(x) {
+  // El piso nuevo de una zona no cae ni parpadea: solo brilla
+  if (PIEZAS[x]?.fondo) return elsDeco(x).forEach(el => setTimeout(() => chispas(-1, el.getBoundingClientRect()), 200));
   if (enCafe() && !['mostrador', 'toldo', 'luces', 'banderitas', 'pizarra', 'salvavidas'].includes(x)) return elsDeco(x).forEach((el, n) => {
     el.animate([{ transform: 'translateY(-140px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1, offset: .55 }, { transform: 'translateY(-18px)', offset: .75 }, { transform: 'translateY(0)' }],
       { duration: 750, delay: n * 150, easing: 'ease-in', fill: 'backwards' });
@@ -61,17 +70,29 @@ function aparecerDeco(x) {
   });
 }
 let estiloPendiente = null;
+// Las piezas que ya tienen sus 3 dibujos se eligen entre ellos; las demás, entre 3 colores. El piso de una zona no se elige
+const versiones = x => [0, 1, 2].map(n => `mundo_${x}_${n}`).filter(id => DIBUJOS[id]);
 function elegirEstilo(t, extra) {
-  const actual = S.estilos[t.deco] || 0;
-  $('estilo').innerHTML = `<b>Elige el color</b><small>${t.que}</small>
-    <div class="ops">${TONOS.map((h, n) => `<button class="op${n === actual ? ' sel' : ''}" data-n="${n}" style="--h:${h}deg"><i></i></button>`).join('')}</div>
+  estiloPendiente = { t, extra };
+  if (PIEZAS[t.deco]?.fondo) return setTimeout(listoEstilo, 900);
+  const actual = S.estilos[t.deco] || 0, dib = versiones(t.deco);
+  $('estilo').innerHTML = `<b>${dib.length ? 'Elige cuál te gusta' : 'Elige el color'}</b><small>${t.que}</small>
+    <div class="ops">${(dib.length ? dib : TONOS).map((x, n) => `<button class="op${dib.length ? ' foto' : ''}${n === actual ? ' sel' : ''}" data-n="${n}"${dib.length ? `><img src="${archivoDe(x)}" alt="">` : ` style="--h:${x}deg"><i></i>`}</button>`).join('')}</div>
     <button class="listo">✓</button>`;
   $('estilo').classList.add('ver');
-  estiloPendiente = { t, extra };
+}
+function listoEstilo() {
+  const { t, extra } = estiloPendiente;
+  estiloPendiente = null; $('estilo').classList.remove('ver');
+  const r = rectsDeco(t.deco)[0];
+  if (r) { chispas(-1, r); xpVuela(r); }
+  SON.une();
+  aviso(`¡${t.que}: listo! ✨${extra}<br>Tus premios están en la caja 🎁`);
+  setTimeout(mostrarPremio, 900);
 }
 $('estilo').addEventListener('click', e => {
   if (!estiloPendiente) return;
-  const { t, extra } = estiloPendiente;
+  const { t } = estiloPendiente;
   const op = e.target.closest('.op');
   if (op) {
     // Se ve el cambio en la escena al momento
@@ -80,13 +101,7 @@ $('estilo').addEventListener('click', e => {
     rectsDeco(t.deco).forEach(r => chispas(-1, r));
     return;
   }
-  if (!e.target.closest('.listo')) return;
-  estiloPendiente = null; $('estilo').classList.remove('ver');
-  const r = rectsDeco(t.deco)[0];
-  if (r) { chispas(-1, r); xpVuela(r); }
-  SON.une();
-  aviso(`¡${t.que}: listo! ✨${extra}<br>Tus premios están en la caja 🎁`);
-  setTimeout(mostrarPremio, 900);
+  if (e.target.closest('.listo')) listoEstilo();
 });
 // Adornos que ya se ganaron con las tareas
 // Los adornos de las tareas se ven solo en la cafetería grande: la pantalla del tablero no cambia

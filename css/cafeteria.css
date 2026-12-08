@@ -14,7 +14,7 @@
 #app.cafe #barra{pointer-events:auto}
 
 #cafeVista{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
-/* El mundo se dibuja a 760×900 y se agranda/mueve con la cámara */
+/* El mundo se dibuja a 760×900 (el salón; las zonas nuevas siguen a la derecha y abajo) y se agranda/mueve con la cámara */
 #mundo{position:absolute;left:0;top:0;width:760px;height:900px;transform-origin:0 0}
 #mundo>*{position:absolute}
 #mundo .capa{left:0;top:0;width:760px;height:900px;pointer-events:none;overflow:visible}
@@ -24,6 +24,8 @@
 #mundo .pd{transform:skewY(26.565deg)}
 /* Piezas dibujadas (imágenes): van en su lugar exacto del mundo, con left/top/width/height */
 #mundo .pieza{pointer-events:none}
+/* Piezas de las zonas nuevas: se paran en su punto del piso (abajo al centro) */
+#mundo .zonaP{translate:-50% -100%;height:auto}
 #mundo .fondoLocal{left:0;top:-120px;width:760px;height:1140px}
 /* Pasto de alrededor: un pedazo del pasto del dibujo del salón, a su misma escala (256 px = 190), que empieza justo en su esquina
    (4px 4px). Así no se nota dónde termina el dibujo. Sale de taller/guia-mundo/fuente/hacer_cesped.py */

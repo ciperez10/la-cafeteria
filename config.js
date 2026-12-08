@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.60 · 8 dic 2026';
+const VERSION = '2.61 · 8 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -249,17 +249,51 @@ const TAREAS = [
   { quien: 'cliente_2', dice: 'Mi guitarra vieja se vería bonita ahí, al lado del letrero.', que: 'Guitarra de Don Pedro', cuesta: 3090, xp: 48, premios: ['cofre_3', 'energia_3'], diamantes: 4, deco: 'guitarra' },
   { quien: 'christian', dice: '¡Una palmera! Para que se sienta el Caribe de verdad.', que: 'Palmera', cuesta: 3510, xp: 50, premios: ['cofre_3', 'energia_4'], diamantes: 5, deco: 'palmera' },
   { quien: 'capitan',   dice: 'Si les dejas pancito, las gaviotas vienen solas.', que: 'Gaviotas', cuesta: 3960, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 6, deco: 'gaviotas' },
+  // La Terraza de la Pérgola (zona 2): sus tareas siguen a las del comedor. La primera arregla el piso
+  { zona: 'terraza', quien: 'mariela',   dice: '¡Mira esas losas! Vamos a dejar la terraza como nueva.', que: 'Arreglar la terraza', cuesta: 4200, xp: 58, premios: ['cofre_3', 'energia_3'], diamantes: 4, deco: 'terraza_piso' },
+  { zona: 'terraza', quien: 'dona_ines', dice: 'Una pérgola con trinitarias, mija, para comer a la sombrita.', que: 'Pérgola con trinitarias', cuesta: 4500, xp: 60, premios: ['cofre_3', 'caja_sorpresa'], diamantes: 4, deco: 'terraza_pergola' },
+  { zona: 'terraza', quien: 'laura',     dice: 'Unas mesitas aquí afuera, con la brisa del mar…', que: 'Mesas con sillas', cuesta: 4800, xp: 62, premios: ['cofre_3', 'moneda_4'], diamantes: 4, deco: 'terraza_mesas' },
+  { zona: 'terraza', quien: 'nico',      dice: 'Con unos faroles, la terraza de noche va a ser otra cosa.', que: 'Faroles', cuesta: 5100, xp: 64, premios: ['cofre_3', 'energia_3'], diamantes: 5, deco: 'terraza_faroles' },
+  { zona: 'terraza', quien: 'cliente_2', dice: 'Unas mecedoras para coger fresco después del almuerzo.', que: 'Mecedoras', cuesta: 5400, xp: 66, premios: ['cofre_3', 'caja_sorpresa'], diamantes: 5, deco: 'terraza_mecedoras' },
+  { zona: 'terraza', quien: 'cliente_1', dice: 'Unas tinajas con matas, como en la casa de mi abuela.', que: 'Tinajas con matas', cuesta: 5800, xp: 68, premios: ['cofre_3', 'energia_4'], diamantes: 5, deco: 'terraza_tinajas' },
+  { zona: 'terraza', quien: 'christian', dice: '¡Una barra de jugos! Chinola, lechosa y limonada bien fría.', que: 'Barra de jugos', cuesta: 6200, xp: 70, premios: ['cofre_3', 'moneda_4'], diamantes: 6, deco: 'terraza_barra' },
+  { zona: 'terraza', quien: 'capitan',   dice: 'Un banco con cojines para esperar mesa mirando el mar.', que: 'Banco con cojines', cuesta: 6600, xp: 72, premios: ['cofre_3', 'cofre_3'], diamantes: 6, deco: 'terraza_banco' },
 ];
+// Zonas nuevas del mundo (casa de campo). El comedor es el salón de siempre (las tareas sin «zona»).
+// Cada zona se ve ROTA desde el principio y se arregla con sus tareas de arriba (las que dicen su «zona», en orden).
+// u, v: su piso en la cuadrícula del salón. caja: dónde va su dibujo [x, y, ancho, alto] en px del mundo.
+// Dibujos: mundo_<zona>_base y mundo_<zona>_base_rota. ChatGPT los dibuja sobre la plantilla de la zona y
+// taller/guia-mundo/fuente/poner_zona.py los prepara y dice su caja (así caen justo en su sitio).
+const ZONAS = [
+  { id: 'terraza', nombre: 'La Terraza de la Pérgola', u: [13.5, 21.5], v: [0, 11], caja: [434.5, 552, 591.7, 343.5] },
+];
+// Piezas de las zonas: dónde se paran [u, v] (una o varias; el dibujo va con la base ahí, centrado) y cómo se ven mientras
+// no llegue su dibujo (emoji y su tamaño).
+// Con dibujo: mundo_<pieza>_0, _1 y _2 (las 3 versiones que se eligen; ancho en px del mundo) y, si hay, mundo_<pieza>_antes
+// (lo que se ve antes de la tarea). fondo: la tarea arregla el piso de la zona. mesitas: sin dibujo propio, usa la mesita del salón.
+// Terraza: la escalera está en el borde de adelante a la izquierda (u 15,5 a 18,3, v 11): ahí no va nada.
+const PIEZAS = {
+  terraza_piso: { fondo: true },
+  terraza_pergola: { en: [[17.6, 4.6]], ancho: 240, emo: '🌺', tam: 54 },  // en medio de las 4 mesas (las cubre)
+  terraza_mesas: { en: [[16.4, 3.4], [18.8, 3.4], [16.4, 5.8], [18.8, 5.8]], ancho: 70, mesitas: true },
+  terraza_faroles: { en: [[14.1, 0.6], [21, 0.6], [14.1, 10.5], [21, 10.5]], ancho: 34, emo: '🏮', tam: 26 },  // en las 4 esquinas
+  terraza_mecedoras: { en: [[21, 2.6], [21, 4.8]], ancho: 60, emo: '🪑', tam: 40 },
+  terraza_tinajas: { en: [[14.2, 5.4], [18.9, 10.5]], ancho: 50, emo: '🪴', tam: 46 },
+  terraza_barra: { en: [[20.3, 8.3]], ancho: 110, emo: '🍹', tam: 48 },
+  terraza_banco: { en: [[17.6, 0.7]], ancho: 110, emo: '🛋️', tam: 42 },
+};
 // Nombres de los adornos (para las tareas de renovar)
 const DECO_NOMBRE = { mostrador: 'el mostrador', luces: 'las luces', toldo: 'el toldo', plantas: 'las plantas', letrero: 'el letrero', banderitas: 'las banderitas', globos: 'los globos', pizarra: 'la pizarra',
   gato: 'la camita de Canela', radio: 'el radio', conchas: 'las conchas', sombrilla: 'la sombrilla', campana: 'la campanita', pinata: 'la piñata', salvavidas: 'el salvavidas', flores: 'las flores',
-  guitarra: 'la guitarra', palmera: 'la palmera', gaviotas: 'el rincón de las gaviotas' };
-// Cuando se acaban las tareas, siguen las de renovar adornos (nunca se acaban; cada una cuesta un poco más)
+  guitarra: 'la guitarra', palmera: 'la palmera', gaviotas: 'el rincón de las gaviotas',
+  terraza_pergola: 'la pérgola', terraza_mesas: 'las mesas de la terraza', terraza_faroles: 'los faroles', terraza_mecedoras: 'las mecedoras',
+  terraza_tinajas: 'las tinajas', terraza_barra: 'la barra de jugos', terraza_banco: 'el banco de la terraza' };
+// Cuando se acaban las tareas, siguen las de renovar adornos (nunca se acaban; cada una cuesta un poco más). Se cuentan en S.renov
 const RENOVAR_DICE = ['¿Le damos una pintadita a {x}? Ya le hace falta.', 'Vamos a ponerle un color nuevo a {x}, para variar.', 'Mija, hay que darle cariño a {x}.', '¿Qué tal si renovamos {x}? Quedaría precioso.'];
 const RENOVAR_PREMIOS = [['cofre_3'], ['cofre_2', 'energia_3'], ['caja_sorpresa', 'moneda_4'], ['cofre_3', 'energia_2']];
 function tareaActual() {
   if (S.tarea < TAREAS.length) return TAREAS[S.tarea];
-  const n = S.tarea - TAREAS.length, decos = TAREAS.map(t => t.deco), x = decos[n % decos.length];
+  const n = S.renov, decos = TAREAS.filter(t => !PIEZAS[t.deco]?.fondo).map(t => t.deco), x = decos[n % decos.length];
   const quien = CLIENTES[(n * 3 + 1) % CLIENTES.length], dice = RENOVAR_DICE[n % RENOVAR_DICE.length].replace('{x}', DECO_NOMBRE[x]).replace(' a el ', ' al ');
   return { quien: quien.id, dice: dice.charAt(0).toUpperCase() + dice.slice(1), que: 'Renovar ' + DECO_NOMBRE[x], cuesta: Math.min(12000, 4500 + n * 450), xp: 55 + n * 2,
     premios: RENOVAR_PREMIOS[n % RENOVAR_PREMIOS.length], diamantes: 3, deco: x, renovar: true };

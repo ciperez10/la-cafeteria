@@ -9,7 +9,9 @@ const prof = (u, v) => Math.round((u + v) * 10);  // lo que pisa más adelante q
 // Dónde va cada adorno [u, v, altura] (ahí sale la burbuja de la tarea). piso: marca el lugar en el suelo
 const SITIOS = { mostrador: [6, 4.4, 88], toldo: [8, 0, 190], luces: [0, 4, 172], letrero: [0, 0, 232], banderitas: [6, 0, 155], globos: [2.6, 4.6, 128],
   plantas: [0.9, 0.9, 62, 1], pizarra: [0, 1.45, 148], gato: [5.2, 6.4, 46, 1], radio: [0.2, 5.5, 104], conchas: [5.3, 3.9, 104], sombrilla: [1.6, 12.6, 92, 1],
-  campana: [7.8, 3.8, 104], pinata: [8.5, 7, 250], salvavidas: [11.65, 0, 140], flores: [12.8, 10.6, 50, 1], guitarra: [0.5, 9.6, 60, 1], palmera: [13.4, 1.6, 150, 1], gaviotas: [9, 0, 205] };
+  campana: [7.8, 3.8, 104], pinata: [8.5, 7, 250], salvavidas: [11.65, 0, 140], flores: [12.8, 10.6, 50, 1], guitarra: [0.5, 9.6, 60, 1], palmera: [13.4, 1.6, 150, 1], gaviotas: [9, 0, 205],
+  terraza_piso: [17.5, 5.5, 40, 1], terraza_pergola: [17.6, 4.6, 210], terraza_mesas: [17.6, 4.6, 80, 1], terraza_faroles: [21, 0.6, 110, 1],
+  terraza_mecedoras: [21, 3.7, 70, 1], terraza_tinajas: [18.9, 10.5, 70, 1], terraza_barra: [20.3, 8.3, 90, 1], terraza_banco: [17.6, 0.7, 70, 1] };
 // Muñecos de cuerpo entero: dónde pisan (u, v), dónde tienen los ojos en el dibujo y cómo están (de pie, en silla o en el piso).
 // REGLA DE TAMAÑO: todos los que están igual tienen los OJOS A LA MISMA ALTURA del piso, aunque cada dibujo venga
 // de otro tamaño o con otras proporciones. Así los de pie se ven todos del mismo alto, y los sentados también.
@@ -46,6 +48,41 @@ function salaSVG() {
     <polygon points="${pts([2.9, 2.9], [9.8, 2.9], [9.8, 5.2], [2.9, 5.2])}" fill="#3a1f0c" opacity=".22" filter="url(#difuso)"/>
     ${olas(5, 8, true)}${olas(6.7, 9.5, false)}</svg>`;
 }
+// ---------- Zonas nuevas (la terraza y las que vengan, ZONAS y PIEZAS en config.js) ----------
+// Hasta dónde llega el mundo [x0, y0, x1, y1]: el salón (760×900) y las zonas nuevas
+const cajaMundo = () => ZONAS.reduce(([a, b, c, d], { caja: [x, y, an, al] }) => [Math.min(a, x), Math.min(b, y), Math.max(c, x + an), Math.max(d, y + al)], [0, 0, 760, 900]);
+// Piso de una zona en bloques, mientras no llegue su dibujo: losas, el borde de adelante y el murito de atrás. Rota: gris y rajada
+function pisoBloques({ u: [u0, u1], v: [v0, v1] }, ok) {
+  const [losa, linea, frenteI, frenteD, muro, muroL] = ok ? ['#d9926a', '#b87452', '#b8805a', '#a06b48', '#f1e6d0', '#e2d4b8'] : ['#b9a493', '#9c8676', '#9b8573', '#86705f', '#d6cfc2', '#c4bcae'];
+  const cara = (ps, c) => `<polygon points="${pts(...ps)}" fill="${c}" stroke="#4a3320" stroke-width="2" stroke-linejoin="round"/>`;
+  const raya = (a, b, c = linea) => `<polyline points="${pts(a, b)}" stroke="${c}" stroke-width="1.5" fill="none"/>`;
+  let s = cara([[u0, v1, 0], [u1, v1, 0], [u1, v1, -14], [u0, v1, -14]], frenteI) + cara([[u1, v0, 0], [u1, v1, 0], [u1, v1, -14], [u1, v0, -14]], frenteD) + cara([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], losa);
+  for (let u = Math.floor(u0) + 1; u < u1; u++) s += raya([u, v0], [u, v1]);
+  for (let v = Math.floor(v0) + 1; v < v1; v++) s += raya([u0, v], [u1, v]);
+  if (!ok) s += [[.2, .18, .4, .3], [.6, .55, .82, .6], [.3, .78, .45, .93]].map(([a, b, c, d]) => raya([u0 + a * (u1 - u0), v0 + b * (v1 - v0)], [u0 + c * (u1 - u0), v0 + d * (v1 - v0)], '#5b4636')).join('');
+  return s + cara([[u0, v0, 0], [u1, v0, 0], [u1, v0, 32], [u0, v0, 32]], muroL) + cara([[u1, v0 - .4, 0], [u1, v0, 0], [u1, v0, 32], [u1, v0 - .4, 32]], muroL)
+    + cara([[u0, v0 - .4, 32], [u1, v0 - .4, 32], [u1, v0, 32], [u0, v0, 32]], muro);
+}
+// Una zona: su piso (roto o arreglado; su dibujo o, si no hay, en bloques) y sus piezas (su dibujo, el de antes de la tarea o un emoji)
+// hay y w son los de dibujarCafe (qué tareas están hechas y cómo se pone un adorno de emoji)
+function zonaHTML(z, hay, w) {
+  const tareas = TAREAS.filter(t => t.zona === z.id), piso = tareas.find(t => PIEZAS[t.deco].fondo), ok = !piso || hay(piso.deco);
+  const fondo = `mundo_${z.id}_base${ok ? '' : '_rota'}`, [cx, cy, cw, ch] = z.caja, caja = `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px`, dd = piso && ok ? ` data-d="${piso.deco}"` : '';
+  let s = DIBUJOS[fondo] ? `<img class="pieza" src="${archivoDe(fondo)}"${dd} alt="" style="${caja}">` : `<svg class="pieza"${dd} style="${caja}" viewBox="${z.caja.join(' ')}">${pisoBloques(z, ok)}</svg>`;
+  for (const t of tareas) {
+    const p = PIEZAS[t.deco], hecha = hay(t.deco), dib = hecha ? `mundo_${t.deco}_${S.estilos[t.deco] || 0}` : `mundo_${t.deco}_antes`;
+    if (p.fondo) continue;
+    s += p.en.map(([u, v]) => {
+      const [x, y] = iso(u, v);
+      if (DIBUJOS[dib]) return `<img class="pieza zonaP" src="${archivoDe(dib)}"${hecha ? ` data-d="${t.deco}"` : ''} alt="" style="left:${x}px;top:${y}px;width:${p.ancho}px;z-index:${prof(u, v)}">`;
+      if (!hecha) return '';
+      if (p.mesitas) return `<span class="sombraP" style="left:${x}px;top:${y}px;width:50px;height:20px"></span>` + vapor(...iso(u + .12, v - .12, 52), prof(u, v) + 1)
+        + pieza('', [x - 29, y - 54, 58, 63], prof(u, v), ` data-d="${t.deco}" src="${archivoDe('mundo_mesita')}"`);
+      return w(t.deco, '', p.emo, [u, v], { tam: p.tam, sombra: p.tam * .8 });
+    }).join('');
+  }
+  return s;
+}
 // Una pieza dibujada en su caja exacta del mundo [x, y, ancho, alto] (salió de las plantillas)
 const pieza = (cls, [x, y, an, al], z, mas = '', html = '', css = '') => `<${html ? 'span' : 'img'} class="pieza ${cls}" style="left:${x}px;top:${y}px;width:${an}px;height:${al}px;z-index:${z};${css}"${mas}${html ? `>${html}</span>` : ' alt="">'}`;
 // Vapor que sale de una taza (x, y del mundo)
@@ -63,12 +100,13 @@ function dibujarCafe() {
   const tc = hay('toldo') ? `hsl(${7 + tono('toldo')} 100% 67%)` : '#cfc3b4';  // antes de la tarea: desteñido
   const [ux, vx] = [8, 0], [tx, ty] = iso(ux, vx, 168);
   // La burbuja de la tarea va encima de quien la pide (si no está en el salón, en el sitio del adorno)
-  const t = tareaActual(), [mu, mv, mh, enPiso] = SITIOS[t.deco], [sx, sy] = iso(mu, mv), pq = PERSONAS.find(p => p.id === t.quien);
+  // (las de una zona nueva van en el sitio de la pieza, que queda lejos del salón)
+  const t = tareaActual(), [mu, mv, mh, enPiso] = SITIOS[t.deco], [sx, sy] = iso(mu, mv), pq = !t.zona && PERSONAS.find(p => p.id === t.quien);
   const [bx, by] = pq ? iso(pq.u, pq.v, altoPersona(pq) + 4) : iso(mu, mv, mh);
   // En el salón: Majo siempre, quien pide la tarea y dos más (cambian con cada tarea)
   const otros = PERSONAS.filter(p => p.id !== 'jugadora' && p.id !== t.quien), k0 = S.tarea * 2 % otros.length;
   const enSalon = PERSONAS.filter(p => p.id === 'jugadora' || p.id === t.quien || p === otros[k0] || p === otros[(k0 + 3) % otros.length]);
-  $('mundo').innerHTML = salaSVG() +
+  $('mundo').innerHTML = salaSVG() + ZONAS.map(z => zonaHTML(z, hay, w)).join('') +
     pieza('', [319, 404, 230, 191], prof(9, 4.4), ` data-d="mostrador" src="${archivoDe('mundo_mostrador_' + (hay('mostrador') ? 'nuevo_' + (S.estilos.mostrador || 0) : 'viejo'))}"`) +
     MESITAS.map(([u, v]) => { const [x, y] = iso(u, v); return pieza('', [x - 29, y - 54, 58, 63], prof(u, v), ` src="${archivoDe('mundo_mesita')}"`); }).join('') +
     `<span class="w pared pd toldoW" data-d="toldo" style="left:${tx}px;top:${ty}px;width:${4.6 * ISO.k}px;z-index:3;--tc:${tc}"></span>` +
@@ -88,28 +126,35 @@ function dibujarCafe() {
     w('pinata', 'pinataW', '🪅', [8.5, 7, 200], { tam: 46 }) +
     w('gaviotas', 'gaviotaW', '🕊️', [0, 7.5, ISO.H + 4], { z: 6, tam: 32 }) + w('gaviotas', 'gaviotaW', '🕊️', [9, 0, ISO.H + 4], { z: 6, tam: 28 }) +
     // Afuera, en la grama: árboles y matas (siempre están)
-    [[4, 15.5, 110], [17.2, 9.4, 96], [16.4, 4.5, 104], [9.5, 15.5, 44, '🌼'], [15.5, 8.5, 40, '🌿'], [0.5, 15, 40, '🌿']].map(([u, v, tam, e = '🌳']) => w('', '', e, [u, v], { tam, sombra: tam * .7 })).join('') +
+    [[4, 15.5, 110], [24.2, 10.8, 96], [23.8, 3, 104], [9.5, 15.5, 44, '🌼'], [22.6, 7, 40, '🌿'], [0.5, 15, 40, '🌿']].map(([u, v, tam, e = '🌳']) => w('', '', e, [u, v], { tam, sombra: tam * .7 })).join('') +
     w('sombrilla', '', '⛱️', [1.6, 12.6], { tam: 84, sombra: 70 }) + w('flores', '', '🌺', [12.8, 10.6], { tam: 42, sombra: 34 }) + w('palmera', '', '🌴', [13.4, 1.6], { tam: 140, sombra: 90 }) +
     // Vida afuera: mariposas cerca de las matas y una gaviota que cruza de vez en cuando (con su sombra)
-    [[5.5, 15.2, 0], [15.8, 7.2, 2.3]].map(([u, v, r]) => { const [px, py] = iso(u, v, 70); return `<span class="mariposa" style="left:${px}px;top:${py}px;animation-delay:-${r}s">🦋</span>`; }).join('') +
+    [[5.5, 15.2, 0], [23, 5.8, 2.3]].map(([u, v, r]) => { const [px, py] = iso(u, v, 70); return `<span class="mariposa" style="left:${px}px;top:${py}px;animation-delay:-${r}s">🦋</span>`; }).join('') +
     `<span class="vuelo"><i>🕊️</i></span><span class="vuelo sombraV"><i></i></span>` +
     enSalon.map((p, k) => { const [px, py] = iso(p.u, p.v); return sombra(p.u, p.v, p.pose === 'piso' || p.nino ? 56 : p.pose === 'silla' ? 84 : 68) + `<img class="persona" src="${archivoDe('cuerpo_' + p.id)}" alt="" onerror="this.remove()" style="left:${px}px;top:${py}px;z-index:${prof(p.u, p.v)};height:${altoPersona(p).toFixed(1)}px;--d:-${(k * .7) % 3.6}s">`; }).join('') +
     (enPiso ? `<div class="sitio" style="left:${sx}px;top:${sy}px"></div>` : '') +
     `<button class="marcaT" title="${t.que}" style="left:${bx}px;top:${by}px">${pic('icono_moneda', '🪙')}<b></b></button>`;
   dibujarBarra();
 }
+// Al entrar, la cámara mira la zona de la tarea que toca (el salón o una zona nueva)
+function focoTarea() {
+  const z = ZONAS.find(z => z.id === tareaActual().zona);
+  if (!z) return [385, 500];
+  const [x, y] = iso((z.u[0] + z.u[1]) / 2, (z.v[0] + z.v[1]) / 2); return [x, y - 40];
+}
 // Cámara: el salón se mueve arrastrando el dedo (sin salirse del mundo).
 // Con dos dedos (o la rueda del ratón) se acerca o se aleja: z es cuánto, sobre la vista normal
 const cam = { x: 0, y: 0, s: 1, z: 1 }, Z_MAX = 2.5;
 function camara(centrar) {
   const W = $('cafe').offsetWidth, H = $('cafe').offsetHeight; if (!W) return;
-  const base = Math.min(W / 600, H / 640), zMin = Math.min(W / 760, H / 900) / base;  // lo más lejos: cabe el mundo entero
+  const [x0, y0, x1, y1] = cajaMundo(), MW = x1 - x0, MH = y1 - y0;
+  const base = Math.min(W / 600, H / 640), zMin = Math.min(W / MW, H / MH) / base;  // lo más lejos: cabe el mundo entero
   if (centrar) cam.z = 1;
   cam.z = Math.min(Z_MAX, Math.max(zMin, cam.z)); cam.s = base * cam.z;
-  if (centrar) { cam.x = W / 2 - 385 * cam.s; cam.y = H / 2 - 500 * cam.s; }
+  if (centrar) { const [fx, fy] = focoTarea(); cam.x = W / 2 - fx * cam.s; cam.y = H / 2 - fy * cam.s; }
   // Si el mundo es más ancho/alto que la pantalla, no se sale de sus bordes; si cabe, queda centrado
-  const lim = (v, pant, tam) => tam * cam.s > pant ? Math.min(0, Math.max(pant - tam * cam.s, v)) : (pant - tam * cam.s) / 2;
-  cam.x = lim(cam.x, W, 760); cam.y = lim(cam.y, H, 900);
+  const lim = (v, pant, a, tam) => tam * cam.s > pant ? Math.min(-a * cam.s, Math.max(pant - (a + tam) * cam.s, v)) : (pant - tam * cam.s) / 2 - a * cam.s;
+  cam.x = lim(cam.x, W, x0, MW); cam.y = lim(cam.y, H, y0, MH);
   $('mundo').style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
 }
 // Punto de la pantalla (clientX/Y) en px de la vista; acercar a z dejando quieto ese punto del mundo

@@ -320,6 +320,36 @@ def p_perfil(b, url):
         c.close()
 
 
+def p_terraza(b, url):
+    """La terraza (zona nueva): una partida vieja que ya iba renovando no pierde nada y le toca la terraza;
+    sus tareas la arreglan sin tocar las renovaciones, y la cafetería se dibuja sin errores rota, a medias y completa."""
+    c, pg = abrir(b, url)
+    r = pg.evaluate("""() => { guardar = () => {};
+      const g = JSON.parse(JSON.stringify(S)); g.formato = 4; g.tarea = 25; g.nivel = 9; delete g.renov;
+      const h = leerPartida(JSON.stringify(g)), viejo = 9e6 + 25e3 + Math.min(999, g.xp || 0);
+      return { tarea: h.tarea, renov: h.renov, toca: TAREAS[h.tarea].deco, avance: avanceDe(h) === viejo }; }""")
+    assert [r['tarea'], r['renov']] == [19, 6], f'la partida vieja con 25 tareas quedó en {r} (debía ser 19 tareas y 6 renovaciones)'
+    assert r['toca'] == 'terraza_piso', f'después de las 19 del salón toca {r["toca"]}, no arreglar la terraza'
+    assert r['avance'], 'la partida vieja cambió de avance (la nube creería que es otra)'
+    pg.evaluate(CERRAR)
+    pg.evaluate("() => { S.tarea = 19; S.renov = 6; S.monedas = 1e6; $('app').classList.add('cafe'); dibujarCafe(); camara(true); }")
+    assert pg.evaluate("!!document.querySelector('#mundo img[src*=mundo_terraza_base_rota]')"), 'la terraza no se ve rota antes de arreglarla'
+    assert pg.evaluate("focoTarea()[0] > 600"), 'la cámara no mira la terraza cuando toca una tarea de ella'
+    pg.evaluate('hacerTarea()'); pg.wait_for_timeout(1500)
+    r = pg.evaluate("() => [S.tarea, S.renov, !!document.querySelector('#mundo img[data-d=terraza_piso][src*=mundo_terraza_base]')]")
+    assert r == [20, 6, True], f'arreglar la terraza dejó tarea, renovaciones, piso = {r}'
+    pg.evaluate(CERRAR)
+    pg.evaluate("() => { S.tarea = TAREAS.length; dibujarCafe(); }")
+    assert pg.evaluate("document.querySelectorAll('#mundo [data-d=terraza_mesas]').length") == 4, 'faltan mesas en la terraza'
+    assert pg.evaluate("tareaActual().renovar"), 'con todo hecho no toca renovar'
+    pg.evaluate('hacerTarea()'); pg.wait_for_timeout(500)
+    assert pg.evaluate("[S.tarea, S.renov]") == [pg.evaluate('TAREAS.length'), 7], 'renovar no sumó en S.renov'
+    pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+    pg.screenshot(path=str(CAPTURAS / 'terraza.png'))
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
@@ -335,6 +365,7 @@ PRUEBAS = [
     ('Reseñas: la ronda se llena y se cobra; el cliente con prisa se va', p_resenas),
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
+    ('Terraza: partidas viejas, sus tareas y su dibujo', p_terraza),
 ]
 
 if __name__ == '__main__':

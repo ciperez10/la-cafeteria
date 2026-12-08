@@ -43,7 +43,7 @@ function nuevoEstado() {
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
-  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS };
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, renov: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS };
 }
 // Nube (NUBE_URL en config.js): la partida también se guarda en internet con correo y clave, para seguir en cualquier aparato.
 // localStorage 'cafeteria_nube' = { correo, token, rev (última versión de la nube que tiene este aparato), sucio (hay cambios sin subir) }
@@ -150,7 +150,11 @@ function leerPartida(texto) {
     if (g.formato < 3 || !g.res) g.res = g.res || nuevaRonda(0);
     // Formato 4: inventario (empieza vacío, con los espacios gratis)
     if (g.formato < 4 || !Array.isArray(g.inv)) { g.inv = Array.isArray(g.inv) ? g.inv : []; g.invEsp = Math.max(INV_GRATIS, Math.min(INV_MAX, g.invEsp || 0)); }
-    // if (g.formato < 5) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 5: zonas nuevas. Antes S.tarea seguía contando las renovaciones después de las 19 tareas del salón; ahora van
+    // aparte (S.renov), así las tareas de la terraza (y las que vengan) llegan justo después de las del salón sin saltarse ninguna
+    if (g.formato < 5) { g.renov = Math.max(0, (g.tarea || 0) - 19); g.tarea = Math.min(g.tarea || 0, 19); }
+    g.renov = g.renov || 0;
+    // if (g.formato < 6) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;
@@ -162,7 +166,7 @@ function cargar() {
   const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, escribir = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const crudo = leer(GUARDADO);
   if (crudo && !leerPartida(crudo) && !leer(R)) escribir(R, crudo);
-  const [g, gr, gb] = [crudo, leer(R), leer(B)].map(t => t ? leerPartida(t) : null), avance = x => x ? (x.nivel || 0) * 1000 + (x.tarea || 0) : -1;
+  const [g, gr, gb] = [crudo, leer(R), leer(B)].map(t => t ? leerPartida(t) : null), avance = x => x ? (x.nivel || 0) * 1000 + (x.tarea || 0) + (x.renov || 0) : -1;
   let mejor = g;
   if (gr && avance(gr) >= avance(mejor)) mejor = gr;  // la apartada ya se puede leer y va igual o más avanzada
   if (!mejor) mejor = gb;

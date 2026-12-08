@@ -2,7 +2,7 @@
 // ---------- Nube: entrar, subir y bajar la partida ----------
 let salirHasta = 0, subiendo = false, estadoNube = '';
 // Cuánto avanzó una partida (para elegir la más avanzada si dos aparatos jugaron a la vez)
-const avanceDe = g => g ? (g.nivel || 0) * 1e6 + (g.tarea || 0) * 1e3 + Math.min(999, g.xp || 0) : -1;
+const avanceDe = g => g ? (g.nivel || 0) * 1e6 + ((g.tarea || 0) + (g.renov || 0)) * 1e3 + Math.min(999, g.xp || 0) : -1;
 function pedirNube(ruta, metodo = 'GET', cuerpo, keepalive = false) {
   const h = { 'Content-Type': 'application/json' }; if (nube && nube.token) h.Authorization = 'Bearer ' + nube.token;
   return fetch(NUBE_URL + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined, keepalive, cache: 'no-store' })
