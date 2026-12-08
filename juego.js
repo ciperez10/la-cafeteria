@@ -19,6 +19,8 @@ function pic(id, emo, cls = '') {
   // Si el dibujo no llega (por ejemplo sin internet y sin copia), se ve el emoji
   return `<span class="pic hasimg ${cls}"><span class="emo">${emo}</span><img src="${src}" draggable="false" onerror="this.parentNode.classList.remove('hasimg');this.remove()"></span>`;
 }
+// La moneda dentro de un texto: el emoji 🪙 en iPhone se ve gris (parece una luna), así que va el dibujo del juego
+const monedaT = () => pic('icono_moneda', '🪙', 'enTexto');
 function datos(o) {
   if (!o) return null;
   if (o.t === 'obj') { const [n, e] = CADENAS[o.c].niveles[o.l - 1]; return { id: `${o.c}_${o.l}`, nombre: n, emo: e }; }
@@ -568,7 +570,7 @@ function vender() {
   const pago = precioVenta(o);
   S.monedas += pago; S.b[i] = null; S.sel = -1; ultimaVenta = { i, o, pago };
   SON.monedas(); dibujar();
-  $('deshacer').innerHTML = `<span>Vendido: +${pago} 🪙</span><button>↩️ Deshacer</button>`;
+  $('deshacer').innerHTML = `<span>Vendido: +${pago} ${monedaT()}</span><button>↩️ Deshacer</button>`;
   $('deshacer').classList.add('ver'); clearTimeout(tVenta);
   tVenta = setTimeout(() => { $('deshacer').classList.remove('ver'); ultimaVenta = null; }, 5000);
 }
@@ -583,7 +585,7 @@ function deshacerVenta() {
 
 // ---------- Dibujo ----------
 let tAviso, avisoHasta = 0;
-function aviso(t) { const a = $('aviso'); a.innerHTML = t; a.classList.add('ver'); clearTimeout(tAviso); avisoHasta = Date.now() + 1600; tAviso = setTimeout(() => a.classList.remove('ver'), 1600); }
+function aviso(t) { const a = $('aviso'); a.innerHTML = String(t).replace(/🪙/g, monedaT); a.classList.add('ver'); clearTimeout(tAviso); avisoHasta = Date.now() + 1600; tAviso = setTimeout(() => a.classList.remove('ver'), 1600); }
 // Fase de una animación infinita según el reloj, para que no salte al redibujar
 const fase = (dur, desfase = 0) => ((Date.now() / 1000 + desfase) % dur).toFixed(2);
 let monedasEnCamino = 0;  // monedas que van volando y todavía no se suman al contador
@@ -769,7 +771,7 @@ function dibujar(animar = -1) {
     else if (ESPECIALES[o.id].suelta) txt = `Toca para sacar sus cosas, sin ⚡. Le quedan ${o.usos ?? ESPECIALES[o.id].suelta.usos}.` + (ESPECIALES[o.id].une ? ' Une 2 para uno mejor.' : '');
     else if (o.id === 'gema_arcoiris') txt = 'Arrástrala encima de un objeto para subirlo un nivel.';
     else if (ESPECIALES[o.id].trae) txt = 'Toca otra vez para abrirlo.';
-    else { const e = ESPECIALES[o.id]; txt = (e.energia ? `Toca otra vez: +${e.energia} ⚡.` : e.monedas ? `Toca otra vez: +${e.monedas} 🪙.` : e.diamantes ? `Toca otra vez: +${e.diamantes} 💎.` : 'Tócalo otra vez para abrirla.') + (e.une ? ' Une 2 para más.' : ''); }
+    else { const e = ESPECIALES[o.id]; txt = (e.energia ? `Toca otra vez: +${e.energia} ⚡.` : e.monedas ? `Toca otra vez: +${e.monedas} ${monedaT()}.` : e.diamantes ? `Toca otra vez: +${e.diamantes} 💎.` : 'Tócalo otra vez para abrirla.') + (e.une ? ' Une 2 para más.' : ''); }
     // Título «Nombre (Nv. N)» con el botón i al lado; abajo, qué hacer; a la derecha, vender
     const nv = o.t === 'obj' ? o.l : o.t === 'gen' && GENERADORES[o.id].cadena ? o.n || 1 : o.t === 'gen' && familia(o.id, GENERADORES).length > 1 ? familia(o.id, GENERADORES).indexOf(o.id) + 1 : 0;
     ponerInfo(`<div class="txt"><div class="tit"><b>${d.nombre}</b>${nv ? `<i class="nv">(Nv. ${nv})</i>` : ''}<button class="ver" data-i="${S.sel}" title="Ver qué da">i</button></div><span>${o.bloq ? 'Envuelto · ' : ''}${txt}</span></div>
@@ -1027,7 +1029,7 @@ function abrirFicha(o) {
     }
     else if (o.id === 'gema_arcoiris') cuerpo += `<div class="nota">Ponla encima de un objeto y sube un nivel al instante. No sirve con generadores.</div>`;
     else if (e.trae) cuerpo += seccion('Trae:', [['icono_energia', '⚡', e.trae.energia], ['icono_moneda', '🪙', e.trae.monedas], ['icono_diamante', '💎', e.trae.diamantes]].map(([id, em, n]) => `<div class="paso prod">${pic(id, em)}<b class="pct">${n}x</b></div>`).join(''));
-    else cuerpo += `<div class="nota">Toca para recoger ${e.energia ? e.energia + ' ⚡' : e.monedas ? e.monedas + ' 🪙' : e.diamantes + ' 💎'}</div>`;
+    else cuerpo += `<div class="nota">Toca para recoger ${e.energia ? e.energia + ' ⚡' : e.monedas ? e.monedas + ' ' + monedaT() : e.diamantes + ' 💎'}</div>`;
   }
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>
     <h2>${titulo}</h2><div class="sub">${sub}</div>${cuerpo}</div>`;
@@ -1044,7 +1046,7 @@ function abrirTareas() {
       <div class="seccion">${t.que} · Premios:</div>
       <div class="grilla"><div class="paso prod">${pic('icono_carita', '😊')}<b class="pct">+${t.xp}</b></div><div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+${t.diamantes || 2}</b></div>${t.premios.map(id => `<div class="paso prod">${pic(id, ESPECIALES[id].emo)}<div class="n">${ESPECIALES[id].nombre}</div></div>`).join('')}</div>
       <button class="hacer${alcanza ? '' : ' falta'}">Hacer ${pic('icono_moneda', '🪙')} ${t.cuesta}</button>
-      ${alcanza ? '' : `<div class="nota">Te faltan ${t.cuesta - S.monedas} 🪙. Gánalas sirviendo pedidos.</div>`}`;
+      ${alcanza ? '' : `<div class="nota">Te faltan ${t.cuesta - S.monedas} ${monedaT()}. Gánalas sirviendo pedidos.</div>`}`;
   }
   const barra = Array.from({ length: TAREAS_POR_DIA }, (_, k) => `<i class="${k < S.diaProg ? 'lleno' : ''}"></i>`).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>
@@ -1380,7 +1382,7 @@ function abrirTienda() {
     return `<div class="art">${dibujo}<small>${nombre}</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`;
   }).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Tienda</h2>
-    <div class="sub">Tienes ${S.monedas} 🪙 y ${S.diamantes} 💎</div><div class="tiendaG">${arts}</div>
+    <div class="sub">Tienes ${S.monedas} ${monedaT()} y ${S.diamantes} 💎</div><div class="tiendaG">${arts}</div>
     <div class="nota">El cofre sencillo es gratis una vez al día y el de energía se puede comprar una vez al día. La energía sube de precio con cada compra; mañana vuelve a su precio normal. Los diamantes se ganan con pedidos de nivel alto, tareas, metas del día ★ y el regalo diario.</div></div>`;
   $('panel').classList.add('ver');
 }
@@ -1522,7 +1524,7 @@ function darPremio(r) {
 // Los dibujitos de un premio con su cantidad: [[html, cantidad], …]
 const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.energia], r.monedas && [pic('icono_moneda', '🪙'), '+' + r.monedas],
   r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [picEmo('💧'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.feliz && ['<span class="pic"><span class="emo">🎉</span></span>', '']].filter(Boolean);
-const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} 🪙`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} 💧`,
+const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} ${monedaT()}`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} 💧`,
   r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.feliz && `hora feliz 🎉`].filter(Boolean).join(' · ');
 // Un aviso que espera a que se vaya el que está en pantalla
 const avisoLuego = (t, son) => setTimeout(() => { aviso(t); son && son(); }, Math.max(0, avisoHasta - Date.now()) + 150);
