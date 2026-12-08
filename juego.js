@@ -1158,6 +1158,8 @@ function abrirTareas() {
 function hacerTarea() {
   const t = tareaActual();
   if (S.monedas < t.cuesta) { SON.error(); return aviso(`Te faltan ${t.cuesta - S.monedas} 🪙<br>Gánalas sirviendo pedidos`); }
+  // Desde el tablero: primero se va a la cafetería y ahí se hace la tarea (así se ve el adorno nuevo)
+  if (!enCafe()) { if (!cambiando) { cambiarModo(); setTimeout(hacerTarea, 1150); } return; }
   S.monedas -= t.cuesta; S.tarea++; S.diamantes += t.diamantes || 2;
   t.premios.forEach(id => S.regalos.push({ t: 'esp', id }));
   let extra = '';
@@ -1508,7 +1510,7 @@ function abrirPerfil() {
   const opciones = b.tab === 'avatar'
     ? AVATARES.map((_, k) => `<button class="${k === b.avatar ? 'on' : ''}" data-av="${k}">${fotoDe(k)}</button>`).join('')
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
-  $('panel').innerHTML = `<div class="caja perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugadora</h2>
+  $('panel').innerHTML = `<div class="caja perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugador</h2>
     <div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco)}</div>
       <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">✏️</button></label>
       <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">📋</button></div></div></div>
@@ -1523,14 +1525,12 @@ function abrirPerfil() {
     <button class="guardar" data-p="guardar">Guardar</button>
     <div class="pieP"><button class="borrarP" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button><span class="version">Versión ${VERSION}</span></div></div>`;
   $('panel').classList.add('ver');
-  // Se ven 2 filas (8 fotos); las demás se ven deslizando solo esa parte, no toda la ventana
-  const avs = $('panel').querySelector('.avs'), fila3 = avs.children[8];
-  if (fila3) {
-    const cs = getComputedStyle(avs), px = k => parseFloat(cs[k]) || 0;
-    avs.style.maxHeight = fila3.offsetTop - px('rowGap') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') + 'px';
-    const on = avs.querySelector('.on');
-    avs.scrollTop = scrollAntes ?? (on ? Math.max(0, on.offsetTop - avs.firstElementChild.offsetTop) : 0);
-  }
+  // La lista mide siempre 2 filas (8 fotos), también en Marco (4): la ventana no cambia de alto al cambiar de pestaña.
+  // Las demás fotos se ven deslizando solo esa parte, no toda la ventana
+  const avs = $('panel').querySelector('.avs'), cs = getComputedStyle(avs), px = k => parseFloat(cs[k]) || 0;
+  avs.style.height = 2 * parseFloat(cs.gridTemplateRows) + px('rowGap') + px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') + 'px';
+  const on = avs.querySelector('.on');
+  avs.scrollTop = scrollAntes ?? (on ? Math.max(0, on.offsetTop - avs.firstElementChild.offsetTop) : 0);
 }
 // Ventana de la sesión (desde Ajustes): entrar o crear cuenta, o ver que ya está iniciada y cerrarla
 function abrirSesion() {
@@ -1688,8 +1688,8 @@ function dibujarColIzq() {
   $('filaClientes').classList.toggle('conIzq', !lib.hidden || !$('regalos').hidden);
   medirEventos();
 }
-// La libreta lleva a la cafetería y abre las tareas
-$('libretaBtn').addEventListener('click', () => { SON.toc(); if (!enCafe()) { cambiarModo(); setTimeout(abrirTareas, 1150); } else abrirTareas(); });
+// La libreta abre las tareas ahí mismo; «Hacer» es lo que lleva a la cafetería (hacerTarea)
+$('libretaBtn').addEventListener('click', () => { SON.toc(); abrirTareas(); });
 
 // ---------- Inventario (abajo a la izquierda) ----------
 // Se arrastra algo del tablero encima del botón para guardarlo; se toca en la ventana para sacarlo.

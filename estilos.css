@@ -114,7 +114,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo_marina.w
 /* Experiencia: la estrella azul del nivel, como dibujo */
 .pic.xpIco svg{width:100%;height:100%;overflow:visible}
 /* Tarjetas de eventos (metas del día, tesoros de la marea y pase de temporada) con marco y reloj: en la vista de unir van en fila
-   a la izquierda de los clientes; en la cafetería, debajo de la foto */
+   a la izquierda de los clientes; en la cafetería, a la derecha, una debajo de la otra (bajo la carita y el turbo) */
 /* Las 3 tarjetas van una al lado de la otra, altas como en la referencia, a la izquierda de los clientes; se deslizan junto con ellos.
    Cada tarjeta mide el 62 % del alto de los clientes; el ancho sale de ahí (la tarjeta es 432 × 540: 3 tarjetas + huecos). */
 #filaClientes{position:relative;--altoCli:154px;--anchoEv:0px}  /* --anchoEv: ancho real de las tarjetas, lo pone el juego */
@@ -127,7 +127,7 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 #filaClientes #clientes::before{display:none}  /* con pocos clientes quedan pegados a las tarjetas, no en el centro */
 #eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) * .62)}
 #app:not(.cafe) #eventos{transform:translateX(calc(var(--corre, 0) * -1px))}
-#app.cafe #eventos{left:30px;top:4px;bottom:auto;gap:8px;pointer-events:auto;--h:77.5px}
+#app.cafe #eventos{left:auto;right:2px;top:54px;bottom:auto;flex-direction:column;gap:8px;pointer-events:auto;--h:77.5px}
 .tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:432/540;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
 #tarjMetas{background-image:url(imagenes/tarjeta_metas.webp)}
 #tarjMini{background-image:url(imagenes/tarjeta_tesoros.webp)}
@@ -682,6 +682,7 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 #panel .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#ffe7c8;border:3px solid #ffd86b;border-radius:14px;padding:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}  /* el juego deja ver 2 filas; lo demás se desliza aquí */
 #panel .avs button{position:relative;aspect-ratio:1;padding:4px;border-radius:14px;border:0;background:var(--m,#8fb8ff);font-size:34px;cursor:pointer;box-shadow:0 3px 0 #0002}
 #panel .avs button .pic{width:100%;height:100%}
+#panel .avs button>.pic{display:flex}  /* sin el espacio de la línea de texto: casillas cuadradas, iguales en Foto y Marco */
 #panel .avs button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #ffd84a}
 #panel .avs button.on::after{content:"✔";position:absolute;right:-4px;bottom:-6px;color:#3fae2b;font-size:22px;-webkit-text-stroke:2px #fff;paint-order:stroke}
 #panel .avs button.mc{background:#fff6e8;padding:2px}
