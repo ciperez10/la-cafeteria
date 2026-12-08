@@ -2436,19 +2436,29 @@ $('panel').addEventListener('click', e => {
   }
 });
 
-// Al abrir, poco a poco se cargan todos los dibujos: así nada sale primero como emoji, y quedan guardados para jugar sin internet
-function precalentar() {
+// Todo lo que el juego dibuja: objetos, generadores, especiales, clientes, ventanas, los fondos de estilos.css y lo que ya está en pantalla
+function archivosDelJuego() {
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
     ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id),
     'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
-  let k = 0;
-  const sig = () => {
-    if (k >= ids.length) return;
-    const im = new Image();
-    im.onload = im.onerror = sig;
-    im.src = ids[k++];
-  };
-  for (let n = 0; n < 6; n++) sig();
+  const css = [];
+  for (const h of document.styleSheets) {
+    let reglas; try { reglas = h.cssRules; } catch (e) { continue; }  // la hoja de la letra viene de Google: no se puede leer, y no hace falta
+    for (const r of reglas) for (const m of r.cssText.matchAll(/url\("?([^")]+\.(?:png|webp|jpe?g))"?\)/g)) css.push(new URL(m[1], h.href || location.href).href);
+  }
+  const abs = x => new URL(x, location.href).href;
+  return [...new Set([...ids.map(abs), ...css, ...[...document.images].map(i => i.currentSrc || i.src).filter(Boolean)])];
+}
+// Baja todos los archivos (6 a la vez) y avisa cuántos van. Quedan guardados: después el juego no espera a ningún dibujo y sirve sin internet
+function cargarTodo(alAvanzar) {
+  const lista = archivosDelJuego(), total = lista.length + 1;  // +1: la letra
+  let listos = 0, k = 0;
+  return new Promise(fin => {
+    const uno = () => { listos++; alAvanzar(listos / total); if (listos >= total) fin(); };
+    const sig = () => { if (k >= lista.length) return; const im = new Image(); im.onload = im.onerror = () => { uno(); sig(); }; im.src = lista[k++]; };
+    for (let n = 0; n < 6; n++) sig();
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(uno, uno);
+  });
 }
 
 // ---------- Inicio ----------
@@ -2501,31 +2511,33 @@ function revisarVersion() {
 }
 revisarVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarVersion(); });
-// ---------- Pantalla de inicio: el estudio, la portada (dibujo de la usuaria) con la barra de carga y luego se abre en la cafetería (como el original) ----------
+// ---------- Pantalla de inicio: la dedicatoria, la portada (dibujo de la usuaria) con la barra de carga y luego se abre en la cafetería (como el original) ----------
 (async () => {
   const c = $('carga'), barra = c.querySelector('.barraC i'), txt = c.querySelector('.barraC b'),
     lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
   c.querySelector('.verC').textContent = 'v' + VERSION.split(' ')[0];
   // La cafetería se arma detrás de la portada, así sus dibujos ya se van cargando
   $('app').classList.add('cafe'); dibujarCafe(); camara(true);
-  await espera(lento ? 300 : 700);
+  // La carga empieza ya, mientras se ve la dedicatoria. La barra muestra lo que de verdad va bajando:
+  // se llena cuando están todos los dibujos y la letra (si algo no llega en 25 s, el juego abre igual)
+  let real = 0;
+  const todo = Promise.race([cargarTodo(f => { real = f; }), espera(25000)]).then(() => { real = 1; });
+  await espera(lento ? 300 : 1700);  // la dedicatoria a Majo
   c.querySelector('.estudio').classList.add('fuera');
-  // La barra sigue a los dibujos que de verdad ya cargaron (dura al menos 2 s; si algo tarda más de 10 s, sigue igual)
-  const t0 = performance.now(); let p = 0;
+  let p = 0;
   await new Promise(fin => (function paso() {
-    const imgs = [...document.images], real = imgs.length ? imgs.filter(i => i.complete).length / imgs.length : 1, t = (performance.now() - t0) / 1000;
-    const tope = t > 8 ? 1 : Math.min(real, t / (lento ? .3 : 1.2));
-    p += (tope - p) * .2; if (tope - p < .004) p = tope;
+    p += (real - p) * .25; if (real - p < .004) p = real;  // la barra corre suave hasta lo que ya cargó, nunca se adelanta
     barra.style.width = p * 100 + '%';
     txt.textContent = Math.floor(p * 100) + '%';
     if (p >= 1) fin(); else setTimeout(paso, 33);
   })());
+  await todo;
   await espera(250);
   c.classList.add('fuera');
   if (!lento) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
   setTimeout(() => c.remove(), 500);
-  // Regalo del día (si es el primer rato de hoy) y, por detrás, el resto de los dibujos
-  setTimeout(() => { revisarRacha(); precalentar(); }, 300);
+  // Regalo del día (si es el primer rato de hoy)
+  setTimeout(revisarRacha, 300);
   bajarNube();
   { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => aviso(m), 900); }
 })();
