@@ -21,6 +21,10 @@ function pic(id, emo, cls = '') {
 }
 // La moneda dentro de un texto: el emoji 🪙 en iPhone se ve gris (parece una luna), así que va el dibujo del juego
 const monedaT = () => pic('icono_moneda', '🪙', 'enTexto');
+// Experiencia (sube el nivel): la estrella azul del nivel. Reseñas: la carita (llenan la ronda del botón de la carita)
+const xpIco = (cls = '') => `<span class="pic xpIco ${cls}">${estrellaSVG}</span>`;
+const xpT = () => xpIco('enTexto');
+const caritaT = () => pic('icono_carita', '😊', 'enTexto');
 function datos(o) {
   if (!o) return null;
   if (o.t === 'obj') { const [n, e] = CADENAS[o.c].niveles[o.l - 1]; return { id: `${o.c}_${o.l}`, nombre: n, emo: e }; }
@@ -199,7 +203,7 @@ function leerPartida(texto) {
     g.formato = g.formato || 0;
     // Formato 2: Tesoros de la marea nuevo (una serie en 4 fases, reserva, libro). Se conserva la fase en la que iba; el tablero se arma de nuevo
     if (g.formato < 2 && g.mini && !g.mini.v) g.mini = { v: 2, ev: g.mini.ev, fase: g.mini.fase };
-    // Formato 3: ronda de reseñas ⭐ (empieza en la primera ronda)
+    // Formato 3: ronda de reseñas 😊 (empieza en la primera ronda)
     if (g.formato < 3 || !g.res) g.res = g.res || nuevaRonda(0);
     // if (g.formato < 4) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
@@ -279,7 +283,7 @@ function nuevoPedido() {
   const xp = items.reduce((s, i) => s + i.l, 0);
   // Lo de nivel 6 en adelante paga diamantes (más mientras más alto)
   const diamantes = items.reduce((s, i) => s + Math.max(0, i.l - 5), 0) + (especial ? 1 : 0) + (prisa ? PRISA_PAGA.diamantes : 0);
-  // Reseñas ⭐: solo algunos pedidos (el reto siempre, y trae 2)
+  // Reseñas 😊: solo algunos pedidos (el reto siempre, y trae 2)
   const resenas = S.nivel < RESENA_DESDE ? 0 : prisa ? PRISA_PAGA.resenas : Math.random() < RESENA_PROB[tipo] ? RESENA_CANT[tipo] : 0;
   return { items, monedas, xp, diamantes, especial, tipo, gotas: GOTAS_PEDIDO[tipo] || 1, q: quienLlega(), ...(resenas ? { resenas } : {}), ...(prisa ? { prisa } : {}) };
 }
@@ -310,7 +314,7 @@ function asignar(p) {
     return i;
   });
 }
-// Suma caritas felices (reseñas); si alcanzan, sube de nivel y luego sale el premio
+// Suma experiencia; si alcanza, sube de nivel y luego sale el premio
 function sumarXP(x) {
   S.xp += x; contar('caritas', x); sumarPase(x);
   let subio = 0;
@@ -331,7 +335,7 @@ function servir(k) {
       vuela(pic('icono_moneda', '🪙'), band, dest, { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 520, retraso: 380 + n * 70 })
         .then(() => { monedasEnCamino -= parte; $('monedas').textContent = S.monedas - monedasEnCamino; saltaPill($('icoMoneda')); });
     }
-    caritasVuelan(band, 460);
+    xpVuela(band, 460);
     if (p.diamantes) { const dd = $('icoDiamante').getBoundingClientRect();
       for (let n = 0; n < Math.min(5, p.diamantes); n++) vuela(pic('icono_diamante', '💎'), band, dd, { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 560, retraso: 520 + n * 90 }).then(() => saltaPill($('icoDiamante'))); } }
   S.monedas += p.monedas; S.diamantes += p.diamantes || 0;
@@ -353,11 +357,11 @@ function servir(k) {
   if (gotas) { miniActual(); S.gotas = (S.gotas || 0) + gotas;
     if (band) vuela(picEmo('💧'), band, $('tarjMini').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
       .then(() => { const b = $('tarjMini'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }); }
-  // Reseñas ⭐: vuelan a su botón y llenan la ronda
+  // Reseñas 😊: vuelan al botón de la carita y llenan la ronda
   const res = S.nivel >= RESENA_DESDE ? p.resenas || 0 : 0;
   if (res) sumarResenas(res, band);
   S.pedidos[k] = null; saliendo[k] = p.q;
-  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}${res ? ` +${res} ⭐` : ''}${propina}`);
+  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}${res ? ` +${res} 😊` : ''}${propina}`);
   contar('servir'); contar('monedas', p.monedas);
   sumarXP(p.xp);
   guia('sirve');
@@ -606,10 +610,16 @@ const FRASES = ['¡Hola!', '¡Ya llegué!', '¡Qué rico huele!', '¿Me atiendes
 let llegadas = {};
 function llegada(k, retraso = 0) { llegadas[k] = { desde: Date.now() + retraso, frase: FRASES[azar(0, FRASES.length - 1)] }; }
 const saltaPill = el => { const pl = el.closest('.pill'); pl.classList.remove('salta'); void pl.offsetWidth; pl.classList.add('salta'); };
-// Las caritas felices vuelan al medidor de reseñas (debajo de la tienda)
-function caritasVuelan(r0, retraso = 0) {
+// La experiencia vuela a la estrella del nivel (en la foto)
+function xpVuela(r0, retraso = 0) {
+  const dest = $('estrellaNivel').getBoundingClientRect();
+  for (let n = 0; n < 3; n++) vuela(xpIco(), r0, dest, { tam: 24, grande: 1.4, chico: .8, arco: 40, dur: 560, retraso: retraso + n * 90 })
+    .then(() => $('estrellaNivel').animate([{ scale: '1' }, { scale: '1.3' }, { scale: '1' }], { duration: 260 }));
+}
+// Las caritas (reseñas) vuelan al botón de la carita
+function caritasVuelan(r0, retraso = 0, cuantas = 4) {
   const dest = $('icoCarita').getBoundingClientRect();
-  for (let n = 0; n < 4; n++) vuela(pic('icono_carita', '😊'), r0, dest, { tam: 26, grande: 1.5, chico: .8, arco: 40, dur: 560, retraso: retraso + n * 90 })
+  for (let n = 0; n < cuantas; n++) vuela(pic('icono_carita', '😊'), r0, dest, { tam: 26, grande: 1.5, chico: .8, arco: 40, dur: 560, retraso: retraso + n * 90 })
     .then(() => { $('icoCarita').animate([{ scale: '1' }, { scale: '1.25' }, { scale: '1' }], { duration: 260 }); const b = $('nivelBtn'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); });
 }
 // Anillo suave en la casilla que se toca
@@ -738,8 +748,8 @@ function dibujar(animar = -1) {
     const idx = asignar(p), listo = idx.every(i => i >= 0);
     const objs = p.items.map((it, n) => `<div class="obj ${idx[n] >= 0 ? 'ok' : ''}" data-c="${it.c}" data-l="${it.l}" title="${datos({ t: 'obj', ...it }).nombre}">${picDe({ t: 'obj', ...it })}</div>`).join('');
     return `<div class="cliente${p.especial ? ' especial' : ''}${p.prisa ? ' prisa' : ''}${llega}">${cara}${lg ? `<div class="dice">${lg.frase}</div>` : ''}${p.prisa && !listo ? `<span class="prisaB" title="Tiene prisa: si se acaba el tiempo, se va">${picEmo('⏰')}<b data-prisa="${k}"></b></span>` : ''}
-      ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios"><span class="chip xp">${pic('icono_carita', '😊')}+${p.xp}</span><span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
-      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${picEmo('💧')}<b>${p.gotas || p.items.length}</b></span>` : ''}${p.resenas && S.nivel >= RESENA_DESDE ? `<span class="resB" title="Reseñas para la ronda">${picEmo('⭐')}<b>${p.resenas}</b></span>` : ''}${objs}</div></div>`;
+      ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios">${p.resenas && S.nivel >= RESENA_DESDE ? `<span class="chip xp" title="Reseñas">${pic('icono_carita', '😊')}+${p.resenas}</span>` : ''}<span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
+      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${picEmo('💧')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}</div></div>`;
   }));
   ordenarFila(antesX); relojesPrisa();
   // Tablero: el ✓ solo para lo que pide un cliente que se ve ahora en la fila
@@ -1071,7 +1081,7 @@ function abrirTareas() {
     const cl = CLIENTES.find(c => c.id === t.quien), alcanza = S.monedas >= t.cuesta;
     cuerpo = `<div class="pide"><div class="retrato">${pic(cl.id, cl.emo)}</div><div class="globo">${t.dice}</div></div>
       <div class="seccion">${t.que} · Premios:</div>
-      <div class="grilla"><div class="paso prod">${pic('icono_carita', '😊')}<b class="pct">+${t.xp}</b></div><div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+${t.diamantes || 2}</b></div>${t.premios.map(id => `<div class="paso prod">${pic(id, ESPECIALES[id].emo)}<div class="n">${ESPECIALES[id].nombre}</div></div>`).join('')}</div>
+      <div class="grilla"><div class="paso prod">${xpIco()}<b class="pct">+${t.xp}</b></div><div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+${t.diamantes || 2}</b></div>${t.premios.map(id => `<div class="paso prod">${pic(id, ESPECIALES[id].emo)}<div class="n">${ESPECIALES[id].nombre}</div></div>`).join('')}</div>
       <button class="hacer${alcanza ? '' : ' falta'}">Hacer ${pic('icono_moneda', '🪙')} ${t.cuesta}</button>
       ${alcanza ? '' : `<div class="nota">Te faltan ${t.cuesta - S.monedas} ${monedaT()}. Gánalas sirviendo pedidos.</div>`}`;
   }
@@ -1150,7 +1160,7 @@ $('estilo').addEventListener('click', e => {
   if (!e.target.closest('.listo')) return;
   estiloPendiente = null; $('estilo').classList.remove('ver');
   const r = rectsDeco(t.deco)[0];
-  if (r) { chispas(-1, r); caritasVuelan(r); }
+  if (r) { chispas(-1, r); xpVuela(r); }
   SON.une();
   aviso(`¡${t.que}: listo! ✨${extra}<br>Tus premios están en la caja 🎁`);
   setTimeout(mostrarPremio, 900);
@@ -1450,7 +1460,7 @@ function abrirPerfil() {
       <div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>
       <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}</button>
       ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}</div>` : ''}</div>
-    <div class="falta">Te faltan ${m - S.xp} caritas felices para el nivel ${S.nivel + 1}</div>
+    <div class="falta">Te faltan ${m - S.xp} ${xpT()} de experiencia para el nivel ${S.nivel + 1} · <button class="verCamino" data-p="camino">Ver camino ›</button></div>
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
     <div class="avs">${opciones}</div>
     <div class="seccion">Ajustes</div>
@@ -1472,6 +1482,7 @@ $('panel').addEventListener('click', e => {
   if (mc) { borrador.marco = +mc.dataset.mc; SON.toc(); return abrirPerfil(); }
   if (a === 'avatar' || a === 'marco') { borrador.tab = a; return abrirPerfil(); }
   if (a === 'globo') { borrador.globo = !borrador.globo; return abrirPerfil(); }
+  if (a === 'camino') { SON.toc(); return abrirCamino(); }
   if (a === 'editar') { e.preventDefault(); const i = $('nombreP'); i.focus(); i.select(); return; }
   if (a === 'copiar') { try { navigator.clipboard.writeText(S.perfil.id).then(() => aviso('ID copiado'), () => aviso(`Tu ID: ${S.perfil.id}`)); } catch (er) { aviso(`Tu ID: ${S.perfil.id}`); } return; }
   if (a === 'sonido') { mudo = !mudo; localStorage.setItem('cafeteria_mudo', mudo ? '1' : '0'); if (!mudo) SON.toc(); return abrirPerfil(); }
@@ -1533,7 +1544,7 @@ function dibujarRegalos() {
   g.innerHTML = nr ? picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + (S.manoVista ? '' : '<span class="mano">👆</span>') : pic('regalo_1', '🎁');
 }
 
-// ---------- Ronda de reseñas ⭐ y clientes con prisa ⏰ ----------
+// ---------- Ronda de reseñas 😊 (botón de la carita) y clientes con prisa ⏰ ----------
 // S.res = { n: reseñas juntadas, r: rondas cobradas, sup: hora en que se acaba la súper (0 = normal), supOk: se llenó a tiempo }
 function nuevaRonda(r) { return { n: 0, r, sup: (r + 1) % RESENA_SUPER.cada === 0 ? Date.now() + RESENA_SUPER.minutos * 60000 : 0 }; }
 const superActiva = () => (S.res.sup || 0) > Date.now();
@@ -1541,9 +1552,8 @@ const premioRonda = () => { const R = S.res, c = RESENA_PREMIO(R.r); return R.su
 function sumarResenas(n, r0) {
   const R = S.res, m = RESENA_META(R.r), antes = R.n;
   R.n += n;
-  if (antes < m && R.n >= m) { if (superActiva()) R.supOk = true; avisoLuego('¡Ronda de reseñas completa! ⭐<br>Toca la estrella para cobrarla', SON.nivel); }
-  if (r0) vuela(picEmo('⭐'), r0, $('resBtn').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 640 })
-    .then(() => { const b = $('resBtn'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); });
+  if (antes < m && R.n >= m) { if (superActiva()) R.supOk = true; avisoLuego('¡Ronda de reseñas completa! 😊<br>Toca la carita para cobrarla', SON.nivel); }
+  if (r0) caritasVuelan(r0, 560, Math.min(4, n * 2));
 }
 // Cosas para lo que piden los clientes: primero un nivel menos de cada cosa pedida, luego dos menos, y así
 function cosasParaPedidos(cant) {
@@ -1557,8 +1567,8 @@ function abrirResenas(cobradas) {
   const sup = superActiva() ? `<div class="superR">${picEmo('⏱️')}<div><b>¡Súper reseñas!</b>Llénala en ${tiempoCorto(R.sup - Date.now())} y el premio trae 60 % más.</div></div>`
     : R.supOk ? `<div class="superR">${picEmo('🌟')}<div><b>¡La llenaste a tiempo!</b>Tu premio trae 60 % más.</div></div>` : '';
   const cuerpo = cobradas ? `<div class="sub">¡Te llegaron a la caja de regalos!</div><div class="lGrid">${cobradas.map(o => `<div class="lItem">${picDe(o)}<small>Nv. ${o.l}</small></div>`).join('')}</div>`
-    : `<div class="sub">Sirve pedidos con ⭐ en la bandeja para llenar la ronda.</div>
-      <div class="estrellaR">${picEmo('⭐')}</div><div class="barraR"><i style="width:${pct}%"></i><b>${Math.min(R.n, m)}/${m}</b></div>${sup}
+    : `<div class="sub">Sirve pedidos con ${caritaT()} para llenar la ronda.</div>
+      <div class="estrellaR">${pic('icono_carita', '😊')}</div><div class="barraR"><i style="width:${pct}%"></i><b>${Math.min(R.n, m)}/${m}</b></div>${sup}
       <div class="premioR">Premio: <b>${premioRonda()} cosas</b> de lo que piden tus clientes.${llena ? ' Cóbralo cuando te convenga: trae lo que pidan en ese momento.' : ''}</div>
       ${llena ? '<button class="cobrar" data-res="1">¡Cobrar!</button>' : ''}`;
   $('panel').innerHTML = `<div class="caja resenas"><button class="cerrar" title="Cerrar">✕</button><h2>Reseñas</h2>${cuerpo}</div>`;
@@ -1571,7 +1581,6 @@ function cobrarResenas(rect) {
   S.res = nuevaRonda(R.r + 1); S.res.n = Math.min(sobra, RESENA_META(R.r + 1) - 1);
   SON.cofre(); chispas(-1, rect); abrirResenas(cosas); dibujar();
 }
-$('resBtn').addEventListener('click', () => { SON.toc(); abrirResenas(); });
 $('panel').addEventListener('click', e => { const c = e.target.closest('[data-res]'); if (c) cobrarResenas(c.getBoundingClientRect()); });
 // Reloj de los clientes con prisa (se escribe aparte, así el cliente no se redibuja cada minuto)
 function relojesPrisa() {
@@ -1642,7 +1651,7 @@ function abrirMetas() {
     const d = METAS[x.t], pct = Math.round(100 * x.n / x.meta);
     const fin = x.cobrada ? '<span class="hecho">✔</span>' : x.n >= x.meta ? `<button class="cobrar" data-meta="${k}">¡Cobrar!</button>`
       : `<span class="premioM">${picsPremio(d.premio).map(([h, n]) => h + n).join('')}</span>`;
-    return `<div class="meta${x.cobrada ? ' cobrada' : ''}">${pic(...d.pic)}<div class="t">${d.txt(x.meta)}<div class="barraR"><i style="width:${pct}%"></i><b>${x.n}/${x.meta}</b></div></div>${fin}</div>`;
+    return `<div class="meta${x.cobrada ? ' cobrada' : ''}">${d.pic === 'xp' ? xpIco() : pic(...d.pic)}<div class="t">${d.txt(x.meta)}<div class="barraR"><i style="width:${pct}%"></i><b>${x.n}/${x.meta}</b></div></div>${fin}</div>`;
   }).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Metas del día</h2>
     <div class="sub">Metas nuevas en ${faltaManana()}</div>
@@ -1753,8 +1762,7 @@ function avisosDeNivel(nv) {
 }
 const novedadesDeNivel = nv => avisosDeNivel(nv).map(a => a.linea);
 function dibujarFilaNivel() {
-  const m = xpNecesaria();
-  poner('nivelXP', `${S.xp}/${m}`);
+  // Botón de la carita: la ronda de reseñas (el nivel se ve en el perfil)
   // Tarjeta de metas: tiempo hasta medianoche y estrellas
   poner('tarjMetasT', tiempoCorto(periodo(1).fin - Date.now()));
   poner('tarjMetasN', metasPorCobrar() ? '!' : `${estrellasMetas()}/5`);
@@ -1771,12 +1779,13 @@ function dibujarFilaNivel() {
   const cobrarPase = porCobrarPase().length > 0;
   poner('tarjPaseT', tiempoCorto(periodo(PASE_DIAS).fin - Date.now()));
   poner('tarjPaseN', cobrarPase ? '!' : ''); $('tarjPase').classList.toggle('alerta', cobrarPase);
-  // Ronda de reseñas: cuántas lleva; «súper» brilla mientras le queda tiempo; llena, avisa para cobrar
-  const rb = $('resBtn'), R = S.res;
-  rb.classList.toggle('on', S.nivel >= RESENA_DESDE);
-  if (S.nivel >= RESENA_DESDE) { const m = RESENA_META(R.r), llena = R.n >= m;
-    rb.classList.toggle('super', superActiva() || (llena && R.supOk)); rb.classList.toggle('alerta', llena);
-    poner('resN', llena ? '¡Listo!' : `${R.n}/${m}`); }
+  // Ronda de reseñas en la carita: cuántas lleva; «súper» brilla mientras le queda tiempo; llena, avisa para cobrar
+  const rb = $('nivelBtn'), R = S.res, abierta = S.nivel >= RESENA_DESDE;
+  rb.classList.toggle('bloq', !abierta);
+  if (!abierta) poner('nivelXP', `Nv ${RESENA_DESDE}`);
+  else { const m = RESENA_META(R.r), llena = R.n >= m;
+    rb.classList.toggle('super', superActiva() || (llena && !!R.supOk)); rb.classList.toggle('alerta', llena);
+    poner('nivelXP', llena ? '¡Listo!' : `${R.n}/${m}`); }
   const fz = $('felizChip'), quedan = Math.ceil(((S.feliz || 0) - Date.now()) / 1000);
   fz.classList.toggle('ver', quedan > 0);
   if (quedan > 0) poner('felizT', `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`);
@@ -1791,12 +1800,12 @@ function abrirCamino() {
     return `<div class="paradaN${k ? '' : ' prox'}"><span class="est">${estrellaSVG}<b>${nv}</b></span><div class="regs">${k ? '' : `<div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>`}${regs}${nov}</div></div>`;
   }).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Camino de niveles</h2>
-    <div class="sub">Nivel ${S.nivel} · te faltan ${m - S.xp} caritas felices 😊 para el ${S.nivel + 1}</div>
+    <div class="sub">Nivel ${S.nivel} · te faltan ${m - S.xp} ${xpT()} de experiencia para el ${S.nivel + 1}</div>
     <div class="camino">${filas}</div>
-    <div class="nota">Las caritas se ganan sirviendo pedidos y arreglando la cafetería.</div></div>`;
+    <div class="nota">La experiencia ${xpT()} se gana sirviendo pedidos y arreglando la cafetería.</div></div>`;
   $('panel').classList.add('ver');
 }
-$('nivelBtn').addEventListener('click', () => { SON.toc(); abrirCamino(); });
+$('nivelBtn').addEventListener('click', () => { SON.toc(); if (S.nivel < RESENA_DESDE) return aviso(`Las reseñas 😊 llegan en el nivel ${RESENA_DESDE}`); abrirResenas(); });
 
 // ---------- Eventos con reloj: el minijuego (cada 3 días) y el pase de temporada (cada 14 días) ----------
 const INICIO_EVENTOS = new Date(2026, 0, 5);  // un lunes: de ahí se cuentan los turnos
@@ -2106,7 +2115,7 @@ $('tarjMini').addEventListener('click', () => {
   SON.toc(); abrirMini();
 });
 
-// ---------- Pase de temporada: cada PASE_COSTO caritas felices abren un premio ----------
+// ---------- Pase de temporada: cada PASE_COSTO de experiencia abren un premio ----------
 function paseActual() {
   const p = periodo(PASE_DIAS);
   if (!S.pase || S.pase.t !== p.id) S.pase = { t: p.id, pts: 0, cob: [] };
@@ -2125,14 +2134,14 @@ function abrirPase() {
     const n = k + 1, listo = n <= e, hecho = P.cob.includes(n);
     const regs = picsPremio(r).map(([h, q]) => `<span>${h}${q ? `<small>${q}</small>` : ''}</span>`).join('');
     const fin = hecho ? '<span class="hecho">✔</span>' : listo ? `<button class="cobrar" data-pase="${n}">¡Cobrar!</button>` : '<span class="candado">🔒</span>';
-    const barra = n === e + 1 ? `<div class="barraR"><i style="width:${pct}%"></i><b>${en}/${PASE_COSTO} 😊</b></div>` : '';
+    const barra = n === e + 1 ? `<div class="barraR"><i style="width:${pct}%"></i><b>${en}/${PASE_COSTO}</b></div>` : '';
     return `<div class="paradaN${n === e + 1 ? ' prox' : ''}${hecho ? ' cobrado' : ''}${listo && !hecho ? ' listo' : ''}${n % 10 === 0 ? ' grande' : ''}" data-n="${n}"><span class="est">${estrellaSVG}<b>${n}</b></span><div class="regs">${barra}${regs}</div>${fin}</div>`;
   }).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Pase de temporada</h2>
-    <div class="sub">Termina en ${tiempoCorto(p.fin - Date.now())} · cada ${PASE_COSTO} caritas felices 😊 abren un premio</div>
+    <div class="sub">Termina en ${tiempoCorto(p.fin - Date.now())} · cada ${PASE_COSTO} ${xpT()} de experiencia abren un premio</div>
     ${cob.length > 1 ? `<button class="ajuste" data-pasetodo="1">¡Cobrar todo! (${cob.length})</button>` : ''}
     <div class="camino pase">${filas}</div>
-    <div class="nota">Las caritas se ganan sirviendo pedidos. Al terminar la temporada empieza otra con premios nuevos.</div></div>`;
+    <div class="nota">La experiencia se gana sirviendo pedidos y arreglando la cafetería. Al terminar la temporada empieza otra con premios nuevos.</div></div>`;
   $('panel').classList.add('ver');
   const ir = $('panel').querySelector('.paradaN.listo') || $('panel').querySelector('.paradaN.prox');
   if (ir) ir.scrollIntoView({ block: 'center' });

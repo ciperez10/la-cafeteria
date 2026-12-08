@@ -71,13 +71,14 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #turboBtn.bloq{filter:grayscale(1);opacity:.8}
 #turboBtn.bloq::after{content:"🔒";position:absolute;right:-7px;bottom:-7px;font-size:12px;-webkit-text-stroke:0}
 #felizChip.ver{display:flex}
-/* Ronda de reseñas ⭐: botón redondo morado; en súper, dorado y brillando; lleno, salta para que la cobres */
-#resBtn{display:none;background:linear-gradient(#b48cff,#7a4fd6)}
-#resBtn.on{display:flex}
-#resBtn.super{background:linear-gradient(#ffb347,#e2641c);animation:brillaSuper 1.6s ease-in-out infinite}
-#resBtn.alerta{animation:late .8s infinite alternate}
-#resBtn.alerta>b{background:var(--coral)}
+/* Ronda de reseñas en la carita: en súper, naranja y brillando; llena, salta para que la cobres; antes del nivel 3, apagada */
+#nivelBtn.super{background:linear-gradient(#ffb347,#e2641c);animation:brillaSuper 1.6s ease-in-out infinite}
+#nivelBtn.alerta{animation:late .8s infinite alternate}
+#nivelBtn.alerta>b{background:var(--coral)}
+#nivelBtn.bloq{filter:grayscale(1);opacity:.8}
 @keyframes brillaSuper{50%{box-shadow:0 3px 0 #0003,0 0 12px 3px #ffd24a}}
+/* Experiencia: la estrella azul del nivel, como dibujo */
+.pic.xpIco svg{width:100%;height:100%;overflow:visible}
 /* Tarjetas de eventos (metas del día, tesoros de la marea y pase de temporada) con marco y reloj: en la vista de unir van en fila
    a la izquierda de los clientes; en la cafetería, debajo de la foto */
 /* Las 3 tarjetas van una al lado de la otra, altas como en la referencia, a la izquierda de los clientes; se deslizan junto con ellos.
@@ -161,9 +162,6 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .gotaB{position:absolute;left:-15px;bottom:-10px;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#d9f4ff 45%,#8fd3f0);border:1.5px solid #fff;box-shadow:0 2px 3px #0004,inset 0 -2px 3px #1aa6d855;z-index:3;pointer-events:none}
 .cliente .gotaB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
 .cliente .gotaB b{position:absolute;right:-8px;bottom:1px;font-size:13px;line-height:1;color:#fff;-webkit-text-stroke:3px #0f6a8e;paint-order:stroke fill}
-.cliente .resB{position:absolute;right:-6px;bottom:-10px;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#ffe9a8 45%,#f5b83a);border:1.5px solid #fff;box-shadow:0 2px 3px #0004;z-index:3;pointer-events:none}
-.cliente .resB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
-.cliente .resB b{position:absolute;left:-7px;bottom:1px;font-size:13px;line-height:1;color:#fff;-webkit-text-stroke:3px #a55d00;paint-order:stroke fill}
 /* Cliente con prisa ⏰: reloj arriba a la izquierda y la bandeja brilla naranja; con menos de 10 min, el reloj se pone rojo y late */
 .cliente .prisaB{position:absolute;left:-1px;bottom:56px;z-index:3;display:flex;align-items:center;gap:2px;height:20px;padding:0 6px 0 2px;border-radius:10px;background:linear-gradient(#ffb65c,#f07a1a);border:1.5px solid #fff;color:#fff;font-size:12px;font-weight:700;-webkit-text-stroke:2.5px #9a4300;paint-order:stroke fill;box-shadow:0 2px 3px #0003;pointer-events:none}
 .cliente .prisaB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
@@ -748,3 +746,4 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 /* iPad, teléfonos con la barra del navegador (pantalla más ancha que la portada del teléfono) y PC: la portada ancha
    (portada_ipad.jpg, 1500×2000) a todo el alto; en el teléfono se corta un poco a los lados, en la PC quedan bordes borrosos */
 @media (min-width:700px),(min-aspect-ratio:13/25){#carga .arteP{--w:75dvh;aspect-ratio:1500/2000;top:0}#carga .portada::before{background-image:url(imagenes/portada_ipad.jpg)}#carga .barraC{left:26.87%;top:90.5%;width:46.47%;height:2.7%}#carga .barraC b{font-size:2.6cqw;-webkit-text-stroke:.3cqw #21420f}}
+#panel .verCamino{border:0;background:none;padding:0;color:#2a8ee0;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
