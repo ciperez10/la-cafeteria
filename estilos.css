@@ -73,10 +73,12 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 #felizChip.ver{display:flex}
 /* Tarjetas de eventos (metas del día, tesoros de la marea y pase de temporada) con marco y reloj: en la vista de unir van en fila
    a la izquierda de los clientes; en la cafetería, debajo de la foto */
-#filaClientes{position:relative;--altoCli:154px;--anchoEv:calc(var(--altoCli) * 1.128 + 12px)}
+/* Las 3 tarjetas van una al lado de la otra, altas como en la referencia, a la izquierda de los clientes; se deslizan junto con ellos.
+   Cada tarjeta mide el 62 % del alto de los clientes; el ancho sale de ahí (la tarjeta es 432 × 540: 3 tarjetas + huecos). */
+#filaClientes{position:relative;--altoCli:154px;--anchoEv:calc(var(--altoCli) * .62 * .8 * 3 + 20px)}
 #filaClientes #clientes{padding-left:var(--anchoEv);scroll-padding-left:var(--anchoEv)}
 #filaClientes #clientes::before{display:none}  /* con pocos clientes quedan pegados a las tarjetas, no en el centro */
-#eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) * .47)}
+#eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) * .62)}
 #app:not(.cafe) #eventos{transform:translateX(calc(var(--corre, 0) * -1px))}
 #app.cafe #eventos{left:30px;top:4px;bottom:auto;gap:8px;pointer-events:auto;--h:77.5px}
 .tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:432/540;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
@@ -109,21 +111,21 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 /* Al lado de las tarjetas: en tableta 2 clientes a la vista, en teléfono 1; el siguiente siempre se asoma un poquito.
    Así la bandeja es ancha y 3 cosas se ven del mismo tamaño que 1 */
 #filaClientes #clientes .cliente{flex-basis:calc((100% - 26px) / 2)}
-/* Teléfono: como en la referencia, el tablero ocupa casi todo el ancho. Por eso los clientes y las tarjetas son bajitos
-   y se ven 2 clientes al lado de las tarjetas (el tercero se asoma) */
-html:not(.tableta) #clientes{margin-top:46px}
-html:not(.tableta) .cliente{height:108px}html:not(.tableta) #filaClientes{--altoCli:108px}
-html:not(.tableta) .cliente .cara{bottom:30px;font-size:46px}
+/* Teléfono: como en la referencia, el tablero ocupa casi todo el ancho. Los clientes son altos (suben casi hasta la barra de arriba)
+   y miden siempre lo mismo: al lado de las tarjetas se ve uno entero y el siguiente se asoma; los demás se ven deslizando */
+html:not(.tableta) #clientes{margin-top:8px}  /* los clientes suben casi hasta la barra de arriba; el tablero queda igual */
+html:not(.tableta) .cliente{height:146px}html:not(.tableta) #filaClientes{--altoCli:146px}
+html:not(.tableta) .cliente .cara{bottom:30px;font-size:62px}
 html:not(.tableta) .cliente .bandeja{height:34px}html:not(.tableta) .cliente .nom{bottom:33px}
 html:not(.tableta) .cliente .premios{bottom:42px;right:-2px}
 html:not(.tableta) .cliente .chip{font-size:12px;height:18px;min-width:40px;padding:0 5px 0 2px}html:not(.tableta) .cliente .chip .pic{width:14px;height:14px;font-size:11px}
 html:not(.tableta) .cliente .servir{font-size:12px;padding:2px 7px;bottom:40px}
-html:not(.tableta) #filaClientes #clientes .cliente{flex-basis:calc((100% - 26px) / 2)}
+html:not(.tableta) #filaClientes #clientes .cliente{flex-basis:112px}  /* ancho fijo: las tarjetas no los aprietan; los demás se ven deslizando */
 /* iPad: clientes más bajitos y 3 a la vista, para que el tablero de 7 × 9 quede grande. Las cosas de la bandeja
    son un poco más chicas, así 1, 2 o 3 se ven siempre del mismo tamaño */
-html.tableta #clientes{margin-top:44px}
-html.tableta .cliente{height:120px}html.tableta #filaClientes{--altoCli:120px}
-html.tableta .cliente .cara{font-size:56px}
+html.tableta #clientes{margin-top:10px}
+html.tableta .cliente{height:154px}html.tableta #filaClientes{--altoCli:154px}
+html.tableta .cliente .cara{font-size:74px}
 html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)}
 /* El que ya recibió su pedido salta de alegría y se va; el puesto vacío espera al siguiente */
 .cliente.sale .cara .pic{animation:feliz .7s ease-out}
@@ -165,10 +167,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
 .celda:nth-child(2n){background:#8bd6f1}
 .celda:first-child{border-top-left-radius:11px}.celda:nth-child(7){border-top-right-radius:11px}.celda:nth-last-child(7){border-bottom-left-radius:11px}.celda:last-child{border-bottom-right-radius:11px}
 /* Sombra como la referencia: oscura y suave, cae abajo a la derecha (proporcional a la casilla) */
-.celda .pic{filter:drop-shadow(0 calc(var(--cell) * .03) calc(var(--cell) * .03) #00000059);transition:transform .12s}
-/* Sombra de apoyo: una mancha ovalada suave debajo de cada cosa, para que se vea puesta sobre el tablero */
-.celda>.pic::before{content:"";position:absolute;left:16%;right:16%;bottom:5%;height:16%;border-radius:50%;background:radial-gradient(closest-side,#0b4a6a66,#0b4a6a33 55%,#0b4a6a00);pointer-events:none}
-.celda.esp>.pic::before{display:none}
+.celda .pic{filter:drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203399);transition:transform .12s}  /* sombra con la forma del objeto, pegada a él: se ve apoyado */
 .celda.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--turq),0 0 14px 6px #1fb5a688;z-index:2}
 .celda.sel .pic{transform:scale(1.1)}
 .celda.arrastre .pic{opacity:.25}
@@ -408,7 +407,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:calc((100% - 30px) / 3)
 .celda.caja::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url(imagenes/casilla_arena.png) center/120% 120%}  /* se recorta el borde del dibujo: la arena se ve de una pieza */
 .celda.caja.v2::before{transform:scaleX(-1)}
 .celda.envuelto,.celda.envuelto:nth-child(2n){background:url(imagenes/casilla_poca_arena.png) 50% 70%/120% 120% no-repeat,#9ee0f6}
-.celda.envuelto .pic{opacity:.9;filter:saturate(.8) drop-shadow(0 calc(var(--cell) * .03) calc(var(--cell) * .03) #00000040)}
+.celda.envuelto .pic{opacity:.9;filter:saturate(.8) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203370)}
 .celda .film{position:absolute;inset:0;background:url(imagenes/casilla_telarana.png) center/100% 100%;pointer-events:none;z-index:1}
 .celda.marca{animation:marca .9s ease-in-out infinite alternate;z-index:3}
 .celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
