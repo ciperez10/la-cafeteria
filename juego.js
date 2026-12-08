@@ -1158,7 +1158,11 @@ const PERSONAS = [
   { id: 'cliente_1', u: 7.75, v: 7.25, alto: 860 },  // Tía Rosa saludando
   { id: 'dona_ines', u: 10, v: 7, alto: 645 },
   { id: 'nico', u: 10.5, v: 5, alto: 850 },
-  { id: 'capitan', u: 11.6, v: 3.4, alto: 900 } ];
+  { id: 'capitan', u: 11.6, v: 3.4, alto: 900 },
+  { id: 'yaneth', u: 5.2, v: 12.2, alto: 860 },     // con su cafecito
+  { id: 'fiorella', u: 12.4, v: 8.6, alto: 860 },
+  { id: 'laura', u: 9.9, v: 9.4, alto: 650 },      // sentada en su silla, cerca de una mesita
+  { id: 'gabriella', u: 12.2, v: 5.6, alto: 860 } ];   // saludando
 const MESITAS = [[3.2, 9.9], [9, 7.9], [6.6, 10.6]];
 // El salón es un dibujo (mundo_local.jpg: 1024×1536 = el mundo de 760×900 con 120 px de césped arriba).
 // Encima: la sombra del mostrador y brillitos de olas que se mueven en las ventanas
@@ -1320,16 +1324,22 @@ $('clientes').addEventListener('click', e => {
 let esperaFila;
 // Al deslizar la fila, las tarjetas de eventos se van junto con los clientes (como si estuvieran en la misma fila)
 $('clientes').addEventListener('scroll', () => { $('filaClientes').style.setProperty('--corre', $('clientes').scrollLeft); clearTimeout(esperaFila); esperaFila = setTimeout(marcarPedidos, 120); }, { passive: true });
-// En la PC la fila se desliza arrastrando con el mouse (en el teléfono y el iPad ya se desliza con el dedo)
+// La fila también se desliza arrastrando: con el mouse en la PC, y con el dedo o el mouse encima de las tarjetas de eventos
+// (las tarjetas van por encima de la fila, así que el deslizar normal del teléfono no las mueve)
 const arrastreFila = { x: null, izq: 0, movio: false, fin: 0 };
-$('clientes').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') Object.assign(arrastreFila, { x: e.clientX, izq: $('clientes').scrollLeft, movio: false }); });
+const empiezaArrastre = e => Object.assign(arrastreFila, { x: e.clientX, izq: $('clientes').scrollLeft, movio: false });
+$('clientes').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') empiezaArrastre(e); });
+$('eventos').addEventListener('pointerdown', e => { if (!$('app').classList.contains('cafe')) empiezaArrastre(e); });
+// Si fue un arrastre, al soltar no se abre la tarjeta
+$('eventos').addEventListener('click', e => { if (Date.now() - arrastreFila.fin < 250) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('pointermove', e => {
   if (arrastreFila.x === null) return;
   const dx = (e.clientX - arrastreFila.x) / ESC;
   if (Math.abs(dx) > 5) arrastreFila.movio = true;
   if (arrastreFila.movio) $('clientes').scrollLeft = arrastreFila.izq - dx;
 });
-addEventListener('pointerup', () => { if (arrastreFila.x !== null && arrastreFila.movio) arrastreFila.fin = Date.now(); arrastreFila.x = null; });
+const sueltaFila = () => { if (arrastreFila.x !== null && arrastreFila.movio) arrastreFila.fin = Date.now(); arrastreFila.x = null; };
+addEventListener('pointerup', sueltaFila); addEventListener('pointercancel', sueltaFila);
 $('info').addEventListener('click', e => {
   if (e.target.closest('#vender')) return vender();
   const v = e.target.closest('.ver'); if (v) abrirFicha(S.b[+v.dataset.i]);
