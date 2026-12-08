@@ -150,9 +150,10 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .chip .pic{width:17px;height:17px;font-size:14px;flex:0 0 auto;-webkit-text-stroke:0;filter:drop-shadow(0 1px 1px #0005)}
 .cliente .nom{position:absolute;left:3px;bottom:41px;z-index:2;font-size:10px;font-weight:600;color:#fff;background:var(--mar);border:2px solid #fff;border-radius:9px;padding:0 6px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .cliente .bandeja{position:absolute;left:0;right:0;bottom:0;height:42px;border:11px solid transparent;border-image:url(imagenes/bandeja.png) 40 fill / 11px stretch;filter:drop-shadow(0 3px 2px #0003);display:flex;align-items:flex-end;justify-content:center;gap:1px;z-index:1}
-/* Gotas para Tesoros de la marea: insignia en la esquina de la bandeja (no se suma a los chips, que no caben) */
-.cliente .gotaB{position:absolute;left:-9px;top:-19px;display:flex;align-items:center;gap:1px;height:20px;padding:0 6px 0 3px;border-radius:10px;background:linear-gradient(#7fe3ff,#1aa6d8);border:1.5px solid #fff;color:#fff;font-weight:700;font-size:13px;-webkit-text-stroke:2.5px #0f6a8e;paint-order:stroke fill;box-shadow:0 2px 3px #0003;z-index:3;pointer-events:none}
-.cliente .gotaB .pic{width:14px;height:14px;font-size:11px;-webkit-text-stroke:0}
+/* Gotas para Tesoros de la marea: bolita en la esquina de abajo a la izquierda de la bandeja (no se suma a los chips, que no caben) */
+.cliente .gotaB{position:absolute;left:-15px;bottom:-10px;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#d9f4ff 45%,#8fd3f0);border:1.5px solid #fff;box-shadow:0 2px 3px #0004,inset 0 -2px 3px #1aa6d855;z-index:3;pointer-events:none}
+.cliente .gotaB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
+.cliente .gotaB b{position:absolute;right:-8px;bottom:1px;font-size:13px;line-height:1;color:#fff;-webkit-text-stroke:3px #0f6a8e;paint-order:stroke fill}
 /* Como máximo 3 comidas por pedido: cada una ocupa un tercio de la bandeja (casi sin espacio entre ellas) y se para
    encima, un poco más grande que su lugar. Con 1 o 2 se ven del mismo tamaño que con 3 */
 .cliente{container-type:inline-size;--obj:60px}
