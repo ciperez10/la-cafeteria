@@ -219,9 +219,9 @@ def p_resenas(b, url):
       const p = S.pedidos[0]; p.resenas = 2;
       p.items.forEach(it => { const i = S.b.findIndex(o => !o); S.b[i] = { t: 'obj', c: it.c, l: it.l }; });
       servir(0); const tras = S.res.n;
-      S.res.n = RESENA_META(0); const r0 = S.regalos.length, pide = new Set(S.pedidos.filter(Boolean).flatMap(q => q.items.map(i => i.c)));
-      cobrarResenas({ left: 0, top: 0, width: 1, height: 1 });
-      const nuevas = S.regalos.slice(r0), bien = nuevas.every(o => o.t === 'obj' && pide.has(o.c));
+      S.res.n = RESENA_META(0); const pide = new Set(S.pedidos.filter(Boolean).flatMap(q => q.items.map(i => i.c)));
+      const cuantas = () => S.b.filter(Boolean).length + S.regalos.length, antes = cuantas();
+      const nuevas = cobrarResenas() || [], bien = nuevas.every(o => o.t === 'obj' && pide.has(o.c)) && cuantas() - antes === nuevas.length;
       S.res = nuevaRonda(2); const sup = superActiva(); S.res.n = RESENA_META(2) - 1; sumarResenas(1); const cant = premioRonda();
       S.pedidos[1].prisa = Date.now() - 1000; revisarPrisa();
       return { tras, cobradas: nuevas.length, bien, ronda: S.res.r, sup, cant, base: RESENA_PREMIO(2), seFue: !S.pedidos[1] }; }""")
