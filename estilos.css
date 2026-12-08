@@ -19,6 +19,7 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),url(imagenes/fondo.jpg) cen
 .pic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;line-height:1}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .pic.hasimg .emo{display:none}
+.pic.enTexto{width:1.2em;height:1.2em;vertical-align:-.25em;margin:0 .05em}  /* moneda dentro de un texto */
 #premio .nuevoGen{display:inline-block;margin-top:6px;color:#e0581f}
 /* Energía: burbuja dorada con el rayo y el número */
 .pic.burbujaE{container-type:size}
