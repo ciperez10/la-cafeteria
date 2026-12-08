@@ -626,6 +626,8 @@ function escalar() {
     Object.assign(app.style, { position: 'absolute', left: '50%', top: '0', margin: '0', maxWidth: 'none', width: Math.min(TABLETA ? 760 : 600, vw / k) + 'px', height: vh / k + 'px', transformOrigin: 'top center', transform: `translateX(-50%) scale(${k})` });
   } else { ESC = 1; app.removeAttribute('style'); }
   document.documentElement.style.setProperty('--esc', ESC);
+  // En la PC el juego es una columna en el centro: ahí los clientes se desvanecen en la orilla en vez de cortarse en línea recta
+  document.documentElement.classList.toggle('columna', app.getBoundingClientRect().width < vw - 4);
 }
 // Lo que sale del generador vuela hasta su casilla y aterriza con un rebote
 function salirVolando(de, a) {
@@ -1311,12 +1313,23 @@ $('panel').addEventListener('click', e => {
 });
 
 $('clientes').addEventListener('click', e => {
+  if (Date.now() - arrastreFila.fin < 250) return;  // fue un arrastre con el mouse, no un toque
   const b = e.target.closest('.servir'); if (b) return servir(+b.dataset.k);
   const o = e.target.closest('.obj'); if (o) abrirCadena(o.dataset.c, +o.dataset.l);
 });
 let esperaFila;
 // Al deslizar la fila, las tarjetas de eventos se van junto con los clientes (como si estuvieran en la misma fila)
 $('clientes').addEventListener('scroll', () => { $('filaClientes').style.setProperty('--corre', $('clientes').scrollLeft); clearTimeout(esperaFila); esperaFila = setTimeout(marcarPedidos, 120); }, { passive: true });
+// En la PC la fila se desliza arrastrando con el mouse (en el teléfono y el iPad ya se desliza con el dedo)
+const arrastreFila = { x: null, izq: 0, movio: false, fin: 0 };
+$('clientes').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') Object.assign(arrastreFila, { x: e.clientX, izq: $('clientes').scrollLeft, movio: false }); });
+addEventListener('pointermove', e => {
+  if (arrastreFila.x === null) return;
+  const dx = (e.clientX - arrastreFila.x) / ESC;
+  if (Math.abs(dx) > 5) arrastreFila.movio = true;
+  if (arrastreFila.movio) $('clientes').scrollLeft = arrastreFila.izq - dx;
+});
+addEventListener('pointerup', () => { if (arrastreFila.x !== null && arrastreFila.movio) arrastreFila.fin = Date.now(); arrastreFila.x = null; });
 $('info').addEventListener('click', e => {
   if (e.target.closest('#vender')) return vender();
   const v = e.target.closest('.ver'); if (v) abrirFicha(S.b[+v.dataset.i]);
