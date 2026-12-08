@@ -187,6 +187,28 @@ def p_ritmo(b, url):
     c.close()
 
 
+def p_mini(b, url):
+    """Tesoros de la marea: multiplicador, reserva al pasar de fase, libro, conchas y gotas en los pedidos."""
+    c, pg = abrir(b, url)
+    a_unir(pg)
+    pg.evaluate("() => $('tarjMini').click()"); pg.wait_for_timeout(500)
+    r = pg.evaluate("""() => { const M = S.mini; S.gotas = 100;
+      M.multi = 2; const g0 = S.gotas; mGenerar(); const gasto = g0 - S.gotas;
+      const F = faseMini(), a = libreCercaMini(0); M.b[a] = { c: MINI_SERIE, l: F.llave - 1 };
+      const b2 = libreCercaMini(0); M.b[b2] = { c: MINI_SERIE, l: F.llave - 1 };
+      const sobra = libreCercaMini(0); M.b[sobra] = { c: MINI_SERIE, l: 1 };
+      mSoltar(a, b2); faseLista();
+      const tras = [M.fase, M.reserva.length > 0];
+      mGenerar(); const e0 = S.energia; cobrarLibroMini(porCobrarLibro().map(idMini));
+      return { gasto, tras, libro: S.energia > e0, gotasPedido: S.pedidos.filter(Boolean).every(p => p.gotas >= 1 && p.gotas <= 3) }; }""")
+    assert r['gasto'] == 2, f'×2 no gastó 2 gotas: {r}'
+    assert r['tras'] == [2, True], f'al sacar la llave no pasó de fase o no guardó la reserva: {r}'
+    assert r['libro'], 'el libro no dio su premio'
+    assert pg.evaluate("[...document.querySelectorAll('#clientes .gotaB')].length") > 0, 'los pedidos no muestran sus gotas'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('500 jugadas al azar sin errores', p_azar),
@@ -197,6 +219,7 @@ PRUEBAS = [
     ('Bandejas parejas en teléfono y iPad', p_bandejas),
     ('Las tarjetas se deslizan junto con los clientes', p_deslizar),
     ('Ritmo: nivel 40 en unos 3 meses', p_ritmo),
+    ('Tesoros de la marea: multiplicador, reserva, libro y gotas', p_mini),
 ]
 
 if __name__ == '__main__':

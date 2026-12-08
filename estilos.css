@@ -151,6 +151,9 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .chip .pic{width:17px;height:17px;font-size:14px;flex:0 0 auto;-webkit-text-stroke:0;filter:drop-shadow(0 1px 1px #0005)}
 .cliente .nom{position:absolute;left:3px;bottom:41px;z-index:2;font-size:10px;font-weight:600;color:#fff;background:var(--mar);border:2px solid #fff;border-radius:9px;padding:0 6px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .cliente .bandeja{position:absolute;left:0;right:0;bottom:0;height:42px;border:11px solid transparent;border-image:url(imagenes/bandeja.png) 40 fill / 11px stretch;filter:drop-shadow(0 3px 2px #0003);display:flex;align-items:flex-end;justify-content:center;gap:1px;z-index:1}
+/* Gotas para Tesoros de la marea: insignia en la esquina de la bandeja (no se suma a los chips, que no caben) */
+.cliente .gotaB{position:absolute;left:-9px;top:-19px;display:flex;align-items:center;gap:1px;height:20px;padding:0 6px 0 3px;border-radius:10px;background:linear-gradient(#7fe3ff,#1aa6d8);border:1.5px solid #fff;color:#fff;font-weight:700;font-size:13px;-webkit-text-stroke:2.5px #0f6a8e;paint-order:stroke fill;box-shadow:0 2px 3px #0003;z-index:3;pointer-events:none}
+.cliente .gotaB .pic{width:14px;height:14px;font-size:11px;-webkit-text-stroke:0}
 /* Como máximo 3 comidas por pedido: cada una ocupa un tercio de la bandeja (casi sin espacio entre ellas) y se para
    encima, un poco más grande que su lugar. Con 1 o 2 se ven del mismo tamaño que con 3 */
 .cliente{container-type:inline-size;--obj:60px}
@@ -271,13 +274,38 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 #panel .mCadena .pic{width:30px;height:30px;font-size:22px}
 #panel .mCadena .no .pic{filter:brightness(0) opacity(.22)}
 #panel .mCadena .llave{font-size:22px;background:#ffe48a}
+#panel .mCadena.conchas{margin-top:-2px}
+#panel .mCadena.conchas>span{width:28px;height:28px;border-radius:8px}
+#panel .mCadena.conchas .pic{width:24px;height:24px;font-size:18px}
+#panel .mCadena .perlaYa{width:auto;padding:0 10px;font-size:13px;font-weight:700;color:#e2457a}
+/* Libro de tesoros y multiplicador */
+#panel .mLibroB{position:relative;border:2px solid #fff;border-radius:12px;background:linear-gradient(#7be36a,#3fae2b);color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:3px 9px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d}
+#panel .mLibroB i{position:absolute;right:-7px;top:-8px;width:18px;height:18px;border-radius:50%;background:var(--coral);border:2px solid #fff;font-style:normal;font-size:11px;line-height:14px;animation:late .8s infinite alternate}
+#panel .mMulti{flex:0 0 auto;border:2px solid #fff;border-radius:12px;background:linear-gradient(#ffb64d,#f27c1f);color:#fff;font-family:inherit;font-weight:700;font-size:16px;padding:4px 9px;cursor:pointer;box-shadow:0 2px 0 #a6500f;-webkit-text-stroke:1px #a6500f;paint-order:stroke fill}
+#panel .libro h3{margin:10px 0 4px;font-size:15px;color:#0e5866;text-align:left}
+#panel .lGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#panel .lItem{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:12px;padding:5px 3px;min-width:0}
+#panel .lItem>.pic{width:44px;height:44px;font-size:32px}
+#panel .lItem.no>.pic{filter:brightness(0) opacity(.2)}
+#panel .lItem small{font-size:10px;line-height:1.1;font-weight:700;color:#0e5866;min-height:22px;display:flex;align-items:center;text-align:center}
+#panel .lItem .cobrar,#panel .lItem .lPremio{display:flex;align-items:center;gap:2px;font-family:inherit;font-weight:700;font-size:12px;border-radius:10px;padding:2px 6px}
+#panel .lItem .cobrar{border:2px solid #fff;background:linear-gradient(#86e466,#3fae2b);color:#fff;cursor:pointer;box-shadow:0 2px 0 #2b7a1d}
+#panel .lItem .lPremio{color:#7a8f95;opacity:.8}
+#panel .lItem .cobrar .pic,#panel .lItem .lPremio .pic{width:16px;height:16px;font-size:13px}
+#panel .lItem .hecho{color:#3fae2b;font-size:18px;font-weight:700}
 #mTab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px;background:linear-gradient(#2fb4c6,#17808f);border-radius:16px;box-shadow:inset 0 2px 0 #7fe0ea,0 4px 0 #0e5866;touch-action:none;user-select:none;-webkit-user-select:none}
 .mc{position:relative;aspect-ratio:1;border-radius:9px;background:#ffffff40;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
 .mc .pic{width:88%;height:88%;filter:drop-shadow(1px 2px 1px #0005)}
 .mc.arena{background:url(imagenes/casilla_arena.png) center/100% 100%;cursor:default}
 .mc.gen{background:#fff8d8;box-shadow:inset 0 0 0 2px #ffd86b}
 .mc.gen b{position:absolute;right:-3px;bottom:-3px;min-width:20px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:11px;line-height:14px;text-align:center}
-.mc.tope{background:radial-gradient(#fff6b8,#ffd84a80);box-shadow:0 0 12px #ffd84a}
+.mc.casi{background:radial-gradient(#fff6b8,#ffd84a80);box-shadow:0 0 12px #ffd84a}  /* a un paso de la llave */
+/* Medio enterrada: se ve, pero con arena encima; se libera llevándole una igual */
+.mc.atr{background:url(imagenes/casilla_poca_arena.png) center/100% 100%}
+.mc.atr .pic{filter:saturate(.55) brightness(.9) drop-shadow(1px 2px 1px #0005)}
+.mc.atr::after{content:"";position:absolute;left:6%;right:6%;bottom:4%;height:38%;border-radius:40% 40% 30% 30%;background:linear-gradient(#f4d79bdd,#e2b86bee);pointer-events:none}
+.mc.esp{background:#fff3c480}
+.mc.concha{background:#ffe1ee80}
 .mc.lleva .pic{opacity:.3}
 .mc.pop .pic{animation:pop .35s ease-out}
 .mc.aprieta .pic{animation:aprieta .28s ease-out}
