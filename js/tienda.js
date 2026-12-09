@@ -16,11 +16,11 @@ function ofertasDeHoy() {
   const tope = {};   // por cadena, el nivel más alto que dan tus generadores
   for (const o of [...S.b, ...(S.inv || [])]) if (o && o.t === 'gen' && GENERADORES[o.id] && GENERADORES[o.id].produce)
     for (const x of GENERADORES[o.id].produce) tope[x.c] = Math.max(tope[x.c] || 0, x.obj[1]);
-  const cad = Object.keys(tope).filter(c => CADENAS[c]).sort(() => Math.random() - .5), lista = [];
+  const cad = Object.keys(tope).filter(c => CADENAS[c] && tope[c] < CADENAS[c].niveles.length).sort(() => Math.random() - .5), lista = [];
   for (let k = 0; k < OFERTAS.cant && cad.length; k++) {
     const c = cad[k % cad.length], rara = k === OFERTAS.cant - 1;
     const l = Math.min(CADENAS[c].niveles.length, tope[c] + (rara ? OFERTAS.rara : 1 + Math.floor(Math.random() * 3)));
-    if (!lista.some(x => x.c === c && x.l === l)) lista.push({ c, l, quedan: rara ? 1 : OFERTAS.quedan, rara: rara ? 1 : 0 });
+    if (l > tope[c] && !lista.some(x => x.c === c && x.l === l)) lista.push({ c, l, quedan: rara ? 1 : OFERTAS.quedan, rara: rara ? 1 : 0 });
   }
   return S.compras.ofertas = lista;
 }

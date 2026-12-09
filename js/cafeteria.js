@@ -236,6 +236,17 @@ const OBRA = (() => {
     const [x, y] = P(k.u + k.du / 2, k.v + k.dv / 2, k.h0);
     c.drawImage(im, x - ax / s, y - ay / s, w / s, h / s);
   }
+  // Los clientes van y vienen (v2.74): cada silla que mira a una mesa cambia cada CICLO_SILLA (cada una a su hora):
+  // 7 de cada 10 veces hay alguien y casi siempre es otra persona. 0 = vacía; si no, cuál de SENTADOS
+  const CICLO_SILLA = 45e3;
+  function quienSienta(k, t) {
+    const n = Math.floor((t + k.n * 9301) / CICLO_SILLA);
+    return (k.n * 7 + n) % 10 < 7 ? 1 + (k.n + n) % SENTADOS.length : 0;
+  }
+  let firmaSillas = '';
+  const firmaDe = t => asientos.map(k => k.g < 2 ? quienSienta(k, t) : '').join();
+  // El reloj de inicio.js pregunta cada segundo: si alguien llegó o se fue, se vuelve a pintar
+  function revisarSillas() { if (enCafe() && E && firmaDe(Date.now()) !== firmaSillas) pedir(); }
   // Un cliente sentado: su dibujo ya trae la silla
   function sentar(k) { const s = SENTADOS[k.sentado - 1]; persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); }
   function dMesa(k) { const uc = k.u + .5, vc = k.v + .5; cil(uc, vc, .24, 0, .03, '#6b4a2e'); cil(uc, vc, .05, .03, .72, '#6b4a2e'); cil(uc, vc, .44, .72, .77, col(k)); }
@@ -416,16 +427,25 @@ const OBRA = (() => {
     // Lo que tiene alto se ordena de atrás hacia adelante
     const lista = [];
     for (const [clave, w] of Object.entries(E.paredes)) lista.push({ k: ordenPared(clave), o: 0, f: () => dPared(clave, w), g: { tipo: 'pared', ref: clave, pol: golpePared(clave) } });
-    const sentados = new Map();
-    asientos.forEach(k => { if (k.g < 2 && (k.n * 37) % 10 < 7) sentados.set(k.n, 1 + k.n % SENTADOS.length); });
+    const ahora = Date.now(), sentados = new Map();
+    let funde = false;
+    asientos.forEach(k => { if (k.g < 2) sentados.set(k.n, k); });
     for (const k of E.cosas) {
       const d = MUEBLES[k.id];
       if (d.piso || (fant && fant.n === k.n)) continue;
       const [du, dv] = huella(k.id, k.g);
       let clv = k.u + du / 2 + k.v + dv / 2, o = 1, h0 = 0;
       if (d.encima) { const o2 = ocup[k.u + ',' + k.v]; h0 = altoBase(k); if (o2 && o2.normal) { const [bu, bv] = huella(o2.normal.id, o2.normal.g); clv = o2.normal.u + bu / 2 + o2.normal.v + bv / 2 + .001; o = 1.5; } }
-      const kk = Object.assign({}, k, { h0, sentado: sentados.get(k.n) || 0 });
-      lista.push({ k: clv, o, f: () => dibujarCosa(kk), g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
+      const kk = Object.assign({}, k, { h0, sentado: sentados.has(k.n) ? quienSienta(k, ahora) : 0 });
+      let f = () => dibujarCosa(kk);
+      if (sentados.has(k.n)) {   // recién cambió quién está sentado: el de antes se desvanece y el nuevo aparece
+        const ini = ahora - (ahora + k.n * 9301) % CICLO_SILLA, a = (ahora - ini) / 700, antes = quienSienta(k, ini - 1);
+        if (a < 1 && antes !== kk.sentado) {
+          funde = true;
+          f = () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - a); dibujarCosa({ ...kk, sentado: antes }); c.globalAlpha = g0 * a; dibujarCosa(kk); c.globalAlpha = g0; };
+        }
+      }
+      lista.push({ k: clv, o, f, g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
     }
     if (majo) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, f: () => persona(MAJO, majo[0] + .5, majo[1] + .5, 'pie', false) });
     for (const [u, v, e] of PALMAS) lista.push({ k: u + v, o: 1, f: () => dPalmaGrande(u, v, e) });
@@ -454,7 +474,7 @@ const OBRA = (() => {
       c.fill();
       c.fillStyle = '#4a3426'; c.fillText(txt, x, y + 1);
     }
-    ponerCaja();
+    ponerCaja(); firmaSillas = firmaDe(ahora); if (funde) pedir();
   }
   function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
 
@@ -903,7 +923,7 @@ const OBRA = (() => {
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
     centrar, cuanto, entrar, salir, comprarTerreno, deshacer,
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
-    caja: ponerCaja,   // el reloj de inicio.js la pone al día cada segundo
+    caja: () => { ponerCaja(); revisarSillas(); },   // el reloj de inicio.js las pone al día cada segundo (monedas y clientes)
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0]),
     prueba: { aPantalla, zoomEn, fantasma: () => fant, herramienta: () => herr },   // para las pruebas automáticas
