@@ -400,6 +400,13 @@ def p_pared(b, url):
         C.paredes[`${u0},${v0 - 1},b`] = { c: 'crema' }; C.paredes[`${u1},${v0 - 1},b`] = { c: 'crema' };
         S.obra = C; r.cerrada = b(`${u0},${v0},a`); S.obra = obraNueva(); return r; }""")
     assert r == {'fondo': False, 'frente': True, 'cuadro': '', 'cerrada': True}, r
+    # v3.08: botón de paredes: recortadas → abajo → arriba → recortadas. Solo cambia cómo se ven (colgar sigue igual) y se recuerda en el aparato
+    r = pg.evaluate("""() => { const { u0, v0, v1 } = CUARTO, b = OBRA.prueba.bajita, fondo = `${u0},${v0},a`, frente = `${u0},${v1},a`, r = [];
+        const ver = () => [$('paredesBtn').dataset.v, b(fondo), b(frente), OBRA.prueba.cabe('cuadro', u0, v0, 0) || '', localStorage.getItem('cafeteria_paredes'), !!$('paredesBtn').querySelector('svg')];
+        for (let i = 0; i < 3; i++) { r.push(ver()); $('paredesBtn').click(); }
+        r.push(ver()); return r; }""")
+    assert r == [['recorte', False, True, '', None, True], ['abajo', True, True, '', 'abajo', True], ['arriba', False, False, '', 'arriba', True],
+                 ['recorte', False, True, '', 'recorte', True]], r
     # Ventanas 3D: la del cuartico se ve con su imagen (cada color en g0 y g1) y se baja al abrir
     r = pg.evaluate("""() => ({ fotos: Object.keys(VENTANAS).every(id => FOTOS[id] && FOTOS[id].colores.every(col => [0, 1].every(g => DIBUJOS['m3d_' + id + '_' + col + '_g' + g]))),
         puestas: OBRA.fotosPuestas().filter(n => n.startsWith('m3d_ventana_')).length })""")

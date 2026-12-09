@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.07 · 9 dic 2026';
+const VERSION = '3.08 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -27,7 +27,7 @@ const CADENAS = {
     ['Bolsita de té','🍃'],['Taza con bolsita','🍵'],['Vaso de té frío','🧊'],['Tarro de té frío','🥤'],
     ['Jarrita de infusión','🫗'],['Tetera de cristal','🫖'],['Tetera con dos tazas','🫖'] ]},
   flotador: { nombre: 'flotadores', niveles: [
-    ['Patito de goma','🦆'],['Patito con sombrero','🦆'],['Salvavidas','🛟'],['Flotador en espiral','🛟'],['Flotador arcoíris','🛟'],
+    ['Patito de goma','🦆'],['Patito con sombrero','🦆'],['Aro rojo y blanco','🛟'],['Aro blanco y fucsia','🛟'],['Aro arcoíris','🛟'],
     ['Flotador de sirena','🧜‍♀️'],['Flotador de patito','🦆'],['Flotador de unicornio','🦄'],['Flotador de flamenco','🦩'],
     ['Flotador de pavo real','🦚'],['Flotador de dragón','🐉'] ]},
   concha: { nombre: 'conchas', niveles: [

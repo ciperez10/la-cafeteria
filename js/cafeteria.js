@@ -53,6 +53,12 @@ const OBRA = (() => {
   // Una pared se ve bajita solo si lo que tapa (la casilla de atrás) es parte de un cuarto cerrado (v3.07; antes también si tenía piso,
   // y la pared del fondo con una terraza detrás se bajaba y no se veía lo colgado en ella)
   const cortada = clave => { const [[u, v]] = ladosPared(clave); return interior.has(u + ',' + v); };
+  // Vista de las paredes (v3.08, botón #paredesBtn): 'arriba' todas altas, 'recorte' (la de siempre: bajitas las que tapan un cuarto cerrado)
+  // o 'abajo' todas bajitas. Solo cambia cómo se ven y dónde se tocan: dónde se para Majo o se puede colgar algo sigue con cortada().
+  // Se recuerda en el aparato (localStorage 'cafeteria_paredes', como el sonido). Las que no están construidas (miniaturas, vista previa) van con cortada()
+  const VISTAS_P = ['arriba', 'recorte', 'abajo'], NOMBRE_VISTA = { arriba: 'Paredes arriba', recorte: 'Paredes recortadas', abajo: 'Paredes abajo' };
+  let vistaP = (() => { try { const v = localStorage.getItem('cafeteria_paredes'); return VISTAS_P.includes(v) ? v : 'recorte'; } catch (e) { return 'recorte'; } })();
+  const bajita = clave => !E.paredes[clave] ? cortada(clave) : vistaP === 'abajo' || (vistaP === 'recorte' && cortada(clave));
   const ordenPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? +a + .5 + +b : +a + +b + .5; };   // orden de dibujo
   // ¿Lo tapa una pared alta que se dibuja delante? (por ejemplo, por fuera del cuarto, detrás de la pared del fondo)
   function tapada(u, v, h, orden) { const [x, y] = P(u, v, h); return altas.some(w => w.k > orden && dentro(w.pol, x, y)); }
@@ -83,7 +89,7 @@ const OBRA = (() => {
       }
     }
     for (let u = 0; u < PAR * TER_U; u++) for (let v = 0; v < PAR * TER_V; v++) if (!visto.has(u + ',' + v)) interior.add(u + ',' + v);
-    altas = Object.keys(E.paredes).filter(clave => !cortada(clave) && E.paredes[clave].a !== 'ventanal').map(clave => ({ k: ordenPared(clave), pol: golpePared(clave) }));
+    altas = Object.keys(E.paredes).filter(clave => !cortada(clave) && E.paredes[clave].a !== 'ventanal').map(clave => ({ k: ordenPared(clave), pol: golpePared(clave, ALTO_PARED) }));
     majo = lugarMajo();
   }
   // Majo se para detrás del mostrador; si detrás no se puede (pared, otro mueble o terreno que no es tuyo), a un lado del mostrador.
@@ -175,12 +181,12 @@ const OBRA = (() => {
     return e === 'a' ? { eje: 'a', u, v, u0: u - t, u1: u + 1 + t, v0: v - t, v1: v + t } : { eje: 'b', u, v, u0: u - t, u1: u + t, v0: v - t, v1: v + 1 + t };
   }
   function dPared(clave, w) {
-    const q = cajaPared(clave), baja = cortada(clave), h = baja ? ALTO_CORTE : ALTO_PARED, ac = ACAB[w.c] || ACAB.crema;
+    const q = cajaPared(clave), baja = bajita(clave), h = baja ? ALTO_CORTE : ALTO_PARED, ac = ACAB[w.c] || ACAB.crema;
     const TAPA = '#efe3cc', t = GRUESO / 2, L = 1 + 2 * t, k = q.eje === 'a' ? .05 : .17, linea = sombra(ac.c, .42);
     const f = q.eje === 'a' ? (m, hh) => P(q.u0 + m, q.v1, hh) : (m, hh) => P(q.u1, q.v0 + m, hh);
     const cuad = (m0, m1, h0, h1, col, borde) => poly([f(m0, h0), f(m1, h0), f(m1, h1), f(m0, h1)], col, borde);
     // En una esquina, la cara no se mete dentro de la pared que la cruza (si esa es igual de alta o más): así el borde empata
-    const cruza = clave2 => E.paredes[clave2] && (cortada(clave2) ? ALTO_CORTE : ALTO_PARED) >= h;
+    const cruza = clave2 => E.paredes[clave2] && (bajita(clave2) ? ALTO_CORTE : ALTO_PARED) >= h;
     const ini = cruza(q.eje === 'a' ? `${q.u},${q.v},b` : `${q.u},${q.v},a`), fin = cruza(q.eje === 'a' ? `${q.u + 1},${q.v},b` : `${q.u},${q.v + 1},a`);
     const m0 = ini ? 2 * t : 0, m1 = fin ? L - 2 * t : L;
     if (w.a === 'ventanal' && !baja) { dVentana(clave, w); return; }   // pared de vidrio: la imagen trae todo (zócalo, tope y postes)
@@ -241,8 +247,8 @@ const OBRA = (() => {
   }
   // Con una puerta o ventana en la mano (v2.96): donde estaba se ve la pared lisa y donde está, como quedaría
   const verPared = (clave, w) => !abre || (clave !== abre.clave && clave !== abre.de) ? w : clave === abre.clave ? Object.assign({}, w, { a: abre.a, e: abre.e }) : { c: w.c };
-  function golpePared(clave) {
-    const q = cajaPared(clave), h = cortada(clave) ? ALTO_CORTE : ALTO_PARED;
+  function golpePared(clave, h = bajita(clave) ? ALTO_CORTE : ALTO_PARED) {   // h: el alto (las altas de verdad, para tapada(), siempre ALTO_PARED)
+    const q = cajaPared(clave);
     return envoltura(esquinas(q.u0 - .08, q.u1 + .08, q.v0 - .12, q.v1 + .12, 0, Math.max(h, .7)));
   }
 
@@ -545,6 +551,7 @@ const OBRA = (() => {
       if (d.pared) {
         const cs = celdas(k.id, k.u, k.v, k.g), xj = P(k.u + (k.g ? 0 : 1), k.v + (k.g ? 1 : 0))[0], pol = golpeCosa(k);
         cs.forEach(([a, b], i) => {
+          if (bajita(paredDe(a, b, k.g))) return;   // v3.08: en una pared bajita, lo colgado no se ve (quedaría flotando)
           const izq = P(a + .5, b + .5)[0] < xj;
           const f = cs.length < 2 ? () => dibujarCosa(k) : () => { c.save(); c.beginPath(); c.rect(izq ? xj - 1e4 : xj - .5, -1e5, 1e4 + .5, 2e5); c.clip(); dibujarCosa(k); c.restore(); };
           lista.push({ k: ordenPared(paredDe(a, b, k.g)) + .01, o: 0, f, g: i ? null : { tipo: 'cosa', ref: k.n, pol } });
@@ -1031,6 +1038,20 @@ const OBRA = (() => {
     if (t && avisada !== S.tarea && progresoTarea(t).lista) { avisada = S.tarea; SON.une(); aviso(`✅ ¡Tarea lista: ${t.que}!<br>Toca 📋 arriba para cobrar tu premio`); }
   }
   $('obraHerr').innerHTML = HERR.map(([id, i, t]) => `<button data-h="${id}"><span class="i">${i}</span><span class="t">${t}</span></button>`).join('');
+  // Botón de las paredes (v3.08): cada toque pasa a la siguiente vista y cambia su dibujo (un cuartico con las paredes así; dibujo propio)
+  function iconoParedes(m) {
+    const ab = m === 'abajo' ? 4 : 13, fr = m === 'arriba' ? 13 : 4, L = [5, 27], T = [20, 19.5], R = [35, 27], B = [20, 34.5];
+    const p = pts => pts.map(q => q.join(',')).join(' '), pared = (a, b, al, col) => `<polygon points="${p([a, b, [b[0], b[1] - al], [a[0], a[1] - al]])}" fill="${col}"/>`;
+    return `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#7a5a3c" stroke-width="1.3" stroke-linejoin="round"><polygon points="${p([L, T, R, B])}" fill="#d9a066"/>` +
+      pared(L, T, ab, '#f6e9d3') + pared(T, R, ab, '#e0caa6') + pared(L, B, fr, '#efdcbc') + pared(B, R, fr, '#d6bd96') + '</g></svg>';
+  }
+  function ponerBotonParedes() { const b = $('paredesBtn'); b.innerHTML = iconoParedes(vistaP); b.title = NOMBRE_VISTA[vistaP]; b.setAttribute('aria-label', NOMBRE_VISTA[vistaP]); b.dataset.v = vistaP; }
+  $('paredesBtn').addEventListener('click', () => {
+    SON.toc(); vistaP = VISTAS_P[(VISTAS_P.indexOf(vistaP) + 1) % VISTAS_P.length];
+    try { localStorage.setItem('cafeteria_paredes', vistaP); } catch (e) {}
+    ponerBotonParedes(); pedir();
+  });
+  ponerBotonParedes();
   $('obraHerr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SON.toc(); elegirHerr(b.dataset.h); } });
   function elegirHerr(h) {
     herr = h; sel = null; fant = null; abre = null; arrastre = null; opcion.mueble = null; opcion.cat = null;
@@ -1318,7 +1339,7 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
+    prueba: { aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };
 })();
 // Nombres de antes (los usan otros archivos y las pruebas)
