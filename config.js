@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.76 · 9 dic 2026';
+const VERSION = '2.77 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -255,20 +255,22 @@ const TERRENO_PRECIO = 800, TERRENO_SUBE = 700;
 // encima: va sobre un mostrador o una mesa; mesa y asiento: una silla que mira a una mesa es un asiento; piso: va en el suelo (alfombra);
 // encanto: ✨ que suma; alto: metros. Los que abre una tarea (abre) se compran desde que se cobra esa tarea
 // foto: la imagen 3D con que se ve (la pieza de FOTOS en muebles3d.js, con sus 3 colores; ver herramientas/muebles3d.py). Todos los muebles llevan foto
+// tonos: en qué orden salen los 3 colores de la pieza 3D (si no, el de muebles3d.js). Los muebles que antes se dibujaban con código lo llevan
+// para que lo que ya estaba puesto conserve un color parecido al de antes (la partida guarda el número del color, no el nombre)
 const MUEBLES = {
-  mostrador: { nombre: 'Mostrador', precio: 50, tam: [2, 1], giros: 4, sup: 1.05, foto: 'barra', encanto: 1, alto: 1.05 },
-  caja: { nombre: 'Caja registradora', precio: 30, tam: [1, 1], giros: 1, encima: 1, encanto: 0, alto: .33, foto: 'caja' },
+  mostrador: { nombre: 'Mostrador', precio: 50, tam: [2, 1], giros: 4, sup: 1.05, foto: 'barra', tonos: ['madera', 'verde', 'blanco'], encanto: 1, alto: 1.05 },
+  caja: { nombre: 'Caja registradora', precio: 30, tam: [1, 1], giros: 1, encima: 1, encanto: 0, alto: .33, foto: 'caja', tonos: ['menta', 'laton', 'negra'] },
   cafetera: { nombre: 'Cafetera', precio: 60, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .4, foto: 'cafetera' },
-  mesa: { nombre: 'Mesa redonda', precio: 30, tam: [1, 1], giros: 1, sup: .77, foto: 'mesa_redonda', mesa: 1, encanto: 1, alto: .8 },
-  mesa_cuadrada: { nombre: 'Mesa cuadrada', precio: 35, tam: [1, 1], giros: 1, sup: .78, foto: 'mesa', mesa: 1, encanto: 1, alto: .8 },
-  silla: { nombre: 'Silla', precio: 15, tam: [1, 1], giros: 4, asiento: 1, foto: 'silla', encanto: 0, alto: 1 },
-  florero: { nombre: 'Florero', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 2, alto: .4, foto: 'florero' },
+  mesa: { nombre: 'Mesa redonda', precio: 30, tam: [1, 1], giros: 1, sup: .77, foto: 'mesa_redonda', tonos: ['blanca', 'nogal', 'verde'], mesa: 1, encanto: 1, alto: .8 },
+  mesa_cuadrada: { nombre: 'Mesa cuadrada', precio: 35, tam: [1, 1], giros: 1, sup: .78, foto: 'mesa', tonos: ['nogal', 'blanca', 'verde'], mesa: 1, encanto: 1, alto: .8 },
+  silla: { nombre: 'Silla', precio: 15, tam: [1, 1], giros: 4, asiento: 1, foto: 'silla', tonos: ['conac', 'mostaza', 'azul'], encanto: 0, alto: 1 },
+  florero: { nombre: 'Florero', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 2, alto: .4, foto: 'florero', tonos: ['lavanda', 'girasoles', 'rosas'] },
   planta: { nombre: 'Mata', precio: 25, tam: [1, 1], giros: 1, encanto: 2, alto: .7, foto: 'helecho' },
-  palma: { nombre: 'Palmita', precio: 120, tam: [1, 1], giros: 1, encanto: 3, alto: 1.9, foto: 'palmita' },
-  lampara: { nombre: 'Lámpara', precio: 60, tam: [1, 1], giros: 1, encanto: 2, alto: 1.7, foto: 'lampara_pie' },
+  palma: { nombre: 'Palmita', precio: 120, tam: [1, 1], giros: 1, encanto: 3, alto: 1.9, foto: 'palmita', tonos: ['terracota', 'blanca', 'negra'] },
+  lampara: { nombre: 'Lámpara', precio: 60, tam: [1, 1], giros: 1, encanto: 2, alto: 1.7, foto: 'lampara_pie', tonos: ['laton', 'blanca', 'negra'] },
   estante: { nombre: 'Estante', precio: 100, tam: [1, 1], giros: 4, encanto: 2, alto: 1.8, foto: 'estante_chico' },
   sofa: { nombre: 'Sofá', precio: 120, tam: [2, 1], giros: 4, foto: 'sofa', encanto: 2, alto: .9 },
-  alfombra: { nombre: 'Alfombra', precio: 90, tam: [2, 2], giros: 1, piso: 1, encanto: 3, alto: .02, foto: 'alfombra' },
+  alfombra: { nombre: 'Alfombra', precio: 90, tam: [2, 2], giros: 1, piso: 1, encanto: 3, alto: .02, foto: 'alfombra', tonos: ['terracota', 'verde', 'azul'] },
   silla_cuero: { nombre: 'Silla de cuero', precio: 25, tam: [1, 1], giros: 4, asiento: 1, encanto: 1, alto: 1, foto: 'silla_azul' },
   banqueta: { nombre: 'Banqueta alta', precio: 30, tam: [1, 1], giros: 4, encanto: 1, alto: 1, foto: 'banqueta' },
   puesta: { nombre: 'Platos servidos', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .2, foto: 'puesta' },

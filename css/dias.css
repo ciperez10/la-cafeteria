@@ -32,3 +32,15 @@
 #panel .dRacha.hoy{opacity:1;background:#ffe36b;box-shadow:0 0 0 3px #fff,0 0 0 6px #ffb21f,0 0 16px 4px #ffd24a99;animation:late .8s infinite alternate}
 /* Sin energía */
 #panel .sinE{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+/* Regalo del día (v2.77): el de hoy grande, con rayos de luz que giran detrás, confeti al abrir y el botón latiendo */
+#panel .rachaV .confeti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;border-radius:inherit}
+#panel .rachaV .confeti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;animation:rachaCae var(--d) var(--t) ease-in forwards}
+#panel .regaloHoy{position:relative;display:flex;justify-content:center;align-items:center;height:116px;margin:0 0 6px}
+#panel .regaloHoy .rayos{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;background:repeating-conic-gradient(#ffd34a80 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 68%);mask:radial-gradient(circle,#000 22%,transparent 68%);animation:gira 10s linear infinite}
+#panel .regaloHoy .gps{position:relative;display:flex;gap:12px}
+#panel .regaloHoy .gp{display:flex;flex-direction:column;align-items:center;animation:rachaBrota .65s calc(.15s + var(--k) * .14s) cubic-bezier(.3,1.7,.5,1) both}
+#panel .regaloHoy .gp .pic{width:70px;height:70px;font-size:54px;filter:drop-shadow(0 5px 4px #0004)}
+#panel .regaloHoy .gp b{font-size:21px;line-height:1;color:var(--tinta);-webkit-text-stroke:4px #fff;paint-order:stroke;margin-top:-6px}
+#panel .recogerR{animation:late .7s infinite alternate}
+@keyframes rachaBrota{from{transform:scale(.2) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rachaCae{0%{opacity:1;transform:translateY(0) rotate(var(--r))}85%{opacity:1}100%{opacity:0;transform:translateY(440px) rotate(calc(var(--r) + 540deg))}}

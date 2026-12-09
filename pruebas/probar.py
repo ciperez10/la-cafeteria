@@ -384,6 +384,7 @@ def p_construir(b, url):
             for (const [id, d] of Object.entries(MUEBLES)) if (d.foto) {
                 const f = FOTOS[d.foto];
                 if (!f) { faltan.push(id); continue; }
+                if (d.tonos && (d.tonos.length !== 3 || d.tonos.some(t => !f.colores.includes(t)))) faltan.push(`${id} tonos`);
                 for (const color of f.colores) for (let g = 0; g < f.giros.length; g++) {
                     const a = archivoDe(`m3d_${d.foto}_${color}_g${g}`);
                     if (!a || !(await fetch(a)).ok) faltan.push(`${id} ${color} ${g}`);

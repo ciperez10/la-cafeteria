@@ -17,6 +17,8 @@ function darPremio(r) {
 // Los dibujitos de un premio con su cantidad: [[html, cantidad], …]
 const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.energia], r.monedas && [pic('icono_moneda', '🪙'), '+' + r.monedas],
   r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [picEmo('💧'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.feliz && ['<span class="pic"><span class="emo">🎉</span></span>', '']].filter(Boolean);
+// Qué es cada uno de picsPremio (mismo orden): adónde vuela al recogerlo
+const tiposPremio = r => [r.energia && 'energia', r.monedas && 'monedas', r.diamantes && 'diamantes', r.gotas && 'gotas', r.id && 'regalo', r.feliz && 'feliz'].filter(Boolean);
 const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} ${monedaT()}`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} 💧`,
   r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.feliz && `hora feliz 🎉`].filter(Boolean).join(' · ');
 // Un aviso que espera a que se vaya el que está en pantalla
@@ -76,12 +78,30 @@ function abrirRacha() {
   const d = S.racha.dias, r = RACHA[d - 1];
   const cajas = RACHA.map((x, k) => `<div class="dRacha${k === RACHA.length - 1 ? ' d7' : ''}${k + 1 < d ? ' ya' : ''}${k + 1 === d ? ' hoy' : ''}">Día ${k + 1}
     <div class="ps">${picsPremio(x).map(([h, n]) => `<span>${h}${n ? `<b>${n}</b>` : ''}</span>`).join('')}</div></div>`).join('');
-  $('panel').innerHTML = `<div class="caja"><h2>¡Regalo de hoy!</h2>
+  // v2.77: el regalo de hoy, grande, con rayos de luz que giran y confeti; al recogerlo sale volando (ver [data-racha] abajo)
+  const tipos = tiposPremio(r), grandes = picsPremio(r).map(([h, n], k) => `<span class="gp" data-t="${tipos[k]}" style="--k:${k}">${h}${n ? `<b>${n}</b>` : ''}</span>`).join('');
+  const confeti = Array.from({ length: 22 }, (_, k) => `<i style="left:${(k * 37 + 7) % 100}%;--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--t:${(k % 7) * .09}s;--d:${1.3 + (k % 5) * .18}s"></i>`).join('');
+  $('panel').innerHTML = `<div class="caja rachaV"><div class="confeti">${confeti}</div><h2>¡Regalo del día ${d}!</h2>
     <div class="sub">${d > 1 ? `¡Llevas ${d} días seguidos! 🔥 Vuelve mañana por el siguiente` : 'Entra cada día seguido: los regalos crecen hasta el día 7'}</div>
+    <div class="regaloHoy"><div class="rayos"></div><div class="gps">${grandes}</div></div>
     <div class="racha">${cajas}</div>
-    <div class="nota">Hoy: ${textoPremio(r)}${r.id ? '<br>(lo que no es energía, monedas o diamantes está en tu caja de regalos 🎁)' : ''}</div>
-    <button class="ajuste" data-racha="1">¡Recoger!</button></div>`;
+    ${r.id ? '<div class="nota">Lo que no es energía, monedas o diamantes va a tu caja de regalos 🎁</div>' : ''}
+    <button class="ajuste recogerR" data-racha="1">¡Recoger!</button></div>`;
   $('panel').classList.add('ver'); SON.nivel();
+}
+// Al recoger, cada cosa del regalo de hoy vuela adonde va: energía, monedas y diamantes a su contador (ya están sumados desde que se abrió
+// la ventana: aquí solo se ven llegar), lo demás a la caja de regalos (o al batidor, en la cafetería)
+function recogerRacha() {
+  const gps = [...$('panel').querySelectorAll('.regaloHoy .gp')].map(x => ({ t: x.dataset.t, r: x.getBoundingClientRect(), html: x.querySelector('.pic')?.outerHTML || '' }));
+  $('panel').classList.remove('ver'); SON.cofre();
+  const destino = [$('regalos'), $('batidorBtn')].find(el => el.getBoundingClientRect().width);
+  gps.forEach((x, k) => {
+    chispas(-1, x.r);
+    const ico = RECURSO[x.t] && $(RECURSO[x.t][2]), a = ico || (x.t === 'regalo' && destino);
+    if (!a) return;
+    vuela(x.html, x.r, a.getBoundingClientRect(), { dur: 620, arco: 90, tam: 44, retraso: 120 + k * 120 })
+      .then(() => ico ? saltaPill(ico) : a.animate([{ scale: '1' }, { scale: '1.2' }, { scale: '1' }], { duration: 240, easing: 'ease-out' }));
+  });
 }
 
 // Turbo de los generadores: x1 → x2 (desde TURBO_DESDE) → x4 (desde TURBO4_DESDE)
@@ -127,7 +147,7 @@ $('panel').addEventListener('click', e => {
     m.cofre = true; darPremio(COFRE_METAS); SON.cofre(); $('panel').classList.remove('ver'); dibujar(); chispas(-1, r);
     return aviso('¡Cofre del día! 🎁 Está en tu caja de regalos<br>¡Empezó la hora feliz! 🎉<br>Cada pedido te da energía');
   }
-  if (e.target.closest('[data-racha]')) { const r = e.target.closest('[data-racha]').getBoundingClientRect(); $('panel').classList.remove('ver'); SON.cofre(); chispas(-1, r); return; }
+  if (e.target.closest('[data-racha]')) return recogerRacha();
   if (e.target.closest('[data-sinturbo]')) { S.turbo = 1; $('panel').classList.remove('ver'); SON.toc(); dibujar(); return aviso('Turbo apagado<br>Cada toque gasta 1 ⚡'); }
 });
 

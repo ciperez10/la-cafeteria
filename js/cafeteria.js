@@ -23,7 +23,7 @@ const OBRA = (() => {
   let E = null, hecho = null;   // hecho: el S.obra con el que se calculó todo lo de abajo (si S cambia, por la nube o al empezar de cero, se recalcula)
   let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null, altas = [];
   const pila = [];   // para deshacer: { obra (texto), gasto (monedas) }
-  let foto = null, avisada = -1, dijoArrastra = false;
+  let foto = null, avisada = -1, dijoArrastra = false, dijoQuitar = false;
   function al() { if (S && S.obra !== hecho) { pila.length = 0; foto = null; sel = fant = arrastre = null; rehacer(); } }
   function empezar() { foto = { obra: JSON.stringify(E), monedas: S.monedas }; }
   function terminar() {
@@ -31,7 +31,7 @@ const OBRA = (() => {
     foto = null; rehacer(); pintarArriba(); pedir(); revisarTarea();
   }
   function pagar(n) {
-    if (n > S.monedas) { SON.error(); aviso(`Te faltan ${n - S.monedas} 🪙<br>Gánalas sirviendo pedidos`); return false; }
+    if (n > S.monedas) { SON.error(); aviso(`Te faltan ${n - S.monedas} ${monedaT()}<br>Gánalas sirviendo pedidos`); return false; }
     S.monedas -= n; dibujarBarra(); return true;
   }
   const cobrar = n => { S.monedas += n; dibujarBarra(); };
@@ -75,13 +75,19 @@ const OBRA = (() => {
     altas = Object.keys(E.paredes).filter(clave => !cortada(clave)).map(clave => ({ k: ordenPared(clave), pol: golpePared(clave) }));
     majo = lugarMajo();
   }
-  // Majo se para detrás del mostrador (o en el cuartico si todavía no hay), nunca donde una pared la tape
+  // Majo se para detrás del mostrador; si detrás no se puede (pared, otro mueble o terreno que no es tuyo), a un lado del mostrador.
+  // Si no hay mostrador, en el cuartico. Nunca donde una pared la tape
   function lugarMajo() {
     const libre = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !tapada(u + .5, v + .5, 1.2, u + v + 1.01);
-    for (const k of E.cosas) {
-      if (k.id !== 'mostrador') continue;
+    const junto = (a, b, du, dv) => libre(a + du, b + dv) && !paredEntre(a, b, a + du, b + dv) ? [a + du, b + dv] : null;
+    const barras = E.cosas.filter(k => k.id === 'mostrador');
+    for (const k of barras) {   // detrás
       const [fu, fv] = FRENTE[k.g];
-      for (const [a, b] of celdas(k.id, k.u, k.v, k.g)) if (libre(a - fu, b - fv) && !paredEntre(a, b, a - fu, b - fv)) return [a - fu, b - fv];
+      for (const [a, b] of celdas(k.id, k.u, k.v, k.g)) { const p = junto(a, b, -fu, -fv); if (p) return p; }
+    }
+    for (const k of barras) {   // a un lado (en las puntas del mostrador)
+      const cs = celdas(k.id, k.u, k.v, k.g), [eu, ev] = FRENTE[k.g][0] ? [0, 1] : [1, 0], [a0, b0] = cs[0], [a1, b1] = cs[cs.length - 1];
+      const p = junto(a1, b1, eu, ev) || junto(a0, b0, -eu, -ev); if (p) return p;
     }
     for (const [a, b] of [[14, 18], [13, 18], [14, 19], [12, 18]]) if (libre(a, b)) return [a, b];
     return null;
@@ -206,7 +212,7 @@ const OBRA = (() => {
   // Muebles 3D (v2.70): imágenes hechas en Blender con la misma vista y escala (taller/muebles_3d; las pasa herramientas/muebles3d.py).
   // FOTOS (muebles3d.js) dice, por giro, el tamaño de la imagen y dónde cae el centro de la huella en el piso: ahí se pega.
   const FOTO_IMG = {};
-  function nombreFoto(id, e, g) { const d = MUEBLES[id], f = FOTOS[d.foto], gg = g < f.giros.length ? g : 0; return [`m3d_${d.foto}_${f.colores[e || 0]}_g${gg}`, f.giros[gg]]; }
+  function nombreFoto(id, e, g) { const d = MUEBLES[id], f = FOTOS[d.foto], gg = g < f.giros.length ? g : 0; return [`m3d_${d.foto}_${(d.tonos || f.colores)[e || 0]}_g${gg}`, f.giros[gg]]; }
   function imgFoto(nombre) {
     let im = FOTO_IMG[nombre];
     if (!im) { im = FOTO_IMG[nombre] = new Image(); im.onload = pedir; im.src = archivoDe(nombre); }
@@ -309,7 +315,7 @@ const OBRA = (() => {
       else {
         poly(pts, g || '#76ad5b'); if (g) poly(pts, 'rgba(35,70,25,.12)');                                    // en venta, un poco más oscuro
         c.setLineDash([6, 5]); poly(pts, null, 'rgba(255,255,255,.55)'); c.setLineDash([]);
-        if (etiquetas && vecina(k, f)) etiquetas.push([...P(u0 + PAR / 2, v0 + PAR / 2), `🏷️ ${precioTerreno()} 🪙`, k, f]);
+        if (etiquetas && vecina(k, f)) etiquetas.push([...P(u0 + PAR / 2, v0 + PAR / 2), `🏷️ ${precioTerreno()}`, k, f]);
       }
     }
   }
@@ -397,14 +403,20 @@ const OBRA = (() => {
     c.setTransform(K, 0, 0, K, 0, 0); c.font = `600 14px ${letra}`; c.textAlign = 'center'; c.textBaseline = 'middle';
     letreros = [];
     for (const [wx, wy, txt, k, f] of etiquetas) {
-      const x = wx * cam.z + cam.x, y = wy * cam.z + cam.y, w = c.measureText(txt).width + 18;
+      const mon = imgMoneda(), tw = c.measureText(txt).width, x = wx * cam.z + cam.x, y = wy * cam.z + cam.y, w = tw + 18 + (mon ? 22 : c.measureText(' 🪙').width);
       letreros.push({ x, y, w, k, f });
       c.fillStyle = 'rgba(255,248,236,.95)'; c.beginPath();
       if (c.roundRect) c.roundRect(x - w / 2, y - 13, w, 26, 13); else c.rect(x - w / 2, y - 13, w, 26);
       c.fill();
-      c.fillStyle = '#4a3426'; c.fillText(txt, x, y + 1);
+      c.fillStyle = '#4a3426'; c.textAlign = 'left'; c.fillText(mon ? txt : txt + ' 🪙', x - w / 2 + 9, y + 1); c.textAlign = 'center';
+      if (mon) c.drawImage(mon, x - w / 2 + 9 + tw + 3, y - 9, 18, 18);
     }
     ponerCaja(); firmaSillas = firmaDe(ahora); if (funde) pedir();
+  }
+  let monImg = null;   // la moneda del juego para los letreros del canvas
+  function imgMoneda() {
+    if (!monImg) { monImg = new Image(); monImg.onload = pedir; monImg.src = archivoDe('icono_moneda'); }
+    return monImg.complete && monImg.naturalWidth ? monImg : null;
   }
   function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
 
@@ -431,7 +443,7 @@ const OBRA = (() => {
   }
   burbuja.addEventListener('click', () => {
     al(); const n = enCaja(), t = topeCaja();
-    if (!n) { SON.toc(); aviso(`La caja se llena sola: ${t} 🪙 cada ${CAJA_CAFE.horas} horas.<br>Más asientos 🪑, más monedas.`); return; }
+    if (!n) { SON.toc(); aviso(`La caja se llena sola: ${t} ${monedaT()} cada ${CAJA_CAFE.horas} horas.<br>Más asientos 🪑, más monedas.`); return; }
     E.cajaT = n >= t ? Date.now() : E.cajaT + n * msMoneda();   // si estaba llena, el tiempo de más no cuenta
     S.monedas += n; SON.monedas(); recursoVuela('monedas', n, burbuja.querySelector('.pic').getBoundingClientRect());
     burbuja.classList.remove('cobra'); void burbuja.offsetWidth; burbuja.classList.add('cobra');
@@ -636,7 +648,7 @@ const OBRA = (() => {
     let n2 = 0; for (const x of quitar) { n2 += MUEBLES[x.id].precio; E.cosas.splice(E.cosas.indexOf(x), 1); }
     cobrar(n2); sel = null;
     if (!sinFoto) terminar(); else rehacer();
-    aviso(`Vendido: te devuelve ${n2} 🪙`); pintarPanel();
+    aviso(`Quitado: te devuelve ${n2} ${monedaT()}`); pintarPanel();
   }
 
   // ---------- Pantalla: herramientas, panel de abajo, lo de arriba ----------
@@ -646,10 +658,10 @@ const OBRA = (() => {
   ];
   const PISTAS = {
     mirar: 'Arrastra para pasear · dos dedos para acercar · toca un mueble para cambiarlo · toca un 🏷️ para comprar terreno',
-    pared: `Arrastra por las rayas para levantar paredes (${PRECIO_OBRA.pared} 🪙 el metro)`,
-    quitar: 'Toca un mueble para venderlo (te devuelve lo que costó) · toca o arrastra sobre las paredes para tumbarlas',
+    pared: `Arrastra por las rayas para levantar paredes (${PRECIO_OBRA.pared} ${monedaT()} el metro)`,
+    quitar: 'Toca un mueble para quitarlo (te devuelve lo que costó) · toca o arrastra sobre las paredes para tumbarlas',
   };
-  const mo = n => `${n} 🪙`;
+  const mo = n => `${n} ${monedaT()}`;
   // ¿Ya se puede comprar? (los que abre una tarea, desde que se cobra)
   const abierto = id => { const k = tareaQueAbre(id); return k < 0 || S.tarea > k; };
   function pintarArriba() {
@@ -676,6 +688,8 @@ const OBRA = (() => {
     herr = h; sel = null; fant = null; arrastre = null; opcion.mueble = null;
     for (const b of $('obraHerr').children) b.classList.toggle('si', b.dataset.h === h);
     pintarPanel(); pedir();
+    // Cómo se quita o se cambia lo que ya está puesto (una vez por visita)
+    if (h === 'muebles' && E.cosas.length && !dijoQuitar) { dijoQuitar = true; aviso('Toca un mueble que ya pusiste<br>para moverlo, girarlo o quitarlo 🗑️'); }
   }
   function pintarPanel() {
     const p = $('obraPanel');
@@ -690,7 +704,7 @@ const OBRA = (() => {
       const k = porN[sel], d = MUEBLES[k.id];
       p.innerHTML = `<span class="nombre">${d.nombre}</span>` + (d.giros > 1 ? '<button class="opc" data-a="girarSel">↻ Girar</button>' : '') +
         '<button class="opc" data-a="mover">✥ Mover</button><button class="opc" data-a="colorSel">🎨 Color</button>' +
-        `<button class="opc rojo" data-a="vender">Vender (+${mo(d.precio)})</button><button class="opc" data-a="soltar">✕</button>`;
+        `<button class="opc rojo" data-a="vender">🗑️ Quitar (+${mo(d.precio)})</button><button class="opc" data-a="soltar">✕</button>`;
       return;
     }
     if (herr === 'puertas') {
@@ -832,7 +846,7 @@ const OBRA = (() => {
         🧱 Levanta paredes, pon puertas y ventanas, pinta y cambia el piso. Toca un 🏷️ para comprar más terreno.<br>
         ✨ Lo lindo suma <b>encanto</b>: cada punto es 1 % más de monedas en los pedidos (hasta ${ENCANTO_MAX} %).<br>
         📋 Las tareas te dicen qué construir y te dan premios.<br>
-        ${E.devuelto ? `🪙 Te devolví las <b>${E.devuelto}</b> monedas de los adornos que ya habías puesto, para que la armes a tu gusto.<br>` : ''}
+        ${E.devuelto ? `${monedaT()} Te devolví las <b>${E.devuelto}</b> monedas de los adornos que ya habías puesto, para que la armes a tu gusto.<br>` : ''}
         Toca <b>✓</b> arriba cuando termines.</div><button class="hacer" data-cerrar="1">¡A construir!</button></div>`;
       $('panel').classList.add('ver'); $('construirBtn').classList.remove('nuevo');
     }

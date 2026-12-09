@@ -55,7 +55,7 @@ function servir(k) {
   let propina = '';
   if (Math.random() < PROPINA_PROB) {
     const t = azar(1, 3);
-    if (t === 1) { S.monedas += p.monedas; propina = `<br>¡Propina sorpresa! +${p.monedas} 🪙`; }
+    if (t === 1) { S.monedas += p.monedas; propina = `<br>¡Propina sorpresa! +${p.monedas} ${monedaT()}`; }
     else if (t === 2) { S.regalos.push({ t: 'esp', id: 'energia_2' }); propina = '<br>¡Propina sorpresa! ⚡ en tus regalos'; }
     else { S.diamantes += 1; propina = '<br>¡Propina sorpresa! +1 💎'; }
     setTimeout(SON.sorpresa, 500);
@@ -73,7 +73,7 @@ function servir(k) {
   const res = S.nivel >= RESENA_DESDE ? p.resenas || 0 : 0;
   if (res) sumarResenas(res, band);
   S.pedidos[k] = null; saliendo[k] = p.q;
-  SON.sirve(); aviso(`¡Gracias! +${p.monedas} 🪙${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}${res ? ` +${res} 😊` : ''}${propina}`);
+  SON.sirve(); aviso(`¡Gracias! +${p.monedas} ${monedaT()}${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}${res ? ` +${res} 😊` : ''}${propina}`);
   contar('servir'); contar('monedas', p.monedas);
   sumarXP(p.xp);
   guia('sirve');
