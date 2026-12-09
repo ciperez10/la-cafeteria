@@ -400,6 +400,32 @@ def p_ofertas(b, url):
     c.close()
 
 
+def p_mano(b, url):
+    """Manita: si falta lo que pide un cliente (y no sale uniendo), a los 2,5 s sin tocar toca el generador que lo da; se va al tocar.
+    El generador no tiene cuadro amarillo (solo el rayo y los destellos)."""
+    c, pg = abrir(b, url, TELEFONO)
+    a_unir(pg)
+    r = pg.evaluate("""() => {
+        const gi = S.b.findIndex(o => o && o.t === 'gen' && !o.bloq && produce(o.id)), g = GENERADORES[S.b[gi].id], cad = g.cadena || g.produce[0].c;
+        S.b = S.b.map(o => o && o.t === 'obj' && o.c === cad ? null : o);
+        S.pedidos.forEach(p => { if (p) p.items = [{ c: cad, l: 1 }]; }); dibujar(); ultimoToque = Date.now();
+        return { gi, fondo: getComputedStyle($('tablero').children[gi]).backgroundImage }; }""")
+    assert r['fondo'] == 'none', r
+    pg.wait_for_timeout(1500)
+    assert pg.evaluate("() => !document.getElementById('mano')"), 'la manita salió antes de tiempo'
+    pg.wait_for_timeout(1700)
+    m = pg.evaluate("() => mano && mano.i")
+    assert m == r['gi'], (m, r)
+    pg.mouse.click(5, 400); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => !document.getElementById('mano')"), 'la manita no se fue al tocar'
+    # Si ya está en el tablero, no sale
+    pg.evaluate("() => { S.pedidos.forEach(p => { if (p) p.items = []; }); ultimoToque = 0; }")
+    pg.wait_for_timeout(600)
+    assert pg.evaluate("() => !document.getElementById('mano')"), 'salió sin que faltara nada'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_caja(b, url):
     """Caja de la cafetería: junta monedas sola hasta llenarse (más asientos, más le cabe); tocar la burbuja las cobra y se guarda."""
     c, pg = abrir(b, url, TELEFONO)
@@ -539,6 +565,7 @@ PRUEBAS = [
     ('Tienda: ofertas del día con diamantes', p_ofertas),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
+    ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
 

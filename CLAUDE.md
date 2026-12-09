@@ -56,7 +56,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `tablero.js` | Unir, generar, especiales, cofres, vender y deshacer |
 | `dibujo.js` | `dibujar()`, barra de arriba, casillas, vuelos (`recursoVuela`, `enVuelo`, `enCamino`), `escalar()`, la guía |
 | `nivel.js` | Ventana de subir de nivel y `medir()` (tamaño del tablero) |
-| `toques.js` | Arrastrar y tocar en el tablero, la pista |
+| `toques.js` | Arrastrar y tocar en el tablero, la pista y la manita |
 | `cadena.js` | Ventana de una cadena y ficha de un objeto |
 | `tareas.js` | Tareas de construir: `progresoTarea()`, `estadoTarea()`, ventana y cobrar (`hacerTarea()`) |
 | `cafeteria.js` | La cafetería que se construye (`OBRA`: canvas, paredes, muebles, herramientas, cámara), `cambiarModo()` y botones de la cafetería |
@@ -94,6 +94,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 
 ## Lo que ya tiene el juego
 - Generadores (`GEN_UNE` en `config.js`, `tablaGenerador()` en `tablero.js`): crecen uniendo 2 iguales y producen lo de `da` desde el nivel `desde`. Solo sueltan sus comidas: desde v2.83 ninguno da energía, cajas sorpresa ni monedas (antes, 2 %, 2 % y 1 %). El colmado da harina/pan y papas. `cuantos` fija a mano cuántas cosas de `da` da cada nivel (el colmado sube las dos comidas a la vez: nivel 4 da el 1 de cada una; 5 y 6, el 1 y el 2; 7 y 8, hasta el 3; 9 y 10, hasta el 4). Dibujos 3D del colmado nuevos en v2.82. En las fichas (`#panel .paso`) el dibujo llena casi toda la casilla (v2.83, `scale:1.14`: los dibujos traen margen transparente). Prueba en `p_pedidos`.
+- Manita de ayuda (v2.84, `generadorQueFalta()` y `ponerMano()` en `js/toques.js`, estilo `#mano` en `css/vida.css`): si un cliente pide algo que no está en el tablero ni sale uniendo dos, a los 2,5 s sin tocar sale una manita sobre el generador que lo da y aprieta una vez por segundo (con una onda blanca) hasta que se toque la pantalla. Tiempos medidos en el video de referencia. Si no falta nada, sigue la pista de siempre (dos iguales se asoman). Los generadores ya no tienen cuadro amarillo: están en su casilla de agua y se distinguen por el rayo y los destellos. Prueba `p_mano`.
 - Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
 - Novedades una por nivel (v2.50, la lista está en config.js junto a `FILA_POR_NIVEL`): 2 minijuego, 3 naranjo, 4 reseñas, 5 arrecife, 6 pedidos especiales, 7 pesca, 8 4.º cliente, 9 acuático, 10 turbo x2, 11 prisa, 13 turbo x4. Cada novedad sale en la ventana de nivel y en el camino (`avisosDeNivel`).
 - Íconos redondos arriba:
