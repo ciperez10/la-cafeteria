@@ -174,7 +174,7 @@ function pagar(n) { if (n > E.dinero) { aviso(`No te alcanza: cuesta ${n} 💰`)
 const precioParcela = () => 1500 + 1000 * E.compras;
 
 // ---------- Lo que se calcula del estado ----------
-let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null;
+let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null, altas = [];
 const huella = (id, g) => { const [a, b] = MUEBLES[id].tam; return g % 2 ? [b, a] : [a, b]; };
 function celdas(id, u, v, g) { const [du, dv] = huella(id, g), r = []; for (let i = 0; i < du; i++) for (let j = 0; j < dv; j++) r.push([u + i, v + j]); return r; }
 const mia = (u, v) => mias.has(Math.floor(u / PAR) + ',' + Math.floor(v / PAR)) && u >= 0 && v >= 0 && u < PAR * COLS && v < PAR * FILAS;
@@ -182,6 +182,9 @@ const mia = (u, v) => mias.has(Math.floor(u / PAR) + ',' + Math.floor(v / PAR)) 
 const ladosPared = clave => { const [a, b, e] = clave.split(','), u = +a, v = +b; return e === 'a' ? [[u, v - 1], [u, v]] : [[u - 1, v], [u, v]]; };
 // Una pared se ve bajita si lo que tapa (la casilla de atrás) es parte de un cuarto o tiene piso
 const cortada = clave => { const [[u, v]] = ladosPared(clave); return !!E.pisos[u + ',' + v] || interior.has(u + ',' + v); };
+const ordenPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? +a + .5 + +b : +a + +b + .5; };   // orden de dibujo
+// ¿Lo tapa una pared alta que se dibuja delante? (por ejemplo, por fuera del cuarto, detrás de la pared del fondo)
+function tapada(u, v, h, orden) { const [x, y] = P(u, v, h); return altas.some(w => w.k > orden && dentro(w.pol, x, y)); }
 const paredEntre = (u, v, u2, v2) => u2 !== u ? E.paredes[`${Math.max(u, u2)},${v},b`] : E.paredes[`${u},${Math.max(v, v2)},a`];
 
 function rehacer() {
@@ -207,11 +210,12 @@ function rehacer() {
     }
   }
   for (let u = 0; u < PAR * COLS; u++) for (let v = 0; v < PAR * FILAS; v++) if (!visto.has(u + ',' + v)) interior.add(u + ',' + v);
+  altas = Object.keys(E.paredes).filter(clave => !cortada(clave)).map(clave => ({ k: ordenPared(clave), pol: golpePared(clave) }));
   majo = lugarMajo();
 }
-// Majo se para detrás del mostrador (o en el cuartico si todavía no hay)
+// Majo se para detrás del mostrador (o en el cuartico si todavía no hay), nunca donde una pared la tape
 function lugarMajo() {
-  const libre = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal;
+  const libre = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !tapada(u + .5, v + .5, 1.2, u + v + 1.01);
   for (const k of E.cosas) {
     if (k.id !== 'mostrador') continue;
     const [fu, fv] = FRENTE[k.g];
@@ -536,8 +540,7 @@ function dibujar() {
   // Lo que tiene alto se ordena de atrás hacia adelante
   const lista = [];
   for (const [clave, w] of Object.entries(E.paredes)) {
-    const [a, b, e] = clave.split(','), clv = e === 'a' ? +a + .5 + +b : +a + +b + .5;
-    lista.push({ k: clv, o: 0, f: () => dPared(clave, w), g: { tipo: 'pared', ref: clave, pol: golpePared(clave) } });
+    lista.push({ k: ordenPared(clave), o: 0, f: () => dPared(clave, w), g: { tipo: 'pared', ref: clave, pol: golpePared(clave) } });
   }
   const sentados = new Map();
   asientos.forEach(k => { if (k.g < 2 && (k.n * 37) % 10 < 7) sentados.set(k.n, 1 + k.n % SENTADOS.length); });
@@ -560,9 +563,9 @@ function dibujar() {
   if (arrastre && arrastre.punto) { const [x, y] = P(arrastre.punto[0], arrastre.punto[1]); c.beginPath(); c.arc(x, y, 5, 0, 2 * Math.PI); c.fillStyle = '#e9785a'; c.fill(); }
   // El mueble que se está poniendo o moviendo
   if (fant) {
-    const [du, dv] = huella(fant.id, fant.g), bien = !cabe(fant.id, fant.u, fant.v, fant.g, fant.n);
-    poly([P(fant.u, fant.v), P(fant.u + du, fant.v), P(fant.u + du, fant.v + dv), P(fant.u, fant.v + dv)], bien ? 'rgba(90,200,120,.45)' : 'rgba(230,80,80,.45)', bien ? '#2e9a52' : '#c0392b');
-    c.globalAlpha = .82; dibujarCosa(Object.assign({}, fant, { h0: MUEBLES[fant.id].encima ? altoBase(fant) : 0 })); c.globalAlpha = 1;
+    const [du, dv] = huella(fant.id, fant.g), bien = !cabe(fant.id, fant.u, fant.v, fant.g, fant.n), h0 = MUEBLES[fant.id].encima ? altoBase(fant) : 0;   // lo de encima: el cuadrito va en la tapa
+    poly([P(fant.u, fant.v, h0), P(fant.u + du, fant.v, h0), P(fant.u + du, fant.v + dv, h0), P(fant.u, fant.v + dv, h0)], bien ? 'rgba(90,200,120,.45)' : 'rgba(230,80,80,.45)', bien ? '#2e9a52' : '#c0392b');
+    c.globalAlpha = .82; dibujarCosa(Object.assign({}, fant, { h0 })); c.globalAlpha = 1;
   }
   if (sel != null && porN[sel]) { c.setLineDash([5 / cam.z, 4 / cam.z]); c.lineWidth = 2.5 / cam.z; c.strokeStyle = '#ffb300'; const pol = golpeCosa(porN[sel]); c.beginPath(); pol.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.stroke(); c.setLineDash([]); }
   // Letreros (a tamaño de pantalla)
@@ -594,6 +597,7 @@ function cabe(id, u, v, g, sin) {   // '' si cabe; si no, por qué. sin = la que
   const [du, dv] = huella(id, g);
   for (let i = 0; i < du; i++) for (let j = 0; j < dv; j++)
     if ((i > 0 && E.paredes[`${u + i},${v + j},b`]) || (j > 0 && E.paredes[`${u + i},${v + j},a`])) return 'Hay una pared en medio';
+  if (!d.encima && celdas(id, u, v, g).some(([a, b]) => tapada(a + .5, b + .5, d.alto * .6, u + du / 2 + v + dv / 2))) return 'Ahí no se vería: lo tapa una pared';
   return '';
 }
 const tieneEncima = k => E.cosas.some(x => MUEBLES[x.id].encima && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => a === x.u && b === x.v));
@@ -630,7 +634,7 @@ function zoomEn(x, y, z) {
   cam.z = z; cam.x = x - wx * z; cam.y = y - wy * z; pedir();
 }
 cv.addEventListener('pointerdown', e => {
-  cv.setPointerCapture(e.pointerId); punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  cv.setPointerCapture(e.pointerId); punteros.set(e.pointerId, { x: e.clientX, y: e.clientY }); conDedo = e.pointerType !== 'mouse';
   if (punteros.size === 2) {   // empieza a pellizcar: lo que hacía el dedo se cancela
     if (gesto && gesto.tipo === 'uno') cancelarUno();
     const [a, b] = [...punteros.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -664,8 +668,20 @@ document.addEventListener('gesturestart', e => e.preventDefault());   // Safari:
 function cancelarUno() { arrastre = null; mostrarCosto(); if (foto) { E = JSON.parse(foto); foto = null; rehacer(); pintarArriba(); } pedir(); }
 const rectDe = (a, b) => ({ u0: Math.min(a[0], b[0]), u1: Math.max(a[0], b[0]) + 1, v0: Math.min(a[1], b[1]), v1: Math.max(a[1], b[1]) + 1 });
 const casillaEntera = (x, y) => aCasilla(x, y).map(Math.floor);
-function ponerFantasma(x, y) {   // el mueble va un poquito arriba del dedo, para que se vea
-  const [u, v] = aCasilla(x, y - 46), [du, dv] = huella(fant.id, fant.g);
+let conDedo = true;
+function ponerFantasma(x, y) {   // con el dedo el mueble va un poquito arriba, para que se vea; con el mouse, justo bajo la flecha
+  if (conDedo) y -= 46;
+  if (MUEBLES[fant.id].encima) {   // lo de encima se pega a la tapa del mostrador o la mesa que se está señalando
+    const gl = golpe(x, y, ['cosa']), k = gl && porN[gl.ref];
+    if (k && MUEBLES[k.id].encima) { fant.u = k.u; fant.v = k.v; pedir(); return; }   // señala algo que ya está encima: ahí mismo
+    if (k && MUEBLES[k.id].sup) {   // la parte de la tapa que se ve bajo el dedo (si dos se cruzan, la de más adelante)
+      const [wx, wy] = aMundo(x, y); let mejor = null;
+      for (const [a, b] of celdas(k.id, k.u, k.v, k.g))
+        if (dentro(envoltura(esquinas(a, a + 1, b, b + 1, 0, MUEBLES[k.id].sup)), wx, wy) && (!mejor || a + b > mejor[0] + mejor[1])) mejor = [a, b];
+      if (mejor) { [fant.u, fant.v] = mejor; pedir(); return; }
+    }
+  }
+  const [u, v] = aCasilla(x, y), [du, dv] = huella(fant.id, fant.g);
   fant.u = Math.round(u - du / 2); fant.v = Math.round(v - dv / 2); pedir();
 }
 function pinta(clave) {
@@ -854,6 +870,19 @@ $('panel').addEventListener('click', e => {
     pintarPanel(); aviso('Arrastra el dedo para ponerlo donde quieras');
   } else if (b.dataset.a) accion(b.dataset.a);
 });
+{   // En la PC el panel de abajo se desliza arrastrando con el mouse o con la rueda (con el dedo ya se desliza solo)
+  const pn = $('panel'); let ar = null;
+  pn.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) ar = { x: e.clientX, s: pn.scrollLeft, movido: false }; });
+  addEventListener('pointermove', e => { if (!ar) return; if (Math.abs(e.clientX - ar.x) > 6) ar.movido = true; if (ar.movido) pn.scrollLeft = ar.s - (e.clientX - ar.x); });
+  addEventListener('pointerup', () => {
+    if (ar && ar.movido) {   // si arrastró, soltar no cuenta como tocar un botón
+      const parar = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      pn.addEventListener('click', parar, { capture: true, once: true }); setTimeout(() => pn.removeEventListener('click', parar, true), 0);
+    }
+    ar = null;
+  });
+  pn.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { pn.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+}
 function buscarSitio(f) {   // el mueble nuevo sale en el sitio libre más cercano, mejor adentro (sobre piso) que afuera
   let mejor = null, md = Infinity;
   for (let du = -8; du <= 8; du++) for (let dv = -8; dv <= 8; dv++) {
