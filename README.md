@@ -54,8 +54,8 @@ Lo que no tiene dibujo se ve con su emoji.
 
 ### Muebles, precios y tareas de la cafetería
 La cafetería se construye (v2.68). Todo está en `config.js`:
-- `MUEBLES`: nombre, `precio`, `encanto` ✨, tamaño (`tam`) y alto de cada mueble. Los que tienen `foto` se ven con su imagen 3D y sus 3 colores salen de la pieza 3D; los demás se dibujan con código en `js/cafeteria.js` (`dMesa`, `dCaja`…) con sus 3 `colores`.
-- Muebles 3D nuevos: se hacen en Blender en `taller/muebles_3d` (en la PC). Después corre `python herramientas/muebles3d.py` (pasa las imágenes al juego y arma `muebles3d.js`) y en `MUEBLES` ponle al mueble `foto: '<pieza>'`.
+- `MUEBLES`: nombre, `precio`, `encanto` ✨, tamaño (`tam`) y alto de cada mueble. Todos llevan `foto`: se ven con su imagen 3D y sus 3 colores salen de esa pieza 3D (desde v2.75 ya no hay muebles dibujados con código).
+- Muebles 3D nuevos: se hacen en Blender en `taller/muebles_3d` (en la PC). Después corre `python herramientas/muebles3d.py` (pasa al juego solo las piezas que usa algún mueble y arma `muebles3d.js`): primero ponle al mueble `foto: '<pieza>'` en `MUEBLES` y después corre el script.
 - `PRECIO_OBRA`: pared, pintura, piso, puerta y ventana. `TERRENO_PRECIO` y `TERRENO_SUBE`: lo que cuesta cada terreno.
 - `ACABADOS` (colores de pared) y `PISOS`.
 - `ENCANTO_MAX`: hasta cuánto % de propina da el encanto.

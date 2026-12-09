@@ -13,8 +13,6 @@ const OBRA = (() => {
   const P = (u, v, h = 0) => [(u - v) * W, (u + v) * H - h * M];
   const FRENTE = [[0, 1], [1, 0], [0, -1], [-1, 0]];   // hacia dónde mira algo: 0 abajo-izquierda, 1 abajo-derecha, 2 y 3 hacia atrás
   const ACAB = Object.fromEntries(ACABADOS.map(a => [a.id, a])), PIS = Object.fromEntries(PISOS.map(p => [p.id, p]));
-  // Los muebles con foto (MUEBLES en config.js) son imágenes 3D (dFoto); estos todavía se dibujan con código
-  const DIB = { caja: dCaja, cafetera: dCafetera, mesa: dMesa, florero: dFlorero, palma: dPalma, lampara: dLampara, estante: dEstante, alfombra: dAlfombra };
   // Las personas son los dibujos cuerpo_* del juego. Clientes sentados (traen su propia silla; mira: 1 = a la derecha, -1 = a la izquierda) y Majo.
   // Regla de tamaño: los ojos de todos quedan a la misma altura del piso (OJOS, en metros); ojos = dónde están en el dibujo (de arriba, entre el alto)
   const SENTADOS = [{ id: 'cliente_2', ojos: 128 / 520, mira: 1 }, { id: 'christian', ojos: 140 / 520, mira: -1 },
@@ -121,20 +119,6 @@ const OBRA = (() => {
     poly([P(u1, v0, h0), P(u1, v1, h0), P(u1, v1, h1), P(u1, v0, h1)], sombra(col, .25), linea);
     poly([P(u0, v0, h1), P(u1, v0, h1), P(u1, v1, h1), P(u0, v1, h1)], tapa || sombra(col, -.08), linea);
   }
-  function cono(uc, vc, r0, r1, h0, h1, col) {   // cilindro (r0 = r1) o cono cortado
-    const [x0, y0] = P(uc, vc, h0), [x1, y1] = P(uc, vc, h1), a0 = Math.SQRT2 * W * r0, b0 = Math.SQRT2 * H * r0, a1 = Math.SQRT2 * W * r1, b1 = Math.SQRT2 * H * r1;
-    const gr = c.createLinearGradient(x0 - a0, 0, x0 + a0, 0);
-    gr.addColorStop(0, sombra(col, -.04)); gr.addColorStop(1, sombra(col, .3));
-    c.beginPath(); c.ellipse(x0, y0, a0, b0, 0, 0, Math.PI); c.lineTo(x1 - a1, y1); c.ellipse(x1, y1, a1, b1, 0, Math.PI, 2 * Math.PI); c.closePath();
-    c.fillStyle = gr; c.fill(); c.lineWidth = LW; c.strokeStyle = sombra(col, .42); c.stroke();
-    c.beginPath(); c.ellipse(x1, y1, a1, b1, 0, 0, 2 * Math.PI); c.fillStyle = sombra(col, -.1); c.fill(); c.stroke();
-  }
-  const cil = (uc, vc, r, h0, h1, col) => cono(uc, vc, r, r, h0, h1, col);
-  function bola(uc, vc, h, r, col) {
-    const [x, y] = P(uc, vc, h), R = r * W * 1.3, g = c.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R);
-    g.addColorStop(0, sombra(col, -.25)); g.addColorStop(1, sombra(col, .2));
-    c.beginPath(); c.arc(x, y, R, 0, 2 * Math.PI); c.fillStyle = g; c.fill(); c.lineWidth = LW; c.strokeStyle = sombra(col, .42); c.stroke();
-  }
   function esquinas(u0, u1, v0, v1, h0, h1) { const r = []; for (const u of [u0, u1]) for (const v of [v0, v1]) for (const h of [h0, h1]) r.push(P(u, v, h)); return r; }
   function envoltura(pts) {   // contorno convexo (para saber qué se tocó)
     pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -218,8 +202,7 @@ const OBRA = (() => {
     return envoltura(esquinas(q.u0 - .08, q.u1 + .08, q.v0 - .12, q.v1 + .12, 0, Math.max(h, .7)));
   }
 
-  // ---------- Muebles (bloques dibujados con código; los dibujos de verdad vendrán después) ----------
-  const col = k => MUEBLES[k.id].colores[k.e || 0];
+  // ---------- Muebles ----------
   // Muebles 3D (v2.70): imágenes hechas en Blender con la misma vista y escala (taller/muebles_3d; las pasa herramientas/muebles3d.py).
   // FOTOS (muebles3d.js) dice, por giro, el tamaño de la imagen y dónde cae el centro de la huella en el piso: ahí se pega.
   const FOTO_IMG = {};
@@ -249,32 +232,6 @@ const OBRA = (() => {
   function revisarSillas() { if (enCafe() && E && firmaDe(Date.now()) !== firmaSillas) pedir(); }
   // Un cliente sentado: su dibujo ya trae la silla
   function sentar(k) { const s = SENTADOS[k.sentado - 1]; persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); }
-  function dMesa(k) { const uc = k.u + .5, vc = k.v + .5; cil(uc, vc, .24, 0, .03, '#6b4a2e'); cil(uc, vc, .05, .03, .72, '#6b4a2e'); cil(uc, vc, .44, .72, .77, col(k)); }
-  function dCaja(k) {
-    const uc = k.u + .5, vc = k.v + .5, h = k.h0;
-    caja(uc - .17, uc + .17, vc - .14, vc + .14, h, h + .1, '#4a4f57');
-    caja(uc - .13, uc + .13, vc - .12, vc - .02, h + .1, h + .3, col(k));
-    caja(uc - .11, uc + .11, vc - .02, vc + .1, h + .1, h + .13, '#e8e4dc');
-  }
-  function dCafetera(k) {
-    const uc = k.u + .5, vc = k.v + .5, h = k.h0, cc = col(k);
-    caja(uc - .17, uc + .17, vc - .16, vc + .1, h, h + .44, cc);
-    caja(uc - .13, uc + .13, vc - .16, vc + .02, h + .44, h + .48, sombra(cc, .25));
-    caja(uc - .06, uc + .06, vc + .1, vc + .16, h + .26, h + .32, '#333333');
-    cil(uc, vc + .2, .05, h, h + .07, '#ffffff');
-  }
-  function dFlorero(k) {
-    const uc = k.u + .5, vc = k.v + .5, h = k.h0;
-    cil(uc, vc, .08, h, h + .2, col(k));
-    bola(uc - .06, vc, h + .3, .07, '#e85aa0'); bola(uc + .06, vc + .03, h + .32, .07, '#f2c230'); bola(uc, vc - .05, h + .37, .07, '#ffffff');
-  }
-  function dPalma(k) {
-    const uc = k.u + .5, vc = k.v + .5;
-    cil(uc, vc, .24, 0, .4, col(k));
-    const [x0, y0] = P(uc, vc, .4), [, yt] = P(uc, vc, 1.75), xt = x0 + 6;
-    c.lineCap = 'round'; c.strokeStyle = '#8a6038'; c.lineWidth = 5; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + 6, (y0 + yt) / 2, xt, yt); c.stroke();
-    fronda(xt, yt, 1);
-  }
   function fronda(x, y, e) {   // copa de palma (e = tamaño)
     const verdes = ['#3f8f3a', '#4f9a3a', '#5aa83f', '#62b548'];
     for (let i = 0; i < 8; i++) {
@@ -285,35 +242,8 @@ const OBRA = (() => {
     }
     c.beginPath(); c.arc(x, y + 2 * e, 3.4 * e, 0, 2 * Math.PI); c.fillStyle = '#7a5232'; c.fill();
   }
-  function dLampara(k) {
-    const uc = k.u + .5, vc = k.v + .5, [x, y] = P(uc, vc, 1.45), g = c.createRadialGradient(x, y, 2, x, y, 34);
-    g.addColorStop(0, 'rgba(255,226,150,.5)'); g.addColorStop(1, 'rgba(255,226,150,0)');
-    c.fillStyle = g; c.beginPath(); c.arc(x, y, 34, 0, 2 * Math.PI); c.fill();
-    cil(uc, vc, .17, 0, .04, '#5a5a5a'); caja(uc - .025, uc + .025, vc - .025, vc + .025, .04, 1.36, '#5a5a5a');
-    cono(uc, vc, .26, .15, 1.3, 1.66, col(k));
-  }
-  function dEstante(k) {
-    const u = k.u, v = k.v, cc = col(k);
-    const b = [[u + .05, u + .95, v + .05, v + .42], [u + .05, u + .42, v + .05, v + .95], [u + .05, u + .95, v + .58, v + .95], [u + .58, u + .95, v + .05, v + .95]][k.g];
-    caja(b[0], b[1], b[2], b[3], 0, 1.8, cc);
-    if (k.g > 1) return;   // si mira hacia atrás solo se ve su espalda
-    const f = k.g === 0 ? (m, hh) => P(b[0] + m, b[3], hh) : (m, hh) => P(b[1], b[2] + m, hh), kk = k.g === 0 ? .1 : .25;
-    poly([f(.06, .08), f(.84, .08), f(.84, 1.72), f(.06, 1.72)], sombra(cc, kk + .22), sombra(cc, .45));
-    const frascos = ['#d9a05b', '#f6efe4', '#3f8f7a', '#e46f5a', '#f2c230'];
-    for (const [i, hh] of [.1, .62, 1.14].entries()) {
-      poly([f(.06, hh + .48), f(.84, hh + .48), f(.84, hh + .52), f(.06, hh + .52)], sombra(cc, kk - .1));
-      for (let j = 0; j < 3; j++) { const [x, y] = f(.17 + j * .27, hh); const w = 5, hgt = 14 + (i + j) % 2 * 4; c.fillStyle = frascos[(i * 3 + j) % 5]; c.fillRect(x - w, y - hgt, 2 * w, hgt); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = LW; c.strokeRect(x - w, y - hgt, 2 * w, hgt); }
-    }
-  }
-  function dAlfombra(k) {
-    const u0 = k.u + .1, u1 = k.u + k.du - .1, v0 = k.v + .1, v1 = k.v + k.dv - .1, cc = col(k), h = .012;
-    poly([P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)], cc, sombra(cc, .35));
-    poly([P(u0 + .2, v0 + .2, h), P(u1 - .2, v0 + .2, h), P(u1 - .2, v1 - .2, h), P(u0 + .2, v1 - .2, h)], null, sombra(cc, -.45));
-    const um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
-    poly([P(um, v0 + .45, h), P(u1 - .45, vm, h), P(um, v1 - .45, h), P(u0 + .45, vm, h)], sombra(cc, -.3));
-  }
   function dibujarCosa(k) {
-    const [du, dv] = huella(k.id, k.g), dib = MUEBLES[k.id].foto ? dFoto : DIB[k.id], kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
+    const [du, dv] = huella(k.id, k.g), dib = dFoto, kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
     const t = brota && brota.n === k.n ? (performance.now() - brota.t0) / 420 : 1;
     if (t >= 1) return dib(kk);
     // Recién puesto (v2.71): sale del piso con un rebote (crece, se pasa un poquito y se asienta), estirándose al subir
@@ -782,19 +712,11 @@ const OBRA = (() => {
   }
   const muestraFondo = a => a.r ? `repeating-linear-gradient(90deg, ${a.c} 0 6px, ${a.r} 6px 12px)` : a.z ? `linear-gradient(${a.c} 55%, ${a.z} 55%)` : a.c;
   function miniatura(lz) {
-    const id = lz.dataset.mi, d = MUEBLES[id], [du, dv] = huella(id, 0), x = lz.getContext('2d');
-    if (d.foto) {   // mueble 3D: su imagen centrada (si todavía no llegó, se pinta al llegar)
-      const [nombre] = nombreFoto(id, 0, 0), im = imgFoto(nombre);
-      if (!im) { FOTO_IMG[nombre].addEventListener('load', () => miniatura(lz), { once: true }); return; }
-      const iw = im.naturalWidth, ih = im.naturalHeight, s = Math.min(120 / iw, 120 / ih);
-      x.drawImage(im, 64 - iw * s / 2, 64 - ih * s / 2, iw * s, ih * s); return;
-    }
-    const pts = esquinas(0, du, 0, dv, 0, d.alto + (d.encima ? .1 : 0)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), s = Math.min(104 / w, 104 / h, 2.6);
-    x.setTransform(s, 0, 0, s, 64 - (Math.max(...xs) + Math.min(...xs)) / 2 * s, 64 - (Math.max(...ys) + Math.min(...ys)) / 2 * s);
-    const antes = [c, LW]; c = x; LW = 1 / s;
-    DIB[id]({ id, u: 0, v: 0, g: 0, e: 0, du, dv, h0: 0 });
-    [c, LW] = antes;
+    // La imagen 3D del mueble, centrada (si todavía no llegó, se pinta al llegar)
+    const id = lz.dataset.mi, x = lz.getContext('2d'), [nombre] = nombreFoto(id, 0, 0), im = imgFoto(nombre);
+    if (!im) { FOTO_IMG[nombre].addEventListener('load', () => miniatura(lz), { once: true }); return; }
+    const iw = im.naturalWidth, ih = im.naturalHeight, s = Math.min(120 / iw, 120 / ih);
+    x.drawImage(im, 64 - iw * s / 2, 64 - ih * s / 2, iw * s, ih * s);
   }
   $('obraPanel').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

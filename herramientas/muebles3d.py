@@ -6,12 +6,13 @@ dónde cae el centro de su huella en el piso («apoyo»). Aquí:
      de la cafetería, para que se vea nítida con zoom y en pantallas retina);
   2. se escribe muebles3d.js con las medidas (no se edita a mano);
   3. se rearma la lista de dibujos (dibujos.py).
-En config.js, el mueble que usa una pieza 3D lleva foto: '<pieza>' (ver MUEBLES).
+En config.js, el mueble que usa una pieza 3D lleva foto: '<pieza>' (ver MUEBLES); solo esas piezas pasan al juego.
 
 Uso (en la carpeta del juego, necesita Pillow):  python herramientas/muebles3d.py
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -20,17 +21,22 @@ from PIL import Image
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, 'taller', 'muebles_3d', 'salida')
 IMAGENES = os.path.join(RAIZ, 'imagenes')
-SALTAR = {'bocina'}   # va colgada en la pared: la cafetería todavía no tiene cosas de pared
+CONFIG = os.path.join(RAIZ, 'config.js')
 
 
 def main():
     datos = json.load(open(os.path.join(SALIDA, 'muebles.json'), encoding='utf-8'))
+    # Solo pasan las piezas que usa algún mueble (foto: '<pieza>' en MUEBLES); las demás se quedan en el taller
+    usadas = set(re.findall(r"foto: '(\w+)'", open(CONFIG, encoding='utf-8').read()))
+    faltan = usadas - set(datos)
+    if faltan:
+        sys.exit(f'config.js usa piezas que no están en muebles.json: {", ".join(sorted(faltan))}')
     for viejo in os.listdir(IMAGENES):   # las de antes se borran (por si una pieza cambió de nombre o se quitó)
         if viejo.startswith('m3d_'):
             os.remove(os.path.join(IMAGENES, viejo))
     fotos, n = {}, 0
     for pieza, d in datos.items():
-        if pieza in SALTAR:
+        if pieza not in usadas:
             continue
         giros = [d['giros'][str(g)] for g in range(len(d['giros']))]
         for color in d['colores']:
