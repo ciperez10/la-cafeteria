@@ -351,8 +351,9 @@ def p_encargado(b, url):
     pg.click(f'#panel [data-av="{av_mary}"]'); pg.click('#panel [data-p=guardar]'); pg.wait_for_timeout(300)
     r = pg.evaluate("q => ({ av: S.perfil.avatar, enFila: S.pedidos.some(p => p && p.q === q), atiende: OBRA.prueba.atiende() })", mary)
     assert r == {'av': av_mary, 'enFila': False, 'atiende': 'mary'}, r
-    llega = pg.evaluate(llegan)
-    assert mary not in llega and majo in llega, f'llegan {llega}'
+    llega, fila = pg.evaluate(llegan), pg.evaluate("S.pedidos.filter(Boolean).map(p => p.q)")
+    # el pedido de Mary pasa a otro al azar: si le tocó a Majo, ella ya está en la fila (y por eso no «llega»)
+    assert mary not in llega and (majo in llega or majo in fila), f'llegan {llega}, fila {fila}'
     # Una partida de antes con una foto que ahora va en gris (Mariela) sigue igual: atiende ella
     pg.evaluate("q => { S.perfil.avatar = q; soltarEncargado(); }", mariela + 1)
     assert pg.evaluate("() => OBRA.prueba.atiende()") == 'mariela'
