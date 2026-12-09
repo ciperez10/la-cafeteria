@@ -93,9 +93,9 @@ function pista() {
   const quieto = !arr && !document.hidden && !$('panel').classList.contains('ver') && !$('app').classList.contains('cafe') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!quieto) { quitarMano(); return; }
   if (ahora - ultimoToque < MANO_ESPERA) { quitarMano(); return; }
-  const hayPar = !!buscarPar(false);
-  if (mano) { if (!hayPar && S.b[mano.i] && S.b[mano.i].t === 'gen') return; quitarMano(); }
-  if (!hayPar) { const g = generadorQueFalta(); if (g >= 0) { ponerMano(g); return; } }
+  const g = buscarPar(false) ? -1 : generadorQueFalta();   // con algo para unir, primero la pista de unir
+  if (mano) { if (g === mano.i) return; quitarMano(); }   // si ya no falta nada (o falta otra cosa), se va
+  if (g >= 0) { ponerMano(g); return; }
   if (ahora - ultimoToque < PISTA_ESPERA || ahora - ultimaPista < PISTA_REPITE) return;
   // Se turnan: una vez un par suelto, la siguiente uno para liberar un envuelto (si hay de los dos)
   const par = buscarPar(tocaEnvuelto); if (!par) return;

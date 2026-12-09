@@ -426,10 +426,12 @@ def p_mano(b, url):
     assert pg.evaluate("() => !document.getElementById('mano')"), 'salió la manita habiendo dos iguales'
     assert pg.evaluate("() => [...$('tablero').querySelectorAll('.pic')].some(p => p.getAnimations().some(a => a.id === 'pista'))"), 'no salió la pista de unir'
     pg.evaluate("v => { v.forEach(k => S.b[k] = null); dibujar(); }", r2)
-    # Si ya está en el tablero, no sale
-    pg.evaluate("() => { S.pedidos.forEach(p => { if (p) p.items = []; }); ultimoToque = 0; }")
+    pg.wait_for_timeout(700)
+    assert pg.evaluate("() => !!document.getElementById('mano')"), 'sin los dos iguales, la manita no volvió'
+    # Si ya no falta nada, se va (aunque nadie toque) y no vuelve
+    pg.evaluate("() => { S.pedidos.forEach(p => { if (p) p.items = []; }); }")
     pg.wait_for_timeout(600)
-    assert pg.evaluate("() => !document.getElementById('mano')"), 'salió sin que faltara nada'
+    assert pg.evaluate("() => !document.getElementById('mano')"), 'la manita se quedó sin que faltara nada'
     assert not pg.errores, pg.errores
     c.close()
 
