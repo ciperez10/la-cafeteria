@@ -59,6 +59,7 @@ Lo que no tiene dibujo se ve con su emoji.
 La cafetería se construye (v2.68). Todo está en `config.js`:
 - `MUEBLES`: nombre, `precio`, `encanto` ✨, tamaño (`tam`) y alto de cada mueble. Todos llevan `foto`: se ven con su imagen 3D y sus 3 colores salen de esa pieza 3D (desde v2.75 ya no hay muebles dibujados con código).
 - Muebles 3D nuevos: se hacen en Blender en `taller/muebles_3d` (en la PC). Después corre `python herramientas/muebles3d.py` (pasa al juego solo las piezas que usa algún mueble y arma `muebles3d.js`): primero ponle al mueble `foto: '<pieza>'` en `MUEBLES` y después corre el script.
+- `CATEGORIAS`: las tarjetas del catálogo de Muebles, en orden (nombre, el mueble que sale en la tarjeta (`muestra`) y la lista `ids`). **Un mueble nuevo va en la lista de su categoría**; si no está en ninguna, sale en Decoración. Para una categoría nueva, agrega una fila.
 - Cosas de pared (bocina, cuadros, lámpara de pared): llevan `pared: 1` y `cuelga` (a qué alto queda su centro, en metros). Se cuelgan solas en la pared que se señala; no llevan `giros`.
 - Personas de la cafetería: el dibujo de un cliente de pie se agrega en `DE_PIE` y sentado en `SENTADOS` (al principio de `js/cafeteria.js`), con `ojos` = dónde quedan sus ojos ÷ alto del dibujo (así todos se ven del mismo alto).
 - `PRECIO_OBRA`: pared, pintura, piso, puerta y ventana. `TERRENO_PRECIO` y `TERRENO_SUBE`: lo que cuesta cada terreno.

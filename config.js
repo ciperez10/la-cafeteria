@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.80 · 9 dic 2026';
+const VERSION = '2.81 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -310,6 +310,16 @@ const LOGRO_DIAMANTES = [2, 3, 4, 5, 6, 8, 10, 12];   // por el 1.º, 2.º, 3.º
 // Caja de la cafetería (v2.71): la cafetería junta monedas sola, aunque no estés jugando, hasta llenarse en `horas`.
 // Le caben base + porAsiento por cada asiento 🪑 (más asientos, más monedas). Se cobran tocando la burbuja que sale sobre Majo
 const CAJA_CAFE = { base: 10, porAsiento: 4, horas: 6 };
+// Categorías del catálogo de Muebles (v2.81), en este orden. muestra: el mueble que sale en su tarjeta; ids: sus muebles.
+// Un mueble nuevo va en la lista de su categoría (si no está en ninguna, sale en Decoración)
+const CATEGORIAS = [
+  { id: 'barra', nombre: 'Barra', muestra: 'cafetera', ids: ['mostrador', 'caja', 'cafetera', 'banqueta', 'estante_botellas'] },
+  { id: 'mesas', nombre: 'Mesas y sillas', muestra: 'mesa', ids: ['mesa', 'mesa_cuadrada', 'silla', 'silla_cuero', 'sofa', 'puesta'] },
+  { id: 'plantas', nombre: 'Plantas y flores', muestra: 'monstera', ids: ['planta', 'monstera', 'palma', 'arbolito', 'jardinera', 'florero'] },
+  { id: 'deco', nombre: 'Decoración', muestra: 'lampara', ids: ['lampara', 'estante', 'alfombra', 'columna', 'barandal'] },
+  { id: 'pared', nombre: 'Para la pared', muestra: 'cuadro', ids: ['cuadro', 'cuadro_grande', 'aplique', 'bocina'] },
+  { id: 'jardin', nombre: 'Jardín', muestra: 'fuente', ids: ['arbusto', 'cantero', 'farol', 'banco', 'piedras', 'fuente'] },
+];
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
 const ENCANTO_MAX = 50;
 // Tareas: lo que pide cada cliente para la cafetería. Se cumplen solas cuando la cafetería lo tiene y se cobran en la libreta.

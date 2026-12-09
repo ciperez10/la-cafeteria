@@ -26,7 +26,7 @@ const OBRA = (() => {
   let E = null, hecho = null;   // hecho: el S.obra con el que se calculó todo lo de abajo (si S cambia, por la nube o al empezar de cero, se recalcula)
   let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null, altas = [];
   const pila = [];   // para deshacer: { obra (texto), gasto (monedas) }
-  let foto = null, avisada = -1, dijoArrastra = false, dijoQuitar = false;
+  let foto = null, avisada = -1, dijoQuitar = false;
   function al() { if (S && S.obra !== hecho) { pila.length = 0; foto = null; sel = fant = arrastre = null; rehacer(); } }
   function empezar() { foto = { obra: JSON.stringify(E), monedas: S.monedas }; }
   function terminar() {
@@ -499,7 +499,7 @@ const OBRA = (() => {
       c.fillStyle = '#4a3426'; c.textAlign = 'left'; c.fillText(mon ? txt : txt + ' 🪙', x - w / 2 + 9, y + 1); c.textAlign = 'center';
       if (mon) c.drawImage(mon, x - w / 2 + 9 + tw + 3, y - 9, 18, 18);
     }
-    ponerCaja(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) pedir();
+    ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) pedir();
   }
   let monImg = null;   // la moneda del juego para los letreros del canvas
   function imgMoneda() {
@@ -621,7 +621,7 @@ const OBRA = (() => {
 
   // ---------- Toques: un dedo usa la herramienta (o pasea); dos dedos mueven y acercan ----------
   let herr = null, sel = null, fant = null, arrastre = null, conDedo = true, gesto = null;   // herr: null = solo mirar (sin construir)
-  const opcion = { abertura: 'puerta', acabado: 'coral', piso: 'madera', mueble: null };
+  const opcion = { abertura: 'puerta', acabado: 'coral', piso: 'madera', mueble: null, cat: null };   // cat: la categoría abierta en Muebles
   const punteros = new Map();
   const local = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / ESC, (e.clientY - r.top) / ESC]; };
   const aMundo = (x, y) => [(x - cam.x) / cam.z, (y - cam.y) / cam.z];
@@ -663,6 +663,7 @@ const OBRA = (() => {
     if (gesto && gesto.tipo === 'uno' && gesto.id === e.pointerId) { const g = gesto, [x, y] = local(e); gesto = null; herrArriba(x, y, !g.movido); }
     else if (gesto && gesto.tipo === 'pinza' && punteros.size < 2) gesto = { tipo: 'nada' };
     if (!punteros.size) gesto = null;
+    pedir();   // el anillo de botones vuelve a verse entero
   }
   cv.addEventListener('pointerup', soltar);
   cv.addEventListener('pointercancel', soltar);
@@ -676,8 +677,8 @@ const OBRA = (() => {
   }
   const rectDe = (a, b) => ({ u0: Math.min(a[0], b[0]), u1: Math.max(a[0], b[0]) + 1, v0: Math.min(a[1], b[1]), v1: Math.max(a[1], b[1]) + 1 });
   const casillaEntera = (x, y) => aCasilla(x, y).map(Math.floor);
-  function ponerFantasma(x, y) {   // con el dedo el mueble va un poquito arriba, para que se vea; con el mouse, justo bajo la flecha
-    if (conDedo) y -= 46;
+  function ponerFantasma(x, y, exacto) {   // con el dedo el mueble va un poquito arriba, para que se vea; con el mouse (o exacto), justo ahí
+    if (conDedo && !exacto) y -= 46;
     if (MUEBLES[fant.id].encima) {   // lo de encima se pega a la tapa del mostrador o la mesa que se está señalando
       const gl = golpe(x, y, ['cosa']), k = gl && porN[gl.ref];
       if (k && MUEBLES[k.id].encima) { fant.u = k.u; fant.v = k.v; pedir(); return; }   // señala algo que ya está encima: ahí mismo
@@ -712,15 +713,22 @@ const OBRA = (() => {
   const colgado = clave => E.cosas.some(k => MUEBLES[k.id].pared && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => paredDe(a, b, k.g) === clave));
   function quita(clave) { const w = E.paredes[clave]; if (!w) return; if (colgado(clave)) { aviso('Primero quita lo que está colgado en esa pared'); return; } delete E.paredes[clave]; cobrar(PRECIO_OBRA.pared + (w.a ? PRECIO_OBRA[w.a] : 0)); rehacer(); pedir(); }
 
+  // Si se agarra el mueble desde encima de él, no salta: se mueve con el dedo desde donde se agarró (agarre = de dónde lo agarró a su centro)
+  let agarre = null;
   function herrAbajo(x, y) {
-    if (fant) { ponerFantasma(x, y); return; }
+    if (fant) {
+      const [wx, wy] = aMundo(x, y), d = MUEBLES[fant.id], [du, dv] = huella(fant.id, fant.g);
+      if (dentro(golpeCosa(fant), wx, wy)) { const [fx, fy] = aPantalla(fant.u + du / 2, fant.v + dv / 2, d.pared ? d.cuelga : d.encima ? altoBase(fant) : 0); agarre = [fx - x, fy - y]; }
+      else { agarre = null; ponerFantasma(x, y); }
+      return;
+    }
     if (herr === 'piso') { const a = casillaEntera(x, y); arrastre = { a, rect: rectDe(a, a) }; pedir(); }
     else if (herr === 'pared') { const p = aCasilla(x, y).map(Math.round); arrastre = { a: p, punto: p, paredes: [] }; pedir(); }
     else if (herr === 'pintar') { empezar(); const g = golpe(x, y, ['pared']); if (g) pinta(g.ref); }
     else if (herr === 'quitar') empezar();
   }
   function herrMueve(x, y) {
-    if (fant) { ponerFantasma(x, y); return; }
+    if (fant) { if (agarre) ponerFantasma(x + agarre[0], y + agarre[1], true); else ponerFantasma(x, y); return; }
     if (!herr || herr === 'mirar' || ((herr === 'muebles' || herr === 'puertas') && gesto.movido)) {   // pasear
       cam.x = gesto.cam0.x + x - gesto.x0; cam.y = gesto.cam0.y + y - gesto.y0; pedir(); return;
     }
@@ -763,7 +771,11 @@ const OBRA = (() => {
       empezar(); if (pagar(PRECIO_OBRA[opcion.abertura])) { if (w.a) cobrar(PRECIO_OBRA[w.a]); w.a = opcion.abertura; } terminar();
     } else if ((herr === 'mirar' || herr === 'muebles') && toque) {
       const g = golpe(x, y, ['cosa']);
-      if (g) { sel = g.ref; pintarPanel(); pedir(); return; }
+      if (g) {   // tocar un mueble ya puesto: se levanta para moverlo, con su anillo de botones (si tiene algo encima, solo se marca)
+        const k = porN[g.ref]; SON.toc();
+        if (tieneEncima(k)) sel = g.ref; else { sel = null; fant = { id: k.id, g: k.g, e: k.e || 0, u: k.u, v: k.v, n: k.n }; }
+        pintarPanel(); pedir(); return;
+      }
       if (sel != null) { sel = null; pintarPanel(); pedir(); }
       const [u, v] = aCasilla(x, y), k = Math.floor(u / PAR), f = Math.floor(v / PAR);
       if (k >= 0 && f >= 0 && k < TER_U && f < TER_V && !mias.has(k + ',' + f)) {
@@ -808,6 +820,9 @@ const OBRA = (() => {
   const mo = n => `${n} ${monedaT()}`;
   // ¿Ya se puede comprar? (los que abre una tarea, desde que se cobra)
   const abierto = id => { const k = tareaQueAbre(id); return k < 0 || S.tarea > k; };
+  // Categorías del catálogo (CATEGORIAS en config.js); un mueble que no está en ninguna sale en Decoración
+  const CATS = CATEGORIAS.map(x => ({ ...x, ids: x.ids.filter(id => MUEBLES[id]) }));
+  { const hay = new Set(CATS.flatMap(x => x.ids)), resto = Object.keys(MUEBLES).filter(id => !hay.has(id)); if (resto.length) (CATS.find(x => x.id === 'deco') || CATS[0]).ids.push(...resto); }
   function pintarArriba() {
     const pct = Math.min(ENCANTO_MAX, encanto);
     $('cEncanto').innerHTML = `✨ ${encanto}<small>+${pct} %</small>`; $('cAsientos').textContent = `🪑 ${asientos.length}`;
@@ -829,7 +844,7 @@ const OBRA = (() => {
   $('obraHerr').innerHTML = HERR.map(([id, i, t]) => `<button data-h="${id}"><span class="i">${i}</span><span class="t">${t}</span></button>`).join('');
   $('obraHerr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SON.toc(); elegirHerr(b.dataset.h); } });
   function elegirHerr(h) {
-    herr = h; sel = null; fant = null; arrastre = null; opcion.mueble = null;
+    herr = h; sel = null; fant = null; arrastre = null; opcion.mueble = null; opcion.cat = null;
     for (const b of $('obraHerr').children) b.classList.toggle('si', b.dataset.h === h);
     pintarPanel(); pedir();
     // Cómo se quita o se cambia lo que ya está puesto (una vez por visita)
@@ -837,18 +852,11 @@ const OBRA = (() => {
   }
   function pintarPanel() {
     const p = $('obraPanel');
-    if (fant) {
-      const d = MUEBLES[fant.id];
-      p.innerHTML = `<span class="nombre">${d.nombre}${fant.n ? '' : ` · ${mo(d.precio)}`}</span>` +
-        (d.giros > 1 ? '<button class="opc" data-a="girar">↻ Girar</button>' : '') + '<button class="opc" data-a="color">🎨 Color</button>' +
-        '<button class="opc verde" data-a="poner">✓ Poner</button><button class="opc" data-a="listo">✕</button>';
-      return;
-    }
-    if (sel != null && porN[sel]) {
-      const k = porN[sel], d = MUEBLES[k.id];
-      p.innerHTML = `<span class="nombre">${d.nombre}</span>` + (d.giros > 1 ? '<button class="opc" data-a="girarSel">↻ Girar</button>' : '') +
-        '<button class="opc" data-a="mover">✥ Mover</button><button class="opc" data-a="colorSel">🎨 Color</button>' +
-        `<button class="opc rojo" data-a="vender">🗑️ Quitar (+${mo(d.precio)})</button><button class="opc" data-a="soltar">✕</button>`;
+    if (fant || (sel != null && porN[sel])) {   // los botones van en el anillo, alrededor del mueble; abajo, su nombre y qué hacer
+      const k = fant || porN[sel], d = MUEBLES[k.id];
+      p.innerHTML = `<span class="nombre">${d.nombre}</span>` + (fant && !fant.n ? `<span class="precio">${mo(d.precio)}</span>` : '') +
+        (d.encanto ? `<span class="encanto">✨ ${d.encanto}</span>` : '') +
+        `<span class="pista">${fant ? 'Arrastra para moverlo · <b>✓</b> para dejarlo ahí' : 'Tiene algo encima: quítalo para moverlo'}</span>`;
       return;
     }
     if (herr === 'puertas') {
@@ -861,10 +869,13 @@ const OBRA = (() => {
       p.innerHTML = PISOS.map(x => `<button class="muestra${opcion.piso === x.id ? ' si' : ''}" data-pi="${x.id}" style="background:${x.t === 'damero' ? `repeating-conic-gradient(${x.c} 0 25%, ${x.l} 0 50%) 0 0/20px 20px` : x.c}"><span>${x.nombre}</span></button>`).join('') +
         `<button class="opc${opcion.piso === 'quitar' ? ' si' : ''}" data-pi="quitar">Quitar piso</button><span class="pista">Arrastra para cubrir · ${mo(PRECIO_OBRA.piso)} el m²</span>`;
     } else if (herr === 'muebles') {
-      // Primero los que ya se pueden comprar; los que abre una tarea salen con candado
-      const ids = Object.keys(MUEBLES).sort((a, b) => abierto(b) - abierto(a));
-      p.innerHTML = ids.map(id => { const d = MUEBLES[id], si = abierto(id);
-        return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas><span class="n">${d.nombre}</span><span class="p">${si ? mo(d.precio) : `🔒 Tarea ${tareaQueAbre(id) + 1}`}</span></button>`; }).join('');
+      // Primero las categorías; dentro, primero lo que ya se puede comprar (lo que abre una tarea sale con candado)
+      const cat = CATS.find(x => x.id === opcion.cat);
+      if (!cat) p.innerHTML = CATS.map(x => `<button class="cat" data-cat="${x.id}"><canvas width="128" height="128" data-mi="${x.muestra}"></canvas><b>${x.nombre}</b><small>${x.ids.length}</small></button>`).join('');
+      else p.innerHTML = `<button class="volver" data-cat="" title="Volver a las categorías"><b>‹</b><span>${cat.nombre}</span></button>` +
+        cat.ids.slice().sort((a, b) => abierto(b) - abierto(a)).map(id => { const d = MUEBLES[id], si = abierto(id);
+          return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas>` +
+            (d.encanto ? `<i class="enc">✨${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${si ? mo(d.precio) : `🔒 Tarea ${tareaQueAbre(id) + 1}`}</span></button>`; }).join('');
       p.querySelectorAll('canvas').forEach(miniatura);
     } else p.innerHTML = `<span class="pista">${PISTAS[herr] || ''}</span>`;
   }
@@ -882,13 +893,14 @@ const OBRA = (() => {
     if (b.dataset.ab) { opcion.abertura = b.dataset.ab; pintarPanel(); }
     else if (b.dataset.ac) { opcion.acabado = b.dataset.ac; pintarPanel(); }
     else if (b.dataset.pi) { opcion.piso = b.dataset.pi; pintarPanel(); }
+    else if ('cat' in b.dataset) { opcion.cat = b.dataset.cat || null; pintarPanel(); $('obraPanel').scrollLeft = 0; }
     else if (b.dataset.mu) {   // elegir un mueble: aparece en el sitio libre más cercano al medio de la pantalla, para arrastrarlo
       const id = b.dataset.mu;
       if (!abierto(id)) { const k = tareaQueAbre(id); aviso(`🔒 Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
       opcion.mueble = id; sel = null;
       fant = { id, g: 0, e: 0, u: 0, v: 0 };
       const dedo = conDedo; conDedo = false; ponerFantasma(ancho / 2, (alto - $('obraAbajo').offsetHeight) / 2 + 20); conDedo = dedo; buscarSitio(fant);
-      pintarPanel(); if (!dijoArrastra) { dijoArrastra = true; aviso('Arrastra para ponerlo donde quieras'); }   // una vez por visita
+      pintarPanel();   // (el panel de abajo dice que se arrastra; un aviso encima taparía los botones del anillo)
     } else if (b.dataset.a) accion(b.dataset.a);
   });
   {   // En la PC el panel de abajo se desliza arrastrando con el mouse o con la rueda (con el dedo ya se desliza solo)
@@ -921,13 +933,15 @@ const OBRA = (() => {
     return null;
   }
   function accion(a) {
+    if (!fant && (a === 'girar' || a === 'color' || a === 'poner')) return;   // ya no hay mueble en la mano
     if (a === 'girar') { fant.g = siguienteGiro(fant.id, fant.u, fant.v, fant.g, null); }
-    else if (a === 'color') fant.e = (fant.e + 1) % 3;
+    else if (a === 'color') fant.e = (fant.e + 1) % nColores(fant.id);
+    else if (a === 'vender' && fant && fant.n) { const n = fant.n; fant = null; vender(n); }
     else if (a === 'poner') {
       const por = cabe(fant.id, fant.u, fant.v, fant.g, fant.n);
       if (por) { SON.error(); aviso(por); return; }
       empezar();
-      if (fant.n) { Object.assign(porN[fant.n], { u: fant.u, v: fant.v, g: fant.g, e: fant.e }); const n = fant.n; fant = null; terminar(); sel = n; pintarPanel(); brotar(n); return; }
+      if (fant.n) { Object.assign(porN[fant.n], { u: fant.u, v: fant.v, g: fant.g, e: fant.e }); const n = fant.n; fant = null; terminar(); pintarPanel(); brotar(n); return; }
       if (!pagar(MUEBLES[fant.id].precio)) return terminar();
       E.cosas.push({ n: E.sig++, id: fant.id, u: fant.u, v: fant.v, g: fant.g, e: fant.e }); fant = null; SON.une(); sumarLogro('muebles'); terminar(); brotar(E.sig - 1);   // vuelve el catálogo
     } else if (a === 'listo') { fant = null; opcion.mueble = null; pintarPanel(); }
@@ -935,13 +949,54 @@ const OBRA = (() => {
       const k = porN[sel];
       if (a === 'soltar') sel = null;
       else if (a === 'vender') vender(sel);
-      else if (a === 'colorSel') { empezar(); k.e = ((k.e || 0) + 1) % 3; terminar(); }
-      else if ((a === 'girarSel' || a === 'mover') && tieneEncima(k)) aviso('Quita primero lo que tiene encima');
-      else if (a === 'girarSel') { const g = siguienteGiro(k.id, k.u, k.v, k.g, k.n); if (g == null || g === k.g) aviso('Girado no cabe ahí'); else { empezar(); k.g = g; terminar(); } }
-      else if (a === 'mover') { fant = { id: k.id, g: k.g, e: k.e || 0, u: k.u, v: k.v, n: k.n }; sel = null; aviso('Arrastra para moverlo'); }
+      else if (a === 'colorSel') { empezar(); k.e = ((k.e || 0) + 1) % nColores(k.id); terminar(); }
     }
     pintarPanel(); pedir();
   }
+  // ---------- Anillo de botones alrededor del mueble que se pone o se mueve (v2.81) ----------
+  // Arriba ✓ ponerlo; a los lados ✕ no ponerlo y 🎨 color; abajo a la izquierda 🗑️ quitarlo (si ya estaba puesto);
+  // abajo ↻ girar con 4 flechas que lo corren una casilla (van por las rayas del piso). Si tiene algo encima: solo ✕, 🎨 y 🗑️
+  const nColores = id => { const d = MUEBLES[id]; return (d.tonos || FOTOS[d.foto].colores).length; };
+  let anilloClave = '';
+  function ponerAnillo() {
+    const el = $('anillo'), k = herr && (fant || (sel != null && porN[sel]));
+    if (!k) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; anilloClave = ''; } return; }
+    const d = MUEBLES[k.id], mueve = !!fant, n = nColores(k.id), gira = mueve && !d.pared && d.giros > 1;
+    const clave = [mueve, k.id, mueve && !!fant.n, k.e || 0, d.pared ? k.g : -1].join();
+    if (clave !== anilloClave) {   // los botones se arman solo cuando cambia lo que se muestra (no en cada cuadro)
+      anilloClave = clave;
+      el.innerHTML = '<i class="aro"></i>' + (mueve ? '<button class="b si" data-a="poner" title="Ponerlo ahí">✓</button>' : '') +
+        `<button class="b no" data-a="${mueve ? 'listo' : 'soltar'}" title="${mueve ? 'No ponerlo' : 'Listo'}">✕</button>` +
+        (n > 1 ? `<button class="b color" data-a="${mueve ? 'color' : 'colorSel'}" title="Cambiar el color">🎨<i>${(k.e || 0) + 1}/${n}</i></button>` : '') +
+        (!mueve || fant.n ? `<button class="b quita" data-a="vender" title="Quitarlo (te devuelve ${d.precio} monedas)">🗑️</button>` : '') +
+        (gira ? '<button class="b gira" data-a="girar" title="Girarlo">↻</button>' : '');
+      el.hidden = false;
+    }
+    el.classList.toggle('mueve', !!(mueve && gesto && gesto.tipo === 'uno'));   // mientras se arrastra, casi no se ve
+    // Dónde: alrededor del mueble, sin salirse de la pantalla (entre lo de arriba y el panel de abajo)
+    const pol = golpeCosa(k).map(([x, y]) => [x * cam.z + cam.x, y * cam.z + cam.y]), xs = pol.map(q => q[0]), ys = pol.map(q => q[1]);
+    const R = Math.max(64, Math.min(130, Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + 28));
+    const arriba = $('obraArriba').getBoundingClientRect().bottom, base = $('cafe').getBoundingClientRect().top;
+    const y0 = (arriba - base) / ESC + 30, y1 = alto - $('obraAbajo').offsetHeight - 34, lado = .87 * R + 26;
+    const fija = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
+    const cx = fija((Math.max(...xs) + Math.min(...xs)) / 2, lado + 4, ancho - lado - 4), cy = fija((Math.max(...ys) + Math.min(...ys)) / 2, y0 + R, y1 - R);
+    const lugar = { poner: -90, listo: -150, soltar: -150, color: -30, colorSel: -30, vender: 150, girar: 30 };   // grados alrededor del aro
+    for (const b of el.children) {
+      if (b.classList.contains('aro')) { b.style.cssText = `left:${cx - R}px;top:${cy - R}px;width:${2 * R}px;height:${2 * R}px`; continue; }
+      const a = lugar[b.dataset.a] * Math.PI / 180, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
+      b.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;   // translate (no transform): al apretarlo se achica en su sitio, sin correrse del dedo
+    }
+  }
+  function usarAnillo(b) { SON.toc(); accion(b.dataset.a); }
+  // Responde al soltar el dedo encima del botón: el «click» a veces no llega si se toca justo después de arrastrar el mueble.
+  // El «click» cuenta solo si no vino de ese mismo toque (por ejemplo, con el teclado): así nunca cuenta doble
+  let apretado = null, usadoEn = 0;
+  $('anillo').addEventListener('pointerdown', e => { apretado = e.target.closest('button'); });
+  $('anillo').addEventListener('pointerup', e => {
+    const b = apretado, aca = document.elementFromPoint(e.clientX, e.clientY); apretado = null;
+    if (b && aca && aca.closest('button') === b) { usadoEn = Date.now(); usarAnillo(b); }
+  });
+  $('anillo').addEventListener('click', e => { const b = e.target.closest('button'); if (b && Date.now() - usadoEn > 700) usarAnillo(b); });
   function mostrarCosto(x, y, t) { const e = $('costo'); if (!t) { e.style.display = 'none'; return; } e.innerHTML = t.replace(/🪙/g, monedaT); e.style.display = 'block'; e.style.left = x + 'px'; e.style.top = (y - 34) + 'px'; }
   function deshacer() {
     const x = pila.pop(); if (!x) return;
@@ -959,7 +1014,8 @@ const OBRA = (() => {
     if (w !== ancho || h !== alto || k !== K) { ancho = w; alto = h; K = k; cv.width = Math.round(w * K); cv.height = Math.round(h * K); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
     // Lo de arriba de construir va justo debajo de la barra de monedas
     const b = $('barra').getBoundingClientRect(), r = $('cafe').getBoundingClientRect();
-    $('cafe').style.setProperty('--bajoBarra', Math.round((b.bottom - r.top) / ESC + 6) + 'px');
+    $('app').style.setProperty('--bajoBarra',   // en #app: también lo usa #aviso, que está fuera de #cafe
+      Math.round((b.bottom - r.top) / ESC + 6) + 'px');
     pedir(); return true;
   }
   // El salón llena la pantalla (entre la barra de arriba y los botones de abajo)
@@ -981,6 +1037,10 @@ const OBRA = (() => {
     if (!S) return; al();
     $('app').classList.add('obra'); $('panel').classList.remove('ver');
     elegirHerr(h); pintarArriba(); medirLienzo();
+    if (h === 'muebles') {   // si la tarea pide un mueble (o mesas y asientos), el catálogo abre en su categoría
+      const t = tareaActual(), id = t && Object.keys(t.pide).map(x => x === 'mesas' || x === 'asientos' ? 'mesa' : x).find(x => MUEBLES[x]);
+      if (id) { opcion.cat = (CATS.find(x => x.ids.includes(id)) || {}).id || null; pintarPanel(); }
+    }
     if (!E.intro) {   // la primera vez: cómo se construye (y, si venía de las tareas viejas, las monedas que se le devolvieron)
       E.intro = 1; guardar();
       $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>🔨 ¡A construir!</h2>

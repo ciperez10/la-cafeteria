@@ -430,8 +430,10 @@ def p_construir(b, url):
         pg.evaluate("() => { S.monedas = 500; dibujarBarra(); OBRA.entrar('muebles'); $('panel').classList.remove('ver'); }")
         pg.wait_for_timeout(200)
         # El mueble nuevo sale solo en un sitio libre (lo de encima, sobre el mostrador)
+        # (el catálogo abre en la categoría que pide la tarea; si no, se toca la de la barra) y se pone con el ✓ del anillo
+        pg.evaluate("() => { const b = document.querySelector('#obraPanel [data-cat=\"barra\"]'); if (b) b.click(); }"); pg.wait_for_timeout(80)
         for id in ('mostrador', 'caja'):
-            pg.click(f'#obraPanel [data-mu="{id}"]'); pg.wait_for_timeout(80); pg.click('#obraPanel [data-a="poner"]'); pg.wait_for_timeout(80)
+            pg.click(f'#obraPanel [data-mu="{id}"]'); pg.wait_for_timeout(80); pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(80)
         r = pg.evaluate("() => ({ cosas: S.obra.cosas.map(k => k.id), monedas: S.monedas, estado: estadoTarea(), propina: OBRA.propina() })")
         assert r == {'cosas': ['mostrador', 'caja'], 'monedas': 420, 'estado': 'cobrar', 'propina': 1}, r
         # Los muebles 3D (foto) tienen su imagen en cada color y giro (en la lista y en la carpeta)

@@ -68,6 +68,38 @@
 #obraPanel .carta canvas{width:64px;height:64px}
 #obraPanel .carta .n{font-size:11px;font-weight:600;line-height:1.1;text-align:center}
 #obraPanel .carta .p{font-size:12px;font-weight:700;color:#b0662f}
+/* Catálogo de Muebles por categorías (v2.81): tarjetas grandes con un mueble de muestra; adentro, ‹ vuelve a las categorías */
+#obraPanel .cat{flex:0 0 auto;position:relative;width:96px;height:104px;border:3px solid #fff;border-radius:16px;background:radial-gradient(circle at 50% 35%,#b9f1e9,#3cbfb1 75%);box-shadow:0 3px 0 #1d8a80,0 2px 6px #0002;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 4px 6px;color:#fff;cursor:pointer;overflow:hidden}
+#obraPanel .cat canvas{position:absolute;left:50%;top:3px;width:68px;height:68px;translate:-50% 0;filter:drop-shadow(0 3px 2px #0003)}
+#obraPanel .cat b{position:relative;font-size:13px;line-height:1.05;text-align:center;font-weight:700;-webkit-text-stroke:2px #157a71;paint-order:stroke fill}
+#obraPanel .cat small{position:absolute;right:5px;top:4px;font-size:11px;font-weight:700;line-height:15px;background:#fff;color:#1d8a80;border-radius:8px;padding:0 5px}
+#obraPanel .volver{flex:0 0 auto;align-self:stretch;width:56px;border:0;border-radius:14px;background:#f3e3cc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;color:var(--tinta);cursor:pointer}
+#obraPanel .volver b{font-size:32px;line-height:.75}
+#obraPanel .volver span{font-size:10px;font-weight:600;text-align:center;line-height:1.1}
+#obraPanel .carta{position:relative}
+#obraPanel .carta .enc{position:absolute;left:4px;top:3px;font-style:normal;font-size:10px;font-weight:700;line-height:15px;background:#fff6d6;color:#a87400;border-radius:8px;padding:0 4px}
+#obraPanel .precio{font-weight:700;font-size:14px;color:#b0662f;white-space:nowrap}
+#obraPanel .precio .pic{width:16px;height:16px;vertical-align:-3px}
+#obraPanel .encanto{font-weight:700;font-size:13px;color:#a87400;background:#fff6d6;border-radius:8px;padding:1px 6px;white-space:nowrap}
+/* Anillo de botones alrededor del mueble que se pone o se mueve (v2.81): ✓ arriba, ✕ y 🎨 a los lados, 🗑️ abajo a la izquierda y ↻ abajo a la derecha */
+#anillo{position:absolute;inset:0;z-index:4;pointer-events:none;transition:opacity .15s}
+#anillo[hidden]{display:none}
+#anillo.mueve{opacity:.2}
+#anillo .aro{position:absolute;box-sizing:border-box;border:8px solid #ffffff59;border-radius:50%}
+#anillo .b{position:absolute;left:0;top:0;touch-action:manipulation;width:46px;height:46px;margin:-23px 0 0 -23px;padding:0;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#fff;box-shadow:0 3px 0 #0003,0 2px 8px #0003;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#anillo.mueve .b{pointer-events:none}
+#anillo button.b:active{scale:.88}
+#anillo .si{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:30px;background:linear-gradient(#86e466,#3fae2b);box-shadow:0 4px 0 #2b7a1d,0 2px 8px #0003}
+#anillo .no{background:linear-gradient(#ffb36b,#f07c3a);box-shadow:0 3px 0 #b4541f}
+#anillo .color{background:#fff8ec;color:var(--tinta)}
+#anillo .color i{position:absolute;left:50%;bottom:-11px;translate:-50% 0;font-style:normal;font-size:10px;line-height:14px;background:#fff;color:var(--tinta);border-radius:7px;padding:0 4px;box-shadow:0 1px 2px #0003}
+#anillo .quita{background:linear-gradient(#ff8f7c,#e0503c);box-shadow:0 3px 0 #a8321f;font-size:19px}
+/* Los avisos en construir salen arriba, debajo de los botones de arriba y más chiquitos: no tapan el mueble ni su anillo */
+#app.obra #aviso{top:calc(var(--bajoBarra,64px) + 50px);transform:translate(-50%,0);font-size:14px;padding:6px 14px;border-radius:14px;width:max-content;max-width:80%}
+#anillo .gira{background:linear-gradient(#5ee0d0,var(--turq));box-shadow:0 3px 0 #12786e;font-size:25px}
+html.tableta #obraPanel .cat{width:112px;height:120px}
+html.tableta #obraPanel .cat canvas{width:80px;height:80px}
+html.tableta #obraPanel .cat b{font-size:15px}
 #obraHerr{display:flex;gap:3px}
 #obraHerr button{flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:12px;padding:4px 0 3px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--tinta);cursor:pointer}
 #obraHerr button .i{font-size:21px;line-height:1.1}
