@@ -57,6 +57,7 @@ En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
 ### Agregar un cliente
 1. En `config.js` → `CLIENTES`, agrega `{ id: 'luis', nombre: 'Luis', emo: '👨🏽' }`.
    - Siempre al **final** de la lista (los pedidos guardados apuntan a su lugar).
+   - Su busto va de 480×600 con el mismo encuadre que los demás: los ojos a 300 px de arriba y 160 px de los ojos a la barbilla (v3.11). La herramienta `taller/personajes/encuadre_bustos.py` lo recorta así (en la PC).
    - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
 2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
    - Para que pueda atender la cafetería cuando la eligen de foto en el perfil, necesita su dibujo de pie en `js/cafeteria.js` → `DE_PIE` (sin él, el mostrador queda vacío).
