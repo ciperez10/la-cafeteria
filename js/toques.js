@@ -106,6 +106,6 @@ function pista() {
     const p = celdas[k].querySelector('.pic'); if (!p) return;
     const base = getComputedStyle(p).transform, ini = base === 'none' ? 'none' : base;
     const ida = `${base === 'none' ? '' : base} translate(${s * dx / d * paso}px, ${s * dy / d * paso}px) scale(1.15)`;
-    p.animate([{ transform: ini }, { transform: ida, offset: .35 }, { transform: ida, offset: .65 }, { transform: ini }], { duration: 650, easing: 'ease-in-out', id: 'pista' });
+    p.animate([{ transform: ini }, { transform: ida, offset: .35 }, { transform: ida, offset: .65 }, { transform: ini }], { duration: 650, iterations: 2, easing: 'ease-in-out', id: 'pista' });   // se acercan dos veces seguidas (v2.94)
   });
 }
