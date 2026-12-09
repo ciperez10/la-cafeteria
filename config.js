@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.78 · 9 dic 2026';
+const VERSION = '2.79 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -287,6 +287,12 @@ const MUEBLES = {
   banco: { nombre: 'Banco', precio: 50, tam: [2, 1], giros: 4, encanto: 1, alto: .9, foto: 'banco' },
   piedras: { nombre: 'Piedras de camino', precio: 8, tam: [1, 1], giros: 1, piso: 1, encanto: 0, alto: .02, foto: 'piedras' },
   fuente: { nombre: 'Fuente', precio: 250, tam: [2, 2], giros: 1, encanto: 5, alto: 1.26, foto: 'fuente' },
+  // De pared (v2.79): van colgadas en una pared alta (sin puerta ni ventana), una cosa por pared. pared: 1; cuelga = a qué alto queda su centro (m).
+  // El giro lo da la pared: 0 = la del fondo que se ve a la derecha (paredes 'a'), 1 = la que se ve a la izquierda (paredes 'b')
+  bocina: { nombre: 'Bocina', precio: 40, tam: [1, 1], giros: 1, pared: 1, cuelga: 2, encanto: 1, alto: .3, foto: 'bocina' },
+  cuadro: { nombre: 'Cuadro', precio: 35, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.5, encanto: 2, alto: .45, foto: 'cuadro' },
+  cuadro_grande: { nombre: 'Cuadro grande', precio: 90, tam: [2, 1], giros: 1, pared: 1, cuelga: 1.5, encanto: 4, alto: .8, foto: 'cuadro_grande' },
+  aplique: { nombre: 'Lámpara de pared', precio: 45, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.85, encanto: 2, alto: .3, foto: 'aplique' },
 };
 // Logros (v2.78): metas de siempre que se cumplen jugando. Al cumplir una baja un letrerito desde arriba y da diamantes (LOGRO_DIAMANTES).
 // cuenta: dias (días que entraste a jugar), pedidos (servidos), muebles (comprados para la cafetería), tareas (de la cafetería).

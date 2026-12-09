@@ -10,6 +10,7 @@ const FOTOS = {
   barra: {"colores": ["blanco", "verde", "madera"], "giros": [[424, 339, 177.5, 259.1], [424, 339, 174.9, 259.1], [424, 345, 174.9, 260.4], [424, 345, 177.5, 260.4]]},
   columna: {"colores": ["blanco", "verde", "gris"], "giros": [[320, 495, 71.2, 455.2]]},
   helecho: {"colores": ["terracota", "blanca", "negra"], "giros": [[292, 199, 134.6, 144.3]]},
+  bocina: {"colores": ["negra", "blanca", "gris"], "giros": [[64, 81, -3.9, 371.2], [64, 81, 67.4, 371.2], [64, 81, 67.4, 336.6], [64, 81, -3.9, 336.6]]},
   silla_azul: {"colores": ["azul", "conac", "verde"], "giros": [[193, 211, 65.5, 175.3], [169, 211, 69.0, 175.3], [169, 185, 69.0, 146.6], [193, 185, 65.5, 146.6]]},
   monstera: {"colores": ["blanca", "terracota", "negra"], "giros": [[335, 250, 127.8, 218.3]]},
   sofa: {"colores": ["conac", "verde", "azul"], "giros": [[410, 330, 145.5, 256.8], [376, 330, 199.2, 256.8], [376, 294, 199.2, 199.5], [410, 294, 145.5, 199.5]]},
@@ -31,4 +32,7 @@ const FOTOS = {
   banco: {"colores": ["nogal", "clara", "verde"], "giros": [[325, 279, 127.9, 210.8], [315, 279, 142.5, 210.8], [315, 249, 142.5, 179.6], [325, 249, 127.9, 179.6]]},
   piedras: {"colores": ["gris", "arena", "pizarra"], "giros": [[174, 105, 81.9, 48.0]]},
   fuente: {"colores": ["gris", "blanca", "terracota"], "giros": [[507, 356, 237.6, 232.8]]},
+  cuadro: {"colores": ["playa", "cafe", "flores"], "giros": [[96, 127, -6.8, 330.6], [96, 127, 102.0, 330.6], [96, 127, 102.0, 276.2], [96, 127, -6.8, 276.2]]},
+  cuadro_grande: {"colores": ["mar", "palmas", "abstracto"], "giros": [[211, 241, 51.4, 387.4], [211, 241, 159.6, 387.4], [211, 241, 159.6, 333.3], [211, 241, 51.4, 333.3]]},
+  aplique: {"colores": ["laton", "negra", "blanca"], "giros": [[74, 69, 3.1, 350.9], [74, 69, 70.6, 350.9], [74, 89, 70.6, 318.9], [74, 89, 3.1, 318.9]]},
 };

@@ -17,6 +17,9 @@ const OBRA = (() => {
   // Regla de tamaño: los ojos de todos quedan a la misma altura del piso (OJOS, en metros); ojos = dónde están en el dibujo (de arriba, entre el alto)
   const SENTADOS = [{ id: 'cliente_2', ojos: 128 / 520, mira: 1 }, { id: 'christian', ojos: 140 / 520, mira: -1 },
     { id: 'dona_ines', ojos: 150 / 520, mira: -1 }, { id: 'laura', ojos: 117 / 751, mira: -1 }];
+  // De pie (v2.79): los clientes de la fila de unir que no tienen dibujo sentado esperan de pie frente al mostrador (ojos medidos en cada dibujo)
+  const DE_PIE = [{ id: 'capitan', ojos: 100 / 520 }, { id: 'cliente_1', ojos: 108 / 520 }, { id: 'fiorella', ojos: 66 / 520 }, { id: 'gabriella', ojos: 78 / 520 },
+    { id: 'mariela', ojos: 118 / 520 }, { id: 'nico', ojos: 107 / 520 }, { id: 'sasha', ojos: 66 / 520 }, { id: 'yaneth', ojos: 76 / 520 }];
   const MAJO = { id: 'jugadora', ojos: 112 / 868 }, OJOS = { pie: 1.44, silla: 1.03 };
 
   // ---------- Lo construido (E = S.obra) y lo que se calcula de ahí ----------
@@ -46,13 +49,14 @@ const OBRA = (() => {
   const ordenPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? +a + .5 + +b : +a + +b + .5; };   // orden de dibujo
   // ¿Lo tapa una pared alta que se dibuja delante? (por ejemplo, por fuera del cuarto, detrás de la pared del fondo)
   function tapada(u, v, h, orden) { const [x, y] = P(u, v, h); return altas.some(w => w.k > orden && dentro(w.pol, x, y)); }
+  const paredDe = (a, b, g) => `${a},${b},${g ? 'b' : 'a'}`;   // la pared de la que cuelga algo de pared en la casilla a,b (giro 0: la 'a'; 1: la 'b')
   const paredEntre = (u, v, u2, v2) => u2 !== u ? E.paredes[`${Math.max(u, u2)},${v},b`] : E.paredes[`${u},${Math.max(v, v2)},a`];
 
   function rehacer() {
     E = S.obra; hecho = S.obra;
     mias = new Set(E.parcelas); ocup = {}; porN = {}; asientos = []; encanto = 0;
     for (const k of E.cosas) {
-      porN[k.n] = k; const d = MUEBLES[k.id], capa = d.piso ? 'piso' : d.encima ? 'encima' : 'normal';
+      porN[k.n] = k; const d = MUEBLES[k.id], capa = d.pared ? 'pared' + k.g : d.piso ? 'piso' : d.encima ? 'encima' : 'normal';
       encanto += d.encanto;
       for (const [a, b] of celdas(k.id, k.u, k.v, k.g)) (ocup[a + ',' + b] = ocup[a + ',' + b] || {})[capa] = k;
     }
@@ -232,8 +236,53 @@ const OBRA = (() => {
     const n = Math.floor((t + k.n * 9301) / CICLO_SILLA);
     return (k.n * 7 + n) % 10 < 7 ? 1 + (k.n + n) % SENTADOS.length : 0;
   }
+  // Quién está en la cafetería (v2.79): primero los clientes que esperan en la fila de unir (sentados si tienen dibujo sentado y hay silla;
+  // si no, de pie frente al mostrador); en las sillas que sobran, los que van y vienen (nunca uno que ya está en la fila)
+  function quienEsta(t) {
+    const fila = S.pedidos.filter(Boolean).map(p => (CLIENTES[p.q] || {}).id), sillas = new Map(), pie = [];
+    const libres = asientos.filter(k => k.g < 2).sort((a, b) => a.n - b.n);
+    for (const id of fila) {
+      const i = SENTADOS.findIndex(x => x.id === id);
+      if (i >= 0 && libres.length) { sillas.set(libres.shift().n, i + 1); continue; }
+      const x = DE_PIE.find(x => x.id === id); if (x) pie.push(x);
+    }
+    for (const k of libres) { const q = quienSienta(k, t); sillas.set(k.n, q && !fila.includes(SENTADOS[q - 1].id) ? q : 0); }
+    const sitios = frenteMostrador(pie.length);
+    return { sillas, pie: sitios.map((p, i) => [pie[i], ...p]) };
+  }
+  // Casillas libres frente a los mostradores (del lado de los clientes; si no caben, una fila más atrás)
+  function frenteMostrador(n) {
+    const r = [], usado = new Set(majo ? [majo.join()] : []), barras = E.cosas.filter(k => k.id === 'mostrador');
+    const libre = (a, b) => mia(a, b) && !(ocup[a + ',' + b] || {}).normal && !usado.has(a + ',' + b) && !tapada(a + .5, b + .5, 1.2, a + b + 1.01);
+    for (const paso of [1, 2]) for (const k of barras) {
+      const [fu, fv] = FRENTE[k.g];
+      for (const [a, b] of celdas(k.id, k.u, k.v, k.g)) {
+        const u = a + fu * paso, v = b + fv * paso;
+        if (r.length < n && libre(u, v) && !paredEntre(a, b, a + fu, b + fv) && (paso === 1 || !paredEntre(a + fu, b + fv, u, v))) { usado.add(u + ',' + v); r.push([u, v]); }
+      }
+    }
+    return r;
+  }
+  // Para que nadie aparezca ni se vaya de golpe: lo que se vio antes en cada silla y quién está de pie (se desvanecen en 700 ms)
+  const vistoSilla = new Map(), vistoPie = new Map();
+  function cambioSilla(n, s, t) {
+    let v = vistoSilla.get(n);
+    if (!v) vistoSilla.set(n, v = { s, antes: s, desde: 0 }); else if (v.s !== s) Object.assign(v, { antes: v.s, s, desde: t });
+    return v;
+  }
+  function dePie(pie, t) {   // [{ s, u, v, al }]: al = qué tan visible (aparece o se va)
+    const hoy = new Set(pie.map(([s]) => s.id));
+    for (const [s, u, v] of pie) { const x = vistoPie.get(s.id); if (!x || x.hasta) vistoPie.set(s.id, { s, u, v, desde: t, hasta: 0 }); else Object.assign(x, { u, v }); }
+    const r = [];
+    for (const [id, x] of vistoPie) {
+      if (!hoy.has(id) && !x.hasta) x.hasta = t;
+      const al = x.hasta ? 1 - (t - x.hasta) / 700 : Math.min(1, (t - x.desde) / 700);
+      if (x.hasta && al <= 0) vistoPie.delete(id); else r.push({ ...x, al: Math.max(0, al) });
+    }
+    return r;
+  }
   let firmaSillas = '';
-  const firmaDe = t => asientos.map(k => k.g < 2 ? quienSienta(k, t) : '').join();
+  const firmaDe = t => { const q = quienEsta(t); return [...q.sillas].join(';') + '|' + q.pie.map(([s, u, v]) => s.id + u + ',' + v).join(); };
   // El reloj de inicio.js pregunta cada segundo: si alguien llegó o se fue, se vuelve a pintar
   function revisarSillas() { if (enCafe() && E && firmaDe(Date.now()) !== firmaSillas) pedir(); }
   // Un cliente sentado: su dibujo ya trae la silla
@@ -253,7 +302,7 @@ const OBRA = (() => {
     const t = brota && brota.n === k.n ? (performance.now() - brota.t0) / 420 : 1;
     if (t >= 1) return dib(kk);
     // Recién puesto (v2.71): sale del piso con un rebote (crece, se pasa un poquito y se asienta), estirándose al subir
-    const [x, y] = P(k.u + du / 2, k.v + dv / 2, kk.h0), q = t - 1, u = 1 + 3.5 * q * q * q + 2.5 * q * q, s = .55 + .45 * u, e = Math.sin(t * Math.PI) * .09;
+    const [x, y] = P(k.u + du / 2, k.v + dv / 2, kk.h0 + (MUEBLES[k.id].cuelga || 0)), q = t - 1, u = 1 + 3.5 * q * q * q + 2.5 * q * q, s = .55 + .45 * u, e = Math.sin(t * Math.PI) * .09;
     c.save(); c.translate(x, y); c.scale(s * (1 - e * .6), s * (1 + e)); c.translate(-x, -y); dib(kk); c.restore(); pedir();
   }
   // El mueble que se acaba de poner o mover: rebota (dibujarCosa) y suelta brillos donde quedó
@@ -262,11 +311,18 @@ const OBRA = (() => {
     const k = porN[n]; if (!k) return;
     brota = { n, t0: performance.now() }; pedir();
     const [du, dv] = huella(k.id, k.g), b = cv.getBoundingClientRect(), f = b.width / ancho, w = 46 * cam.z * f;
-    const [x, y] = aPantalla(k.u + du / 2, k.v + dv / 2, (k.h0 || 0) + Math.min(MUEBLES[k.id].alto, 1.4) / 2);
+    const [x, y] = aPantalla(k.u + du / 2, k.v + dv / 2, MUEBLES[k.id].cuelga || (k.h0 || 0) + Math.min(MUEBLES[k.id].alto, 1.4) / 2);
     chispas(-1, { left: b.left + x * f - w / 2, top: b.top + y * f - w / 2, width: w, height: w });
   }
   const altoBase = k => { const o = ocup[k.u + ',' + k.v]; return o && o.normal ? MUEBLES[o.normal.id].sup || 0 : 0; };
-  function golpeCosa(k) { const d = MUEBLES[k.id], [du, dv] = huella(k.id, k.g), h0 = d.encima ? altoBase(k) : 0; return envoltura(esquinas(k.u, k.u + du, k.v, k.v + dv, h0, h0 + Math.max(d.alto, .3))); }
+  function golpeCosa(k) {
+    if (MUEBLES[k.id].pared) {   // lo de pared se toca en su dibujo
+      const [, [w, h, ax, ay]] = nombreFoto(k.id, k.e, k.g), s = FOTO_ESCALA, [du, dv] = huella(k.id, k.g), [x, y] = P(k.u + du / 2, k.v + dv / 2, 0), x0 = x - ax / s, y0 = y - ay / s;
+      return [[x0, y0], [x0 + w / s, y0], [x0 + w / s, y0 + h / s], [x0, y0 + h / s]];
+    }
+    return golpeSuelo(k);
+  }
+  function golpeSuelo(k) { const d = MUEBLES[k.id], [du, dv] = huella(k.id, k.g), h0 = d.encima ? altoBase(k) : 0; return envoltura(esquinas(k.u, k.u + du, k.v, k.v + dv, h0, h0 + Math.max(d.alto, .3))); }
 
   // ---------- El fondo: playa, terrenos, calle ----------
   // Grama con textura (imagenes/grama.webp, hecha a 2×): se repite alineada a la pantalla, no al piso, así las hojitas salen paradas.
@@ -363,27 +419,39 @@ const OBRA = (() => {
     // Lo que tiene alto se ordena de atrás hacia adelante
     const lista = [];
     for (const [clave, w] of Object.entries(E.paredes)) lista.push({ k: ordenPared(clave), o: 0, f: () => dPared(clave, w), g: { tipo: 'pared', ref: clave, pol: golpePared(clave) } });
-    const ahora = Date.now(), sentados = new Map();
+    const ahora = Date.now(), esta = quienEsta(ahora);
     let funde = false;
-    asientos.forEach(k => { if (k.g < 2) sentados.set(k.n, k); });
     for (const k of E.cosas) {
       const d = MUEBLES[k.id];
       if (d.piso || (fant && fant.n === k.n)) continue;
       const [du, dv] = huella(k.id, k.g);
+      if (d.pared) {
+        const cs = celdas(k.id, k.u, k.v, k.g), xj = P(k.u + (k.g ? 0 : 1), k.v + (k.g ? 1 : 0))[0], pol = golpeCosa(k);
+        cs.forEach(([a, b], i) => {
+          const izq = P(a + .5, b + .5)[0] < xj;
+          const f = cs.length < 2 ? () => dibujarCosa(k) : () => { c.save(); c.beginPath(); c.rect(izq ? xj - 1e4 : xj - .5, -1e5, 1e4 + .5, 2e5); c.clip(); dibujarCosa(k); c.restore(); };
+          lista.push({ k: ordenPared(paredDe(a, b, k.g)) + .01, o: 0, f, g: i ? null : { tipo: 'cosa', ref: k.n, pol } });
+        });
+        continue;
+      }
       let clv = k.u + du / 2 + k.v + dv / 2, o = 1, h0 = 0;
       if (d.encima) { const o2 = ocup[k.u + ',' + k.v]; h0 = altoBase(k); if (o2 && o2.normal) { const [bu, bv] = huella(o2.normal.id, o2.normal.g); clv = o2.normal.u + bu / 2 + o2.normal.v + bv / 2 + .001; o = 1.5; } }
-      const kk = Object.assign({}, k, { h0, sentado: sentados.has(k.n) ? quienSienta(k, ahora) : 0 });
+      const sienta = esta.sillas.get(k.n), kk = Object.assign({}, k, { h0, sentado: sienta || 0 });
       let f = () => dibujarCosa(kk);
-      if (sentados.has(k.n)) {   // recién cambió quién está sentado: el de antes se desvanece y el nuevo aparece
-        const ini = ahora - (ahora + k.n * 9301) % CICLO_SILLA, a = (ahora - ini) / 700, antes = quienSienta(k, ini - 1);
-        if (a < 1 && antes !== kk.sentado) {
+      if (sienta != null) {   // recién cambió quién está sentado: el de antes se desvanece y el nuevo aparece
+        const v = cambioSilla(k.n, sienta, ahora), a = (ahora - v.desde) / 700;
+        if (a < 1 && v.antes !== v.s) {
           funde = true;
-          f = () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - a); dibujarCosa({ ...kk, sentado: antes }); c.globalAlpha = g0 * a; dibujarCosa(kk); c.globalAlpha = g0; };
+          f = () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - a); dibujarCosa({ ...kk, sentado: v.antes }); c.globalAlpha = g0 * a; dibujarCosa(kk); c.globalAlpha = g0; };
         }
       }
       lista.push({ k: clv, o, f, g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
     }
     if (majo) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, f: () => persona(MAJO, majo[0] + .5, majo[1] + .5, 'pie', false) });
+    for (const x of dePie(esta.pie, ahora)) {   // los clientes de la fila que esperan de pie
+      if (x.al < 1) funde = true;
+      lista.push({ k: x.u + x.v + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
+    }
     for (const [u, v, e] of PALMAS) lista.push({ k: u + v, o: 1, f: () => dPalmaGrande(u, v, e) });
     lista.sort((a, b) => a.k - b.k || a.o - b.o);
     golpes = [];
@@ -394,7 +462,7 @@ const OBRA = (() => {
     // El mueble que se está poniendo o moviendo (lo de encima: el cuadrito va en la tapa)
     if (fant) {
       const [du, dv] = huella(fant.id, fant.g), bien = !cabe(fant.id, fant.u, fant.v, fant.g, fant.n), h0 = MUEBLES[fant.id].encima ? altoBase(fant) : 0;
-      poly([P(fant.u, fant.v, h0), P(fant.u + du, fant.v, h0), P(fant.u + du, fant.v + dv, h0), P(fant.u, fant.v + dv, h0)], bien ? 'rgba(90,200,120,.45)' : 'rgba(230,80,80,.45)', bien ? '#2e9a52' : '#c0392b');
+      poly(MUEBLES[fant.id].pared ? golpeCosa(fant) : [P(fant.u, fant.v, h0), P(fant.u + du, fant.v, h0), P(fant.u + du, fant.v + dv, h0), P(fant.u, fant.v + dv, h0)], bien ? 'rgba(90,200,120,.45)' : 'rgba(230,80,80,.45)', bien ? '#2e9a52' : '#c0392b');
       c.globalAlpha = .82; dibujarCosa(Object.assign({}, fant, { h0 })); c.globalAlpha = 1;
     }
     if (sel != null && porN[sel]) { c.setLineDash([5 / cam.z, 4 / cam.z]); c.lineWidth = 2.5 / cam.z; c.strokeStyle = '#ffb300'; const pol = golpeCosa(porN[sel]); c.beginPath(); pol.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.stroke(); c.setLineDash([]); }
@@ -453,6 +521,19 @@ const OBRA = (() => {
   // ---------- Reglas de construir ----------
   function cabe(id, u, v, g, sin) {   // '' si cabe; si no, por qué. sin = el que se está moviendo
     const d = MUEBLES[id];
+    if (d.pared) {   // de pared: en una pared alta, sin puerta ni ventana, y nada más colgado ahí
+      if (g > 1) return 'Va colgado en una pared';
+      for (const [a, b] of celdas(id, u, v, g)) {
+        if (!mia(a, b)) return 'Ese terreno todavía no es tuyo';
+        const clave = paredDe(a, b, g), w = E.paredes[clave], ya = (ocup[a + ',' + b] || {})['pared' + g];
+        if (!w || cortada(clave)) return 'Va colgado en una pared alta';
+        if (w.a) return w.a === 'puerta' ? 'Ahí hay una puerta' : 'Ahí hay una ventana';
+        if (ya && ya.n !== sin) return 'Ya hay algo colgado ahí';
+      }
+      const [du, dv] = huella(id, g);
+      if ((du > 1 && E.paredes[`${u + 1},${v},b`]) || (dv > 1 && E.paredes[`${u},${v + 1},a`])) return 'Hay una pared en medio';
+      return '';
+    }
     for (const [a, b] of celdas(id, u, v, g)) {
       if (!mia(a, b)) return 'Ese terreno todavía no es tuyo';
       const o = ocup[a + ',' + b] || {};
@@ -558,6 +639,18 @@ const OBRA = (() => {
         if (mejor) { [fant.u, fant.v] = mejor; pedir(); return; }
       }
     }
+    if (MUEBLES[fant.id].pared) {   // lo de pared se pega a la pared que se señala (sin pared, a la del fondo de esa casilla)
+      const gl = golpe(x, y, ['pared']);
+      let u, v, g;
+      if (gl) { const [a, b, e] = gl.ref.split(','); u = +a; v = +b; g = e === 'b' ? 1 : 0; }
+      else { [u, v] = casillaEntera(x, y); g = E.paredes[paredDe(u, v, 1)] && !E.paredes[paredDe(u, v, 0)] ? 1 : 0; }
+      const [du, dv] = huella(fant.id, g), [wx, wy] = aMundo(x, y);
+      // el grande (2 casillas) queda centrado en el dedo: empieza en esta casilla o en la de antes
+      if (du > 1 && wx < P(u + .5, v)[0] && !cabe(fant.id, u - 1, v, g, fant.n)) u--;
+      else if (dv > 1 && wx > P(u, v + .5)[0] && !cabe(fant.id, u, v - 1, g, fant.n)) v--;
+      else if ((du > 1 || dv > 1) && cabe(fant.id, u, v, g, fant.n) && !cabe(fant.id, u - (du > 1), v - (dv > 1), g, fant.n)) { u -= du > 1; v -= dv > 1; }
+      fant.u = u; fant.v = v; fant.g = g; pedir(); return;
+    }
     const [u, v] = aCasilla(x, y), [du, dv] = huella(fant.id, fant.g);
     fant.u = Math.round(u - du / 2); fant.v = Math.round(v - dv / 2); pedir();
   }
@@ -567,7 +660,8 @@ const OBRA = (() => {
     if (!pagar(PRECIO_OBRA.pintura)) return;
     w.c = opcion.acabado; pedir();
   }
-  function quita(clave) { const w = E.paredes[clave]; if (!w) return; delete E.paredes[clave]; cobrar(PRECIO_OBRA.pared + (w.a ? PRECIO_OBRA[w.a] : 0)); rehacer(); pedir(); }
+  const colgado = clave => E.cosas.some(k => MUEBLES[k.id].pared && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => paredDe(a, b, k.g) === clave));
+  function quita(clave) { const w = E.paredes[clave]; if (!w) return; if (colgado(clave)) { aviso('Primero quita lo que está colgado en esa pared'); return; } delete E.paredes[clave]; cobrar(PRECIO_OBRA.pared + (w.a ? PRECIO_OBRA[w.a] : 0)); rehacer(); pedir(); }
 
   function herrAbajo(x, y) {
     if (fant) { ponerFantasma(x, y); return; }
@@ -616,6 +710,7 @@ const OBRA = (() => {
       if (!g) { aviso('Toca una pared'); return; }
       const w = E.paredes[g.ref];
       if (w.a === opcion.abertura) return;
+      if (colgado(g.ref)) { aviso('Primero quita lo que está colgado en esa pared'); return; }
       empezar(); if (pagar(PRECIO_OBRA[opcion.abertura])) { if (w.a) cobrar(PRECIO_OBRA[w.a]); w.a = opcion.abertura; } terminar();
     } else if ((herr === 'mirar' || herr === 'muebles') && toque) {
       const g = golpe(x, y, ['cosa']);
@@ -762,13 +857,13 @@ const OBRA = (() => {
   }
   function buscarSitio(f) {   // el mueble nuevo sale en el sitio libre más cercano, mejor adentro (sobre piso) que afuera
     let mejor = null, md = Infinity;
-    for (let du = -8; du <= 8; du++) for (let dv = -8; dv <= 8; dv++) {
+    for (const g of MUEBLES[f.id].pared ? [0, 1] : [f.g]) for (let du = -8; du <= 8; du++) for (let dv = -8; dv <= 8; dv++) {
       const u = f.u + du, v = f.v + dv;
-      if (cabe(f.id, u, v, f.g, f.n)) continue;
-      const d = du * du + dv * dv + (celdas(f.id, u, v, f.g).every(([a, b]) => E.pisos[a + ',' + b]) ? 0 : 1000);
-      if (d < md) { md = d; mejor = [u, v]; }
+      if (cabe(f.id, u, v, g, f.n)) continue;
+      const d = du * du + dv * dv + (celdas(f.id, u, v, g).every(([a, b]) => E.pisos[a + ',' + b]) ? 0 : 1000);
+      if (d < md) { md = d; mejor = [u, v, g]; }
     }
-    if (mejor) [f.u, f.v] = mejor;
+    if (mejor) [f.u, f.v, f.g] = mejor;
     pedir();
   }
   function siguienteGiro(id, u, v, g, n) {
@@ -862,7 +957,7 @@ const OBRA = (() => {
     caja: () => { ponerCaja(); revisarSillas(); },   // el reloj de inicio.js las pone al día cada segundo (monedas y clientes)
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0]),
-    prueba: { aPantalla, zoomEn, fantasma: () => fant, herramienta: () => herr },   // para las pruebas automáticas
+    prueba: { aPantalla, zoomEn, fantasma: () => fant, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); } },   // para las pruebas automáticas
   };
 })();
 // Nombres de antes (los usan otros archivos y las pruebas)

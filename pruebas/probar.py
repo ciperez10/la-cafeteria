@@ -340,6 +340,33 @@ def p_logros(b, url):
     c.close()
 
 
+def p_pared(b, url):
+    """Cosas de pared: van en paredes altas, nunca en puerta o ventana ni dos en la misma; los clientes de la fila están en la cafetería."""
+    c, pg = abrir(b, url, TELEFONO)
+    pg.evaluate(CERRAR)
+    r = pg.evaluate("""() => { S.obra = obraNueva(); const cab = OBRA.prueba.cabe, E = S.obra, bien = { 0: [], 1: [] }, por = {};
+        for (const k of Object.keys(E.paredes)) { const [u, v, e] = k.split(','), g = e === 'b' ? 1 : 0, x = cab('cuadro', +u, +v, g);
+          if (!x) bien[g].push([+u, +v]); else por[x] = (por[x] || 0) + 1; }
+        return { g0: bien[0].length, g1: bien[1].length, por, uno: bien[0][0] }; }""")
+    assert r['g0'] > 0 and r['g1'] > 0, r
+    assert 'Ahí hay una ventana' in r['por'] and 'Va colgado en una pared alta' in r['por'], r
+    u, v = r['uno']
+    r = pg.evaluate("""([u, v]) => { S.obra.cosas.push({ n: 50, id: 'bocina', u, v, g: 0, e: 0 }); S.obra = JSON.parse(JSON.stringify(S.obra));
+        return [OBRA.prueba.cabe('cuadro', u, v, 0), OBRA.prueba.cabe('bocina', u, v, 0, 50), OBRA.prueba.cabe('cuadro', u, v + 3, 0)]; }""", [u, v])
+    assert r[0] == 'Ya hay algo colgado ahí' and r[1] == '' and r[2] != '', r
+    # Clientes de la fila: Don Pedro (tiene dibujo sentado) en la silla; el Capitán de pie frente al mostrador
+    r = pg.evaluate("""() => { const q = id => CLIENTES.findIndex(c => c.id === id);
+        S.pedidos = [{ items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q('cliente_2') }, { items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q('capitan') }];
+        S.obra.cosas.push({ n: 60, id: 'mostrador', u: 12, v: 18, g: 0, e: 0 }, { n: 61, id: 'mesa_cuadrada', u: 13, v: 20, g: 0, e: 0 }, { n: 62, id: 'silla', u: 13, v: 19, g: 0, e: 0 });
+        S.obra = JSON.parse(JSON.stringify(S.obra)); const e = OBRA.prueba.quienEsta();
+        return { silla: [...e.sillas], pie: e.pie.map(([s, u, v]) => [s.id, u, v]) }; }""")
+    assert len(r['silla']) == 1 and r['silla'][0][1] > 0, r
+    assert len(r['pie']) == 1 and r['pie'][0][0] == 'capitan', r
+    pg.evaluate("() => { $('app').classList.add('cafe'); OBRA.centrar(); }"); pg.wait_for_timeout(600)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_ofertas(b, url):
     """Ofertas del día en la tienda: salen de las cadenas de tus generadores, se compran con diamantes, van a la caja de regalos y no cambian en el día."""
     c, pg = abrir(b, url, TELEFONO)
@@ -494,6 +521,7 @@ PRUEBAS = [
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Tienda: ofertas del día con diamantes', p_ofertas),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
+    ('Cosas de pared y clientes de la fila en la cafetería', p_pared),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
 
