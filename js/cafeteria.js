@@ -301,7 +301,23 @@ const OBRA = (() => {
     const um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
     poly([P(um, v0 + .45, h), P(u1 - .45, vm, h), P(um, v1 - .45, h), P(u0 + .45, vm, h)], sombra(cc, -.3));
   }
-  function dibujarCosa(k) { const [du, dv] = huella(k.id, k.g); (MUEBLES[k.id].foto ? dFoto : DIB[k.id])(Object.assign({}, k, { du, dv, h0: k.h0 || 0 })); }
+  function dibujarCosa(k) {
+    const [du, dv] = huella(k.id, k.g), dib = MUEBLES[k.id].foto ? dFoto : DIB[k.id], kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
+    const t = brota && brota.n === k.n ? (performance.now() - brota.t0) / 420 : 1;
+    if (t >= 1) return dib(kk);
+    // Recién puesto (v2.71): sale del piso con un rebote (crece, se pasa un poquito y se asienta), estirándose al subir
+    const [x, y] = P(k.u + du / 2, k.v + dv / 2, kk.h0), q = t - 1, u = 1 + 3.5 * q * q * q + 2.5 * q * q, s = .55 + .45 * u, e = Math.sin(t * Math.PI) * .09;
+    c.save(); c.translate(x, y); c.scale(s * (1 - e * .6), s * (1 + e)); c.translate(-x, -y); dib(kk); c.restore(); pedir();
+  }
+  // El mueble que se acaba de poner o mover: rebota (dibujarCosa) y suelta brillos donde quedó
+  let brota = null;
+  function brotar(n) {
+    const k = porN[n]; if (!k) return;
+    brota = { n, t0: performance.now() }; pedir();
+    const [du, dv] = huella(k.id, k.g), b = cv.getBoundingClientRect(), f = b.width / ancho, w = 46 * cam.z * f;
+    const [x, y] = aPantalla(k.u + du / 2, k.v + dv / 2, (k.h0 || 0) + Math.min(MUEBLES[k.id].alto, 1.4) / 2);
+    chispas(-1, { left: b.left + x * f - w / 2, top: b.top + y * f - w / 2, width: w, height: w });
+  }
   const altoBase = k => { const o = ocup[k.u + ',' + k.v]; return o && o.normal ? MUEBLES[o.normal.id].sup || 0 : 0; };
   function golpeCosa(k) { const d = MUEBLES[k.id], [du, dv] = huella(k.id, k.g), h0 = d.encima ? altoBase(k) : 0; return envoltura(esquinas(k.u, k.u + du, k.v, k.v + dv, h0, h0 + Math.max(d.alto, .3))); }
 
@@ -811,9 +827,9 @@ const OBRA = (() => {
       const por = cabe(fant.id, fant.u, fant.v, fant.g, fant.n);
       if (por) { SON.error(); aviso(por); return; }
       empezar();
-      if (fant.n) { Object.assign(porN[fant.n], { u: fant.u, v: fant.v, g: fant.g, e: fant.e }); const n = fant.n; fant = null; terminar(); sel = n; pintarPanel(); return; }
+      if (fant.n) { Object.assign(porN[fant.n], { u: fant.u, v: fant.v, g: fant.g, e: fant.e }); const n = fant.n; fant = null; terminar(); sel = n; pintarPanel(); brotar(n); return; }
       if (!pagar(MUEBLES[fant.id].precio)) return terminar();
-      E.cosas.push({ n: E.sig++, id: fant.id, u: fant.u, v: fant.v, g: fant.g, e: fant.e }); fant = null; SON.une(); terminar();   // vuelve el catálogo
+      E.cosas.push({ n: E.sig++, id: fant.id, u: fant.u, v: fant.v, g: fant.g, e: fant.e }); fant = null; SON.une(); terminar(); brotar(E.sig - 1);   // vuelve el catálogo
     } else if (a === 'listo') { fant = null; opcion.mueble = null; pintarPanel(); }
     else if (sel != null) {
       const k = porN[sel];

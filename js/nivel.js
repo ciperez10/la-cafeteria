@@ -30,12 +30,20 @@ function ajustarPremio() {
 addEventListener('resize', ajustarPremio);
 $('premio').addEventListener('click', e => {
   if (!e.target.closest('.recoger')) return;
+  // Los premios salen volando de la ventana (v2.71): la energía y los diamantes a su contador, lo demás a la caja de regalos
+  const casillas = [...$('premio').querySelectorAll('.nvPremio')].map(x => ({ r: x.getBoundingClientRect(), html: x.querySelector('.pic')?.outerHTML || '' }));
+  const n = S.premios;
   for (let nv = S.nivel - S.premios + 1; S.premios > 0; S.premios--, nv++) {
     S.energia += ENERGIA_POR_NIVEL; S.diamantes += DIAMANTES_POR_NIVEL;
     S.regalos.push(...regalosDeNivel(nv, true));
   }
   $('premio').classList.remove('ver'); SON.une(); dibujar();
-  aviso('Tus regalos están arriba a la izquierda 🎁<br>Tócalos para sacarlos');
+  if (casillas.length >= 2) { recursoVuela('energia', ENERGIA_POR_NIVEL * n, casillas[0].r); recursoVuela('diamantes', DIAMANTES_POR_NIVEL * n, casillas[1].r); }
+  // (en la cafetería la caja de regalos no se ve: van al botón que lleva al tablero)
+  const destino = [$('regalos'), $('batidorBtn')].find(el => el.getBoundingClientRect().width), caja = destino && destino.getBoundingClientRect();
+  if (caja) casillas.slice(2).forEach((x, k) => vuela(x.html, x.r, caja, { dur: 620, arco: 90, tam: 44, retraso: 150 + k * 110 })
+    .then(() => destino.animate([{ scale: '1' }, { scale: '1.2' }, { scale: '1' }], { duration: 240, easing: 'ease-out' })));
+  aviso(enCafe() ? 'Tus regalos te esperan en el tablero 🎁<br>Toca el batidor para ir' : 'Tus regalos están arriba a la izquierda 🎁<br>Tócalos para sacarlos');
 });
 $('guia').addEventListener('click', e => { if (e.target.closest('.ok')) guia('ok'); });
 // Cada toque a la caja de regalos pone uno en el tablero
