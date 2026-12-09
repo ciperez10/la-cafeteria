@@ -118,7 +118,7 @@ Todo lo del perrito está en `MASCOTA`, en `config.js`:
 - **Cómo crece:** `etapas` (nombre, crianza `xp` y días que necesita, tamaño en la cafetería `alto` en metros y premio al crecer).
 - **Premios del día por cuidarlo:** `huesitos` (cuántos huesitos y qué premio).
 
-Sus dibujos se llaman `perro_<etapa>_feliz` y `perro_<etapa>_triste` (etapa del 1 al 4); mientras no estén, se ve un emoji. Los iconos de su ventana: `icono_pancita`, `icono_carino` e `icono_huesito`.
+Sus dibujos se llaman `perro_<etapa>_feliz` y `perro_<etapa>_triste` (etapa del 1 al 4). Salen de Blender (`taller/personajes/perrita/`) y van a 384 px de alto como WebP, sin pasarlos por `dibujos.py`, que los achicaría. Después corre `python herramientas/dibujos.py` para rearmar la lista. Si falta uno, se ve un emoji. Los iconos de su ventana: `icono_pancita`, `icono_carino` e `icono_huesito`.
 
 ### Cambiar tamaños en el teléfono o el iPad
 En `css/clientes.css`, busca **«Teléfono:»** o **«iPad:»**. Ahí están juntas las medidas de clientes, bandejas y tarjetas de cada aparato. El tablero se ajusta solo (`medir()` en `js/nivel.js`).
