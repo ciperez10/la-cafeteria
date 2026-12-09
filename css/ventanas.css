@@ -10,13 +10,14 @@
 #panel .sub{color:var(--madera);font-weight:600;font-size:14px;margin-bottom:10px}
 #panel .cerrar{position:absolute;right:-18px;top:-36px;z-index:3;background:url(../imagenes/boton_cerrar.webp) center/100% 100%;color:transparent;border:0;border-radius:50%;width:36px;height:36px;font-size:0;cursor:pointer;padding:0;filter:drop-shadow(0 2px 2px #0004)}
 #panel .grilla{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
-#panel .paso{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#d8f3ef;border-radius:14px;padding:5px;font-size:38px;box-shadow:inset 0 -3px 0 #0000000f}
+#panel .paso{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#d8f3ef;border-radius:14px;padding:2px;font-size:38px;box-shadow:inset 0 -3px 0 #0000000f}
 #panel .paso:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:20px;color:#7cc8bf;font-weight:700}
-#panel .paso .pic{height:82%;filter:drop-shadow(2px 3px 2px #00000059)}
+#panel .paso .pic{height:100%;filter:drop-shadow(2px 3px 2px #00000059)}
+#panel .paso .pic img{scale:1.14}   /* v2.83: el dibujo llena casi toda la casilla (los dibujos traen su margen transparente) */
 #panel .paso .n{display:none}
 #panel .paso.actual{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--turq);background:#eafffb}
 #panel .paso.oculto{background:var(--arena2);color:#fff;font-weight:700}
-#panel .paso.oculto .pic{font-size:30px;filter:none;color:#c9a77c}
+#panel .paso.oculto .pic{font-size:40px;filter:none;color:#c9a77c}
 #panel .origen{margin-top:14px;border-top:2px dashed #e7d3b3;padding-top:10px;font-weight:600;color:var(--madera);font-size:13px}
 #panel .origen .gen{display:inline-flex;align-items:center;background:#cdf3f8;border-radius:14px;padding:6px;margin-top:6px}
 #panel .origen .gen .pic{width:56px;height:56px;font-size:42px}

@@ -130,7 +130,10 @@ def p_pedidos(b, url):
       return { caro: Math.round(caro), sinFacil, mitad: ENERGIA_MAX / 2 }; }""")
     assert d['caro'] <= d['mitad'] * 1.1, f"hay pedidos que cuestan {d['caro']} de energía (la barra llena es {d['mitad'] * 2})"
     assert d['sinFacil'] == 0, d
-    # El colmado (v2.82) solo da harina/pan y papas, sin extras; al mejorarlo da nivel 1 y 2 de las dos
+    # Ningún generador suelta energía, cajas sorpresa ni monedas (v2.83), solo comidas
+    extras = pg.evaluate("() => Object.keys(GENERADORES).flatMap(id => tablaGenerador(id).filter(x => !x.c).map(x => id + ':' + x.id))")
+    assert not extras, extras
+    # El colmado (v2.82) da harina/pan y papas; al mejorarlo da nivel 1 y 2 de las dos
     t = pg.evaluate("() => [4, 5, 9].map(n => tablaGenerador('colmado_' + n).map(x => x.id || x.c + '_' + x.obj[0]).sort().join(' '))")
     assert t == ['pan_1 papas_1', 'pan_1 pan_2 papas_1 papas_2', 'pan_1 pan_2 pan_3 pan_4 papas_1 papas_2 papas_3 papas_4'], t
     c.close()
