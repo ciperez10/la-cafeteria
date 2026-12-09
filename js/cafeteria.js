@@ -94,6 +94,7 @@ const OBRA = (() => {
     for (let u = 0; u < PAR * TER_U; u++) for (let v = 0; v < PAR * TER_V; v++) if (!visto.has(u + ',' + v)) interior.add(u + ',' + v);
     altas = Object.keys(E.paredes).filter(clave => !cortada(clave) && E.paredes[clave].a !== 'ventanal').map(clave => ({ k: ordenPared(clave), pol: golpePared(clave, ALTO_PARED) }));
     majo = lugarMajo();
+    if (perro && !libreP(perro.u, perro.v)) perro = null;   // el perrito: si donde estaba ya no se puede, vuelve junto a Majo
   }
   // Majo se para detrás del mostrador; si detrás no se puede (pared, otro mueble o terreno que no es tuyo), a un lado del mostrador.
   // Si no hay mostrador, en el cuartico. Nunca donde una pared la tape
@@ -345,6 +346,44 @@ const OBRA = (() => {
   const firmaDe = t => { const q = quienEsta(t); return encargado() + '|' + [...q.sillas].join(';') + '|' + q.pie.map(([s, u, v]) => s.id + u + ',' + v).join(); };
   // El reloj de inicio.js pregunta cada segundo: si alguien llegó o se fue, se vuelve a pintar
   function revisarSillas() { if (enCafe() && E && firmaDe(Date.now()) !== firmaSillas) pedir(); }
+  // ---------- El perrito (v3.13, js/mascota.js): pasea por tus terrenos saltando de una casilla a la de al lado ----------
+  // Si está en el piso de la cafetería, se queda adentro; triste no se mueve. Sin su dibujo todavía, se ve el emoji
+  let perro = null;   // { u, v, de: [u, v] (de dónde saltó), t0 (cuándo), sig (próximo salto), mira (1 a la derecha, -1 a la izquierda) }
+  const perroImgs = {};
+  const libreP = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !(majo && majo[0] === u && majo[1] === v);
+  function lugarPerro() {
+    if (majo) for (const [du, dv] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const u = majo[0] + du, v = majo[1] + dv; if (libreP(u, v) && !paredEntre(majo[0], majo[1], u, v)) return [u, v]; }
+    for (const k of Object.keys(E.pisos)) { const [u, v] = k.split(',').map(Number); if (libreP(u, v)) return [u, v]; }
+    return null;
+  }
+  function pasoPerro(ahora) {
+    if (!perro) { const p = lugarPerro(); if (!p) return null; perro = { u: p[0], v: p[1], de: p, t0: 0, sig: ahora + 2000, mira: 1 }; }
+    if (ahora >= perro.sig && !quieto() && humorPerro() !== 'triste') {
+      const adentro = E.pisos[perro.u + ',' + perro.v];
+      const op = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([du, dv]) => [perro.u + du, perro.v + dv])
+        .filter(([u, v]) => libreP(u, v) && !paredEntre(perro.u, perro.v, u, v) && (!adentro || E.pisos[u + ',' + v]));
+      if (op.length) {
+        const [u, v] = op[Math.floor(Math.random() * op.length)];
+        perro.de = [perro.u, perro.v]; perro.u = u; perro.v = v; perro.t0 = ahora; perro.mira = u - v >= perro.de[0] - perro.de[1] ? 1 : -1;
+      }
+      perro.sig = ahora + 1800 + Math.random() * 3000;
+    }
+    const a = Math.min(1, (ahora - perro.t0) / 450);
+    return { u: perro.de[0] + (perro.u - perro.de[0]) * a + .5, v: perro.de[1] + (perro.v - perro.de[1]) * a + .5, h: Math.sin(Math.PI * a) * .12 };
+  }
+  const altoPerro = () => MASCOTA.etapas[S.mascota.etapa].alto * M / .8;   // el dibujo es un poco más alto que el perrito (orejas, margen)
+  // Dónde se puede tocar: un poco más grande que el dibujo (es chiquito para el dedo)
+  function polPerro(x) { const al = altoPerro(), m = M * .3, [px, py] = P(x.u, x.v, x.h); return [[px - al * .4 - m, py - al - m], [px + al * .4 + m, py - al - m], [px + al * .4 + m, py + m], [px - al * .4 - m, py + m]]; }
+  function dPerro(x) {
+    const triste = humorPerro() === 'triste', id = `perro_${S.mascota.etapa + 1}_${triste ? 'triste' : 'feliz'}`, al = altoPerro(), [px, py] = P(x.u, x.v), [, py2] = P(x.u, x.v, x.h);
+    c.beginPath(); c.ellipse(px, py, al * .3, al * .12, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(60,40,20,.18)'; c.fill();
+    if (!(id in perroImgs)) { const src = archivoDe(id); perroImgs[id] = src ? Object.assign(new Image(), { onload: pedir, src }) : null; }
+    const img = perroImgs[id];
+    c.save(); c.translate(px, py2); if (perro.mira < 0) c.scale(-1, 1);
+    if (img && img.complete && img.naturalWidth) { const w = al * img.naturalWidth / img.naturalHeight; c.drawImage(img, -w / 2, -al, w, al); }
+    else { c.font = `${Math.round(al * .75)}px serif`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillStyle = '#000'; c.fillText(triste ? '🥺' : '🐶', 0, 0); }
+    c.restore();
+  }
   // Un cliente sentado: su dibujo ya trae la silla
   function sentar(k) {
     const s = SENTADOS[k.sentado - 1];
@@ -582,6 +621,10 @@ const OBRA = (() => {
     for (const x of dePie(esta.pie, ahora)) {   // los clientes de la fila que esperan de pie
       if (x.al < 1) funde = true;
       if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
+    }
+    if (S.mascota && ag > 0) {   // el perrito
+      const x = pasoPerro(ahora);
+      if (x) lista.push({ k: x.u + x.v + .01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; dPerro(x); c.globalAlpha = g0; }, g: { tipo: 'perro', pol: polPerro(x) } });
     }
     for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, f: () => dMundo('palmera', forma, 0, u, v, 0, espejo) });
     for (const [u, v, t] of FLORES) if (!mia(u, v)) lista.push({ k: u + v, o: 1, f: () => dMundo('flores_silvestres', t, 0, u, v) });
@@ -942,7 +985,7 @@ const OBRA = (() => {
     mostrarCosto();
     if (fant) { if (toque && !agarre) ponerFantasma(x, y, true); agarre = null; pedir(); return; }
     if (abre) { if (toque && !agarre) llevarAbre(x, y); agarre = null; pedir(); return; }
-    if (!herr) return;
+    if (!herr) { if (toque && golpe(x, y, ['perro'])) { SON.toc(); abrirPerro(); } return; }   // mirando: tocar al perrito abre su Tamagotchi
     const t = toque && letreros.find(l => Math.abs(x - l.x) <= l.w / 2 && Math.abs(y - l.y) <= 15);   // el 🏷️ de un terreno se toca con cualquier herramienta
     if (t) { arrastre = null; if (foto) terminar(); preguntarTerreno(t.k, t.f); pedir(); return; }
     if (herr === 'piso' && arrastre) { const r = arrastre.rect; arrastre = null; ponerPiso(r); }
@@ -1336,13 +1379,13 @@ const OBRA = (() => {
   }
   return {
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
-    centrar, cuanto, entrar, salir, comprarTerreno, deshacer,
+    centrar, cuanto, entrar, salir, comprarTerreno, deshacer, pedir,
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
     caja: () => { ponerCaja(); revisarSillas(); },   // el reloj de inicio.js las pone al día cada segundo (monedas y clientes)
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
+    prueba: { perro: () => perro && { u: perro.u, v: perro.v }, tipoEn: (x, y) => { const g = golpe(x, y, ['perro', 'cosa', 'pared']); return g && g.tipo; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };
 })();
 // Nombres de antes (los usan otros archivos y las pruebas)
