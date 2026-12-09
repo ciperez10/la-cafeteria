@@ -389,6 +389,17 @@ def p_pared(b, url):
     assert r['g0'] > 0 and r['g1'] > 0, r
     assert 'Ahí hay una ventana' in r['por'] and 'Va colgado en una pared alta' in r['por'], r
     u, v = r['uno']
+    # v3.07: la pared solo se baja si detrás hay un cuarto cerrado. Con una terraza de piso detrás de la pared del fondo, sigue alta
+    # (se ve lo colgado); si la terraza se cierra con paredes, ahí sí se baja. La del frente (con el cuarto detrás) siempre bajita
+    r = pg.evaluate("""() => { const { u0, u1, v0, v1 } = CUARTO, E = obraNueva(); S.obra = E; const b = OBRA.prueba.baja, r = {};
+        for (let u = u0; u < u1; u++) E.pisos[u + ',' + (v0 - 1)] = 'terracota';
+        S.obra = JSON.parse(JSON.stringify(E)); r.fondo = b(`${u0},${v0},a`); r.frente = b(`${u0},${v1},a`);
+        r.cuadro = OBRA.prueba.cabe('cuadro', u0, v0, 0) || '';
+        const C = JSON.parse(JSON.stringify(S.obra));
+        for (let u = u0; u < u1; u++) C.paredes[`${u},${v0 - 1},a`] = { c: 'crema' };
+        C.paredes[`${u0},${v0 - 1},b`] = { c: 'crema' }; C.paredes[`${u1},${v0 - 1},b`] = { c: 'crema' };
+        S.obra = C; r.cerrada = b(`${u0},${v0},a`); S.obra = obraNueva(); return r; }""")
+    assert r == {'fondo': False, 'frente': True, 'cuadro': '', 'cerrada': True}, r
     # Ventanas 3D: la del cuartico se ve con su imagen (cada color en g0 y g1) y se baja al abrir
     r = pg.evaluate("""() => ({ fotos: Object.keys(VENTANAS).every(id => FOTOS[id] && FOTOS[id].colores.every(col => [0, 1].every(g => DIBUJOS['m3d_' + id + '_' + col + '_g' + g]))),
         puestas: OBRA.fotosPuestas().filter(n => n.startsWith('m3d_ventana_')).length })""")

@@ -50,8 +50,9 @@ const OBRA = (() => {
   const mia = (u, v) => mias.has(Math.floor(u / PAR) + ',' + Math.floor(v / PAR)) && u >= 0 && v >= 0 && u < PAR * TER_U && v < PAR * TER_V;
   // Las dos casillas que separa una pared: 'u,v,a' corre a lo largo de u (entre v-1 y v); 'u,v,b' a lo largo de v (entre u-1 y u)
   const ladosPared = clave => { const [a, b, e] = clave.split(','), u = +a, v = +b; return e === 'a' ? [[u, v - 1], [u, v]] : [[u - 1, v], [u, v]]; };
-  // Una pared se ve bajita si lo que tapa (la casilla de atrás) es parte de un cuarto o tiene piso
-  const cortada = clave => { const [[u, v]] = ladosPared(clave); return !!E.pisos[u + ',' + v] || interior.has(u + ',' + v); };
+  // Una pared se ve bajita solo si lo que tapa (la casilla de atrás) es parte de un cuarto cerrado (v3.07; antes también si tenía piso,
+  // y la pared del fondo con una terraza detrás se bajaba y no se veía lo colgado en ella)
+  const cortada = clave => { const [[u, v]] = ladosPared(clave); return interior.has(u + ',' + v); };
   const ordenPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? +a + .5 + +b : +a + +b + .5; };   // orden de dibujo
   // ¿Lo tapa una pared alta que se dibuja delante? (por ejemplo, por fuera del cuarto, detrás de la pared del fondo)
   function tapada(u, v, h, orden) { const [x, y] = P(u, v, h); return altas.some(w => w.k > orden && dentro(w.pol, x, y)); }
@@ -1317,7 +1318,7 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
+    prueba: { aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };
 })();
 // Nombres de antes (los usan otros archivos y las pruebas)
