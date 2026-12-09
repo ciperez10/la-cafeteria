@@ -513,9 +513,9 @@ def p_caja(b, url):
     r = pg.evaluate("""() => { const ms = CAJA_CAFE.horas * 3600e3 / (CAJA_CAFE.base + CAJA_CAFE.porAsiento);
         S.obra.cajaT = Date.now() - 3.5 * ms; OBRA.caja(); $('cajaCafe').click(); return { monedas: S.monedas, resto: Math.round((Date.now() - S.obra.cajaT) / ms * 10) / 10 }; }""")
     assert r == {'monedas': 100 + tope + 3, 'resto': .5}, r
-    # Construyendo no se ve
+    # Construyendo no se ve (se esconde en el siguiente cuadro: en GitHub a veces se preguntaba antes y fallaba sin mensaje)
     pg.evaluate("() => OBRA.entrar('muebles')")
-    assert pg.evaluate("() => getComputedStyle($('cajaCafe')).display") == 'none'
+    pg.wait_for_function("() => getComputedStyle($('cajaCafe')).display === 'none'", timeout=5000)
     # Construyendo, las personas se desvanecen (las sillas quedan vacías) y vuelven al terminar
     # (se espera a que termine de desvanecerse: en GitHub el primer cuadro a veces llega tarde y 0,5 s fijos no alcanzaban)
     pg.wait_for_function("() => OBRA.prueba.gente() === 0", timeout=5000)
