@@ -887,7 +887,7 @@ const OBRA = (() => {
   function herrMueve(x, y) {
     if (fant && agarre) { ponerFantasma(x + agarre[0], y + agarre[1], true); return; }
     if (abre && agarre) { llevarAbre(x + agarre[0], y + agarre[1]); return; }
-    if (fant || abre || !herr || herr === 'mirar' || ((herr === 'muebles' || herr === 'puertas') && gesto.movido)) {   // pasear
+    if (fant || abre || !herr || herr === 'mirar' || herr === 'obra' || ((herr === 'muebles' || herr === 'puertas') && gesto.movido)) {   // pasear
       cam.x = gesto.cam0.x + x - gesto.x0; cam.y = gesto.cam0.y + y - gesto.y0; pedir(); return;
     }
     if (arrastre && arrastre.rect) {
@@ -929,7 +929,7 @@ const OBRA = (() => {
       const w = E.paredes[g.ref]; SON.toc();
       abre = w.a ? { a: w.a, e: w.e || 0, clave: g.ref, de: g.ref } : { a: opcion.abertura, e: 0, clave: g.ref, de: null };
       sel = null; pintarPanel(); pedir(); return;
-    } else if ((herr === 'mirar' || herr === 'muebles') && toque) {
+    } else if ((herr === 'mirar' || herr === 'muebles' || herr === 'obra') && toque) {
       const g = golpe(x, y, ['cosa']);
       if (g) {   // tocar un mueble ya puesto: se levanta para moverlo, con su anillo de botones (si tiene algo encima, solo se marca)
         const k = porN[g.ref]; SON.toc();
@@ -970,10 +970,12 @@ const OBRA = (() => {
   }
 
   // ---------- Pantalla: herramientas, panel de abajo, lo de arriba ----------
-  const HERR = [
-    ['mirar', '✋', 'Mirar'], ['pared', '🧱', 'Pared'], ['puertas', '🚪', 'Puertas'], ['pintar', '🖌️', 'Pintar'],
-    ['piso', '🟫', 'Piso'], ['muebles', '🛋️', 'Muebles'], ['quitar', '🧹', 'Quitar'],
-  ];
+  // v3.03: cuatro herramientas. Obra junta Pared, Puertas, Pintar y Piso: primero salen esas cuatro (como las categorías de Muebles)
+  // y al tocar una, sus tarjetas con ‹ para volver. Por dentro `herr` sigue siendo la de esa parte ('pared', 'puertas', 'pintar' o 'piso');
+  // 'obra' es cuando se ven las cuatro (ahí, como con Mirar, se pasea y se toca un mueble o una puerta para moverlo)
+  const HERR = [['mirar', '✋', 'Mirar'], ['obra', '🧱', 'Obra'], ['muebles', '🛋️', 'Muebles'], ['quitar', '🧹', 'Quitar']];
+  const PARTES_OBRA = [['pared', 'Pared', 'ac:crema'], ['puertas', 'Puertas y ventanas', 'ab:ventana'], ['pintar', 'Pintura', 'ac:coral'], ['piso', 'Piso', 'pi:madera']];
+  const deObra = h => h === 'obra' || PARTES_OBRA.some(x => x[0] === h);
   const PISTAS = {
     mirar: 'Arrastra para pasear · dos dedos para acercar · toca un mueble para cambiarlo · toca un 🏷️ para comprar terreno',
     pared: `Arrastra por las rayas para levantar paredes (${PRECIO_OBRA.pared} ${monedaT()} el metro)`,
@@ -1007,7 +1009,7 @@ const OBRA = (() => {
   $('obraHerr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SON.toc(); elegirHerr(b.dataset.h); } });
   function elegirHerr(h) {
     herr = h; sel = null; fant = null; abre = null; arrastre = null; opcion.mueble = null; opcion.cat = null;
-    for (const b of $('obraHerr').children) b.classList.toggle('si', b.dataset.h === h);
+    for (const b of $('obraHerr').children) b.classList.toggle('si', b.dataset.h === (deObra(h) ? 'obra' : h));
     pintarPanel(); pedir();
     // Cómo se quita o se cambia lo que ya está puesto (una vez por visita)
     if (h === 'muebles' && E.cosas.length && !dijoQuitar) { dijoQuitar = true; aviso('Toca un mueble que ya pusiste<br>para moverlo, girarlo o quitarlo 🗑️'); }
@@ -1028,18 +1030,26 @@ const OBRA = (() => {
         `<span class="pista">${fant ? 'Arrastra para moverlo · <b>✓</b> para dejarlo ahí' : 'Tiene algo encima: quítalo para moverlo'}</span>`;
       return;
     }
+    // Obra (v3.03): las cuatro partes como las categorías de Muebles; dentro de cada una, ‹ vuelve
+    if (herr === 'obra') {
+      const cuantas = { pared: 0, puertas: Object.keys(NOMBRE_ABRE).length, pintar: ACABADOS.length, piso: PISOS.length };
+      p.innerHTML = PARTES_OBRA.map(([id, n, mi]) => `<button class="cat" data-ob="${id}"><canvas width="128" height="128" data-mi="${mi}"></canvas><b>${n}</b>${cuantas[id] ? `<small>${cuantas[id]}</small>` : ''}</button>`).join('');
+      p.querySelectorAll('canvas').forEach(miniatura);
+      return;
+    }
+    const volver = deObra(herr) ? `<button class="volver" data-ob="" title="Volver a Obra"><b>‹</b><span>${PARTES_OBRA.find(x => x[0] === herr)[1]}</span></button>` : '';
     // Puertas, pintura, piso y pared (v2.92): tarjetas como las de los muebles, con un pedacito de pared o de piso dibujado
     if (herr === 'puertas') {
-      p.innerHTML = Object.entries(NOMBRE_ABRE).map(([id, n]) => carta(`data-ab="${id}"`, opcion.abertura === id, 'ab:' + id, n, mo(PRECIO_OBRA[id]))).join('') +
+      p.innerHTML = volver + Object.entries(NOMBRE_ABRE).map(([id, n]) => carta(`data-ab="${id}"`, opcion.abertura === id, 'ab:' + id, n, mo(PRECIO_OBRA[id]))).join('') +
         '<span class="pista corta">Elige una y muévela a la pared · toca una puesta para moverla</span>';
     } else if (herr === 'pintar') {
-      p.innerHTML = ACABADOS.map(a => carta(`data-ac="${a.id}"`, opcion.acabado === a.id, 'ac:' + a.id, a.nombre, mo(PRECIO_OBRA.pintura) + '<small>/m</small>')).join('') +
+      p.innerHTML = volver + ACABADOS.map(a => carta(`data-ac="${a.id}"`, opcion.acabado === a.id, 'ac:' + a.id, a.nombre, mo(PRECIO_OBRA.pintura) + '<small>/m</small>')).join('') +
         '<span class="pista corta">Toca o arrastra sobre las paredes</span>';
     } else if (herr === 'piso') {
-      p.innerHTML = PISOS.map(x => carta(`data-pi="${x.id}"`, opcion.piso === x.id, 'pi:' + x.id, x.nombre, mo(PRECIO_OBRA.piso) + '<small>/m²</small>')).join('') +
+      p.innerHTML = volver + PISOS.map(x => carta(`data-pi="${x.id}"`, opcion.piso === x.id, 'pi:' + x.id, x.nombre, mo(PRECIO_OBRA.piso) + '<small>/m²</small>')).join('') +
         carta('data-pi="quitar"', opcion.piso === 'quitar', 'pi:quitar', 'Quitar piso', 'Gratis') + '<span class="pista corta">Arrastra sobre tu terreno para cubrirlo</span>';
     } else if (herr === 'pared') {
-      p.innerHTML = carta('data-h2="pared"', true, 'ac:crema', 'Pared', mo(PRECIO_OBRA.pared) + '<small>/m</small>') + '<span class="pista corta">Arrastra por las rayas para levantar paredes</span>';
+      p.innerHTML = volver + carta('data-h2="pared"', true, 'ac:crema', 'Pared', mo(PRECIO_OBRA.pared) + '<small>/m</small>') + '<span class="pista corta">Arrastra por las rayas para levantar paredes</span>';
     } else if (herr === 'muebles') {
       // Primero las categorías; dentro, primero lo que ya se puede comprar (lo que abre una tarea sale con candado)
       const cat = CATS.find(x => x.id === opcion.cat);
@@ -1089,6 +1099,7 @@ const OBRA = (() => {
     if (b.dataset.ab) { opcion.abertura = b.dataset.ab; sel = null; sacarAbre(b.dataset.ab); pintarPanel(); }   // como un mueble: sale en una pared para moverla y ✓
     else if (b.dataset.ac) { opcion.acabado = b.dataset.ac; pintarPanel(); }
     else if (b.dataset.pi) { opcion.piso = b.dataset.pi; pintarPanel(); }
+    else if ('ob' in b.dataset) { elegirHerr(b.dataset.ob || 'obra'); $('obraPanel').scrollLeft = 0; }
     else if ('cat' in b.dataset) { opcion.cat = b.dataset.cat || null; pintarPanel(); $('obraPanel').scrollLeft = 0; }
     else if (b.dataset.mu) {   // elegir un mueble: aparece en el sitio libre más cercano al medio de la pantalla, para arrastrarlo
       const id = b.dataset.mu;
