@@ -145,6 +145,14 @@ const OBRA = (() => {
     }
     return si;
   }
+  // Dentro del polígono o a menos de r de su borde
+  function cerca(pol, x, y, r) {
+    if (dentro(pol, x, y)) return true;
+    return pol.some(([ax, ay], i) => {
+      const [bx, by] = pol[(i + 1) % pol.length], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(x - ax - t * dx, y - ay - t * dy) < r;
+    });
+  }
   function persona(s, uc, vc, pose, voltear) {
     if (!s.img) { s.img = new Image(); s.img.onload = pedir; s.img.src = archivoDe('cuerpo_' + s.id); }
     if (!s.img.complete || !s.img.naturalWidth) return;
@@ -636,37 +644,76 @@ const OBRA = (() => {
     z = Math.max(.3, Math.min(3, z)); const [wx, wy] = aMundo(x, y);
     cam.z = z; cam.x = x - wx * z; cam.y = y - wy * z; pedir();
   }
-  cv.addEventListener('pointerdown', e => {
-    if (!S) return; al();
-    cv.setPointerCapture(e.pointerId); const [x, y] = local(e); punteros.set(e.pointerId, { x, y }); conDedo = e.pointerType !== 'mouse';
+  // Un dedo (o el mouse) se apoya en el mapa y se mueve
+  function apoya(id, x, y, tipo) {
+    punteros.set(id, { x, y }); conDedo = tipo !== 'mouse';
     if (punteros.size === 2) {   // empieza a pellizcar: lo que hacía el dedo se cancela
       if (gesto && gesto.tipo === 'uno') cancelarUno();
       const [a, b] = [...punteros.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       gesto = { tipo: 'pinza', d0: Math.hypot(a.x - b.x, a.y - b.y), z0: cam.z, w0: aMundo(mx, my) };
-    } else if (punteros.size === 1) { gesto = { tipo: 'uno', id: e.pointerId, x0: x, y0: y, movido: false, cam0: { ...cam } }; herrAbajo(x, y); }
-  });
-  cv.addEventListener('pointermove', e => {
-    if (!punteros.has(e.pointerId)) return;
-    const [x, y] = local(e); punteros.set(e.pointerId, { x, y });
+    } else if (punteros.size === 1) { gesto = { tipo: 'uno', id, x0: x, y0: y, movido: false, cam0: { ...cam } }; herrAbajo(x, y); }
+  }
+  function mueve(id, x, y) {
+    punteros.set(id, { x, y });
     if (gesto && gesto.tipo === 'pinza' && punteros.size >= 2) {
       const [a, b] = [...punteros.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       const z = Math.max(.3, Math.min(3, gesto.z0 * Math.hypot(a.x - b.x, a.y - b.y) / gesto.d0));
       cam.z = z; cam.x = mx - gesto.w0[0] * z; cam.y = my - gesto.w0[1] * z; pedir();
-    } else if (gesto && gesto.tipo === 'uno' && gesto.id === e.pointerId) {
+    } else if (gesto && gesto.tipo === 'uno' && gesto.id === id) {
       if (Math.hypot(x - gesto.x0, y - gesto.y0) > 8) gesto.movido = true;
       herrMueve(x, y);
-    }
+    } else if (gesto && gesto.tipo === 'pasea' && gesto.id === id) { cam.x = gesto.cam0.x + x - gesto.x0; cam.y = gesto.cam0.y + y - gesto.y0; pedir(); }
+  }
+  // Después de pellizcar, el dedo que queda solo mueve el mapa (sin usar la herramienta)
+  function quedaUno() {
+    if (punteros.size !== 1) return { tipo: 'nada' };
+    const [[id, { x, y }]] = [...punteros];
+    return { tipo: 'pasea', id, x0: x, y0: y, cam0: { ...cam } };
+  }
+  // v2.85: si quedaba un dedo «colgado» (no llegó el aviso de que se levantó), el siguiente arrastre con un solo dedo
+  // se tomaba como pellizco y hacía zoom. Cuando se apoya el primer dedo (ningún otro está apoyado), se olvida lo de antes
+  function olvidar() { if (gesto && gesto.tipo === 'uno') cancelarUno(); punteros.clear(); gesto = null; agarre = null; }
+  cv.addEventListener('pointerdown', e => {
+    if (!S) return; al();
+    if (e.isPrimary && punteros.size) olvidar();
+    cv.setPointerCapture(e.pointerId); const [x, y] = local(e); apoya(e.pointerId, x, y, e.pointerType);
   });
+  cv.addEventListener('pointermove', e => { if (punteros.has(e.pointerId)) { const [x, y] = local(e); mueve(e.pointerId, x, y); } });
+  // Un arrastre que empieza sobre una burbuja (pedidos, caja) o un botón del anillo también mueve el mapa; un toque los sigue usando
+  let sobre = null;
+  for (const el of [globos, burbuja, $('anillo')]) el.addEventListener('pointerdown', e => {
+    if (!S || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const [x, y] = local(e); sobre = { id: e.pointerId, x, y, tipo: e.pointerType, primero: e.isPrimary };
+  });
+  addEventListener('pointermove', e => {
+    if (!sobre || e.pointerId !== sobre.id) return;
+    const [x, y] = local(e); if (Math.hypot(x - sobre.x, y - sobre.y) <= 8) return;
+    const s = sobre; sobre = null;
+    try { cv.setPointerCapture(s.id); } catch (err) { return; }   // desde aquí el mapa recibe ese dedo (y la burbuja ya no recibe su toque)
+    al(); if (s.primero && punteros.size) olvidar();
+    apoya(s.id, s.x, s.y, s.tipo); mueve(s.id, x, y);
+  });
+  ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { if (sobre && e.pointerId === sobre.id) sobre = null; }));
   function soltar(e) {
     if (!punteros.has(e.pointerId)) return;
     punteros.delete(e.pointerId);
     if (gesto && gesto.tipo === 'uno' && gesto.id === e.pointerId) { const g = gesto, [x, y] = local(e); gesto = null; herrArriba(x, y, !g.movido); }
-    else if (gesto && gesto.tipo === 'pinza' && punteros.size < 2) gesto = { tipo: 'nada' };
+    else if (gesto && gesto.tipo === 'pinza' && punteros.size < 2) gesto = quedaUno();
     if (!punteros.size) gesto = null;
     pedir();   // el anillo de botones vuelve a verse entero
   }
+  // El navegador cortó el toque (o el mapa lo perdió): se deshace lo que hacía, sin tomarlo como un toque
+  function cortar(e) {
+    if (!punteros.has(e.pointerId)) return;
+    punteros.delete(e.pointerId);
+    if (gesto && gesto.tipo === 'uno' && gesto.id === e.pointerId) { cancelarUno(); gesto = null; agarre = null; }
+    else if (gesto && gesto.tipo === 'pinza' && punteros.size < 2) gesto = quedaUno();
+    if (!punteros.size) gesto = null;
+    pedir();
+  }
   cv.addEventListener('pointerup', soltar);
-  cv.addEventListener('pointercancel', soltar);
+  cv.addEventListener('pointercancel', cortar);
+  cv.addEventListener('lostpointercapture', cortar);
   cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = local(e); zoomEn(x, y, cam.z * Math.exp(-e.deltaY * .0015)); }, { passive: false });
   cv.addEventListener('gesturestart', e => e.preventDefault());   // Safari: que no agrande la página entera
 
@@ -713,13 +760,14 @@ const OBRA = (() => {
   const colgado = clave => E.cosas.some(k => MUEBLES[k.id].pared && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => paredDe(a, b, k.g) === clave));
   function quita(clave) { const w = E.paredes[clave]; if (!w) return; if (colgado(clave)) { aviso('Primero quita lo que está colgado en esa pared'); return; } delete E.paredes[clave]; cobrar(PRECIO_OBRA.pared + (w.a ? PRECIO_OBRA[w.a] : 0)); rehacer(); pedir(); }
 
-  // Si se agarra el mueble desde encima de él, no salta: se mueve con el dedo desde donde se agarró (agarre = de dónde lo agarró a su centro)
+  // Con un mueble en la mano (v2.85): agarrado desde encima, se mueve con el dedo sin saltar (agarre = de dónde lo agarró a su centro);
+  // arrastrar en otro lado mueve el mapa, y un toque en otro lado lo trae ahí
   let agarre = null;
   function herrAbajo(x, y) {
     if (fant) {
       const [wx, wy] = aMundo(x, y), d = MUEBLES[fant.id], [du, dv] = huella(fant.id, fant.g);
-      if (dentro(golpeCosa(fant), wx, wy)) { const [fx, fy] = aPantalla(fant.u + du / 2, fant.v + dv / 2, d.pared ? d.cuelga : d.encima ? altoBase(fant) : 0); agarre = [fx - x, fy - y]; }
-      else { agarre = null; ponerFantasma(x, y); }
+      if (cerca(golpeCosa(fant), wx, wy, (conDedo ? 22 : 6) / cam.z)) { const [fx, fy] = aPantalla(fant.u + du / 2, fant.v + dv / 2, d.pared ? d.cuelga : d.encima ? altoBase(fant) : 0); agarre = [fx - x, fy - y]; }
+      else agarre = null;
       return;
     }
     if (herr === 'piso') { const a = casillaEntera(x, y); arrastre = { a, rect: rectDe(a, a) }; pedir(); }
@@ -728,8 +776,8 @@ const OBRA = (() => {
     else if (herr === 'quitar') empezar();
   }
   function herrMueve(x, y) {
-    if (fant) { if (agarre) ponerFantasma(x + agarre[0], y + agarre[1], true); else ponerFantasma(x, y); return; }
-    if (!herr || herr === 'mirar' || ((herr === 'muebles' || herr === 'puertas') && gesto.movido)) {   // pasear
+    if (fant && agarre) { ponerFantasma(x + agarre[0], y + agarre[1], true); return; }
+    if (fant || !herr || herr === 'mirar' || ((herr === 'muebles' || herr === 'puertas') && gesto.movido)) {   // pasear
       cam.x = gesto.cam0.x + x - gesto.x0; cam.y = gesto.cam0.y + y - gesto.y0; pedir(); return;
     }
     if (arrastre && arrastre.rect) {
@@ -747,7 +795,8 @@ const OBRA = (() => {
   }
   function herrArriba(x, y, toque) {
     mostrarCosto();
-    if (fant || !herr) return;
+    if (fant) { if (toque && !agarre) ponerFantasma(x, y, true); agarre = null; pedir(); return; }
+    if (!herr) return;
     const t = toque && letreros.find(l => Math.abs(x - l.x) <= l.w / 2 && Math.abs(y - l.y) <= 15);   // el 🏷️ de un terreno se toca con cualquier herramienta
     if (t) { arrastre = null; if (foto) terminar(); preguntarTerreno(t.k, t.f); pedir(); return; }
     if (herr === 'piso' && arrastre) { const r = arrastre.rect; arrastre = null; ponerPiso(r); }

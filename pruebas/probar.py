@@ -454,6 +454,45 @@ def p_caja(b, url):
     c.close()
 
 
+def p_gestos(b, url):
+    """Mapa de la cafetería con el dedo: un dedo lo mueve sin zoom, también si quedó un dedo «colgado» (v2.85: antes hacía zoom)
+    y si el arrastre empieza sobre la burbuja de un pedido (no se va al tablero)."""
+    zoom = "(() => { const a = OBRA.prueba.aPantalla(0, 0), b = OBRA.prueba.aPantalla(1, 0); return [Math.round(a[0]), +((b[0] - a[0]) / 32).toFixed(3)]; })()"
+    for aparato in (TELEFONO, IPAD):
+        c, pg = abrir(b, url, aparato)
+        cdp = c.new_cdp_session(pg)
+        def toque(tipo, x, y, i=1): cdp.send('Input.dispatchTouchEvent', {'type': tipo, 'touchPoints': [{'x': x, 'y': y, 'id': i}]})
+        def arrastre(x, y):
+            antes = pg.evaluate(zoom); toque('touchStart', x, y)
+            for k in range(1, 9): toque('touchMove', x + k * 8, y + k * 4)
+            toque('touchEnd', x + 64, y + 32); pg.wait_for_timeout(150)
+            return antes, pg.evaluate(zoom)
+        pg.evaluate(CERRAR)
+        pg.evaluate("""() => { const q = id => CLIENTES.findIndex(c => c.id === id); guardar = () => {};
+            S.pedidos = [{ items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q('capitan') }];
+            S.obra.cosas.push({ n: 60, id: 'mostrador', u: 12, v: 18, g: 0, e: 0 }); S.obra.sig = 61; S.obra = JSON.parse(JSON.stringify(S.obra));
+            $('app').classList.add('cafe'); OBRA.centrar(); }""")
+        w, h = pg.evaluate("[innerWidth, innerHeight]")
+        a, d = arrastre(w * .45, h * .55)
+        assert d[1] == a[1] and d[0] != a[0], ('un dedo', a, d)
+        # Dedo colgado: el mapa no recibe que se levantó (se le quita la captura y se suelta encima de otra cosa)
+        pg.evaluate("() => { window.ids = []; $('lienzo').addEventListener('pointerdown', e => ids.push(e.pointerId)); }")
+        toque('touchStart', w * .3, h * .45, 5); pg.wait_for_timeout(50)
+        pg.evaluate("() => { $('lienzo').releasePointerCapture(ids.at(-1)); window.tapa = document.createElement('div'); Object.assign(tapa.style, { position: 'fixed', inset: '0', zIndex: 99 }); document.body.append(tapa); }")
+        toque('touchEnd', w * .3, h * .45, 5); pg.evaluate("() => tapa.remove()")
+        a, d = arrastre(w * .45, h * .55)
+        assert d[1] == a[1] and d[0] != a[0], ('después de un dedo colgado', a, d)
+        # Arrastre desde la burbuja del pedido: mueve el mapa y se queda en la cafetería
+        pg.evaluate("OBRA.centrar()")
+        pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe').length === 1", timeout=10000)
+        bb = pg.locator('#pedidosCafe .pedidoCafe').bounding_box()
+        a, d = arrastre(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2)
+        pg.wait_for_timeout(500)
+        assert d[0] != a[0] and pg.evaluate("enCafe()"), ('desde la burbuja', a, d)
+        assert not pg.errores, pg.errores
+        c.close()
+
+
 def p_construir(b, url):
     """Cafetería que se construye: la tarea se cumple sola y se cobra, deshacer devuelve las monedas y una partida vieja recupera lo de las tareas viejas."""
     for aparato, nombre in ((TELEFONO, 'telefono'), (IPAD, 'ipad')):
@@ -562,6 +601,7 @@ PRUEBAS = [
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
+    ('Mapa de la cafetería con el dedo: un dedo lo mueve sin zoom', p_gestos),
     ('Tienda: ofertas del día con diamantes', p_ofertas),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
