@@ -4,19 +4,21 @@
 const clientesEnFila = (nv = S.nivel) => FILA_POR_NIVEL.filter(x => nv >= x.desde).pop().n;
 // Puesto → cliente que acaba de recibir su pedido y se está yendo (salta de alegría y baja)
 const saliendo = {};
-// Quién llega: alguien que no esté ya en la fila ni se esté yendo
+// Quién llega: alguien que no esté ya en la fila ni se esté yendo (nunca la encargada, v3.01)
 function quienLlega() {
-  const estan = new Set([...S.pedidos.filter(Boolean).map(p => p.q), ...Object.values(saliendo)]);
-  const libres = CLIENTES.map((_, k) => k).filter(k => !estan.has(k));
-  return libres.length ? libres[azar(0, libres.length - 1)] : azar(0, CLIENTES.length - 1);
+  const fuera = fueraDeLaFila(), estan = new Set([...S.pedidos.filter(Boolean).map(p => p.q), ...Object.values(saliendo)]);
+  const pueden = CLIENTES.map((_, k) => k).filter(k => !fuera.has(k)), libres = pueden.filter(k => !estan.has(k));
+  return libres.length ? libres[azar(0, libres.length - 1)] : pueden[azar(0, pueden.length - 1)];
 }
+// Si la encargada estaba esperando en la fila (se acaba de elegir su foto), otro cliente se queda con su pedido
+function soltarEncargado() { const fuera = fueraDeLaFila(); S.pedidos.forEach(p => { if (p && fuera.has(p.q)) p.q = quienLlega(); }); }
 // La fila tiene los puestos que tocan: los que sobran (partidas de antes tenían 8) se van y los nuevos llegan saludando
 function ajustarFila(animar = false) {
   const n = clientesEnFila(), antes = S.pedidos.length;
   if (antes > n) S.pedidos = [...S.pedidos.filter(Boolean), ...S.pedidos.filter(p => !p)].slice(0, n);
   for (let k = S.pedidos.length; k < n; k++) { S.pedidos.push(nuevoPedido()); if (animar) llegada(k, 900 + (k - antes) * 400); }
 }
-function llenarPedidos() { ajustarFila(); S.pedidos.forEach((p, k) => { if (!p) S.pedidos[k] = nuevoPedido(); }); }
+function llenarPedidos() { ajustarFila(); S.pedidos.forEach((p, k) => { if (!p) S.pedidos[k] = nuevoPedido(); }); soltarEncargado(); }
 // Busca en el tablero un objeto distinto para cada cosa del pedido
 function asignar(p) {
   const usados = new Set();

@@ -326,6 +326,38 @@ def p_perfil(b, url):
         c.close()
 
 
+def p_encargado(b, url):
+    """La encargada (v3.01): la de la foto del perfil atiende el mostrador y no llega como cliente; si no es Majo, Majo llega como clienta.
+    Si la elegida no tiene dibujo de pie, el mostrador queda vacío. Majo clienta no sale en la lista de fotos."""
+    c, pg = abrir(b, url, TELEFONO)
+    cosas = [{'n': 1, 'id': 'mostrador', 'u': 11, 'v': 19, 'g': 0, 'e': 0}]
+    pg.evaluate("o => { const E = obraNueva(); E.cosas = o; E.sig = 9; E.intro = 1; S.obra = E; guardar(); }", cosas)
+    pg.evaluate(CERRAR)
+    majo, mariela = pg.evaluate("[CLIENTES.findIndex(c => c.id === 'majo'), CLIENTES.findIndex(c => c.id === 'mariela')]")
+    assert majo >= 0 and not pg.evaluate("AVATARES.some(a => a.id === 'majo')"), 'Majo clienta falta o sale en las fotos'
+    llegan = "() => { const r = new Set(); for (let i = 0; i < 400; i++) r.add(quienLlega()); return [...r]; }"
+    assert pg.evaluate("() => OBRA.prueba.atiende()") == 'jugadora'
+    assert majo not in pg.evaluate(llegan), 'Majo llega como clienta siendo la encargada'
+    # Mariela está en la fila y se elige su foto: atiende ella, su pedido se lo queda otro y ya no llega
+    pg.evaluate("q => { S.pedidos[0].q = q; dibujar(); }", mariela)
+    pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(200)
+    pg.click(f'#panel [data-av="{mariela + 1}"]'); pg.click('#panel [data-p=guardar]'); pg.wait_for_timeout(300)
+    r = pg.evaluate("q => ({ av: S.perfil.avatar, enFila: S.pedidos.some(p => p && p.q === q), atiende: OBRA.prueba.atiende() })", mariela)
+    assert r == {'av': mariela + 1, 'enFila': False, 'atiende': 'mariela'}, r
+    llega = pg.evaluate(llegan)
+    assert mariela not in llega and majo in llega, f'llegan {llega}'
+    # Majo clienta espera de pie frente al mostrador
+    pg.evaluate("q => { S.pedidos[0].q = q; $('app').classList.add('cafe'); OBRA.centrar(); }", majo); pg.wait_for_timeout(800)
+    assert 'majo' in pg.evaluate("() => OBRA.prueba.quienEsta().pie.map(([s]) => s.id)"), 'Majo clienta no está frente al mostrador'
+    pg.screenshot(path=str(CAPTURAS / 'encargado.png'))
+    # Don Pedro no tiene dibujo de pie: el mostrador queda vacío
+    pg.evaluate("() => { S.perfil.avatar = AVATARES.findIndex(a => a.id === 'cliente_2'); soltarEncargado(); }")
+    assert pg.evaluate("() => OBRA.prueba.atiende()") is None
+    pg.wait_for_timeout(300)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_logros(b, url):
     """Logros: al cumplir uno baja el letrero y da diamantes una sola vez; las partidas de antes (formato 5) reciben de una vez lo que ya habían hecho."""
     c, pg = abrir(b, url, TELEFONO)
@@ -719,6 +751,7 @@ PRUEBAS = [
     ('Reseñas: la ronda se llena y se cobra; el cliente con prisa se va', p_resenas),
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
+    ('La encargada es la de la foto; Majo llega como clienta', p_encargado),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Mapa de la cafetería con el dedo: un dedo lo mueve sin zoom', p_gestos),

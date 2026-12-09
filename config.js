@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.00 · 9 dic 2026';
+const VERSION = '3.01 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -395,6 +395,8 @@ const CLIENTES = [
   { id: 'laura',     nombre: 'Laura Valeria', emo: '👩🏻' },
   { id: 'gabriella', nombre: 'Gabriella',     emo: '👱🏽‍♀️' },
   { id: 'sasha',     nombre: 'Sasha',         emo: '👩🏽' },
+  // Majo como clienta (v3.01): solo llega cuando la encargada es otra (la foto del perfil); en el perfil no sale (ya está de primera)
+  { id: 'majo',      nombre: 'Majo',          emo: '👩🏽' },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
 // Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).

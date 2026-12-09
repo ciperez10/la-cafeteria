@@ -59,6 +59,7 @@ En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
    - Siempre al **final** de la lista (los pedidos guardados apuntan a su lugar).
    - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
 2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
+   - Para que pueda atender la cafetería cuando la eligen de foto en el perfil, necesita su dibujo de pie en `js/cafeteria.js` → `DE_PIE` (sin él, el mostrador queda vacío).
    - Para que se siente en las sillas de la cafetería (su dibujo trae su propia silla), agrégalo en `js/cafeteria.js` → `SENTADOS` con sus `ojos` (de arriba del dibujo recortado a las pupilas, dividido entre el alto del dibujo) y hacia dónde mira (`mira: 1` a la derecha, `-1` a la izquierda). Con eso el juego le pone los ojos a la misma altura que a los demás.
 3. Corre `python herramientas/dibujos.py`.
 

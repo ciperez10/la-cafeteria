@@ -19,8 +19,11 @@ const OBRA = (() => {
     { id: 'dona_ines', ojos: 150 / 520, mira: -1 }, { id: 'laura', ojos: 117 / 751, mira: -1 }];
   // De pie (v2.79): los clientes de la fila de unir que no tienen dibujo sentado esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [{ id: 'capitan', ojos: 100 / 520 }, { id: 'cliente_1', ojos: 108 / 520 }, { id: 'fiorella', ojos: 66 / 520 }, { id: 'gabriella', ojos: 78 / 520 },
-    { id: 'mariela', ojos: 118 / 520 }, { id: 'nico', ojos: 107 / 520 }, { id: 'sasha', ojos: 66 / 520 }, { id: 'yaneth', ojos: 76 / 520 }];
+    { id: 'mariela', ojos: 118 / 520 }, { id: 'nico', ojos: 107 / 520 }, { id: 'sasha', ojos: 66 / 520 }, { id: 'yaneth', ojos: 76 / 520 },
+    { id: 'majo', cuerpo: 'jugadora', ojos: 112 / 868 }];   // Majo clienta (v3.01): su mismo dibujo de pie
   const MAJO = { id: 'jugadora', ojos: 112 / 868 }, OJOS = { pie: 1.44, silla: 1.03 };
+  // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil, si tiene dibujo de pie; si no, el mostrador queda vacío
+  const atiende = () => { const id = encargado(); return id === 'jugadora' ? MAJO : DE_PIE.find(x => x.id === id); };
 
   // ---------- Lo construido (E = S.obra) y lo que se calcula de ahí ----------
   let E = null, hecho = null;   // hecho: el S.obra con el que se calculó todo lo de abajo (si S cambia, por la nube o al empezar de cero, se recalcula)
@@ -154,7 +157,7 @@ const OBRA = (() => {
     });
   }
   function persona(s, uc, vc, pose, voltear) {
-    if (!s.img) { s.img = new Image(); s.img.onload = pedir; s.img.src = archivoDe('cuerpo_' + s.id); }
+    if (!s.img) { s.img = new Image(); s.img.onload = pedir; s.img.src = archivoDe('cuerpo_' + (s.cuerpo || s.id)); }
     if (!s.img.complete || !s.img.naturalWidth) return;
     const alt = OJOS[pose] * M / (1 - s.ojos), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
     c.beginPath(); c.ellipse(x, y, anch * .42, anch * .17, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(60,40,20,.18)'; c.fill();
@@ -275,7 +278,8 @@ const OBRA = (() => {
       if (i >= 0 && libres.length) { const s = libres.shift(); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5, v: s.v + .55, h: 1.4 }); continue; }
       const x = DE_PIE.find(x => x.id === id); if (x) pie.push([x, k]);
     }
-    for (const k of libres) { const q = quienSienta(k, t); sillas.set(k.n, q && !ids.includes(SENTADOS[q - 1].id) ? q : 0); }
+    const enc = encargado();   // la encargada tampoco se sienta
+    for (const k of libres) { const q = quienSienta(k, t); sillas.set(k.n, q && !ids.includes(SENTADOS[q - 1].id) && SENTADOS[q - 1].id !== enc ? q : 0); }
     const sitios = frenteMostrador(pie.length);
     sitios.forEach(([u, v], i) => globos.push({ k: pie[i][1], u: u + .5, v: v + .5, h: 1.8 }));
     return { sillas, pie: sitios.map((p, i) => [pie[i][0], ...p]), globos };
@@ -320,7 +324,7 @@ const OBRA = (() => {
     return alfaGenteEn(t);
   }
   let firmaSillas = '';
-  const firmaDe = t => { const q = quienEsta(t); return [...q.sillas].join(';') + '|' + q.pie.map(([s, u, v]) => s.id + u + ',' + v).join(); };
+  const firmaDe = t => { const q = quienEsta(t); return encargado() + '|' + [...q.sillas].join(';') + '|' + q.pie.map(([s, u, v]) => s.id + u + ',' + v).join(); };
   // El reloj de inicio.js pregunta cada segundo: si alguien llegó o se fue, se vuelve a pintar
   function revisarSillas() { if (enCafe() && E && firmaDe(Date.now()) !== firmaSillas) pedir(); }
   // Un cliente sentado: su dibujo ya trae la silla
@@ -538,7 +542,8 @@ const OBRA = (() => {
       }
       lista.push({ k: clv, o, f, g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
     }
-    if (majo && ag > 0) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(MAJO, majo[0] + .5, majo[1] + .5, 'pie', false); c.globalAlpha = g0; } });
+    const yo = atiende();
+    if (majo && yo && ag > 0) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(yo, majo[0] + .5, majo[1] + .5, 'pie', false); c.globalAlpha = g0; } });
     for (const x of dePie(esta.pie, ahora)) {   // los clientes de la fila que esperan de pie
       if (x.al < 1) funde = true;
       if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
@@ -1270,7 +1275,7 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()) },   // para las pruebas automáticas
+    prueba: { aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };
 })();
 // Nombres de antes (los usan otros archivos y las pruebas)

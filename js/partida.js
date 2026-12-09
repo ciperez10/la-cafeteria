@@ -17,8 +17,12 @@ function abrirAlrededor(b, i) {
 }
 // Perfil: nombre, ID (se inventa una vez), foto y marco elegidos
 const nuevoPerfil = () => ({ nombre: 'Majo', id: Array.from({ length: 7 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[azar(0, 31)]).join(''), avatar: 0, marco: 0 });
-// Fotos para elegir: la protagonista y los mismos clientes del mostrador (con sus dibujos)
-const AVATARES = [JUGADORA, ...CLIENTES];
+// Fotos para elegir: la protagonista y los mismos clientes del mostrador (con sus dibujos). Majo clienta no: Majo ya es la primera
+const AVATARES = [JUGADORA, ...CLIENTES.filter(c => c.id !== 'majo')];
+// La encargada (v3.01): quien está en la foto del perfil atiende la cafetería y no llega como cliente.
+// Si la encargada es otra persona, Majo llega como clienta (id 'majo' en CLIENTES)
+const encargado = () => (AVATARES[(S.perfil || {}).avatar] || JUGADORA).id;
+const fueraDeLaFila = () => { const id = encargado(); return new Set([CLIENTES.findIndex(c => c.id === (id === 'jugadora' ? 'majo' : id))]); };
 // Marcos de la foto: el mismo aro dibujado (imagenes/marco_foto) en 4 colores, con el fondo de la foto a juego
 const MARCOS = [
   { fondo: '#8fb8ff', filtro: 'none' },                                // dorado

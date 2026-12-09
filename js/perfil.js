@@ -82,6 +82,7 @@ $('panel').addEventListener('click', e => {
   }
   if (a === 'guardar') {
     S.perfil.nombre = borrador.nombre.trim() || S.perfil.nombre; S.perfil.avatar = borrador.avatar; S.perfil.marco = borrador.marco;
-    borrador = null; $('panel').classList.remove('ver'); pintarAvatar(); SON.une(); guardar(); aviso('¡Perfil guardado!');
+    soltarEncargado();   // la de la foto pasa a atender: si estaba en la fila, la cambia otro cliente
+    borrador = null; $('panel').classList.remove('ver'); pintarAvatar(); dibujar(); SON.une(); guardar(); aviso('¡Perfil guardado!');
   }
 });
