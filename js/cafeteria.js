@@ -838,7 +838,11 @@ const OBRA = (() => {
     if (herr === 'piso') { const a = casillaEntera(x, y); arrastre = { a, rect: rectDe(a, a) }; pedir(); }
     else if (herr === 'pared') { const p = aCasilla(x, y).map(Math.round); arrastre = { a: p, punto: p, paredes: [] }; pedir(); }
     else if (herr === 'pintar') { empezar(); const g = golpe(x, y, ['pared']); if (g) pinta(g.ref); }
-    else if (herr === 'quitar') empezar();
+    else if (herr === 'quitar') {   // v2.92: si empieza sobre el piso (no sobre un mueble o una pared), quita piso: un toque esa casilla, arrastrando un rectángulo
+      empezar();
+      const a = casillaEntera(x, y);
+      if (E.pisos[a.join()] && !golpe(x, y, ['cosa', 'pared'])) { arrastre = { a, rect: rectDe(a, a), quita: true }; pedir(); }
+    }
   }
   function herrMueve(x, y) {
     if (fant && agarre) { ponerFantasma(x + agarre[0], y + agarre[1], true); return; }
@@ -847,7 +851,7 @@ const OBRA = (() => {
     }
     if (arrastre && arrastre.rect) {
       arrastre.rect = rectDe(arrastre.a, casillaEntera(x, y));
-      mostrarCosto(x, y, opcion.piso === 'quitar' ? 'Quitar piso' : `${planPiso(arrastre.rect).costo} 🪙`);
+      mostrarCosto(x, y, arrastre.quita || opcion.piso === 'quitar' ? 'Quitar piso' : `${planPiso(arrastre.rect).costo} 🪙`);
       pedir();
     } else if (arrastre && arrastre.paredes) {
       const [u, v] = aCasilla(x, y).map(Math.round), [a, b] = arrastre.a, ps = [];
@@ -871,7 +875,8 @@ const OBRA = (() => {
       empezar(); if (pagar(ps.length * PRECIO_OBRA.pared)) ps.forEach(k => { E.paredes[k] = { c: 'crema' }; }); terminar();
     } else if (herr === 'pintar') terminar();
     else if (herr === 'quitar') {
-      if (toque) {
+      if (arrastre && arrastre.rect) { const { cs } = planPiso(arrastre.rect, true); arrastre = null; cs.forEach(k => { delete E.pisos[k]; }); }
+      else if (toque) {
         const g = golpe(x, y, ['cosa', 'pared']);
         if (g && g.tipo === 'cosa') vender(g.ref, true); else if (g) quita(g.ref);
       }
@@ -898,10 +903,10 @@ const OBRA = (() => {
     }
     pedir();
   }
-  function planPiso({ u0, u1, v0, v1 }) {
+  function planPiso({ u0, u1, v0, v1 }, quitar = opcion.piso === 'quitar') {
     const cs = [];
-    for (let u = u0; u < u1; u++) for (let v = v0; v < v1; v++) if (mia(u, v) && E.pisos[u + ',' + v] !== (opcion.piso === 'quitar' ? undefined : opcion.piso)) cs.push(u + ',' + v);
-    return { cs, costo: opcion.piso === 'quitar' ? 0 : cs.length * PRECIO_OBRA.piso };
+    for (let u = u0; u < u1; u++) for (let v = v0; v < v1; v++) if (mia(u, v) && E.pisos[u + ',' + v] !== (quitar ? undefined : opcion.piso)) cs.push(u + ',' + v);
+    return { cs, costo: quitar ? 0 : cs.length * PRECIO_OBRA.piso };
   }
   function ponerPiso(r) {
     const p = planPiso(r);
@@ -929,7 +934,7 @@ const OBRA = (() => {
   const PISTAS = {
     mirar: 'Arrastra para pasear · dos dedos para acercar · toca un mueble para cambiarlo · toca un 🏷️ para comprar terreno',
     pared: `Arrastra por las rayas para levantar paredes (${PRECIO_OBRA.pared} ${monedaT()} el metro)`,
-    quitar: 'Toca un mueble para quitarlo (te devuelve lo que costó) · toca o arrastra sobre las paredes para tumbarlas',
+    quitar: 'Toca un mueble, una pared o el piso para quitarlo · arrastra para quitar varios',
   };
   const mo = n => `${n} ${monedaT()}`;
   // ¿Ya se puede comprar? (los que abre una tarea, desde que se cobra)
@@ -973,15 +978,18 @@ const OBRA = (() => {
         `<span class="pista">${fant ? 'Arrastra para moverlo · <b>✓</b> para dejarlo ahí' : 'Tiene algo encima: quítalo para moverlo'}</span>`;
       return;
     }
+    // Puertas, pintura, piso y pared (v2.92): tarjetas como las de los muebles, con un pedacito de pared o de piso dibujado
     if (herr === 'puertas') {
-      p.innerHTML = [['puerta', '🚪 Puerta'], ['ventana', '🪟 Ventana'], ['ventanal', '🪟 Ventanal']].map(([id, t]) => `<button class="opc${opcion.abertura === id ? ' si' : ''}" data-ab="${id}">${t} · ${mo(PRECIO_OBRA[id])}</button>`).join('') +
-        '<span class="pista">Toca una pared · tócala otra vez para cambiar el color de la ventana · arrastra para pasear</span>';
+      p.innerHTML = [['puerta', 'Puerta'], ['ventana', 'Ventana'], ['ventanal', 'Ventanal']].map(([id, n]) => carta(`data-ab="${id}"`, opcion.abertura === id, 'ab:' + id, n, mo(PRECIO_OBRA[id]))).join('') +
+        '<span class="pista corta">Toca una pared para ponerla · otra vez cambia el color de la ventana</span>';
     } else if (herr === 'pintar') {
-      p.innerHTML = ACABADOS.map(a => `<button class="muestra${opcion.acabado === a.id ? ' si' : ''}" data-ac="${a.id}" style="background:${muestraFondo(a)}"><span>${a.nombre}</span></button>`).join('') +
-        `<span class="pista">Toca o arrastra sobre las paredes · ${mo(PRECIO_OBRA.pintura)} el metro</span>`;
+      p.innerHTML = ACABADOS.map(a => carta(`data-ac="${a.id}"`, opcion.acabado === a.id, 'ac:' + a.id, a.nombre, mo(PRECIO_OBRA.pintura) + '<small>/m</small>')).join('') +
+        '<span class="pista corta">Toca o arrastra sobre las paredes</span>';
     } else if (herr === 'piso') {
-      p.innerHTML = PISOS.map(x => `<button class="muestra${opcion.piso === x.id ? ' si' : ''}" data-pi="${x.id}" style="background:${x.t === 'damero' ? `repeating-conic-gradient(${x.c} 0 25%, ${x.l} 0 50%) 0 0/20px 20px` : x.c}"><span>${x.nombre}</span></button>`).join('') +
-        `<button class="opc${opcion.piso === 'quitar' ? ' si' : ''}" data-pi="quitar">Quitar piso</button><span class="pista">Arrastra para cubrir · ${mo(PRECIO_OBRA.piso)} el m²</span>`;
+      p.innerHTML = PISOS.map(x => carta(`data-pi="${x.id}"`, opcion.piso === x.id, 'pi:' + x.id, x.nombre, mo(PRECIO_OBRA.piso) + '<small>/m²</small>')).join('') +
+        carta('data-pi="quitar"', opcion.piso === 'quitar', 'pi:quitar', 'Quitar piso', 'Gratis') + '<span class="pista corta">Arrastra sobre tu terreno para cubrirlo</span>';
+    } else if (herr === 'pared') {
+      p.innerHTML = carta('data-h2="pared"', true, 'ac:crema', 'Pared', mo(PRECIO_OBRA.pared) + '<small>/m</small>') + '<span class="pista corta">Arrastra por las rayas para levantar paredes</span>';
     } else if (herr === 'muebles') {
       // Primero las categorías; dentro, primero lo que ya se puede comprar (lo que abre una tarea sale con candado)
       const cat = CATS.find(x => x.id === opcion.cat);
@@ -990,11 +998,35 @@ const OBRA = (() => {
         cat.ids.slice().sort((a, b) => abierto(b) - abierto(a)).map(id => { const d = MUEBLES[id], si = abierto(id);
           return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas>` +
             (d.encanto ? `<i class="enc">✨${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${si ? mo(d.precio) : `🔒 Tarea ${tareaQueAbre(id) + 1}`}</span></button>`; }).join('');
-      p.querySelectorAll('canvas').forEach(miniatura);
     } else p.innerHTML = `<span class="pista">${PISTAS[herr] || ''}</span>`;
+    p.querySelectorAll('canvas').forEach(miniatura);
   }
-  const muestraFondo = a => a.r ? `repeating-linear-gradient(90deg, ${a.c} 0 6px, ${a.r} 6px 12px)` : a.z ? `linear-gradient(${a.c} 55%, ${a.z} 55%)` : a.c;
+  const carta = (datos, si, mi, nombre, precio) => `<button class="carta${si ? ' si' : ''}" ${datos}><canvas width="128" height="128" data-mi="${mi}"></canvas><span class="n">${nombre}</span><span class="p">${precio}</span></button>`;
+  // Un pedacito del mundo dibujado con el mismo código del salón, centrado en la tarjeta (lejos de lo construido: casillas 300)
+  function miniMundo(lz, u0, u1, v0, v1, h, dibujar) {
+    const x = lz.getContext('2d'), pts = esquinas(u0, u1, v0, v1, 0, h), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    const s = Math.min(112 / (Math.max(...xs) - Math.min(...xs)), 112 / (Math.max(...ys) - Math.min(...ys))), antes = [c, LW];
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 128, 128);
+    x.setTransform(s, 0, 0, s, 64 - (Math.max(...xs) + Math.min(...xs)) / 2 * s, 64 - (Math.max(...ys) + Math.min(...ys)) / 2 * s);
+    c = x; LW = 1.5 / s;
+    try { dibujar(); } finally { [c, LW] = antes; }
+  }
+  function miniPared(lz, w) {   // tres metros de pared; lo de en medio lleva la puerta o la ventana
+    const t = GRUESO / 2, f = w.a && fotoVentana('301,300,a', w);
+    if (f && !imgFoto(f.nombre)) FOTO_IMG[f.nombre].addEventListener('load', () => miniPared(lz, w), { once: true });
+    miniMundo(lz, 300 - t, 303 + t, 300 - t, 300 + t, ALTO_PARED, () => { dPared('300,300,a', { c: w.c }); dPared('301,300,a', w); dPared('302,300,a', { c: w.c }); });
+  }
   function miniatura(lz) {
+    const [tipo, cual] = lz.dataset.mi.split(':');
+    if (tipo === 'ab') return miniPared(lz, { c: 'crema', a: cual });
+    if (tipo === 'ac') return miniPared(lz, { c: cual });
+    if (tipo === 'pi') return miniMundo(lz, 300, 302, 300, 302, 0, () => {
+      if (cual === 'quitar') {   // el piso clarito con una ✕
+        c.globalAlpha = .35; for (const [u, v] of [[300, 300], [301, 300], [300, 301], [301, 301]]) dPiso(u, v, 'madera'); c.globalAlpha = 1;
+        c.lineWidth = 6 * LW; c.lineCap = 'round'; c.strokeStyle = '#e46f5a'; const [x0, y0] = P(301, 301);
+        c.beginPath(); c.moveTo(x0 - 14, y0 - 14); c.lineTo(x0 + 14, y0 + 14); c.moveTo(x0 + 14, y0 - 14); c.lineTo(x0 - 14, y0 + 14); c.stroke();
+      } else for (const [u, v] of [[300, 300], [301, 300], [300, 301], [301, 301]]) dPiso(u, v, cual);
+    });
     // La imagen 3D del mueble, centrada (si todavía no llegó, se pinta al llegar)
     const id = lz.dataset.mi, x = lz.getContext('2d'), [nombre] = nombreFoto(id, 0, 0), im = imgFoto(nombre);
     if (!im) { FOTO_IMG[nombre].addEventListener('load', () => miniatura(lz), { once: true }); return; }

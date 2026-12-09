@@ -527,6 +527,34 @@ def p_gestos(b, url):
         c.close()
 
 
+def p_obra_hud(b, url):
+    """Construir (v2.92): Puertas, Pintar, Piso y Pared con tarjetas dibujadas como los muebles; Quitar también quita piso
+    (un toque una casilla, arrastrando un rectángulo; sin cobrar) y deshacer lo devuelve."""
+    c, pg = abrir(b, url, TELEFONO)
+    pg.evaluate(CERRAR)
+    pg.evaluate("() => { guardar = () => {}; S.obra.intro = 1; S.obra.cosas = []; S.obra = JSON.parse(JSON.stringify(S.obra)); $('app').classList.add('cafe'); OBRA.centrar(); OBRA.entrar('mirar'); $('panel').classList.remove('ver'); }")
+    cuantas = {'puertas': 3, 'pintar': pg.evaluate("ACABADOS.length"), 'piso': pg.evaluate("PISOS.length") + 1, 'pared': 1}
+    for h, n in cuantas.items():
+        pg.evaluate(f"() => document.querySelector('#obraAbajo [data-h=\"{h}\"]').click()"); pg.wait_for_timeout(300)
+        r = pg.evaluate("""() => [...document.querySelectorAll('#obraPanel .carta canvas')].map(lz => {
+            const d = lz.getContext('2d').getImageData(0, 0, 128, 128).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n; })""")
+        assert len(r) == n and min(r) > 500, (h, r)   # cada tarjeta trae su dibujo
+    pg.evaluate("() => document.querySelector('#obraAbajo [data-h=\"quitar\"]').click()"); pg.wait_for_timeout(300)
+    en = """(k => { const [u, v] = k.split(',').map(Number), [x, y] = OBRA.prueba.aPantalla(u + .5, v + .5), r = $('lienzo').getBoundingClientRect(); return [r.left + x * ESC, r.top + y * ESC]; })"""
+    ks = pg.evaluate("Object.keys(S.obra.pisos)"); us = [int(k.split(',')[0]) for k in ks]; vs = [int(k.split(',')[1]) for k in ks]
+    u, v = (min(us) + max(us)) // 2, (min(vs) + max(vs)) // 2
+    m0 = pg.evaluate("S.monedas")
+    x, y = pg.evaluate(en + f"('{u},{v}')"); pg.mouse.click(x, y); pg.wait_for_timeout(200)
+    assert len(pg.evaluate("Object.keys(S.obra.pisos)")) == len(ks) - 1 and pg.evaluate(f"!S.obra.pisos['{u},{v}']"), 'un toque no quitó el piso'
+    (xa, ya), (xz, yz) = pg.evaluate(en + f"('{u - 1},{v + 1}')"), pg.evaluate(en + f"('{u + 1},{v + 1}')")
+    pg.mouse.move(xa, ya); pg.mouse.down(); pg.mouse.move(xz, yz, steps=8); pg.mouse.up(); pg.wait_for_timeout(200)
+    assert len(pg.evaluate("Object.keys(S.obra.pisos)")) == len(ks) - 4 and pg.evaluate("S.monedas") == m0, 'arrastrar no quitó el rectángulo de piso'
+    pg.evaluate("() => { OBRA.deshacer(); OBRA.deshacer(); }")
+    assert len(pg.evaluate("Object.keys(S.obra.pisos)")) == len(ks), 'deshacer no devolvió el piso'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_construir(b, url):
     """Cafetería que se construye: la tarea se cumple sola y se cobra, deshacer devuelve las monedas y una partida vieja recupera lo de las tareas viejas."""
     for aparato, nombre in ((TELEFONO, 'telefono'), (IPAD, 'ipad')):
@@ -636,6 +664,7 @@ PRUEBAS = [
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Mapa de la cafetería con el dedo: un dedo lo mueve sin zoom', p_gestos),
+    ('Construir: tarjetas en puertas, pintura y piso; Quitar también quita piso', p_obra_hud),
     ('Tienda: ofertas del día con diamantes', p_ofertas),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),

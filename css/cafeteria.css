@@ -55,19 +55,14 @@
 #obraPanel::-webkit-scrollbar{display:none}
 #obraPanel .pista{font-size:13px;font-weight:500;opacity:.8;line-height:1.25}
 #obraPanel .nombre{font-weight:700;font-size:15px;margin-right:2px;white-space:nowrap}
-#obraPanel .opc{flex:0 0 auto;border:2px solid transparent;background:#fff;border-radius:12px;padding:6px 9px;font-weight:600;font-size:14px;color:var(--tinta);box-shadow:0 1px 3px #0003;white-space:nowrap;cursor:pointer}
-#obraPanel .opc.si{border-color:var(--coral);background:#fff1ea}
-#obraPanel .opc.verde{background:#6cc070;color:#fff}
-#obraPanel .opc.rojo{background:#e46f5a;color:#fff}
-#obraPanel .muestra{flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:3px solid #fff;box-shadow:0 1px 3px #0004;position:relative;cursor:pointer}
-#obraPanel .muestra.si{border-color:var(--coral)}
-#obraPanel .muestra span{position:absolute;left:0;right:0;bottom:-2px;font-size:9px;font-weight:700;text-align:center;background:#ffffffd9;border-radius:0 0 8px 8px;color:var(--tinta)}
 #obraPanel .carta{flex:0 0 auto;width:84px;border:2px solid transparent;background:#fff;border-radius:14px;padding:2px 2px 5px;box-shadow:0 1px 3px #0003;display:flex;flex-direction:column;align-items:center;color:var(--tinta);cursor:pointer}
 #obraPanel .carta.si{border-color:var(--coral);background:#fff1ea}
 #obraPanel .carta.cerrada canvas{filter:grayscale(1) opacity(.45)}
 #obraPanel .carta canvas{width:64px;height:64px}
 #obraPanel .carta .n{font-size:11px;font-weight:600;line-height:1.1;text-align:center}
 #obraPanel .carta .p{font-size:12px;font-weight:700;color:#b0662f}
+#obraPanel .carta .p small{font-size:10px;font-weight:600}
+#obraPanel .pista.corta{flex:0 0 130px;font-size:11px;line-height:1.2;padding:0 4px}
 /* Catálogo de Muebles por categorías (v2.81): tarjetas grandes con un mueble de muestra; adentro, ‹ vuelve a las categorías */
 #obraPanel .cat{flex:0 0 auto;position:relative;width:96px;height:104px;border:3px solid #fff;border-radius:16px;background:radial-gradient(circle at 50% 35%,#b9f1e9,#3cbfb1 75%);box-shadow:0 3px 0 #1d8a80,0 2px 6px #0002;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 4px 6px;color:#fff;cursor:pointer;overflow:hidden}
 #obraPanel .cat canvas{position:absolute;left:50%;top:3px;width:68px;height:68px;translate:-50% 0;filter:drop-shadow(0 3px 2px #0003)}
@@ -111,6 +106,7 @@ html.tableta #obraPanel .carta{width:100px}
 html.tableta #obraPanel .carta canvas{width:76px;height:76px}
 html.tableta #obraPanel .carta .n,html.tableta #obraPanel .carta .p{font-size:13px}
 html.tableta #obraPanel .pista{font-size:15px}
+html.tableta #obraPanel .pista.corta{flex-basis:170px;font-size:13px}
 @keyframes brinca{to{transform:translateY(-5px)}}
 /* Brillo suave (destellos de la estrella de nivel). Antes se llamaba igual que el titilar de css/arriba.css y lo pisaba (v2.59) */
 @keyframes brilloSuave{to{opacity:.75}}
