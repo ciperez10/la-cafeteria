@@ -338,14 +338,24 @@ def p_encargado(b, url):
     llegan = "() => { const r = new Set(); for (let i = 0; i < 400; i++) r.add(quienLlega()); return [...r]; }"
     assert pg.evaluate("() => OBRA.prueba.atiende()") == 'jugadora'
     assert majo not in pg.evaluate(llegan), 'Majo llega como clienta siendo la encargada'
-    # Mariela está en la fila y se elige su foto: atiende ella, su pedido se lo queda otro y ya no llega
-    pg.evaluate("q => { S.pedidos[0].q = q; dibujar(); }", mariela)
+    # v3.18: en las fotos van primero Majo, Christian y Mary (los que tienen todas sus poses); los demás en gris y no se eligen
+    mary, av_mary = pg.evaluate("[CLIENTES.findIndex(c => c.id === 'mary'), AVATARES.findIndex(a => a.id === 'mary')]")
+    pg.evaluate("q => { S.pedidos[0].q = q; dibujar(); }", mary)
     pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(200)
-    pg.click(f'#panel [data-av="{mariela + 1}"]'); pg.click('#panel [data-p=guardar]'); pg.wait_for_timeout(300)
-    r = pg.evaluate("q => ({ av: S.perfil.avatar, enFila: S.pedidos.some(p => p && p.q === q), atiende: OBRA.prueba.atiende() })", mariela)
-    assert r == {'av': mariela + 1, 'enFila': False, 'atiende': 'mariela'}, r
+    orden = pg.evaluate("[...document.querySelectorAll('#panel .avs button')].map(b => [AVATARES[+(b.dataset.av ?? b.dataset.gris)].id, !!b.dataset.av, b.classList.contains('gris')])")
+    assert [x[0] for x in orden[:3]] == ['jugadora', 'christian', 'mary'] and all(x[1] and not x[2] for x in orden[:3]), orden
+    assert len(orden) == pg.evaluate('AVATARES.length') and all(not x[1] and x[2] for x in orden[3:]), orden
+    pg.click(f'#panel [data-gris="{mariela + 1}"]'); pg.wait_for_timeout(100)
+    assert pg.evaluate("borrador.avatar") == 0, 'se pudo elegir una foto en gris'
+    # Mary está en la fila y se elige su foto: atiende ella, su pedido se lo queda otro y ya no llega
+    pg.click(f'#panel [data-av="{av_mary}"]'); pg.click('#panel [data-p=guardar]'); pg.wait_for_timeout(300)
+    r = pg.evaluate("q => ({ av: S.perfil.avatar, enFila: S.pedidos.some(p => p && p.q === q), atiende: OBRA.prueba.atiende() })", mary)
+    assert r == {'av': av_mary, 'enFila': False, 'atiende': 'mary'}, r
     llega = pg.evaluate(llegan)
-    assert mariela not in llega and majo in llega, f'llegan {llega}'
+    assert mary not in llega and majo in llega, f'llegan {llega}'
+    # Una partida de antes con una foto que ahora va en gris (Mariela) sigue igual: atiende ella
+    pg.evaluate("q => { S.perfil.avatar = q; soltarEncargado(); }", mariela + 1)
+    assert pg.evaluate("() => OBRA.prueba.atiende()") == 'mariela'
     # Majo clienta espera de pie frente al mostrador
     pg.evaluate("q => { S.pedidos[0].q = q; $('app').classList.add('cafe'); OBRA.centrar(); }", majo); pg.wait_for_timeout(800)
     assert 'majo' in pg.evaluate("() => OBRA.prueba.quienEsta().pie.map(([s]) => s.id)"), 'Majo clienta no está frente al mostrador'
@@ -364,6 +374,15 @@ def p_encargado(b, url):
         S.pedidos[0].q = CLIENTES.findIndex(c => c.id === 'mariela'); S.perfil.avatar = AVATARES.findIndex(a => a.id === 'christian'); r.atiende = OBRA.prueba.atiende();
         r.dibujos = ['christian', 'cuerpo_christian', 'cuerpo_christian_sentado', 'cuerpo_christian_espalda'].every(id => DIBUJOS[id]); return r; }""")
     assert r == {'silla': True, 'pie': True, 'atiende': 'christian', 'dibujos': True}, r
+    # v3.18: Mary igual que Christian (sus 4 dibujos, sin silla)
+    r = pg.evaluate("""() => { const q = CLIENTES.findIndex(c => c.id === 'mary'), r = {};
+        S.perfil.avatar = 0; S.pedidos[0].q = q;
+        const E = JSON.parse(JSON.stringify(S.obra)); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 },
+          { n: 2, id: 'mesa_cuadrada', u: 12, v: 20, g: 0, e: 0 }, { n: 3, id: 'silla', u: 12, v: 21, g: 2, e: 0 }]; E.sig = 4; S.obra = E;
+        r.silla = OBRA.prueba.quienEsta().sillas.get(3) > 0;
+        E.cosas = E.cosas.slice(0, 1); S.obra = JSON.parse(JSON.stringify(E)); r.pie = OBRA.prueba.quienEsta().pie.map(([s]) => s.id).includes('mary');
+        r.dibujos = ['mary', 'cuerpo_mary', 'cuerpo_mary_sentada', 'cuerpo_mary_espalda'].every(id => DIBUJOS[id]); return r; }""")
+    assert r == {'silla': True, 'pie': True, 'dibujos': True}, r
     pg.wait_for_timeout(600)
     assert not pg.errores, pg.errores
     assert not pg.malas, pg.malas

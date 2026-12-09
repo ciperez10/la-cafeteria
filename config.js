@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.16 · 9 dic 2026';
+const VERSION = '3.18 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -417,8 +417,13 @@ const CLIENTES = [
   { id: 'sasha',     nombre: 'Sasha',         emo: '👩🏽' },
   // Majo como clienta (v3.01): solo llega cuando la encargada es otra (la foto del perfil); en el perfil no sale (ya está de primera)
   { id: 'majo',      nombre: 'Majo',          emo: '👩🏽' },
+  // Mary (v3.18): hecha con la base de Majo y Christian (sus 4 dibujos: busto, de pie, sentada de frente y de espaldas)
+  { id: 'mary',      nombre: 'Mary',          emo: '👩🏽' },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
+// Quiénes se pueden elegir de foto en el perfil (v3.18): los que tienen todas sus poses (busto, de pie, sentados de frente y de espaldas).
+// Salen primero y en este orden; los demás se ven en gris hasta que tengan sus dibujos. Para sumar uno, agrega su id aquí
+const ELENCO = ['jugadora', 'christian', 'mary'];
 // Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).
 // TABLETA se decide por el aparato (no por la ventana): así al girar el iPad nada se reacomoda
 const TABLETA = Math.min(screen.width, screen.height) >= 700;

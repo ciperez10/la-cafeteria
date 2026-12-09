@@ -63,7 +63,7 @@ En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
    - Su busto va de 480×600 con el mismo encuadre que los demás: los ojos a 300 px de arriba y 160 px de los ojos a la barbilla (v3.11). La herramienta `taller/personajes/encuadre_bustos.py` lo recorta así (en la PC).
    - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
 2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
-   - Para que pueda atender la cafetería cuando la eligen de foto en el perfil, necesita su dibujo de pie en `js/cafeteria.js` → `DE_PIE` (sin él, el mostrador queda vacío).
+   - Para que se pueda elegir de foto en el perfil (y atienda la cafetería) necesita todas sus poses como Majo, Christian y Mary: busto, de pie (`DE_PIE`), sentado de frente y de espaldas (`SENTADOS` con `sinSilla`). Después agrega su id en `config.js` → `ELENCO` (el orden de esa lista es el orden en el perfil). Los que no están en `ELENCO` salen en gris.
    - Para que se siente en las sillas de la cafetería (su dibujo trae su propia silla), agrégalo en `js/cafeteria.js` → `SENTADOS` con sus `ojos` (de arriba del dibujo recortado a las pupilas, dividido entre el alto del dibujo) y hacia dónde mira (`mira: 1` a la derecha, `-1` a la izquierda). Con eso el juego le pone los ojos a la misma altura que a los demás.
 3. Corre `python herramientas/dibujos.py`.
 

@@ -2,6 +2,10 @@
 // ---------- Perfil de jugadora (al tocar la foto): nombre, ID, nivel, foto, marco y ajustes ----------
 let borrarHasta = 0, borrador = null;  // borrador: lo elegido que aún no se guarda
 const fotoDe = k => { const a = AVATARES[k] || AVATARES[0]; return a.id ? pic(a.id, a.emo) : `<span class="pic"><span class="emo">${a.emo}</span></span>`; };
+// Fotos para elegir (v3.18): primero el ELENCO (config.js) en su orden; los demás van después en gris porque les faltan sus poses.
+// data-av sigue siendo su lugar en AVATARES (así se guarda en la partida), aunque se vean en otro orden
+const sePuede = k => ELENCO.includes((AVATARES[k] || {}).id);
+const ordenFotos = () => { const e = ELENCO.map(id => AVATARES.findIndex(a => a.id === id)).filter(k => k >= 0); return [...e, ...AVATARES.map((_, k) => k).filter(k => !e.includes(k))]; };
 // Carita que se ríe a carcajadas (ronda de reseñas llena): ojitos cerrados y boca abierta
 const caritaRieSVG = `<svg viewBox="0 0 100 100"><defs><radialGradient id="rieG" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#fff27a"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#f39a00"/></radialGradient></defs>
 <circle cx="50" cy="50" r="46" fill="url(#rieG)" stroke="#e08a00" stroke-width="2"/><ellipse cx="36" cy="22" rx="17" ry="9" fill="#fff" opacity=".55" transform="rotate(-20 36 22)"/>
@@ -27,7 +31,7 @@ function abrirPerfil() {
   const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
   const premios = [pic('icono_energia', '⚡'), pic('icono_diamante', '💎'), ...regalosDeNivel(S.nivel + 1).map(picDe)].join('');
   const opciones = b.tab === 'avatar'
-    ? AVATARES.map((_, k) => `<button class="${k === b.avatar ? 'on' : ''}" data-av="${k}">${fotoDe(k)}</button>`).join('')
+    ? ordenFotos().map(k => `<button class="${k === b.avatar ? 'on' : ''}${sePuede(k) ? '' : ' gris'}" data-${sePuede(k) ? 'av' : 'gris'}="${k}">${fotoDe(k)}</button>`).join('')
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
   $('panel').innerHTML = `<div class="caja perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugador</h2>
     <div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco)}</div>
@@ -64,6 +68,7 @@ $('panel').addEventListener('click', e => {
   if (e.target.closest('.sesionV .cerrar')) return abrirPerfil();  // la ✕ de la sesión vuelve al perfil
   const av = e.target.closest('[data-av]'), mc = e.target.closest('[data-mc]'), a = e.target.closest('[data-p]')?.dataset.p;
   if (av) { borrador.avatar = +av.dataset.av; SON.toc(); return abrirPerfil(); }
+  const gris = e.target.closest('[data-gris]'); if (gris) return aviso(`A ${AVATARES[+gris.dataset.gris].nombre} le faltan sus poses: muy pronto`);
   if (mc) { borrador.marco = +mc.dataset.mc; SON.toc(); return abrirPerfil(); }
   if (a === 'avatar' || a === 'marco') { borrador.tab = a; return abrirPerfil(); }
   if (a === 'globo') { borrador.globo = !borrador.globo; return abrirPerfil(); }
