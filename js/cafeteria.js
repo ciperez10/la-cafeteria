@@ -444,7 +444,7 @@ const OBRA = (() => {
     for (const [a, b] of celdas(id, u, v, g)) {
       if (!mia(a, b)) return 'Ese terreno todavía no es tuyo';
       const o = ocup[a + ',' + b] || {};
-      if (d.piso) { if (o.piso && o.piso.n !== sin) return 'Ya hay una alfombra ahí'; }
+      if (d.piso) { if (o.piso && o.piso.n !== sin) return `Ya hay ${MUEBLES[o.piso.id].nombre.toLowerCase()} ahí`; }
       else if (d.encima) {
         if (!o.normal || !MUEBLES[o.normal.id].sup) return 'Va encima de un mostrador o una mesa';
         if (o.encima && o.encima.n !== sin) return 'Ya hay algo encima';

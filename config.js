@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.75 · 9 dic 2026';
+const VERSION = '2.76 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -275,6 +275,16 @@ const MUEBLES = {
   monstera: { nombre: 'Monstera', precio: 70, tam: [1, 1], giros: 1, encanto: 2, alto: 1.2, foto: 'monstera' },
   columna: { nombre: 'Columna de mármol', precio: 90, tam: [1, 1], giros: 1, encanto: 2, alto: 2.6, foto: 'columna' },
   estante_botellas: { nombre: 'Estante de botellas', precio: 160, tam: [2, 1], giros: 4, encanto: 4, alto: 2.3, foto: 'estante' },
+  arbolito: { nombre: 'Arbolito', precio: 80, tam: [1, 1], giros: 1, encanto: 2, alto: 1.6, foto: 'arbolito' },
+  jardinera: { nombre: 'Jardinera', precio: 60, tam: [1, 1], giros: 1, encanto: 2, alto: 1.1, foto: 'jardinera' },
+  barandal: { nombre: 'Barandal', precio: 10, tam: [1, 1], giros: 4, encanto: 0, alto: .85, foto: 'barandal' },
+  // Jardín (v2.76): van en el pasto de tus terrenos, fuera de las paredes (o adentro, donde quieras)
+  arbusto: { nombre: 'Arbusto', precio: 25, tam: [1, 1], giros: 1, encanto: 1, alto: .7, foto: 'arbusto' },
+  cantero: { nombre: 'Cantero de flores', precio: 30, tam: [1, 1], giros: 1, encanto: 2, alto: .3, foto: 'cantero' },
+  farol: { nombre: 'Farol', precio: 70, tam: [1, 1], giros: 1, encanto: 2, alto: 1.9, foto: 'farol' },
+  banco: { nombre: 'Banco', precio: 50, tam: [2, 1], giros: 4, encanto: 1, alto: .9, foto: 'banco' },
+  piedras: { nombre: 'Piedras de camino', precio: 8, tam: [1, 1], giros: 1, piso: 1, encanto: 0, alto: .02, foto: 'piedras' },
+  fuente: { nombre: 'Fuente', precio: 250, tam: [2, 2], giros: 1, encanto: 5, alto: 1.26, foto: 'fuente' },
 };
 // Caja de la cafetería (v2.71): la cafetería junta monedas sola, aunque no estés jugando, hasta llenarse en `horas`.
 // Le caben base + porAsiento por cada asiento 🪑 (más asientos, más monedas). Se cobran tocando la burbuja que sale sobre Majo

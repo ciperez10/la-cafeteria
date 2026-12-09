@@ -22,4 +22,13 @@ const FOTOS = {
   palmita: {"colores": ["blanca", "terracota", "negra"], "giros": [[585, 450, 232.4, 412.0]]},
   estante_chico: {"colores": ["nogal", "blanco", "negro"], "giros": [[302, 384, 49.5, 356.7], [302, 384, 130.1, 356.7], [302, 385, 130.1, 316.4], [302, 385, 49.5, 316.4]]},
   alfombra: {"colores": ["terracota", "azul", "verde"], "giros": [[476, 247, 237.6, 123.7]]},
+  arbolito: {"colores": ["blanca", "terracota", "negra"], "giros": [[319, 350, 108.7, 319.2]]},
+  jardinera: {"colores": ["nogal", "clara", "negra"], "giros": [[448, 327, 189.5, 269.0]]},
+  barandal: {"colores": ["nogal", "clara", "negra"], "giros": [[218, 240, 75.7, 197.9], [218, 240, 75.7, 197.9], [218, 240, 75.7, 197.9], [218, 240, 75.7, 197.9]]},
+  arbusto: {"colores": ["verde", "florido", "oscuro"], "giros": [[240, 206, 102.3, 153.6]]},
+  cantero: {"colores": ["mixtas", "rosadas", "amarillas"], "giros": [[237, 157, 109.6, 98.4]]},
+  farol: {"colores": ["negro", "verde", "laton"], "giros": [[204, 344, 40.5, 319.3]]},
+  banco: {"colores": ["nogal", "clara", "verde"], "giros": [[325, 279, 127.9, 210.8], [315, 279, 142.5, 210.8], [315, 249, 142.5, 179.6], [325, 249, 127.9, 179.6]]},
+  piedras: {"colores": ["gris", "arena", "pizarra"], "giros": [[174, 105, 81.9, 48.0]]},
+  fuente: {"colores": ["gris", "blanca", "terracota"], "giros": [[507, 356, 237.6, 232.8]]},
 };
