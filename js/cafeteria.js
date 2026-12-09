@@ -332,6 +332,17 @@ const OBRA = (() => {
   function golpeCosa(k) { const d = MUEBLES[k.id], [du, dv] = huella(k.id, k.g), h0 = d.encima ? altoBase(k) : 0; return envoltura(esquinas(k.u, k.u + du, k.v, k.v + dv, h0, h0 + Math.max(d.alto, .3))); }
 
   // ---------- El fondo: playa, terrenos, calle ----------
+  // Grama con textura (imagenes/grama.webp, hecha a 2×): se repite alineada a la pantalla, no al piso, así las hojitas salen paradas.
+  // Se carga la primera vez que se pinta; mientras llega se usa el verde liso. Un patrón por lienzo (el catálogo pinta en lienzos aparte).
+  let gramaImg = null;
+  const GRAMAS = new WeakMap();
+  function grama() {
+    if (!gramaImg) { gramaImg = new Image(); gramaImg.onload = pedir; gramaImg.src = archivoDe('grama'); }
+    if (!gramaImg.complete || !gramaImg.naturalWidth) return null;
+    let p = GRAMAS.get(c);
+    if (!p) { p = c.createPattern(gramaImg, 'repeat'); p.setTransform(new DOMMatrix([.5, 0, 0, .5, 0, 0])); GRAMAS.set(c, p); }
+    return p;
+  }
   const PALMAS = [];
   for (let u = -22; u < 58; u += 6.5) PALMAS.push([u + (u * 7 % 3), -3.2 - (u * 13 % 3) * .5, 1 + (u * 5 % 4) * .08]);
   for (const [u, v] of [[-5, 3], [-7, 11], [-4.5, 18], [36, 4], [38.5, 13], [35.5, 20]]) PALMAS.push([u, v, 1]);
@@ -350,21 +361,22 @@ const OBRA = (() => {
       for (let u = -70; u <= 110; u += .5) { const [x, y] = P(u, -8.2 - k * 1.7 + Math.sin(u * .9 + k) * .18); u === -70 ? c.moveTo(x, y) : c.lineTo(x, y); }
       c.globalAlpha = 1 - k * .3; c.stroke(); c.globalAlpha = 1;
     }
-    poly([P(-70, 0), P(110, 0), P(110, 24.2), P(-70, 24.2)], '#80bf5f');               // el pasto de alrededor
+    poly([P(-70, 0), P(110, 0), P(110, 24.2), P(-70, 24.2)], grama() || '#80bf5f');    // el pasto de alrededor
     poly([P(-70, 24.2), P(110, 24.2), P(110, 25), P(-70, 25)], '#ddd6c6');              // acera
     poly([P(-70, 25), P(110, 25), P(110, 29), P(-70, 29)], '#5f6672');                  // calle
     c.strokeStyle = '#f4f1e8'; c.lineWidth = 2.4; c.lineCap = 'butt';
     for (let u = -70; u < 110; u += 3) { c.beginPath(); c.moveTo(...P(u, 27)); c.lineTo(...P(u + 1.5, 27)); c.stroke(); }
     poly([P(-70, 29), P(110, 29), P(110, 29.8), P(-70, 29.8)], '#ddd6c6');
-    poly([P(-70, 29.8), P(110, 29.8), P(110, 110), P(-70, 110)], '#80bf5f');
+    poly([P(-70, 29.8), P(110, 29.8), P(110, 110), P(-70, 110)], grama() || '#80bf5f');
   }
   const vecina = (a, b) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => mias.has((a + x) + ',' + (b + y)));
   function terrenos(etiquetas) {   // con etiquetas (construyendo): el precio 🏷️ en los terrenos que se pueden comprar
     for (let f = 0; f < TER_V; f++) for (let k = 0; k < TER_U; k++) {
       const u0 = k * PAR, v0 = f * PAR, pts = [P(u0, v0), P(u0 + PAR, v0), P(u0 + PAR, v0 + PAR), P(u0, v0 + PAR)];
-      if (mias.has(k + ',' + f)) poly(pts, '#98d873');
+      const g = grama();
+      if (mias.has(k + ',' + f)) { poly(pts, g || '#98d873'); if (g) poly(pts, 'rgba(255,250,215,.3)'); }   // lo tuyo, más clarito
       else {
-        poly(pts, '#76ad5b');
+        poly(pts, g || '#76ad5b'); if (g) poly(pts, 'rgba(35,70,25,.12)');                                    // en venta, un poco más oscuro
         c.setLineDash([6, 5]); poly(pts, null, 'rgba(255,255,255,.55)'); c.setLineDash([]);
         if (etiquetas && vecina(k, f)) etiquetas.push([...P(u0 + PAR / 2, v0 + PAR / 2), `🏷️ ${precioTerreno()} 🪙`, k, f]);
       }
