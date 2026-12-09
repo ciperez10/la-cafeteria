@@ -93,6 +93,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `pantallas.css` | Teléfonos bajitos y movimiento reducido (va último a propósito) |
 
 ## Lo que ya tiene el juego
+- Generadores (`GEN_UNE` en `config.js`, `tablaGenerador()` en `tablero.js`): crecen uniendo 2 iguales y producen lo de `da` desde el nivel `desde`. Todos sueltan además un poquito de energía, cajas sorpresa y monedas, menos los que llevan `soloComida` (v2.82: el colmado, solo harina/pan y papas). `cuantos` fija a mano cuántas cosas de `da` da cada nivel (el colmado sube las dos comidas a la vez: nivel 4 da el 1 de cada una; 5 y 6, el 1 y el 2; 7 y 8, hasta el 3; 9 y 10, hasta el 4). Dibujos 3D del colmado nuevos en v2.82. Prueba en `p_pedidos`.
 - Fila de clientes que crece con el nivel (2 al empezar, 3 en el nivel 3, 4 en el 8, 5 en el 15). El cliente con su pedido listo pasa al frente.
 - Novedades una por nivel (v2.50, la lista está en config.js junto a `FILA_POR_NIVEL`): 2 minijuego, 3 naranjo, 4 reseñas, 5 arrecife, 6 pedidos especiales, 7 pesca, 8 4.º cliente, 9 acuático, 10 turbo x2, 11 prisa, 13 turbo x4. Cada novedad sale en la ventana de nivel y en el camino (`avisosDeNivel`).
 - Íconos redondos arriba:

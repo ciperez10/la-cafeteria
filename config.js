@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.81 · 9 dic 2026';
+const VERSION = '2.82 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -44,8 +44,12 @@ const CADENAS = {
 };
 // Generadores que crecen uniendo 2 iguales. Antes del nivel «desde» solo se unen; en «desde»
 // producen las primeras «inicio» cosas de la lista «da», y cada nivel siguiente agrega la próxima.
+// «cuantos» (opcional) dice a mano cuántas cosas de «da» produce cada nivel, empezando en «desde».
+// «soloComida: 1»: no suelta energía, cajas sorpresa ni monedas; solo sus comidas.
 const GEN_UNE = {
-  colmado: { desde: 4, inicio: 2, da: ['pan_1', 'papas_1', 'pan_2', 'papas_2', 'pan_3', 'papas_3', 'pan_4', 'papas_4'], niveles: [
+  // Colmado (v2.82): solo harina/pan y papas. Nivel 4: nivel 1 de las dos; 5 y 6: niveles 1 y 2 de las dos;
+  // 7 y 8: hasta el 3; 9 y 10: hasta el 4 (lo más bajo sale más seguido)
+  colmado: { desde: 4, cuantos: [2, 4, 4, 6, 6, 8, 8], soloComida: 1, da: ['pan_1', 'papas_1', 'pan_2', 'papas_2', 'pan_3', 'papas_3', 'pan_4', 'papas_4'], niveles: [
     ['Funda doblada','📄'],['Funda enrollada','🛍️'],['Funda con asas','👜'],['Funda con verduras','🥬'],['Canasta con funda','🧺'],
     ['Canasta con leche','🧺'],['Canasta de verduras','🧺'],['Carrito pequeño','🛒'],['Carrito lleno','🛒'],['Carrito mayorista','🛒'] ]},
   espresso: { desde: 4, inicio: 2, da: ['cafe_1', 'tefrio_1', 'cafe_2', 'tefrio_2', 'cafe_3', 'tefrio_3', 'cafe_4'], niveles: [
@@ -68,13 +72,14 @@ const GEN_UNE = {
 const GENERADORES = {};
 // Arma colmado_1…colmado_10, etc. Cada cadena que da recibe la misma parte; dentro de ella, lo más bajo sale más
 Object.entries(GEN_UNE).forEach(([k, g]) => g.niveles.forEach(([nombre, emo], i) => {
-  const n = i + 1, lista = n < g.desde ? [] : g.da.slice(0, g.inicio + n - g.desde).map(s => { const [c, l] = s.split('_'); return { c, l: +l }; });
+  const n = i + 1, cuantas = n < g.desde ? 0 : g.cuantos ? g.cuantos[n - g.desde] : g.inicio + n - g.desde;
+  const lista = g.da.slice(0, cuantas).map(s => { const [c, l] = s.split('_'); return { c, l: +l }; });
   const cadenas = [...new Set(lista.map(x => x.c))];
   const tabla = lista.map(x => {
     const de = lista.filter(y => y.c === x.c), m = Math.max(...de.map(y => y.l)), tot = de.reduce((s, y) => s + m - y.l + 1, 0);
     return { c: x.c, obj: [x.l, x.l], p: 100 / cadenas.length * (m - x.l + 1) / tot };
   });
-  GENERADORES[`${k}_${n}`] = { nombre, emo, une: n < g.niveles.length ? `${k}_${n + 1}` : undefined, produce: tabla.length ? tabla : undefined };
+  GENERADORES[`${k}_${n}`] = { nombre, emo, une: n < g.niveles.length ? `${k}_${n + 1}` : undefined, produce: tabla.length ? tabla : undefined, soloComida: g.soloComida };
 }));
 // Generadores que suben de nivel con el uso: toques para pasar del nivel n al n+1
 const GEN_TOQUES = [0, 20, 40, 70, 110];

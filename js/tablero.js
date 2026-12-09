@@ -15,7 +15,7 @@ const produce = id => { const g = GENERADORES[id]; return !!(g.cadena || g.produ
 function tablaGenerador(id, n = 1) {
   const g = GENERADORES[id];
   if (!produce(id)) return [];
-  const extra = [{ id: 'energia_1', p: 2 }, { id: 'caja_sorpresa', p: 2 }, { id: 'moneda_1', p: 1 }];
+  const extra = g.soloComida ? [] : [{ id: 'energia_1', p: 2 }, { id: 'caja_sorpresa', p: 2 }, { id: 'moneda_1', p: 1 }];   // soloComida: el colmado no suelta extras
   const resto = 100 - extra.reduce((s, x) => s + x.p, 0);
   const base = g.produce || (GEN_SUELTA[n] || GEN_SUELTA[1]).map((p, k) => ({ c: g.cadena, obj: [k + 1, k + 1], p }));
   return [...base.map(x => ({ ...x, p: x.p * resto / 100 })).filter(x => x.p > 0), ...extra];

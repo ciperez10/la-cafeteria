@@ -47,6 +47,13 @@ En `config.js`, dentro de `CADENAS`, cada comida es `['Nombre', 'emoji']`. Cámb
 
 Lo que no tiene dibujo se ve con su emoji.
 
+### Qué suelta un generador
+En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
+- `desde`: el nivel en que empieza a producir; `da`: lo que puede dar, en orden (por ejemplo `'pan_1'`, `'papas_1'`).
+- Normal: en `desde` da las primeras `inicio` cosas y cada nivel agrega la siguiente. Con `cuantos` se dice a mano cuántas cosas de `da` da cada nivel, empezando en `desde` (el colmado usa `[2, 4, 4, 6, 6, 8, 8]`: al mejorarlo sube las dos comidas a la vez).
+- `soloComida: 1`: no suelta energía, cajas sorpresa ni monedas (el colmado, v2.82).
+- Los dibujos de los niveles son `imagenes/<generador>_<nivel>` (por ejemplo `colmado_5`): ver «Cambiar un dibujo».
+
 ### Agregar un cliente
 1. En `config.js` → `CLIENTES`, agrega `{ id: 'luis', nombre: 'Luis', emo: '👨🏽' }`.
    - Siempre al **final** de la lista (los pedidos guardados apuntan a su lugar).
