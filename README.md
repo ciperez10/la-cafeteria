@@ -109,16 +109,21 @@ En `config.js`:
 
 Las burbujas de energía del tablero dan 10, 25, 60 y 150: no se cambian.
 
-### El perrito
-Todo lo del perrito está en `MASCOTA`, en `config.js`:
-- **Cuánto baja solo:** `pancitaHora` y `carinoHora` (de 100 por hora).
-- **Cuánta energía gasta:** `comerEnergia` (cada comida) y `carinoEnergia` (cada caricia).
-- **Cuánto llena cada comida:** `llena` (según el nivel: lo básico llena poco, lo complejo mucho). Qué cadenas come: `comida`.
-- **Cuándo se pone triste:** `triste` (si la pancita o el cariño bajan de ese número).
-- **Cómo crece:** `etapas` (nombre, crianza `xp` y días que necesita, tamaño en la cafetería `alto` en metros y premio al crecer).
-- **Premios del día por cuidarlo:** `huesitos` (cuántos huesitos y qué premio).
+### La perrita
+Todo lo de la perrita está en `MASCOTA`, en `config.js`:
+- **Cuánto bajan solas sus barras:** `baja` (comida, higiene y felicidad, de 100 por hora). Dormida bajan a la mitad.
+- **Cuándo se pone triste o sucia:** `triste` (comida o felicidad) y `sucia` (higiene: ahí sale «Bañar»).
+- **Su comida:** la cadena `perro` en `CADENAS` y su generador `croquetas` en `GEN_UNE`. Cuánto llena cada nivel: `llena`.
+- **Mimos:** `mimo` (cuánto sube la felicidad, cada cuántos mimos cuesta 1 ⚡ y cuánto hay que frotar).
+- **Popó:** `popoCada` (horas), `popoMax`, `moscas` (horas hasta que salen moscas) y `limpiar`.
+- **Baño:** `banio` (energía, cuánto frotar y felicidad que sube).
+- **Regalo:** `regalo` (cada cuántas horas como mucho y qué premios pueden salir).
+- **Racha:** `racha` (premio de cada día y de los días 3, 7, 14 y 30).
+- **De noche duerme:** `noche` (de qué hora a qué hora).
+- **Su tienda:** `tienda` (ropa, juguetes y sus cosas, con nombre, emoji y precio en monedas). La ropa necesita su dibujo `perro_ropa_<id>`.
+- **Tamaño en la cafetería:** `alto` (metros).
 
-Sus dibujos son `perro_feliz`, `perro_triste`, `perro_come`, `perro_mimo` y `perro_sucia`, todos recortados con el mismo marco y a 384 px de alto como WebP. No los pases por `dibujos.py`, que los achicaría: después de copiarlos corre `python herramientas/dibujos.py` sin nada para rearmar la lista. Si falta uno, se ve un emoji. Los iconos de su ventana: `icono_pancita`, `icono_carino` e `icono_huesito`.
+Sus dibujos son `perro_feliz`, `perro_triste`, `perro_sucia`, `perro_boca`, `perro_come`, `perro_mimo` y `perro_durmiendo`, todos recortados con el mismo marco y a 384 px de alto como WebP. Las animaciones (`perro_come_anim`, `perro_mimo_anim`) son WebP animados y `perro_camina` es una hoja de cuadros para caminar en la cafetería. No los pases por `dibujos.py`, que los achicaría: después de copiarlos corre `python herramientas/dibujos.py` sin nada para rearmar la lista. Si falta uno, se ve un emoji. El Tamagotchi es `tamagotchi.webp`.
 
 ### Cambiar tamaños en el teléfono o el iPad
 En `css/clientes.css`, busca **«Teléfono:»** o **«iPad:»**. Ahí están juntas las medidas de clientes, bandejas y tarjetas de cada aparato. El tablero se ajusta solo (`medir()` en `js/nivel.js`).

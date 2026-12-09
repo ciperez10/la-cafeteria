@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.18 · 9 dic 2026';
+const VERSION = '3.19 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -38,6 +38,10 @@ const CADENAS = {
     ['Rodaja de salmón','🍣'],['Lomo de pescado asado','🐟'],['Pescado con limón','🐟'],['Pescado con guarnición','🐟'],
     ['Pasta con camarones','🍤'],['Camarones y mejillones','🍤'],['Mariscos en media concha','🦪'],['Cangrejo con salsa','🦀'],
     ['Cola de langosta','🦞'],['Mariscada de dos pisos','🦞'] ]},
+  // La comida de la perrita (v3.19): la da la Bolsa de croquetas; los clientes no la piden (no está en GEN_DESDE)
+  perro: { nombre: 'comida de perrito', niveles: [
+    ['Croquetas sueltas','🟤'],['Puñado de croquetas','🥣'],['Platito de croquetas','🍽️'],['Tazón con huesito','🦴'],
+    ['Galletita de hueso','🍪'],['Cupcake perruno','🧁'],['Pastel perruno','🎂'] ]},
   buceo: { nombre: 'buceo', niveles: [
     ['Lentes de natación','🥽'],['Máscara con snorkel','🤿'],['Chaleco de buceo','🦺'],['Guantes de buceo','🧤'],
     ['Aletas de buceo','🩴'],['Tanque de aire','🧯'],['Tanques dobles','🧯'] ]},
@@ -65,6 +69,9 @@ const GEN_UNE = {
   pesca: { desde: 4, inicio: 1, da: ['mariscos_1', 'mariscos_2', 'mariscos_3', 'mariscos_4', 'mariscos_5', 'mariscos_6', 'mariscos_7'], niveles: [
     ['Anzuelos','🪝'],['Señuelo','🎣'],['Cubeta con agua','🪣'],['Caña de pescar','🎣'],['Red de mano','🥅'],
     ['Trampa plegada','🥅'],['Trampa abierta','🥅'],['Cubeta con peces','🐟'],['Tanque con filtro','🐠'],['Tanque deluxe','🐠'] ]},
+  // La Bolsa de croquetas (v3.19): llega al adoptar a la perrita y produce desde el nivel 1
+  croquetas: { desde: 1, cuantos: [1, 2, 3, 3, 4], da: ['perro_1', 'perro_2', 'perro_3', 'perro_4'], niveles: [
+    ['Bolsita de croquetas','🦴'],['Bolsa de croquetas','🛍️'],['Saco de croquetas','💼'],['Saco con lazo','🎀'],['Despensa perruna','🏠'] ]},
   acuatico: { desde: 4, inicio: 2, da: ['flotador_1', 'buceo_1', 'flotador_2', 'buceo_2', 'flotador_3', 'buceo_3', 'flotador_4', 'buceo_4'], niveles: [
     ['Cesto vacío','🧺'],['Canasta con lentes','🥽'],['Bolso de playa','👜'],['Bolso con aletas','🩴'],['Bolso con patito','🦆'],
     ['Carrito de playa','🏖️'],['Carrito con flotador','🛟'],['Carrito con flotadores','🛟'],['Carrito acuático lleno','🛟'],['Estación acuática','🏖️'] ]},
@@ -315,25 +322,35 @@ const LOGRO_DIAMANTES = [2, 3, 4, 5, 6, 8, 10, 12];   // por el 1.º, 2.º, 3.º
 // Caja de la cafetería (v2.71): la cafetería junta monedas sola, aunque no estés jugando, hasta llenarse en `horas`.
 // Le caben base + porAsiento por cada asiento 🪑 (más asientos, más monedas). Se cobran tocando la burbuja que sale sobre Majo
 const CAJA_CAFE = { base: 10, porAsiento: 4, horas: 6 };
-// El perrito (v3.13, js/mascota.js): se cría como un Tamagotchi. Su pancita y su cariño (de 0 a 100) bajan solos con las horas;
-// se llenan dándole comida del tablero (la más compleja llena más) y acariciándolo. Todo gasta energía: ¿clientes o perrito?
-// Triste (pancita o cariño bajo `triste`) no crece. Crece por etapas: necesita crianza (xp) y días de vida.
-// Cada cuidado da huesitos; con los huesitos del día se ganan los premios de `huesitos` (se renuevan a medianoche)
+// La perrita (v3.19, js/mascota.js): se cuida como un Tamagotchi. No crece (por ahora); siempre del mismo tamaño.
+// Tres barras de 0 a 100 que bajan solas con las horas: comida, higiene y felicidad. Bajo `triste` (comida o felicidad) se pone triste.
+// Come solo su comida (la cadena 'perro', de la Bolsa de croquetas): no gasta energía (hacerla en el tablero ya gastó).
+// Mimos con el dedo (cada `mimo.energiaCada` mimos, 1 ⚡). Hace popó cada tanto: tocarla la limpia (gratis). Bañarla gasta energía.
+// Con la felicidad al tope deja un regalo en la cafetería. Racha: los días que comió, quedó limpia y tuvo mimos.
+// Su tienda (con monedas): ropa (un dibujo de ella con cada prenda), juguetes y camita.
 const MASCOTA = {
-  pancitaHora: 8, carinoHora: 6,                // cuánto baja cada hora (de 100: la pancita se vacía en unas 12 h; el cariño, en unas 16 h)
-  comerEnergia: 2, carinoEnergia: 1,            // lo que gasta darle una comida y una caricia
-  llena: l => Math.min(60, 6 * l),              // cuánto llena la pancita una comida de nivel l (lo básico llena poco, lo complejo mucho)
-  carinoSube: 8,                                // cuánto sube el cariño con cada caricia
-  triste: 25, sano: 50,                         // bajo `triste` se pone triste; con todo sobre `sano` crece solo con las horas
-  xpComer: l => 3 * l, xpCarino: 2, xpHoraSano: 4,
-  huesoComer: l => 2 + Math.floor(l / 2), huesoCarino: 1,
-  comida: ['pan', 'papas', 'naranja', 'mariscos'],   // lo que come (café y té frío no: no son para perritos)
-  etapas: [
-    { nombre: 'Cachorrito', xp: 0, dias: 0, alto: .45 },
-    { nombre: 'Pequeño', xp: 120, dias: 1, alto: .55, premio: { diamantes: 5 } },
-    { nombre: 'Joven', xp: 400, dias: 3, alto: .65, premio: { diamantes: 10 } },
-    { nombre: 'Grande', xp: 900, dias: 7, alto: .75, premio: { diamantes: 20, monedas: 100 } }],
-  huesitos: [{ n: 8, premio: { monedas: 40 } }, { n: 20, premio: { energia: 20 } }, { n: 35, premio: { diamantes: 5 } }],
+  alto: .55,                                    // metros: lo que mide su dibujo en la cafetería (con orejas y cola)
+  baja: { comida: 8, higiene: 4, feliz: 6 },    // cuánto baja cada barra por hora (la comida se vacía en unas 12 h)
+  triste: 25, sucia: 45,                        // bajo `triste` (comida o felicidad) está triste; bajo `sucia` (higiene) se ve sucia y sale Bañar
+  sucioBaja: 3,                                 // sucia, la felicidad baja esto más por hora
+  popoCada: 4, popoMax: 3, moscas: 2,           // una popó cada 4 h (máximo 3 sin limpiar); con más de 2 h tiene moscas
+  popoBaja: { higiene: 5, feliz: 2 },           // por hora y por cada popó sin limpiar, además de lo normal
+  limpiar: 10,                                  // higiene que sube al limpiar una popó
+  comida: ['perro'],                            // lo único que come: su comida de perrito
+  llena: l => Math.min(80, 6 + 10 * l),         // cuánto llena una comida de nivel l (las croquetas sueltas poco; el pastel casi todo)
+  felizComer: 3,                                // felicidad que sube al comer
+  mimo: { sube: 5, energiaCada: 2, frote: 70 }, // felicidad por mimo; 1 ⚡ cada 2 mimos; px de dedo por mimo al frotar
+  banio: { energia: 5, frote: 1600, feliz: 8 }, // bañarla: energía, px de dedo para dejarla limpia y felicidad que sube
+  regalo: { horas: 4, premios: [                // con la felicidad al tope deja uno (cada 4 h como mucho); sale uno al azar
+    { p: 40, premio: { monedas: 40 } }, { p: 30, premio: { energia: 15 } }, { p: 20, premio: { monedas: 80 } }, { p: 10, premio: { diamantes: 3 } }] },
+  racha: { diaria: { monedas: 15 },             // cada día cuidado; y en los días de la lista, un premio más grande
+    metas: { 3: { diamantes: 5 }, 7: { diamantes: 10, energia: 30 }, 14: { diamantes: 20, monedas: 200 }, 30: { diamantes: 40, monedas: 500 } } },
+  noche: [23, 6],                               // de 23:00 a 6:00 duerme (no se le hacen mimos ni se baña)
+  juguete: { sube: 12, horas: 1 },              // jugar con un juguete sube la felicidad (cada juguete una vez por hora)
+  tienda: {                                     // id: [nombre, emoji mientras no esté el dibujo, precio en monedas]; dibujos perro_ropa_<id>, perro_juguete_<id>, perro_<id>
+    ropa: { sueter: ['Suéter rosado', '🧶', 300], vestido: ['Vestido de florecitas', '👗', 450], impermeable: ['Impermeable amarillo', '🧥', 400], bandana: ['Bandana', '🧣', 200] },
+    juguetes: { dona: ['Dona rosada', '🍩', 150], elefante: ['Elefantito azul', '🐘', 250], estrella: ['Estrellita', '⭐', 120], pelota: ['Pelota', '⚽', 180] },
+    cosas: { camita: ['Camita rosada peluda', '🛏️', 500], platito: ['Platito de comida', '🥣', 150] } },   // van en la cafetería: duerme en su camita y come en su platito
 };
 // Categorías del catálogo de Muebles (v2.81), en este orden. muestra: el mueble que sale en su tarjeta; ids: sus muebles.
 // Un mueble nuevo va en la lista de su categoría (si no está en ninguna, sale en Decoración)
