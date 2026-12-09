@@ -122,8 +122,8 @@ function dibujarRegalos() {
 // Los clientes empiezan justo donde terminan las tarjetas de eventos (medidas de verdad): nunca quedan tapados
 function medirEventos() { const ev = $('eventos'); if (!enCafe() && ev.offsetWidth) $('filaClientes').style.setProperty('--anchoEv', ev.offsetLeft + ev.offsetWidth + 6 + 'px'); }
 function dibujarColIzq() {
-  const t = tareaActual(), lib = $('libretaBtn');
-  lib.hidden = !(t && S.monedas >= t.cuesta);
+  const lib = $('libretaBtn');
+  lib.hidden = !estadoTarea();
   if (!lib.innerHTML) lib.innerHTML = pic('icono_tareas', '📋') + '<i class="alertaR">!</i>';
   $('filaClientes').classList.toggle('conIzq', !lib.hidden || !$('regalos').hidden);
   medirEventos();

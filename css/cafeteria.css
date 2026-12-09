@@ -1,4 +1,4 @@
-/* La Cafetería · la cafetería grande: salón, piezas, personas, mariposas, burbuja de tarea, botones de abajo y telón. */
+/* La Cafetería · la cafetería grande: el mundo que se construye, botones de abajo, herramientas de construir y telón. */
 /* ---------- Taladro ↔ batidor: tablero y cafetería ---------- */
 #modoBtn,#batidorBtn{position:relative;flex:0 0 auto;width:68px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #modoBtn .pic,#batidorBtn .pic{filter:drop-shadow(0 4px 0 #0003) drop-shadow(0 2px 6px #0003);transition:scale .12s}
@@ -13,71 +13,65 @@
 #app.cafe #clientes,#app.cafe #mostrador,#app.cafe #zona,#app.cafe #abajo{visibility:hidden}
 #app.cafe #barra{pointer-events:auto}
 
-#cafeVista{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
-/* El mundo se dibuja a 760×900 y se agranda/mueve con la cámara */
-#mundo{position:absolute;left:0;top:0;width:760px;height:900px;transform-origin:0 0}
-#mundo>*{position:absolute}
-#mundo .capa{left:0;top:0;width:760px;height:900px;pointer-events:none;overflow:visible}
-#mundo .w{line-height:1;translate:-50% -100%;white-space:nowrap;filter:hue-rotate(var(--h,0deg)) drop-shadow(1px 3px 2px #0005);pointer-events:none}
-#mundo .pared{translate:-50% -50%}
-#mundo .pi{transform:skewY(-26.565deg)}
-#mundo .pd{transform:skewY(26.565deg)}
-/* Piezas dibujadas (imágenes): van en su lugar exacto del mundo, con left/top/width/height */
-#mundo .pieza{pointer-events:none}
-#mundo .fondoLocal{left:0;top:-120px;width:760px;height:1140px}
-/* Pasto de alrededor: un pedazo del pasto del dibujo del salón, a su misma escala (256 px = 190), que empieza justo en su esquina
-   (4px 4px). Así no se nota dónde termina el dibujo. Sale de taller/guia-mundo/fuente/hacer_cesped.py */
-#mundo .cesped{left:-1334px;top:-1454px;width:3428px;height:4048px;background:url(../imagenes/mundo_cesped.webp) 4px 4px/190px 190px,#86ab1c}
-#mundo .letreroI{display:flex;align-items:center;justify-content:center;padding-top:5px;background:url(../imagenes/mundo_letrero.webp) 0 0/100% 100%;font-size:20px;font-weight:700;white-space:nowrap}
-#mundo .letreroI b{color:#ffd76a;filter:hue-rotate(var(--h,0deg));text-shadow:0 2px 0 #4a2a14}
-#mundo .lucesI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 0 4px #ffe36b);animation:brilloSuave 1.6s ease-in-out infinite alternate}
-/* Brillo suave (luces del salón y destellos de la estrella de nivel). Antes se llamaba igual que el titilar de
-   css/arriba.css y lo pisaba: las chispas de la ronda nueva y de la fiesta de reseñas no titilaban (v2.59) */
+#cafeVista{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#5cc6e0}
+/* El mundo que se construye: un canvas del tamaño de la vista (js/cafeteria.js, OBRA) */
+#lienzo{position:absolute;left:0;top:0;display:block;touch-action:none}
+/* Botón de construir: abajo, en medio. Brinca hasta que se usa la primera vez */
+#construirBtn{position:relative;align-self:center;display:flex;align-items:center;gap:6px;height:54px;padding:0 18px 0 12px;border:3px solid #fff;border-radius:20px;background:linear-gradient(#ffc27a,#f07c3a);color:#fff;font-size:21px;font-weight:700;-webkit-text-stroke:1px #a84a14;paint-order:stroke fill;box-shadow:0 4px 0 #b4541f,0 3px 8px #0003;cursor:pointer}
+#construirBtn span{font-size:26px;-webkit-text-stroke:0}
+#construirBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #b4541f}
+#construirBtn.nuevo{animation:brinca .6s ease-in-out infinite alternate}
+/* Construyendo: se esconden los botones de abajo, la fila de la carita y las tarjetas; salen las herramientas */
+#obraArriba,#obraAbajo{display:none}
+#app.obra #obraArriba{display:flex}
+#app.obra #obraAbajo{display:block}
+#app.obra #cafe .abajoC,#app.obra #filaNivel,#app.obra #eventos{visibility:hidden}
+#obraArriba{position:absolute;z-index:5;top:var(--bajoBarra,64px);left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));gap:6px;align-items:center;pointer-events:none}
+#obraArriba>*{pointer-events:auto;flex:0 0 auto}
+#obraArriba .chip{background:#fff8ecf2;border-radius:999px;padding:5px 10px;font-weight:700;font-size:15px;color:var(--tinta);box-shadow:0 2px 6px #0003;white-space:nowrap}
+#obraArriba .chip small{font-size:11px;margin-left:4px;color:#2e8a3e}
+#obraTarea{flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:2px solid #fff;border-radius:999px;padding:6px 11px;background:#fff8ecf2;font-size:14px;font-weight:600;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
+#obraTarea b{color:var(--coral)}
+#obraTarea.lista{background:linear-gradient(#7be36a,#3fae2b);color:#fff;font-weight:700;-webkit-text-stroke:.5px #1f6e14;animation:brinca .6s ease-in-out infinite alternate}
+#obraArriba .bolita{width:40px;height:40px;border:0;border-radius:50%;background:#fff8ecf2;font-size:21px;font-weight:700;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
+#obraArriba .bolita:disabled{opacity:.45}
+#obraArriba .bolita.listo{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff}
+#costo{position:absolute;z-index:6;transform:translate(-50%,-100%);background:#fff;border-radius:10px;padding:4px 9px;font-weight:700;font-size:14px;color:var(--tinta);box-shadow:0 2px 6px #0004;pointer-events:none;white-space:nowrap;display:none}
+#costo .pic{width:16px;height:16px;vertical-align:-3px}
+/* Abajo: el panel de la herramienta (se desliza de lado) y la barra de herramientas */
+#obraAbajo{position:absolute;z-index:5;left:0;right:0;bottom:0;background:#fff8ecf7;box-shadow:0 -2px 10px #0003;border-radius:18px 18px 0 0;padding:6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));color:var(--tinta)}
+#obraPanel{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;min-height:30px;touch-action:pan-x;scrollbar-width:none}
+#obraPanel::-webkit-scrollbar{display:none}
+#obraPanel .pista{font-size:13px;font-weight:500;opacity:.8;line-height:1.25}
+#obraPanel .nombre{font-weight:700;font-size:15px;margin-right:2px;white-space:nowrap}
+#obraPanel .opc{flex:0 0 auto;border:2px solid transparent;background:#fff;border-radius:12px;padding:6px 9px;font-weight:600;font-size:14px;color:var(--tinta);box-shadow:0 1px 3px #0003;white-space:nowrap;cursor:pointer}
+#obraPanel .opc.si{border-color:var(--coral);background:#fff1ea}
+#obraPanel .opc.verde{background:#6cc070;color:#fff}
+#obraPanel .opc.rojo{background:#e46f5a;color:#fff}
+#obraPanel .muestra{flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:3px solid #fff;box-shadow:0 1px 3px #0004;position:relative;cursor:pointer}
+#obraPanel .muestra.si{border-color:var(--coral)}
+#obraPanel .muestra span{position:absolute;left:0;right:0;bottom:-2px;font-size:9px;font-weight:700;text-align:center;background:#ffffffd9;border-radius:0 0 8px 8px;color:var(--tinta)}
+#obraPanel .carta{flex:0 0 auto;width:84px;border:2px solid transparent;background:#fff;border-radius:14px;padding:2px 2px 5px;box-shadow:0 1px 3px #0003;display:flex;flex-direction:column;align-items:center;color:var(--tinta);cursor:pointer}
+#obraPanel .carta.si{border-color:var(--coral);background:#fff1ea}
+#obraPanel .carta.cerrada canvas{filter:grayscale(1) opacity(.45)}
+#obraPanel .carta canvas{width:64px;height:64px}
+#obraPanel .carta .n{font-size:11px;font-weight:600;line-height:1.1;text-align:center}
+#obraPanel .carta .p{font-size:12px;font-weight:700;color:#b0662f}
+#obraHerr{display:flex;gap:3px}
+#obraHerr button{flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:12px;padding:4px 0 3px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--tinta);cursor:pointer}
+#obraHerr button .i{font-size:21px;line-height:1.1}
+#obraHerr button .t{font-size:11px;font-weight:600;white-space:nowrap}
+#obraHerr button.si{background:#f3e3cc}
+html.tableta #obraHerr button .i{font-size:26px}
+html.tableta #obraHerr button .t{font-size:13px}
+html.tableta #obraPanel .carta{width:100px}
+html.tableta #obraPanel .carta canvas{width:76px;height:76px}
+html.tableta #obraPanel .carta .n,html.tableta #obraPanel .carta .p{font-size:13px}
+html.tableta #obraPanel .pista{font-size:15px}
+@keyframes brinca{to{transform:translateY(-5px)}}
+/* Brillo suave (destellos de la estrella de nivel). Antes se llamaba igual que el titilar de css/arriba.css y lo pisaba (v2.59) */
 @keyframes brilloSuave{to{opacity:.75}}
-#mundo .banderitasI{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 2px 1px #0003)}
-#mundo .toldoW{height:26px;background:linear-gradient(#ffffff55,#0000 40%,#0002),repeating-linear-gradient(90deg,var(--tc) 0 16px,#fff 16px 32px);border-radius:4px 4px 0 0;filter:drop-shadow(0 3px 2px #0003)}
-#mundo .toldoW::after{content:"";position:absolute;left:0;right:0;top:100%;height:9px;background:radial-gradient(ellipse 8px 8px at 8px 0,var(--tc) 97%,#0000) 0 0/32px 100% repeat-x,radial-gradient(ellipse 8px 8px at 8px 0,#fff 97%,#0000) 16px 0/32px 100% repeat-x}
-#mundo .pizarraI{display:flex;align-items:center;justify-content:center;background:url(../imagenes/mundo_pizarra.webp) 0 0/100% 100%}
-#mundo .pizarraI>span{transform:skewY(-26.565deg);color:#fff;font-size:13px;font-weight:600;text-align:center;line-height:1.25}
-#mundo .pizarraI b{display:block;font-size:17px;color:#ffe36b;filter:hue-rotate(var(--h,0deg))}
-#mundo .globoW{animation:flota 3s ease-in-out infinite alternate}
-#mundo .pinataW{transform-origin:50% -40px;animation:columpio 2.4s ease-in-out infinite alternate}
-#mundo .pinataW::before{content:"";position:absolute;left:50%;bottom:90%;width:2px;height:40px;background:#6e3c1b}
 @keyframes columpio{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
-#mundo .gaviotaW{animation:flota 3.4s ease-in-out infinite alternate}
-#mundo .gatoW{transform-origin:50% 100%;animation:respira 3s ease-in-out infinite}
-#mundo .guitarraW{rotate:-14deg}
-#mundo .maquina{height:62px;translate:-50% -100%;filter:drop-shadow(1px 3px 2px #0005)}
-#mundo .persona{translate:-50% -100%;transform-origin:50% 100%;animation:respira 3.6s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(2px 4px 3px #0004);pointer-events:none}
-#mundo .sombraP{z-index:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#3a1f0c55,#3a1f0c26 55%,#3a1f0c00);pointer-events:none}
-#mundo .ola{animation:ola 3.2s linear infinite}#mundo .ola.b{animation-duration:4.4s;animation-direction:reverse}
-@keyframes ola{to{stroke-dashoffset:-46}}
-/* Vapor de los cafés: tres nubecitas que suben y se deshacen */
-#mundo .vapor{width:0;height:0;pointer-events:none}
-#mundo .vapor i{position:absolute;left:-5px;bottom:0;width:10px;height:14px;border-radius:50%;background:#ffffffb0;filter:blur(2.5px);opacity:0;animation:vapor 2.6s ease-out infinite}
-#mundo .vapor i:nth-child(2){animation-delay:-.9s;left:-1px}#mundo .vapor i:nth-child(3){animation-delay:-1.8s;left:-8px}
-@keyframes vapor{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.9}100%{transform:translate(4px,-34px) scale(1.6);opacity:0}}
-/* Mariposas que revolotean y gaviota que cruza el cielo con su sombra en la grama */
-#mundo .mariposa{z-index:2500;font-size:22px;line-height:1;pointer-events:none;animation:mariposa 7s ease-in-out infinite}
-@keyframes mariposa{0%,100%{transform:translate(0,0) scaleX(1)}25%{transform:translate(34px,-18px) scaleX(1)}26%{transform:translate(34px,-18px) scaleX(-1)}50%{transform:translate(10px,-40px) scaleX(-1)}75%{transform:translate(-26px,-12px) scaleX(-1)}76%{transform:translate(-26px,-12px) scaleX(1)}}
-#mundo .vuelo{left:0;top:0;z-index:3000;pointer-events:none;animation:vuela 22s linear infinite}
-#mundo .vuelo i{display:block;font-size:34px;line-height:1;font-style:normal;transform:scaleX(-1);animation:aletea .35s ease-in-out infinite alternate}
-#mundo .vuelo.sombraV{z-index:1;animation-name:vuelaS}
-#mundo .vuelo.sombraV i{width:34px;height:12px;border-radius:50%;background:#3a1f0c33;filter:blur(2px);animation:none}
-@keyframes vuela{0%{transform:translate(-80px,300px)}55%{transform:translate(840px,40px)}100%{transform:translate(840px,40px)}}
-@keyframes vuelaS{0%{transform:translate(-60px,620px)}55%{transform:translate(860px,360px)}100%{transform:translate(860px,360px)}}
-@keyframes aletea{from{transform:scaleX(-1) scaleY(1)}to{transform:scaleX(-1) scaleY(.55)}}
-/* Polvito cuando aparece un adorno nuevo */
-.polvo{position:fixed;z-index:56;pointer-events:none;border-radius:50%;background:#fff;opacity:.9;translate:-50% -50%;animation:polvo .7s ease-out forwards}
-@keyframes polvo{to{transform:translate(var(--dx),var(--dy)) scale(2.2);opacity:0}}
-/* Burbuja de la tarea: dónde va lo siguiente que se arregla */
-#mundo .sitio{z-index:2000;width:86px;height:43px;translate:-50% -50%;border-radius:50%;border:3px dashed #fff;background:#ffffff40;animation:sitio 1.2s ease-in-out infinite alternate;pointer-events:none}
-@keyframes sitio{to{scale:1.18;opacity:.55}}
-#mundo .marcaT{z-index:2001;translate:-50% -100%;margin-top:-12px;display:flex;align-items:center;gap:5px;padding:5px 13px 5px 7px;border-radius:22px;border:3px solid #fff;background:linear-gradient(#ffffff,#f3e6d2);box-shadow:0 5px 0 #0003;font:700 21px/1 inherit;color:var(--tinta);cursor:pointer;animation:boya 1s ease-in-out infinite alternate}
-#mundo .marcaT::after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
-#mundo .marcaT .pic{width:32px;height:32px;font-size:26px}
-#mundo .marcaT.listo{background:linear-gradient(#7be36a,#3fae2b);color:#fff;-webkit-text-stroke:1px #1f6e14;paint-order:stroke fill;box-shadow:0 5px 0 #0003,0 0 18px 4px #fff9}
-@keyframes boya{to{transform:translateY(-10px)}}
 /* Abajo en la cafetería: libreta de tareas y batidor para volver */
 #cafe .abajoC{position:absolute;left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));bottom:max(10px, env(safe-area-inset-bottom));height:68px;display:flex;justify-content:space-between;align-items:stretch;z-index:400}
 /* iPhone: sobre el césped de la cafetería, Safari dejaba el botón de tareas sin su cuadro y la libreta parpadeando (solo el «!», que tiene capa propia por su animación, se veía siempre). Con capa propia se pintan siempre completos */

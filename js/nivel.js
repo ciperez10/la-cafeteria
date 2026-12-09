@@ -3,7 +3,7 @@
 // Si en este nivel llega un generador nuevo, se avisa en la ventana del premio
 // Ventana de nivel (diseño propio con marco de mar): estrella con el nivel, lo nuevo en recuadros, premios en casillas y Recoger
 function mostrarPremio() {
-  if (!S.premios || $('estilo').classList.contains('ver')) return;
+  if (!S.premios) return;
   SON.nivel();
   // Si subió varios niveles de una vez, se muestran los regalos de todos (los mismos que da «Recoger»)
   const n = S.premios, niveles = Array.from({ length: n }, (_, k) => S.nivel - n + 1 + k), cuenta = new Map();

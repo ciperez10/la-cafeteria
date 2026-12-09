@@ -320,6 +320,35 @@ def p_perfil(b, url):
         c.close()
 
 
+def p_construir(b, url):
+    """Cafetería que se construye: la tarea se cumple sola y se cobra, deshacer devuelve las monedas y una partida vieja recupera lo de las tareas viejas."""
+    for aparato, nombre in ((TELEFONO, 'telefono'), (IPAD, 'ipad')):
+        c, pg = abrir(b, url, aparato)
+        pg.evaluate(CERRAR)
+        pg.evaluate("() => { S.monedas = 500; dibujarBarra(); OBRA.entrar('muebles'); $('panel').classList.remove('ver'); }")
+        pg.wait_for_timeout(200)
+        # El mueble nuevo sale solo en un sitio libre (lo de encima, sobre el mostrador)
+        for id in ('mostrador', 'caja'):
+            pg.click(f'#obraPanel [data-mu="{id}"]'); pg.wait_for_timeout(80); pg.click('#obraPanel [data-a="poner"]'); pg.wait_for_timeout(80)
+        r = pg.evaluate("() => ({ cosas: S.obra.cosas.map(k => k.id), monedas: S.monedas, estado: estadoTarea(), propina: OBRA.propina() })")
+        assert r == {'cosas': ['mostrador', 'caja'], 'monedas': 420, 'estado': 'cobrar', 'propina': 1}, r
+        pg.screenshot(path=str(CAPTURAS / f'construir_{nombre}.png'))
+        pg.click('#obraTarea', force=True); pg.wait_for_timeout(200); pg.click('#panel .hacer'); pg.wait_for_timeout(300)
+        assert pg.evaluate("[S.tarea, S.regalos.some(r => r.id === 'cofre_1')]") == [1, True], 'no se cobró la tarea'
+        pg.click('#bDeshacer'); pg.wait_for_timeout(100)
+        assert pg.evaluate("[S.obra.cosas.length, S.monedas]") == [1, 450], 'deshacer no quitó la caja ni devolvió sus monedas'
+        assert not pg.errores, pg.errores
+        c.close()
+    # Partida de antes (formato 4) con 5 tareas hechas: se devuelven 60 + 105 + 150 + 210 + 270 = 795 monedas y las tareas empiezan de nuevo
+    c, pg = abrir(b, url)
+    pg.evaluate("() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 4; g.tarea = 5; g.monedas = 100; g.estilos = {}; delete g.obra; localStorage.setItem(GUARDADO, JSON.stringify(g)); guardar = () => {}; }")
+    pg.reload(); pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
+    r = pg.evaluate("() => [S.monedas, S.tarea, S.formato, S.obra.devuelto, Object.keys(S.obra.paredes).length]")
+    assert r == [895, 0, 5, 795, 18], r
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
@@ -335,6 +364,7 @@ PRUEBAS = [
     ('Reseñas: la ronda se llena y se cobra; el cliente con prisa se va', p_resenas),
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
+    ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
 ]
 
 if __name__ == '__main__':

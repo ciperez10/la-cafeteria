@@ -67,16 +67,21 @@
   </div>
   <div id="zona"><div id="tablero"></div></div>
   <div id="abajo"><button id="inventario" title="Inventario"></button><div id="info"></div><button id="modoBtn" title="Ir a la cafetería"></button></div>
-  <div id="cafe"><div id="cafeVista"><div id="mundo"></div></div>
+  <div id="cafe"><div id="cafeVista"><canvas id="lienzo"></canvas></div>
     <div class="abajoC"><button id="tareasBtn" title="Tareas"></button>
+      <button id="construirBtn" title="Construir"><span>🔨</span>Construir</button>
       <svg class="flecha" viewBox="0 0 40 40"><path d="M20 38 6 22h9V3h10v19h9z" fill="#fff" stroke="#1d5f66" stroke-width="2.5" stroke-linejoin="round"/></svg>
-      <button id="batidorBtn" title="Volver a unir"></button></div></div>
+      <button id="batidorBtn" title="Volver a unir"></button></div>
+    <!-- Construyendo: arriba la tarea, encanto, asientos, deshacer y listo; abajo el panel de la herramienta y las herramientas -->
+    <div id="obraArriba"><button id="obraTarea" title="Tarea"></button><span class="chip" id="cEncanto" title="Encanto: cada punto es 1 % más de monedas en los pedidos"></span><span class="chip" id="cAsientos" title="Asientos: sillas que miran a una mesa"></span>
+      <button class="bolita" id="bDeshacer" title="Deshacer">↶</button><button class="bolita listo" id="bListo" title="Terminar de construir">✓</button></div>
+    <div id="obraAbajo"><div id="obraPanel"></div><div id="obraHerr"></div></div>
+    <div id="costo"></div></div>
   <div id="telon"></div>
   <div id="fantasma"></div>
   <div id="aviso"></div>
   <div id="globoCofre"></div>
   <div id="deshacer"></div>
-  <div id="estilo"></div>
   <div id="panel"></div>
   <div id="guia"></div>
   <div id="premio"></div>
