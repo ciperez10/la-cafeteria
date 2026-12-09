@@ -2,8 +2,13 @@
 // S.mascota = { nombre, nace, t, pancita, carino, xp, etapa, dia: { k, n, ya } } (null hasta que se adopta).
 // Pancita y cariño bajan solos con las horas (se calcula al mirar, con S.mascota.t). Comer y acariciar gastan energía.
 // Su botón (#perroBtn) va en la cafetería, debajo del de paredes; el perrito pasea por la cafetería (js/cafeteria.js).
-const perroPic = (cls = '') => { const m = S.mascota, e = m ? m.etapa + 1 : 1, triste = m && humorPerro() === 'triste';
-  return pic(`perro_${e}_${triste ? 'triste' : 'feliz'}`, triste ? '🥺' : '🐶', cls); };
+// Sus dibujos 2D (v3.16): feliz, triste y, un ratito después de comer o de un mimo, lamiéndose u ojitos cerrados
+let posePerro = null;   // { id: 'come' | 'mimo', hasta }
+function perroId() {
+  if (posePerro && Date.now() < posePerro.hasta) return 'perro_' + posePerro.id;
+  return S.mascota && humorPerro() === 'triste' ? 'perro_triste' : 'perro_feliz';
+}
+const perroPic = (cls = '') => { const id = perroId(); return pic(id, id === 'perro_triste' ? '🥺' : '🐶', cls); };
 // Lo que pasó desde la última vez: baja pancita y cariño, y crece solo las horas que estuvo sano
 function horasPerro() {
   const m = S.mascota; if (!m) return;
@@ -96,6 +101,7 @@ function refrescarPerro(anim) {
   const v = $('panel').querySelector('.perroV'); if (!v) return;
   const m = S.mascota, et = MASCOTA.etapas[m.etapa], sig = MASCOTA.etapas[m.etapa + 1], humor = humorPerro();
   const nom = v.querySelector('.perroNom span'); if (nom) nom.textContent = m.nombre;
+  if (anim) { posePerro = { id: anim, hasta: Date.now() + (anim === 'come' ? 1800 : 1300) }; setTimeout(() => refrescarPerro(), anim === 'come' ? 1850 : 1350); pintarPerroBtn(); }
   const fig = v.querySelector('.perroFig'), html = perroPic();
   if (fig._h !== html) { fig.innerHTML = html; fig._h = html; }
   fig.className = 'perroFig ' + humor + ' e' + m.etapa;
@@ -123,7 +129,7 @@ function corazon(pant) {
 }
 function abrirAdopcion() {
   $('panel').innerHTML = `<div class="caja perroV adopta"><button class="cerrar" title="Cerrar">✕</button><h2>¡Llegó un perrito!</h2>
-    <div class="tama"><div class="tamaPant"><div class="perroFig feliz e0">${pic('perro_1_feliz', '🐶')}</div></div><div class="tamaBotones"><i></i><i></i><i></i></div></div>
+    <div class="tama"><div class="tamaPant"><div class="perroFig feliz e0">${pic('perro_feliz', '🐶')}</div></div><div class="tamaBotones"><i></i><i></i><i></i></div></div>
     <p>Se quiere quedar en tu cafetería. Dale de comer y cariño para que crezca feliz.<br>¿Cómo se va a llamar?</p>
     <input id="nombrePerro" maxlength="16" placeholder="Su nombre" autocomplete="off">
     <button class="adoptar">Adoptar</button></div>`;

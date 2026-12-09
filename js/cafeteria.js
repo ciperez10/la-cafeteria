@@ -375,7 +375,7 @@ const OBRA = (() => {
   // Dónde se puede tocar: un poco más grande que el dibujo (es chiquito para el dedo)
   function polPerro(x) { const al = altoPerro(), m = M * .3, [px, py] = P(x.u, x.v, x.h); return [[px - al * .4 - m, py - al - m], [px + al * .4 + m, py - al - m], [px + al * .4 + m, py + m], [px - al * .4 - m, py + m]]; }
   function dPerro(x) {
-    const triste = humorPerro() === 'triste', id = `perro_${S.mascota.etapa + 1}_${triste ? 'triste' : 'feliz'}`, al = altoPerro(), [px, py] = P(x.u, x.v), [, py2] = P(x.u, x.v, x.h);
+    const triste = humorPerro() === 'triste', id = perroId(), al = altoPerro(), [px, py] = P(x.u, x.v), [, py2] = P(x.u, x.v, x.h);
     c.beginPath(); c.ellipse(px, py, al * .3, al * .12, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(60,40,20,.18)'; c.fill();
     if (!(id in perroImgs)) { const src = archivoDe(id); perroImgs[id] = src ? Object.assign(new Image(), { onload: pedir, src }) : null; }
     const img = perroImgs[id];
