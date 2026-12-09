@@ -49,8 +49,16 @@ Lo que no tiene dibujo se ve con su emoji.
    - Siempre al **final** de la lista (los pedidos guardados apuntan a su lugar).
    - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
 2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
-   - Para que salga en la cafetería, agrégalo en `js/cafeteria.js` → `PERSONAS` con dónde pisa y sus `ojos` (de arriba del dibujo recortado a las pupilas, dividido entre el alto del dibujo). Con eso el juego le pone los ojos a la misma altura que a los demás. Si está sentado en silla, agrega `pose: 'silla'`; en el piso, `pose: 'piso'`; si es niño de pie, `nino: 1`.
+   - Para que se siente en las sillas de la cafetería (su dibujo trae su propia silla), agrégalo en `js/cafeteria.js` → `SENTADOS` con sus `ojos` (de arriba del dibujo recortado a las pupilas, dividido entre el alto del dibujo) y hacia dónde mira (`mira: 1` a la derecha, `-1` a la izquierda). Con eso el juego le pone los ojos a la misma altura que a los demás.
 3. Corre `python herramientas/dibujos.py`.
+
+### Muebles, precios y tareas de la cafetería
+La cafetería se construye (v2.68). Todo está en `config.js`:
+- `MUEBLES`: nombre, `precio`, `encanto` ✨, tamaño (`tam`) y los 3 `colores` de cada mueble. Cómo se dibuja cada uno está en `js/cafeteria.js` (`dMesa`, `dSilla`…); un mueble nuevo necesita su función ahí y su nombre en `DIB`.
+- `PRECIO_OBRA`: pared, pintura, piso, puerta y ventana. `TERRENO_PRECIO` y `TERRENO_SUBE`: lo que cuesta cada terreno.
+- `ACABADOS` (colores de pared) y `PISOS`.
+- `ENCANTO_MAX`: hasta cuánto % de propina da el encanto.
+- `TAREAS`: quién la pide, qué dice, qué pide (`pide`), premios y qué muebles abre (`abre`). Se pueden cambiar los textos y premios; si quitas o cambias el orden, las jugadoras pueden saltarse o repetir alguna (van por número).
 
 ### Cambiar qué piden los clientes
 En `config.js` → `PEDIDOS_POR_NIVEL`:

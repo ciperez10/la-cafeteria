@@ -132,14 +132,11 @@ function dibujarBarra() {
     poner('reloj', Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0'));
   } else poner('reloj', 'lleno');
   poner('monedas', S.monedas - enCamino.monedas);
-  const t = tareaActual();
-  const alcanza = !!t && S.monedas >= t.cuesta;
-  $('tareasBtn').classList.toggle('alerta', alcanza);
-  $('modoBtn').classList.toggle('alerta', alcanza);
-  // Burbuja de la tarea en la cafetería: monedas que tienes / lo que cuesta
-  $('cafe').classList.toggle('sinMonedas', !alcanza);
-  const mt = $('cafe').querySelector('.marcaT');
-  if (mt && t) { mt.classList.toggle('listo', alcanza); { const b = mt.querySelector('b'), v = String(alcanza ? t.cuesta : `${S.monedas}/${t.cuesta}`); if (b.textContent !== v) b.textContent = v; } }
+  // «!» en la libreta y el taladro: la tarea ya se puede cobrar o ya alcanzan las monedas. Si no, la flecha manda a ganar monedas
+  const et = estadoTarea();
+  $('tareasBtn').classList.toggle('alerta', !!et);
+  $('modoBtn').classList.toggle('alerta', !!et);
+  $('cafe').classList.toggle('sinMonedas', !et && !!tareaActual());
   poner('diamantes', S.diamantes - enCamino.diamantes);
   poner('nivel', S.nivel);
   dibujarFilaNivel();

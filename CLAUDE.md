@@ -27,18 +27,18 @@ Sin librerías ni compilación: se abren tal cual en el navegador.
 - `README.md`: guía para el dueño con recetas (agregar comidas, clientes, dibujos, precios, quitar cosas, probar, publicar). **Si cambias cómo se edita algo, actualiza su receta.**
 - `.gitignore` es una lista de lo que se publica: si creas un archivo nuevo para el juego, agrégalo ahí con `!/nombre`.
 - `imagenes/`: solo los dibujos que el juego usa. Casi todos en WebP (v2.57: pesan la mitad que los PNG y se ven igual); quedan unos pocos PNG que en WebP no achicaban. Si agregas uno, pásalo por `herramientas/dibujos.py`.
-- `prueba/construir.html` (v2.62): prueba aparte del **modo construir** (fase 1 de la idea del dueño: terrenos, cuartos, paredes, puertas y ventanas, pintura, pisos y muebles; los clientes se sientan en las sillas que miran a una mesa). Un solo archivo, dibuja todo con canvas, guarda en su propia clave (`construir_prueba_1`) y nunca toca la partida. Se abre en `…/la-cafeteria/prueba/construir.html`. Los muebles son bloques de prueba; las personas son los dibujos `cuerpo_*` del juego.
+- `prueba/construir.html` (v2.62): la prueba aparte del modo construir (fase 1), con su propio guardado (`construir_prueba_1`). Desde v2.68 el modo construir ya está dentro del juego (ver «La cafetería se construye»); la prueba queda solo para ensayar ideas.
 - `taller/` (solo en la PC, no se publica): dibujos viejos de respaldo, plantillas del salón y sus scripts, la lista de dibujos y `guia-mundo/` (ideas para el mundo de la cafetería). Ver `taller/LEEME.md`.
 - `icono/` y `manifest.webmanifest`: ícono y datos para instalar el juego como app.
 - `sw.js`: copia para jugar sin internet (si el navegador no deja guardar la copia, todo sale igual desde internet). La página siempre se pide primero a internet (sin la copia del navegador, porque GitHub Pages la guarda 10 minutos); si no hay internet, se usa la copia guardada.
   - Los dibujos salen al instante de la copia guardada; por detrás se pregunta si cambiaron y, si cambió uno, el service worker avisa y la página lo cambia en pantalla.
   - La copia se llama `cafeteria2` (v2.57, al pasar a WebP); al activarse borra las copias con otro nombre. Si algún día cambian casi todos los archivos de golpe, sube el número.
   - Además, `revisarVersion()` en `js/inicio.js` pregunta la versión al abrir el juego y al volver a él: si `VERSION` cambió, guarda la partida y recarga sola.
-- Pantalla de carga (v2.55): la dedicatoria a Majo dura 1,7 s; después la barra sigue la descarga de verdad. `archivosDelJuego()` (`js/inicio.js`) junta todos los dibujos (cadenas, generadores, especiales, clientes, interfaz, las personas y piezas de la cafetería `cuerpo_*`/`mundo_*` y los `url()` de `css/`) y `cargarTodo()` los baja de 6 en 6, más la letra. El juego abre cuando todo está listo (máximo 25 s, por si falla internet). Si agregas un dibujo que se usa fuera de esas listas, súmalo en `archivosDelJuego()`.
+- Pantalla de carga (v2.55): la dedicatoria a Majo dura 1,7 s; después la barra sigue la descarga de verdad. `archivosDelJuego()` (`js/inicio.js`) junta todos los dibujos (cadenas, generadores, especiales, clientes, interfaz, las personas de la cafetería `cuerpo_*` y los `url()` de `css/`) y `cargarTodo()` los baja de 6 en 6, más la letra. El juego abre cuando todo está listo (máximo 25 s, por si falla internet). Si agregas un dibujo que se usa fuera de esas listas, súmalo en `archivosDelJuego()`.
 - Tablero de 7×9 en todos los aparatos (las partidas viejas de 8×8 del iPad se pasan solas en `cambiarTablero()`).
 - En tableta (`TABLETA`, clase `tableta` en `<html>`) el juego se arma a 960 de alto (ancho de 600 a 760, según la pantalla, para llenarla de lado a lado) y se agranda parejo (`escalar()`); los clientes miden 154 px de alto y 150 de ancho fijo (nunca se aprietan; los que no caben se ven deslizando), así el tablero ocupa casi dos tercios de la pantalla.
 - En teléfono (`html:not(.tableta)` en `css/clientes.css`) el tablero ocupa casi todo el ancho. Los clientes son altos (146 px, suben casi hasta la barra de arriba) y de ancho fijo (112 px): al lado de las 3 tarjetas, que van una al lado de la otra, se ve uno entero y el siguiente se asoma; los demás se ven deslizando.
-- **Regla de tamaño de las personas:** en la fila de clientes los bustos se igualan con `cara` en `CLIENTES` (achica el busto; 1 = igual). En la cafetería, los que están igual tienen los ojos a la misma altura del piso (el dueño lo pidió así: que todos se vean del mismo alto): `altoPersona()` usa `OJOS_ALTO` (de pie, en silla, en el piso) y los `ojos` medidos en cada dibujo de `PERSONAS`. Nunca pongas un alto a mano.
+- **Regla de tamaño de las personas:** en la fila de clientes los bustos se igualan con `cara` en `CLIENTES` (achica el busto; 1 = igual). En la cafetería, los que están igual tienen los ojos a la misma altura del piso (el dueño lo pidió así: que todos se vean del mismo alto): `persona()` en `js/cafeteria.js` usa `OJOS` (metros, de pie o en silla) y los `ojos` medidos en cada dibujo (`SENTADOS`, `MAJO`). Nunca pongas un alto a mano.
 - Tarjetas de eventos: miden el 62 % del alto de los clientes (`--h` en `#eventos`). Van pegadas a la esquina izquierda y los clientes empiezan justo donde terminan: `medirEventos()` mide `#eventos` de verdad y pone `--anchoEv` (nunca tapan una bandeja). Sin regalos ni libreta, `#colIzq` no ocupa sitio.
 - Cada pedido trae como máximo 3 comidas, cada una de una cadena distinta (nunca la misma dos veces). En la bandeja cada comida ocupa un tercio y mide lo mismo con 1, 2 o 3 (`--tam` y `cqw` en `.cliente .obj`; no uses `--t` ahí: es el retraso de la animación de llegada).
 
@@ -56,8 +56,8 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `nivel.js` | Ventana de subir de nivel y `medir()` (tamaño del tablero) |
 | `toques.js` | Arrastrar y tocar en el tablero, la pista |
 | `cadena.js` | Ventana de una cadena y ficha de un objeto |
-| `tareas.js` | Tareas, elegir color de un adorno, `dibujarDeco()` |
-| `cafeteria.js` | Salón isométrico: `SITIOS`, `OJOS_ALTO`, `PERSONAS`, `MESITAS`, `altoPersona()`, cámara y `cambiarModo()` |
+| `tareas.js` | Tareas de construir: `progresoTarea()`, `estadoTarea()`, ventana y cobrar (`hacerTarea()`) |
+| `cafeteria.js` | La cafetería que se construye (`OBRA`: canvas, paredes, muebles, herramientas, cámara), `cambiarModo()` y botones de la cafetería |
 | `tienda.js` | Tienda |
 | `perfil.js` | Perfil de jugador, `caritaRieSVG`, ventana de la sesión |
 | `nube.js` | Entrar, subir y bajar la partida (`avanceDe`) |
@@ -77,7 +77,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `clientes.css` | Fila de clientes, bandejas, pedidos especiales, prisa, ventana de reseñas. **Medidas «Teléfono:» e «iPad:»** |
 | `tablero.css` | Casillas, generadores, especiales, barra de información, vender, avisos |
 | `ventanas.css` | Marco, cinta, ✕, `#panel`, ventana de cadena, guía, nivel |
-| `tareas.css` | Botón y ventana de tareas, elegir color |
+| `tareas.css` | Botón y ventana de tareas |
 | `dias.css` | Metas, regalo diario, falta energía |
 | `camino.css` | Camino de niveles |
 | `minijuego.css` | Minijuego |
@@ -86,7 +86,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `perfil.css` | Perfil, muy buenas reseñas, sesión |
 | `tienda.css` | Tienda |
 | `vida.css` | Movimientos y brillos (`@keyframes`) |
-| `cafeteria.css` | Cafetería grande: salón, personas, mariposas, botones de abajo |
+| `cafeteria.css` | Cafetería: canvas, botón Construir, herramientas de construir, botones de abajo, telón |
 | `inicio.css` | Dedicatoria, portada y barra de carga |
 | `pantallas.css` | Teléfonos bajitos y movimiento reducido (va último a propósito) |
 
@@ -112,7 +112,13 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 - Ventanas (v2.51): marco de `ventana_marco.webp`, cinta azul del título (`ventana_cinta.webp`), ✕ (`boton_cerrar.webp`), pestañas (`pestana_on/off.webp`), tarjetas y botón de precio de la tienda (`tarjeta_producto.webp`, `boton_precio.webp`). Lo que no cabe se desliza con toda la ventana (`#panel` tiene el scroll, no `.caja`). El minijuego conserva su ventana celeste.
 - Nivel y experiencia (v2.47): la experiencia (estrella azul, `xpIco()`) se gana sirviendo pedidos y con las tareas, y vuela a la estrella del nivel en la foto. Su barra se ve en el perfil; el regalo con «!» azul abre las recompensas del próximo nivel y «Ver camino de niveles ›». También llena el pase y la meta «Gana N de experiencia» (su clave sigue siendo `caritas`).
 - Clientes con prisa ⏰ (v2.46, desde el nivel 11, `PRISA_*`): uno a la vez, con reloj de 60 a 90 minutos. Pagan 50 % más monedas, 2 diamantes y 2 reseñas; si se acaba el tiempo se van y llega otro.
-- Cafetería para decorar (modo con el taladro), tareas y tienda. Los adornos de las tareas se ven SOLO en la cafetería grande: la pantalla del tablero no cambia (v2.54 quitó los adornos de emoji `#deco` que había ahí).
+- **La cafetería se construye** (v2.68, formato 5; antes eran tareas que ponían adornos). El taladro lleva a la cafetería: un mundo en canvas (`OBRA` en `js/cafeteria.js`, lo construido en `S.obra`, el cuartico del principio en `obraNueva()` de `partida.js`). Se ve solo mirando; el botón 🔨 Construir saca las herramientas (Mirar, Pared, Puertas, Pintar, Piso, Muebles, Quitar) y arriba la tarea, el encanto ✨, los asientos 🪑, deshacer y ✓ para terminar.
+  - Todo se paga con las monedas del juego (precios en `config.js`). Vender devuelve lo que costó; deshacer devuelve o quita las monedas de ese paso.
+  - Los terrenos se compran tocando su 🏷️ (con cualquier herramienta). Los clientes (dibujos `cuerpo_*`) se sientan en las sillas que miran a una mesa; Majo se para detrás del mostrador.
+  - Encanto ✨ (suma de los muebles): cada punto es 1 % más de monedas en los pedidos nuevos, hasta `ENCANTO_MAX` (`OBRA.propina()` en `nuevoPedido()`).
+  - Tareas (`TAREAS` en `config.js`): piden algo de la cafetería (`pide`) y se cumplen solas; se cobran en la libreta (premios, experiencia, diamantes y la barra del día). Algunas abren muebles nuevos (`abre`); en el catálogo salen con candado hasta entonces. La libreta y el taladro avisan con «!» cuando se puede cobrar o ya alcanzan las monedas (`estadoTarea()`).
+  - Partidas de antes (formato 4): se les devuelven las monedas de las tareas y renovaciones que ya habían hecho (`S.obra.devuelto`, sale en la bienvenida) y las tareas empiezan de nuevo.
+  - Los muebles por ahora se dibujan con código (bloques). Prueba `p_construir`.
 - Inventario (v2.52, `INVENTARIO_DESDE`/`INV_*` en `config.js`, estado `S.inv` y `S.invEsp`, formato 4): botón de abajo a la izquierda (dibujo SVG propio `invSVG` hasta que llegue el del kit 8). Se arrastra algo del tablero encima para guardarlo; en la ventana (estantes de 4) se toca para sacarlo a una casilla libre. 5 espacios gratis y más con diamantes (dos toques para comprar). Todavía no tiene la pestaña de piezas de generador.
 - Arriba a la izquierda de las tarjetas (v2.52, `#colIzq`): la caja de regalos con flecha ↓ (solo si hay regalos) y la libreta de tareas con «!» (solo si alcanza para una; abre las tareas ahí mismo y «Hacer» es lo que lleva a la cafetería, v2.56). En teléfono, con la columna visible, las tarjetas se achican un poco para que el cliente no se corra.
 - Monedas, diamantes y energía que se cobran en el tablero (v2.52, `recursoVuela`): salen tantas como valen (hasta 10), se riegan alrededor de la casilla y suben una tras otra a su contador, que suma con cada una (`enCamino`). El cofre dorado hace lo mismo con sus tres premios.

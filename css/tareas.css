@@ -1,4 +1,4 @@
-/* La Cafetería · tareas: botón de abajo, ventana de tareas y elegir el color de un adorno. */
+/* La Cafetería · tareas: botón de abajo y ventana de tareas (lo que lleva hecho y el botón de construir o cobrar). */
 /* Abajo: botón de tareas + barra de información */
 #abajo{flex:0 0 auto;display:flex;align-items:stretch;gap:6px;margin:0 8px max(10px, env(safe-area-inset-bottom))}
 #tareasBtn{position:relative;flex:0 0 auto;width:62px;border-radius:18px;background:linear-gradient(#5ee0d0,var(--turq));border:3px solid #fff;box-shadow:0 4px 0 #12786e;font-size:30px;padding:2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700}
@@ -20,13 +20,9 @@
 #panel .barraDia i{flex:1;height:14px;border-radius:6px;background:#fff8e8}
 #panel .barraDia i.lleno{background:linear-gradient(#ffe36b,#ffb21f)}
 #panel .premioDia{width:44px;height:44px;flex:0 0 auto;font-size:30px}
-/* Elegir el color de un adorno nuevo */
-#estilo{position:absolute;left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom));z-index:42;display:none;flex-direction:column;align-items:center;gap:8px;background:#fffaf0;border:4px solid #fff;border-radius:20px;padding:10px 12px 12px;box-shadow:0 5px 0 #00000030,0 10px 24px #0005;animation:entra .3s ease-out}
-#estilo.ver{display:flex}
-#estilo b{font-size:16px;color:var(--mar);line-height:1.1}
-#estilo small{font-size:12px;color:var(--madera);font-weight:600;margin-top:-6px}
-#estilo .ops{display:flex;gap:14px}
-#estilo .op{width:58px;height:58px;border-radius:16px;border:3px solid #fff;background:#d8f3ef;box-shadow:0 3px 0 #0002;cursor:pointer;padding:7px;transition:transform .12s}
-#estilo .op i{display:block;width:100%;height:100%;border-radius:50%;background:conic-gradient(#ff6b57 0 33%,#ffd24a 0 66%,#3fae2b 0);filter:hue-rotate(var(--h))}
-#estilo .op.sel{border-color:#ffb21f;box-shadow:0 0 0 3px #ffe36b,0 3px 0 #0002;transform:scale(1.08)}
-#estilo .listo{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:14px;padding:2px 34px;font-size:22px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
+/* Lo que lleva de la tarea (se cumple sola al construir) */
+#panel .lleva{display:flex;flex-direction:column;gap:4px;margin:8px 0 2px}
+#panel .lleva>div{display:flex;justify-content:space-between;align-items:center;background:#fff8e8;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:600;color:var(--tinta)}
+#panel .lleva>div.ok{background:#e3f7dd}
+#panel .lleva b{color:var(--coral)}#panel .lleva .ok b{color:#2e8a3e}
+#panel .hacer.construir{background:linear-gradient(#ffc27a,#f07c3a);box-shadow:0 4px 0 #b4541f}

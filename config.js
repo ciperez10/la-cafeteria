@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.66 · 8 dic 2026';
+const VERSION = '2.68 · 8 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -228,42 +228,77 @@ const COFRE_TRAE = {
   cofre_2: { cant: 3, tabla: [{ obj: [2, 3], p: 40 }, ...['colmado', 'espresso', 'naranjo', 'arrecife', 'pesca', 'acuatico'].map(k => ({ gen: k + '_1', p: 2.5 })), { id: 'moneda_2', p: 18 }, { id: 'energia_1', p: 17 }, { id: 'caja_sorpresa', p: 10 }, { id: 'cofre_adivino_1', p: 5 }] },
   cofre_3: { cant: 4, tabla: [{ obj: [3, 4], p: 35 }, ...['colmado', 'espresso', 'naranjo', 'arrecife', 'pesca', 'acuatico'].map(k => ({ gen: k + '_2', p: 2.5 })), { id: 'moneda_3', p: 18 }, { id: 'energia_2', p: 22 }, { id: 'caja_sorpresa', p: 10 }, { id: 'cofre_adivino_2', p: 4 }, { id: 'gema_arcoiris', p: 4 }] },
 };
-// Tareas para arreglar la cafetería: cuestan monedas, dan premios (a la caja de regalos) y ponen un adorno en el local
-const TAREAS = [
-  { quien: 'mariela',   dice: '¡Este mostrador está muy feo! ¿Lo pintamos?', que: 'Pintar el mostrador', cuesta: 60, xp: 8, premios: ['cofre_1'], deco: 'mostrador' },
-  { quien: 'nico',      dice: 'Con unas lucecitas esto se vería precioso de noche.', que: 'Colgar luces', cuesta: 105, xp: 10, premios: ['energia_2'], deco: 'luces' },
-  { quien: 'dona_ines', dice: 'Mija, ese toldo está desteñido. Pongamos uno alegre.', que: 'Toldo nuevo', cuesta: 150, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], deco: 'toldo' },
-  { quien: 'mariela',   dice: '¿Y si ponemos matas a los lados del mostrador?', que: 'Poner plantas', cuesta: 210, xp: 15, premios: ['cofre_2'], deco: 'plantas' },
-  { quien: 'nico',      dice: '¡Hace falta un letrero! Que todo el mundo sepa dónde está lo bueno.', que: 'Letrero nuevo', cuesta: 270, xp: 18, premios: ['energia_3'], deco: 'letrero' },
-  { quien: 'dona_ines', dice: 'Unas banderitas de colores, como en las fiestas del pueblo.', que: 'Banderitas', cuesta: 360, xp: 22, premios: ['cofre_2', 'moneda_3'], deco: 'banderitas' },
-  { quien: 'mariela',   dice: '¡Unos globos de colores para que todo el mundo se fije!', que: 'Globos', cuesta: 450, xp: 26, premios: ['cofre_3'], deco: 'globos' },
-  { quien: 'nico',      dice: 'Una pizarrita con el menú del día y quedamos listos.', que: 'Pizarra del menú', cuesta: 600, xp: 30, premios: ['cofre_3', 'energia_3'], deco: 'pizarra' },
-  { quien: 'nina',      dice: '¡Quiero un gatito en la cafetería! Le pondremos Canela.', que: 'Adoptar a Canela', cuesta: 750, xp: 32, premios: ['cofre_2', 'caja_sorpresa'], deco: 'gato' },
-  { quien: 'cliente_2', dice: 'Un radiecito con bachata y esto se llena, mija.', que: 'Radio con música', cuesta: 960, xp: 34, premios: ['energia_3'], deco: 'radio' },
-  { quien: 'capitan',   dice: 'Traje conchas del mar para adornar el mostrador.', que: 'Conchas en el mostrador', cuesta: 1200, xp: 36, premios: ['cofre_3'], deco: 'conchas' },
-  { quien: 'cliente_1', dice: 'Una sombrilla de playa, que la gente quiere sentarse a la sombra.', que: 'Sombrilla de playa', cuesta: 1440, xp: 38, premios: ['cofre_2', 'moneda_3'], deco: 'sombrilla' },
-  { quien: 'christian', dice: 'Una campanita en el mostrador, para que sepas cuando llega alguien.', que: 'Campanita', cuesta: 1710, xp: 40, premios: ['cofre_3', 'energia_2'], deco: 'campana' },
-  { quien: 'nina',      dice: '¡Una piñata! Así parece fiesta todos los días.', que: 'Piñata', cuesta: 2010, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_3'], deco: 'pinata' },
-  { quien: 'capitan',   dice: 'Todo negocio frente al mar necesita su salvavidas.', que: 'Salvavidas', cuesta: 2340, xp: 44, premios: ['cofre_3'], diamantes: 4, deco: 'salvavidas' },
-  { quien: 'cliente_1', dice: 'Unas flores de cayena le dan alegría a cualquiera.', que: 'Flores de cayena', cuesta: 2700, xp: 46, premios: ['cofre_3', 'moneda_4'], deco: 'flores' },
-  { quien: 'cliente_2', dice: 'Mi guitarra vieja se vería bonita ahí, al lado del letrero.', que: 'Guitarra de Don Pedro', cuesta: 3090, xp: 48, premios: ['cofre_3', 'energia_3'], diamantes: 4, deco: 'guitarra' },
-  { quien: 'christian', dice: '¡Una palmera! Para que se sienta el Caribe de verdad.', que: 'Palmera', cuesta: 3510, xp: 50, premios: ['cofre_3', 'energia_4'], diamantes: 5, deco: 'palmera' },
-  { quien: 'capitan',   dice: 'Si les dejas pancito, las gaviotas vienen solas.', que: 'Gaviotas', cuesta: 3960, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 6, deco: 'gaviotas' },
+// ---------- La cafetería se construye (v2.68) ----------
+// Medidas en metros (1 casilla = 1 m). Todo se paga con monedas 🪙. Cómo se dibuja: js/cafeteria.js
+// Colores para Pintar las paredes. c: color; r: rayas; z: zócalo (zt: de azulejos)
+const ACABADOS = [
+  { id: 'crema', nombre: 'Crema', c: '#f3e6cf' }, { id: 'coral', nombre: 'Coral', c: '#f4a98f' },
+  { id: 'menta', nombre: 'Menta', c: '#bfe4cf' }, { id: 'celeste', nombre: 'Celeste', c: '#bfe0f1' },
+  { id: 'mango', nombre: 'Mango', c: '#f7da86' }, { id: 'lila', nombre: 'Lila', c: '#dacaf0' },
+  { id: 'turquesa', nombre: 'Turquesa', c: '#86d2cb' }, { id: 'blanco', nombre: 'Blanco', c: '#fbf8f1' },
+  { id: 'rayas_menta', nombre: 'Rayas', c: '#eef8f2', r: '#a9dcc2' }, { id: 'rayas_coral', nombre: 'Rayas', c: '#fdf0e8', r: '#f3b29b' },
+  { id: 'madera', nombre: 'Madera', c: '#f3e6cf', z: '#b07b4e' }, { id: 'azulejo', nombre: 'Azulejo', c: '#f6f2ea', z: '#86c9dc', zt: 1 },
 ];
-// Nombres de los adornos (para las tareas de renovar)
-const DECO_NOMBRE = { mostrador: 'el mostrador', luces: 'las luces', toldo: 'el toldo', plantas: 'las plantas', letrero: 'el letrero', banderitas: 'las banderitas', globos: 'los globos', pizarra: 'la pizarra',
-  gato: 'la camita de Canela', radio: 'el radio', conchas: 'las conchas', sombrilla: 'la sombrilla', campana: 'la campanita', pinata: 'la piñata', salvavidas: 'el salvavidas', flores: 'las flores',
-  guitarra: 'la guitarra', palmera: 'la palmera', gaviotas: 'el rincón de las gaviotas' };
-// Cuando se acaban las tareas, siguen las de renovar adornos (nunca se acaban; cada una cuesta un poco más)
-const RENOVAR_DICE = ['¿Le damos una pintadita a {x}? Ya le hace falta.', 'Vamos a ponerle un color nuevo a {x}, para variar.', 'Mija, hay que darle cariño a {x}.', '¿Qué tal si renovamos {x}? Quedaría precioso.'];
-const RENOVAR_PREMIOS = [['cofre_3'], ['cofre_2', 'energia_3'], ['caja_sorpresa', 'moneda_4'], ['cofre_3', 'energia_2']];
-function tareaActual() {
-  if (S.tarea < TAREAS.length) return TAREAS[S.tarea];
-  const n = S.tarea - TAREAS.length, decos = TAREAS.map(t => t.deco), x = decos[n % decos.length];
-  const quien = CLIENTES[(n * 3 + 1) % CLIENTES.length], dice = RENOVAR_DICE[n % RENOVAR_DICE.length].replace('{x}', DECO_NOMBRE[x]).replace(' a el ', ' al ');
-  return { quien: quien.id, dice: dice.charAt(0).toUpperCase() + dice.slice(1), que: 'Renovar ' + DECO_NOMBRE[x], cuesta: Math.min(12000, 4500 + n * 450), xp: 55 + n * 2,
-    premios: RENOVAR_PREMIOS[n % RENOVAR_PREMIOS.length], diamantes: 3, deco: x, renovar: true };
-}
+// Pisos. c: color; l: líneas; t: tablas, baldosa o damero
+const PISOS = [
+  { id: 'madera', nombre: 'Madera', c: '#dcae74', l: '#b98a52', t: 'tablas' },
+  { id: 'nogal', nombre: 'Nogal', c: '#a8754a', l: '#7f5532', t: 'tablas' },
+  { id: 'terracota', nombre: 'Terracota', c: '#e39a6e', l: '#b8704a', t: 'baldosa' },
+  { id: 'damero', nombre: 'Damero', c: '#f4f1ea', l: '#3d4b5c', t: 'damero' },
+  { id: 'celeste', nombre: 'Azulejo', c: '#cfe8ee', l: '#9fbfc8', t: 'baldosa' },
+  { id: 'piedra', nombre: 'Piedra', c: '#dad1c1', l: '#ada28c', t: 'baldosa' },
+];
+// Precios de la obra: pared y pintura por metro, piso por m². Un terreno cuesta TERRENO_PRECIO + TERRENO_SUBE por cada uno que ya compraste
+const PRECIO_OBRA = { pared: 5, pintura: 3, piso: 2, puerta: 40, ventana: 30 };
+const TERRENO_PRECIO = 800, TERRENO_SUBE = 700;
+// Muebles. tam: casillas [largo, ancho]; giros: 4 si mira a los 4 lados (1 = igual de todos lados); sup: alto de su tapa (ahí se pone lo de «encima»);
+// encima: va sobre un mostrador o una mesa; mesa y asiento: una silla que mira a una mesa es un asiento; piso: va en el suelo (alfombra);
+// encanto: ✨ que suma; alto: metros; colores: los 3 que se pueden elegir. Los que abre una tarea (abre) se compran desde que se cobra esa tarea
+const MUEBLES = {
+  mostrador: { nombre: 'Mostrador', precio: 50, tam: [2, 1], giros: 4, sup: 1.02, encanto: 1, alto: 1.05, colores: ['#a8754a', '#5fb3a5', '#e8a0a8'] },
+  caja: { nombre: 'Caja registradora', precio: 30, tam: [1, 1], giros: 1, encima: 1, encanto: 0, alto: .35, colores: ['#3f8f7a', '#d9483b', '#3b4a5a'] },
+  cafetera: { nombre: 'Cafetera', precio: 60, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .48, colores: ['#c0c4c8', '#d9483b', '#3a3a3a'] },
+  mesa: { nombre: 'Mesa redonda', precio: 30, tam: [1, 1], giros: 1, sup: .77, mesa: 1, encanto: 1, alto: .8, colores: ['#f6efe4', '#e9c46a', '#8ed1c6'] },
+  mesa_cuadrada: { nombre: 'Mesa cuadrada', precio: 35, tam: [1, 1], giros: 1, sup: .78, mesa: 1, encanto: 1, alto: .8, colores: ['#c98a4a', '#f6efe4', '#6fa8dc'] },
+  silla: { nombre: 'Silla', precio: 15, tam: [1, 1], giros: 4, asiento: 1, encanto: 0, alto: 1, colores: ['#d39a5b', '#e46f5a', '#5fb3a5'] },
+  florero: { nombre: 'Florero', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 2, alto: .4, colores: ['#5aa0d8', '#f2c230', '#e85aa0'] },
+  planta: { nombre: 'Mata', precio: 25, tam: [1, 1], giros: 1, encanto: 2, alto: 1, colores: ['#c8643c', '#f1e6d0', '#5fb3a5'] },
+  palma: { nombre: 'Palmita', precio: 120, tam: [1, 1], giros: 1, encanto: 3, alto: 1.9, colores: ['#c8643c', '#f1e6d0', '#3b4a5a'] },
+  lampara: { nombre: 'Lámpara', precio: 60, tam: [1, 1], giros: 1, encanto: 2, alto: 1.7, colores: ['#f7e1a8', '#f4b6a0', '#bfe0f1'] },
+  estante: { nombre: 'Estante', precio: 100, tam: [1, 1], giros: 4, encanto: 2, alto: 1.8, colores: ['#a8754a', '#f1e6d0', '#5fb3a5'] },
+  sofa: { nombre: 'Sofá', precio: 120, tam: [2, 1], giros: 4, encanto: 2, alto: .9, colores: ['#e46f5a', '#5fb3a5', '#f2c230'] },
+  alfombra: { nombre: 'Alfombra', precio: 90, tam: [2, 2], giros: 1, piso: 1, encanto: 3, alto: .02, colores: ['#e46f5a', '#5fb3a5', '#f2c230'] },
+};
+// Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
+const ENCANTO_MAX = 50;
+// Tareas: lo que pide cada cliente para la cafetería. Se cumplen solas cuando la cafetería lo tiene y se cobran en la libreta.
+// pide: lo que tiene que haber. Un mueble (mostrador: 1 = un mostrador), mesas, asientos (sillas que miran a una mesa), encanto,
+// pintada (metros de pared pintada de otro color), ventanas, piso (m²) o terrenos (cuántos tienes).
+// cuesta: más o menos cuántas monedas hacen falta (con eso se avisa que ya alcanza). abre: muebles que se pueden comprar desde que se cobra
+const TAREAS = [
+  { quien: 'mariela',   dice: '¡Hay que atender bien a la gente! Pon un mostrador y, encima, la caja registradora.', que: 'Mostrador y caja', pide: { mostrador: 1, caja: 1 }, cuesta: 80, xp: 8, premios: ['cofre_1'], abre: ['cafetera'] },
+  { quien: 'nico',      dice: 'Sin cafetera no hay cafecito. Ponla encima del mostrador.', que: 'Una cafetera', pide: { cafetera: 1 }, cuesta: 60, xp: 10, premios: ['energia_2'], abre: ['florero'] },
+  { quien: 'dona_ines', dice: 'Mija, la gente quiere sentarse. Pon 2 mesas con sus sillas mirando a la mesa.', que: '2 mesas con sillas', pide: { mesas: 2, asientos: 2 }, cuesta: 90, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], abre: ['mesa_cuadrada'] },
+  { quien: 'mariela',   dice: '¿Y si ponemos matas? Todo se ve más fresco.', que: '2 matas', pide: { planta: 2 }, cuesta: 50, xp: 15, premios: ['cofre_2'], abre: ['lampara'] },
+  { quien: 'nico',      dice: '¡Esas paredes están muy simples! Píntalas de colores.', que: 'Pintar 8 m de pared', pide: { pintada: 8 }, cuesta: 30, xp: 18, premios: ['energia_3'], abre: ['estante'] },
+  { quien: 'dona_ines', dice: 'Cada día viene más gente: hacen falta 4 asientos.', que: '4 asientos', pide: { asientos: 4 }, cuesta: 100, xp: 22, premios: ['cofre_2', 'moneda_3'], abre: ['sofa'] },
+  { quien: 'mariela',   dice: 'Unas flores en las mesas y todo se ve más bonito.', que: '2 floreros', pide: { florero: 2 }, cuesta: 40, xp: 26, premios: ['cofre_3'], abre: ['alfombra'] },
+  { quien: 'nico',      dice: 'Que se sienta acogedor: llega a 15 de encanto ✨.', que: '15 de encanto', pide: { encanto: 15 }, cuesta: 300, xp: 30, premios: ['cofre_3', 'energia_3'], abre: ['palma'] },
+  { quien: 'nina',      dice: '¡Ya no cabemos! Compra el terreno de al lado.', que: 'Comprar un terreno', pide: { terrenos: 2 }, cuesta: 800, xp: 32, premios: ['cofre_2', 'caja_sorpresa'] },
+  { quien: 'cliente_2', dice: 'Con más espacio, haz el salón más grande, mija.', que: '40 m² de piso', pide: { piso: 40 }, cuesta: 150, xp: 34, premios: ['energia_3'] },
+  { quien: 'capitan',   dice: 'Más ventanas, para que entre la brisa del mar.', que: '5 ventanas', pide: { ventanas: 5 }, cuesta: 80, xp: 36, premios: ['cofre_3'] },
+  { quien: 'cliente_1', dice: 'Que quepan todos: llega a 8 asientos.', que: '8 asientos', pide: { asientos: 8 }, cuesta: 400, xp: 38, premios: ['cofre_2', 'moneda_3'] },
+  { quien: 'christian', dice: 'Súbele el encanto a 30 ✨, que dé gusto venir.', que: '30 de encanto', pide: { encanto: 30 }, cuesta: 900, xp: 40, premios: ['cofre_3', 'energia_2'] },
+  { quien: 'nina',      dice: '¡Más terreno para jugar! Compra otro.', que: 'Otro terreno', pide: { terrenos: 3 }, cuesta: 1500, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_3'] },
+  { quien: 'capitan',   dice: 'Un salón tan grande necesita 12 asientos.', que: '12 asientos', pide: { asientos: 12 }, cuesta: 900, xp: 44, premios: ['cofre_3'], diamantes: 4 },
+  { quien: 'cliente_1', dice: 'Llega a 45 de encanto ✨: la más linda de la playa.', que: '45 de encanto', pide: { encanto: 45 }, cuesta: 1500, xp: 46, premios: ['cofre_3', 'moneda_4'] },
+  { quien: 'cliente_2', dice: 'Con 16 asientos no le cabe más gente a esta cafetería.', que: '16 asientos', pide: { asientos: 16 }, cuesta: 1200, xp: 48, premios: ['cofre_3', 'energia_3'], diamantes: 4 },
+  { quien: 'christian', dice: '¡60 de encanto ✨! Que se sienta el Caribe de verdad.', que: '60 de encanto', pide: { encanto: 60 }, cuesta: 2000, xp: 50, premios: ['cofre_3', 'energia_4'], diamantes: 5 },
+  { quien: 'capitan',   dice: 'Un terreno más y media playa es tuya.', que: 'El cuarto terreno', pide: { terrenos: 4 }, cuesta: 2200, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 6 },
+];
+const tareaActual = () => TAREAS[S.tarea] || null;
+// Número de la tarea que abre un mueble (-1: se compra desde el principio)
+const tareaQueAbre = id => TAREAS.findIndex(t => (t.abre || []).includes(id));
 // Cada tarea llena un pedazo de la barra del día; al llenarla, un cofre dorado
 const TAREAS_POR_DIA = 4;
 // Los generadores aparecen uno a uno: con qué nivel de jugadora llega cada uno (al empezar solo colmado y espresso)

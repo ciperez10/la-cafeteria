@@ -1,151 +1,876 @@
-// La Cafetería · la cafetería grande (salón isométrico, cámara) y el cambio de modo.
-// ---------- La cafetería grande (taladro): salón visto en perspectiva isométrica ----------
-// Piso de U×V baldosas. u corre por la pared de la derecha, v por la de la izquierda, h es la altura.
-// La esquina del fondo (u=0, v=0) queda en (x0, y0) del mundo de 760×900.
-const ISO = { k: 30, x0: 365, y0: 390, U: 12, V: 11, H: 170 };
-const iso = (u, v, h = 0) => [ISO.x0 + (u - v) * ISO.k, ISO.y0 + (u + v) * ISO.k / 2 - h];
-const pts = (...ps) => ps.map(p => iso(...p).map(n => n.toFixed(1)).join(',')).join(' ');
-const prof = (u, v) => Math.round((u + v) * 10);  // lo que pisa más adelante queda encima
-// Dónde va cada adorno [u, v, altura] (ahí sale la burbuja de la tarea). piso: marca el lugar en el suelo
-const SITIOS = { mostrador: [6, 4.4, 88], toldo: [8, 0, 190], luces: [0, 4, 172], letrero: [0, 0, 232], banderitas: [6, 0, 155], globos: [2.6, 4.6, 128],
-  plantas: [0.9, 0.9, 62, 1], pizarra: [0, 1.45, 148], gato: [5.2, 6.4, 46, 1], radio: [0.2, 5.5, 104], conchas: [5.3, 3.9, 104], sombrilla: [1.6, 12.6, 92, 1],
-  campana: [7.8, 3.8, 104], pinata: [8.5, 7, 250], salvavidas: [11.65, 0, 140], flores: [12.8, 10.6, 50, 1], guitarra: [0.5, 9.6, 60, 1], palmera: [13.4, 1.6, 150, 1], gaviotas: [9, 0, 205] };
-// Muñecos de cuerpo entero: dónde pisan (u, v), dónde tienen los ojos en el dibujo y cómo están (de pie, en silla o en el piso).
-// REGLA DE TAMAÑO: todos los que están igual tienen los OJOS A LA MISMA ALTURA del piso, aunque cada dibujo venga
-// de otro tamaño o con otras proporciones. Así los de pie se ven todos del mismo alto, y los sentados también.
-//   ojos: de arriba del dibujo a las pupilas, dividido entre el alto del dibujo (ej.: 122 px en uno de 520 → 122 / 520).
-//         El dibujo va recortado: arriba el pelo o el sombrero, abajo la suela. Para uno nuevo, mídelo igual.
-//   pose: 'silla' (sentado en silla) o 'piso' (sentado en el piso); sin pose = de pie. nino: niño de pie (más bajito).
-const OJOS_ALTO = { pie: 124, silla: 89, piso: 45 }, OJOS_NINO = .7;  // px del mundo, del piso a los ojos
-const PERSONAS = [
-  { id: 'jugadora', u: 6.4, v: 2.4, ojos: 112 / 868 },   // Majo detrás del mostrador
-  { id: 'cliente_2', u: 1.8, v: 9.7, ojos: 128 / 520, pose: 'silla' },  // Don Pedro con su cafecito
-  { id: 'mariela', u: 2.2, v: 7.4, ojos: 122 / 520 },
-  { id: 'nina', u: 4.6, v: 8.4, ojos: 142 / 350, pose: 'piso' },       // Sofi con sus bloques
-  { id: 'christian', u: 7.65, v: 9.85, ojos: 140 / 520, pose: 'silla' },
-  { id: 'cliente_1', u: 7.75, v: 7.25, ojos: 115 / 520 },  // Tía Rosa saludando
-  { id: 'dona_ines', u: 10, v: 7, ojos: 150 / 520, pose: 'silla' },
-  { id: 'nico', u: 10.5, v: 5, ojos: 115 / 520 },
-  { id: 'capitan', u: 11.6, v: 3.4, ojos: 98 / 520 },
-  { id: 'yaneth', u: 5.2, v: 12.2, ojos: 77 / 520 },     // con su cafecito
-  { id: 'fiorella', u: 12.4, v: 8.6, ojos: 110 / 866 },
-  { id: 'laura', u: 9.9, v: 9.4, ojos: 117 / 751, pose: 'silla' },      // sentada en su silla, cerca de una mesita
-  { id: 'gabriella', u: 12.2, v: 5.6, ojos: 78 / 520 },    // saludando
-  { id: 'sasha', u: 3.4, v: 5.4, ojos: 64 / 520 } ];       // saludando, con su medallón
-// Alto en pantalla (px del mundo) que pone sus ojos a la altura que le toca
-const altoPersona = p => OJOS_ALTO[p.pose || 'pie'] * (p.nino ? OJOS_NINO : 1) / (1 - p.ojos);
-const MESITAS = [[3.2, 9.9], [9, 7.9], [6.6, 10.6]];
-// El salón es un dibujo (mundo_local.jpg: 1024×1536 = el mundo de 760×900 con 120 px de césped arriba).
-// Encima: la sombra del mostrador y brillitos de olas que se mueven en las ventanas
-function salaSVG() {
-  const olas = (a, b, izq) => { const P = (x, h) => izq ? [0, x, h] : [x, 0, h];
-    return `<polyline class="ola" points="${pts(P(a + .25, 84), P(b - .25, 84))}" stroke="#ffffffcc" stroke-width="2.5" stroke-dasharray="7 16" fill="none"/>
-      <polyline class="ola b" points="${pts(P(a + .25, 90), P(b - .25, 90))}" stroke="#ffffff99" stroke-width="2" stroke-dasharray="5 19" fill="none"/>`; };
-  return `<div class="pieza cesped"></div><img class="pieza fondoLocal" src="${archivoDe('mundo_local')}" alt="">
-    <svg class="capa" viewBox="0 0 760 900"><defs><filter id="difuso" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter></defs>
-    <polygon points="${pts([2.9, 2.9], [9.8, 2.9], [9.8, 5.2], [2.9, 5.2])}" fill="#3a1f0c" opacity=".22" filter="url(#difuso)"/>
-    ${olas(5, 8, true)}${olas(6.7, 9.5, false)}</svg>`;
-}
-// Una pieza dibujada en su caja exacta del mundo [x, y, ancho, alto] (salió de las plantillas)
-const pieza = (cls, [x, y, an, al], z, mas = '', html = '', css = '') => `<${html ? 'span' : 'img'} class="pieza ${cls}" style="left:${x}px;top:${y}px;width:${an}px;height:${al}px;z-index:${z};${css}"${mas}${html ? `>${html}</span>` : ' alt="">'}`;
-// Vapor que sale de una taza (x, y del mundo)
-const vapor = (x, y, z) => `<span class="vapor" style="left:${x}px;top:${y}px;z-index:${z}"><i></i><i></i><i></i></span>`;
-function dibujarCafe() {
-  const d = TAREAS.slice(0, S.tarea).map(t => t.deco), hay = x => d.includes(x), tono = x => TONOS[S.estilos[x] || 0];
-  // Una cosa puesta en el mundo: se para en (u, v, h); z según dónde pisa
-  // Sombra suave en el piso (va debajo de todo lo que está parado)
-  const sombra = (u, v, ancho) => { const [px, py] = iso(u, v); return `<span class="sombraP" style="left:${px}px;top:${py}px;width:${ancho}px;height:${ancho * .4}px"></span>`; };
-  const w = (x, cls, html, [u, v, h = 0], { z, tam, mas = 0, css = '', sombra: sw } = {}) => {
-    if (x && !hay(x)) return '';
-    const [px, py] = iso(u, v, h);
-    return (sw ? sombra(u, v, sw) : '') + `<span class="w ${cls}"${x ? ` data-d="${x}"` : ''} style="left:${px}px;top:${py}px;z-index:${z ?? prof(u, v)};${tam ? `font-size:${tam}px;` : ''}${x ? `--h:${tono(x) + mas}deg;` : ''}${css}">${html}</span>`;
+// La Cafetería · la cafetería grande: se construye (paredes, puertas y ventanas, pintura, piso, muebles y terrenos) y el cambio de modo.
+// ---------- La cafetería que se construye (v2.68; empezó como la prueba prueba/construir.html) ----------
+// Todo se dibuja en el canvas #lienzo. Lo construido vive en S.obra (obraNueva() en partida.js) y se paga con las monedas.
+// Precios, muebles, colores, pisos y tareas: config.js. Medidas: 1 casilla = 1 m, con la misma perspectiva del juego (2 de ancho por 1 de alto):
+// u corre hacia abajo a la derecha, v hacia abajo a la izquierda y h es el alto en metros.
+// Va todo dentro de OBRA para que sus nombres no choquen con los del juego. Afuera se usa:
+// OBRA.pintar() (redibuja), OBRA.centrar(), OBRA.cuanto(clave) (para las tareas), OBRA.propina() (% de más por el encanto),
+// OBRA.entrar(herramienta) y OBRA.salir() (construir o solo mirar), OBRA.comprarTerreno('k,f').
+const OBRA = (() => {
+  const W = 32, H = 16, M = 40;                 // medio ancho y medio alto de una casilla (px del mundo); px por metro de alto
+  const PAR = 8, TER_U = 4, TER_V = 3;          // terrenos de 8 × 8 m: 4 a lo largo de u y 3 de v
+  const ALTO_PARED = 2.6, ALTO_CORTE = .45, GRUESO = .12;
+  const P = (u, v, h = 0) => [(u - v) * W, (u + v) * H - h * M];
+  const FRENTE = [[0, 1], [1, 0], [0, -1], [-1, 0]];   // hacia dónde mira algo: 0 abajo-izquierda, 1 abajo-derecha, 2 y 3 hacia atrás
+  const ACAB = Object.fromEntries(ACABADOS.map(a => [a.id, a])), PIS = Object.fromEntries(PISOS.map(p => [p.id, p]));
+  const DIB = { mostrador: dMostrador, caja: dCaja, cafetera: dCafetera, mesa: dMesa, mesa_cuadrada: dMesaC, silla: dSilla, florero: dFlorero,
+    planta: dPlanta, palma: dPalma, lampara: dLampara, estante: dEstante, sofa: dSofa, alfombra: dAlfombra };
+  // Las personas son los dibujos cuerpo_* del juego. Clientes sentados (traen su propia silla; mira: 1 = a la derecha, -1 = a la izquierda) y Majo.
+  // Regla de tamaño: los ojos de todos quedan a la misma altura del piso (OJOS, en metros); ojos = dónde están en el dibujo (de arriba, entre el alto)
+  const SENTADOS = [{ id: 'cliente_2', ojos: 128 / 520, mira: 1 }, { id: 'christian', ojos: 140 / 520, mira: -1 },
+    { id: 'dona_ines', ojos: 150 / 520, mira: -1 }, { id: 'laura', ojos: 117 / 751, mira: -1 }];
+  const MAJO = { id: 'jugadora', ojos: 112 / 868 }, OJOS = { pie: 1.44, silla: 1.03 };
+
+  // ---------- Lo construido (E = S.obra) y lo que se calcula de ahí ----------
+  let E = null, hecho = null;   // hecho: el S.obra con el que se calculó todo lo de abajo (si S cambia, por la nube o al empezar de cero, se recalcula)
+  let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null, altas = [];
+  const pila = [];   // para deshacer: { obra (texto), gasto (monedas) }
+  let foto = null, avisada = -1, dijoArrastra = false;
+  function al() { if (S && S.obra !== hecho) { pila.length = 0; foto = null; sel = fant = arrastre = null; rehacer(); } }
+  function empezar() { foto = { obra: JSON.stringify(E), monedas: S.monedas }; }
+  function terminar() {
+    if (foto && foto.obra !== JSON.stringify(E)) { pila.push({ obra: foto.obra, gasto: foto.monedas - S.monedas }); if (pila.length > 40) pila.shift(); guardar(); }
+    foto = null; rehacer(); pintarArriba(); pedir(); revisarTarea();
+  }
+  function pagar(n) {
+    if (n > S.monedas) { SON.error(); aviso(`Te faltan ${n - S.monedas} 🪙<br>Gánalas sirviendo pedidos`); return false; }
+    S.monedas -= n; dibujarBarra(); return true;
+  }
+  const cobrar = n => { S.monedas += n; dibujarBarra(); };
+  const precioTerreno = () => TERRENO_PRECIO + TERRENO_SUBE * E.compras;
+  const huella = (id, g) => { const [a, b] = MUEBLES[id].tam; return g % 2 ? [b, a] : [a, b]; };
+  function celdas(id, u, v, g) { const [du, dv] = huella(id, g), r = []; for (let i = 0; i < du; i++) for (let j = 0; j < dv; j++) r.push([u + i, v + j]); return r; }
+  const mia = (u, v) => mias.has(Math.floor(u / PAR) + ',' + Math.floor(v / PAR)) && u >= 0 && v >= 0 && u < PAR * TER_U && v < PAR * TER_V;
+  // Las dos casillas que separa una pared: 'u,v,a' corre a lo largo de u (entre v-1 y v); 'u,v,b' a lo largo de v (entre u-1 y u)
+  const ladosPared = clave => { const [a, b, e] = clave.split(','), u = +a, v = +b; return e === 'a' ? [[u, v - 1], [u, v]] : [[u - 1, v], [u, v]]; };
+  // Una pared se ve bajita si lo que tapa (la casilla de atrás) es parte de un cuarto o tiene piso
+  const cortada = clave => { const [[u, v]] = ladosPared(clave); return !!E.pisos[u + ',' + v] || interior.has(u + ',' + v); };
+  const ordenPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? +a + .5 + +b : +a + +b + .5; };   // orden de dibujo
+  // ¿Lo tapa una pared alta que se dibuja delante? (por ejemplo, por fuera del cuarto, detrás de la pared del fondo)
+  function tapada(u, v, h, orden) { const [x, y] = P(u, v, h); return altas.some(w => w.k > orden && dentro(w.pol, x, y)); }
+  const paredEntre = (u, v, u2, v2) => u2 !== u ? E.paredes[`${Math.max(u, u2)},${v},b`] : E.paredes[`${u},${Math.max(v, v2)},a`];
+
+  function rehacer() {
+    E = S.obra; hecho = S.obra;
+    mias = new Set(E.parcelas); ocup = {}; porN = {}; asientos = []; encanto = 0;
+    for (const k of E.cosas) {
+      porN[k.n] = k; const d = MUEBLES[k.id], capa = d.piso ? 'piso' : d.encima ? 'encima' : 'normal';
+      encanto += d.encanto;
+      for (const [a, b] of celdas(k.id, k.u, k.v, k.g)) (ocup[a + ',' + b] = ocup[a + ',' + b] || {})[capa] = k;
+    }
+    for (const k of E.cosas) {   // una silla cuenta si mira a una mesa (sin pared en medio)
+      if (!MUEBLES[k.id].asiento) continue;
+      const [fu, fv] = FRENTE[k.g], o = ocup[(k.u + fu) + ',' + (k.v + fv)];
+      if (o && o.normal && MUEBLES[o.normal.id].mesa && !paredEntre(k.u, k.v, k.u + fu, k.v + fv)) asientos.push(k);
+    }
+    // Las casillas encerradas por paredes (desde afuera no se llega sin cruzar una) son de adentro
+    interior = new Set(); const visto = new Set(['-1,-1']), cola = [[-1, -1]];
+    while (cola.length) {
+      const [u, v] = cola.pop();
+      for (const [du, dv] of FRENTE) {
+        const a = u + du, b = v + dv, k = a + ',' + b;
+        if (a < -1 || b < -1 || a > PAR * TER_U || b > PAR * TER_V || visto.has(k) || paredEntre(u, v, a, b)) continue;
+        visto.add(k); cola.push([a, b]);
+      }
+    }
+    for (let u = 0; u < PAR * TER_U; u++) for (let v = 0; v < PAR * TER_V; v++) if (!visto.has(u + ',' + v)) interior.add(u + ',' + v);
+    altas = Object.keys(E.paredes).filter(clave => !cortada(clave)).map(clave => ({ k: ordenPared(clave), pol: golpePared(clave) }));
+    majo = lugarMajo();
+  }
+  // Majo se para detrás del mostrador (o en el cuartico si todavía no hay), nunca donde una pared la tape
+  function lugarMajo() {
+    const libre = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !tapada(u + .5, v + .5, 1.2, u + v + 1.01);
+    for (const k of E.cosas) {
+      if (k.id !== 'mostrador') continue;
+      const [fu, fv] = FRENTE[k.g];
+      for (const [a, b] of celdas(k.id, k.u, k.v, k.g)) if (libre(a - fu, b - fv) && !paredEntre(a, b, a - fu, b - fv)) return [a - fu, b - fv];
+    }
+    for (const [a, b] of [[14, 18], [13, 18], [14, 19], [12, 18]]) if (libre(a, b)) return [a, b];
+    return null;
+  }
+  // Cuánto hay de algo (para las tareas): un mueble, mesas, asientos, encanto, pintada (m de pared de otro color), ventanas, piso (m²) o terrenos
+  function cuanto(clave) {
+    al();
+    if (MUEBLES[clave]) return E.cosas.filter(k => k.id === clave).length;
+    const ps = Object.values(E.paredes);
+    return { mesas: E.cosas.filter(k => MUEBLES[k.id].mesa).length, asientos: asientos.length, encanto,
+      pintada: ps.filter(w => w.c && w.c !== 'crema').length, ventanas: ps.filter(w => w.a === 'ventana').length,
+      piso: Object.keys(E.pisos).length, terrenos: E.parcelas.length }[clave] || 0;
+  }
+
+  // ---------- Dibujo ----------
+  const cv = $('lienzo'), ctx = cv.getContext('2d');
+  let c = ctx, K = 1, LW = 1, ancho = 0, alto = 0, cam = { x: 0, y: 0, z: 1 }, golpes = [], letreros = [], pendiente = false, letra = '';
+  const sombras = new Map();
+  function sombra(hex, k) {   // k > 0 oscurece, k < 0 aclara (devuelve #rrggbb: se puede volver a oscurecer)
+    const clave = hex + k; let r = sombras.get(clave);
+    if (r) return r;
+    const n = parseInt(hex.slice(1), 16), f = x => Math.max(0, Math.min(255, Math.round(k >= 0 ? x * (1 - k) : x + (255 - x) * -k)));
+    r = '#' + ((1 << 24) + (f(n >> 16) << 16) + (f(n >> 8 & 255) << 8) + f(n & 255)).toString(16).slice(1); sombras.set(clave, r); return r;
+  }
+  function poly(pts, relleno, borde) {
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath();
+    if (relleno) { c.fillStyle = relleno; c.fill(); }
+    if (borde) { c.lineWidth = LW; c.strokeStyle = borde; c.stroke(); }
+  }
+  function caja(u0, u1, v0, v1, h0, h1, col, tapa) {
+    const linea = sombra(col, .4);
+    poly([P(u0, v1, h0), P(u1, v1, h0), P(u1, v1, h1), P(u0, v1, h1)], sombra(col, .1), linea);
+    poly([P(u1, v0, h0), P(u1, v1, h0), P(u1, v1, h1), P(u1, v0, h1)], sombra(col, .25), linea);
+    poly([P(u0, v0, h1), P(u1, v0, h1), P(u1, v1, h1), P(u0, v1, h1)], tapa || sombra(col, -.08), linea);
+  }
+  function cono(uc, vc, r0, r1, h0, h1, col) {   // cilindro (r0 = r1) o cono cortado
+    const [x0, y0] = P(uc, vc, h0), [x1, y1] = P(uc, vc, h1), a0 = Math.SQRT2 * W * r0, b0 = Math.SQRT2 * H * r0, a1 = Math.SQRT2 * W * r1, b1 = Math.SQRT2 * H * r1;
+    const gr = c.createLinearGradient(x0 - a0, 0, x0 + a0, 0);
+    gr.addColorStop(0, sombra(col, -.04)); gr.addColorStop(1, sombra(col, .3));
+    c.beginPath(); c.ellipse(x0, y0, a0, b0, 0, 0, Math.PI); c.lineTo(x1 - a1, y1); c.ellipse(x1, y1, a1, b1, 0, Math.PI, 2 * Math.PI); c.closePath();
+    c.fillStyle = gr; c.fill(); c.lineWidth = LW; c.strokeStyle = sombra(col, .42); c.stroke();
+    c.beginPath(); c.ellipse(x1, y1, a1, b1, 0, 0, 2 * Math.PI); c.fillStyle = sombra(col, -.1); c.fill(); c.stroke();
+  }
+  const cil = (uc, vc, r, h0, h1, col) => cono(uc, vc, r, r, h0, h1, col);
+  function bola(uc, vc, h, r, col) {
+    const [x, y] = P(uc, vc, h), R = r * W * 1.3, g = c.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R);
+    g.addColorStop(0, sombra(col, -.25)); g.addColorStop(1, sombra(col, .2));
+    c.beginPath(); c.arc(x, y, R, 0, 2 * Math.PI); c.fillStyle = g; c.fill(); c.lineWidth = LW; c.strokeStyle = sombra(col, .42); c.stroke();
+  }
+  function esquinas(u0, u1, v0, v1, h0, h1) { const r = []; for (const u of [u0, u1]) for (const v of [v0, v1]) for (const h of [h0, h1]) r.push(P(u, v, h)); return r; }
+  function envoltura(pts) {   // contorno convexo (para saber qué se tocó)
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), abajo = [], arriba = [];
+    for (const p of pts) { while (abajo.length > 1 && x(abajo[abajo.length - 2], abajo[abajo.length - 1], p) <= 0) abajo.pop(); abajo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (arriba.length > 1 && x(arriba[arriba.length - 2], arriba[arriba.length - 1], p) <= 0) arriba.pop(); arriba.push(p); }
+    return abajo.slice(0, -1).concat(arriba.slice(0, -1));
+  }
+  function dentro(pol, x, y) {
+    let si = false;
+    for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) {
+      const [xi, yi] = pol[i], [xj, yj] = pol[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) si = !si;
+    }
+    return si;
+  }
+  function persona(s, uc, vc, pose, voltear) {
+    if (!s.img) { s.img = new Image(); s.img.onload = pedir; s.img.src = archivoDe('cuerpo_' + s.id); }
+    if (!s.img.complete || !s.img.naturalWidth) return;
+    const alt = OJOS[pose] * M / (1 - s.ojos), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
+    c.beginPath(); c.ellipse(x, y, anch * .42, anch * .17, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(60,40,20,.18)'; c.fill();
+    c.save(); c.translate(x, y); if (voltear) c.scale(-1, 1);
+    c.drawImage(s.img, -anch / 2, -alt, anch, alt); c.restore();
+  }
+
+  // ---------- Paredes ----------
+  function cajaPared(clave) {
+    const [a, b, e] = clave.split(','), u = +a, v = +b, t = GRUESO / 2;
+    return e === 'a' ? { eje: 'a', u, v, u0: u - t, u1: u + 1 + t, v0: v - t, v1: v + t } : { eje: 'b', u, v, u0: u - t, u1: u + t, v0: v - t, v1: v + 1 + t };
+  }
+  function dPared(clave, w) {
+    const q = cajaPared(clave), baja = cortada(clave), h = baja ? ALTO_CORTE : ALTO_PARED, ac = ACAB[w.c] || ACAB.crema;
+    const TAPA = '#efe3cc', t = GRUESO / 2, L = 1 + 2 * t, k = q.eje === 'a' ? .05 : .17, linea = sombra(ac.c, .42);
+    const f = q.eje === 'a' ? (m, hh) => P(q.u0 + m, q.v1, hh) : (m, hh) => P(q.u1, q.v0 + m, hh);
+    const cuad = (m0, m1, h0, h1, col, borde) => poly([f(m0, h0), f(m1, h0), f(m1, h1), f(m0, h1)], col, borde);
+    // En una esquina, la cara no se mete dentro de la pared que la cruza (si esa es igual de alta o más): así el borde empata
+    const cruza = clave2 => E.paredes[clave2] && (cortada(clave2) ? ALTO_CORTE : ALTO_PARED) >= h;
+    const ini = cruza(q.eje === 'a' ? `${q.u},${q.v},b` : `${q.u},${q.v},a`), fin = cruza(q.eje === 'a' ? `${q.u + 1},${q.v},b` : `${q.u},${q.v + 1},a`);
+    const m0 = ini ? 2 * t : 0, m1 = fin ? L - 2 * t : L;
+    if (w.a === 'puerta' && baja) {   // en la pared bajita, la puerta es un hueco con su umbral
+      const tramo = (m0, m1, h0, h1, col) => q.eje === 'a' ? caja(q.u0 + m0, q.u0 + m1, q.v0, q.v1, h0, h1, col, TAPA) : caja(q.u0, q.u1, q.v0 + m0, q.v0 + m1, h0, h1, col, TAPA);
+      tramo(t + .12, t + .88, 0, .03, '#c9b79c'); tramo(0, t + .12, 0, h, ac.c); tramo(t + .88, L, 0, h, ac.c);
+      return;
+    }
+    if (q.eje === 'a') poly([P(q.u1, q.v0, 0), P(q.u1, q.v1, 0), P(q.u1, q.v1, h), P(q.u1, q.v0, h)], sombra(TAPA, .22), sombra(TAPA, .45));
+    else poly([P(q.u0, q.v1, 0), P(q.u1, q.v1, 0), P(q.u1, q.v1, h), P(q.u0, q.v1, h)], sombra(TAPA, .1), sombra(TAPA, .45));
+    cuad(m0, m1, 0, h, sombra(ac.c, k));
+    if (ac.r) for (let m = .06; m < m1; m += .25) if (m + .12 > m0) cuad(Math.max(m0, m), Math.min(m1, m + .12), 0, h, sombra(ac.r, k));
+    if (ac.z) {
+      const zt = Math.min(h, .95);
+      cuad(m0, m1, 0, zt, sombra(ac.z, k));
+      if (ac.zt) {
+        c.lineWidth = LW; c.strokeStyle = sombra(ac.z, k + .18); c.beginPath();
+        for (let m = .2; m < m1; m += .2) if (m > m0) { c.moveTo(...f(m, 0)); c.lineTo(...f(m, zt)); }
+        for (let hh = .19; hh < zt; hh += .19) { c.moveTo(...f(m0, hh)); c.lineTo(...f(m1, hh)); }
+        c.stroke();
+      } else { c.lineWidth = LW; c.strokeStyle = sombra(ac.z, k + .2); c.beginPath(); for (let m = .14; m < m1; m += .14) if (m > m0) { c.moveTo(...f(m, 0)); c.lineTo(...f(m, zt)); } c.stroke(); }
+      if (zt < h) cuad(m0, m1, zt - .03, zt + .03, sombra('#fbf8f1', k));
+    }
+    cuad(m0, m1, 0, h, null, linea);
+    if (w.a === 'ventana') {
+      if (baja) cuad(t + .2, t + .8, h - .1, h - .03, '#8fd3ec');
+      else {
+        cuad(t + .14, t + .86, .86, 2.02, sombra('#fbf8f1', k), linea);
+        cuad(t + .2, t + .8, .92, 1.96, sombra('#a8dcef', k * .5));
+        cuad(t + .22, t + .4, 1.5, 1.94, 'rgba(255,255,255,.35)');
+        cuad(t + .49, t + .51, .92, 1.96, sombra('#fbf8f1', k)); cuad(t + .2, t + .8, 1.42, 1.46, sombra('#fbf8f1', k));
+        cuad(t + .1, t + .9, .82, .88, sombra('#ffffff', k + .04), linea);
+      }
+    } else if (w.a === 'puerta') {
+      cuad(t + .1, t + .9, 0, 2.2, sombra('#fbf8f1', k), linea);
+      cuad(t + .16, t + .84, 0, 2.14, sombra('#9a6a3f', k), sombra('#9a6a3f', .45));
+      cuad(t + .24, t + .76, 1.22, 2.02, sombra('#b5814f', k)); cuad(t + .24, t + .76, .18, 1.06, sombra('#b5814f', k));
+      const [x, y] = f(t + .72, 1.08); c.beginPath(); c.arc(x, y, 2.2, 0, 2 * Math.PI); c.fillStyle = '#f2c230'; c.fill();
+    }
+    const a0 = q.eje === 'a' ? q.u0 + m0 : q.u0, a1 = q.eje === 'a' ? q.u0 + m1 : q.u1;   // en la esquina, la tapa de la otra pared cubre el cuadrito
+    poly([P(a0, q.v0, h), P(a1, q.v0, h), P(a1, q.v1, h), P(a0, q.v1, h)], TAPA, sombra(TAPA, .45));
+  }
+  function golpePared(clave) {
+    const q = cajaPared(clave), h = cortada(clave) ? ALTO_CORTE : ALTO_PARED;
+    return envoltura(esquinas(q.u0 - .08, q.u1 + .08, q.v0 - .12, q.v1 + .12, 0, Math.max(h, .7)));
+  }
+
+  // ---------- Muebles (bloques dibujados con código; los dibujos de verdad vendrán después) ----------
+  const col = k => MUEBLES[k.id].colores[k.e || 0];
+  function dMesa(k) { const uc = k.u + .5, vc = k.v + .5; cil(uc, vc, .24, 0, .03, '#6b4a2e'); cil(uc, vc, .05, .03, .72, '#6b4a2e'); cil(uc, vc, .44, .72, .77, col(k)); }
+  function dMesaC(k) {
+    const p = '#6b4a2e';
+    for (const [a, b] of [[.18, .18], [.76, .18], [.18, .76], [.76, .76]]) caja(k.u + a, k.u + a + .06, k.v + b, k.v + b + .06, 0, .72, p);
+    caja(k.u + .12, k.u + .88, k.v + .12, k.v + .88, .72, .78, col(k));
+  }
+  function dSilla(k) {
+    if (k.sentado) { const s = SENTADOS[k.sentado - 1]; persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); return; }
+    const u = k.u, v = k.v, a = .2, b = .8, cc = col(k), pata = sombra(cc, .35);
+    const resp = [[u + a, u + b, v + a, v + a + .07], [u + a, u + a + .07, v + a, v + b], [u + a, u + b, v + b - .07, v + b], [u + b - .07, u + b, v + a, v + b]][k.g];
+    const atras = k.g < 2;   // el respaldo queda lejos: se dibuja primero
+    if (atras) caja(resp[0], resp[1], resp[2], resp[3], .47, 1, cc);
+    for (const [x, y] of [[a, a], [b - .05, a], [a, b - .05], [b - .05, b - .05]]) caja(u + x, u + x + .05, v + y, v + y + .05, 0, .42, pata);
+    caja(u + a, u + b, v + a, v + b, .42, .48, cc);
+    if (!atras) caja(resp[0], resp[1], resp[2], resp[3], .47, 1, cc);
+  }
+  function dMostrador(k) {
+    const u0 = k.u, u1 = k.u + k.du, v0 = k.v, v1 = k.v + k.dv, cc = col(k);
+    caja(u0 + .06, u1 - .06, v0 + .06, v1 - .06, 0, .95, cc);
+    if (k.g < 2) {   // los paneles de adelante solo se ven si mira hacia acá
+      const f = k.g === 0 ? (m, hh) => P(u0 + .06 + m, v1 - .06, hh) : (m, hh) => P(u1 - .06, v0 + .06 + m, hh);
+      const largo = (k.g === 0 ? k.du : k.dv) - .12, n = Math.round(largo);
+      for (let i = 0; i < n; i++) {
+        const m0 = i * largo / n + .12, m1 = (i + 1) * largo / n - .12;
+        poly([f(m0, .14), f(m1, .14), f(m1, .82), f(m0, .82)], sombra(cc, k.g === 0 ? -.08 : .1), sombra(cc, .4));
+      }
+    }
+    caja(u0 + .02, u1 - .02, v0 + .02, v1 - .02, .95, 1.02, '#f6efe4');
+  }
+  function dCaja(k) {
+    const uc = k.u + .5, vc = k.v + .5, h = k.h0;
+    caja(uc - .17, uc + .17, vc - .14, vc + .14, h, h + .1, '#4a4f57');
+    caja(uc - .13, uc + .13, vc - .12, vc - .02, h + .1, h + .3, col(k));
+    caja(uc - .11, uc + .11, vc - .02, vc + .1, h + .1, h + .13, '#e8e4dc');
+  }
+  function dCafetera(k) {
+    const uc = k.u + .5, vc = k.v + .5, h = k.h0, cc = col(k);
+    caja(uc - .17, uc + .17, vc - .16, vc + .1, h, h + .44, cc);
+    caja(uc - .13, uc + .13, vc - .16, vc + .02, h + .44, h + .48, sombra(cc, .25));
+    caja(uc - .06, uc + .06, vc + .1, vc + .16, h + .26, h + .32, '#333333');
+    cil(uc, vc + .2, .05, h, h + .07, '#ffffff');
+  }
+  function dFlorero(k) {
+    const uc = k.u + .5, vc = k.v + .5, h = k.h0;
+    cil(uc, vc, .08, h, h + .2, col(k));
+    bola(uc - .06, vc, h + .3, .07, '#e85aa0'); bola(uc + .06, vc + .03, h + .32, .07, '#f2c230'); bola(uc, vc - .05, h + .37, .07, '#ffffff');
+  }
+  function dPlanta(k) {
+    const uc = k.u + .5, vc = k.v + .5;
+    cil(uc, vc, .2, 0, .34, col(k)); cil(uc, vc, .23, .3, .38, sombra(col(k), .08));
+    bola(uc - .08, vc + .04, .6, .22, '#4f9a3a'); bola(uc + .1, vc + .06, .66, .2, '#5aa83f'); bola(uc, vc - .08, .8, .2, '#62b548');
+  }
+  function dPalma(k) {
+    const uc = k.u + .5, vc = k.v + .5;
+    cil(uc, vc, .24, 0, .4, col(k));
+    const [x0, y0] = P(uc, vc, .4), [, yt] = P(uc, vc, 1.75), xt = x0 + 6;
+    c.lineCap = 'round'; c.strokeStyle = '#8a6038'; c.lineWidth = 5; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + 6, (y0 + yt) / 2, xt, yt); c.stroke();
+    fronda(xt, yt, 1);
+  }
+  function fronda(x, y, e) {   // copa de palma (e = tamaño)
+    const verdes = ['#3f8f3a', '#4f9a3a', '#5aa83f', '#62b548'];
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * 2 * Math.PI + .3, l = 17 * e;
+      c.save(); c.translate(x + Math.cos(a) * l * .55, y + Math.sin(a) * l * .3 + 3 * e); c.rotate(a + Math.sin(a) * .35);
+      c.beginPath(); c.ellipse(0, 0, l * .62, 4.2 * e, 0, 0, 2 * Math.PI); c.fillStyle = verdes[i % 4]; c.fill();
+      c.lineWidth = LW; c.strokeStyle = '#2f6b2b'; c.stroke(); c.restore();
+    }
+    c.beginPath(); c.arc(x, y + 2 * e, 3.4 * e, 0, 2 * Math.PI); c.fillStyle = '#7a5232'; c.fill();
+  }
+  function dLampara(k) {
+    const uc = k.u + .5, vc = k.v + .5, [x, y] = P(uc, vc, 1.45), g = c.createRadialGradient(x, y, 2, x, y, 34);
+    g.addColorStop(0, 'rgba(255,226,150,.5)'); g.addColorStop(1, 'rgba(255,226,150,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, 34, 0, 2 * Math.PI); c.fill();
+    cil(uc, vc, .17, 0, .04, '#5a5a5a'); caja(uc - .025, uc + .025, vc - .025, vc + .025, .04, 1.36, '#5a5a5a');
+    cono(uc, vc, .26, .15, 1.3, 1.66, col(k));
+  }
+  function dEstante(k) {
+    const u = k.u, v = k.v, cc = col(k);
+    const b = [[u + .05, u + .95, v + .05, v + .42], [u + .05, u + .42, v + .05, v + .95], [u + .05, u + .95, v + .58, v + .95], [u + .58, u + .95, v + .05, v + .95]][k.g];
+    caja(b[0], b[1], b[2], b[3], 0, 1.8, cc);
+    if (k.g > 1) return;   // si mira hacia atrás solo se ve su espalda
+    const f = k.g === 0 ? (m, hh) => P(b[0] + m, b[3], hh) : (m, hh) => P(b[1], b[2] + m, hh), kk = k.g === 0 ? .1 : .25;
+    poly([f(.06, .08), f(.84, .08), f(.84, 1.72), f(.06, 1.72)], sombra(cc, kk + .22), sombra(cc, .45));
+    const frascos = ['#d9a05b', '#f6efe4', '#3f8f7a', '#e46f5a', '#f2c230'];
+    for (const [i, hh] of [.1, .62, 1.14].entries()) {
+      poly([f(.06, hh + .48), f(.84, hh + .48), f(.84, hh + .52), f(.06, hh + .52)], sombra(cc, kk - .1));
+      for (let j = 0; j < 3; j++) { const [x, y] = f(.17 + j * .27, hh); const w = 5, hgt = 14 + (i + j) % 2 * 4; c.fillStyle = frascos[(i * 3 + j) % 5]; c.fillRect(x - w, y - hgt, 2 * w, hgt); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = LW; c.strokeRect(x - w, y - hgt, 2 * w, hgt); }
+    }
+  }
+  function dSofa(k) {
+    const u0 = k.u + .05, u1 = k.u + k.du - .05, v0 = k.v + .05, v1 = k.v + k.dv - .05, cc = col(k), t = .22;
+    const resp = [[u0, u1, v0, v0 + t], [u0, u0 + t, v0, v1], [u0, u1, v1 - t, v1], [u1 - t, u1, v0, v1]][k.g];
+    const brazos = k.g % 2 === 0 ? [[u0, u0 + .16, v0, v1], [u1 - .16, u1, v0, v1]] : [[u0, u1, v0, v0 + .16], [u0, u1, v1 - .16, v1]];
+    if (k.g < 2) caja(resp[0], resp[1], resp[2], resp[3], .3, .88, cc);
+    caja(brazos[0][0], brazos[0][1], brazos[0][2], brazos[0][3], 0, .62, sombra(cc, .05));
+    caja(u0, u1, v0, v1, 0, .3, sombra(cc, .1));
+    caja(u0 + .08, u1 - .08, v0 + .08, v1 - .08, .3, .45, sombra(cc, -.15));
+    caja(brazos[1][0], brazos[1][1], brazos[1][2], brazos[1][3], 0, .62, sombra(cc, .05));
+    if (k.g >= 2) caja(resp[0], resp[1], resp[2], resp[3], .3, .88, cc);
+  }
+  function dAlfombra(k) {
+    const u0 = k.u + .1, u1 = k.u + k.du - .1, v0 = k.v + .1, v1 = k.v + k.dv - .1, cc = col(k), h = .012;
+    poly([P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)], cc, sombra(cc, .35));
+    poly([P(u0 + .2, v0 + .2, h), P(u1 - .2, v0 + .2, h), P(u1 - .2, v1 - .2, h), P(u0 + .2, v1 - .2, h)], null, sombra(cc, -.45));
+    const um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+    poly([P(um, v0 + .45, h), P(u1 - .45, vm, h), P(um, v1 - .45, h), P(u0 + .45, vm, h)], sombra(cc, -.3));
+  }
+  function dibujarCosa(k) { const [du, dv] = huella(k.id, k.g); DIB[k.id](Object.assign({}, k, { du, dv, h0: k.h0 || 0 })); }
+  const altoBase = k => { const o = ocup[k.u + ',' + k.v]; return o && o.normal ? MUEBLES[o.normal.id].sup || 0 : 0; };
+  function golpeCosa(k) { const d = MUEBLES[k.id], [du, dv] = huella(k.id, k.g), h0 = d.encima ? altoBase(k) : 0; return envoltura(esquinas(k.u, k.u + du, k.v, k.v + dv, h0, h0 + Math.max(d.alto, .3))); }
+
+  // ---------- El fondo: playa, terrenos, calle ----------
+  const PALMAS = [];
+  for (let u = -22; u < 58; u += 6.5) PALMAS.push([u + (u * 7 % 3), -3.2 - (u * 13 % 3) * .5, 1 + (u * 5 % 4) * .08]);
+  for (const [u, v] of [[-5, 3], [-7, 11], [-4.5, 18], [36, 4], [38.5, 13], [35.5, 20]]) PALMAS.push([u, v, 1]);
+  function dPalmaGrande(u, v, e) {
+    const [x0, y0] = P(u, v), alt = 150 * e, xt = x0 + 14 * e, yt = y0 - alt;
+    c.beginPath(); c.ellipse(x0, y0, 16 * e, 6 * e, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(40,60,20,.18)'; c.fill();
+    c.lineCap = 'round'; c.strokeStyle = '#8a6038'; c.lineWidth = 9 * e; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + 2, (y0 + yt) / 2, xt, yt); c.stroke();
+    c.strokeStyle = '#6e4a2a'; c.lineWidth = 1.2; for (let i = 1; i < 8; i++) { const s = i / 8, x = x0 + (xt - x0) * s * s, y = y0 + (yt - y0) * s; c.beginPath(); c.moveTo(x - 4 * e, y); c.lineTo(x + 4 * e, y); c.stroke(); }
+    fronda(xt, yt, 2.2 * e);
+  }
+  function fondo() {
+    poly([P(-70, -8), P(110, -8), P(110, 0), P(-70, 0)], '#f1dba4');                   // la playa
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {                                                    // espuma de las olas
+      c.beginPath();
+      for (let u = -70; u <= 110; u += .5) { const [x, y] = P(u, -8.2 - k * 1.7 + Math.sin(u * .9 + k) * .18); u === -70 ? c.moveTo(x, y) : c.lineTo(x, y); }
+      c.globalAlpha = 1 - k * .3; c.stroke(); c.globalAlpha = 1;
+    }
+    poly([P(-70, 0), P(110, 0), P(110, 24.2), P(-70, 24.2)], '#80bf5f');               // el pasto de alrededor
+    poly([P(-70, 24.2), P(110, 24.2), P(110, 25), P(-70, 25)], '#ddd6c6');              // acera
+    poly([P(-70, 25), P(110, 25), P(110, 29), P(-70, 29)], '#5f6672');                  // calle
+    c.strokeStyle = '#f4f1e8'; c.lineWidth = 2.4; c.lineCap = 'butt';
+    for (let u = -70; u < 110; u += 3) { c.beginPath(); c.moveTo(...P(u, 27)); c.lineTo(...P(u + 1.5, 27)); c.stroke(); }
+    poly([P(-70, 29), P(110, 29), P(110, 29.8), P(-70, 29.8)], '#ddd6c6');
+    poly([P(-70, 29.8), P(110, 29.8), P(110, 110), P(-70, 110)], '#80bf5f');
+  }
+  const vecina = (a, b) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => mias.has((a + x) + ',' + (b + y)));
+  function terrenos(etiquetas) {   // con etiquetas (construyendo): el precio 🏷️ en los terrenos que se pueden comprar
+    for (let f = 0; f < TER_V; f++) for (let k = 0; k < TER_U; k++) {
+      const u0 = k * PAR, v0 = f * PAR, pts = [P(u0, v0), P(u0 + PAR, v0), P(u0 + PAR, v0 + PAR), P(u0, v0 + PAR)];
+      if (mias.has(k + ',' + f)) poly(pts, '#98d873');
+      else {
+        poly(pts, '#76ad5b');
+        c.setLineDash([6, 5]); poly(pts, null, 'rgba(255,255,255,.55)'); c.setLineDash([]);
+        if (etiquetas && vecina(k, f)) etiquetas.push([...P(u0 + PAR / 2, v0 + PAR / 2), `🏷️ ${precioTerreno()} 🪙`, k, f]);
+      }
+    }
+  }
+  function dPiso(u, v, id) {
+    const p = PIS[id] || PIS.madera, q = [P(u, v), P(u + 1, v), P(u + 1, v + 1), P(u, v + 1)], tono = ((u * 7 + v * 13) % 5 - 2) * .015;
+    if (p.t === 'damero') {
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+        const a = u + i / 2, b = v + j / 2;
+        poly([P(a, b), P(a + .5, b), P(a + .5, b + .5), P(a, b + .5)], (i + j) % 2 ? p.l : p.c);
+      }
+      return;
+    }
+    poly(q, sombra(p.c, tono), sombra(p.l, .05));
+    c.lineWidth = LW; c.strokeStyle = p.l; c.beginPath();
+    if (p.t === 'tablas') {
+      for (let j = 1; j < 4; j++) { c.moveTo(...P(u, v + j / 4)); c.lineTo(...P(u + 1, v + j / 4)); }
+      for (let j = 0; j < 4; j++) { const s = ((u + j) % 2) * .5 + .25; c.moveTo(...P(u + s, v + j / 4)); c.lineTo(...P(u + s, v + (j + 1) / 4)); }
+    } else { c.moveTo(...P(u + .5, v)); c.lineTo(...P(u + .5, v + 1)); c.moveTo(...P(u, v + .5)); c.lineTo(...P(u + 1, v + .5)); }
+    c.globalAlpha = p.t === 'tablas' ? .7 : .45; c.stroke(); c.globalAlpha = 1;
+  }
+  function cuadricula() {
+    c.lineWidth = LW; c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath();
+    for (const id of mias) {
+      const [k, f] = id.split(',').map(Number), u0 = k * PAR, v0 = f * PAR;
+      for (let i = 0; i <= PAR; i++) { c.moveTo(...P(u0 + i, v0)); c.lineTo(...P(u0 + i, v0 + PAR)); c.moveTo(...P(u0, v0 + i)); c.lineTo(...P(u0 + PAR, v0 + i)); }
+    }
+    c.stroke();
+  }
+
+  function pintar() {
+    pendiente = false;
+    if (!S || !S.obra || !enCafe() || !ancho) return;
+    al();
+    c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#5cc6e0'; c.fillRect(0, 0, cv.width, cv.height);
+    c.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y); LW = 1 / cam.z;
+    const etiquetas = [];
+    fondo(); terrenos(herr ? etiquetas : null);
+    for (const [k, id] of Object.entries(E.pisos)) { const [u, v] = k.split(',').map(Number); dPiso(u, v, id); }
+    if (herr && herr !== 'mirar') cuadricula();
+    if (arrastre && arrastre.rect) {   // vista previa del piso (un rectángulo en el suelo)
+      const { u0, u1, v0, v1 } = arrastre.rect;
+      poly([P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], 'rgba(255,255,255,.35)', '#ffffff');
+    }
+    for (const k of E.cosas) if (MUEBLES[k.id].piso && !(fant && fant.n === k.n)) dibujarCosa(k);
+    // Lo que tiene alto se ordena de atrás hacia adelante
+    const lista = [];
+    for (const [clave, w] of Object.entries(E.paredes)) lista.push({ k: ordenPared(clave), o: 0, f: () => dPared(clave, w), g: { tipo: 'pared', ref: clave, pol: golpePared(clave) } });
+    const sentados = new Map();
+    asientos.forEach(k => { if (k.g < 2 && (k.n * 37) % 10 < 7) sentados.set(k.n, 1 + k.n % SENTADOS.length); });
+    for (const k of E.cosas) {
+      const d = MUEBLES[k.id];
+      if (d.piso || (fant && fant.n === k.n)) continue;
+      const [du, dv] = huella(k.id, k.g);
+      let clv = k.u + du / 2 + k.v + dv / 2, o = 1, h0 = 0;
+      if (d.encima) { const o2 = ocup[k.u + ',' + k.v]; h0 = altoBase(k); if (o2 && o2.normal) { const [bu, bv] = huella(o2.normal.id, o2.normal.g); clv = o2.normal.u + bu / 2 + o2.normal.v + bv / 2 + .001; o = 1.5; } }
+      const kk = Object.assign({}, k, { h0, sentado: sentados.get(k.n) || 0 });
+      lista.push({ k: clv, o, f: () => dibujarCosa(kk), g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
+    }
+    if (majo) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, f: () => persona(MAJO, majo[0] + .5, majo[1] + .5, 'pie', false) });
+    for (const [u, v, e] of PALMAS) lista.push({ k: u + v, o: 1, f: () => dPalmaGrande(u, v, e) });
+    lista.sort((a, b) => a.k - b.k || a.o - b.o);
+    golpes = [];
+    for (const x of lista) { x.f(); if (x.g) golpes.push(x.g); }
+    // Paredes nuevas que se están dibujando
+    if (arrastre && arrastre.paredes) { c.globalAlpha = .6; for (const clave of arrastre.paredes) dPared(clave, { c: 'crema' }); c.globalAlpha = 1; }
+    if (arrastre && arrastre.punto) { const [x, y] = P(arrastre.punto[0], arrastre.punto[1]); c.beginPath(); c.arc(x, y, 5, 0, 2 * Math.PI); c.fillStyle = '#e9785a'; c.fill(); }
+    // El mueble que se está poniendo o moviendo (lo de encima: el cuadrito va en la tapa)
+    if (fant) {
+      const [du, dv] = huella(fant.id, fant.g), bien = !cabe(fant.id, fant.u, fant.v, fant.g, fant.n), h0 = MUEBLES[fant.id].encima ? altoBase(fant) : 0;
+      poly([P(fant.u, fant.v, h0), P(fant.u + du, fant.v, h0), P(fant.u + du, fant.v + dv, h0), P(fant.u, fant.v + dv, h0)], bien ? 'rgba(90,200,120,.45)' : 'rgba(230,80,80,.45)', bien ? '#2e9a52' : '#c0392b');
+      c.globalAlpha = .82; dibujarCosa(Object.assign({}, fant, { h0 })); c.globalAlpha = 1;
+    }
+    if (sel != null && porN[sel]) { c.setLineDash([5 / cam.z, 4 / cam.z]); c.lineWidth = 2.5 / cam.z; c.strokeStyle = '#ffb300'; const pol = golpeCosa(porN[sel]); c.beginPath(); pol.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.stroke(); c.setLineDash([]); }
+    // Letreros de los terrenos (a tamaño de pantalla)
+    letra = letra || getComputedStyle(document.body).fontFamily;
+    c.setTransform(K, 0, 0, K, 0, 0); c.font = `600 14px ${letra}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    letreros = [];
+    for (const [wx, wy, txt, k, f] of etiquetas) {
+      const x = wx * cam.z + cam.x, y = wy * cam.z + cam.y, w = c.measureText(txt).width + 18;
+      letreros.push({ x, y, w, k, f });
+      c.fillStyle = 'rgba(255,248,236,.95)'; c.beginPath();
+      if (c.roundRect) c.roundRect(x - w / 2, y - 13, w, 26, 13); else c.rect(x - w / 2, y - 13, w, 26);
+      c.fill();
+      c.fillStyle = '#4a3426'; c.fillText(txt, x, y + 1);
+    }
+  }
+  function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
+
+  // ---------- Reglas de construir ----------
+  function cabe(id, u, v, g, sin) {   // '' si cabe; si no, por qué. sin = el que se está moviendo
+    const d = MUEBLES[id];
+    for (const [a, b] of celdas(id, u, v, g)) {
+      if (!mia(a, b)) return 'Ese terreno todavía no es tuyo';
+      const o = ocup[a + ',' + b] || {};
+      if (d.piso) { if (o.piso && o.piso.n !== sin) return 'Ya hay una alfombra ahí'; }
+      else if (d.encima) {
+        if (!o.normal || !MUEBLES[o.normal.id].sup) return 'Va encima de un mostrador o una mesa';
+        if (o.encima && o.encima.n !== sin) return 'Ya hay algo encima';
+      } else if (o.normal && o.normal.n !== sin) return 'Ahí no cabe';
+    }
+    const [du, dv] = huella(id, g);
+    for (let i = 0; i < du; i++) for (let j = 0; j < dv; j++)
+      if ((i > 0 && E.paredes[`${u + i},${v + j},b`]) || (j > 0 && E.paredes[`${u + i},${v + j},a`])) return 'Hay una pared en medio';
+    if (!d.encima && celdas(id, u, v, g).some(([a, b]) => tapada(a + .5, b + .5, d.alto * .6, u + du / 2 + v + dv / 2))) return 'Ahí no se vería: lo tapa una pared';
+    return '';
+  }
+  const tieneEncima = k => E.cosas.some(x => MUEBLES[x.id].encima && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => a === x.u && b === x.v));
+  const paredPermitida = clave => ladosPared(clave).some(([a, b]) => mia(a, b));
+  function paredCruzaMueble(clave) {   // no se levanta una pared por en medio de un mueble
+    const [[a, b], [a2, b2]] = ladosPared(clave), o = ocup[a + ',' + b], o2 = ocup[a2 + ',' + b2];
+    return o && o2 && o.normal && o.normal === o2.normal;
+  }
+  function preguntarTerreno(k, f) {
+    $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>¿Comprar este terreno?</h2>
+      <div class="sub">Mide 8 × 8 m. Ahí podrás construir lo que quieras.</div>
+      <button class="hacer" data-terreno="${k},${f}">Comprar ${pic('icono_moneda', '🪙')} ${precioTerreno()}</button>
+      ${S.monedas < precioTerreno() ? `<div class="nota">Te faltan ${precioTerreno() - S.monedas} ${monedaT()}. Gánalas sirviendo pedidos.</div>` : ''}</div>`;
+    $('panel').classList.add('ver'); SON.toc();
+  }
+  function comprarTerreno(kf) {
+    al(); const [k, f] = kf.split(',').map(Number);
+    if (mias.has(kf) || !vecina(k, f)) return;
+    empezar(); if (!pagar(precioTerreno())) return terminar();
+    $('panel').classList.remove('ver');
+    E.parcelas.push(kf); E.compras++; terminar(); SON.une(); aviso('¡El terreno es tuyo! 🎉');
+  }
+
+  // ---------- Toques: un dedo usa la herramienta (o pasea); dos dedos mueven y acercan ----------
+  let herr = null, sel = null, fant = null, arrastre = null, conDedo = true, gesto = null;   // herr: null = solo mirar (sin construir)
+  const opcion = { abertura: 'puerta', acabado: 'coral', piso: 'madera', mueble: null };
+  const punteros = new Map();
+  const local = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / ESC, (e.clientY - r.top) / ESC]; };
+  const aMundo = (x, y) => [(x - cam.x) / cam.z, (y - cam.y) / cam.z];
+  function aCasilla(x, y) { const [wx, wy] = aMundo(x, y), a = wx / W, b = wy / H; return [(a + b) / 2, (b - a) / 2]; }
+  const aPantalla = (u, v, h = 0) => { const [x, y] = P(u, v, h); return [x * cam.z + cam.x, y * cam.z + cam.y]; };
+  function golpe(x, y, tipos) {
+    const [wx, wy] = aMundo(x, y);
+    for (let i = golpes.length - 1; i >= 0; i--) if (tipos.includes(golpes[i].tipo) && dentro(golpes[i].pol, wx, wy)) return golpes[i];
+    return null;
+  }
+  function zoomEn(x, y, z) {
+    z = Math.max(.3, Math.min(3, z)); const [wx, wy] = aMundo(x, y);
+    cam.z = z; cam.x = x - wx * z; cam.y = y - wy * z; pedir();
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (!S) return; al();
+    cv.setPointerCapture(e.pointerId); const [x, y] = local(e); punteros.set(e.pointerId, { x, y }); conDedo = e.pointerType !== 'mouse';
+    if (punteros.size === 2) {   // empieza a pellizcar: lo que hacía el dedo se cancela
+      if (gesto && gesto.tipo === 'uno') cancelarUno();
+      const [a, b] = [...punteros.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      gesto = { tipo: 'pinza', d0: Math.hypot(a.x - b.x, a.y - b.y), z0: cam.z, w0: aMundo(mx, my) };
+    } else if (punteros.size === 1) { gesto = { tipo: 'uno', id: e.pointerId, x0: x, y0: y, movido: false, cam0: { ...cam } }; herrAbajo(x, y); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!punteros.has(e.pointerId)) return;
+    const [x, y] = local(e); punteros.set(e.pointerId, { x, y });
+    if (gesto && gesto.tipo === 'pinza' && punteros.size >= 2) {
+      const [a, b] = [...punteros.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const z = Math.max(.3, Math.min(3, gesto.z0 * Math.hypot(a.x - b.x, a.y - b.y) / gesto.d0));
+      cam.z = z; cam.x = mx - gesto.w0[0] * z; cam.y = my - gesto.w0[1] * z; pedir();
+    } else if (gesto && gesto.tipo === 'uno' && gesto.id === e.pointerId) {
+      if (Math.hypot(x - gesto.x0, y - gesto.y0) > 8) gesto.movido = true;
+      herrMueve(x, y);
+    }
+  });
+  function soltar(e) {
+    if (!punteros.has(e.pointerId)) return;
+    punteros.delete(e.pointerId);
+    if (gesto && gesto.tipo === 'uno' && gesto.id === e.pointerId) { const g = gesto, [x, y] = local(e); gesto = null; herrArriba(x, y, !g.movido); }
+    else if (gesto && gesto.tipo === 'pinza' && punteros.size < 2) gesto = { tipo: 'nada' };
+    if (!punteros.size) gesto = null;
+  }
+  cv.addEventListener('pointerup', soltar);
+  cv.addEventListener('pointercancel', soltar);
+  cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = local(e); zoomEn(x, y, cam.z * Math.exp(-e.deltaY * .0015)); }, { passive: false });
+  cv.addEventListener('gesturestart', e => e.preventDefault());   // Safari: que no agrande la página entera
+
+  function cancelarUno() {
+    arrastre = null; mostrarCosto();
+    if (foto) { S.obra = JSON.parse(foto.obra); S.monedas = foto.monedas; foto = null; rehacer(); dibujarBarra(); pintarArriba(); }
+    pedir();
+  }
+  const rectDe = (a, b) => ({ u0: Math.min(a[0], b[0]), u1: Math.max(a[0], b[0]) + 1, v0: Math.min(a[1], b[1]), v1: Math.max(a[1], b[1]) + 1 });
+  const casillaEntera = (x, y) => aCasilla(x, y).map(Math.floor);
+  function ponerFantasma(x, y) {   // con el dedo el mueble va un poquito arriba, para que se vea; con el mouse, justo bajo la flecha
+    if (conDedo) y -= 46;
+    if (MUEBLES[fant.id].encima) {   // lo de encima se pega a la tapa del mostrador o la mesa que se está señalando
+      const gl = golpe(x, y, ['cosa']), k = gl && porN[gl.ref];
+      if (k && MUEBLES[k.id].encima) { fant.u = k.u; fant.v = k.v; pedir(); return; }   // señala algo que ya está encima: ahí mismo
+      if (k && MUEBLES[k.id].sup) {   // la parte de la tapa que se ve bajo el dedo (si dos se cruzan, la de más adelante)
+        const [wx, wy] = aMundo(x, y); let mejor = null;
+        for (const [a, b] of celdas(k.id, k.u, k.v, k.g))
+          if (dentro(envoltura(esquinas(a, a + 1, b, b + 1, 0, MUEBLES[k.id].sup)), wx, wy) && (!mejor || a + b > mejor[0] + mejor[1])) mejor = [a, b];
+        if (mejor) { [fant.u, fant.v] = mejor; pedir(); return; }
+      }
+    }
+    const [u, v] = aCasilla(x, y), [du, dv] = huella(fant.id, fant.g);
+    fant.u = Math.round(u - du / 2); fant.v = Math.round(v - dv / 2); pedir();
+  }
+  function pinta(clave) {
+    const w = E.paredes[clave];
+    if (!w || w.c === opcion.acabado) return;
+    if (!pagar(PRECIO_OBRA.pintura)) return;
+    w.c = opcion.acabado; pedir();
+  }
+  function quita(clave) { const w = E.paredes[clave]; if (!w) return; delete E.paredes[clave]; cobrar(PRECIO_OBRA.pared + (w.a ? PRECIO_OBRA[w.a] : 0)); rehacer(); pedir(); }
+
+  function herrAbajo(x, y) {
+    if (fant) { ponerFantasma(x, y); return; }
+    if (herr === 'piso') { const a = casillaEntera(x, y); arrastre = { a, rect: rectDe(a, a) }; pedir(); }
+    else if (herr === 'pared') { const p = aCasilla(x, y).map(Math.round); arrastre = { a: p, punto: p, paredes: [] }; pedir(); }
+    else if (herr === 'pintar') { empezar(); const g = golpe(x, y, ['pared']); if (g) pinta(g.ref); }
+    else if (herr === 'quitar') empezar();
+  }
+  function herrMueve(x, y) {
+    if (fant) { ponerFantasma(x, y); return; }
+    if (!herr || herr === 'mirar' || ((herr === 'muebles' || herr === 'puertas') && gesto.movido)) {   // pasear
+      cam.x = gesto.cam0.x + x - gesto.x0; cam.y = gesto.cam0.y + y - gesto.y0; pedir(); return;
+    }
+    if (arrastre && arrastre.rect) {
+      arrastre.rect = rectDe(arrastre.a, casillaEntera(x, y));
+      mostrarCosto(x, y, opcion.piso === 'quitar' ? 'Quitar piso' : `${planPiso(arrastre.rect).costo} 🪙`);
+      pedir();
+    } else if (arrastre && arrastre.paredes) {
+      const [u, v] = aCasilla(x, y).map(Math.round), [a, b] = arrastre.a, ps = [];
+      if (Math.abs(u - a) >= Math.abs(v - b)) { for (let i = Math.min(u, a); i < Math.max(u, a); i++) ps.push(`${i},${b},a`); arrastre.punto = [u, b]; }
+      else { for (let j = Math.min(v, b); j < Math.max(v, b); j++) ps.push(`${a},${j},b`); arrastre.punto = [a, v]; }
+      arrastre.paredes = ps.filter(k => !E.paredes[k] && paredPermitida(k) && !paredCruzaMueble(k));
+      mostrarCosto(x, y, `${arrastre.paredes.length} m · ${arrastre.paredes.length * PRECIO_OBRA.pared} 🪙`); pedir();
+    } else if (herr === 'pintar') { const g = golpe(x, y, ['pared']); if (g) pinta(g.ref); }
+    else if (herr === 'quitar' && gesto.movido) { const g = golpe(x, y, ['pared']); if (g) quita(g.ref); }
+  }
+  function herrArriba(x, y, toque) {
+    mostrarCosto();
+    if (fant || !herr) return;
+    const t = toque && letreros.find(l => Math.abs(x - l.x) <= l.w / 2 && Math.abs(y - l.y) <= 15);   // el 🏷️ de un terreno se toca con cualquier herramienta
+    if (t) { arrastre = null; if (foto) terminar(); preguntarTerreno(t.k, t.f); pedir(); return; }
+    if (herr === 'piso' && arrastre) { const r = arrastre.rect; arrastre = null; ponerPiso(r); }
+    else if (herr === 'pared' && arrastre) {
+      const ps = arrastre.paredes; arrastre = null;
+      if (!ps.length) { if (toque) aviso('Arrastra por las rayas para levantar paredes'); pedir(); return; }
+      empezar(); if (pagar(ps.length * PRECIO_OBRA.pared)) ps.forEach(k => { E.paredes[k] = { c: 'crema' }; }); terminar();
+    } else if (herr === 'pintar') terminar();
+    else if (herr === 'quitar') {
+      if (toque) {
+        const g = golpe(x, y, ['cosa', 'pared']);
+        if (g && g.tipo === 'cosa') vender(g.ref, true); else if (g) quita(g.ref);
+      }
+      terminar();
+    } else if (herr === 'puertas' && toque) {
+      const g = golpe(x, y, ['pared']);
+      if (!g) { aviso('Toca una pared'); return; }
+      const w = E.paredes[g.ref];
+      if (w.a === opcion.abertura) return;
+      empezar(); if (pagar(PRECIO_OBRA[opcion.abertura])) { if (w.a) cobrar(PRECIO_OBRA[w.a]); w.a = opcion.abertura; } terminar();
+    } else if ((herr === 'mirar' || herr === 'muebles') && toque) {
+      const g = golpe(x, y, ['cosa']);
+      if (g) { sel = g.ref; pintarPanel(); pedir(); return; }
+      if (sel != null) { sel = null; pintarPanel(); pedir(); }
+      const [u, v] = aCasilla(x, y), k = Math.floor(u / PAR), f = Math.floor(v / PAR);
+      if (k >= 0 && f >= 0 && k < TER_U && f < TER_V && !mias.has(k + ',' + f)) {
+        if (vecina(k, f)) preguntarTerreno(k, f); else aviso('Primero compra un terreno que toque al tuyo');
+      }
+    }
+    pedir();
+  }
+  function planPiso({ u0, u1, v0, v1 }) {
+    const cs = [];
+    for (let u = u0; u < u1; u++) for (let v = v0; v < v1; v++) if (mia(u, v) && E.pisos[u + ',' + v] !== (opcion.piso === 'quitar' ? undefined : opcion.piso)) cs.push(u + ',' + v);
+    return { cs, costo: opcion.piso === 'quitar' ? 0 : cs.length * PRECIO_OBRA.piso };
+  }
+  function ponerPiso(r) {
+    const p = planPiso(r);
+    if (!p.cs.length) { aviso('Arrastra sobre tu terreno'); return; }
+    empezar();
+    if (opcion.piso === 'quitar') p.cs.forEach(k => { delete E.pisos[k]; });
+    else if (pagar(p.costo)) p.cs.forEach(k => { E.pisos[k] = opcion.piso; });
+    terminar();
+  }
+  function vender(n, sinFoto) {
+    const k = porN[n]; if (!k) return;
+    if (!sinFoto) empezar();
+    const quitar = [k, ...E.cosas.filter(x => x !== k && MUEBLES[x.id].encima && !MUEBLES[k.id].encima && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => a === x.u && b === x.v))];
+    let n2 = 0; for (const x of quitar) { n2 += MUEBLES[x.id].precio; E.cosas.splice(E.cosas.indexOf(x), 1); }
+    cobrar(n2); sel = null;
+    if (!sinFoto) terminar(); else rehacer();
+    aviso(`Vendido: te devuelve ${n2} 🪙`); pintarPanel();
+  }
+
+  // ---------- Pantalla: herramientas, panel de abajo, lo de arriba ----------
+  const HERR = [
+    ['mirar', '✋', 'Mirar'], ['pared', '🧱', 'Pared'], ['puertas', '🚪', 'Puertas'], ['pintar', '🖌️', 'Pintar'],
+    ['piso', '🟫', 'Piso'], ['muebles', '🛋️', 'Muebles'], ['quitar', '🧹', 'Quitar'],
+  ];
+  const PISTAS = {
+    mirar: 'Arrastra para pasear · dos dedos para acercar · toca un mueble para cambiarlo · toca un 🏷️ para comprar terreno',
+    pared: `Arrastra por las rayas para levantar paredes (${PRECIO_OBRA.pared} 🪙 el metro)`,
+    quitar: 'Toca un mueble para venderlo (te devuelve lo que costó) · toca o arrastra sobre las paredes para tumbarlas',
   };
-  const tc = hay('toldo') ? `hsl(${7 + tono('toldo')} 100% 67%)` : '#cfc3b4';  // antes de la tarea: desteñido
-  const [ux, vx] = [8, 0], [tx, ty] = iso(ux, vx, 168);
-  // La burbuja de la tarea va encima de quien la pide (si no está en el salón, en el sitio del adorno)
-  const t = tareaActual(), [mu, mv, mh, enPiso] = SITIOS[t.deco], [sx, sy] = iso(mu, mv), pq = PERSONAS.find(p => p.id === t.quien);
-  const [bx, by] = pq ? iso(pq.u, pq.v, altoPersona(pq) + 4) : iso(mu, mv, mh);
-  // En el salón: Majo siempre, quien pide la tarea y dos más (cambian con cada tarea)
-  const otros = PERSONAS.filter(p => p.id !== 'jugadora' && p.id !== t.quien), k0 = S.tarea * 2 % otros.length;
-  const enSalon = PERSONAS.filter(p => p.id === 'jugadora' || p.id === t.quien || p === otros[k0] || p === otros[(k0 + 3) % otros.length]);
-  $('mundo').innerHTML = salaSVG() +
-    pieza('', [319, 404, 230, 191], prof(9, 4.4), ` data-d="mostrador" src="${archivoDe('mundo_mostrador_' + (hay('mostrador') ? 'nuevo_' + (S.estilos.mostrador || 0) : 'viejo'))}"`) +
-    MESITAS.map(([u, v]) => { const [x, y] = iso(u, v); return pieza('', [x - 29, y - 54, 58, 63], prof(u, v), ` src="${archivoDe('mundo_mesita')}"`); }).join('') +
-    `<span class="w pared pd toldoW" data-d="toldo" style="left:${tx}px;top:${ty}px;width:${4.6 * ISO.k}px;z-index:3;--tc:${tc}"></span>` +
-    (hay('luces') ? pieza('lucesI', [25, 211, 710, 214], 2, ` data-d="luces" src="${archivoDe('mundo_luces')}"`, '', `--h:${tono('luces')}deg`) : '') +
-    (hay('banderitas') ? pieza('banderitasI', [25, 227, 710, 218], 2, ` data-d="banderitas" src="${archivoDe('mundo_banderitas')}"`, '', `--h:${tono('banderitas')}deg`) : '') +
-    (hay('letrero') ? pieza('letreroI', [249.3, 168, 231.4, 54], 5, ' data-d="letrero"', '<b>☕ La Cafetería ☕</b>', `--h:${tono('letrero')}deg`) : '') +
-    (hay('pizarra') ? pieza('pizarraI', [269.6, 235.4, 104.8, 132.2], 3, ' data-d="pizarra"', '<span><b>Menú</b>Café · Pan<br>Té frío</span>', `--h:${tono('pizarra')}deg`) : '') +
-    w('salvavidas', 'pared pd', '🛟', [11.65, 0, 108], { z: 3, tam: 42 }) +
-    // En el marco de la ventana de la izquierda (el dibujo de la casa de campo no tiene repisa)
-    w('', '', '☕🫖', [0.2, 7.25, 66], { z: 4, tam: 22 }) + (hay('radio') ? w('radio', '', '📻', [0.2, 5.5, 66], { z: 4, tam: 34 }) : w('', '', '🥐🍩', [0.2, 5.5, 66], { z: 4, tam: 22 })) +
-    w('plantas', '', '🪴', [0.9, 0.9], { tam: 52, sombra: 44 }) + w('plantas', '', '🪴', [11.1, 0.9], { tam: 52, sombra: 44 }) +
-    w('guitarra', 'guitarraW', '🎸', [0.5, 9.6], { tam: 46, sombra: 30 }) + w('gato', 'gatoW', '🐈', [5.2, 6.4], { tam: 40, sombra: 40 }) +
-    MESITAS.map(([u, v]) => sombra(u, v, 50) + vapor(...iso(u + .12, v - .12, 52), prof(u, v) + 1)).join('') + vapor(...iso(4.1, 3.5, 128), prof(9, 4.4) + 4) +
-    `<img class="maquina" src="${archivoDe('espresso_9')}" alt="" style="left:${iso(4.1, 3.5, 72)[0]}px;top:${iso(4.1, 3.5, 72)[1]}px;z-index:${prof(9, 4.4) + 1}">` +
-    w('conchas', '', '🐚', [5.3, 3.9, 72], { z: prof(9, 4.4) + 2, tam: 26 }) + w('campana', '', '🛎️', [7.8, 3.8, 72], { z: prof(9, 4.4) + 2, tam: 26 }) +
-    w('globos', 'globoW', '🎈', [2.6, 4.6, 76], { z: prof(9, 4.4) + 3, tam: 46 }) + w('globos', 'globoW', '🎈', [9.4, 3.6, 76], { z: prof(9, 4.4) + 3, tam: 46, mas: 160 }) +
-    w('pinata', 'pinataW', '🪅', [8.5, 7, 200], { tam: 46 }) +
-    w('gaviotas', 'gaviotaW', '🕊️', [0, 7.5, ISO.H + 4], { z: 6, tam: 32 }) + w('gaviotas', 'gaviotaW', '🕊️', [9, 0, ISO.H + 4], { z: 6, tam: 28 }) +
-    // Afuera, en la grama: árboles y matas (siempre están)
-    [[4, 15.5, 110], [17.2, 9.4, 96], [16.4, 4.5, 104], [9.5, 15.5, 44, '🌼'], [15.5, 8.5, 40, '🌿'], [0.5, 15, 40, '🌿']].map(([u, v, tam, e = '🌳']) => w('', '', e, [u, v], { tam, sombra: tam * .7 })).join('') +
-    w('sombrilla', '', '⛱️', [1.6, 12.6], { tam: 84, sombra: 70 }) + w('flores', '', '🌺', [12.8, 10.6], { tam: 42, sombra: 34 }) + w('palmera', '', '🌴', [13.4, 1.6], { tam: 140, sombra: 90 }) +
-    // Vida afuera: mariposas cerca de las matas y una gaviota que cruza de vez en cuando (con su sombra)
-    [[5.5, 15.2, 0], [15.8, 7.2, 2.3]].map(([u, v, r]) => { const [px, py] = iso(u, v, 70); return `<span class="mariposa" style="left:${px}px;top:${py}px;animation-delay:-${r}s">🦋</span>`; }).join('') +
-    `<span class="vuelo"><i>🕊️</i></span><span class="vuelo sombraV"><i></i></span>` +
-    enSalon.map((p, k) => { const [px, py] = iso(p.u, p.v); return sombra(p.u, p.v, p.pose === 'piso' || p.nino ? 56 : p.pose === 'silla' ? 84 : 68) + `<img class="persona" src="${archivoDe('cuerpo_' + p.id)}" alt="" onerror="this.remove()" style="left:${px}px;top:${py}px;z-index:${prof(p.u, p.v)};height:${altoPersona(p).toFixed(1)}px;--d:-${(k * .7) % 3.6}s">`; }).join('') +
-    (enPiso ? `<div class="sitio" style="left:${sx}px;top:${sy}px"></div>` : '') +
-    `<button class="marcaT" title="${t.que}" style="left:${bx}px;top:${by}px">${pic('icono_moneda', '🪙')}<b></b></button>`;
-  dibujarBarra();
-}
-// Cámara: el salón se mueve arrastrando el dedo (sin salirse del mundo).
-// Con dos dedos (o la rueda del ratón) se acerca o se aleja: z es cuánto, sobre la vista normal
-const cam = { x: 0, y: 0, s: 1, z: 1 }, Z_MAX = 2.5;
-function camara(centrar) {
-  const W = $('cafe').offsetWidth, H = $('cafe').offsetHeight; if (!W) return;
-  const base = Math.min(W / 600, H / 640), zMin = Math.min(W / 760, H / 900) / base;  // lo más lejos: cabe el mundo entero
-  if (centrar) cam.z = 1;
-  cam.z = Math.min(Z_MAX, Math.max(zMin, cam.z)); cam.s = base * cam.z;
-  if (centrar) { cam.x = W / 2 - 385 * cam.s; cam.y = H / 2 - 500 * cam.s; }
-  // Si el mundo es más ancho/alto que la pantalla, no se sale de sus bordes; si cabe, queda centrado
-  const lim = (v, pant, tam) => tam * cam.s > pant ? Math.min(0, Math.max(pant - tam * cam.s, v)) : (pant - tam * cam.s) / 2;
-  cam.x = lim(cam.x, W, 760); cam.y = lim(cam.y, H, 900);
-  $('mundo').style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
-}
-// Punto de la pantalla (clientX/Y) en px de la vista; acercar a z dejando quieto ese punto del mundo
-const enVista = (x, y) => { const r = $('cafeVista').getBoundingClientRect(); return [(x - r.left) / ESC, (y - r.top) / ESC]; };
-function zoomA(z, fx, fy, w = [(fx - cam.x) / cam.s, (fy - cam.y) / cam.s]) {
-  cam.z = z; camara();
-  cam.x = fx - w[0] * cam.s; cam.y = fy - w[1] * cam.s; camara();
-}
-let paseo = null, paseoMovio = false, pinza = null;
-const dedos = new Map();
-const medio = () => { const [a, b] = [...dedos.values()]; return [...enVista((a.x + b.x) / 2, (a.y + b.y) / 2), Math.hypot(a.x - b.x, a.y - b.y)]; };
-$('cafeVista').addEventListener('pointerdown', e => {
-  dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (dedos.size === 1) { paseo = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; paseoMovio = false; }
-  else if (dedos.size === 2) { const [mx, my, d] = medio(); pinza = { d, z: cam.z, w: [(mx - cam.x) / cam.s, (my - cam.y) / cam.s] }; paseo = null; paseoMovio = true; }
-});
-addEventListener('pointermove', e => {
-  if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinza && dedos.size >= 2) { const [mx, my, d] = medio(); return zoomA(pinza.z * d / pinza.d, mx, my, pinza.w); }
-  if (!paseo) return;
-  const dx = (e.clientX - paseo.x) / ESC, dy = (e.clientY - paseo.y) / ESC;
-  if (!paseoMovio && Math.hypot(dx, dy) < 8) return;
-  paseoMovio = true; cam.x = paseo.cx + dx; cam.y = paseo.cy + dy; camara();
-});
-// Al soltar: si queda un dedo, sigue arrastrando desde donde está (sin saltos)
-const suelta = e => {
-  dedos.delete(e.pointerId);
-  if (dedos.size < 2) pinza = null;
-  const [q] = dedos.values();
-  paseo = q ? { x: q.x, y: q.y, cx: cam.x, cy: cam.y } : null;
-};
-addEventListener('pointerup', suelta);
-addEventListener('pointercancel', suelta);
-$('cafeVista').addEventListener('wheel', e => { e.preventDefault(); zoomA(cam.z * Math.exp(-e.deltaY * .002), ...enVista(e.clientX, e.clientY)); }, { passive: false });
-$('cafeVista').addEventListener('gesturestart', e => e.preventDefault());  // Safari: que no agrande la página entera
-addEventListener('resize', () => { if (enCafe()) camara(); });
+  const mo = n => `${n} 🪙`;
+  // ¿Ya se puede comprar? (los que abre una tarea, desde que se cobra)
+  const abierto = id => { const k = tareaQueAbre(id); return k < 0 || S.tarea > k; };
+  function pintarArriba() {
+    const pct = Math.min(ENCANTO_MAX, encanto);
+    $('cEncanto').innerHTML = `✨ ${encanto}<small>+${pct} %</small>`; $('cAsientos').textContent = `🪑 ${asientos.length}`;
+    $('bDeshacer').disabled = !pila.length;
+    const t = tareaActual(), b = $('obraTarea');
+    b.hidden = !t;
+    if (t) {
+      const p = progresoTarea(t);
+      b.classList.toggle('lista', p.lista);
+      b.innerHTML = p.lista ? '✅ ¡Tarea lista! Cobrar' : `📋 <b>${p.hay}/${p.total}</b> ${t.que}`;   // el avance primero: en el teléfono el nombre se corta
+    }
+  }
+  // Si con lo que se construyó se cumplió la tarea, se avisa una vez
+  function revisarTarea() {
+    dibujarBarra(); if (typeof dibujarColIzq === 'function') dibujarColIzq();
+    const t = tareaActual();
+    if (t && avisada !== S.tarea && progresoTarea(t).lista) { avisada = S.tarea; SON.une(); aviso(`✅ ¡Tarea lista: ${t.que}!<br>Toca 📋 arriba para cobrar tu premio`); }
+  }
+  $('obraHerr').innerHTML = HERR.map(([id, i, t]) => `<button data-h="${id}"><span class="i">${i}</span><span class="t">${t}</span></button>`).join('');
+  $('obraHerr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SON.toc(); elegirHerr(b.dataset.h); } });
+  function elegirHerr(h) {
+    herr = h; sel = null; fant = null; arrastre = null; opcion.mueble = null;
+    for (const b of $('obraHerr').children) b.classList.toggle('si', b.dataset.h === h);
+    pintarPanel(); pedir();
+  }
+  function pintarPanel() {
+    const p = $('obraPanel');
+    if (fant) {
+      const d = MUEBLES[fant.id];
+      p.innerHTML = `<span class="nombre">${d.nombre}${fant.n ? '' : ` · ${mo(d.precio)}`}</span>` +
+        (d.giros > 1 ? '<button class="opc" data-a="girar">↻ Girar</button>' : '') + '<button class="opc" data-a="color">🎨 Color</button>' +
+        '<button class="opc verde" data-a="poner">✓ Poner</button><button class="opc" data-a="listo">✕</button>';
+      return;
+    }
+    if (sel != null && porN[sel]) {
+      const k = porN[sel], d = MUEBLES[k.id];
+      p.innerHTML = `<span class="nombre">${d.nombre}</span>` + (d.giros > 1 ? '<button class="opc" data-a="girarSel">↻ Girar</button>' : '') +
+        '<button class="opc" data-a="mover">✥ Mover</button><button class="opc" data-a="colorSel">🎨 Color</button>' +
+        `<button class="opc rojo" data-a="vender">Vender (+${mo(d.precio)})</button><button class="opc" data-a="soltar">✕</button>`;
+      return;
+    }
+    if (herr === 'puertas') {
+      p.innerHTML = [['puerta', '🚪 Puerta'], ['ventana', '🪟 Ventana']].map(([id, t]) => `<button class="opc${opcion.abertura === id ? ' si' : ''}" data-ab="${id}">${t} · ${mo(PRECIO_OBRA[id])}</button>`).join('') +
+        '<span class="pista">Toca una pared · arrastra para pasear</span>';
+    } else if (herr === 'pintar') {
+      p.innerHTML = ACABADOS.map(a => `<button class="muestra${opcion.acabado === a.id ? ' si' : ''}" data-ac="${a.id}" style="background:${muestraFondo(a)}"><span>${a.nombre}</span></button>`).join('') +
+        `<span class="pista">Toca o arrastra sobre las paredes · ${mo(PRECIO_OBRA.pintura)} el metro</span>`;
+    } else if (herr === 'piso') {
+      p.innerHTML = PISOS.map(x => `<button class="muestra${opcion.piso === x.id ? ' si' : ''}" data-pi="${x.id}" style="background:${x.t === 'damero' ? `repeating-conic-gradient(${x.c} 0 25%, ${x.l} 0 50%) 0 0/20px 20px` : x.c}"><span>${x.nombre}</span></button>`).join('') +
+        `<button class="opc${opcion.piso === 'quitar' ? ' si' : ''}" data-pi="quitar">Quitar piso</button><span class="pista">Arrastra para cubrir · ${mo(PRECIO_OBRA.piso)} el m²</span>`;
+    } else if (herr === 'muebles') {
+      // Primero los que ya se pueden comprar; los que abre una tarea salen con candado
+      const ids = Object.keys(MUEBLES).sort((a, b) => abierto(b) - abierto(a));
+      p.innerHTML = ids.map(id => { const d = MUEBLES[id], si = abierto(id);
+        return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas><span class="n">${d.nombre}</span><span class="p">${si ? mo(d.precio) : `🔒 Tarea ${tareaQueAbre(id) + 1}`}</span></button>`; }).join('');
+      p.querySelectorAll('canvas').forEach(miniatura);
+    } else p.innerHTML = `<span class="pista">${PISTAS[herr] || ''}</span>`;
+  }
+  const muestraFondo = a => a.r ? `repeating-linear-gradient(90deg, ${a.c} 0 6px, ${a.r} 6px 12px)` : a.z ? `linear-gradient(${a.c} 55%, ${a.z} 55%)` : a.c;
+  function miniatura(lz) {
+    const id = lz.dataset.mi, d = MUEBLES[id], [du, dv] = huella(id, 0), x = lz.getContext('2d');
+    const pts = esquinas(0, du, 0, dv, 0, d.alto + (d.encima ? .1 : 0)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), s = Math.min(104 / w, 104 / h, 2.6);
+    x.setTransform(s, 0, 0, s, 64 - (Math.max(...xs) + Math.min(...xs)) / 2 * s, 64 - (Math.max(...ys) + Math.min(...ys)) / 2 * s);
+    const antes = [c, LW]; c = x; LW = 1 / s;
+    DIB[id]({ id, u: 0, v: 0, g: 0, e: 0, du, dv, h0: 0 });
+    [c, LW] = antes;
+  }
+  $('obraPanel').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    SON.toc();
+    if (b.dataset.ab) { opcion.abertura = b.dataset.ab; pintarPanel(); }
+    else if (b.dataset.ac) { opcion.acabado = b.dataset.ac; pintarPanel(); }
+    else if (b.dataset.pi) { opcion.piso = b.dataset.pi; pintarPanel(); }
+    else if (b.dataset.mu) {   // elegir un mueble: aparece en el sitio libre más cercano al medio de la pantalla, para arrastrarlo
+      const id = b.dataset.mu;
+      if (!abierto(id)) { const k = tareaQueAbre(id); aviso(`🔒 Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
+      opcion.mueble = id; sel = null;
+      fant = { id, g: 0, e: 0, u: 0, v: 0 };
+      const dedo = conDedo; conDedo = false; ponerFantasma(ancho / 2, (alto - $('obraAbajo').offsetHeight) / 2 + 20); conDedo = dedo; buscarSitio(fant);
+      pintarPanel(); if (!dijoArrastra) { dijoArrastra = true; aviso('Arrastra para ponerlo donde quieras'); }   // una vez por visita
+    } else if (b.dataset.a) accion(b.dataset.a);
+  });
+  {   // En la PC el panel de abajo se desliza arrastrando con el mouse o con la rueda (con el dedo ya se desliza solo)
+    const pn = $('obraPanel'); let ar = null;
+    pn.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) ar = { x: e.clientX, s: pn.scrollLeft, movido: false }; });
+    addEventListener('pointermove', e => { if (!ar) return; if (Math.abs(e.clientX - ar.x) > 6) ar.movido = true; if (ar.movido) pn.scrollLeft = ar.s - (e.clientX - ar.x) / ESC; });
+    addEventListener('pointerup', () => {
+      if (ar && ar.movido) {   // si arrastró, soltar no cuenta como tocar un botón
+        const parar = ev => { ev.stopPropagation(); ev.preventDefault(); };
+        pn.addEventListener('click', parar, { capture: true, once: true }); setTimeout(() => pn.removeEventListener('click', parar, true), 0);
+      }
+      ar = null;
+    });
+    pn.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { pn.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  }
+  function buscarSitio(f) {   // el mueble nuevo sale en el sitio libre más cercano, mejor adentro (sobre piso) que afuera
+    let mejor = null, md = Infinity;
+    for (let du = -8; du <= 8; du++) for (let dv = -8; dv <= 8; dv++) {
+      const u = f.u + du, v = f.v + dv;
+      if (cabe(f.id, u, v, f.g, f.n)) continue;
+      const d = du * du + dv * dv + (celdas(f.id, u, v, f.g).every(([a, b]) => E.pisos[a + ',' + b]) ? 0 : 1000);
+      if (d < md) { md = d; mejor = [u, v]; }
+    }
+    if (mejor) [f.u, f.v] = mejor;
+    pedir();
+  }
+  function siguienteGiro(id, u, v, g, n) {
+    const d = MUEBLES[id];
+    for (let i = 1; i <= 4; i++) { const ng = (g + i) % 4; if (d.giros === 4 || ng % 2 === g % 2) { if (n == null || !cabe(id, u, v, ng, n)) return ng; } }
+    return null;
+  }
+  function accion(a) {
+    if (a === 'girar') { fant.g = siguienteGiro(fant.id, fant.u, fant.v, fant.g, null); }
+    else if (a === 'color') fant.e = (fant.e + 1) % 3;
+    else if (a === 'poner') {
+      const por = cabe(fant.id, fant.u, fant.v, fant.g, fant.n);
+      if (por) { SON.error(); aviso(por); return; }
+      empezar();
+      if (fant.n) { Object.assign(porN[fant.n], { u: fant.u, v: fant.v, g: fant.g, e: fant.e }); const n = fant.n; fant = null; terminar(); sel = n; pintarPanel(); return; }
+      if (!pagar(MUEBLES[fant.id].precio)) return terminar();
+      E.cosas.push({ n: E.sig++, id: fant.id, u: fant.u, v: fant.v, g: fant.g, e: fant.e }); fant = null; SON.une(); terminar();   // vuelve el catálogo
+    } else if (a === 'listo') { fant = null; opcion.mueble = null; pintarPanel(); }
+    else if (sel != null) {
+      const k = porN[sel];
+      if (a === 'soltar') sel = null;
+      else if (a === 'vender') vender(sel);
+      else if (a === 'colorSel') { empezar(); k.e = ((k.e || 0) + 1) % 3; terminar(); }
+      else if ((a === 'girarSel' || a === 'mover') && tieneEncima(k)) aviso('Quita primero lo que tiene encima');
+      else if (a === 'girarSel') { const g = siguienteGiro(k.id, k.u, k.v, k.g, k.n); if (g == null || g === k.g) aviso('Girado no cabe ahí'); else { empezar(); k.g = g; terminar(); } }
+      else if (a === 'mover') { fant = { id: k.id, g: k.g, e: k.e || 0, u: k.u, v: k.v, n: k.n }; sel = null; aviso('Arrastra para moverlo'); }
+    }
+    pintarPanel(); pedir();
+  }
+  function mostrarCosto(x, y, t) { const e = $('costo'); if (!t) { e.style.display = 'none'; return; } e.innerHTML = t.replace(/🪙/g, monedaT); e.style.display = 'block'; e.style.left = x + 'px'; e.style.top = (y - 34) + 'px'; }
+  function deshacer() {
+    const x = pila.pop(); if (!x) return;
+    if (S.monedas + x.gasto < 0) { pila.push(x); SON.error(); return aviso('No te alcanzan las monedas para deshacer eso'); }
+    SON.toc(); S.obra = JSON.parse(x.obra); S.monedas += x.gasto; guardar(); sel = null; fant = null; rehacer(); dibujarBarra(); pintarArriba(); pintarPanel(); pedir();
+  }
+  $('bDeshacer').addEventListener('click', deshacer);
+  $('bListo').addEventListener('click', () => { SON.toc(); salir(); });
+  $('obraTarea').addEventListener('click', () => { SON.toc(); abrirTareas(); });
+
+  // ---------- Tamaño, cámara, entrar y salir de construir ----------
+  function medirLienzo() {
+    const v = $('cafeVista'), w = v.offsetWidth, h = v.offsetHeight; if (!w) return false;
+    const k = ESC * Math.min(2, devicePixelRatio || 1);
+    if (w !== ancho || h !== alto || k !== K) { ancho = w; alto = h; K = k; cv.width = Math.round(w * K); cv.height = Math.round(h * K); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
+    // Lo de arriba de construir va justo debajo de la barra de monedas
+    const b = $('barra').getBoundingClientRect(), r = $('cafe').getBoundingClientRect();
+    $('cafe').style.setProperty('--bajoBarra', Math.round((b.bottom - r.top) / ESC + 6) + 'px');
+    pedir(); return true;
+  }
+  // El salón llena la pantalla (entre la barra de arriba y los botones de abajo)
+  function centrar() {
+    if (!S || !medirLienzo()) return; al();
+    const arriba = (b => b.bottom - $('cafe').getBoundingClientRect().top)($('barra').getBoundingClientRect()) / ESC + (herr ? 50 : 84);
+    const abajo = herr ? $('obraAbajo').offsetHeight + 10 : 96, alt = Math.max(120, alto - arriba - abajo);
+    const cs = [...Object.keys(E.pisos), ...Object.keys(E.paredes)].map(k => k.split(',').map(Number));
+    const us = cs.map(x => x[0]), vs = cs.map(x => x[1]);
+    const u0 = cs.length ? Math.min(...us) : CUARTO.u0, u1 = cs.length ? Math.max(...us) + 1 : CUARTO.u1, v0 = cs.length ? Math.min(...vs) : CUARTO.v0, v1 = cs.length ? Math.max(...vs) + 1 : CUARTO.v1;
+    const pts = esquinas(u0 - .4, u1 + .4, v0 - .4, v1 + .4, 0, ALTO_PARED), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    cam.z = Math.max(.3, Math.min(2.2, ancho / w, alt / h));
+    cam.x = ancho / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * cam.z;
+    cam.y = arriba + alt / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * cam.z; pedir();
+  }
+  addEventListener('resize', () => requestAnimationFrame(() => { if (enCafe()) medirLienzo(); }));   // después de escalar()
+  function entrar(h = 'mirar') {
+    if (!S) return; al();
+    $('app').classList.add('obra'); $('panel').classList.remove('ver');
+    elegirHerr(h); pintarArriba(); medirLienzo();
+    if (!E.intro) {   // la primera vez: cómo se construye (y, si venía de las tareas viejas, las monedas que se le devolvieron)
+      E.intro = 1; guardar();
+      $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>🔨 ¡A construir!</h2>
+        <div class="sub">Ahora la cafetería la armas tú, con tus monedas.</div>
+        <div class="nota" style="text-align:left;line-height:1.4">
+        🛋️ <b>Muebles:</b> pon el mostrador, la caja, mesas y sillas. Los clientes se sientan en las sillas que miran a una mesa.<br>
+        🧱 Levanta paredes, pon puertas y ventanas, pinta y cambia el piso. Toca un 🏷️ para comprar más terreno.<br>
+        ✨ Lo lindo suma <b>encanto</b>: cada punto es 1 % más de monedas en los pedidos (hasta ${ENCANTO_MAX} %).<br>
+        📋 Las tareas te dicen qué construir y te dan premios.<br>
+        ${E.devuelto ? `🪙 Te devolví las <b>${E.devuelto}</b> monedas de los adornos que ya habías puesto, para que la armes a tu gusto.<br>` : ''}
+        Toca <b>✓</b> arriba cuando termines.</div><button class="hacer" data-cerrar="1">¡A construir!</button></div>`;
+      $('panel').classList.add('ver'); $('construirBtn').classList.remove('nuevo');
+    }
+  }
+  function salir() {
+    herr = null; sel = null; fant = null; arrastre = null; mostrarCosto();
+    $('app').classList.remove('obra'); pedir(); revisarTarea();
+  }
+  return {
+    pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
+    centrar, cuanto, entrar, salir, comprarTerreno, deshacer,
+    propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
+    prueba: { aPantalla, zoomEn, fantasma: () => fant, herramienta: () => herr },   // para las pruebas automáticas
+  };
+})();
+// Nombres de antes (los usan otros archivos y las pruebas)
+function dibujarCafe() { OBRA.pintar(); }
+function camara(centrar) { if (centrar) OBRA.centrar(); else OBRA.pintar(); }
+const enCafe = () => $('app').classList.contains('cafe');
 // Telón propio: toldo de rayas, cosas de la cafetería colgando y burbujas que suben
 $('telon').innerHTML = '<div class="tToldo"></div>' +
   ['☕', '🥐', '🍊', '🐚', '🧁', '⭐', '🍹'].map((x, k) => `<div class="cuelga" style="left:${7 + k * 14}%;height:${[22, 40, 14, 32, 20, 46, 26][k]}cqw;--v:${1.8 + k % 3 * .4}s;--r:-${k * .37}s"><b>${x}</b></div>`).join('') +
@@ -163,6 +888,7 @@ function cambiarModo() {
     { duration: lento ? 1 : 400, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards' }).finished
     .then(() => {
       $('panel').classList.remove('ver');
+      if (!aCafe) OBRA.salir();
       $('app').classList.toggle('cafe', aCafe);
       if (aCafe) { dibujarCafe(); camara(true); }
       // La primera vez que se ve el tablero, los clientes llegan saludando
@@ -180,10 +906,10 @@ function cambiarModo() {
 }
 $('modoBtn').addEventListener('click', cambiarModo);
 $('batidorBtn').addEventListener('click', cambiarModo);
-$('cafeVista').addEventListener('click', e => { if (!paseoMovio && e.target.closest('.marcaT')) { SON.toc(); abrirTareas(); } });
-$('tareasBtn').addEventListener('click', abrirTareas);
+$('tareasBtn').addEventListener('click', () => { SON.toc(); abrirTareas(); });
+$('construirBtn').addEventListener('click', () => { SON.toc(); OBRA.entrar(herrDeTarea(tareaActual())); });
 $('deshacer').addEventListener('click', e => { if (e.target.closest('button')) deshacerVenta(); });
-$('panel').addEventListener('click', e => { if (e.target.closest('.hacer')) hacerTarea(); });
+$('panel').addEventListener('click', e => { const b = e.target.closest('.hacer'); if (!b) return; if (b.dataset.cerrar) $('panel').classList.remove('ver'); else if (b.dataset.terreno) OBRA.comprarTerreno(b.dataset.terreno); else hacerTarea(); });
 $('panel').addEventListener('click', e => {
   if ((e.target === $('panel') && Date.now() > noCerrarHasta) || e.target.closest('.cerrar')) $('panel').classList.remove('ver');
   const b = e.target.closest('.cuantos'); if (b) resaltar(b.dataset.id);

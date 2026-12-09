@@ -43,7 +43,21 @@ function nuevoEstado() {
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
-  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, estilos: {}, diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS };
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS };
+}
+// La cafetería que se construye (v2.68): al empezar, un cuartico vacío de 5 × 4 m con piso de madera, 3 ventanas y la puerta, en el terreno '1,2'.
+// parcelas: terrenos de 8 × 8 m que son tuyos ('columna,fila'); compras: cuántos compraste; paredes: 'u,v,a' (a lo largo de u) o 'u,v,b' (a lo largo de v)
+// → { c: color, a: 'puerta' o 'ventana' }; pisos: 'u,v' → piso; cosas: muebles { n, id, u, v, g: giro, e: color }; sig: número del próximo mueble.
+// intro: ya vio la bienvenida; devuelto: monedas que se le devolvieron de las tareas viejas (sale en la bienvenida)
+const CUARTO = { u0: 10, u1: 15, v0: 18, v1: 22 };
+function obraNueva() {
+  const E = { parcelas: ['1,2'], compras: 0, paredes: {}, pisos: {}, cosas: [], sig: 1 }, { u0, u1, v0, v1 } = CUARTO;
+  for (let u = u0; u < u1; u++) for (let v = v0; v < v1; v++) E.pisos[u + ',' + v] = 'madera';
+  for (let u = u0; u < u1; u++) { E.paredes[`${u},${v0},a`] = { c: 'crema' }; E.paredes[`${u},${v1},a`] = { c: 'crema' }; }
+  for (let v = v0; v < v1; v++) { E.paredes[`${u0},${v},b`] = { c: 'crema' }; E.paredes[`${u1},${v},b`] = { c: 'crema' }; }
+  E.paredes[`11,${v0},a`].a = 'ventana'; E.paredes[`13,${v0},a`].a = 'ventana'; E.paredes[`${u0},19,b`].a = 'ventana';
+  E.paredes[`12,${v1},a`].a = 'puerta';
+  return E;
 }
 // Nube (NUBE_URL en config.js): la partida también se guarda en internet con correo y clave, para seguir en cualquier aparato.
 // localStorage 'cafeteria_nube' = { correo, token, rev (última versión de la nube que tiene este aparato), sucio (hay cambios sin subir) }
@@ -150,7 +164,16 @@ function leerPartida(texto) {
     if (g.formato < 3 || !g.res) g.res = g.res || nuevaRonda(0);
     // Formato 4: inventario (empieza vacío, con los espacios gratis)
     if (g.formato < 4 || !Array.isArray(g.inv)) { g.inv = Array.isArray(g.inv) ? g.inv : []; g.invEsp = Math.max(INV_GRATIS, Math.min(INV_MAX, g.invEsp || 0)); }
-    // if (g.formato < 5) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 5 (v2.68): la cafetería se construye (S.obra). Las tareas viejas ponían adornos: se devuelven las monedas que costaron
+    // (también las renovaciones) y las tareas empiezan de nuevo, ahora para construir. Solo si todavía no tiene obra (nunca se devuelve dos veces)
+    if (g.formato < 5 && !g.obra) {
+      const viejas = [60, 105, 150, 210, 270, 360, 450, 600, 750, 960, 1200, 1440, 1710, 2010, 2340, 2700, 3090, 3510, 3960];
+      let n = 0; for (let k = 0; k < (g.tarea || 0); k++) n += k < viejas.length ? viejas[k] : Math.min(12000, 4500 + (k - viejas.length) * 450);
+      g.monedas = (g.monedas || 0) + n; g.tarea = 0; delete g.estilos;
+      g.obra = obraNueva(); if (n) g.obra.devuelto = n;
+    }
+    if (!g.obra || !g.obra.paredes) g.obra = obraNueva();
+    // if (g.formato < 6) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;
@@ -224,7 +247,8 @@ function nuevoPedido() {
   const prisa = S.nivel >= PRISA_DESDE && tipo !== 'facil' && !(S.pedidos || []).some(p => p && p.prisa) && Math.random() < PRISA_PROB
     ? Date.now() + azar(...PRISA_MIN) * 60000 : 0;
   // Pedidos de varias cosas pagan un 20 % extra; el reto, un 25 % más
-  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 1.5, 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1) * (prisa ? PRISA_PAGA.monedas : 1));
+  // Propina por el encanto ✨ de la cafetería: 1 % más por cada punto (hasta ENCANTO_MAX %)
+  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 1.5, 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1) * (prisa ? PRISA_PAGA.monedas : 1) * (1 + OBRA.propina() / 100));
   const xp = items.reduce((s, i) => s + i.l, 0);
   // Lo de nivel 6 en adelante paga diamantes (más mientras más alto)
   const diamantes = items.reduce((s, i) => s + Math.max(0, i.l - 5), 0) + (especial ? 1 : 0) + (prisa ? PRISA_PAGA.diamantes : 0);

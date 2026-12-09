@@ -66,7 +66,7 @@ function revisarRacha() {
   const hoy = claveDia();
   if (S.racha && S.racha.dia === hoy) return;
   // Si tiene una ventana abierta (minijuego, tienda, premio…), el regalo espera a que la cierre
-  if ($('panel').classList.contains('ver') || $('premio').classList.contains('ver') || $('estilo').classList.contains('ver')) { clearTimeout(revisarRacha.t); revisarRacha.t = setTimeout(revisarRacha, 1500); return; }
+  if ($('panel').classList.contains('ver') || $('premio').classList.contains('ver')) { clearTimeout(revisarRacha.t); revisarRacha.t = setTimeout(revisarRacha, 1500); return; }
   const dias = S.racha && S.racha.dia === claveAyer() ? S.racha.dias % RACHA.length + 1 : 1;
   S.racha = { dia: hoy, dias };
   darPremio(RACHA[dias - 1]); dibujar();
