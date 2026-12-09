@@ -555,6 +555,59 @@ def p_obra_hud(b, url):
     c.close()
 
 
+def p_puertas(b, url):
+    """Puertas y ventanas como muebles (v2.96): la nueva sale en una pared con ✓/✕/🎨 y se arrastra con el dedo a otra; ✓ cobra;
+    tocar una puesta la levanta (moverla no cobra, 🗑️ devuelve lo que costó); ✕ no pone nada; con Mirar también se levanta; deshacer vuelve."""
+    en = "(([u, v, h]) => { const [x, y] = OBRA.prueba.aPantalla(u, v, h), r = $('lienzo').getBoundingClientRect(); return [r.left + x * ESC, r.top + y * ESC]; })"
+    centro = "(k => { const [a, b, e] = k.split(','); return e === 'a' ? [+a + .5, +b, 1.1] : [+a, +b + .5, 1.1]; })"
+    libres = """() => { const r = $('lienzo').getBoundingClientRect(), y0 = $('obraArriba').getBoundingClientRect().bottom + 20, y1 = $('obraAbajo').getBoundingClientRect().top - 20;
+      return Object.entries(S.obra.paredes).filter(([k, w]) => !w.a).map(([k]) => { const [x, y] = OBRA.prueba.aPantalla(...CENTRO(k));
+        return [k, r.left + x * ESC, r.top + y * ESC, OBRA.prueba.paredEn(x, y)]; }).filter(([k, X, Y, g]) => g === k && Y > y0 && Y < y1 && X > 20 && X < innerWidth - 20); }""".replace('CENTRO', centro)
+    c, pg = abrir(b, url, TELEFONO)
+    cdp = c.new_cdp_session(pg)
+    def toque(tipo, x, y): cdp.send('Input.dispatchTouchEvent', {'type': tipo, 'touchPoints': [] if tipo == 'touchEnd' else [{'x': x, 'y': y, 'id': 1}]})
+    def tocar(x, y): toque('touchStart', x, y); toque('touchEnd', x, y); pg.wait_for_timeout(150)
+    def arrastrar(x0, y0, x1, y1):
+        toque('touchStart', x0, y0)
+        for k in range(1, 13): toque('touchMove', x0 + (x1 - x0) * k / 12, y0 + (y1 - y0) * k / 12)
+        toque('touchEnd', x1, y1); pg.wait_for_timeout(200)
+    def boton(a): pg.locator(f'#anillo [data-a="{a}"]').click(); pg.wait_for_timeout(150)
+    def herramienta(h): pg.evaluate(f"() => document.querySelector('#obraAbajo [data-h=\"{h}\"]').click()"); pg.wait_for_timeout(200)
+    mano = lambda: pg.evaluate("OBRA.prueba.enLaMano()")
+    pared = lambda k: pg.evaluate(f"S.obra.paredes['{k}']")
+    pg.evaluate(CERRAR)
+    pg.evaluate("() => { guardar = () => {}; letreroLogro = () => {}; S.monedas = 1000; S.obra.intro = 1; S.obra = JSON.parse(JSON.stringify(S.obra)); $('app').classList.add('cafe'); OBRA.centrar(); OBRA.entrar('mirar'); $('panel').classList.remove('ver'); }")
+    pg.wait_for_timeout(300)
+    inicio, m0 = pg.evaluate("JSON.stringify(S.obra.paredes)"), pg.evaluate("S.monedas")
+    herramienta('puertas')
+    pg.locator('#obraPanel [data-ab="ventana"]').click(); pg.wait_for_timeout(200)
+    m = mano(); assert m and m['a'] == 'ventana' and m['de'] is None and not pared(m['clave']).get('a'), m
+    assert sorted(pg.evaluate("[...document.querySelectorAll('#anillo [data-a]')].map(b => b.dataset.a)")) == ['color', 'listo', 'poner']
+    assert pg.evaluate("S.monedas") == m0, 'cobró antes del ✓'
+    x0, y0 = pg.evaluate(en + "(" + centro + f"('{m['clave']}'))")
+    dest = [l for l in pg.evaluate(libres) if l[0] != m['clave'] and abs(l[1] - x0) + abs(l[2] - y0) > 150][0]
+    arrastrar(x0, y0, dest[1], dest[2]); assert mano()['clave'] == dest[0], 'arrastrada no se pasó a la otra pared'
+    boton('color'); boton('poner')
+    assert mano() is None and pared(dest[0]).get('a') == 'ventana' and pared(dest[0]).get('e') == 1 and pg.evaluate("S.monedas") == m0 - 30, pared(dest[0])
+    tocar(dest[1], dest[2]); assert mano()['de'] == dest[0], 'tocar la puesta no la levantó'
+    otra = [l for l in pg.evaluate(libres) if abs(l[1] - dest[1]) + abs(l[2] - dest[2]) > 150][0]
+    arrastrar(dest[1], dest[2], otra[1], otra[2]); boton('poner')
+    assert not pared(dest[0]).get('a') and pared(otra[0]).get('a') == 'ventana' and pg.evaluate("S.monedas") == m0 - 30, 'moverla no la movió (o cobró)'
+    tocar(otra[1], otra[2]); boton('vender')
+    assert not pared(otra[0]).get('a') and pg.evaluate("S.monedas") == m0, '🗑️ no la quitó o no devolvió'
+    tocar(otra[1], otra[2]); boton('listo')
+    assert not pared(otra[0]).get('a') and pg.evaluate("S.monedas") == m0, '✕ puso algo'
+    herramienta('mirar'); tocar(otra[1], otra[2]); assert mano() is None, 'con Mirar, una pared lisa no se levanta'
+    herramienta('puertas'); pg.locator('#obraPanel [data-ab="puerta"]').click(); pg.wait_for_timeout(200); k = mano()['clave']; boton('poner')
+    herramienta('mirar'); x, y = pg.evaluate(en + "(" + centro + f"('{k}'))"); tocar(x, y)
+    assert mano() and mano()['de'] == k, 'con Mirar no se levantó la puerta'
+    boton('listo')
+    for _ in range(5): pg.evaluate("OBRA.deshacer()")
+    assert pg.evaluate("JSON.stringify(S.obra.paredes)") == inicio and pg.evaluate("S.monedas") == m0, 'deshacer no volvió al principio'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_construir(b, url):
     """Cafetería que se construye: la tarea se cumple sola y se cobra, deshacer devuelve las monedas y una partida vieja recupera lo de las tareas viejas."""
     for aparato, nombre in ((TELEFONO, 'telefono'), (IPAD, 'ipad')):
@@ -665,6 +718,7 @@ PRUEBAS = [
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Mapa de la cafetería con el dedo: un dedo lo mueve sin zoom', p_gestos),
     ('Construir: tarjetas en puertas, pintura y piso; Quitar también quita piso', p_obra_hud),
+    ('Puertas y ventanas como muebles: se arrastran de pared, ✓ las pone, 🗑️ las quita', p_puertas),
     ('Tienda: ofertas del día con diamantes', p_ofertas),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),

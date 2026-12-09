@@ -70,7 +70,7 @@ La cafetería se construye (v2.68). Todo está en `config.js`:
 - `CATEGORIAS`: las tarjetas del catálogo de Muebles, en orden (nombre, el mueble que sale en la tarjeta (`muestra`) y la lista `ids`). **Un mueble nuevo va en la lista de su categoría**; si no está en ninguna, sale en Decoración. Para una categoría nueva, agrega una fila.
 - Cosas de pared (bocina, cuadros, lámpara de pared): llevan `pared: 1` y `cuelga` (a qué alto queda su centro, en metros). Se cuelgan solas en la pared que se señala; no llevan `giros`.
 - Personas de la cafetería: el dibujo de un cliente de pie se agrega en `DE_PIE` y sentado en `SENTADOS` (al principio de `js/cafeteria.js`), con `ojos` = dónde quedan sus ojos ÷ alto del dibujo (así todos se ven del mismo alto).
-- `PRECIO_OBRA`: pared, pintura, piso, puerta y ventana. `TERRENO_PRECIO` y `TERRENO_SUBE`: lo que cuesta cada terreno.
+- `PRECIO_OBRA`: pared, pintura, piso, puerta, ventana y ventanal (las puertas y ventanas se ponen como los muebles: salen en una pared, se arrastran y se ponen con ✓). `TERRENO_PRECIO` y `TERRENO_SUBE`: lo que cuesta cada terreno.
 - `ACABADOS` (colores de pared) y `PISOS`.
 - `ENCANTO_MAX`: hasta cuánto % de propina da el encanto.
 - `CAJA_CAFE`: las monedas que la cafetería junta sola (cuántas le caben: `base` + `porAsiento` por cada asiento, y en cuántas `horas` se llena).
