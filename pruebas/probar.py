@@ -353,8 +353,20 @@ def p_encargado(b, url):
     # Don Pedro no tiene dibujo de pie: el mostrador queda vacío
     pg.evaluate("() => { S.perfil.avatar = AVATARES.findIndex(a => a.id === 'cliente_2'); soltarEncargado(); }")
     assert pg.evaluate("() => OBRA.prueba.atiende()") is None
-    pg.wait_for_timeout(300)
+    # v3.09: Christian con sus dibujos nuevos (sin silla, como Majo): se sienta también de espaldas, sin silla espera de pie
+    # y, si es la foto del perfil, atiende. Sus dibujos cargan
+    r = pg.evaluate("""() => { const q = CLIENTES.findIndex(c => c.id === 'christian'), r = {};
+        S.perfil.avatar = 0; S.pedidos[0].q = q;
+        const E = JSON.parse(JSON.stringify(S.obra)); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 },
+          { n: 2, id: 'mesa_cuadrada', u: 12, v: 20, g: 0, e: 0 }, { n: 3, id: 'silla', u: 12, v: 21, g: 2, e: 0 }]; E.sig = 4; S.obra = E;
+        const e = OBRA.prueba.quienEsta(); r.silla = e.sillas.get(3) > 0;
+        E.cosas = E.cosas.slice(0, 1); S.obra = JSON.parse(JSON.stringify(E)); r.pie = OBRA.prueba.quienEsta().pie.map(([s]) => s.id).includes('christian');
+        S.pedidos[0].q = CLIENTES.findIndex(c => c.id === 'mariela'); S.perfil.avatar = AVATARES.findIndex(a => a.id === 'christian'); r.atiende = OBRA.prueba.atiende();
+        r.dibujos = ['christian', 'cuerpo_christian', 'cuerpo_christian_sentado', 'cuerpo_christian_espalda'].every(id => DIBUJOS[id]); return r; }""")
+    assert r == {'silla': True, 'pie': True, 'atiende': 'christian', 'dibujos': True}, r
+    pg.wait_for_timeout(600)
     assert not pg.errores, pg.errores
+    assert not pg.malas, pg.malas
     c.close()
 
 

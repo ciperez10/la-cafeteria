@@ -15,7 +15,9 @@ const OBRA = (() => {
   const ACAB = Object.fromEntries(ACABADOS.map(a => [a.id, a])), PIS = Object.fromEntries(PISOS.map(p => [p.id, p]));
   // Las personas son los dibujos cuerpo_* del juego. Clientes sentados (traen su propia silla; mira: 1 = a la derecha, -1 = a la izquierda) y Majo.
   // Regla de tamaño: los ojos de todos quedan a la misma altura del piso (OJOS, en metros); ojos = dónde están en el dibujo (de arriba, entre el alto)
-  const SENTADOS = [{ id: 'cliente_2', ojos: 128 / 520, mira: 1 }, { id: 'christian', ojos: 140 / 520, mira: -1 },
+  const SENTADOS = [{ id: 'cliente_2', ojos: 128 / 520, mira: 1 },
+    // Christian (v3.09): dibujos nuevos sin silla, hechos con la misma plantilla que los de Majo (mismas medidas de la silla)
+    { id: 'christian', sinSilla: { frente: { id: 'christian_sentado', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'christian_espalda', pxm: 456, x: 182.7, y: 678.6 } } },
     { id: 'dona_ines', ojos: 150 / 520, mira: -1 }, { id: 'laura', ojos: 117 / 751, mira: -1 },
     // Majo clienta (v3.04): sus dibujos NO traen silla; se sienta en la silla del juego, de frente (giros 0 y 1) o de espaldas (2 y 3).
     // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad)
@@ -23,6 +25,7 @@ const OBRA = (() => {
   // De pie (v2.79): los clientes de la fila de unir que no tienen dibujo sentado esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [{ id: 'capitan', ojos: 100 / 520 }, { id: 'cliente_1', ojos: 108 / 520 }, { id: 'fiorella', ojos: 66 / 520 }, { id: 'gabriella', ojos: 78 / 520 },
     { id: 'mariela', ojos: 118 / 520 }, { id: 'nico', ojos: 107 / 520 }, { id: 'sasha', ojos: 66 / 520 }, { id: 'yaneth', ojos: 76 / 520 },
+    { id: 'christian', ojos: .1405 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo)
     { id: 'majo', cuerpo: 'jugadora', ojos: .1673 }];   // Majo clienta (v3.01): su mismo dibujo de pie (v3.04: el nuevo)
   const MAJO = { id: 'jugadora', ojos: .1673 }, OJOS = { pie: 1.44, silla: 1.03 };
   // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil, si tiene dibujo de pie; si no, el mostrador queda vacío
@@ -282,7 +285,7 @@ const OBRA = (() => {
   function quienEsta(t) {
     const fila = S.pedidos.map((p, k) => p && { k, id: (CLIENTES[p.q] || {}).id }).filter(Boolean), ids = fila.map(x => x.id);
     const sillas = new Map(), pie = [], globos = [];
-    // En las sillas de espaldas (giros 2 y 3) solo se sienta quien tiene dibujo de espaldas (Majo, v3.04)
+    // En las sillas de espaldas (giros 2 y 3) solo se sienta quien tiene dibujo de espaldas (Majo, v3.04; Christian, v3.09)
     const libres = asientos.slice().sort((a, b) => a.n - b.n), cabe = (k, q) => k.g < 2 || !!SENTADOS[q - 1].sinSilla;
     for (const { k, id } of fila) {
       const i = SENTADOS.findIndex(x => x.id === id), j = i < 0 ? -1 : libres.findIndex(x => cabe(x, i + 1));
@@ -346,7 +349,7 @@ const OBRA = (() => {
   function sentar(k) {
     const s = SENTADOS[k.sentado - 1];
     if (!s.sinSilla) { persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); return; }
-    // Sin silla en el dibujo (Majo, v3.04): primero la silla del juego y ella encima; de espaldas, el respaldo vuelve a ir encima de ella
+    // Sin silla en el dibujo (Majo, v3.04; Christian, v3.09): primero la silla del juego y ella encima; de espaldas, el respaldo vuelve a ir encima de ella
     const vacia = { ...k, sentado: 0 }, atras = k.g >= 2, d = atras ? s.sinSilla.espalda : s.sinSilla.frente;
     dFoto(vacia);
     if (!d.img) { d.img = new Image(); d.img.onload = pedir; d.img.src = archivoDe('cuerpo_' + d.id); }
