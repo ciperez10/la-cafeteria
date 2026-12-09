@@ -16,12 +16,15 @@ const OBRA = (() => {
   // Las personas son los dibujos cuerpo_* del juego. Clientes sentados (traen su propia silla; mira: 1 = a la derecha, -1 = a la izquierda) y Majo.
   // Regla de tamaño: los ojos de todos quedan a la misma altura del piso (OJOS, en metros); ojos = dónde están en el dibujo (de arriba, entre el alto)
   const SENTADOS = [{ id: 'cliente_2', ojos: 128 / 520, mira: 1 }, { id: 'christian', ojos: 140 / 520, mira: -1 },
-    { id: 'dona_ines', ojos: 150 / 520, mira: -1 }, { id: 'laura', ojos: 117 / 751, mira: -1 }];
+    { id: 'dona_ines', ojos: 150 / 520, mira: -1 }, { id: 'laura', ojos: 117 / 751, mira: -1 },
+    // Majo clienta (v3.04): sus dibujos NO traen silla; se sienta en la silla del juego, de frente (giros 0 y 1) o de espaldas (2 y 3).
+    // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad)
+    { id: 'majo', sinSilla: { frente: { id: 'majo_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'majo_espalda', pxm: 456, x: 182.7, y: 678.6 } } }];
   // De pie (v2.79): los clientes de la fila de unir que no tienen dibujo sentado esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [{ id: 'capitan', ojos: 100 / 520 }, { id: 'cliente_1', ojos: 108 / 520 }, { id: 'fiorella', ojos: 66 / 520 }, { id: 'gabriella', ojos: 78 / 520 },
     { id: 'mariela', ojos: 118 / 520 }, { id: 'nico', ojos: 107 / 520 }, { id: 'sasha', ojos: 66 / 520 }, { id: 'yaneth', ojos: 76 / 520 },
-    { id: 'majo', cuerpo: 'jugadora', ojos: 112 / 868 }];   // Majo clienta (v3.01): su mismo dibujo de pie
-  const MAJO = { id: 'jugadora', ojos: 112 / 868 }, OJOS = { pie: 1.44, silla: 1.03 };
+    { id: 'majo', cuerpo: 'jugadora', ojos: .1673 }];   // Majo clienta (v3.01): su mismo dibujo de pie (v3.04: el nuevo)
+  const MAJO = { id: 'jugadora', ojos: .1673 }, OJOS = { pie: 1.44, silla: 1.03 };
   // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil, si tiene dibujo de pie; si no, el mostrador queda vacío
   const atiende = () => { const id = encargado(); return id === 'jugadora' ? MAJO : DE_PIE.find(x => x.id === id); };
 
@@ -272,14 +275,19 @@ const OBRA = (() => {
   function quienEsta(t) {
     const fila = S.pedidos.map((p, k) => p && { k, id: (CLIENTES[p.q] || {}).id }).filter(Boolean), ids = fila.map(x => x.id);
     const sillas = new Map(), pie = [], globos = [];
-    const libres = asientos.filter(k => k.g < 2).sort((a, b) => a.n - b.n);
+    // En las sillas de espaldas (giros 2 y 3) solo se sienta quien tiene dibujo de espaldas (Majo, v3.04)
+    const libres = asientos.slice().sort((a, b) => a.n - b.n), cabe = (k, q) => k.g < 2 || !!SENTADOS[q - 1].sinSilla;
     for (const { k, id } of fila) {
-      const i = SENTADOS.findIndex(x => x.id === id);
-      if (i >= 0 && libres.length) { const s = libres.shift(); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5, v: s.v + .55, h: 1.4 }); continue; }
+      const i = SENTADOS.findIndex(x => x.id === id), j = i < 0 ? -1 : libres.findIndex(x => cabe(x, i + 1));
+      if (j >= 0) { const s = libres.splice(j, 1)[0]; sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5, v: s.v + .55, h: 1.4 }); continue; }
       const x = DE_PIE.find(x => x.id === id); if (x) pie.push([x, k]);
     }
-    const enc = encargado();   // la encargada tampoco se sienta
-    for (const k of libres) { const q = quienSienta(k, t); sillas.set(k.n, q && !ids.includes(SENTADOS[q - 1].id) && SENTADOS[q - 1].id !== enc ? q : 0); }
+    const enc = encargado(), usados = new Set(ids);   // la encargada tampoco se sienta (si es Majo, tampoco llega Majo clienta); nadie en dos sillas
+    if (enc === 'jugadora') usados.add('majo');
+    for (const k of libres) {
+      const q = quienSienta(k, t), id = q && SENTADOS[q - 1].id, va = q && cabe(k, q) && !usados.has(id) && id !== enc;
+      sillas.set(k.n, va ? q : 0); if (va) usados.add(id);
+    }
     const sitios = frenteMostrador(pie.length);
     sitios.forEach(([u, v], i) => globos.push({ k: pie[i][1], u: u + .5, v: v + .5, h: 1.8 }));
     return { sillas, pie: sitios.map((p, i) => [pie[i][0], ...p]), globos };
@@ -328,7 +336,23 @@ const OBRA = (() => {
   // El reloj de inicio.js pregunta cada segundo: si alguien llegó o se fue, se vuelve a pintar
   function revisarSillas() { if (enCafe() && E && firmaDe(Date.now()) !== firmaSillas) pedir(); }
   // Un cliente sentado: su dibujo ya trae la silla
-  function sentar(k) { const s = SENTADOS[k.sentado - 1]; persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); }
+  function sentar(k) {
+    const s = SENTADOS[k.sentado - 1];
+    if (!s.sinSilla) { persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); return; }
+    // Sin silla en el dibujo (Majo, v3.04): primero la silla del juego y ella encima; de espaldas, el respaldo vuelve a ir encima de ella
+    const vacia = { ...k, sentado: 0 }, atras = k.g >= 2, d = atras ? s.sinSilla.espalda : s.sinSilla.frente;
+    dFoto(vacia);
+    if (!d.img) { d.img = new Image(); d.img.onload = pedir; d.img.src = archivoDe('cuerpo_' + d.id); }
+    if (!d.img.complete || !d.img.naturalWidth) return;
+    const cu = k.u + k.du / 2, cv2 = k.v + k.dv / 2, [x, y] = P(cu, cv2), e = M / d.pxm, w = d.img.naturalWidth, h = d.img.naturalHeight;
+    c.save(); c.translate(x, y); if (k.g === 1 || k.g === 3) c.scale(-1, 1);   // giros 1 y 3: el dibujo en espejo
+    c.drawImage(d.img, -d.x * e, -d.y * e, w * e, h * e); c.restore();
+    if (atras) {   // el respaldo (de .44 a 1.05 m, a .24 m del centro hacia atrás) se vuelve a pintar encima
+      const Q = k.g === 2 ? (a, hh) => P(cu + a, cv2 + .24, hh) : (a, hh) => P(cu + .24, cv2 + a, hh);
+      c.save(); c.beginPath(); [Q(-.3, .44), Q(.3, .44), Q(.3, 1.05), Q(-.3, 1.05)].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.clip();
+      dFoto(vacia); c.restore();
+    }
+  }
   function dibujarCosa(k) {
     const [du, dv] = huella(k.id, k.g), dib = dFoto, kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
     const t = brota && brota.n === k.n ? (performance.now() - brota.t0) / 420 : 1;
