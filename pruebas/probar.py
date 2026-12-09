@@ -479,6 +479,11 @@ def p_caja(b, url):
     # Construyendo no se ve
     pg.evaluate("() => OBRA.entrar('muebles')")
     assert pg.evaluate("() => getComputedStyle($('cajaCafe')).display") == 'none'
+    # Construyendo, las personas se desvanecen (las sillas quedan vacías) y vuelven al terminar
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("() => OBRA.prueba.gente()") == 0
+    pg.evaluate("() => { $('panel').classList.remove('ver'); OBRA.salir(); }"); pg.wait_for_timeout(500)
+    assert pg.evaluate("() => OBRA.prueba.gente()") == 1
     assert not pg.errores, pg.errores
     c.close()
 

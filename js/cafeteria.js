@@ -309,6 +309,14 @@ const OBRA = (() => {
     }
     return r;
   }
+  // Al construir, las personas (clientes y Majo) se desvanecen para ver bien los muebles y vuelven al terminar (v2.90)
+  let gente = { de: 1, a: 1, t: 0 };
+  const alfaGenteEn = t => gente.de + (gente.a - gente.de) * Math.min(1, (t - gente.t) / 350);
+  function alfaGente(t) {
+    const a = herr ? 0 : 1;
+    if (a !== gente.a) gente = { de: alfaGenteEn(t), a, t };
+    return alfaGenteEn(t);
+  }
   let firmaSillas = '';
   const firmaDe = t => { const q = quienEsta(t); return [...q.sillas].join(';') + '|' + q.pie.map(([s, u, v]) => s.id + u + ',' + v).join(); };
   // El reloj de inicio.js pregunta cada segundo: si alguien llegó o se fue, se vuelve a pintar
@@ -497,8 +505,8 @@ const OBRA = (() => {
     // Lo que tiene alto se ordena de atrás hacia adelante
     const lista = [];
     for (const [clave, w] of Object.entries(E.paredes)) lista.push({ k: ordenPared(clave), o: 0, f: () => dPared(clave, w), g: { tipo: 'pared', ref: clave, pol: golpePared(clave) } });
-    const ahora = Date.now(), esta = quienEsta(ahora);
-    let funde = false;
+    const ahora = Date.now(), esta = quienEsta(ahora), ag = alfaGente(ahora);
+    let funde = ag !== (herr ? 0 : 1);
     for (const k of E.cosas) {
       const d = MUEBLES[k.id];
       if (d.piso || (fant && fant.n === k.n)) continue;
@@ -522,13 +530,16 @@ const OBRA = (() => {
           funde = true;
           f = () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - a); dibujarCosa({ ...kk, sentado: v.antes }); c.globalAlpha = g0 * a; dibujarCosa(kk); c.globalAlpha = g0; };
         }
+        // Construyendo, la silla se ve vacía (el dibujo del sentado trae su silla: se funde con la silla sola)
+        if (ag === 0) f = () => dibujarCosa({ ...kk, sentado: 0 });
+        else if (ag < 1) { const g = f; f = () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - ag); dibujarCosa({ ...kk, sentado: 0 }); c.globalAlpha = g0 * ag; g(); c.globalAlpha = g0; }; }
       }
       lista.push({ k: clv, o, f, g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
     }
-    if (majo) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, f: () => persona(MAJO, majo[0] + .5, majo[1] + .5, 'pie', false) });
+    if (majo && ag > 0) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(MAJO, majo[0] + .5, majo[1] + .5, 'pie', false); c.globalAlpha = g0; } });
     for (const x of dePie(esta.pie, ahora)) {   // los clientes de la fila que esperan de pie
       if (x.al < 1) funde = true;
-      lista.push({ k: x.u + x.v + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
+      if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
     }
     for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, f: () => dMundo('palmera', forma, 0, u, v, 0, espejo) });
     for (const [u, v, t] of FLORES) if (!mia(u, v)) lista.push({ k: u + v, o: 1, f: () => dMundo('flores_silvestres', t, 0, u, v) });
@@ -1170,7 +1181,7 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { aPantalla, zoomEn, fantasma: () => fant, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); } },   // para las pruebas automáticas
+    prueba: { aPantalla, zoomEn, fantasma: () => fant, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()) },   // para las pruebas automáticas
   };
 })();
 // Nombres de antes (los usan otros archivos y las pruebas)
