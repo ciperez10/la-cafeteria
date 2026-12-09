@@ -25,7 +25,7 @@ const OBRA = (() => {
   // De pie (v2.79): los clientes de la fila de unir que no tienen dibujo sentado esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [{ id: 'capitan', ojos: 100 / 520 }, { id: 'cliente_1', ojos: 108 / 520 }, { id: 'fiorella', ojos: 66 / 520 }, { id: 'gabriella', ojos: 78 / 520 },
     { id: 'mariela', ojos: 118 / 520 }, { id: 'nico', ojos: 107 / 520 }, { id: 'sasha', ojos: 66 / 520 }, { id: 'yaneth', ojos: 76 / 520 },
-    { id: 'christian', ojos: .1405 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo)
+    { id: 'christian', ojos: .1405, grande: 1.12 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo); v3.12: 12 % más grande, así su cara mide lo mismo que la de Majo (pedido del dueño)
     { id: 'majo', cuerpo: 'jugadora', ojos: .1673 }];   // Majo clienta (v3.01): su mismo dibujo de pie (v3.04: el nuevo)
   const MAJO = { id: 'jugadora', ojos: .1673 }, OJOS = { pie: 1.44, silla: 1.03 };
   // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil, si tiene dibujo de pie; si no, el mostrador queda vacío
@@ -172,7 +172,7 @@ const OBRA = (() => {
   function persona(s, uc, vc, pose, voltear) {
     if (!s.img) { s.img = new Image(); s.img.onload = pedir; s.img.src = archivoDe('cuerpo_' + (s.cuerpo || s.id)); }
     if (!s.img.complete || !s.img.naturalWidth) return;
-    const alt = OJOS[pose] * M / (1 - s.ojos), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
+    const alt = OJOS[pose] * M / (1 - s.ojos) * (s.grande || 1), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
     c.beginPath(); c.ellipse(x, y, anch * .42, anch * .17, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(60,40,20,.18)'; c.fill();
     c.save(); c.translate(x, y); if (voltear) c.scale(-1, 1);
     c.drawImage(s.img, -anch / 2, -alt, anch, alt); c.restore();
@@ -299,7 +299,7 @@ const OBRA = (() => {
       sillas.set(k.n, va ? q : 0); if (va) usados.add(id);
     }
     const sitios = frenteMostrador(pie.length);
-    sitios.forEach(([u, v], i) => globos.push({ k: pie[i][1], u: u + .5, v: v + .5, h: 1.8 }));
+    sitios.forEach(([u, v], i) => globos.push({ k: pie[i][1], u: u + .5, v: v + .5, h: 1.8 * (pie[i][0].grande || 1) }));   // el globo sube con el que es más grande (v3.12)
     return { sillas, pie: sitios.map((p, i) => [pie[i][0], ...p]), globos };
   }
   // Casillas libres frente a los mostradores (del lado de los clientes; si no caben, una fila más atrás)
