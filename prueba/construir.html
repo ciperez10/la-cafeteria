@@ -298,6 +298,10 @@ function dPared(clave, w) {
   const TAPA = '#efe3cc', t = GRUESO / 2, L = 1 + 2 * t, k = q.eje === 'a' ? .05 : .17, linea = sombra(ac.c, .42);
   const f = q.eje === 'a' ? (m, hh) => P(q.u0 + m, q.v1, hh) : (m, hh) => P(q.u1, q.v0 + m, hh);
   const cuad = (m0, m1, h0, h1, col, borde) => poly([f(m0, h0), f(m1, h0), f(m1, h1), f(m0, h1)], col, borde);
+  // En una esquina, la cara no se mete dentro de la pared que la cruza (si esa es igual de alta o más): así el borde empata
+  const cruza = clave2 => E.paredes[clave2] && (cortada(clave2) ? ALTO_CORTE : ALTO_PARED) >= h;
+  const ini = cruza(q.eje === 'a' ? `${q.u},${q.v},b` : `${q.u},${q.v},a`), fin = cruza(q.eje === 'a' ? `${q.u + 1},${q.v},b` : `${q.u},${q.v + 1},a`);
+  const m0 = ini ? 2 * t : 0, m1 = fin ? L - 2 * t : L;
   if (w.a === 'puerta' && baja) {   // en la pared bajita, la puerta es un hueco con su umbral
     const tramo = (m0, m1, h0, h1, col) => q.eje === 'a' ? caja(q.u0 + m0, q.u0 + m1, q.v0, q.v1, h0, h1, col, TAPA) : caja(q.u0, q.u1, q.v0 + m0, q.v0 + m1, h0, h1, col, TAPA);
     tramo(t + .12, t + .88, 0, .03, '#c9b79c'); tramo(0, t + .12, 0, h, ac.c); tramo(t + .88, L, 0, h, ac.c);
@@ -305,20 +309,20 @@ function dPared(clave, w) {
   }
   if (q.eje === 'a') poly([P(q.u1, q.v0, 0), P(q.u1, q.v1, 0), P(q.u1, q.v1, h), P(q.u1, q.v0, h)], sombra(TAPA, .22), sombra(TAPA, .45));
   else poly([P(q.u0, q.v1, 0), P(q.u1, q.v1, 0), P(q.u1, q.v1, h), P(q.u0, q.v1, h)], sombra(TAPA, .1), sombra(TAPA, .45));
-  cuad(0, L, 0, h, sombra(ac.c, k));
-  if (ac.r) for (let m = .06; m < L; m += .25) cuad(m, Math.min(L, m + .12), 0, h, sombra(ac.r, k));
+  cuad(m0, m1, 0, h, sombra(ac.c, k));
+  if (ac.r) for (let m = .06; m < m1; m += .25) if (m + .12 > m0) cuad(Math.max(m0, m), Math.min(m1, m + .12), 0, h, sombra(ac.r, k));
   if (ac.z) {
     const zt = Math.min(h, .95);
-    cuad(0, L, 0, zt, sombra(ac.z, k));
+    cuad(m0, m1, 0, zt, sombra(ac.z, k));
     if (ac.zt) {
       c.lineWidth = LW; c.strokeStyle = sombra(ac.z, k + .18); c.beginPath();
-      for (let m = .2; m < L; m += .2) { c.moveTo(...f(m, 0)); c.lineTo(...f(m, zt)); }
-      for (let hh = .19; hh < zt; hh += .19) { c.moveTo(...f(0, hh)); c.lineTo(...f(L, hh)); }
+      for (let m = .2; m < m1; m += .2) if (m > m0) { c.moveTo(...f(m, 0)); c.lineTo(...f(m, zt)); }
+      for (let hh = .19; hh < zt; hh += .19) { c.moveTo(...f(m0, hh)); c.lineTo(...f(m1, hh)); }
       c.stroke();
-    } else { c.lineWidth = LW; c.strokeStyle = sombra(ac.z, k + .2); c.beginPath(); for (let m = .14; m < L; m += .14) { c.moveTo(...f(m, 0)); c.lineTo(...f(m, zt)); } c.stroke(); }
-    if (zt < h) cuad(0, L, zt - .03, zt + .03, sombra('#fbf8f1', k));
+    } else { c.lineWidth = LW; c.strokeStyle = sombra(ac.z, k + .2); c.beginPath(); for (let m = .14; m < m1; m += .14) if (m > m0) { c.moveTo(...f(m, 0)); c.lineTo(...f(m, zt)); } c.stroke(); }
+    if (zt < h) cuad(m0, m1, zt - .03, zt + .03, sombra('#fbf8f1', k));
   }
-  cuad(0, L, 0, h, null, linea);
+  cuad(m0, m1, 0, h, null, linea);
   if (w.a === 'ventana') {
     if (baja) cuad(t + .2, t + .8, h - .1, h - .03, '#8fd3ec');
     else {
@@ -334,7 +338,8 @@ function dPared(clave, w) {
     cuad(t + .24, t + .76, 1.22, 2.02, sombra('#b5814f', k)); cuad(t + .24, t + .76, .18, 1.06, sombra('#b5814f', k));
     const [x, y] = f(t + .72, 1.08); c.beginPath(); c.arc(x, y, 2.2, 0, 2 * Math.PI); c.fillStyle = '#f2c230'; c.fill();
   }
-  poly([P(q.u0, q.v0, h), P(q.u1, q.v0, h), P(q.u1, q.v1, h), P(q.u0, q.v1, h)], TAPA, sombra(TAPA, .45));
+  const a0 = q.eje === 'a' ? q.u0 + m0 : q.u0, a1 = q.eje === 'a' ? q.u0 + m1 : q.u1;   // en la esquina, la tapa de la otra pared cubre el cuadrito
+  poly([P(a0, q.v0, h), P(a1, q.v0, h), P(a1, q.v1, h), P(a0, q.v1, h)], TAPA, sombra(TAPA, .45));
 }
 function golpePared(clave) {
   const q = cajaPared(clave), h = cortada(clave) ? ALTO_CORTE : ALTO_PARED;
