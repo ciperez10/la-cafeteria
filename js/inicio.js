@@ -74,8 +74,17 @@ function revisarVersion() {
   fetch('config.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const v = (t.match(/const VERSION = '([^']*)'/) || [])[1];
     if (!v || v === VERSION || sessionStorage.getItem('recargaPara') === v) return;
-    sessionStorage.setItem('recargaPara', v); guardar(); location.reload();
+    sessionStorage.setItem('recargaPara', v); guardar(); recargarFresco();
   }).catch(() => {});
+}
+// Antes de recargar se vuelven a pedir a internet la página y todos sus archivos (cache: 'reload' deja guardada la copia nueva).
+// Sin esto, donde no hay service worker (por ejemplo el navegador de dentro de otra app) la página nueva salía con los archivos
+// viejos que GitHub deja guardados 10 minutos, y los botones nuevos no respondían (pasó al publicar v2.68).
+function recargarFresco() {
+  const propio = u => { try { return new URL(u, location.href).origin === location.origin; } catch (e) { return false; } };
+  const archivos = [location.href.split('#')[0], ...[...document.scripts].map(s => s.src), ...[...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href)].filter(u => u && propio(u));
+  const tope = new Promise(r => setTimeout(r, 5000));   // si internet tarda mucho, se recarga igual
+  Promise.race([Promise.all(archivos.map(u => fetch(u, { cache: 'reload' }).catch(() => {}))), tope]).then(() => location.reload());
 }
 revisarVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarVersion(); });

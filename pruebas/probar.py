@@ -349,6 +349,51 @@ def p_construir(b, url):
     c.close()
 
 
+def p_actualiza(b, url):
+    """Al publicar, el juego se recarga solo y tiene que traer TODOS los archivos nuevos. En v2.68 salía la página nueva
+    con el código viejo (GitHub deja guardar cada archivo 10 minutos) y los botones nuevos no respondían."""
+    import os, shutil, tempfile
+    tmp = Path(tempfile.mkdtemp())
+    copia = tmp / 'juego'
+    shutil.copytree(CARPETA, copia, ignore=shutil.ignore_patterns('.git', 'taller', 'pruebas', 'node_modules'))
+    archivos = {n: (copia / n).read_text(encoding='utf-8') for n in ('config.js', 'index.html', 'js/cafeteria.js')}
+
+    class ComoGitHub(Silencioso):
+        def end_headers(self):
+            self.send_header('Cache-Control', 'max-age=600')
+            super().end_headers()
+    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), partial(ComoGitHub, directory=str(copia)))
+    srv.handle_error = lambda *a: None
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    dir_ = f'http://127.0.0.1:{srv.server_address[1]}/'
+    listo = '() => typeof S !== "undefined" && !document.getElementById("carga")'
+    try:
+        for sw in ('allow', 'block'):   # con y sin service worker (el navegador de dentro de otra app no lo tiene)
+            antes = time.time() - 1000
+            for n, t in archivos.items():
+                (copia / n).write_text(t, encoding='utf-8'); os.utime(copia / n, (antes, antes))
+            c = b.new_context(service_workers=sw, **TELEFONO)
+            pg = c.new_page()
+            errores = []
+            pg.on('pageerror', lambda e: errores.append(str(e)))
+            pg.goto(dir_); pg.wait_for_function(listo, timeout=60000); pg.wait_for_timeout(800)
+            pg.reload(); pg.wait_for_function(listo, timeout=60000); pg.wait_for_timeout(800)
+            # Se publica una versión nueva: cambian config.js, index.html y js/cafeteria.js
+            (copia / 'config.js').write_text(re.sub(r"const VERSION = '[^']*';", "const VERSION = 'prueba nueva';", archivos['config.js'], count=1), encoding='utf-8')
+            (copia / 'index.html').write_text(archivos['index.html'].replace('<body>', '<body><i id="marcaNueva" hidden></i>', 1), encoding='utf-8')
+            (copia / 'js/cafeteria.js').write_text(archivos['js/cafeteria.js'] + chr(10) + 'window.MARCA_NUEVA = 1;' + chr(10), encoding='utf-8')
+            with pg.expect_navigation(timeout=20000):
+                pg.evaluate('() => { ultimaRevision = 0; revisarVersion(); }')
+            pg.wait_for_function(listo, timeout=60000)
+            d = pg.evaluate("() => [VERSION, !!document.getElementById('marcaNueva'), window.MARCA_NUEVA === 1]")
+            assert d == ['prueba nueva', True, True], f'sw={sw}: quedó mezclado (versión, página nueva, código nuevo) = {d}'
+            assert not errores, errores
+            c.close()
+    finally:
+        srv.shutdown()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
@@ -365,6 +410,7 @@ PRUEBAS = [
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
+    ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
 
 if __name__ == '__main__':
