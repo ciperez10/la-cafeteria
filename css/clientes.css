@@ -91,3 +91,8 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 @keyframes espera{from{opacity:.55}to{opacity:1}}
 .cliente .espera{align-self:center;font-size:11px;font-weight:600;color:#6a8a94;line-height:1.05;text-align:center;white-space:normal}
 @keyframes late{to{transform:scale(1.08)}}
+/* Cliente señalado desde la cafetería (v2.80): su bandeja brilla y las comidas que ya tienes laten en el tablero */
+.cliente.senalado .bandeja{animation:senalado .65s ease-in-out 4}
+.celda.senala{animation:senalaCelda .65s ease-in-out 4}
+@keyframes senalado{50%{box-shadow:0 0 0 4px #ffd34a,0 0 18px 6px #ffd34acc}}
+@keyframes senalaCelda{50%{transform:scale(1.12);filter:brightness(1.15) drop-shadow(0 0 6px #ffd34a)}}

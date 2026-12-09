@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.79 · 9 dic 2026';
+const VERSION = '2.80 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -249,7 +249,10 @@ const PISOS = [
   { id: 'piedra', nombre: 'Piedra', c: '#dad1c1', l: '#ada28c', t: 'baldosa' },
 ];
 // Precios de la obra: pared y pintura por metro, piso por m². Un terreno cuesta TERRENO_PRECIO + TERRENO_SUBE por cada uno que ya compraste
-const PRECIO_OBRA = { pared: 5, pintura: 3, piso: 2, puerta: 40, ventana: 30 };
+const PRECIO_OBRA = { pared: 5, pintura: 3, piso: 2, puerta: 40, ventana: 30, ventanal: 60 };
+// Ventanas 3D (v2.80): la ventana (con vidrio que deja ver afuera) y el ventanal (pared de vidrio de piso a techo) se ven con su imagen 3D.
+// Se ponen con la herramienta Puertas; tocando otra vez con la misma, cambia el color (w.e en la pared). En la pared bajita: la de siempre
+const VENTANAS = { ventana: { foto: 'ventana' }, ventanal: { foto: 'ventanal' } };
 const TERRENO_PRECIO = 800, TERRENO_SUBE = 700;
 // Muebles. tam: casillas [largo, ancho]; giros: 4 si mira a los 4 lados (1 = igual de todos lados); sup: alto de su tapa (ahí se pone lo de «encima»);
 // encima: va sobre un mostrador o una mesa; mesa y asiento: una silla que mira a una mesa es un asiento; piso: va en el suelo (alfombra);

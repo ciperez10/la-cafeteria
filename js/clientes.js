@@ -109,6 +109,23 @@ function ordenarFila(antesX) {
     if (Math.abs(dx) > 2) el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.8,.3,1)' }); });
 }
 
+// Desde la cafetería (v2.80): al tocar la burbuja de un cliente, la fila se desliza hasta él y se ilumina;
+// en el tablero laten las comidas de su pedido que ya tienes
+// Va en el estado (senal) y dibujar() pone las clases: así no se pierde si la fila o el tablero se vuelven a dibujar mientras brilla
+let senal = null;
+const senalado = k => !!senal && Date.now() < senal.hasta && senal.k === k;
+const senalaCelda = i => !!senal && Date.now() < senal.hasta && senal.celdas.has(i);
+function senalarPedido(k) {
+  const el = $('clientes').children[k], p = S.pedidos[k]; if (!el || !p) return;
+  const fila = $('clientes'), idx = asignar(p);
+  fila.scrollTo({ left: Math.max(0, el.offsetLeft - fila.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2), behavior: 'smooth' });
+  senal = { k, celdas: new Set(idx.filter(i => i >= 0)), hasta: Date.now() + 3200 };
+  dibujar(); setTimeout(dibujar, 3300);
+  const nombre = (CLIENTES[p.q] || {}).nombre || 'Tu cliente';
+  if (idx.every(i => i >= 0)) aviso(`¡El pedido de ${nombre} está listo!<br>Toca «¡Servir!»`);
+  else aviso(`${nombre} te espera: le faltan ${idx.filter(i => i < 0).length} de ${idx.length}`);
+}
+
 // Columna a la izquierda de los eventos (arriba): los regalos con una flecha hacia abajo (solo si hay)
 // y la libreta de tareas (solo si ya alcanza para hacer una). Si están las dos, una encima de la otra
 const flechaAbajo = '<svg class="flechaR" viewBox="0 0 40 40"><path d="M20 38 6 22h9V3h10v19h9z" fill="#fff" stroke="#1d5f66" stroke-width="3" stroke-linejoin="round"/></svg>';

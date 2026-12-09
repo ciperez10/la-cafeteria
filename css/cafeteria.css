@@ -107,3 +107,15 @@ html.tableta #obraPanel .pista{font-size:15px}
 #telon .tMar .vela{right:16%;bottom:13cqh;font-size:14cqw;filter:brightness(0) invert(1);opacity:.75;animation:flota 2.2s ease-in-out infinite alternate}
 @media (max-height:740px){#cafe .abajoC{bottom:max(6px, env(safe-area-inset-bottom));height:62px}}
 @media (max-height:640px){#cafe .abajoC{height:56px}#modoBtn,#batidorBtn{width:58px}}
+/* Pedido sobre cada cliente de la fila que está en la cafetería (v2.80): se toca para ir a su pedido */
+#pedidosCafe{display:none}
+#pedidosCafe.ver{display:block}
+#pedidosCafe .pedidoCafe{position:absolute;z-index:2;padding:0;border:0;background:none;font-family:inherit;transform:translate(-50%,-100%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pedidosCafe .globo{position:relative;display:flex;gap:0;padding:2px 3px;background:#fffaf0;border-radius:9px;box-shadow:0 0 0 1.5px #fff,0 2px 4px #0003}
+#pedidosCafe .globo::after{content:'';position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-top:5px solid #fffaf0;border-bottom:0}
+#pedidosCafe .obj{position:relative;display:block}
+#pedidosCafe .obj .pic{width:15px;height:15px;font-size:12px}
+#pedidosCafe .obj.ok::after{content:'';position:absolute;right:-1px;bottom:-1px;width:6px;height:6px;border-radius:50%;background:#3fae5a;box-shadow:0 0 0 1px #fff}
+#pedidosCafe .listo .globo{background:#eaffef;box-shadow:0 0 0 1.5px #3fae5a,0 2px 4px #0003;animation:cajaSalta 1.8s ease-in-out infinite}
+#pedidosCafe .listo .globo::after{border-top-color:#eaffef}
+html.tableta #pedidosCafe .obj .pic{width:19px;height:19px;font-size:15px}

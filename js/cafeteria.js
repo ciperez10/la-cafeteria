@@ -76,7 +76,7 @@ const OBRA = (() => {
       }
     }
     for (let u = 0; u < PAR * TER_U; u++) for (let v = 0; v < PAR * TER_V; v++) if (!visto.has(u + ',' + v)) interior.add(u + ',' + v);
-    altas = Object.keys(E.paredes).filter(clave => !cortada(clave)).map(clave => ({ k: ordenPared(clave), pol: golpePared(clave) }));
+    altas = Object.keys(E.paredes).filter(clave => !cortada(clave) && E.paredes[clave].a !== 'ventanal').map(clave => ({ k: ordenPared(clave), pol: golpePared(clave) }));
     majo = lugarMajo();
   }
   // Majo se para detrás del mostrador; si detrás no se puede (pared, otro mueble o terreno que no es tuyo), a un lado del mostrador.
@@ -168,6 +168,9 @@ const OBRA = (() => {
     const cruza = clave2 => E.paredes[clave2] && (cortada(clave2) ? ALTO_CORTE : ALTO_PARED) >= h;
     const ini = cruza(q.eje === 'a' ? `${q.u},${q.v},b` : `${q.u},${q.v},a`), fin = cruza(q.eje === 'a' ? `${q.u + 1},${q.v},b` : `${q.u},${q.v + 1},a`);
     const m0 = ini ? 2 * t : 0, m1 = fin ? L - 2 * t : L;
+    if (w.a === 'ventanal' && !baja) { dVentana(clave, w); return; }   // pared de vidrio: la imagen trae todo (zócalo, tope y postes)
+    const hueco = w.a === 'ventana' && !baja && fotoVentana(clave, w);   // la cara no se pinta en el vidrio: se ve lo de atrás
+    if (hueco) { c.save(); c.beginPath(); c.rect(-1e5, -1e5, 2e5, 2e5); const hp = [f(t + .14, .86), f(t + .86, .86), f(t + .86, 2.02), f(t + .14, 2.02)]; c.moveTo(...hp[0]); hp.slice(1).forEach(p => c.lineTo(...p)); c.closePath(); c.clip('evenodd'); }
     if (w.a === 'puerta' && baja) {   // en la pared bajita, la puerta es un hueco con su umbral
       const tramo = (m0, m1, h0, h1, col) => q.eje === 'a' ? caja(q.u0 + m0, q.u0 + m1, q.v0, q.v1, h0, h1, col, TAPA) : caja(q.u0, q.u1, q.v0 + m0, q.v0 + m1, h0, h1, col, TAPA);
       tramo(t + .12, t + .88, 0, .03, '#c9b79c'); tramo(0, t + .12, 0, h, ac.c); tramo(t + .88, L, 0, h, ac.c);
@@ -189,8 +192,10 @@ const OBRA = (() => {
       if (zt < h) cuad(m0, m1, zt - .03, zt + .03, sombra('#fbf8f1', k));
     }
     cuad(m0, m1, 0, h, null, linea);
+    if (hueco) c.restore();
     if (w.a === 'ventana') {
       if (baja) cuad(t + .2, t + .8, h - .1, h - .03, '#8fd3ec');
+      else if (hueco) { /* la ventana 3D se pega después de la tapa */ }
       else {
         cuad(t + .14, t + .86, .86, 2.02, sombra('#fbf8f1', k), linea);
         cuad(t + .2, t + .8, .92, 1.96, sombra('#a8dcef', k * .5));
@@ -206,6 +211,18 @@ const OBRA = (() => {
     }
     const a0 = q.eje === 'a' ? q.u0 + m0 : q.u0, a1 = q.eje === 'a' ? q.u0 + m1 : q.u1;   // en la esquina, la tapa de la otra pared cubre el cuadrito
     poly([P(a0, q.v0, h), P(a1, q.v0, h), P(a1, q.v1, h), P(a0, q.v1, h)], TAPA, sombra(TAPA, .45));
+    if (hueco) dVentana(clave, w);
+  }
+  // Ventana o ventanal 3D (VENTANAS en config.js): g0 = pared 'a' de la casilla, g1 = la 'b'; el apoyo es el centro de esa casilla
+  function fotoVentana(clave, w) {
+    const f = FOTOS[w.a]; if (!f) return null;
+    const [a, b, e] = clave.split(','), g = e === 'b' ? 1 : 0;
+    return { nombre: `m3d_${w.a}_${f.colores[(w.e || 0) % f.colores.length]}_g${g}`, medidas: f.giros[g], u: +a + .5, v: +b + .5 };
+  }
+  function dVentana(clave, w) {
+    const x = fotoVentana(clave, w), im = x && imgFoto(x.nombre), s = FOTO_ESCALA; if (!im) return;
+    const [ww, hh, ax, ay] = x.medidas, [px, py] = P(x.u, x.v, 0);
+    c.drawImage(im, px - ax / s, py - ay / s, ww / s, hh / s);
   }
   function golpePared(clave) {
     const q = cajaPared(clave), h = cortada(clave) ? ALTO_CORTE : ALTO_PARED;
@@ -238,17 +255,20 @@ const OBRA = (() => {
   }
   // Quién está en la cafetería (v2.79): primero los clientes que esperan en la fila de unir (sentados si tienen dibujo sentado y hay silla;
   // si no, de pie frente al mostrador); en las sillas que sobran, los que van y vienen (nunca uno que ya está en la fila)
+  // globos: dónde está cada cliente de la fila (k = su puesto en S.pedidos), para ponerle encima la burbuja con su pedido
   function quienEsta(t) {
-    const fila = S.pedidos.filter(Boolean).map(p => (CLIENTES[p.q] || {}).id), sillas = new Map(), pie = [];
+    const fila = S.pedidos.map((p, k) => p && { k, id: (CLIENTES[p.q] || {}).id }).filter(Boolean), ids = fila.map(x => x.id);
+    const sillas = new Map(), pie = [], globos = [];
     const libres = asientos.filter(k => k.g < 2).sort((a, b) => a.n - b.n);
-    for (const id of fila) {
+    for (const { k, id } of fila) {
       const i = SENTADOS.findIndex(x => x.id === id);
-      if (i >= 0 && libres.length) { sillas.set(libres.shift().n, i + 1); continue; }
-      const x = DE_PIE.find(x => x.id === id); if (x) pie.push(x);
+      if (i >= 0 && libres.length) { const s = libres.shift(); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5, v: s.v + .55, h: 1.4 }); continue; }
+      const x = DE_PIE.find(x => x.id === id); if (x) pie.push([x, k]);
     }
-    for (const k of libres) { const q = quienSienta(k, t); sillas.set(k.n, q && !fila.includes(SENTADOS[q - 1].id) ? q : 0); }
+    for (const k of libres) { const q = quienSienta(k, t); sillas.set(k.n, q && !ids.includes(SENTADOS[q - 1].id) ? q : 0); }
     const sitios = frenteMostrador(pie.length);
-    return { sillas, pie: sitios.map((p, i) => [pie[i], ...p]) };
+    sitios.forEach(([u, v], i) => globos.push({ k: pie[i][1], u: u + .5, v: v + .5, h: 1.8 }));
+    return { sillas, pie: sitios.map((p, i) => [pie[i][0], ...p]), globos };
   }
   // Casillas libres frente a los mostradores (del lado de los clientes; si no caben, una fila más atrás)
   function frenteMostrador(n) {
@@ -479,7 +499,7 @@ const OBRA = (() => {
       c.fillStyle = '#4a3426'; c.textAlign = 'left'; c.fillText(mon ? txt : txt + ' 🪙', x - w / 2 + 9, y + 1); c.textAlign = 'center';
       if (mon) c.drawImage(mon, x - w / 2 + 9 + tw + 3, y - 9, 18, 18);
     }
-    ponerCaja(); firmaSillas = firmaDe(ahora); if (funde) pedir();
+    ponerCaja(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) pedir();
   }
   let monImg = null;   // la moneda del juego para los letreros del canvas
   function imgMoneda() {
@@ -500,6 +520,35 @@ const OBRA = (() => {
   burbuja.id = 'cajaCafe'; burbuja.title = 'Monedas de la cafetería';
   burbuja.innerHTML = `<span class="globo">${pic('icono_moneda', '🪙')}<b></b><i class="excl">!</i></span>`;
   $('cafe').insertBefore(burbuja, $('cafeVista').nextSibling);
+  // ---------- Pedidos sobre los clientes (v2.80) ----------
+  // Cada cliente de la fila que está en la cafetería lleva encima una burbuja con lo que pide (las comidas que ya tienes salen marcadas;
+  // con todo listo, la burbuja salta con ✓). Al tocarla se va al tablero con ese cliente señalado (senalarPedido en clientes.js)
+  const globos = document.createElement('div');
+  globos.id = 'pedidosCafe';
+  $('cafe').insertBefore(globos, $('cafeVista').nextSibling);
+  function ponerPedidos(lista) {
+    const ver = !!(S && S.obra && enCafe() && !herr && ancho);
+    globos.classList.toggle('ver', ver); if (!ver) return;
+    const hay = new Set();
+    for (const { k, u, v, h } of lista) {
+      const p = S.pedidos[k]; if (!p) continue;
+      hay.add(String(k));
+      let b = globos.querySelector(`[data-k="${k}"]`);
+      if (!b) { b = document.createElement('button'); b.className = 'pedidoCafe'; b.dataset.k = k; b.title = 'Ver su pedido'; globos.appendChild(b); }
+      const idx = asignar(p), listo = idx.every(i => i >= 0), firma = p.items.map((it, n) => it.c + it.l + (idx[n] >= 0)).join() + listo;
+      if (b.dataset.f !== firma) {
+        b.dataset.f = firma; b.classList.toggle('listo', listo);
+        b.innerHTML = `<span class="globo">${p.items.map((it, n) => `<span class="obj${idx[n] >= 0 ? ' ok' : ''}">${picDe({ t: 'obj', ...it })}</span>`).join('')}</span>`;
+      }
+      const [x, y] = aPantalla(u, v, h); b.style.left = x + 'px'; b.style.top = y + 'px';
+    }
+    for (const b of [...globos.children]) if (!hay.has(b.dataset.k)) b.remove();
+  }
+  globos.addEventListener('click', e => {
+    const b = e.target.closest('.pedidoCafe'); if (!b || !S.pedidos[+b.dataset.k]) return;
+    SON.toc(); const k = +b.dataset.k;
+    cambiarModo().then(() => senalarPedido(k));
+  });
   function ponerCaja() {
     const ver = !!(S && S.obra && enCafe() && !herr && majo && ancho);
     burbuja.classList.toggle('ver', ver); if (!ver) return;
@@ -527,7 +576,7 @@ const OBRA = (() => {
         if (!mia(a, b)) return 'Ese terreno todavía no es tuyo';
         const clave = paredDe(a, b, g), w = E.paredes[clave], ya = (ocup[a + ',' + b] || {})['pared' + g];
         if (!w || cortada(clave)) return 'Va colgado en una pared alta';
-        if (w.a) return w.a === 'puerta' ? 'Ahí hay una puerta' : 'Ahí hay una ventana';
+        if (w.a) return w.a === 'puerta' ? 'Ahí hay una puerta' : w.a === 'ventanal' ? 'Ahí hay un ventanal' : 'Ahí hay una ventana';
         if (ya && ya.n !== sin) return 'Ya hay algo colgado ahí';
       }
       const [du, dv] = huella(id, g);
@@ -709,7 +758,7 @@ const OBRA = (() => {
       const g = golpe(x, y, ['pared']);
       if (!g) { aviso('Toca una pared'); return; }
       const w = E.paredes[g.ref];
-      if (w.a === opcion.abertura) return;
+      if (w.a === opcion.abertura) { if (VENTANAS[w.a]) { empezar(); w.e = ((w.e || 0) + 1) % 3; terminar(); } return; }   // la misma otra vez: cambia el color
       if (colgado(g.ref)) { aviso('Primero quita lo que está colgado en esa pared'); return; }
       empezar(); if (pagar(PRECIO_OBRA[opcion.abertura])) { if (w.a) cobrar(PRECIO_OBRA[w.a]); w.a = opcion.abertura; } terminar();
     } else if ((herr === 'mirar' || herr === 'muebles') && toque) {
@@ -803,8 +852,8 @@ const OBRA = (() => {
       return;
     }
     if (herr === 'puertas') {
-      p.innerHTML = [['puerta', '🚪 Puerta'], ['ventana', '🪟 Ventana']].map(([id, t]) => `<button class="opc${opcion.abertura === id ? ' si' : ''}" data-ab="${id}">${t} · ${mo(PRECIO_OBRA[id])}</button>`).join('') +
-        '<span class="pista">Toca una pared · arrastra para pasear</span>';
+      p.innerHTML = [['puerta', '🚪 Puerta'], ['ventana', '🪟 Ventana'], ['ventanal', '🪟 Ventanal']].map(([id, t]) => `<button class="opc${opcion.abertura === id ? ' si' : ''}" data-ab="${id}">${t} · ${mo(PRECIO_OBRA[id])}</button>`).join('') +
+        '<span class="pista">Toca una pared · tócala otra vez para cambiar el color de la ventana · arrastra para pasear</span>';
     } else if (herr === 'pintar') {
       p.innerHTML = ACABADOS.map(a => `<button class="muestra${opcion.acabado === a.id ? ' si' : ''}" data-ac="${a.id}" style="background:${muestraFondo(a)}"><span>${a.nombre}</span></button>`).join('') +
         `<span class="pista">Toca o arrastra sobre las paredes · ${mo(PRECIO_OBRA.pintura)} el metro</span>`;
@@ -956,7 +1005,8 @@ const OBRA = (() => {
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
     caja: () => { ponerCaja(); revisarSillas(); },   // el reloj de inicio.js las pone al día cada segundo (monedas y clientes)
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
-    fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0]),
+    fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
+      .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
     prueba: { aPantalla, zoomEn, fantasma: () => fant, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); } },   // para las pruebas automáticas
   };
 })();
@@ -973,11 +1023,11 @@ let cambiando = false, yaLlegaron = false;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 // Taladro: tablero → cafetería. Batidor: cafetería → tablero. El telón baja, se cambia la vista detrás y sube
 function cambiarModo() {
-  if (cambiando) return;
+  if (cambiando) return Promise.resolve();
   cambiando = true;
   const tel = $('telon'), aCafe = !enCafe(), lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
   tel.style.display = 'block'; SON.telonBaja();
-  tel.animate([{ transform: 'translateY(-102%)' }, { transform: 'translateY(3%)', offset: .78 }, { transform: 'translateY(-1%)', offset: .9 }, { transform: 'translateY(0)' }],
+  return tel.animate([{ transform: 'translateY(-102%)' }, { transform: 'translateY(3%)', offset: .78 }, { transform: 'translateY(-1%)', offset: .9 }, { transform: 'translateY(0)' }],
     { duration: lento ? 1 : 400, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards' }).finished
     .then(() => {
       $('panel').classList.remove('ver');

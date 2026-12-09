@@ -351,6 +351,10 @@ def p_pared(b, url):
     assert r['g0'] > 0 and r['g1'] > 0, r
     assert 'Ahí hay una ventana' in r['por'] and 'Va colgado en una pared alta' in r['por'], r
     u, v = r['uno']
+    # Ventanas 3D: la del cuartico se ve con su imagen (cada color en g0 y g1) y se baja al abrir
+    r = pg.evaluate("""() => ({ fotos: Object.keys(VENTANAS).every(id => FOTOS[id] && FOTOS[id].colores.every(col => [0, 1].every(g => DIBUJOS['m3d_' + id + '_' + col + '_g' + g]))),
+        puestas: OBRA.fotosPuestas().filter(n => n.startsWith('m3d_ventana_')).length })""")
+    assert r['fotos'] and r['puestas'] >= 1, r
     r = pg.evaluate("""([u, v]) => { S.obra.cosas.push({ n: 50, id: 'bocina', u, v, g: 0, e: 0 }); S.obra = JSON.parse(JSON.stringify(S.obra));
         return [OBRA.prueba.cabe('cuadro', u, v, 0), OBRA.prueba.cabe('bocina', u, v, 0, 50), OBRA.prueba.cabe('cuadro', u, v + 3, 0)]; }""", [u, v])
     assert r[0] == 'Ya hay algo colgado ahí' and r[1] == '' and r[2] != '', r
@@ -363,6 +367,11 @@ def p_pared(b, url):
     assert len(r['silla']) == 1 and r['silla'][0][1] > 0, r
     assert len(r['pie']) == 1 and r['pie'][0][0] == 'capitan', r
     pg.evaluate("() => { $('app').classList.add('cafe'); OBRA.centrar(); }"); pg.wait_for_timeout(600)
+    # Encima de cada uno, su pedido; al tocarlo se va al tablero con ese cliente señalado
+    pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe').length === 2", timeout=10000)
+    pg.click('#pedidosCafe [data-k="1"]', force=True)
+    pg.wait_for_function("() => !enCafe() && senal && senal.k === 1", timeout=15000)
+    assert pg.evaluate("() => $('clientes').children[1].classList.contains('senalado') || Date.now() > senal.hasta"), 'no se señaló el cliente'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -521,7 +530,7 @@ PRUEBAS = [
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Tienda: ofertas del día con diamantes', p_ofertas),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
-    ('Cosas de pared y clientes de la fila en la cafetería', p_pared),
+    ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
 
