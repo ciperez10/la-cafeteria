@@ -850,10 +850,21 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.mu) {   // elegir un mueble: aparece en medio de la pantalla para arrastrarlo
     opcion.mueble = b.dataset.mu; sel = null;
     fant = { id: b.dataset.mu, g: 0, e: 0, u: 0, v: 0 };
-    const r = cv.getBoundingClientRect(); ponerFantasma(r.width / 2, (r.height - $('abajo').offsetHeight) / 2 + 46);
+    const r = cv.getBoundingClientRect(); ponerFantasma(r.width / 2, (r.height - $('abajo').offsetHeight) / 2 + 46); buscarSitio(fant);
     pintarPanel(); aviso('Arrastra el dedo para ponerlo donde quieras');
   } else if (b.dataset.a) accion(b.dataset.a);
 });
+function buscarSitio(f) {   // el mueble nuevo sale en el sitio libre más cercano, mejor adentro (sobre piso) que afuera
+  let mejor = null, md = Infinity;
+  for (let du = -8; du <= 8; du++) for (let dv = -8; dv <= 8; dv++) {
+    const u = f.u + du, v = f.v + dv;
+    if (cabe(f.id, u, v, f.g, f.n)) continue;
+    const d = du * du + dv * dv + (celdas(f.id, u, v, f.g).every(([a, b]) => E.pisos[a + ',' + b]) ? 0 : 1000);
+    if (d < md) { md = d; mejor = [u, v]; }
+  }
+  if (mejor) [f.u, f.v] = mejor;
+  pedir();
+}
 function siguienteGiro(id, u, v, g, n) {
   const d = MUEBLES[id];
   for (let i = 1; i <= 4; i++) { const ng = (g + i) % 4; if (d.giros === 4 || ng % 2 === g % 2) { if (n == null || !cabe(id, u, v, ng, n)) return ng; } }
@@ -915,7 +926,7 @@ function centrar() {   // el cuartico llena el ancho de la pantalla
   cam.y = 60 + alto / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * cam.z; pedir();
 }
 addEventListener('resize', () => { medir(); });
-window.prueba = { aPantalla, estado: () => E, zoomEn };   // para las pruebas automáticas
+window.prueba = { aPantalla, estado: () => E, zoomEn, fantasma: () => fant };   // para las pruebas automáticas
 
 rehacer(); medir(); elegirHerr('mirar'); pintarArriba(); centrar();
 if (!localStorage.getItem(CLAVE_VISTO)) {
