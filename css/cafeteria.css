@@ -144,8 +144,8 @@ html.tableta #obraPanel .pista.corta{flex-basis:170px;font-size:13px}
 #pedidosCafe .obj{position:relative;display:block}
 #pedidosCafe .obj .pic{width:15px;height:15px;font-size:12px}
 /* La comida que ya está en el tablero lleva el mismo ✓ verde que en las bandejas (v2.98; antes era un puntico) */
-#pedidosCafe .obj.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:linear-gradient(#5fd85f,#2fae2f);color:#fff;font-size:7px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 0 #0003}
+#pedidosCafe .obj.ok::after{content:"✓";position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;background:linear-gradient(#5fd85f,#2fae2f);color:#fff;font-size:5.5px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #fff;box-shadow:0 1px 0 #0003}
 #pedidosCafe .listo .globo{background:#eaffef;box-shadow:0 0 0 1.5px #3fae5a,0 2px 4px #0003;animation:cajaSalta 1.8s ease-in-out infinite}
 #pedidosCafe .listo .globo::after{border-top-color:#eaffef}
 html.tableta #pedidosCafe .obj .pic{width:19px;height:19px;font-size:15px}
-html.tableta #pedidosCafe .obj.ok::after{width:12px;height:12px;font-size:8px}
+html.tableta #pedidosCafe .obj.ok::after{width:9px;height:9px;font-size:6.5px}
