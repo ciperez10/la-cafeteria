@@ -375,6 +375,11 @@ def p_pared(b, url):
     pg.evaluate("() => { $('app').classList.add('cafe'); OBRA.centrar(); }"); pg.wait_for_timeout(600)
     # Encima de cada uno, su pedido; al tocarlo se va al tablero con ese cliente señalado
     pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe').length === 2", timeout=10000)
+    # v2.98: lo que ya está en el tablero lleva el ✓ verde de las bandejas (antes un puntico); lo que falta, nada
+    pg.evaluate("() => { S.b = S.b.map(o => o && o.t === 'obj' ? null : o); S.b[20] = { t: 'obj', c: 'cafe', l: 1 }; S.pedidos[0].items.push({ c: 'pan', l: 3 }); dibujar(); OBRA.pintar(); }")
+    pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe [data-k=\"0\"] .obj').length === 2", timeout=10000)
+    r = pg.evaluate("""() => [...document.querySelectorAll('#pedidosCafe [data-k="0"] .obj')].map(o => o.classList.contains('ok') ? getComputedStyle(o, '::after').content : '')""")
+    assert r == ['"✓"', ''], f'las burbujas no marcan con ✓ lo que ya está en el tablero: {r}'
     pg.click('#pedidosCafe [data-k="1"]', force=True)
     pg.wait_for_function("() => !enCafe() && senal && senal.k === 1", timeout=15000)
     assert pg.evaluate("() => $('clientes').children[1].classList.contains('senalado') || Date.now() > senal.hasta"), 'no se señaló el cliente'

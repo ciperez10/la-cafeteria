@@ -139,11 +139,13 @@ html.tableta #obraPanel .pista.corta{flex-basis:170px;font-size:13px}
 #pedidosCafe{display:none}
 #pedidosCafe.ver{display:block}
 #pedidosCafe .pedidoCafe{position:absolute;z-index:2;padding:0;border:0;background:none;font-family:inherit;transform:translate(-50%,-100%);cursor:pointer;-webkit-tap-highlight-color:transparent}
-#pedidosCafe .globo{position:relative;display:flex;gap:0;padding:2px 3px;background:#fffaf0;border-radius:9px;box-shadow:0 0 0 1.5px #fff,0 2px 4px #0003}
+#pedidosCafe .globo{position:relative;display:flex;gap:2px;padding:2px 4px 3px 3px;background:#fffaf0;border-radius:9px;box-shadow:0 0 0 1.5px #fff,0 2px 4px #0003}
 #pedidosCafe .globo::after{content:'';position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-top:5px solid #fffaf0;border-bottom:0}
 #pedidosCafe .obj{position:relative;display:block}
 #pedidosCafe .obj .pic{width:15px;height:15px;font-size:12px}
-#pedidosCafe .obj.ok::after{content:'';position:absolute;right:-1px;bottom:-1px;width:6px;height:6px;border-radius:50%;background:#3fae5a;box-shadow:0 0 0 1px #fff}
+/* La comida que ya está en el tablero lleva el mismo ✓ verde que en las bandejas (v2.98; antes era un puntico) */
+#pedidosCafe .obj.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:linear-gradient(#5fd85f,#2fae2f);color:#fff;font-size:7px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 0 #0003}
 #pedidosCafe .listo .globo{background:#eaffef;box-shadow:0 0 0 1.5px #3fae5a,0 2px 4px #0003;animation:cajaSalta 1.8s ease-in-out infinite}
 #pedidosCafe .listo .globo::after{border-top-color:#eaffef}
 html.tableta #pedidosCafe .obj .pic{width:19px;height:19px;font-size:15px}
+html.tableta #pedidosCafe .obj.ok::after{width:12px;height:12px;font-size:8px}
