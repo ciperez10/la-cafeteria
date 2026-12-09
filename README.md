@@ -106,6 +106,17 @@ En `config.js`:
 
 Las burbujas de energía del tablero dan 10, 25, 60 y 150: no se cambian.
 
+### El perrito
+Todo lo del perrito está en `MASCOTA`, en `config.js`:
+- **Cuánto baja solo:** `pancitaHora` y `carinoHora` (de 100 por hora).
+- **Cuánta energía gasta:** `comerEnergia` (cada comida) y `carinoEnergia` (cada caricia).
+- **Cuánto llena cada comida:** `llena` (según el nivel: lo básico llena poco, lo complejo mucho). Qué cadenas come: `comida`.
+- **Cuándo se pone triste:** `triste` (si la pancita o el cariño bajan de ese número).
+- **Cómo crece:** `etapas` (nombre, crianza `xp` y días que necesita, tamaño en la cafetería `alto` en metros y premio al crecer).
+- **Premios del día por cuidarlo:** `huesitos` (cuántos huesitos y qué premio).
+
+Sus dibujos se llaman `perro_<etapa>_feliz` y `perro_<etapa>_triste` (etapa del 1 al 4); mientras no estén, se ve un emoji. Los iconos de su ventana: `icono_pancita`, `icono_carino` e `icono_huesito`.
+
 ### Cambiar tamaños en el teléfono o el iPad
 En `css/clientes.css`, busca **«Teléfono:»** o **«iPad:»**. Ahí están juntas las medidas de clientes, bandejas y tarjetas de cada aparato. El tablero se ajusta solo (`medir()` en `js/nivel.js`).
 

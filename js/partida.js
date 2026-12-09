@@ -47,7 +47,7 @@ function nuevoEstado() {
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
-  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), logros: logrosNuevos(), diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS };
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), logros: logrosNuevos(), diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS, mascota: null };
 }
 // La cafetería que se construye (v2.68): al empezar, un cuartico vacío de 5 × 4 m con piso de madera, 3 ventanas y la puerta, en el terreno '1,2'.
 // parcelas: terrenos de 8 × 8 m que son tuyos ('columna,fila'); compras: cuántos compraste; paredes: 'u,v,a' (a lo largo de u) o 'u,v,b' (a lo largo de v)
@@ -182,7 +182,9 @@ function leerPartida(texto) {
       g.logros = logrosNuevos(); g.logros.muebles = (g.obra.cosas || []).length;
       const ya = revisarLogros(g, true); if (ya.n) g.logros.atrasados = ya;
     }
-    // if (g.formato < 7) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 7 (v3.13): el perrito (S.mascota). Empieza sin perrito: se adopta la primera vez que se abre su Tamagotchi
+    if (g.formato < 7 && g.mascota === undefined) g.mascota = null;
+    // if (g.formato < 8) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;

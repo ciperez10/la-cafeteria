@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.12 · 9 dic 2026';
+const VERSION = '3.13 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -315,6 +315,26 @@ const LOGRO_DIAMANTES = [2, 3, 4, 5, 6, 8, 10, 12];   // por el 1.º, 2.º, 3.º
 // Caja de la cafetería (v2.71): la cafetería junta monedas sola, aunque no estés jugando, hasta llenarse en `horas`.
 // Le caben base + porAsiento por cada asiento 🪑 (más asientos, más monedas). Se cobran tocando la burbuja que sale sobre Majo
 const CAJA_CAFE = { base: 10, porAsiento: 4, horas: 6 };
+// El perrito (v3.13, js/mascota.js): se cría como un Tamagotchi. Su pancita y su cariño (de 0 a 100) bajan solos con las horas;
+// se llenan dándole comida del tablero (la más compleja llena más) y acariciándolo. Todo gasta energía: ¿clientes o perrito?
+// Triste (pancita o cariño bajo `triste`) no crece. Crece por etapas: necesita crianza (xp) y días de vida.
+// Cada cuidado da huesitos; con los huesitos del día se ganan los premios de `huesitos` (se renuevan a medianoche)
+const MASCOTA = {
+  pancitaHora: 8, carinoHora: 6,                // cuánto baja cada hora (de 100: la pancita se vacía en unas 12 h; el cariño, en unas 16 h)
+  comerEnergia: 2, carinoEnergia: 1,            // lo que gasta darle una comida y una caricia
+  llena: l => Math.min(60, 6 * l),              // cuánto llena la pancita una comida de nivel l (lo básico llena poco, lo complejo mucho)
+  carinoSube: 8,                                // cuánto sube el cariño con cada caricia
+  triste: 25, sano: 50,                         // bajo `triste` se pone triste; con todo sobre `sano` crece solo con las horas
+  xpComer: l => 3 * l, xpCarino: 2, xpHoraSano: 4,
+  huesoComer: l => 2 + Math.floor(l / 2), huesoCarino: 1,
+  comida: ['pan', 'papas', 'naranja', 'mariscos'],   // lo que come (café y té frío no: no son para perritos)
+  etapas: [
+    { nombre: 'Cachorrito', xp: 0, dias: 0, alto: .45 },
+    { nombre: 'Pequeño', xp: 120, dias: 1, alto: .55, premio: { diamantes: 5 } },
+    { nombre: 'Joven', xp: 400, dias: 3, alto: .65, premio: { diamantes: 10 } },
+    { nombre: 'Grande', xp: 900, dias: 7, alto: .75, premio: { diamantes: 20, monedas: 100 } }],
+  huesitos: [{ n: 8, premio: { monedas: 40 } }, { n: 20, premio: { energia: 20 } }, { n: 35, premio: { diamantes: 5 } }],
+};
 // Categorías del catálogo de Muebles (v2.81), en este orden. muestra: el mueble que sale en su tarjeta; ids: sus muebles.
 // Un mueble nuevo va en la lista de su categoría (si no está en ninguna, sale en Decoración)
 const CATEGORIAS = [

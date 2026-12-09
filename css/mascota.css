@@ -1,0 +1,76 @@
+/* El perrito (v3.13, js/mascota.js): el Tamagotchi de la cafetería y su ventana */
+/* El botón: un Tamagotchi (huevito coral con su pantallita) debajo del botón de paredes */
+#perroBtn{position:absolute;z-index:5;left:max(6px, env(safe-area-inset-left));top:calc(var(--bajoBarra,64px) + 108px);width:58px;height:72px;padding:0;border:3px solid #fff;
+  border-radius:50% 50% 46% 46% / 56% 56% 44% 44%;background:radial-gradient(circle at 35% 25%,#ffb3a6,#ff7a63 55%,#e2563f);box-shadow:0 3px 6px #0004, inset 0 -4px 0 #0002;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;font-family:inherit;-webkit-tap-highlight-color:transparent}
+html.tableta #perroBtn{width:64px;height:80px;top:calc(var(--bajoBarra,64px) + 116px)}
+#app.obra #perroBtn{visibility:hidden}
+#perroBtn:active{scale:.93}
+#perroBtn.alerta{animation:late .8s infinite alternate}
+#perroBtn .tamaPant{margin-top:12%;width:66%;aspect-ratio:1;border-radius:22%;background:radial-gradient(circle at 40% 30%,#f2fbe9,#c9e8c0);border:2px solid #b8453a;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+#perroBtn .tamaPant .pic{width:92%;height:92%;font-size:22px}
+#perroBtn .tamaBotones{display:flex;gap:4px;margin-top:3px}
+#perroBtn .tamaBotones i{width:6px;height:6px;border-radius:50%;background:#fff2d8;box-shadow:inset 0 -1px 0 #0003}
+#perroBtn .nom{position:absolute;bottom:-12px;left:50%;translate:-50% 0;max-width:76px;padding:1px 6px;border-radius:8px;background:#fff8ec;color:#7a3b22;font-size:10px;line-height:1.3;
+  font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px #0003}
+#perroBtn .cuenta{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--coral);color:#fff;border:2px solid #fff;font-size:11px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
+
+/* La ventana: el Tamagotchi grande, las barras, la comida del tablero y los premios del día */
+.perroV{text-align:center}
+.perroV .perroNom{display:flex;align-items:center;justify-content:center;gap:6px}
+.perroV .perroNom .editar,.perroV .perroNom .listoNom{border:0;background:#fff3;border-radius:50%;width:28px;height:28px;font-size:15px;cursor:pointer;padding:0}
+.perroV .perroNom input,.perroV.adopta input{font:inherit;font-size:16px;padding:6px 10px;border-radius:12px;border:2px solid #e9c9a0;width:min(220px,70%);text-align:center}
+.perroV .tama{margin:6px auto 4px;width:min(190px,56%);aspect-ratio:5/6;border:4px solid #fff;border-radius:50% 50% 46% 46% / 56% 56% 44% 44%;
+  background:radial-gradient(circle at 35% 22%,#ffc2b6,#ff7a63 55%,#d94e38);box-shadow:0 6px 12px #0003, inset 0 -8px 0 #0002;display:flex;flex-direction:column;align-items:center}
+.perroV .tamaPant{position:relative;margin-top:15%;width:68%;aspect-ratio:1;border-radius:20%;background:radial-gradient(circle at 40% 30%,#f4fcec,#c3e4b8);border:4px solid #b8453a;
+  box-shadow:inset 0 3px 6px #0002;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.perroV .tamaBotones{display:flex;gap:10px;margin-top:8%}
+.perroV .tamaBotones i{width:14px;height:14px;border-radius:50%;background:#fff2d8;box-shadow:inset 0 -2px 0 #0003}
+.perroFig{width:86%;height:86%;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;animation:respira 2.4s ease-in-out infinite}
+.perroFig .pic{width:100%;height:100%;font-size:64px}
+.perroFig.e0{scale:.72}.perroFig.e1{scale:.82}.perroFig.e2{scale:.92}
+.perroFig.triste{animation:respira 4s ease-in-out infinite;filter:saturate(.75)}
+.perroFig.come{animation:mastica .6s ease-in-out 2}
+.perroFig.mimo{animation:mimo .45s ease-out}
+@keyframes respira{50%{transform:scale(1.03,.97)}}
+@keyframes mastica{25%{transform:scale(1.08,.9)}50%{transform:scale(.95,1.06)}75%{transform:scale(1.06,.93)}}
+@keyframes mimo{30%{transform:translateY(-12%) scale(.95,1.08)}60%{transform:scale(1.1,.9)}}
+.corazonP{position:absolute;bottom:40%;font-style:normal;color:#ff5d7a;font-size:22px;pointer-events:none;animation:corazonSube .9s ease-out forwards}
+@keyframes corazonSube{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-70px) scale(1.2);opacity:0}}
+.perroV .pronto{display:flex;justify-content:center;gap:10px;margin:2px 0 8px}
+.perroV .pronto button{position:relative;width:70px;padding:6px 2px 4px;border:2px solid #fff;border-radius:16px;background:linear-gradient(#fff3fb,#ffd9ec);box-shadow:0 3px 0 #e6a9c8;
+  font:inherit;color:#8a3d63;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.perroV .pronto button .pic{width:34px;height:34px;font-size:26px;filter:saturate(.85)}
+.perroV .pronto button b{font-size:12px}
+.perroV .pronto button i{position:absolute;top:-8px;right:-6px;padding:0 5px;border-radius:8px;background:#8f6cf0;color:#fff;font-size:9px;font-style:normal;line-height:15px;border:1.5px solid #fff;rotate:8deg}
+.perroV .pronto button:active{translate:0 2px;box-shadow:0 1px 0 #e6a9c8}
+.perroV .pronto button.toca{animation:mimo .4s ease-out}
+.perroV .pista{margin:2px 0 6px;font-size:12px;opacity:.75}
+.perroV .barrasP{display:flex;flex-direction:column;gap:5px;margin:4px 4px 8px}
+.barraP{display:grid;grid-template-columns:22px 70px 1fr 54px;align-items:center;gap:6px;font-size:13px;text-align:left}
+.barraP .ico{font-size:16px;text-align:center}.barraP .ico .pic{width:20px;height:20px;font-size:16px}
+.barraP .tubo,.hueso .tubo{height:12px;border-radius:6px;background:#0001;box-shadow:inset 0 1px 2px #0002;overflow:hidden}
+.barraP .tubo i,.hueso .tubo i{display:block;height:100%;border-radius:6px;transition:width .4s}
+.barraP.pancita .tubo i{background:linear-gradient(#ffcf70,#f0a020)}
+.barraP.carino .tubo i{background:linear-gradient(#ff9fb3,#ff5d7a)}
+.barraP.crece .tubo i{background:linear-gradient(#8fe0ff,#2a8ee0)}
+.barraP.bajo{color:#c0392b}.barraP.bajo .tubo{animation:late .7s infinite alternate}
+.barraP small{font-size:11px;text-align:right;opacity:.8}
+.perroV h3{margin:6px 0 4px;font-size:15px}.perroV h3 small{font-weight:400;font-size:11px;opacity:.75}
+.perroV .platos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:58px}
+.perroV .plato{position:relative;width:58px;height:58px;padding:4px;border:2px solid #fff;border-radius:14px;background:#e5f6f8;box-shadow:0 2px 3px #0002;cursor:pointer}
+.perroV .plato:active{scale:.92}
+.perroV .plato .pic{width:100%;height:100%;font-size:28px}
+.perroV .plato b{position:absolute;left:50%;bottom:-6px;translate:-50% 0;padding:0 5px;border-radius:8px;background:#f0a020;color:#fff;font-size:10px;line-height:15px}
+.perroV .plato i{position:absolute;right:-5px;top:-5px;padding:0 4px;border-radius:8px;background:#2a8ee0;color:#fff;font-size:10px;font-style:normal;line-height:15px}
+.perroV .vacio{font-size:12px;opacity:.8;margin:6px 10px}
+.perroV .huesos{display:flex;flex-direction:column;gap:6px;margin:2px 6px 4px}
+.hueso{display:grid;grid-template-columns:1fr auto 44px;align-items:center;gap:8px;font-size:12px}
+.hueso .tubo i{background:linear-gradient(#bff0a8,#4cbf5a)}
+.hueso .pr{display:flex;align-items:center;gap:2px}.hueso .pr .pic{width:22px;height:22px;font-size:16px}.hueso .pr b{font-size:12px;margin-right:4px}
+.hueso.ya{opacity:.55}
+.perroV.adopta p{margin:8px 12px;font-size:14px}
+.perroV .adoptar{display:inline-flex;align-items:center;gap:6px;margin:14px auto 2px;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:16px;padding:9px 28px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
+.perroV.adopta .adoptar{margin:10px auto 4px}
+@media (prefers-reduced-motion:reduce){.perroFig,.perroFig.triste,#perroBtn.alerta{animation:none}}
