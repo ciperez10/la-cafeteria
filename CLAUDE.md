@@ -102,6 +102,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
   - en la vista de unir van en fila a la izquierda de los clientes (en teléfono se ven 2 clientes al lado; en tableta, 3);
   - en la cafetería van a la derecha, una debajo de la otra, bajo la carita y el turbo (v2.56).
 - Metas del día con 5 estrellas y cofre, regalo diario de 7 días y combos al unir. El regalo diario (v2.77, `abrirRacha()`/`recogerRacha()` en `dias.js`) se ve grande con rayos de luz y confeti; se suma al abrir la ventana y al tocar «¡Recoger!» solo se ve volar a su contador.
+- Logros (v2.78, formato 6, `LOGROS` y `LOGRO_DIAMANTES` en `config.js`, estado `S.logros`, código al final de `dias.js`): días que entró, pedidos servidos, muebles comprados y tareas. Al cumplir uno baja un letrerito desde arriba (`letreroLogro`, uno detrás de otro) y los diamantes vuelan al contador. Las partidas de antes reciben de una vez lo que ya habían hecho (`S.logros.atrasados`, un solo letrero al abrir). Prueba `p_logros`.
 - Monedas en textos: usa `monedaT()` (el dibujo del juego), nunca el emoji 🪙 (en iPhone sale gris). En el canvas de la cafetería, `imgMoneda()`.
 - Minijuego "Tesoros de la marea" (v2.43): tablero aparte de 6×7. Una sola serie (flotadores) en 4 fases; cada fase pide un flotador más alto (`llave` en `MINI_FASES`).
   - Gotas 💧: cada pedido trae 1 a 3 según lo difícil (`GOTAS_PEDIDO`), se ven en la insignia de la bandeja. El generador tiene multiplicador ×1/×2/×4/×8 (`MINI_MULTI`).

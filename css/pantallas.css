@@ -20,3 +20,4 @@
 /* Caja de la cafetería: sin saltos si se pidió menos movimiento */
 @media (prefers-reduced-motion:reduce){#cajaCafe .globo{animation:none}}
 @media (prefers-reduced-motion:reduce){#panel .regaloHoy .rayos,#panel .regaloHoy .gp,#panel .recogerR{animation:none}#panel .rachaV .confeti{display:none}}
+@media (prefers-reduced-motion:reduce){.logro{animation:none;transform:translateX(-50%)}}

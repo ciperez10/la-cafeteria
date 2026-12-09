@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.77 · 9 dic 2026';
+const VERSION = '2.78 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -288,6 +288,16 @@ const MUEBLES = {
   piedras: { nombre: 'Piedras de camino', precio: 8, tam: [1, 1], giros: 1, piso: 1, encanto: 0, alto: .02, foto: 'piedras' },
   fuente: { nombre: 'Fuente', precio: 250, tam: [2, 2], giros: 1, encanto: 5, alto: 1.26, foto: 'fuente' },
 };
+// Logros (v2.78): metas de siempre que se cumplen jugando. Al cumplir una baja un letrerito desde arriba y da diamantes (LOGRO_DIAMANTES).
+// cuenta: dias (días que entraste a jugar), pedidos (servidos), muebles (comprados para la cafetería), tareas (de la cafetería).
+// texto: {n} es la meta; con 1 se usa lo de antes de «|» y con más, lo de después. Estado en S.logros (formato 6)
+const LOGROS = [
+  { cuenta: 'dias', texto: 'Entra a jugar {n} día|Entra a jugar {n} días', metas: [1, 3, 7, 14, 30, 60, 100] },
+  { cuenta: 'pedidos', texto: 'Sirve {n} pedido|Sirve {n} pedidos', metas: [1, 10, 50, 100, 250, 500, 1000, 2000] },
+  { cuenta: 'muebles', texto: 'Pon {n} mueble en tu cafetería|Pon {n} muebles en tu cafetería', metas: [1, 5, 15, 30, 60, 100] },
+  { cuenta: 'tareas', texto: 'Termina {n} tarea de la cafetería|Termina {n} tareas de la cafetería', metas: [1, 3, 6, 10, 15, 20, 30] },
+];
+const LOGRO_DIAMANTES = [2, 3, 4, 5, 6, 8, 10, 12];   // por el 1.º, 2.º, 3.º… logro de cada fila (el último se repite)
 // Caja de la cafetería (v2.71): la cafetería junta monedas sola, aunque no estés jugando, hasta llenarse en `horas`.
 // Le caben base + porAsiento por cada asiento 🪑 (más asientos, más monedas). Se cobran tocando la burbuja que sale sobre Majo
 const CAJA_CAFE = { base: 10, porAsiento: 4, horas: 6 };

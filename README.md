@@ -29,6 +29,9 @@ No hay nada que compilar: se cambia el archivo, se guarda y listo. Cada archivo 
 
 ## Recetas
 
+### Cambiar o agregar logros
+En `config.js`, `LOGROS`: cada fila tiene qué cuenta (`dias`, `pedidos`, `muebles` o `tareas`), su texto (`{n}` es la meta; antes de `|` va cómo se dice con 1) y sus `metas`. Agrega metas **al final** de la lista (las que ya cumplió no se repiten). Los diamantes de cada una están en `LOGRO_DIAMANTES`.
+
 ### Cambiar el nombre o el emoji de una comida
 En `config.js`, dentro de `CADENAS`, cada comida es `['Nombre', 'emoji']`. Cámbialo ahí.
 

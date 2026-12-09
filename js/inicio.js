@@ -115,7 +115,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) revi
   if (!lento) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
   setTimeout(() => c.remove(), 500);
   // Regalo del día (si es el primer rato de hoy)
-  setTimeout(revisarRacha, 300);
+  setTimeout(revisarRacha, 300); setTimeout(logrosAtrasados, 1200);
   bajarNube();
   { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => aviso(m), 900); }
 })();
