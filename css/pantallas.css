@@ -17,3 +17,5 @@
   #inventario{width:50px}
 }
 @media (prefers-reduced-motion:reduce){.cliente.llega .cara,.cliente.llega .obj,.toque{animation:none}.cliente .cara .pic,.celda .marco,.destello,.celda.aterriza,.celda.aterriza .pic,.celda.aprieta .pic,.celda.gen,.cliente .servir,.celda.marca,#regalos .flechaR,#libretaBtn .alertaR,#tareasBtn.alerta::after,#modoBtn .pic,#cafe *,#telon *{animation:none}}
+/* Caja de la cafetería: sin saltos si se pidió menos movimiento */
+@media (prefers-reduced-motion:reduce){#cajaCafe .globo{animation:none}}

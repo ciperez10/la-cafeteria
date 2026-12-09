@@ -320,6 +320,34 @@ def p_perfil(b, url):
         c.close()
 
 
+def p_caja(b, url):
+    """Caja de la cafetería: junta monedas sola hasta llenarse (más asientos, más le cabe); tocar la burbuja las cobra y se guarda."""
+    c, pg = abrir(b, url, TELEFONO)
+    cosas = [{'n': 1, 'id': 'mostrador', 'u': 11, 'v': 19, 'g': 0, 'e': 0}, {'n': 2, 'id': 'mesa_cuadrada', 'u': 12, 'v': 21, 'g': 0, 'e': 0},
+             {'n': 3, 'id': 'silla', 'u': 12, 'v': 20, 'g': 0, 'e': 0}]
+    pg.evaluate("o => { const E = obraNueva(); E.cosas = o; E.sig = 9; E.intro = 1; E.cajaT = Date.now() - 9 * 3600e3; S.obra = E; S.monedas = 100; guardar(); }", cosas)
+    pg.evaluate(CERRAR)
+    pg.evaluate("() => { $('app').classList.add('cafe'); OBRA.centrar(); }")
+    pg.wait_for_timeout(800)
+    tope = pg.evaluate("() => CAJA_CAFE.base + CAJA_CAFE.porAsiento")   # 1 asiento
+    r = pg.evaluate("() => ({ txt: $('cajaCafe').querySelector('b').textContent, llena: $('cajaCafe').classList.contains('llena') })")
+    assert r == {'txt': f'{tope}/{tope}', 'llena': True}, r
+    bb = pg.locator('#cajaCafe').bounding_box()
+    pg.touchscreen.tap(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2)
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("() => ({ monedas: S.monedas, guardada: JSON.parse(localStorage.getItem(GUARDADO)).monedas, txt: $('cajaCafe').querySelector('b').textContent })")
+    assert r == {'monedas': 100 + tope, 'guardada': 100 + tope, 'txt': f'0/{tope}'}, r
+    # A medias: cobra lo que lleva y no pierde lo que iba juntando para la siguiente moneda
+    r = pg.evaluate("""() => { const ms = CAJA_CAFE.horas * 3600e3 / (CAJA_CAFE.base + CAJA_CAFE.porAsiento);
+        S.obra.cajaT = Date.now() - 3.5 * ms; OBRA.caja(); $('cajaCafe').click(); return { monedas: S.monedas, resto: Math.round((Date.now() - S.obra.cajaT) / ms * 10) / 10 }; }""")
+    assert r == {'monedas': 100 + tope + 3, 'resto': .5}, r
+    # Construyendo no se ve
+    pg.evaluate("() => OBRA.entrar('muebles')")
+    assert pg.evaluate("() => getComputedStyle($('cajaCafe')).display") == 'none'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_construir(b, url):
     """Cafetería que se construye: la tarea se cumple sola y se cobra, deshacer devuelve las monedas y una partida vieja recupera lo de las tareas viejas."""
     for aparato, nombre in ((TELEFONO, 'telefono'), (IPAD, 'ipad')):
@@ -424,6 +452,7 @@ PRUEBAS = [
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
+    ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
 

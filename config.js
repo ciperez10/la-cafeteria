@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.70 · 9 dic 2026';
+const VERSION = '2.71 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -276,6 +276,9 @@ const MUEBLES = {
   columna: { nombre: 'Columna de mármol', precio: 90, tam: [1, 1], giros: 1, encanto: 2, alto: 2.6, foto: 'columna' },
   estante_botellas: { nombre: 'Estante de botellas', precio: 160, tam: [2, 1], giros: 4, encanto: 4, alto: 2.3, foto: 'estante' },
 };
+// Caja de la cafetería (v2.71): la cafetería junta monedas sola, aunque no estés jugando, hasta llenarse en `horas`.
+// Le caben base + porAsiento por cada asiento 🪑 (más asientos, más monedas). Se cobran tocando la burbuja que sale sobre Majo
+const CAJA_CAFE = { base: 10, porAsiento: 4, horas: 6 };
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
 const ENCANTO_MAX = 50;
 // Tareas: lo que pide cada cliente para la cafetería. Se cumplen solas cuando la cafetería lo tiene y se cobran en la libreta.

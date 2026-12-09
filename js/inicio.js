@@ -49,6 +49,7 @@ if (document.fonts) document.fonts.ready.then(medir);
 setInterval(() => {
   const antes = S.energia; dibujarBarra(); if (S.energia !== antes) guardar();
   revisarPrisa();
+  if (enCafe()) OBRA.caja();   // las monedas que va juntando la cafetería
   document.querySelectorAll('[data-cofre]').forEach(el => { const o = S.b[+el.dataset.cofre]; if (esCofre(o)) el.textContent = etqCofre(o); });
 }, 1000);
 setInterval(pista, 250);  // la pista (js/toques.js)

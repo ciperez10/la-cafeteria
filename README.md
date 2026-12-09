@@ -59,6 +59,7 @@ La cafetería se construye (v2.68). Todo está en `config.js`:
 - `PRECIO_OBRA`: pared, pintura, piso, puerta y ventana. `TERRENO_PRECIO` y `TERRENO_SUBE`: lo que cuesta cada terreno.
 - `ACABADOS` (colores de pared) y `PISOS`.
 - `ENCANTO_MAX`: hasta cuánto % de propina da el encanto.
+- `CAJA_CAFE`: las monedas que la cafetería junta sola (cuántas le caben: `base` + `porAsiento` por cada asiento, y en cuántas `horas` se llena).
 - `TAREAS`: quién la pide, qué dice, qué pide (`pide`), premios y qué muebles abre (`abre`). Se pueden cambiar los textos y premios; si quitas o cambias el orden, las jugadoras pueden saltarse o repetir alguna (van por número).
 
 ### Cambiar qué piden los clientes

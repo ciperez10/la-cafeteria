@@ -438,8 +438,39 @@ const OBRA = (() => {
       c.fill();
       c.fillStyle = '#4a3426'; c.fillText(txt, x, y + 1);
     }
+    ponerCaja();
   }
   function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
+
+  // ---------- Caja: monedas que la cafetería junta sola (CAJA_CAFE en config.js; v2.71) ----------
+  // E.cajaT: desde cuándo cuenta. Se ve en una burbuja sobre Majo (solo mirando, no construyendo) y se cobra tocándola
+  const topeCaja = () => CAJA_CAFE.base + CAJA_CAFE.porAsiento * asientos.length;
+  const msMoneda = () => CAJA_CAFE.horas * 3600e3 / topeCaja();
+  function enCaja() {
+    if (!E.cajaT) { E.cajaT = Date.now(); guardar(); }
+    return Math.max(0, Math.min(topeCaja(), Math.floor((Date.now() - E.cajaT) / msMoneda())));
+  }
+  const burbuja = document.createElement('button');
+  burbuja.id = 'cajaCafe'; burbuja.title = 'Monedas de la cafetería';
+  burbuja.innerHTML = `<span class="globo">${pic('icono_moneda', '🪙')}<b></b><i class="excl">!</i></span>`;
+  $('cafe').insertBefore(burbuja, $('cafeVista').nextSibling);
+  function ponerCaja() {
+    const ver = !!(S && S.obra && enCafe() && !herr && majo && ancho);
+    burbuja.classList.toggle('ver', ver); if (!ver) return;
+    al();
+    const n = enCaja(), t = topeCaja(), [x, y] = aPantalla(majo[0] + .5, majo[1] + .5, 2.05), txt = `${n}/${t}`;
+    burbuja.style.left = x + 'px'; burbuja.style.top = y + 'px';
+    if (burbuja.dataset.t !== txt) { burbuja.dataset.t = txt; burbuja.querySelector('b').textContent = txt; }
+    burbuja.classList.toggle('llena', n >= t);
+  }
+  burbuja.addEventListener('click', () => {
+    al(); const n = enCaja(), t = topeCaja();
+    if (!n) { SON.toc(); aviso(`La caja se llena sola: ${t} 🪙 cada ${CAJA_CAFE.horas} horas.<br>Más asientos 🪑, más monedas.`); return; }
+    E.cajaT = n >= t ? Date.now() : E.cajaT + n * msMoneda();   // si estaba llena, el tiempo de más no cuenta
+    S.monedas += n; SON.monedas(); recursoVuela('monedas', n, burbuja.querySelector('.pic').getBoundingClientRect());
+    burbuja.classList.remove('cobra'); void burbuja.offsetWidth; burbuja.classList.add('cobra');
+    guardar(); ponerCaja();
+  });
 
   // ---------- Reglas de construir ----------
   function cabe(id, u, v, g, sin) {   // '' si cabe; si no, por qué. sin = el que se está moviendo
@@ -856,6 +887,7 @@ const OBRA = (() => {
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
     centrar, cuanto, entrar, salir, comprarTerreno, deshacer,
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
+    caja: ponerCaja,   // el reloj de inicio.js la pone al día cada segundo
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0]),
     prueba: { aPantalla, zoomEn, fantasma: () => fant, herramienta: () => herr },   // para las pruebas automáticas

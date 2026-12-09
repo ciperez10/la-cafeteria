@@ -37,6 +37,17 @@
 #obraArriba .bolita:disabled{opacity:.45}
 #obraArriba .bolita.listo{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff}
 #costo{position:absolute;z-index:6;transform:translate(-50%,-100%);background:#fff;border-radius:10px;padding:4px 9px;font-weight:700;font-size:14px;color:var(--tinta);box-shadow:0 2px 6px #0004;pointer-events:none;white-space:nowrap;display:none}
+/* Caja de la cafetería (v2.71): burbuja con las monedas que juntó la cafetería, sobre Majo; llena, salta y sale el «!» */
+#cajaCafe{position:absolute;z-index:2;display:none;padding:0;border:0;background:none;font-family:inherit;transform:translate(-50%,-100%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#cajaCafe.ver{display:block}
+#cajaCafe .globo{position:relative;display:flex;flex-direction:column;align-items:center;min-width:46px;padding:4px 7px 3px;background:#fffaf0;border-radius:16px;box-shadow:0 0 0 2.5px #fff,0 4px 9px #0005,inset 0 -3px 0 #f0dcb8;transform-origin:50% 100%}
+#cajaCafe .globo::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top:9px solid #fffaf0;border-bottom:0}
+#cajaCafe .pic{width:30px;height:30px}
+#cajaCafe b{font-size:12px;font-weight:800;color:var(--tinta);line-height:1.1;white-space:nowrap}
+#cajaCafe .excl{display:none;position:absolute;top:-8px;right:-8px;width:19px;height:19px;border-radius:50%;background:#e53935;color:#fff;font:800 13px/19px sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff}
+#cajaCafe.llena .excl{display:block}
+#cajaCafe.llena .globo{animation:cajaSalta 1.8s ease-in-out infinite}
+#cajaCafe.cobra .globo{animation:cajaCobra .35s ease-out}
 #costo .pic{width:16px;height:16px;vertical-align:-3px}
 /* Abajo: el panel de la herramienta (se desliza de lado) y la barra de herramientas */
 #obraAbajo{position:absolute;z-index:5;left:0;right:0;bottom:0;background:#fff8ecf7;box-shadow:0 -2px 10px #0003;border-radius:18px 18px 0 0;padding:6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));color:var(--tinta)}
