@@ -3,7 +3,7 @@
 // los fondos de css/ y lo que ya está en pantalla
 function archivosDelJuego() {
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|grama$|mar$|arena$|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa)_)/.test(id)), ...OBRA.fotosPuestas(),
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|icono_|grama$|mar$|arena$|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa)_)/.test(id)), ...OBRA.fotosPuestas(),
     'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
   const css = [];
   for (const h of document.styleSheets) {
@@ -36,6 +36,9 @@ $('icoCarita').innerHTML = pic('icono_carita', '😊');
 $('icoEnergia').innerHTML = pic('icono_energia', '⚡');
 $('icoMoneda').innerHTML = pic('icono_moneda', '🪙');
 $('icoDiamante').innerHTML = pic('icono_diamante', '💎');
+$('felizChip').querySelector('.ico').innerHTML = icono('confeti');   // v3.14: íconos 3D en lo que está fijo en index.html
+$('construirBtn').innerHTML = icono('martillo') + 'Construir';
+$('bDeshacer').innerHTML = icono('deshacer'); $('bListo').innerHTML = icono('poner');
 dibujar(); medir(); pintarPerroBtn();
 $('tareasBtn').innerHTML = pic('icono_tareas', '📋') + '<small>Tareas</small>';
 $('modoBtn').innerHTML = pic('boton_taladro', '🛠️');

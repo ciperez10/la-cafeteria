@@ -69,13 +69,13 @@ function servir(k) {
   // Cada pedido da sus gotas 💧 para el minijuego (1 a 3 según lo difícil, vuelan a su botón)
   const gotas = S.nivel >= MINI_DESDE ? (p.gotas || p.items.length) : 0;
   if (gotas) { miniActual(); S.gotas = (S.gotas || 0) + gotas;
-    if (band) vuela(picEmo('💧'), band, $('tarjMini').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
+    if (band) vuela(icono('gota'), band, $('tarjMini').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
       .then(() => { const b = $('tarjMini'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }); }
   // Reseñas 😊: vuelan al botón de la carita y llenan la ronda
   const res = S.nivel >= RESENA_DESDE ? p.resenas || 0 : 0;
   if (res) sumarResenas(res, band);
   S.pedidos[k] = null; saliendo[k] = p.q;
-  SON.sirve(); aviso(`¡Gracias! +${p.monedas} ${monedaT()}${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}${res ? ` +${res} 😊` : ''}${propina}`);
+  SON.sirve(); aviso(`¡Gracias! +${p.monedas} ${monedaT()}${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} ${iconoT('gota')}` : ''}${res ? ` +${res} 😊` : ''}${propina}`);
   contar('servir'); contar('monedas', p.monedas); sumarLogro('pedidos');
   sumarXP(p.xp);
   guia('sirve');

@@ -19,15 +19,15 @@ function herrDeTarea(t) {
 function abrirTareas() {
   const t = tareaActual();
   let cuerpo;
-  if (!t) cuerpo = '<div class="nota">¡Hiciste todas las tareas! 🎉<br>Sigue construyendo tu cafetería a tu gusto.</div>';
+  if (!t) cuerpo = `<div class="nota">¡Hiciste todas las tareas! ${iconoT('confeti')}<br>Sigue construyendo tu cafetería a tu gusto.</div>`;
   else {
     const cl = CLIENTES.find(c => c.id === t.quien), p = progresoTarea(t), abre = (t.abre || []).map(id => MUEBLES[id].nombre).join(', ');
     cuerpo = `<div class="pide"><div class="retrato">${pic(cl.id, cl.emo)}</div><div class="globo">${t.dice}</div></div>
       <div class="lleva">${p.partes.map(([n, hay, falta]) => `<div class="${hay >= falta ? 'ok' : ''}"><span>${hay >= falta ? '✅' : '⬜'} ${n}</span><b>${hay}/${falta}</b></div>`).join('')}</div>
       <div class="seccion">Premios:</div>
       <div class="grilla"><div class="paso prod">${xpIco()}<b class="pct">+${t.xp}</b></div><div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+${t.diamantes || 2}</b></div>${t.premios.map(id => `<div class="paso prod">${pic(id, ESPECIALES[id].emo)}<div class="n">${ESPECIALES[id].nombre}</div></div>`).join('')}</div>
-      ${abre ? `<div class="nota">🔓 Se abre en Muebles: <b>${abre}</b></div>` : ''}
-      ${p.lista ? '<button class="hacer">¡Listo! Cobrar</button>' : `<button class="hacer construir">🔨 Construir</button>
+      ${abre ? `<div class="nota">${iconoT('abierto')} Se abre en Muebles: <b>${abre}</b></div>` : ''}
+      ${p.lista ? '<button class="hacer">¡Listo! Cobrar</button>' : `<button class="hacer construir">${iconoT('martillo')} Construir</button>
         <div class="nota">Necesitas unas ${t.cuesta} ${monedaT()}${S.monedas < t.cuesta ? `; te faltan ${t.cuesta - S.monedas}. Gánalas sirviendo pedidos` : ''}.</div>`}`;
   }
   const barra = Array.from({ length: TAREAS_POR_DIA }, (_, k) => `<i class="${k < S.diaProg ? 'lleno' : ''}"></i>`).join('');
@@ -52,6 +52,6 @@ function hacerTarea() {
   const abre = (t.abre || []).map(id => MUEBLES[id].nombre).join(', ');
   $('panel').classList.remove('ver');
   chispas(-1, r); xpVuela(r); SON.nivel(); sumarXP(t.xp); guardar(); dibujar(); dibujarCafe();
-  aviso(`¡${t.que}: listo! ✨${extra}${abre ? `<br>🔓 Nuevo en Muebles: ${abre}` : ''}<br>Tus premios están en la caja 🎁`);
+  aviso(`¡${t.que}: listo! ✨${extra}${abre ? `<br>${iconoT('abierto')} Nuevo en Muebles: ${abre}` : ''}<br>Tus premios están en la caja 🎁`);
   setTimeout(mostrarPremio, 900);
 }

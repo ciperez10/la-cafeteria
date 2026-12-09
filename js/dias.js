@@ -16,11 +16,11 @@ function darPremio(r) {
 }
 // Los dibujitos de un premio con su cantidad: [[html, cantidad], …]
 const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.energia], r.monedas && [pic('icono_moneda', '🪙'), '+' + r.monedas],
-  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [picEmo('💧'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.feliz && ['<span class="pic"><span class="emo">🎉</span></span>', '']].filter(Boolean);
+  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [icono('gota'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.feliz && [icono('confeti'), '']].filter(Boolean);
 // Qué es cada uno de picsPremio (mismo orden): adónde vuela al recogerlo
 const tiposPremio = r => [r.energia && 'energia', r.monedas && 'monedas', r.diamantes && 'diamantes', r.gotas && 'gotas', r.id && 'regalo', r.feliz && 'feliz'].filter(Boolean);
-const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} ${monedaT()}`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} 💧`,
-  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.feliz && `hora feliz 🎉`].filter(Boolean).join(' · ');
+const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} ${monedaT()}`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} ${iconoT('gota')}`,
+  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.feliz && `hora feliz ${iconoT('confeti')}`].filter(Boolean).join(' · ');
 // Un aviso que espera a que se vaya el que está en pantalla
 const avisoLuego = (t, son) => setTimeout(() => { aviso(t); son && son(); }, Math.max(0, avisoHasta - Date.now()) + 150);
 
@@ -58,7 +58,7 @@ function abrirMetas() {
     <div class="sub">Metas nuevas en ${faltaManana()}</div>
     <div class="estrellas5">${[0, 1, 2, 3, 4].map(k => `<span class="${k < est ? 'on' : ''}">★</span>`).join('')}</div>${filas}
     <div class="cofreMetas${todas && !m.cofre ? '' : ' no'}">${pic(COFRE_METAS.id, '🧰')}<div><b>${m.cofre ? '¡Ya abriste el cofre de hoy!' : 'Cofre del día'}</b>${m.cofre ? 'Mañana hay metas nuevas.'
-      : `Junta las 5 estrellas: trae ${textoPremio(ESPECIALES[COFRE_METAS.id].trae)} y ${FELIZ_MINUTOS} min de hora feliz 🎉`}</div><button class="cobrar" data-cofre="1">¡Abrir!</button></div></div>`;
+      : `Junta las 5 estrellas: trae ${textoPremio(ESPECIALES[COFRE_METAS.id].trae)} y ${FELIZ_MINUTOS} min de hora feliz ${iconoT('confeti')}`}</div><button class="cobrar" data-cofre="1">¡Abrir!</button></div></div>`;
   $('panel').classList.add('ver');
 }
 $('tarjMetas').addEventListener('click', () => { SON.toc(); abrirMetas(); });
@@ -83,7 +83,7 @@ function abrirRacha() {
   const tipos = tiposPremio(r), grandes = picsPremio(r).map(([h, n], k) => `<span class="gp" data-t="${tipos[k]}" style="--k:${k}">${h}${n ? `<b>${n}</b>` : ''}</span>`).join('');
   const confeti = Array.from({ length: 22 }, (_, k) => `<i style="left:${(k * 37 + 7) % 100}%;--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--t:${(k % 7) * .09}s;--d:${1.3 + (k % 5) * .18}s"></i>`).join('');
   $('panel').innerHTML = `<div class="caja rachaV"><div class="confeti">${confeti}</div><h2>¡Regalo del día ${d}!</h2>
-    <div class="sub">${d > 1 ? `¡Llevas ${d} días seguidos! 🔥 Vuelve mañana por el siguiente` : 'Entra cada día seguido: los regalos crecen hasta el día 7'}</div>
+    <div class="sub">${d > 1 ? `¡Llevas ${d} días seguidos! ${iconoT('llamita')} Vuelve mañana por el siguiente` : 'Entra cada día seguido: los regalos crecen hasta el día 7'}</div>
     <div class="regaloHoy"><div class="rayos"></div><div class="gps">${grandes}</div></div>
     <div class="racha">${cajas}</div>
     ${r.id ? '<div class="nota">Lo que no es energía, monedas o diamantes va a tu caja de regalos 🎁</div>' : ''}
@@ -135,7 +135,7 @@ function letreroLogro(texto, diamantes, titulo = '¡Logro cumplido!') {
 function siguienteLogro() {
   const x = filaLogros[0]; if (!x) return;
   const el = document.createElement('div'); el.className = 'logro';
-  el.innerHTML = `<span class="copa">🏆</span><span class="tx"><small>${x.titulo}</small>${x.texto}</span><span class="dm">+${x.diamantes}${pic('icono_diamante', '💎')}</span>`;
+  el.innerHTML = `<span class="copa">${icono('copa')}</span><span class="tx"><small>${x.titulo}</small>${x.texto}</span><span class="dm">+${x.diamantes}${pic('icono_diamante', '💎')}</span>`;
   $('app').appendChild(el); SON.une();
   setTimeout(() => {
     const ico = $('icoDiamante'), dm = el.querySelector('.dm .pic');
@@ -173,7 +173,7 @@ function abrirSinEnergia(falta = 1) {
     <div class="sub">${falta > 1 ? `El turbo x${falta} gasta ${falta} ⚡ por toque y tienes ${S.energia}.<br>` : ''}+1 ⚡ en ${Math.floor(sg / 60)}:${String(sg % 60).padStart(2, '0')} · se llena en ${llena}</div>
     <div class="sinE">${arts}</div>
     ${falta > 1 ? '<button class="ajuste" data-sinturbo="1">Apagar el turbo</button>' : ''}
-    <div class="nota">También ganas energía con las metas del día ★, el regalo diario y la hora feliz 🎉</div></div>`;
+    <div class="nota">También ganas energía con las metas del día ★, el regalo diario y la hora feliz ${iconoT('confeti')}</div></div>`;
   $('panel').classList.add('ver');
 }
 
@@ -191,7 +191,7 @@ $('panel').addEventListener('click', e => {
     const m = metasDeHoy(); if (m.cofre || !m.lista.every(x => x.cobrada)) return;
     const r = f.getBoundingClientRect();
     m.cofre = true; darPremio(COFRE_METAS); SON.cofre(); $('panel').classList.remove('ver'); dibujar(); chispas(-1, r);
-    return aviso('¡Cofre del día! 🎁 Está en tu caja de regalos<br>¡Empezó la hora feliz! 🎉<br>Cada pedido te da energía');
+    return aviso(`¡Cofre del día! 🎁 Está en tu caja de regalos<br>¡Empezó la hora feliz! ${iconoT('confeti')}<br>Cada pedido te da energía`);
   }
   if (e.target.closest('[data-racha]')) return recogerRacha();
   if (e.target.closest('[data-sinturbo]')) { S.turbo = 1; $('panel').classList.remove('ver'); SON.toc(); dibujar(); return aviso('Turbo apagado<br>Cada toque gasta 1 ⚡'); }

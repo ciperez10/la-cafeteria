@@ -64,7 +64,7 @@ function usarEspecial(i) {
   else if (e.diamantes) { S.diamantes += e.diamantes; recursoVuela('diamantes', e.diamantes, r0); SON.monedas(); }
   else if (e.monedas) { S.monedas += e.monedas; recursoVuela('monedas', e.monedas, r0); SON.monedas(); }
   else if (esCofre(o)) {
-    if (!o.listo) { o.listo = Date.now() + e.segundos * 1000; SON.toc(); aviso('El cofre se está abriendo ⏳'); return dibujar(); }
+    if (!o.listo) { o.listo = Date.now() + e.segundos * 1000; SON.toc(); aviso(`El cofre se está abriendo ${iconoT('reloj_arena')}`); return dibujar(); }
     if (Date.now() < o.listo) {
       // Se puede abrir ya pagando diamantes: 1 por cada minuto que falta (tocar dos veces)
       const costo = Math.max(1, Math.ceil((o.listo - Date.now()) / 60000));
@@ -189,7 +189,7 @@ function vender() {
   const pago = precioVenta(o);
   S.monedas += pago; S.b[i] = null; S.sel = -1; ultimaVenta = { i, o, pago };
   SON.monedas(); dibujar();
-  $('deshacer').innerHTML = `<span>Vendido: +${pago} ${monedaT()}</span><button>↩️ Deshacer</button>`;
+  $('deshacer').innerHTML = `<span>Vendido: +${pago} ${monedaT()}</span><button>${iconoT('deshacer')} Deshacer</button>`;
   $('deshacer').classList.add('ver'); clearTimeout(tVenta);
   tVenta = setTimeout(() => { $('deshacer').classList.remove('ver'); ultimaVenta = null; }, 5000);
 }

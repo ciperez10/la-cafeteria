@@ -27,6 +27,13 @@ const monedaT = () => pic('icono_moneda', '🪙', 'enTexto');
 const xpIco = (cls = '') => `<span class="pic xpIco ${cls}">${estrellaSVG}</span>`;
 const xpT = () => xpIco('enTexto');
 const caritaT = () => pic('icono_carita', '😊', 'enTexto');
+// Íconos 3D de la interfaz (v3.14): icono('gota') es el dibujo imagenes/icono_gota; si no llega, se ve su emoji. iconoT: dentro de un texto
+const ICONOS = { martillo: '🔨', mano: '✋', ladrillos: '🧱', sofa: '🛋️', escoba: '🧹', encanto: '✨', silla: '🪑', deshacer: '↶', poner: '✓',
+  girar: '↻', paleta: '🎨', papelera: '🗑️', cartel: '🏷️', gota: '💧', bolso: '🎒', libro: '📖', llave: '🔑', copa: '🏆', llamita: '🔥',
+  ticket: '🎟️', prisa: '⏰', reloj_arena: '⏳', cronometro: '⏱️', candado: '🔒', abierto: '🔓', nube: '☁️', lapiz: '✏️', sonido: '🔊',
+  mudo: '🔇', confeti: '🎉' };
+const icono = (n, cls = '') => pic('icono_' + n, ICONOS[n], cls);
+const iconoT = n => icono(n, 'enTexto');
 function datos(o) {
   if (!o) return null;
   if (o.t === 'obj') { const [n, e] = CADENAS[o.c].niveles[o.l - 1]; return { id: `${o.c}_${o.l}`, nombre: n, emo: e }; }

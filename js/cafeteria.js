@@ -536,7 +536,7 @@ const OBRA = (() => {
       else {
         poly(pts, g || '#76ad5b'); if (g) poly(pts, 'rgba(35,70,25,.12)');                                    // en venta, un poco más oscuro
         c.setLineDash([6, 5]); poly(pts, null, 'rgba(255,255,255,.55)'); c.setLineDash([]);
-        if (etiquetas && vecina(k, f)) etiquetas.push([...P(u0 + PAR / 2, v0 + PAR / 2), `🏷️ ${precioTerreno()}`, k, f]);
+        if (etiquetas && vecina(k, f)) etiquetas.push([...P(u0 + PAR / 2, v0 + PAR / 2), String(precioTerreno()), k, f]);
       }
     }
   }
@@ -644,13 +644,24 @@ const OBRA = (() => {
     }
     if (abre && herr) { const bien = !porQueNoAbre(abre); poly(golpePared(abre.clave), bien ? 'rgba(90,200,120,.3)' : 'rgba(230,80,80,.35)', bien ? '#2e9a52' : '#c0392b'); }
     if (sel != null && porN[sel]) { c.setLineDash([5 / cam.z, 4 / cam.z]); c.lineWidth = 2.5 / cam.z; c.strokeStyle = '#ffb300'; const pol = golpeCosa(porN[sel]); c.beginPath(); pol.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.stroke(); c.setLineDash([]); }
-    // Letreros de los terrenos (a tamaño de pantalla)
+    // Letreros de los terrenos (a tamaño de pantalla). v3.14: el cartel 3D clavado en el terreno, con el precio escrito en su tabla
     letra = letra || getComputedStyle(document.body).fontFamily;
-    c.setTransform(K, 0, 0, K, 0, 0); c.font = `600 14px ${letra}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.setTransform(K, 0, 0, K, 0, 0); c.textBaseline = 'middle';
     letreros = [];
-    for (const [wx, wy, txt, k, f] of etiquetas) {
-      const mon = imgMoneda(), tw = c.measureText(txt).width, x = wx * cam.z + cam.x, y = wy * cam.z + cam.y, w = tw + 18 + (mon ? 22 : c.measureText(' 🪙').width);
-      letreros.push({ x, y, w, k, f });
+    const cartel = imgCartel();
+    for (const [wx, wy, precio, k, f] of etiquetas) {
+      const mon = imgMoneda(), x = wx * cam.z + cam.x, y = wy * cam.z + cam.y;
+      if (cartel && mon) {   // la tabla va del 13 % al 56 % del alto del dibujo y casi de lado a lado; lo escrito ocupa el 70 % del ancho
+        c.font = `700 15px ${letra}`; const tw = c.measureText(precio).width, L = Math.max(64, (tw + 21) / .7), x0 = x - (tw + 21) / 2;
+        c.drawImage(cartel, x - L / 2, y - .343 * L, L, L);
+        c.textAlign = 'left'; c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = '#8a4a12'; c.strokeText(precio, x0, y + 1);
+        c.fillStyle = '#fff'; c.fillText(precio, x0, y + 1); c.drawImage(mon, x0 + tw + 3, y - 9, 18, 18);
+        letreros.push({ x, y: y + .157 * L, w: .84 * L, h: L, k, f });
+        continue;
+      }
+      c.font = `600 14px ${letra}`; c.textAlign = 'center';   // sin el dibujo (todavía no llega): la etiqueta de antes
+      const txt = `🏷️ ${precio}`, tw = c.measureText(txt).width, w = tw + 18 + (mon ? 22 : c.measureText(' 🪙').width);
+      letreros.push({ x, y, w, h: 30, k, f });
       c.fillStyle = 'rgba(255,248,236,.95)'; c.beginPath();
       if (c.roundRect) c.roundRect(x - w / 2, y - 13, w, 26, 13); else c.rect(x - w / 2, y - 13, w, 26);
       c.fill();
@@ -659,6 +670,11 @@ const OBRA = (() => {
     }
     tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) pedir();
     else if (!quieto()) setTimeout(pedir, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
+  }
+  let cartelImg = null;   // el cartel 3D de los terrenos (v3.14)
+  function imgCartel() {
+    if (!cartelImg) { cartelImg = new Image(); cartelImg.onload = pedir; cartelImg.src = archivoDe('icono_cartel'); }
+    return cartelImg.complete && cartelImg.naturalWidth ? cartelImg : null;
   }
   let monImg = null;   // la moneda del juego para los letreros del canvas
   function imgMoneda() {
@@ -726,7 +742,7 @@ const OBRA = (() => {
   }
   burbuja.addEventListener('click', () => {
     al(); const n = enCaja(), t = topeCaja();
-    if (!n) { SON.toc(); aviso(`La caja se llena sola: ${t} ${monedaT()} cada ${CAJA_CAFE.horas} horas.<br>Más asientos 🪑, más monedas.`); return; }
+    if (!n) { SON.toc(); aviso(`La caja se llena sola: ${t} ${monedaT()} cada ${CAJA_CAFE.horas} horas.<br>Más asientos ${iconoT('silla')}, más monedas.`); return; }
     E.cajaT = n >= t ? Date.now() : E.cajaT + n * msMoneda();   // si estaba llena, el tiempo de más no cuenta
     S.monedas += n; SON.monedas(); recursoVuela('monedas', n, burbuja.querySelector('.pic').getBoundingClientRect());
     burbuja.classList.remove('cobra'); void burbuja.offsetWidth; burbuja.classList.add('cobra');
@@ -782,7 +798,7 @@ const OBRA = (() => {
     if (mias.has(kf) || !vecina(k, f)) return;
     empezar(); if (!pagar(precioTerreno())) return terminar();
     $('panel').classList.remove('ver');
-    E.parcelas.push(kf); E.compras++; terminar(); SON.une(); aviso('¡El terreno es tuyo! 🎉');
+    E.parcelas.push(kf); E.compras++; terminar(); SON.une(); aviso(`¡El terreno es tuyo! ${iconoT('confeti')}`);
   }
 
   // ---------- Toques: un dedo usa la herramienta (o pasea); dos dedos mueven y acercan ----------
@@ -933,7 +949,7 @@ const OBRA = (() => {
       const [x, y] = aPantalla(...centroPared(clave), 1), d = Math.hypot(x - cx, y - cy) + (porQueNoAbre({ a, clave, de: null }) ? 1e6 : 0);
       if (d < md) { md = d; mejor = clave; }
     }
-    if (!mejor) { aviso('Primero levanta una pared 🧱'); return; }
+    if (!mejor) { aviso(`Primero levanta una pared ${iconoT('ladrillos')}`); return; }
     abre = { a, e: 0, clave: mejor, de: null }; pedir();
   }
   function quita(clave) { const w = E.paredes[clave]; if (!w) return; if (colgado(clave)) { aviso('Primero quita lo que está colgado en esa pared'); return; } delete E.paredes[clave]; cobrar(PRECIO_OBRA.pared + (w.a ? PRECIO_OBRA[w.a] : 0)); rehacer(); pedir(); }
@@ -986,7 +1002,7 @@ const OBRA = (() => {
     if (fant) { if (toque && !agarre) ponerFantasma(x, y, true); agarre = null; pedir(); return; }
     if (abre) { if (toque && !agarre) llevarAbre(x, y); agarre = null; pedir(); return; }
     if (!herr) { if (toque && golpe(x, y, ['perro'])) { SON.toc(); abrirPerro(); } return; }   // mirando: tocar al perrito abre su Tamagotchi
-    const t = toque && letreros.find(l => Math.abs(x - l.x) <= l.w / 2 && Math.abs(y - l.y) <= 15);   // el 🏷️ de un terreno se toca con cualquier herramienta
+    const t = toque && letreros.find(l => Math.abs(x - l.x) <= l.w / 2 && Math.abs(y - l.y) <= l.h / 2);   // el cartel de un terreno se toca con cualquier herramienta
     if (t) { arrastre = null; if (foto) terminar(); preguntarTerreno(t.k, t.f); pedir(); return; }
     if (herr === 'piso' && arrastre) { const r = arrastre.rect; arrastre = null; ponerPiso(r); }
     else if (herr === 'pared' && arrastre) {
@@ -1051,11 +1067,11 @@ const OBRA = (() => {
   // v3.03: cuatro herramientas. Obra junta Pared, Puertas, Pintar y Piso: primero salen esas cuatro (como las categorías de Muebles)
   // y al tocar una, sus tarjetas con ‹ para volver. Por dentro `herr` sigue siendo la de esa parte ('pared', 'puertas', 'pintar' o 'piso');
   // 'obra' es cuando se ven las cuatro (ahí, como con Mirar, se pasea y se toca un mueble o una puerta para moverlo)
-  const HERR = [['mirar', '✋', 'Mirar'], ['obra', '🧱', 'Obra'], ['muebles', '🛋️', 'Muebles'], ['quitar', '🧹', 'Quitar']];
+  const HERR = [['mirar', 'mano', 'Mirar'], ['obra', 'ladrillos', 'Obra'], ['muebles', 'sofa', 'Muebles'], ['quitar', 'escoba', 'Quitar']];   // v3.14: íconos 3D
   const PARTES_OBRA = [['pared', 'Pared', 'ac:crema'], ['puertas', 'Puertas y ventanas', 'ab:ventana'], ['pintar', 'Pintura', 'ac:coral'], ['piso', 'Piso', 'pi:madera']];
   const deObra = h => h === 'obra' || PARTES_OBRA.some(x => x[0] === h);
   const PISTAS = {
-    mirar: 'Arrastra para pasear · dos dedos para acercar · toca un mueble para cambiarlo · toca un 🏷️ para comprar terreno',
+    mirar: `Arrastra para pasear · dos dedos para acercar · toca un mueble para cambiarlo · toca un ${iconoT('cartel')} para comprar terreno`,
     pared: `Arrastra por las rayas para levantar paredes (${PRECIO_OBRA.pared} ${monedaT()} el metro)`,
     quitar: 'Toca un mueble, una pared o el piso para quitarlo · arrastra para quitar varios',
   };
@@ -1067,7 +1083,7 @@ const OBRA = (() => {
   { const hay = new Set(CATS.flatMap(x => x.ids)), resto = Object.keys(MUEBLES).filter(id => !hay.has(id)); if (resto.length) (CATS.find(x => x.id === 'deco') || CATS[0]).ids.push(...resto); }
   function pintarArriba() {
     const pct = Math.min(ENCANTO_MAX, encanto);
-    $('cEncanto').innerHTML = `✨ ${encanto}<small>+${pct} %</small>`; $('cAsientos').textContent = `🪑 ${asientos.length}`;
+    $('cEncanto').innerHTML = `${iconoT('encanto')} ${encanto}<small>+${pct} %</small>`; $('cAsientos').innerHTML = `${iconoT('silla')} ${asientos.length}`;
     $('bDeshacer').disabled = !pila.length;
     const t = tareaActual(), b = $('obraTarea');
     b.hidden = !t;
@@ -1083,7 +1099,7 @@ const OBRA = (() => {
     const t = tareaActual();
     if (t && avisada !== S.tarea && progresoTarea(t).lista) { avisada = S.tarea; SON.une(); aviso(`✅ ¡Tarea lista: ${t.que}!<br>Toca 📋 arriba para cobrar tu premio`); }
   }
-  $('obraHerr').innerHTML = HERR.map(([id, i, t]) => `<button data-h="${id}"><span class="i">${i}</span><span class="t">${t}</span></button>`).join('');
+  $('obraHerr').innerHTML = HERR.map(([id, i, t]) => `<button data-h="${id}"><span class="i">${icono(i)}</span><span class="t">${t}</span></button>`).join('');
   // Botón de las paredes (v3.08): cada toque pasa a la siguiente vista y cambia su dibujo (un cuartico con las paredes así; dibujo propio)
   function iconoParedes(m) {
     const ab = m === 'abajo' ? 4 : 13, fr = m === 'arriba' ? 13 : 4, L = [5, 27], T = [20, 19.5], R = [35, 27], B = [20, 34.5];
@@ -1104,8 +1120,8 @@ const OBRA = (() => {
     for (const b of $('obraHerr').children) b.classList.toggle('si', b.dataset.h === (deObra(h) ? 'obra' : h));
     pintarPanel(); pedir();
     // Cómo se quita o se cambia lo que ya está puesto (una vez por visita)
-    if (h === 'muebles' && E.cosas.length && !dijoQuitar) { dijoQuitar = true; aviso('Toca un mueble que ya pusiste<br>para moverlo, girarlo o quitarlo 🗑️'); }
-    if (h === 'puertas' && Object.values(E.paredes).some(w => w.a) && !dijoPuerta) { dijoPuerta = true; aviso('Toca una puerta o ventana que ya pusiste<br>para moverla o quitarla 🗑️'); }
+    if (h === 'muebles' && E.cosas.length && !dijoQuitar) { dijoQuitar = true; aviso(`Toca un mueble que ya pusiste<br>para moverlo, girarlo o quitarlo ${iconoT('papelera')}`); }
+    if (h === 'puertas' && Object.values(E.paredes).some(w => w.a) && !dijoPuerta) { dijoPuerta = true; aviso(`Toca una puerta o ventana que ya pusiste<br>para moverla o quitarla ${iconoT('papelera')}`); }
   }
   const NOMBRE_ABRE = { puerta: 'Puerta', ventana: 'Ventana', ventanal: 'Ventanal' };
   function pintarPanel() {
@@ -1118,7 +1134,7 @@ const OBRA = (() => {
     if (fant || (sel != null && porN[sel])) {   // los botones van en el anillo, alrededor del mueble; abajo, su nombre y qué hacer
       const k = fant || porN[sel], d = MUEBLES[k.id];
       p.innerHTML = `<span class="nombre">${d.nombre}</span>` + (fant && !fant.n ? `<span class="precio">${mo(d.precio)}</span>` : '') +
-        (d.encanto ? `<span class="encanto">✨ ${d.encanto}</span>` : '') +
+        (d.encanto ? `<span class="encanto">${iconoT('encanto')} ${d.encanto}</span>` : '') +
         `<span class="pista">${fant ? 'Arrastra para moverlo · <b>✓</b> para dejarlo ahí' : 'Tiene algo encima: quítalo para moverlo'}</span>`;
       return;
     }
@@ -1149,7 +1165,7 @@ const OBRA = (() => {
       else p.innerHTML = `<button class="volver" data-cat="" title="Volver a las categorías"><b>‹</b><span>${cat.nombre}</span></button>` +
         cat.ids.slice().sort((a, b) => abierto(b) - abierto(a)).map(id => { const d = MUEBLES[id], si = abierto(id);
           return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas>` +
-            (d.encanto ? `<i class="enc">✨${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${si ? mo(d.precio) : `🔒 Tarea ${tareaQueAbre(id) + 1}`}</span></button>`; }).join('');
+            (d.encanto ? `<i class="enc">${iconoT('encanto')}${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${si ? mo(d.precio) : `${iconoT('candado')} Tarea ${tareaQueAbre(id) + 1}`}</span></button>`; }).join('');
     } else p.innerHTML = `<span class="pista">${PISTAS[herr] || ''}</span>`;
     p.querySelectorAll('canvas').forEach(miniatura);
   }
@@ -1195,7 +1211,7 @@ const OBRA = (() => {
     else if ('cat' in b.dataset) { opcion.cat = b.dataset.cat || null; pintarPanel(); $('obraPanel').scrollLeft = 0; }
     else if (b.dataset.mu) {   // elegir un mueble: aparece en el sitio libre más cercano al medio de la pantalla, para arrastrarlo
       const id = b.dataset.mu;
-      if (!abierto(id)) { const k = tareaQueAbre(id); aviso(`🔒 Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
+      if (!abierto(id)) { const k = tareaQueAbre(id); aviso(`${iconoT('candado')} Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
       opcion.mueble = id; sel = null;
       fant = { id, g: 0, e: 0, u: 0, v: 0 };
       const dedo = conDedo; conDedo = false; ponerFantasma(ancho / 2, (alto - $('obraAbajo').offsetHeight) / 2 + 20); conDedo = dedo; buscarSitio(fant);
@@ -1283,11 +1299,11 @@ const OBRA = (() => {
     if (clave !== anilloClave) {   // los botones se arman solo cuando cambia lo que se muestra (no en cada cuadro)
       anilloClave = clave;
       const e = m ? m.e : k.e || 0, quita = m ? !!m.de : !mueve || fant.n, vale = m ? PRECIO_OBRA[m.a] : d.precio;
-      el.innerHTML = '<i class="aro"></i>' + (mueve ? `<button class="b si" data-a="poner" title="${m ? 'Ponerla' : 'Ponerlo'} ahí">✓</button>` : '') +
+      el.innerHTML = '<i class="aro"></i>' + (mueve ? `<button class="b si" data-a="poner" title="${m ? 'Ponerla' : 'Ponerlo'} ahí">${icono('poner')}</button>` : '') +
         `<button class="b no" data-a="${mueve ? 'listo' : 'soltar'}" title="${mueve ? (m ? 'No ponerla' : 'No ponerlo') : 'Listo'}">✕</button>` +
-        (n > 1 ? `<button class="b color" data-a="${mueve ? 'color' : 'colorSel'}" title="Cambiar el color">🎨<i>${e + 1}/${n}</i></button>` : '') +
-        (quita ? `<button class="b quita" data-a="vender" title="${m ? 'Quitarla' : 'Quitarlo'} (te devuelve ${vale} monedas)">🗑️</button>` : '') +
-        (gira ? '<button class="b gira" data-a="girar" title="Girarlo">↻</button>' : '');
+        (n > 1 ? `<button class="b color" data-a="${mueve ? 'color' : 'colorSel'}" title="Cambiar el color">${icono('paleta')}<i>${e + 1}/${n}</i></button>` : '') +
+        (quita ? `<button class="b quita" data-a="vender" title="${m ? 'Quitarla' : 'Quitarlo'} (te devuelve ${vale} monedas)">${icono('papelera')}</button>` : '') +
+        (gira ? `<button class="b gira" data-a="girar" title="Girarlo">${icono('girar')}</button>` : '');
       el.hidden = false;
     }
     el.classList.toggle('mueve', !!(mueve && gesto && gesto.tipo === 'uno'));   // mientras se arrastra, casi no se ve
@@ -1361,15 +1377,15 @@ const OBRA = (() => {
     }
     if (!E.intro) {   // la primera vez: cómo se construye (y, si venía de las tareas viejas, las monedas que se le devolvieron)
       E.intro = 1; guardar();
-      $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>🔨 ¡A construir!</h2>
+      $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>${iconoT('martillo')} ¡A construir!</h2>
         <div class="sub">Ahora la cafetería la armas tú, con tus monedas.</div>
         <div class="nota" style="text-align:left;line-height:1.4">
-        🛋️ <b>Muebles:</b> pon el mostrador, la caja, mesas y sillas. Los clientes se sientan en las sillas que miran a una mesa.<br>
-        🧱 Levanta paredes, pon puertas y ventanas, pinta y cambia el piso. Toca un 🏷️ para comprar más terreno.<br>
-        ✨ Lo lindo suma <b>encanto</b>: cada punto es 1 % más de monedas en los pedidos (hasta ${ENCANTO_MAX} %).<br>
+        ${iconoT('sofa')} <b>Muebles:</b> pon el mostrador, la caja, mesas y sillas. Los clientes se sientan en las sillas que miran a una mesa.<br>
+        ${iconoT('ladrillos')} Levanta paredes, pon puertas y ventanas, pinta y cambia el piso. Toca un ${iconoT('cartel')} para comprar más terreno.<br>
+        ${iconoT('encanto')} Lo lindo suma <b>encanto</b>: cada punto es 1 % más de monedas en los pedidos (hasta ${ENCANTO_MAX} %).<br>
         📋 Las tareas te dicen qué construir y te dan premios.<br>
         ${E.devuelto ? `${monedaT()} Te devolví las <b>${E.devuelto}</b> monedas de los adornos que ya habías puesto, para que la armes a tu gusto.<br>` : ''}
-        Toca <b>✓</b> arriba cuando termines.</div><button class="hacer" data-cerrar="1">¡A construir!</button></div>`;
+        Toca ${iconoT('poner')} arriba cuando termines.</div><button class="hacer" data-cerrar="1">¡A construir!</button></div>`;
       $('panel').classList.add('ver'); $('construirBtn').classList.remove('nuevo');
     }
   }

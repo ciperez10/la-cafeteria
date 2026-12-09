@@ -21,7 +21,7 @@ function cosasParaPedidos(cant) {
 let premioVisto = null;  // lo que se mostró en la ventana: es lo mismo que se cobra
 function abrirResenas() {
   const R = S.res, m = RESENA_META(R.r), llena = R.n >= m, pct = Math.min(100, Math.round(100 * R.n / m));
-  const sup = superActiva() ? `<div class="superR">${picEmo('⏱️')}<div><b>¡Súper reseñas!</b>Llénala en ${tiempoCorto(R.sup - Date.now())} y el premio trae 60 % más.</div></div>`
+  const sup = superActiva() ? `<div class="superR">${icono('cronometro')}<div><b>¡Súper reseñas!</b>Llénala en ${tiempoCorto(R.sup - Date.now())} y el premio trae 60 % más.</div></div>`
     : R.supOk ? `<div class="superR">${picEmo('🌟')}<div><b>¡La llenaste a tiempo!</b>Tu premio trae 60 % más.</div></div>` : '';
   const barra = `<div class="barraRes">${llena ? caritaRie() : pic('icono_carita', '😊')}<div class="barraR"><i style="width:${pct}%"></i><b>${Math.min(R.n, m)}/${m}</b></div>${pic('regalo_1', '🎁')}${llena ? '<i class="excl">!</i>' : ''}</div>`;
   let cuerpo;

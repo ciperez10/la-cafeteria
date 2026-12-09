@@ -76,7 +76,7 @@ function abrirPerro() {
   if (!S.mascota) return abrirAdopcion();
   horasPerro(); guardar();
   $('panel').innerHTML = `<div class="caja perroV"><button class="cerrar" title="Cerrar">✕</button>
-    <h2 class="perroNom"><span></span><button class="editar" title="Cambiar el nombre">✏️</button></h2>
+    <h2 class="perroNom"><span></span><button class="editar" title="Cambiar el nombre">${icono('lapiz')}</button></h2>
     <div class="tama"><div class="tamaPant" title="Acarícialo"><div class="perroFig"></div></div><div class="tamaBotones"><i></i><i></i><i></i></div></div>
     <p class="pista">Toca la pantalla para acariciarlo · ${MASCOTA.carinoEnergia} ${pic('icono_energia', '⚡', 'enTexto')} cada caricia</p>
     <div class="pronto">${PRONTO_PERRO.map(([id, emo, nom]) => `<button data-pronto="${nom}">${pic(id, emo)}<b>${nom}</b><i>Pronto</i></button>`).join('')}</div>
@@ -143,7 +143,7 @@ function cambiarNombrePerro() {
 function guardarNombrePerro() {
   const n = ($('nombrePerro')?.value || '').trim(); if (n) S.mascota.nombre = n;
   guardar(); const h = $('panel').querySelector('.perroNom');
-  h.innerHTML = '<span></span><button class="editar" title="Cambiar el nombre">✏️</button>'; refrescarPerro();
+  h.innerHTML = `<span></span><button class="editar" title="Cambiar el nombre">${icono('lapiz')}</button>`; refrescarPerro();
 }
 // El botón del Tamagotchi en la cafetería: el perrito en su pantallita; «!» si está triste
 function pintarPerroBtn() {

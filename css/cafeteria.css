@@ -19,6 +19,7 @@
 /* Botón de construir: abajo, en medio. Brinca hasta que se usa la primera vez */
 #construirBtn{position:relative;align-self:center;display:flex;align-items:center;gap:6px;height:54px;padding:0 18px 0 12px;border:3px solid #fff;border-radius:20px;background:linear-gradient(#ffc27a,#f07c3a);color:#fff;font-size:21px;font-weight:700;-webkit-text-stroke:1px #a84a14;paint-order:stroke fill;box-shadow:0 4px 0 #b4541f,0 3px 8px #0003;cursor:pointer}
 #construirBtn span{font-size:26px;-webkit-text-stroke:0}
+#construirBtn .pic{flex:0 0 auto;width:38px;height:38px;filter:drop-shadow(0 2px 1px #0004)}  /* v3.14: el martillo 3D */
 #construirBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #b4541f}
 #construirBtn.nuevo{animation:brinca .6s ease-in-out infinite alternate}
 /* Construyendo: se esconden los botones de abajo, la fila de la carita y las tarjetas; salen las herramientas */
@@ -36,6 +37,11 @@
 #obraArriba .bolita{width:40px;height:40px;border:0;border-radius:50%;background:#fff8ecf2;font-size:21px;font-weight:700;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
 #obraArriba .bolita:disabled{opacity:.45}
 #obraArriba .bolita.listo{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff}
+/* v3.14: íconos 3D. La flecha de deshacer va dentro de la bolita; el ✓ verde ya es un botón dibujado (sin bolita detrás) */
+#obraArriba .bolita{display:flex;align-items:center;justify-content:center;padding:0}
+#obraArriba .bolita .pic{width:28px;height:28px}
+#obraArriba .bolita.listo{background:none;border:0;box-shadow:none}
+#obraArriba .bolita.listo .pic{width:46px;height:46px;flex:0 0 auto;filter:drop-shadow(0 2px 3px #0004)}
 /* Botón de las paredes (v3.08): a la izquierda, debajo de la fila de arriba (mirando y construyendo) */
 #paredesBtn{position:absolute;z-index:5;left:max(8px, env(safe-area-inset-left));top:calc(var(--bajoBarra,64px) + 52px);width:46px;height:46px;padding:3px;border:2px solid #fff;border-radius:50%;background:#fff8ecf2;box-shadow:0 2px 6px #0003;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 #paredesBtn svg{width:100%;height:100%;pointer-events:none}
@@ -97,12 +103,19 @@ html.tableta #paredesBtn{width:52px;height:52px}
 /* Los avisos en construir salen arriba, debajo de los botones de arriba y más chiquitos: no tapan el mueble ni su anillo */
 #app.obra #aviso{top:calc(var(--bajoBarra,64px) + 50px);transform:translate(-50%,0);font-size:14px;padding:6px 14px;border-radius:14px;width:max-content;max-width:80%}
 #anillo .gira{background:linear-gradient(#5ee0d0,var(--turq));box-shadow:0 3px 0 #12786e;font-size:25px}
+/* v3.14: ponerlo y girarlo son botones dibujados en 3D (sin el círculo de color detrás); paleta y papelera van dentro de su círculo */
+#anillo .si,#anillo .gira{background:none;border:0;box-shadow:none}
+#anillo .si .pic,#anillo .gira .pic{filter:drop-shadow(0 3px 2px #0004)}
+#anillo .color .pic{width:32px;height:32px}
+#anillo .quita .pic{width:28px;height:28px}
 html.tableta #obraPanel .cat{width:112px;height:120px}
 html.tableta #obraPanel .cat canvas{width:80px;height:80px}
 html.tableta #obraPanel .cat b{font-size:15px}
 #obraHerr{display:flex;gap:3px}
 #obraHerr button{flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:12px;padding:4px 0 3px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--tinta);cursor:pointer}
 #obraHerr button .i{font-size:21px;line-height:1.1}
+#obraHerr button .i .pic{width:28px;height:28px;display:flex}  /* v3.14: mano, ladrillos, sofá y escoba 3D */
+html.tableta #obraHerr button .i .pic{width:34px;height:34px}
 #obraHerr button .t{font-size:11px;font-weight:600;white-space:nowrap}
 #obraHerr button.si{background:#f3e3cc}
 html.tableta #obraHerr button .i{font-size:26px}

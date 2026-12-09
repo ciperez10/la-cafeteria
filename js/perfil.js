@@ -19,7 +19,7 @@ function pintarAvatar() {
 const fotoConMarco = (av, mc) => { const m = MARCOS[mc] || MARCOS[0]; return `<span class="fotoM" style="--marco:${m.fondo};--marcoF:${m.filtro}">${fotoDe(av)}</span>`; };
 // Botón de la sesión en Ajustes: «Iniciar sesión» o «Sesión iniciada» (la sesión queda guardada en el aparato)
 const botonSesion = () => !NUBE_URL ? '' : nube && nube.token
-  ? '<button class="ajuste verde" data-p="sesion">✅ Sesión iniciada</button>' : '<button class="ajuste" data-p="sesion">☁️ Iniciar sesión</button>';
+  ? '<button class="ajuste verde" data-p="sesion">✅ Sesión iniciada</button>' : `<button class="ajuste" data-p="sesion">${iconoT('nube')} Iniciar sesión</button>`;
 function abrirPerfil() {
   const b = borrador = borrador || { ...S.perfil, tab: 'avatar', globo: false };
   // Si se vuelve a dibujar la misma pestaña, la lista de fotos/marcos se queda donde estaba
@@ -31,7 +31,7 @@ function abrirPerfil() {
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
   $('panel').innerHTML = `<div class="caja perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugador</h2>
     <div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco)}</div>
-      <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">✏️</button></label>
+      <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">${icono('lapiz')}</button></label>
       <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">📋</button></div></div></div>
     <div class="nivelP"><span class="est">${estrellaSVG}<b>${S.nivel}</b></span>
       <div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>
@@ -40,7 +40,7 @@ function abrirPerfil() {
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
     <div class="avs" data-tab="${b.tab}">${opciones}</div>
     <div class="seccion">Ajustes</div>
-    <div class="filaAj"><button class="ajuste" data-p="sonido">${mudo ? '🔇 Sonido apagado' : '🔊 Sonido encendido'}</button>${botonSesion()}</div>
+    <div class="filaAj"><button class="ajuste" data-p="sonido">${mudo ? iconoT('mudo') + ' Sonido apagado' : iconoT('sonido') + ' Sonido encendido'}</button>${botonSesion()}</div>
     <button class="guardar" data-p="guardar">Guardar</button>
     <div class="pieP"><button class="borrarP" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button><span class="version">Versión ${VERSION}</span></div></div>`;
   $('panel').classList.add('ver');

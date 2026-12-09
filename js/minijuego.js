@@ -81,7 +81,7 @@ function cobrarExtrasMini(lista) {
 function celdaMini(o, i) {
   if (!o) return `<div class="mc" data-i="${i}"></div>`;
   if (o.gen) { const F = faseMini(), M = S.mini;
-    return `<div class="mc gen" data-i="${i}">${pic(F.gen, GENERADORES[F.gen].emo)}<b>${M.reserva.length ? '🎒' + M.reserva.length : '×' + M.multi}</b></div>`; }
+    return `<div class="mc gen" data-i="${i}">${pic(F.gen, GENERADORES[F.gen].emo)}<b>${M.reserva.length ? iconoT('bolso') + M.reserva.length : '×' + M.multi}</b></div>`; }
   if (o.arena) return `<div class="mc arena" data-i="${i}"></div>`;
   const cls = o.atr ? ' atr' : o.e ? ' esp' : o.c === 'concha' ? ' concha' : o.l === faseMini().llave - 1 ? ' casi' : '';
   return `<div class="mc${cls}" data-i="${i}">${picMini(o)}</div>`;
@@ -91,8 +91,8 @@ function abrirMini() {
   const M = miniActual(), p = periodo(MINI_DIAS);
   M.b.forEach(o => { if (o && !o.arena) verMini(o); });  // lo que ya está a la vista cuenta para el libro
   const pend = porCobrarLibro().length;
-  const fases = MINI_FASES.map((_, k) => `<span class="${k + 1 < M.fase ? 'ya' : k + 1 === M.fase ? 'hoy' : ''}">${k + 1 < M.fase ? '🔑' : k + 1}</span>`).join('');
-  const libroB = `<button class="mLibroB" data-mlibro="1">📖 <b id="mCol">${M.vistos.length}/${totalMini()}</b>${pend ? '<i>!</i>' : ''}</button>`;
+  const fases = MINI_FASES.map((_, k) => `<span class="${k + 1 < M.fase ? 'ya' : k + 1 === M.fase ? 'hoy' : ''}">${k + 1 < M.fase ? icono('llave') : k + 1}</span>`).join('');
+  const libroB = `<button class="mLibroB" data-mlibro="1">${iconoT('libro')} <b id="mCol">${M.vistos.length}/${totalMini()}</b>${pend ? '<i>!</i>' : ''}</button>`;
   if (M.fase > MINI_FASES.length) {
     $('panel').innerHTML = `<div class="caja mini"><button class="cerrar" title="Cerrar">✕</button><h2>Tesoros de la marea</h2>
       <div class="mFase"><div class="dots">${fases}</div>${libroB}</div>
@@ -102,14 +102,14 @@ function abrirMini() {
   const F = faseMini(), top = { c: MINI_SERIE, l: F.llave };
   const serie = Array.from({ length: F.llave }, (_, k) => ({ c: MINI_SERIE, l: k + 1 })), conchas = MINI_CONCHAS.map((_, k) => ({ c: 'concha', l: k + 1 }));
   $('panel').innerHTML = `<div class="caja mini"><button class="cerrar" title="Cerrar">✕</button><h2>Tesoros de la marea</h2>
-    <div class="mFase"><div class="dots">${fases}</div>${libroB}<span>⏱ ${tiempoCorto(p.fin - Date.now())}</span></div>
-    <div class="mObj">${picMini(top)}<div><b>Fase ${M.fase} de ${MINI_FASES.length}</b>Une flotadores hasta «${nombreMini(top)}» y saca la llave 🔑</div></div>
-    <div class="mCadena" id="mCadena">${cadenaMini(serie, '<span class="llave">🔑</span>')}</div>
+    <div class="mFase"><div class="dots">${fases}</div>${libroB}<span>${iconoT('cronometro')} ${tiempoCorto(p.fin - Date.now())}</span></div>
+    <div class="mObj">${picMini(top)}<div><b>Fase ${M.fase} de ${MINI_FASES.length}</b>Une flotadores hasta «${nombreMini(top)}» y saca la llave ${iconoT('llave')}</div></div>
+    <div class="mCadena" id="mCadena">${cadenaMini(serie, `<span class="llave">${icono('llave')}</span>`)}</div>
     <div class="mCadena conchas" id="mConchas">${M.perla ? '<span class="perlaYa">🐚 ¡Concha con perla lista!</span>' : cadenaMini(conchas, `<span class="llave">${pic('cofre_dorado', '🧰')}</span>`)}</div>
     <div id="mTab"></div>
-    <div class="mAbajo"><span class="mGotas">💧 <b id="mGotas">${S.gotas || 0}</b></span><button class="mMulti" data-mmulti="1" title="Multiplicador">×<b id="mMulti">${M.multi}</b></button>
-      <span class="mInfo" id="mInfo">${M.reserva.length ? `Toca el generador: primero salen tus ${M.reserva.length} piezas de la reserva 🎒` : `Toca el generador: ×${M.multi} gasta ${M.multi} 💧`}</span>
-      <button class="mComprar" data-mcomprar="1">+${MINI_COMPRA.gotas} 💧<br>${MINI_COMPRA.diamantes} ${pic('icono_diamante', '💎')}</button></div></div>`;
+    <div class="mAbajo"><span class="mGotas">${iconoT('gota')} <b id="mGotas">${S.gotas || 0}</b></span><button class="mMulti" data-mmulti="1" title="Multiplicador">×<b id="mMulti">${M.multi}</b></button>
+      <span class="mInfo" id="mInfo">${M.reserva.length ? `Toca el generador: primero salen tus ${M.reserva.length} piezas de la reserva ${iconoT('bolso')}` : `Toca el generador: ×${M.multi} gasta ${M.multi} ${iconoT('gota')}`}</span>
+      <button class="mComprar" data-mcomprar="1">+${MINI_COMPRA.gotas} ${iconoT('gota')}<br>${MINI_COMPRA.diamantes} ${pic('icono_diamante', '💎')}</button></div></div>`;
   $('panel').classList.add('ver');
   if (!multisMini().includes(M.multi)) M.multi = 1;
   dibujarMini(); ajustarMini();
@@ -147,11 +147,11 @@ function mGenerar() {
   const lugar = libreCercaMini(MINI_GEN);
   if (lugar < 0) { SON.error(); mMarca(MINI_GEN, 'sacude'); return mInfo('¡No hay espacio! Une cosas iguales'); }
   let o, txt;
-  if (M.reserva.length) { o = M.reserva.shift(); txt = `De tu reserva 🎒 ${M.reserva.length ? `(quedan ${M.reserva.length})` : '(ya no queda)'}`; }
+  if (M.reserva.length) { o = M.reserva.shift(); txt = `De tu reserva ${iconoT('bolso')} ${M.reserva.length ? `(quedan ${M.reserva.length})` : '(ya no queda)'}`; }
   else {
     const n = M.multi;
     if ((S.gotas || 0) < n) { SON.error(); mMarca(MINI_GEN, 'sacude');
-      return mInfo(S.gotas > 0 ? `Te faltan gotas para ×${n}: baja el multiplicador` : '¡Sin gotas! 💧 Sirve pedidos para ganar más'); }
+      return mInfo(S.gotas > 0 ? `Te faltan gotas para ×${n}: baja el multiplicador` : `¡Sin gotas! ${iconoT('gota')} Sirve pedidos para ganar más`); }
     S.gotas -= n;
     const l = Math.log2(n) + 1, extra = Math.random() < MINI_NIVEL2 && l + 1 < F.llave ? 1 : 0;
     o = { c: MINI_SERIE, l: l + extra };
@@ -161,7 +161,7 @@ function mGenerar() {
   mInfo(nuevo ? `¡Nuevo! ${nombreMini(o)} ✨ ${verLibro()}` : txt || `${nombreMini(o)}${o.c === MINI_SERIE ? ` (${o.l} de ${F.llave})` : ''}`);
   guardar();
 }
-const verLibro = () => porCobrarLibro().length ? '· premio en el 📖' : '';
+const verLibro = () => porCobrarLibro().length ? `· premio en el ${iconoT('libro')}` : '';
 // Unir al lado de la arena la destapa: sale lo que escondía
 function destaparMini(b) {
   const M = S.mini, r = Math.floor(b / MINI_COLS), c = b % MINI_COLS, dest = [];
@@ -191,7 +191,7 @@ function mSoltar(a, b) {
     SON.une(Math.min(o.l || 1, 9)); dibujarMini(); mMarca(b, 'pop'); dest.forEach(j => mMarca(j, 'pop'));
     if (dest.length) SON.sorpresa();
     const paso = o.c === MINI_SERIE ? ` (${o.l} de ${F.llave})` : '';
-    mInfo(o.c === MINI_SERIE && o.l >= F.llave ? `¡${nombreMini(o)}! 🔑 ¡Sacaste la llave!`
+    mInfo(o.c === MINI_SERIE && o.l >= F.llave ? `¡${nombreMini(o)}! ${iconoT('llave')} ¡Sacaste la llave!`
       : o.c === 'concha' && o.l >= MINI_CONCHAS.length ? `¡${nombreMini(o)}! 🐚 ¡Completaste las conchas!`
       : (libero ? '¡La sacaste de la arena! ' : '') + (nuevo ? `¡Nuevo! ${nombreMini(o)} ✨${paso} ${verLibro()}` : `${nombreMini(o)}${paso}`) + (concha ? ' · ¡salió una concha! 🐚' : ''));
     if (o.c === MINI_SERIE && o.l >= F.llave) setTimeout(faseLista, 700);
@@ -225,10 +225,10 @@ function faseLista() {
   const ultima = M.fase > MINI_FASES.length;
   let extra = '';
   if (ultima) { const r = cobrarExtrasMini([...pasa, ...M.reserva]); M.reserva = []; M.b = []; if (Object.keys(r).length) extra = `<br>Lo que quedó en el tablero: ${textoPremio(r)}`; }
-  else { M.reserva.push(...pasa); M.b = tableroMini(M.fase); if (M.reserva.length) extra = `<br>Tus ${M.reserva.length} piezas sueltas pasan a la reserva 🎒: salen primero del generador.`; }
+  else { M.reserva.push(...pasa); M.b = tableroMini(M.fase); if (M.reserva.length) extra = `<br>Tus ${M.reserva.length} piezas sueltas pasan a la reserva ${iconoT('bolso')}: salen primero del generador.`; }
   SON.cofre(); guardar(); dibujar();
   $('panel').innerHTML = `<div class="caja mini"><h2>${ultima ? '¡Tesoros completos!' : `¡Fase ${M.fase - 1} lista!`}</h2>
-    <div class="mFin">${picMini({ c: MINI_SERIE, l: F.llave })}<b>🔑 ¡Abriste el cofre de la fase!</b></div>
+    <div class="mFin">${picMini({ c: MINI_SERIE, l: F.llave })}<b>${iconoT('llave')} ¡Abriste el cofre de la fase!</b></div>
     <div class="premioFase">${picsPremio(F.premio).map(([h, n]) => `<span>${h}${n ? `<b>${n}</b>` : ''}</span>`).join('')}</div>
     <div class="nota">${textoPremio(F.premio)}${F.premio.id ? '<br>(lo que no es energía, monedas o diamantes está en tu caja de regalos 🎁)' : ''}${extra}</div>
     <button class="ajuste" data-mseguir="1">${ultima ? '¡Genial!' : `¡A la fase ${M.fase}!`}</button></div>`;
@@ -255,7 +255,7 @@ function cobrarLibroMini(ids, rect) {
     if (!o || !M.vistos.includes(id) || M.cob.includes(id)) return;
     M.cob.push(id); const p = MINI_LIBRO(o.c, o.l); darPremio(p); Object.entries(p).forEach(([k, v]) => r[k] = (r[k] || 0) + v); });
   SON.monedas(); guardar(); dibujar(); abrirLibroMini(); if (rect) chispas(-1, rect);
-  if (Object.keys(r).length) aviso(`¡Premio del libro! 📖<br>${textoPremio(r)}`);
+  if (Object.keys(r).length) aviso(`¡Premio del libro! ${iconoT('libro')}<br>${textoPremio(r)}`);
 }
 $('panel').addEventListener('click', e => {
   const c = e.target.closest('[data-mcob]'); if (c) return cobrarLibroMini([c.dataset.mcob], c.getBoundingClientRect());
@@ -263,7 +263,7 @@ $('panel').addEventListener('click', e => {
   if (e.target.closest('[data-mlibro]')) { SON.toc(); return abrirLibroMini(); }
   if (e.target.closest('[data-mmulti]')) {
     const M = S.mini, ns = multisMini(); M.multi = ns[(ns.indexOf(M.multi) + 1) % ns.length]; SON.toc(); guardar(); dibujarMini();
-    return mInfo(M.multi === 1 ? '×1: cada toque gasta 1 💧' : `×${M.multi}: gasta ${M.multi} 💧 y saca de una vez «${nombreMini({ c: MINI_SERIE, l: Math.log2(M.multi) + 1 })}»`);
+    return mInfo(M.multi === 1 ? `×1: cada toque gasta 1 ${iconoT('gota')}` : `×${M.multi}: gasta ${M.multi} 💧 y saca de una vez «${nombreMini({ c: MINI_SERIE, l: Math.log2(M.multi) + 1 })}»`);
   }
 });
 // Arrastrar en el tablerito (el dedo lleva una copia; al soltar se une, se mueve o se cambia de lugar). Tocar cobra monedas y demás

@@ -12,7 +12,7 @@ function seccionNube() {
   if (!NUBE_URL) return '';
   if (nube && nube.token) {
     const estado = estadoNube || (nube.sucio ? 'Guardando…' : 'Todo guardado ✓');
-    return `<div class="nubeP"><div class="nubeYa">☁️ <b>${nube.correo.replace(/</g, '&lt;')}</b><small>${estado}</small></div>
+    return `<div class="nubeP"><div class="nubeYa">${iconoT('nube')} <b>${nube.correo.replace(/</g, '&lt;')}</b><small>${estado}</small></div>
       <p class="nota">Tu partida se guarda sola. En este aparato no tienes que volver a entrar.</p>
       <button class="ajuste chico rojo" data-p="nubeSalir">${Date.now() < salirHasta ? '¿Segura? Toca otra vez' : 'Cerrar sesión'}</button></div>`;
   }
@@ -34,12 +34,12 @@ async function entrarNube(crear) {
   catch (e) { SON.error(); return aviso('No hay internet<br>Inténtalo otra vez'); }
   if (r.status !== 200) { SON.error(); return aviso(r.d.error || 'No se pudo. Inténtalo otra vez'); }
   nube = { correo, token: r.d.token, rev: r.d.rev, sucio: false }; guardarNube(); SON.une();
-  if (crear) { abrirPerfil(); return aviso('¡Listo! Tu partida está en la nube ☁️'); }
+  if (crear) { abrirPerfil(); return aviso(`¡Listo! Tu partida está en la nube ${iconoT('nube')}`); }
   const g = r.d.partida && leerPartida(r.d.partida);
   if (g && avanceDe(g) >= avanceDe(S)) return usarPartidaNube(r.d, `¡Hola otra vez!<br>Seguimos donde ibas: nivel ${g.nivel}`);
   // La de este aparato va más avanzada (o la nube está vacía): se sube esta
   nube.sucio = true; guardarNube(); abrirPerfil(); subirNube();
-  aviso('¡Listo! Tu partida está en la nube ☁️');
+  aviso(`¡Listo! Tu partida está en la nube ${iconoT('nube')}`);
 }
 // Cambia a la partida de la nube: la de este aparato queda apartada y se recarga el juego
 function usarPartidaNube(d, msg) {
@@ -74,7 +74,7 @@ async function bajarNube() {
     const r = await pedirNube('/partida');
     if (r.status === 401) { nube.token = null; guardarNube(); return aviso('Inicia sesión otra vez<br>(Perfil › Ajustes)'); }
     if (r.status !== 200 || !(r.d.rev > nube.rev)) return subirNube();
-    if (!nube.sucio || avanceDe(leerPartida(r.d.partida)) >= avanceDe(S)) return usarPartidaNube(r.d, 'Tu partida se puso al día ☁️');
+    if (!nube.sucio || avanceDe(leerPartida(r.d.partida)) >= avanceDe(S)) return usarPartidaNube(r.d, `Tu partida se puso al día ${iconoT('nube')}`);
     nube.rev = r.d.rev; guardarNube(); subirNube();
   } catch (e) {}
 }

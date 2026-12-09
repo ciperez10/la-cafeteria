@@ -47,6 +47,9 @@ En `config.js`, dentro de `CADENAS`, cada comida es `['Nombre', 'emoji']`. Cámb
 
 Lo que no tiene dibujo se ve con su emoji.
 
+### Los íconos de los botones y avisos
+Son `imagenes/icono_<nombre>` (martillo, mano, ladrillos, sofá, escoba, papelera, gota, llave, candado, nube, lápiz…). La lista con su emoji de respaldo está en `ICONOS`, en `js/base.js`. Para cambiar uno, reemplaza su dibujo (mismo nombre) y corre `python herramientas/dibujos.py`. Para uno nuevo: agrégalo a `ICONOS` y úsalo con `icono('nombre')` (en un texto, `iconoT('nombre')`).
+
 ### Qué suelta un generador
 En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
 - `desde`: el nivel en que empieza a producir; `da`: lo que puede dar, en orden (por ejemplo `'pan_1'`, `'papas_1'`).

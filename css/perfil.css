@@ -72,6 +72,7 @@
 #panel .nubeP .filaAj .ajuste{margin-top:2px}
 #panel .nubeP>small{display:block;margin-top:8px;line-height:1.2;color:#4f7c86}
 #panel .nubeYa{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
+#panel .campo button .pic{width:21px;height:21px}  /* v3.14: el lápiz 3D */
 #panel .nubeYa small{flex:1 0 100%;font-size:12px;color:#3c8a5a}
 #panel .ajuste.chico{font-size:14px;padding:6px;margin-top:8px;width:100%}
 #panel .ajuste.verde{background:linear-gradient(#86e466,#3fae2b);box-shadow:0 4px 0 #2b7a1d}
