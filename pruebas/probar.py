@@ -332,6 +332,20 @@ def p_construir(b, url):
             pg.click(f'#obraPanel [data-mu="{id}"]'); pg.wait_for_timeout(80); pg.click('#obraPanel [data-a="poner"]'); pg.wait_for_timeout(80)
         r = pg.evaluate("() => ({ cosas: S.obra.cosas.map(k => k.id), monedas: S.monedas, estado: estadoTarea(), propina: OBRA.propina() })")
         assert r == {'cosas': ['mostrador', 'caja'], 'monedas': 420, 'estado': 'cobrar', 'propina': 1}, r
+        # Los muebles 3D (foto) tienen su imagen en cada color y giro (en la lista y en la carpeta)
+        r = pg.evaluate("""async () => {
+            const faltan = [];
+            for (const [id, d] of Object.entries(MUEBLES)) if (d.foto) {
+                const f = FOTOS[d.foto];
+                if (!f) { faltan.push(id); continue; }
+                for (const color of f.colores) for (let g = 0; g < f.giros.length; g++) {
+                    const a = archivoDe(`m3d_${d.foto}_${color}_g${g}`);
+                    if (!a || !(await fetch(a)).ok) faltan.push(`${id} ${color} ${g}`);
+                }
+            }
+            return faltan;
+        }""")
+        assert r == [], r
         pg.screenshot(path=str(CAPTURAS / f'construir_{nombre}.png'))
         pg.click('#obraTarea', force=True); pg.wait_for_timeout(200); pg.click('#panel .hacer'); pg.wait_for_timeout(300)
         assert pg.evaluate("[S.tarea, S.regalos.some(r => r.id === 'cofre_1')]") == [1, True], 'no se cobró la tarea'

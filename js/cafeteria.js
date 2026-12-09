@@ -13,8 +13,8 @@ const OBRA = (() => {
   const P = (u, v, h = 0) => [(u - v) * W, (u + v) * H - h * M];
   const FRENTE = [[0, 1], [1, 0], [0, -1], [-1, 0]];   // hacia dónde mira algo: 0 abajo-izquierda, 1 abajo-derecha, 2 y 3 hacia atrás
   const ACAB = Object.fromEntries(ACABADOS.map(a => [a.id, a])), PIS = Object.fromEntries(PISOS.map(p => [p.id, p]));
-  const DIB = { mostrador: dMostrador, caja: dCaja, cafetera: dCafetera, mesa: dMesa, mesa_cuadrada: dMesaC, silla: dSilla, florero: dFlorero,
-    planta: dPlanta, palma: dPalma, lampara: dLampara, estante: dEstante, sofa: dSofa, alfombra: dAlfombra };
+  // Los muebles con foto (MUEBLES en config.js) son imágenes 3D (dFoto); estos todavía se dibujan con código
+  const DIB = { caja: dCaja, cafetera: dCafetera, mesa: dMesa, florero: dFlorero, palma: dPalma, lampara: dLampara, estante: dEstante, alfombra: dAlfombra };
   // Las personas son los dibujos cuerpo_* del juego. Clientes sentados (traen su propia silla; mira: 1 = a la derecha, -1 = a la izquierda) y Majo.
   // Regla de tamaño: los ojos de todos quedan a la misma altura del piso (OJOS, en metros); ojos = dónde están en el dibujo (de arriba, entre el alto)
   const SENTADOS = [{ id: 'cliente_2', ojos: 128 / 520, mira: 1 }, { id: 'christian', ojos: 140 / 520, mira: -1 },
@@ -220,35 +220,25 @@ const OBRA = (() => {
 
   // ---------- Muebles (bloques dibujados con código; los dibujos de verdad vendrán después) ----------
   const col = k => MUEBLES[k.id].colores[k.e || 0];
+  // Muebles 3D (v2.70): imágenes hechas en Blender con la misma vista y escala (taller/muebles_3d; las pasa herramientas/muebles3d.py).
+  // FOTOS (muebles3d.js) dice, por giro, el tamaño de la imagen y dónde cae el centro de la huella en el piso: ahí se pega.
+  const FOTO_IMG = {};
+  function nombreFoto(id, e, g) { const d = MUEBLES[id], f = FOTOS[d.foto], gg = g < f.giros.length ? g : 0; return [`m3d_${d.foto}_${f.colores[e || 0]}_g${gg}`, f.giros[gg]]; }
+  function imgFoto(nombre) {
+    let im = FOTO_IMG[nombre];
+    if (!im) { im = FOTO_IMG[nombre] = new Image(); im.onload = pedir; im.src = archivoDe(nombre); }
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  function dFoto(k) {
+    if (k.sentado) { sentar(k); return; }
+    const [nombre, [w, h, ax, ay]] = nombreFoto(k.id, k.e, k.g), im = imgFoto(nombre), s = FOTO_ESCALA;
+    if (!im) return;
+    const [x, y] = P(k.u + k.du / 2, k.v + k.dv / 2, k.h0);
+    c.drawImage(im, x - ax / s, y - ay / s, w / s, h / s);
+  }
+  // Un cliente sentado: su dibujo ya trae la silla
+  function sentar(k) { const s = SENTADOS[k.sentado - 1]; persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); }
   function dMesa(k) { const uc = k.u + .5, vc = k.v + .5; cil(uc, vc, .24, 0, .03, '#6b4a2e'); cil(uc, vc, .05, .03, .72, '#6b4a2e'); cil(uc, vc, .44, .72, .77, col(k)); }
-  function dMesaC(k) {
-    const p = '#6b4a2e';
-    for (const [a, b] of [[.18, .18], [.76, .18], [.18, .76], [.76, .76]]) caja(k.u + a, k.u + a + .06, k.v + b, k.v + b + .06, 0, .72, p);
-    caja(k.u + .12, k.u + .88, k.v + .12, k.v + .88, .72, .78, col(k));
-  }
-  function dSilla(k) {
-    if (k.sentado) { const s = SENTADOS[k.sentado - 1]; persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); return; }
-    const u = k.u, v = k.v, a = .2, b = .8, cc = col(k), pata = sombra(cc, .35);
-    const resp = [[u + a, u + b, v + a, v + a + .07], [u + a, u + a + .07, v + a, v + b], [u + a, u + b, v + b - .07, v + b], [u + b - .07, u + b, v + a, v + b]][k.g];
-    const atras = k.g < 2;   // el respaldo queda lejos: se dibuja primero
-    if (atras) caja(resp[0], resp[1], resp[2], resp[3], .47, 1, cc);
-    for (const [x, y] of [[a, a], [b - .05, a], [a, b - .05], [b - .05, b - .05]]) caja(u + x, u + x + .05, v + y, v + y + .05, 0, .42, pata);
-    caja(u + a, u + b, v + a, v + b, .42, .48, cc);
-    if (!atras) caja(resp[0], resp[1], resp[2], resp[3], .47, 1, cc);
-  }
-  function dMostrador(k) {
-    const u0 = k.u, u1 = k.u + k.du, v0 = k.v, v1 = k.v + k.dv, cc = col(k);
-    caja(u0 + .06, u1 - .06, v0 + .06, v1 - .06, 0, .95, cc);
-    if (k.g < 2) {   // los paneles de adelante solo se ven si mira hacia acá
-      const f = k.g === 0 ? (m, hh) => P(u0 + .06 + m, v1 - .06, hh) : (m, hh) => P(u1 - .06, v0 + .06 + m, hh);
-      const largo = (k.g === 0 ? k.du : k.dv) - .12, n = Math.round(largo);
-      for (let i = 0; i < n; i++) {
-        const m0 = i * largo / n + .12, m1 = (i + 1) * largo / n - .12;
-        poly([f(m0, .14), f(m1, .14), f(m1, .82), f(m0, .82)], sombra(cc, k.g === 0 ? -.08 : .1), sombra(cc, .4));
-      }
-    }
-    caja(u0 + .02, u1 - .02, v0 + .02, v1 - .02, .95, 1.02, '#f6efe4');
-  }
   function dCaja(k) {
     const uc = k.u + .5, vc = k.v + .5, h = k.h0;
     caja(uc - .17, uc + .17, vc - .14, vc + .14, h, h + .1, '#4a4f57');
@@ -266,11 +256,6 @@ const OBRA = (() => {
     const uc = k.u + .5, vc = k.v + .5, h = k.h0;
     cil(uc, vc, .08, h, h + .2, col(k));
     bola(uc - .06, vc, h + .3, .07, '#e85aa0'); bola(uc + .06, vc + .03, h + .32, .07, '#f2c230'); bola(uc, vc - .05, h + .37, .07, '#ffffff');
-  }
-  function dPlanta(k) {
-    const uc = k.u + .5, vc = k.v + .5;
-    cil(uc, vc, .2, 0, .34, col(k)); cil(uc, vc, .23, .3, .38, sombra(col(k), .08));
-    bola(uc - .08, vc + .04, .6, .22, '#4f9a3a'); bola(uc + .1, vc + .06, .66, .2, '#5aa83f'); bola(uc, vc - .08, .8, .2, '#62b548');
   }
   function dPalma(k) {
     const uc = k.u + .5, vc = k.v + .5;
@@ -309,17 +294,6 @@ const OBRA = (() => {
       for (let j = 0; j < 3; j++) { const [x, y] = f(.17 + j * .27, hh); const w = 5, hgt = 14 + (i + j) % 2 * 4; c.fillStyle = frascos[(i * 3 + j) % 5]; c.fillRect(x - w, y - hgt, 2 * w, hgt); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = LW; c.strokeRect(x - w, y - hgt, 2 * w, hgt); }
     }
   }
-  function dSofa(k) {
-    const u0 = k.u + .05, u1 = k.u + k.du - .05, v0 = k.v + .05, v1 = k.v + k.dv - .05, cc = col(k), t = .22;
-    const resp = [[u0, u1, v0, v0 + t], [u0, u0 + t, v0, v1], [u0, u1, v1 - t, v1], [u1 - t, u1, v0, v1]][k.g];
-    const brazos = k.g % 2 === 0 ? [[u0, u0 + .16, v0, v1], [u1 - .16, u1, v0, v1]] : [[u0, u1, v0, v0 + .16], [u0, u1, v1 - .16, v1]];
-    if (k.g < 2) caja(resp[0], resp[1], resp[2], resp[3], .3, .88, cc);
-    caja(brazos[0][0], brazos[0][1], brazos[0][2], brazos[0][3], 0, .62, sombra(cc, .05));
-    caja(u0, u1, v0, v1, 0, .3, sombra(cc, .1));
-    caja(u0 + .08, u1 - .08, v0 + .08, v1 - .08, .3, .45, sombra(cc, -.15));
-    caja(brazos[1][0], brazos[1][1], brazos[1][2], brazos[1][3], 0, .62, sombra(cc, .05));
-    if (k.g >= 2) caja(resp[0], resp[1], resp[2], resp[3], .3, .88, cc);
-  }
   function dAlfombra(k) {
     const u0 = k.u + .1, u1 = k.u + k.du - .1, v0 = k.v + .1, v1 = k.v + k.dv - .1, cc = col(k), h = .012;
     poly([P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)], cc, sombra(cc, .35));
@@ -327,7 +301,7 @@ const OBRA = (() => {
     const um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
     poly([P(um, v0 + .45, h), P(u1 - .45, vm, h), P(um, v1 - .45, h), P(u0 + .45, vm, h)], sombra(cc, -.3));
   }
-  function dibujarCosa(k) { const [du, dv] = huella(k.id, k.g); DIB[k.id](Object.assign({}, k, { du, dv, h0: k.h0 || 0 })); }
+  function dibujarCosa(k) { const [du, dv] = huella(k.id, k.g); (MUEBLES[k.id].foto ? dFoto : DIB[k.id])(Object.assign({}, k, { du, dv, h0: k.h0 || 0 })); }
   const altoBase = k => { const o = ocup[k.u + ',' + k.v]; return o && o.normal ? MUEBLES[o.normal.id].sup || 0 : 0; };
   function golpeCosa(k) { const d = MUEBLES[k.id], [du, dv] = huella(k.id, k.g), h0 = d.encima ? altoBase(k) : 0; return envoltura(esquinas(k.u, k.u + du, k.v, k.v + dv, h0, h0 + Math.max(d.alto, .3))); }
 
@@ -742,6 +716,12 @@ const OBRA = (() => {
   const muestraFondo = a => a.r ? `repeating-linear-gradient(90deg, ${a.c} 0 6px, ${a.r} 6px 12px)` : a.z ? `linear-gradient(${a.c} 55%, ${a.z} 55%)` : a.c;
   function miniatura(lz) {
     const id = lz.dataset.mi, d = MUEBLES[id], [du, dv] = huella(id, 0), x = lz.getContext('2d');
+    if (d.foto) {   // mueble 3D: su imagen centrada (si todavía no llegó, se pinta al llegar)
+      const [nombre] = nombreFoto(id, 0, 0), im = imgFoto(nombre);
+      if (!im) { FOTO_IMG[nombre].addEventListener('load', () => miniatura(lz), { once: true }); return; }
+      const iw = im.naturalWidth, ih = im.naturalHeight, s = Math.min(120 / iw, 120 / ih);
+      x.drawImage(im, 64 - iw * s / 2, 64 - ih * s / 2, iw * s, ih * s); return;
+    }
     const pts = esquinas(0, du, 0, dv, 0, d.alto + (d.encima ? .1 : 0)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), s = Math.min(104 / w, 104 / h, 2.6);
     x.setTransform(s, 0, 0, s, 64 - (Math.max(...xs) + Math.min(...xs)) / 2 * s, 64 - (Math.max(...ys) + Math.min(...ys)) / 2 * s);
@@ -876,6 +856,8 @@ const OBRA = (() => {
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
     centrar, cuanto, entrar, salir, comprarTerreno, deshacer,
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
+    // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
+    fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0]),
     prueba: { aPantalla, zoomEn, fantasma: () => fant, herramienta: () => herr },   // para las pruebas automáticas
   };
 })();

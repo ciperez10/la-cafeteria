@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.69 · 9 dic 2026';
+const VERSION = '2.70 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -254,20 +254,27 @@ const TERRENO_PRECIO = 800, TERRENO_SUBE = 700;
 // Muebles. tam: casillas [largo, ancho]; giros: 4 si mira a los 4 lados (1 = igual de todos lados); sup: alto de su tapa (ahí se pone lo de «encima»);
 // encima: va sobre un mostrador o una mesa; mesa y asiento: una silla que mira a una mesa es un asiento; piso: va en el suelo (alfombra);
 // encanto: ✨ que suma; alto: metros; colores: los 3 que se pueden elegir. Los que abre una tarea (abre) se compran desde que se cobra esa tarea
+// foto: el mueble se ve con su imagen 3D (la pieza de FOTOS en muebles3d.js, con sus 3 colores; ver herramientas/muebles3d.py); sin foto se dibuja con código
 const MUEBLES = {
-  mostrador: { nombre: 'Mostrador', precio: 50, tam: [2, 1], giros: 4, sup: 1.02, encanto: 1, alto: 1.05, colores: ['#a8754a', '#5fb3a5', '#e8a0a8'] },
+  mostrador: { nombre: 'Mostrador', precio: 50, tam: [2, 1], giros: 4, sup: 1.05, foto: 'barra', encanto: 1, alto: 1.05 },
   caja: { nombre: 'Caja registradora', precio: 30, tam: [1, 1], giros: 1, encima: 1, encanto: 0, alto: .35, colores: ['#3f8f7a', '#d9483b', '#3b4a5a'] },
   cafetera: { nombre: 'Cafetera', precio: 60, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .48, colores: ['#c0c4c8', '#d9483b', '#3a3a3a'] },
   mesa: { nombre: 'Mesa redonda', precio: 30, tam: [1, 1], giros: 1, sup: .77, mesa: 1, encanto: 1, alto: .8, colores: ['#f6efe4', '#e9c46a', '#8ed1c6'] },
-  mesa_cuadrada: { nombre: 'Mesa cuadrada', precio: 35, tam: [1, 1], giros: 1, sup: .78, mesa: 1, encanto: 1, alto: .8, colores: ['#c98a4a', '#f6efe4', '#6fa8dc'] },
-  silla: { nombre: 'Silla', precio: 15, tam: [1, 1], giros: 4, asiento: 1, encanto: 0, alto: 1, colores: ['#d39a5b', '#e46f5a', '#5fb3a5'] },
+  mesa_cuadrada: { nombre: 'Mesa cuadrada', precio: 35, tam: [1, 1], giros: 1, sup: .78, foto: 'mesa', mesa: 1, encanto: 1, alto: .8 },
+  silla: { nombre: 'Silla', precio: 15, tam: [1, 1], giros: 4, asiento: 1, foto: 'silla', encanto: 0, alto: 1 },
   florero: { nombre: 'Florero', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 2, alto: .4, colores: ['#5aa0d8', '#f2c230', '#e85aa0'] },
-  planta: { nombre: 'Mata', precio: 25, tam: [1, 1], giros: 1, encanto: 2, alto: 1, colores: ['#c8643c', '#f1e6d0', '#5fb3a5'] },
+  planta: { nombre: 'Mata', precio: 25, tam: [1, 1], giros: 1, encanto: 2, alto: .7, foto: 'helecho' },
   palma: { nombre: 'Palmita', precio: 120, tam: [1, 1], giros: 1, encanto: 3, alto: 1.9, colores: ['#c8643c', '#f1e6d0', '#3b4a5a'] },
   lampara: { nombre: 'Lámpara', precio: 60, tam: [1, 1], giros: 1, encanto: 2, alto: 1.7, colores: ['#f7e1a8', '#f4b6a0', '#bfe0f1'] },
   estante: { nombre: 'Estante', precio: 100, tam: [1, 1], giros: 4, encanto: 2, alto: 1.8, colores: ['#a8754a', '#f1e6d0', '#5fb3a5'] },
-  sofa: { nombre: 'Sofá', precio: 120, tam: [2, 1], giros: 4, encanto: 2, alto: .9, colores: ['#e46f5a', '#5fb3a5', '#f2c230'] },
+  sofa: { nombre: 'Sofá', precio: 120, tam: [2, 1], giros: 4, foto: 'sofa', encanto: 2, alto: .9 },
   alfombra: { nombre: 'Alfombra', precio: 90, tam: [2, 2], giros: 1, piso: 1, encanto: 3, alto: .02, colores: ['#e46f5a', '#5fb3a5', '#f2c230'] },
+  silla_cuero: { nombre: 'Silla de cuero', precio: 25, tam: [1, 1], giros: 4, asiento: 1, encanto: 1, alto: 1, foto: 'silla_azul' },
+  banqueta: { nombre: 'Banqueta alta', precio: 30, tam: [1, 1], giros: 4, encanto: 1, alto: 1, foto: 'banqueta' },
+  puesta: { nombre: 'Platos servidos', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .2, foto: 'puesta' },
+  monstera: { nombre: 'Monstera', precio: 70, tam: [1, 1], giros: 1, encanto: 2, alto: 1.2, foto: 'monstera' },
+  columna: { nombre: 'Columna de mármol', precio: 90, tam: [1, 1], giros: 1, encanto: 2, alto: 2.6, foto: 'columna' },
+  estante_botellas: { nombre: 'Estante de botellas', precio: 160, tam: [2, 1], giros: 4, encanto: 4, alto: 2.3, foto: 'estante' },
 };
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
 const ENCANTO_MAX = 50;
@@ -277,13 +284,13 @@ const ENCANTO_MAX = 50;
 // cuesta: más o menos cuántas monedas hacen falta (con eso se avisa que ya alcanza). abre: muebles que se pueden comprar desde que se cobra
 const TAREAS = [
   { quien: 'mariela',   dice: '¡Hay que atender bien a la gente! Pon un mostrador y, encima, la caja registradora.', que: 'Mostrador y caja', pide: { mostrador: 1, caja: 1 }, cuesta: 80, xp: 8, premios: ['cofre_1'], abre: ['cafetera'] },
-  { quien: 'nico',      dice: 'Sin cafetera no hay cafecito. Ponla encima del mostrador.', que: 'Una cafetera', pide: { cafetera: 1 }, cuesta: 60, xp: 10, premios: ['energia_2'], abre: ['florero'] },
-  { quien: 'dona_ines', dice: 'Mija, la gente quiere sentarse. Pon 2 mesas con sus sillas mirando a la mesa.', que: '2 mesas con sillas', pide: { mesas: 2, asientos: 2 }, cuesta: 90, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], abre: ['mesa_cuadrada'] },
-  { quien: 'mariela',   dice: '¿Y si ponemos matas? Todo se ve más fresco.', que: '2 matas', pide: { planta: 2 }, cuesta: 50, xp: 15, premios: ['cofre_2'], abre: ['lampara'] },
-  { quien: 'nico',      dice: '¡Esas paredes están muy simples! Píntalas de colores.', que: 'Pintar 8 m de pared', pide: { pintada: 8 }, cuesta: 30, xp: 18, premios: ['energia_3'], abre: ['estante'] },
-  { quien: 'dona_ines', dice: 'Cada día viene más gente: hacen falta 4 asientos.', que: '4 asientos', pide: { asientos: 4 }, cuesta: 100, xp: 22, premios: ['cofre_2', 'moneda_3'], abre: ['sofa'] },
+  { quien: 'nico',      dice: 'Sin cafetera no hay cafecito. Ponla encima del mostrador.', que: 'Una cafetera', pide: { cafetera: 1 }, cuesta: 60, xp: 10, premios: ['energia_2'], abre: ['florero', 'puesta'] },
+  { quien: 'dona_ines', dice: 'Mija, la gente quiere sentarse. Pon 2 mesas con sus sillas mirando a la mesa.', que: '2 mesas con sillas', pide: { mesas: 2, asientos: 2 }, cuesta: 90, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], abre: ['mesa_cuadrada', 'silla_cuero'] },
+  { quien: 'mariela',   dice: '¿Y si ponemos matas? Todo se ve más fresco.', que: '2 matas', pide: { planta: 2 }, cuesta: 50, xp: 15, premios: ['cofre_2'], abre: ['lampara', 'monstera'] },
+  { quien: 'nico',      dice: '¡Esas paredes están muy simples! Píntalas de colores.', que: 'Pintar 8 m de pared', pide: { pintada: 8 }, cuesta: 30, xp: 18, premios: ['energia_3'], abre: ['estante', 'columna'] },
+  { quien: 'dona_ines', dice: 'Cada día viene más gente: hacen falta 4 asientos.', que: '4 asientos', pide: { asientos: 4 }, cuesta: 100, xp: 22, premios: ['cofre_2', 'moneda_3'], abre: ['sofa', 'banqueta'] },
   { quien: 'mariela',   dice: 'Unas flores en las mesas y todo se ve más bonito.', que: '2 floreros', pide: { florero: 2 }, cuesta: 40, xp: 26, premios: ['cofre_3'], abre: ['alfombra'] },
-  { quien: 'nico',      dice: 'Que se sienta acogedor: llega a 15 de encanto ✨.', que: '15 de encanto', pide: { encanto: 15 }, cuesta: 300, xp: 30, premios: ['cofre_3', 'energia_3'], abre: ['palma'] },
+  { quien: 'nico',      dice: 'Que se sienta acogedor: llega a 15 de encanto ✨.', que: '15 de encanto', pide: { encanto: 15 }, cuesta: 300, xp: 30, premios: ['cofre_3', 'energia_3'], abre: ['palma', 'estante_botellas'] },
   { quien: 'nina',      dice: '¡Ya no cabemos! Compra el terreno de al lado.', que: 'Comprar un terreno', pide: { terrenos: 2 }, cuesta: 800, xp: 32, premios: ['cofre_2', 'caja_sorpresa'] },
   { quien: 'cliente_2', dice: 'Con más espacio, haz el salón más grande, mija.', que: '40 m² de piso', pide: { piso: 40 }, cuesta: 150, xp: 34, premios: ['energia_3'] },
   { quien: 'capitan',   dice: 'Más ventanas, para que entre la brisa del mar.', que: '5 ventanas', pide: { ventanas: 5 }, cuesta: 80, xp: 36, premios: ['cofre_3'] },
