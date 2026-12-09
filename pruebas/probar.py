@@ -320,6 +320,24 @@ def p_perfil(b, url):
         c.close()
 
 
+def p_ofertas(b, url):
+    """Ofertas del día en la tienda: salen de las cadenas de tus generadores, se compran con diamantes, van a la caja de regalos y no cambian en el día."""
+    c, pg = abrir(b, url, TELEFONO)
+    pg.evaluate(CERRAR)
+    pg.evaluate("() => { S.diamantes = 60; S.regalos = []; abrirTienda(); }")
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const tope = {}; S.b.filter(o => o && o.t === 'gen' && GENERADORES[o.id].produce).forEach(o => GENERADORES[o.id].produce.forEach(x => { tope[x.c] = Math.max(tope[x.c] || 0, x.obj[1]); }));
+        return { n: document.querySelectorAll('#panel [data-o]').length, bien: S.compras.ofertas.every(x => tope[x.c] && x.l > tope[x.c] && x.l <= CADENAS[x.c].niveles.length), rara: S.compras.ofertas.filter(x => x.rara).length }; }""")
+    assert r['n'] >= 2 and r['bien'] and r['rara'] <= 1, r
+    x = pg.evaluate("() => ({ ...S.compras.ofertas[0], p: precioOferta(S.compras.ofertas[0]) })")
+    pg.click('#panel [data-o="0"]'); pg.wait_for_timeout(200)
+    pg.evaluate("() => { $('panel').classList.remove('ver'); abrirTienda(); }")
+    r = pg.evaluate("() => ({ d: S.diamantes, regalo: S.regalos[0], quedan: S.compras.ofertas[0].quedan, guardado: JSON.parse(localStorage.getItem(GUARDADO)).compras.ofertas[0].quedan })")
+    assert r == {'d': 60 - x['p'], 'regalo': {'t': 'obj', 'c': x['c'], 'l': x['l']}, 'quedan': x['quedan'] - 1, 'guardado': x['quedan'] - 1}, (x, r)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_caja(b, url):
     """Caja de la cafetería: junta monedas sola hasta llenarse (más asientos, más le cabe); tocar la burbuja las cobra y se guarda."""
     c, pg = abrir(b, url, TELEFONO)
@@ -453,6 +471,7 @@ PRUEBAS = [
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
+    ('Tienda: ofertas del día con diamantes', p_ofertas),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
 

@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.72 · 9 dic 2026';
+const VERSION = '2.73 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -376,6 +376,9 @@ const GUIA = [
   { txt: 'Lo <b>envuelto</b> se saca poniendo uno igual encima. Las <b>cajas</b> se abren cuando liberas lo que tienen al lado.', espera: 'ok' },
 ];
 // Tienda: lo que se compra con monedas o diamantes (lo que no es energía llega a la caja de regalos)
+// Ofertas del día en la tienda (v2.73): comida de las cadenas que dan tus generadores, de 1 a 3 niveles más alta que lo que dan, por diamantes.
+// cant: cuántas hay; quedan: cuántas se pueden comprar de cada una; rara: la última es rara (rara niveles más alta, el doble de precio y solo 1)
+const OFERTAS = { cant: 6, quedan: 5, rara: 4 };
 const TIENDA = [
   // La energía sube de precio con cada compra del mismo día; al día siguiente vuelve al primero
   { energia: PRECIO_ENERGIA, monedas: PRECIO_ENERGIA, escalera: [40, 80, 150, 250, 400, 600] },

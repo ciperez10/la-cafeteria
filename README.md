@@ -80,6 +80,7 @@ Las pruebas avisan si un pedido llega a costar más de la mitad de la barra.
 
 ### Cambiar precios de la tienda
 En `config.js` → `TIENDA`: `monedas` o `diamantes` es el precio y `porDia` es cuántas veces se puede comprar al día.
+Las ofertas del día están en `OFERTAS`: `cant` (cuántas), `quedan` (cuántas de cada una) y `rara` (cuántos niveles más alta es la rara). El precio en diamantes sale de `precioOferta()` en `js/tienda.js`.
 
 ### Cambiar la energía
 En `config.js`:

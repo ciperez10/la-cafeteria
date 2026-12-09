@@ -8,6 +8,31 @@ function precioTienda(i) {
 }
 const yaHoy = (a, i) => a.porDia && (S.compras[i] || 0) >= a.porDia;
 const precioDe = a => a.gratis ? ['Gratis', ''] : a.monedas ? [a.monedas, pic('icono_moneda', '🪙')] : [a.diamantes, pic('icono_diamante', '💎')];
+// Ofertas del día (OFERTAS en config.js): se arman la primera vez que se abre la tienda en el día y se guardan en S.compras,
+// que se vacía al cambiar el día. Salen de las cadenas que dan los generadores que tienes (tablero e inventario)
+function ofertasDeHoy() {
+  precioTienda(0);   // deja S.compras en el día de hoy
+  if (S.compras.ofertas) return S.compras.ofertas;
+  const tope = {};   // por cadena, el nivel más alto que dan tus generadores
+  for (const o of [...S.b, ...(S.inv || [])]) if (o && o.t === 'gen' && GENERADORES[o.id] && GENERADORES[o.id].produce)
+    for (const x of GENERADORES[o.id].produce) tope[x.c] = Math.max(tope[x.c] || 0, x.obj[1]);
+  const cad = Object.keys(tope).filter(c => CADENAS[c]).sort(() => Math.random() - .5), lista = [];
+  for (let k = 0; k < OFERTAS.cant && cad.length; k++) {
+    const c = cad[k % cad.length], rara = k === OFERTAS.cant - 1;
+    const l = Math.min(CADENAS[c].niveles.length, tope[c] + (rara ? OFERTAS.rara : 1 + Math.floor(Math.random() * 3)));
+    if (!lista.some(x => x.c === c && x.l === l)) lista.push({ c, l, quedan: rara ? 1 : OFERTAS.quedan, rara: rara ? 1 : 0 });
+  }
+  return S.compras.ofertas = lista;
+}
+const precioOferta = x => Math.max(1, Math.round(1.6 ** (x.l - 1) * (x.rara ? 2 : 1)));
+function comprarOferta(k) {
+  const x = ofertasDeHoy()[k]; if (!x) return abrirTienda();   // cambió el día con la tienda abierta
+  const p = precioOferta(x);
+  if (!x.quedan) { SON.error(); return aviso('Esa oferta se acabó<br>Mañana hay nuevas'); }
+  if (S.diamantes < p) { SON.error(); return aviso('Te faltan diamantes<br>Sirve pedidos de nivel alto 💎'); }
+  S.diamantes -= p; x.quedan--; S.regalos.push({ t: 'obj', c: x.c, l: x.l });
+  aviso('¡Comprado!<br>Está en tu caja de regalos 🎁'); SON.une(); guardar(); dibujar(); abrirTienda();
+}
 function abrirTienda() {
   const arts = TIENDA.map((_, i) => {
     const a = precioTienda(i), [n, ico] = yaHoy(a, i) ? ['Mañana', ''] : precioDe(a), alcanza = !yaHoy(a, i) && (a.gratis || (a.monedas ? S.monedas >= a.monedas : S.diamantes >= a.diamantes));
@@ -15,8 +40,15 @@ function abrirTienda() {
     const nombre = a.energia ? `+${a.energia} de energía` : ESPECIALES[a.id].nombre;
     return `<div class="art">${dibujo}<small>${nombre}</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`;
   }).join('');
+  const ofs = ofertasDeHoy(), fin = new Date(); fin.setHours(24, 0, 0, 0);
+  const falta = Math.max(0, fin - Date.now()), hh = Math.floor(falta / 3600e3), mm = Math.floor(falta / 60000) % 60;
+  const ofertas = ofs.map((x, k) => { const o = { t: 'obj', c: x.c, l: x.l }, p = precioOferta(x), alcanza = x.quedan > 0 && S.diamantes >= p;
+    return `<div class="art${x.rara ? ' rara' : ''}">${x.rara ? '<i class="etqRara">¡Rara!</i>' : ''}${picDe(o)}<small>${datos(o).nombre}</small>` +
+      `<span class="quedan">${x.quedan ? `Quedan ${x.quedan}` : 'Agotada'}</span><button class="compra${alcanza ? '' : ' no'}" data-o="${k}">${x.quedan ? `${p} ${pic('icono_diamante', '💎')}` : 'Mañana'}</button></div>`; }).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Tienda</h2>
-    <div class="sub">Tienes ${S.monedas} ${monedaT()} y ${S.diamantes} 💎</div><div class="tiendaG">${arts}</div>
+    <div class="sub">Tienes ${S.monedas} ${monedaT()} y ${S.diamantes} 💎</div>
+    ${ofs.length ? `<div class="secT">Ofertas del día<small>Se renuevan en ${hh} h ${mm} min</small></div><div class="tiendaG">${ofertas}</div><div class="secT">Siempre</div>` : ''}
+    <div class="tiendaG">${arts}</div>
     <div class="nota">El cofre sencillo es gratis una vez al día y el de energía se puede comprar una vez al día. La energía sube de precio con cada compra; mañana vuelve a su precio normal. Los diamantes se ganan con pedidos de nivel alto, tareas, metas del día ★ y el regalo diario.</div></div>`;
   $('panel').classList.add('ver');
 }

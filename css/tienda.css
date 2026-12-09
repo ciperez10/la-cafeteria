@@ -12,3 +12,9 @@
 @media (max-width:340px){#panel .tiendaG{gap:8px}#panel .art .compra{width:calc(100% + 12px);margin:0 -6px;border-width:10px 8px 12px}}
 #panel .art .compra.no{filter:grayscale(.8);opacity:.7}
 #panel .ajuste{display:block;width:85%;margin:12px auto 0;background:linear-gradient(#5ee0d0,var(--turq));color:#fff;border:3px solid #fff;border-radius:16px;padding:10px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #12786e;cursor:pointer}
+/* Ofertas del día (v2.73): título de sección con el reloj, cuántas quedan y la rara con su etiqueta */
+#panel .secT{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 2px 8px;font-weight:800;font-size:15px;color:#6b4a2f}
+#panel .secT small{font-size:12px;font-weight:700;color:#9a7a5a}
+#panel .art .quedan{font-size:11px;font-weight:700;color:#8a6a4a;margin:-3px 0 3px}
+#panel .art.rara{position:relative}
+#panel .art .etqRara{position:absolute;z-index:1;top:-9px;left:-12px;transform:rotate(-14deg);padding:4px 7px;border-radius:8px;background:linear-gradient(#ff86cf,#d23d9a);color:#fff;font-style:normal;font-weight:800;font-size:11px;line-height:1;box-shadow:0 2px 4px #0004}
