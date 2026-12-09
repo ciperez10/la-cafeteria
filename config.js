@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.94 · 9 dic 2026';
+const VERSION = '2.95 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -31,9 +31,9 @@ const CADENAS = {
     ['Flotador de sirena','🧜‍♀️'],['Flotador de patito','🦆'],['Flotador de unicornio','🦄'],['Flotador de flamenco','🦩'],
     ['Flotador de pavo real','🦚'],['Flotador de dragón','🐉'] ]},
   concha: { nombre: 'conchas', niveles: [
-    ['Concha marfil','🐚'],['Vieira nacarada','🐚'],['Vieira coral','🐚'],['Concha moteada','🐚'],['Caracola dorada','🐚'],
-    ['Nautilo rayado','🐚'],['Caracola espinosa','🐚'],['Caracola rosada','🐚'],['Caracola con puntas','🐚'],
-    ['Caracola corona','🐚'],['Concha con estrella','⭐'],['Concha con perla','🦪'] ]},
+    ['Almeja marfil','🐚'],['Concha nacarada','🐚'],['Vieira coral','🐚'],['Concha moteada','🐚'],['Caracol dorado','🐚'],
+    ['Nautilo a rayas','🐚'],['Caracola espinosa','🐚'],['Caracola de labio rosa','🐚'],['Espiral con espinas','🐚'],
+    ['Caracola de borde blanco','🐚'],['Concha con estrella','⭐'],['Concha con perla','🦪'] ]},
   mariscos: { nombre: 'pescados y mariscos', niveles: [
     ['Rodaja de salmón','🍣'],['Salmón glaseado','🐟'],['Pescado a la parrilla','🐟'],['Pescado con papas','🐟'],
     ['Camarones con papas','🍤'],['Camarones y mejillones','🍤'],['Ostras al limón','🦪'],['Cangrejo con mantequilla','🦀'],
