@@ -401,13 +401,14 @@ def p_ofertas(b, url):
 
 
 def p_mano(b, url):
-    """Manita: si falta lo que pide un cliente (y no sale uniendo), a los 2,5 s sin tocar toca el generador que lo da; se va al tocar.
+    """Manita: si falta lo que pide un cliente y no hay nada que unir, a los 2,5 s sin tocar toca el generador que lo da; se va al tocar.
+    Con dos iguales en el tablero no sale: va la pista de unir (v2.86).
     El generador no tiene cuadro amarillo (solo el rayo y los destellos)."""
     c, pg = abrir(b, url, TELEFONO)
     a_unir(pg)
     r = pg.evaluate("""() => {
         const gi = S.b.findIndex(o => o && o.t === 'gen' && !o.bloq && produce(o.id)), g = GENERADORES[S.b[gi].id], cad = g.cadena || g.produce[0].c;
-        S.b = S.b.map(o => o && o.t === 'obj' && o.c === cad ? null : o);
+        S.b = S.b.map((o, k) => k === gi ? o : null);   // sin nada que unir
         S.pedidos.forEach(p => { if (p) p.items = [{ c: cad, l: 1 }]; }); dibujar(); ultimoToque = Date.now();
         return { gi, fondo: getComputedStyle($('tablero').children[gi]).backgroundImage }; }""")
     assert r['fondo'] == 'none', r
@@ -418,6 +419,13 @@ def p_mano(b, url):
     assert m == r['gi'], (m, r)
     pg.mouse.click(5, 400); pg.wait_for_timeout(200)
     assert pg.evaluate("() => !document.getElementById('mano')"), 'la manita no se fue al tocar'
+    # Con dos iguales para unir no sale la manita: sale la pista de unir
+    r2 = pg.evaluate("""() => { const v = S.b.map((o, k) => o ? -1 : k).filter(k => k >= 0);
+        const ob = { t: 'obj', c: 'pan', l: 3 }; S.b[v[0]] = { ...ob }; S.b[v[1]] = { ...ob }; dibujar(); ultimoToque = 0; ultimaPista = 0; return v.slice(0, 2); }""")
+    pg.wait_for_timeout(600)
+    assert pg.evaluate("() => !document.getElementById('mano')"), 'salió la manita habiendo dos iguales'
+    assert pg.evaluate("() => [...$('tablero').querySelectorAll('.pic')].some(p => p.getAnimations().some(a => a.id === 'pista'))"), 'no salió la pista de unir'
+    pg.evaluate("v => { v.forEach(k => S.b[k] = null); dibujar(); }", r2)
     # Si ya está en el tablero, no sale
     pg.evaluate("() => { S.pedidos.forEach(p => { if (p) p.items = []; }); ultimoToque = 0; }")
     pg.wait_for_timeout(600)

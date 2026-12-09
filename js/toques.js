@@ -53,7 +53,8 @@ function buscarPar(conEnvuelto) {
   }
   return conEnvuelto ? mejor[1] || mejor[0] : mejor[0] || mejor[1];
 }
-// ---------- Manita (v2.84): si falta algo de un pedido y no sale uniendo lo que hay, toca el generador que lo da ----------
+// ---------- Manita (v2.84): si falta algo de un pedido y no hay nada que unir, toca el generador que lo da ----------
+// v2.86: si hay dos iguales para unir, primero va la pista de unir (la manita solo cuando ya no queda nada que unir)
 // Sale a los 2,5 s sin tocar nada y aprieta una vez por segundo hasta que se toque la pantalla (como en el video de referencia)
 const MANO_ESPERA = 2500;
 let mano = null;   // { i: casilla del generador, el }
@@ -65,15 +66,13 @@ function quitarMano() { if (mano) { mano.el.remove(); mano = null; } }
 window.addEventListener('pointerdown', quitarMano, { passive: true });
 window.addEventListener('resize', quitarMano);
 const daCadena = (id, c) => { const g = GENERADORES[id]; return g.cadena === c || (g.produce || []).some(x => x.c === c); };
-// El generador para lo primero que falte en la fila (de adelante hacia atrás). Lo que sale uniendo dos del tablero no cuenta: eso lo muestra la otra pista
+// El generador para lo primero que falte en la fila (de adelante hacia atrás)
 function generadorQueFalta() {
-  const seUne = it => S.b.some((A, i) => A && !A.bloq && A.t === 'obj' && A.c === it.c && A.l === it.l - 1 &&
-    S.b.some((B, j) => j !== i && B && !B.bloq && B.t === 'obj' && B.c === A.c && B.l === A.l));
   for (const p of S.pedidos) {
     if (!p) continue;
     const idx = asignar(p);
     for (let n = 0; n < p.items.length; n++) {
-      const it = p.items[n]; if (idx[n] >= 0 || seUne(it)) continue;
+      const it = p.items[n]; if (idx[n] >= 0) continue;
       const i = S.b.findIndex(o => o && o.t === 'gen' && !o.bloq && produce(o.id) && daCadena(o.id, it.c));
       if (i >= 0) return i;
     }
@@ -94,8 +93,9 @@ function pista() {
   const quieto = !arr && !document.hidden && !$('panel').classList.contains('ver') && !$('app').classList.contains('cafe') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!quieto) { quitarMano(); return; }
   if (ahora - ultimoToque < MANO_ESPERA) { quitarMano(); return; }
-  if (mano) { if (S.b[mano.i] && S.b[mano.i].t === 'gen') return; quitarMano(); }
-  const g = generadorQueFalta(); if (g >= 0) { ponerMano(g); return; }
+  const hayPar = !!buscarPar(false);
+  if (mano) { if (!hayPar && S.b[mano.i] && S.b[mano.i].t === 'gen') return; quitarMano(); }
+  if (!hayPar) { const g = generadorQueFalta(); if (g >= 0) { ponerMano(g); return; } }
   if (ahora - ultimoToque < PISTA_ESPERA || ahora - ultimaPista < PISTA_REPITE) return;
   // Se turnan: una vez un par suelto, la siguiente uno para liberar un envuelto (si hay de los dos)
   const par = buscarPar(tocaEnvuelto); if (!par) return;
