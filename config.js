@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '2.90 · 9 dic 2026';
+const VERSION = '2.91 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -53,8 +53,8 @@ const GEN_UNE = {
     ['Funda doblada','📄'],['Funda enrollada','🛍️'],['Funda con asas','👜'],['Funda con verduras','🥬'],['Canasta con funda','🧺'],
     ['Canasta con leche','🧺'],['Canasta de verduras','🧺'],['Carrito pequeño','🛒'],['Carrito lleno','🛒'],['Carrito mayorista','🛒'] ]},
   espresso: { desde: 4, inicio: 2, da: ['cafe_1', 'tefrio_1', 'cafe_2', 'tefrio_2', 'cafe_3', 'tefrio_3', 'cafe_4'], niveles: [
-    ['Granos de café','🫘'],['Funda de café','🛍️'],['Molinillo','⚙️'],['Jarra de café','☕'],['Tetera con té','🫖'],
-    ['Kit de café','🥛'],['Cafetera de goteo','☕'],['Cafetera doble','☕'],['Máquina de espresso','☕'] ]},
+    ['Granos de café','🫘'],['Saco de café','🛍️'],['Molino manual','⚙️'],['Jarra con taza','☕'],['Jarra con tapa','☕'],
+    ['Jarra y lechera','🥛'],['Cafetera de goteo','☕'],['Cafetera con dos tazas','☕'],['Máquina de espresso','☕'] ]},
   naranjo: { desde: 4, inicio: 1, da: ['naranja_1', 'naranja_2', 'naranja_3', 'naranja_4', 'naranja_5', 'naranja_6'], niveles: [
     ['Semillas','🌰'],['Brote','🌱'],['Brote en maceta','🪴'],['Naranjo joven','🌿'],['Naranjo en flor','🌼'],
     ['Primeros frutos','🍊'],['Naranjas maduras','🍊'],['Naranjo abundante','🌳'],['Naranjo de cosecha','🌳'] ]},
