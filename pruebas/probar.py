@@ -320,6 +320,26 @@ def p_perfil(b, url):
         c.close()
 
 
+def p_logros(b, url):
+    """Logros: al cumplir uno baja el letrero y da diamantes una sola vez; las partidas de antes (formato 5) reciben de una vez lo que ya habían hecho."""
+    c, pg = abrir(b, url, TELEFONO)
+    pg.evaluate(CERRAR)
+    r = pg.evaluate("() => { const d = S.diamantes; S.logros.pedidos = 0; S.logros.hechos.pedidos = 0; sumarLogro('pedidos'); sumarLogro('pedidos');"
+                    " return { d: S.diamantes - d, hechos: S.logros.hechos.pedidos, letrero: !!document.querySelector('.logro'), guardado: JSON.parse(localStorage.getItem(GUARDADO)).logros.hechos.pedidos }; }")
+    assert r == {'d': 2, 'hechos': 1, 'letrero': True, 'guardado': 1}, r
+    assert pg.evaluate("() => S.logros.dias >= 1 && S.logros.hechos.dias >= 1"), 'el día de hoy cuenta'
+    # Partida de antes: 6 muebles y 3 tareas → logros de muebles (1 y 5) y de tareas (1 y 3), con un solo letrero al abrir
+    pg.evaluate("""() => { const g = JSON.parse(localStorage.getItem(GUARDADO)); g.formato = 5; delete g.logros; g.tarea = 3; g.diamantes = 0;
+        g.obra.cosas = [0, 1, 2, 3, 4, 5].map(n => ({ n, id: 'arbusto', u: 9 + n, v: 22, g: 0, e: 0 })); localStorage.setItem(GUARDADO, JSON.stringify(g)); }""")
+    pg.reload(); pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
+    pg.wait_for_timeout(1500)
+    r = pg.evaluate("() => ({ f: S.formato, m: S.logros.hechos.muebles, t: S.logros.hechos.tareas, d: S.diamantes, txt: [...document.querySelectorAll('.logro')].map(x => x.textContent).join(' | ') })")
+    assert r['f'] == 6 and r['m'] == 2 and r['t'] == 2 and r['d'] >= 2 * 2 + 2 * 3, r
+    assert 'Ya cumpliste 4 logros' in r['txt'] or 'Entra a jugar' in r['txt'], r
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_ofertas(b, url):
     """Ofertas del día en la tienda: salen de las cadenas de tus generadores, se compran con diamantes, van a la caja de regalos y no cambian en el día."""
     c, pg = abrir(b, url, TELEFONO)
@@ -404,8 +424,8 @@ def p_construir(b, url):
     c, pg = abrir(b, url)
     pg.evaluate("() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 4; g.tarea = 5; g.monedas = 100; g.estilos = {}; delete g.obra; localStorage.setItem(GUARDADO, JSON.stringify(g)); guardar = () => {}; }")
     pg.reload(); pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
-    r = pg.evaluate("() => [S.monedas, S.tarea, S.formato, S.obra.devuelto, Object.keys(S.obra.paredes).length]")
-    assert r == [895, 0, 5, 795, 18], r
+    r = pg.evaluate("() => [S.monedas, S.tarea, S.formato, S.obra.devuelto, Object.keys(S.obra.paredes).length]"); FORMATO = pg.evaluate("FORMATO_PARTIDA")
+    assert r == [895, 0, FORMATO, 795, 18], r
     assert not pg.errores, pg.errores
     c.close()
 
@@ -473,6 +493,7 @@ PRUEBAS = [
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Tienda: ofertas del día con diamantes', p_ofertas),
+    ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
 

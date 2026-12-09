@@ -66,6 +66,7 @@ $('tarjMetas').addEventListener('click', () => { SON.toc(); abrirMetas(); });
 // Regalo por entrar cada día seguido
 function revisarRacha() {
   const hoy = claveDia();
+  if (S.logros && S.logros.dia !== hoy) { S.logros.dia = hoy; sumarLogro('dias'); }
   if (S.racha && S.racha.dia === hoy) return;
   // Si tiene una ventana abierta (minijuego, tienda, premio…), el regalo espera a que la cierre
   if ($('panel').classList.contains('ver') || $('premio').classList.contains('ver')) { clearTimeout(revisarRacha.t); revisarRacha.t = setTimeout(revisarRacha, 1500); return; }
@@ -102,6 +103,51 @@ function recogerRacha() {
     vuela(x.html, x.r, a.getBoundingClientRect(), { dur: 620, arco: 90, tam: 44, retraso: 120 + k * 120 })
       .then(() => ico ? saltaPill(ico) : a.animate([{ scale: '1' }, { scale: '1.2' }, { scale: '1' }], { duration: 240, easing: 'ease-out' }));
   });
+}
+
+// ---------- Logros (v2.78, LOGROS en config.js) ----------
+// S.logros: cuántos días entró (y cuál fue el último), pedidos servidos, muebles comprados y cuántos logros cumplió de cada fila (hechos)
+const logrosNuevos = () => ({ dia: '', dias: 0, pedidos: 0, muebles: 0, hechos: {} });
+const valorLogro = (g, L) => L.cuenta === 'tareas' ? g.tarea || 0 : g.logros[L.cuenta] || 0;
+const textoLogro = (L, n) => L.texto.split('|')[n === 1 ? 0 : 1].replace('{n}', n);
+// Da los logros que ya se cumplieron (diamantes) y, si no es callado, los pone en fila para su letrero. Devuelve cuántos y cuántos diamantes
+function revisarLogros(g, callado) {
+  let n = 0, d = 0;
+  for (const L of LOGROS) {
+    let k = g.logros.hechos[L.cuenta] || 0;
+    while (k < L.metas.length && valorLogro(g, L) >= L.metas[k]) {
+      const dd = LOGRO_DIAMANTES[Math.min(k, LOGRO_DIAMANTES.length - 1)];
+      g.diamantes = (g.diamantes || 0) + dd; n++; d += dd;
+      if (!callado) letreroLogro(textoLogro(L, L.metas[k]), dd);
+      g.logros.hechos[L.cuenta] = ++k;
+    }
+  }
+  if (n && !callado) { dibujar(); guardar(); }
+  return { n, d };
+}
+function sumarLogro(cuenta) { if (!S.logros) return; S.logros[cuenta] = (S.logros[cuenta] || 0) + 1; revisarLogros(S); }
+// El letrerito baja desde arriba, se queda un rato y sube; los diamantes vuelan a su contador (ya están sumados). Uno detrás de otro
+const filaLogros = [];
+function letreroLogro(texto, diamantes, titulo = '¡Logro cumplido!') {
+  filaLogros.push({ texto, diamantes, titulo });
+  if (filaLogros.length === 1) siguienteLogro();
+}
+function siguienteLogro() {
+  const x = filaLogros[0]; if (!x) return;
+  const el = document.createElement('div'); el.className = 'logro';
+  el.innerHTML = `<span class="copa">🏆</span><span class="tx"><small>${x.titulo}</small>${x.texto}</span><span class="dm">+${x.diamantes}${pic('icono_diamante', '💎')}</span>`;
+  $('app').appendChild(el); SON.une();
+  setTimeout(() => {
+    const ico = $('icoDiamante'), dm = el.querySelector('.dm .pic');
+    if (dm && ico.getBoundingClientRect().width) vuela(dm.outerHTML, dm.getBoundingClientRect(), ico.getBoundingClientRect(), { dur: 600, arco: 60, tam: 30 }).then(() => saltaPill(ico));
+  }, 900);
+  setTimeout(() => { el.remove(); filaLogros.shift(); siguienteLogro(); }, 3300);
+}
+// Al abrir: los logros que ya se habían cumplido antes de que existieran (se dieron al leer la partida), en un solo letrero
+function logrosAtrasados() {
+  const a = S.logros && S.logros.atrasados; if (!a) return;
+  delete S.logros.atrasados; guardar();
+  letreroLogro(`Ya cumpliste ${a.n} ${a.n === 1 ? 'logro' : 'logros'} jugando`, a.d, '¡Logros!');
 }
 
 // Turbo de los generadores: x1 → x2 (desde TURBO_DESDE) → x4 (desde TURBO4_DESDE)

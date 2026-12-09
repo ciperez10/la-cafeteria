@@ -785,7 +785,7 @@ const OBRA = (() => {
       empezar();
       if (fant.n) { Object.assign(porN[fant.n], { u: fant.u, v: fant.v, g: fant.g, e: fant.e }); const n = fant.n; fant = null; terminar(); sel = n; pintarPanel(); brotar(n); return; }
       if (!pagar(MUEBLES[fant.id].precio)) return terminar();
-      E.cosas.push({ n: E.sig++, id: fant.id, u: fant.u, v: fant.v, g: fant.g, e: fant.e }); fant = null; SON.une(); terminar(); brotar(E.sig - 1);   // vuelve el catálogo
+      E.cosas.push({ n: E.sig++, id: fant.id, u: fant.u, v: fant.v, g: fant.g, e: fant.e }); fant = null; SON.une(); sumarLogro('muebles'); terminar(); brotar(E.sig - 1);   // vuelve el catálogo
     } else if (a === 'listo') { fant = null; opcion.mueble = null; pintarPanel(); }
     else if (sel != null) {
       const k = porN[sel];

@@ -74,7 +74,7 @@ function servir(k) {
   if (res) sumarResenas(res, band);
   S.pedidos[k] = null; saliendo[k] = p.q;
   SON.sirve(); aviso(`¡Gracias! +${p.monedas} ${monedaT()}${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} 💧` : ''}${res ? ` +${res} 😊` : ''}${propina}`);
-  contar('servir'); contar('monedas', p.monedas);
+  contar('servir'); contar('monedas', p.monedas); sumarLogro('pedidos');
   sumarXP(p.xp);
   guia('sirve');
   // El que se fue deja el puesto libre un ratito y llega otra persona
