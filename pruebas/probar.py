@@ -799,6 +799,10 @@ def p_mascota(b, url):
     pg.fill('#nombrePerro', 'Canelo'); pg.click('#panel .adoptar'); pg.wait_for_timeout(300)
     assert pg.evaluate("S.mascota && S.mascota.nombre") == 'Canelo'
     assert pg.evaluate("$('panel').querySelector('.perroNom span').textContent") == 'Canelo'
+    # Lo que viene (ropa, juguetes, camita): se ve y al tocarlo dice «¡Muy pronto!» sin gastar nada
+    e0 = pg.evaluate('S.energia'); pg.click('#panel .pronto [data-pronto=Ropa]', force=True); pg.wait_for_timeout(150)
+    assert 'Muy pronto' in pg.evaluate("$('aviso').textContent") and pg.evaluate('S.energia') == e0
+    assert pg.evaluate("$('panel').querySelectorAll('.pronto button').length") == 3
     # Comer: sale del tablero, gasta energía y llena según el nivel (lo básico menos que lo complejo); café no se come
     pg.evaluate("() => { S.b.fill(null, 7, 30); S.b[10] = { t: 'obj', c: 'pan', l: 1 }; S.b[11] = { t: 'obj', c: 'naranja', l: 4 }; S.b[12] = { t: 'obj', c: 'cafe', l: 3 }; S.energia = 50; S.recarga = Date.now(); S.mascota.pancita = 10; refrescarPerro(); }")
     assert pg.evaluate("[...$('panel').querySelectorAll('.plato')].map(x => x.dataset.c + x.dataset.l)") == ['naranja4', 'pan1']

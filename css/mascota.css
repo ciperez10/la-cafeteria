@@ -38,6 +38,14 @@ html.tableta #perroBtn{width:64px;height:80px;top:calc(var(--bajoBarra,64px) + 1
 @keyframes mimo{30%{transform:translateY(-12%) scale(.95,1.08)}60%{transform:scale(1.1,.9)}}
 .corazonP{position:absolute;bottom:40%;font-style:normal;color:#ff5d7a;font-size:22px;pointer-events:none;animation:corazonSube .9s ease-out forwards}
 @keyframes corazonSube{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-70px) scale(1.2);opacity:0}}
+.perroV .pronto{display:flex;justify-content:center;gap:10px;margin:2px 0 8px}
+.perroV .pronto button{position:relative;width:70px;padding:6px 2px 4px;border:2px solid #fff;border-radius:16px;background:linear-gradient(#fff3fb,#ffd9ec);box-shadow:0 3px 0 #e6a9c8;
+  font:inherit;color:#8a3d63;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.perroV .pronto button .pic{width:34px;height:34px;font-size:26px;filter:saturate(.85)}
+.perroV .pronto button b{font-size:12px}
+.perroV .pronto button i{position:absolute;top:-8px;right:-6px;padding:0 5px;border-radius:8px;background:#8f6cf0;color:#fff;font-size:9px;font-style:normal;line-height:15px;border:1.5px solid #fff;rotate:8deg}
+.perroV .pronto button:active{translate:0 2px;box-shadow:0 1px 0 #e6a9c8}
+.perroV .pronto button.toca{animation:mimo .4s ease-out}
 .perroV .pista{margin:2px 0 6px;font-size:12px;opacity:.75}
 .perroV .barrasP{display:flex;flex-direction:column;gap:5px;margin:4px 4px 8px}
 .barraP{display:grid;grid-template-columns:22px 70px 1fr 54px;align-items:center;gap:6px;font-size:13px;text-align:left}

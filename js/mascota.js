@@ -79,6 +79,7 @@ function abrirPerro() {
     <h2 class="perroNom"><span></span><button class="editar" title="Cambiar el nombre">✏️</button></h2>
     <div class="tama"><div class="tamaPant" title="Acarícialo"><div class="perroFig"></div></div><div class="tamaBotones"><i></i><i></i><i></i></div></div>
     <p class="pista">Toca la pantalla para acariciarlo · ${MASCOTA.carinoEnergia} ${pic('icono_energia', '⚡', 'enTexto')} cada caricia</p>
+    <div class="pronto">${PRONTO_PERRO.map(([id, emo, nom]) => `<button data-pronto="${nom}">${pic(id, emo)}<b>${nom}</b><i>Pronto</i></button>`).join('')}</div>
     <div class="barrasP">
       <div class="barraP pancita"><span class="ico">${pic('icono_pancita', '🍖')}</span><b>Pancita</b><span class="tubo"><i></i></span><small></small></div>
       <div class="barraP carino"><span class="ico">${pic('icono_carino', '❤️')}</span><b>Cariño</b><span class="tubo"><i></i></span><small></small></div>
@@ -154,10 +155,13 @@ function pintarPerroBtn() {
   b.classList.toggle('alerta', !m || triste);
 }
 
+// Lo que viene (se ve desde ya; al tocarlo, «¡Muy pronto!»): [dibujo, emoji mientras no esté, nombre]
+const PRONTO_PERRO = [['perro_ropa', '👕', 'Ropa'], ['perro_juguetes', '🧸', 'Juguetes'], ['perro_camita', '🛏️', 'Camita']];
 $('perroBtn').addEventListener('click', () => { SON.toc(); abrirPerro(); });
 $('panel').addEventListener('click', e => {
   if (!$('panel').querySelector('.perroV')) return;
   if (e.target.closest('.adoptar')) return adoptar();
+  const pr = e.target.closest('[data-pronto]'); if (pr) { SON.toc(); pr.classList.remove('toca'); void pr.offsetWidth; pr.classList.add('toca'); return aviso(`¡Muy pronto! ${pr.dataset.pronto} para tu perrito 🐾`); }
   if (e.target.closest('.perroNom .editar')) return cambiarNombrePerro();
   if (e.target.closest('.perroNom .listoNom')) return guardarNombrePerro();
   const p = e.target.closest('.plato'); if (p) return darDeComer(p.dataset.c, +p.dataset.l, p);
