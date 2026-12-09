@@ -1,6 +1,7 @@
 // Muebles 3D de la cafetería: medidas de cada imagen (la arma herramientas/muebles3d.py; no se edita a mano).
 // Las imágenes (imagenes/m3d_<pieza>_<color>_g<giro>.webp) están 4 veces más grandes que la cafetería.
 // giros: [ancho, alto, x, y] en px de la imagen; x, y = dónde cae el centro de la huella del mueble en el piso.
+// por (lo del mundo): las mismas medidas, aparte para cada color (cada uno es otra forma).
 const FOTO_ESCALA = 4;
 const FOTOS = {
   silla: {"colores": ["conac", "azul", "mostaza"], "giros": [[208, 218, 69.9, 183.0], [208, 218, 78.7, 183.0], [208, 216, 78.7, 178.5], [208, 216, 69.9, 178.5]]},
@@ -37,4 +38,12 @@ const FOTOS = {
   aplique: {"colores": ["laton", "negra", "blanca"], "giros": [[74, 69, 3.1, 350.9], [74, 69, 70.6, 350.9], [74, 89, 70.6, 318.9], [74, 89, 3.1, 318.9]]},
   ventana: {"colores": ["blanca", "madera", "negra"], "giros": [[141, 284, 15.6, 395.1], [141, 284, 124.7, 395.1], [141, 281, 124.7, 340.2], [141, 281, 15.6, 340.2]]},
   ventanal: {"colores": ["aluminio", "negro", "blanco"], "giros": [[161, 504, 16.2, 491.7], [161, 504, 144.2, 491.7], [161, 504, 144.2, 427.7], [161, 504, 16.2, 427.7]]},
+  gaviota: {"colores": ["arriba", "medio", "abajo", "planeo"], "giros": [[193, 108, 85.4, 107.5], [193, 113, 107.1, 109.9], [193, 115, 107.5, 101.4], [193, 111, 85.7, 99.0]], "por": {"arriba": [[157, 149, 67.6, 160.0], [157, 150, 89.4, 161.5], [157, 139, 88.5, 150.6], [157, 138, 66.8, 149.1]], "medio": [[193, 111, 85.5, 122.9], [193, 114, 107.2, 125.1], [193, 110, 107.1, 114.2], [193, 105, 85.4, 112.0]], "abajo": [[164, 130, 70.3, 84.0], [164, 132, 92.1, 85.1], [164, 149, 93.4, 91.6], [164, 148, 71.6, 91.6]], "planeo": [[193, 108, 85.4, 107.5], [193, 113, 107.1, 109.9], [193, 115, 107.5, 101.4], [193, 111, 85.7, 99.0]]}},
+  mariposa_naranja: {"colores": ["abierta", "media", "cerrada"], "giros": [[54, 58, 28.1, 116.7]], "por": {"abierta": [[86, 55, 46.1, 103.4]], "media": [[72, 62, 38.0, 116.2]], "cerrada": [[54, 58, 28.1, 116.7]]}},
+  flores_silvestres: {"colores": ["amarillas", "blancas", "lirios", "hibisco", "buganvilla"], "giros": [[314, 269, 133.3, 186.3]], "por": {"amarillas": [[207, 175, 87.6, 134.9]], "blancas": [[197, 185, 66.5, 145.3]], "lirios": [[224, 204, 82.7, 152.8]], "hibisco": [[314, 269, 133.3, 186.3]], "buganvilla": [[314, 269, 133.3, 186.3]]}},
+  playa: {"colores": ["estrella", "caracol", "concha", "piedra"], "giros": [[125, 114, 58.3, 68.8]], "por": {"estrella": [[62, 41, 31.0, 21.5]], "caracol": [[43, 39, 19.3, 25.0]], "concha": [[54, 37, 27.6, 18.9]], "piedra": [[125, 114, 58.3, 68.8]]}},
+  gaviota_parada: {"colores": ["tranquila", "mirando"], "giros": [[107, 86, 42.5, 69.6], [119, 86, 48.2, 69.6], [115, 96, 48.2, 80.4], [115, 96, 50.1, 80.4]], "por": {"tranquila": [[110, 86, 45.0, 69.6], [115, 86, 48.2, 69.6], [115, 96, 48.2, 80.4], [110, 96, 45.0, 80.4]], "mirando": [[107, 86, 42.5, 69.6], [119, 86, 48.2, 69.6], [115, 96, 48.2, 80.4], [115, 96, 50.1, 80.4]]}},
+  palmera: {"colores": ["recta", "inclinada", "doble"], "giros": [[1978, 1501, 726.0, 1381.5]], "por": {"recta": [[1502, 1290, 552.3, 1224.6]], "inclinada": [[1456, 1246, 865.8, 1071.9]], "doble": [[1978, 1501, 726.0, 1381.5]]}},
+  mariposa_azul: {"colores": ["abierta", "media", "cerrada"], "giros": [[54, 58, 28.1, 116.7]], "por": {"abierta": [[86, 55, 46.1, 103.4]], "media": [[72, 62, 38.0, 116.2]], "cerrada": [[54, 58, 28.1, 116.7]]}},
+  mariposa_amarilla: {"colores": ["abierta", "media", "cerrada"], "giros": [[54, 58, 28.1, 116.7]], "por": {"abierta": [[86, 55, 46.1, 103.4]], "media": [[72, 62, 38.0, 116.2]], "cerrada": [[54, 58, 28.1, 116.7]]}},
 };

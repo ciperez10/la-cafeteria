@@ -315,16 +315,6 @@ const OBRA = (() => {
   function revisarSillas() { if (enCafe() && E && firmaDe(Date.now()) !== firmaSillas) pedir(); }
   // Un cliente sentado: su dibujo ya trae la silla
   function sentar(k) { const s = SENTADOS[k.sentado - 1]; persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); }
-  function fronda(x, y, e) {   // copa de palma (e = tamaño)
-    const verdes = ['#3f8f3a', '#4f9a3a', '#5aa83f', '#62b548'];
-    for (let i = 0; i < 8; i++) {
-      const a = i / 8 * 2 * Math.PI + .3, l = 17 * e;
-      c.save(); c.translate(x + Math.cos(a) * l * .55, y + Math.sin(a) * l * .3 + 3 * e); c.rotate(a + Math.sin(a) * .35);
-      c.beginPath(); c.ellipse(0, 0, l * .62, 4.2 * e, 0, 0, 2 * Math.PI); c.fillStyle = verdes[i % 4]; c.fill();
-      c.lineWidth = LW; c.strokeStyle = '#2f6b2b'; c.stroke(); c.restore();
-    }
-    c.beginPath(); c.arc(x, y + 2 * e, 3.4 * e, 0, 2 * Math.PI); c.fillStyle = '#7a5232'; c.fill();
-  }
   function dibujarCosa(k) {
     const [du, dv] = huella(k.id, k.g), dib = dFoto, kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
     const t = brota && brota.n === k.n ? (performance.now() - brota.t0) / 420 : 1;
@@ -353,35 +343,95 @@ const OBRA = (() => {
   function golpeSuelo(k) { const d = MUEBLES[k.id], [du, dv] = huella(k.id, k.g), h0 = d.encima ? altoBase(k) : 0; return envoltura(esquinas(k.u, k.u + du, k.v, k.v + dv, h0, h0 + Math.max(d.alto, .3))); }
 
   // ---------- El fondo: playa, terrenos, calle ----------
-  // Grama con textura (imagenes/grama.webp, hecha a 2×): se repite alineada a la pantalla, no al piso, así las hojitas salen paradas.
-  // Se carga la primera vez que se pinta; mientras llega se usa el verde liso. Un patrón por lienzo (el catálogo pinta en lienzos aparte).
-  let gramaImg = null;
-  const GRAMAS = new WeakMap();
-  function grama() {
-    if (!gramaImg) { gramaImg = new Image(); gramaImg.onload = pedir; gramaImg.src = archivoDe('grama'); }
-    if (!gramaImg.complete || !gramaImg.naturalWidth) return null;
-    let p = GRAMAS.get(c);
-    if (!p) { p = c.createPattern(gramaImg, 'repeat'); p.setTransform(new DOMMatrix([.5, 0, 0, .5, 0, 0])); GRAMAS.set(c, p); }
-    return p;
+  // Texturas del mundo (imagenes/grama.webp, mar.webp y arena.webp, hechas a 2×): se repiten alineadas a la pantalla, no al piso, así las hojitas salen paradas.
+  // Se cargan la primera vez que se pintan; mientras llegan se usa el color liso. Un patrón por lienzo (el catálogo pinta en lienzos aparte).
+  const TEX_IMG = {}, TEX = new WeakMap();
+  function textura(id) {
+    let im = TEX_IMG[id];
+    if (!im) { im = TEX_IMG[id] = new Image(); im.onload = pedir; im.src = archivoDe(id); }
+    if (!im.complete || !im.naturalWidth) return null;
+    let m = TEX.get(c); if (!m) TEX.set(c, m = {});
+    if (!m[id]) { m[id] = c.createPattern(im, 'repeat'); m[id].setTransform(new DOMMatrix([.5, 0, 0, .5, 0, 0])); }
+    return m[id];
   }
+  const grama = () => textura('grama');
+
+  // ---------- El mundo de playa (v2.87, hecho en Blender: taller/muebles_3d/mundo_3d.py) ----------
+  // Palmas en la arena y a los lados, cositas de playa, flores silvestres en la grama de afuera (nunca en tus terrenos),
+  // gaviotas paradas y volando sobre el mar, mariposas sobre las flores. Medidas en FOTOS (muebles3d.js, «por» = una por color).
+  function dMundo(pieza, color, g, u, v, h, voltear) {
+    const f = FOTOS[pieza]; if (!f) return;
+    const im = imgFoto(`m3d_${pieza}_${color}_g${g}`); if (!im) return;
+    const [w, hh, ax, ay] = (f.por ? f.por[color] : f.giros)[g], s = FOTO_ESCALA, [x, y] = P(u, v, h || 0);
+    if (!voltear) { c.drawImage(im, x - ax / s, y - ay / s, w / s, hh / s); return; }
+    c.save(); c.translate(x, y); c.scale(-1, 1); c.drawImage(im, -ax / s, -ay / s, w / s, hh / s); c.restore();
+  }
+  const azar = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // siempre el mismo para el mismo n
+  const FORMAS_PALMA = ['recta', 'inclinada', 'doble'];
   const PALMAS = [];
-  for (let u = -22; u < 58; u += 6.5) PALMAS.push([u + (u * 7 % 3), -3.2 - (u * 13 % 3) * .5, 1 + (u * 5 % 4) * .08]);
-  for (const [u, v] of [[-5, 3], [-7, 11], [-4.5, 18], [36, 4], [38.5, 13], [35.5, 20]]) PALMAS.push([u, v, 1]);
-  function dPalmaGrande(u, v, e) {
-    const [x0, y0] = P(u, v), alt = 150 * e, xt = x0 + 14 * e, yt = y0 - alt;
-    c.beginPath(); c.ellipse(x0, y0, 16 * e, 6 * e, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(40,60,20,.18)'; c.fill();
-    c.lineCap = 'round'; c.strokeStyle = '#8a6038'; c.lineWidth = 9 * e; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + 2, (y0 + yt) / 2, xt, yt); c.stroke();
-    c.strokeStyle = '#6e4a2a'; c.lineWidth = 1.2; for (let i = 1; i < 8; i++) { const s = i / 8, x = x0 + (xt - x0) * s * s, y = y0 + (yt - y0) * s; c.beginPath(); c.moveTo(x - 4 * e, y); c.lineTo(x + 4 * e, y); c.stroke(); }
-    fronda(xt, yt, 2.2 * e);
+  // Las palmas: en los mismos sitios que las de antes; cambia la forma y algunas van en espejo
+  for (let u = -22, i = 0; u < 58; u += 6.5, i++) PALMAS.push([u + (u * 7 % 3), -3.2 - (u * 13 % 3) * .5, FORMAS_PALMA[(i * 2 + (i >> 1)) % 3], i % 3 === 1]);
+  for (const [u, v, i] of [[-5, 3, 0], [-7, 11, 1], [-4.5, 18, 2], [36, 4, 1], [38.5, 13, 2], [35.5, 20, 0]]) PALMAS.push([u, v, FORMAS_PALMA[i], i === 1]);
+  // Flores silvestres: en la grama de afuera y en los terrenos que no son tuyos (al comprar uno, ahí ya no salen: nunca bajo un mueble)
+  const FLORES = [], TIPOS_FLOR = ['amarillas', 'blancas', 'lirios', 'hibisco', 'buganvilla'];
+  for (let n = 0; FLORES.length < 60 && n < 900; n++) {
+    const otroLado = n % 4 === 3, u = -14 + azar(n) * 60, v = otroLado ? 30.8 + azar(n + .5) * 9 : 1 + azar(n + .5) * 22.5;
+    if (FLORES.some(([a, b]) => Math.hypot(a - u, b - v) < 2.6) || PALMAS.some(([a, b]) => Math.hypot(a - u, b - v) < 2.2)) continue;
+    FLORES.push([u, v, TIPOS_FLOR[FLORES.length % 5]]);
   }
-  function fondo() {
-    poly([P(-70, -8), P(110, -8), P(110, 0), P(-70, 0)], '#f1dba4');                   // la playa
-    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.lineCap = 'round';
-    for (let k = 0; k < 3; k++) {                                                    // espuma de las olas
-      c.beginPath();
-      for (let u = -70; u <= 110; u += .5) { const [x, y] = P(u, -8.2 - k * 1.7 + Math.sin(u * .9 + k) * .18); u === -70 ? c.moveTo(x, y) : c.lineTo(x, y); }
-      c.globalAlpha = 1 - k * .3; c.stroke(); c.globalAlpha = 1;
+  // Cositas de playa en la arena: más o menos una cada 6 m
+  const COSITAS = [], TIPOS_COSITA = ['estrella', 'caracol', 'concha', 'piedra'];
+  for (let n = 0; COSITAS.length < 20 && n < 400; n++) {
+    const u = -40 + azar(n + 900) * 120, v = -7.5 + azar(n + 950) * 6.5;
+    if (COSITAS.some(([a, b]) => Math.hypot(a - u, b - v) < 3) || PALMAS.some(([a, b]) => Math.hypot(a - u, b - v) < 1.6)) continue;
+    COSITAS.push([u, v, TIPOS_COSITA[COSITAS.length % 4]]);
+  }
+  // Gaviotas paradas en la arena, quietas
+  const PARADAS = [[3.6, -6.8, 2, 'tranquila'], [5.2, -6.1, 1, 'mirando'], [18, -5.6, 3, 'tranquila']];
+  // Gaviotas volando: cruzan el mar y la playa a lo largo de u (giro 1 = hacia +u, 3 = hacia −u), aletean un rato y planean otro.
+  // h = a qué alto vuela (m); el cuerpo está a 0,3 m en el dibujo
+  const VUELAN = [{ v: -12, h: 7, vel: 2.4, fase: 0 }, { v: -16, h: 6, vel: -2.1, fase: 17 }, { v: -3, h: 8, vel: 2.8, fase: 41 }, { v: -9.5, h: 5.2, vel: -2.6, fase: 63 }];
+  const ALETEO = ['arriba', 'medio', 'abajo', 'medio'];
+  // Mariposas: revolotean alrededor de una flor
+  const FLORES_FUERA = FLORES.filter(([u, v]) => u < -1 || u > 33 || v > 25);   // las mariposas, sobre flores que nunca son de un terreno
+  const MARIPOSAS = ['naranja', 'azul', 'amarilla', 'naranja'].map((col, i) => ({ col, flor: FLORES_FUERA[(i * 7 + 2) % FLORES_FUERA.length], fase: i * 2.3 }));
+  const ALAS = ['abierta', 'media', 'cerrada', 'media'];
+  const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)'), quieto = () => menosMovimiento.matches;
+  function sombraVuela(u, v, r) {   // sombrita suave en el piso debajo de lo que vuela
+    const [x, y] = P(u, v); c.save(); c.translate(x, y); c.scale(1, .32);
+    const gr = c.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, 'rgba(20,60,80,.16)'); gr.addColorStop(1, 'rgba(20,60,80,0)');
+    c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r, 0, 2 * Math.PI); c.fill(); c.restore();
+  }
+  function enElAire(t) {   // t en segundos; lo que vuela va encima de todo
+    const quedo = quieto();
+    for (const b of VUELAN) {
+      const tt = quedo ? b.fase : t + b.fase, largo = 120, u = -40 + (((b.vel * tt) % largo) + largo) % largo;
+      const ciclo = tt % 5, pose = ciclo < 3.5 ? ALETEO[Math.floor(tt * 8) % 4] : 'planeo', ola = Math.sin(tt * 1.3) * .3;   // 8 poses por segundo; 1,5 s planeando
+      sombraVuela(u + .5, b.v + .5, 13); dMundo('gaviota', pose, b.vel > 0 ? 1 : 3, u + .5, b.v + .5, b.h - .3 + ola);
     }
+    for (const m of MARIPOSAS) {
+      if (!m.flor) continue;
+      const tt = quedo ? m.fase : t + m.fase, du = Math.sin(tt * .7) * 1.1 + Math.sin(tt * 1.9) * .3, dv = Math.cos(tt * .55) * .9;
+      const h = 1.05 + Math.sin(tt * 2.3) * .25, va = Math.cos(tt * .7) < 0;   // vuela de 0,8 a 1,3 m; hacia dónde va (para voltear el dibujo)
+      sombraVuela(m.flor[0] + du, m.flor[1] + dv, 5);
+      dMundo('mariposa_' + m.col, ALAS[Math.floor(tt * 12) % 4], 0, m.flor[0] + du, m.flor[1] + dv, h - .48, va);   // 12 poses por segundo; el cuerpo, a 0,48 m en el dibujo
+    }
+  }
+  function fondo(t) {
+    const mar = textura('mar');   // se corre despacito hacia la orilla (las crestas van paralelas a ella: bajan 1 px por cada 2 a la derecha)
+    if (mar && !quieto()) { const d = (t * 3) % 512; mar.setTransform(new DOMMatrix([.5, 0, 0, .5, -d * .447, d * .894])); }
+    poly([P(-300, -300), P(300, -300), P(300, -8), P(-300, -8)], mar || '#5cc6e0');   // el mar
+    for (let k = 0; k < 10; k++) poly([P(-70, -8 - 3.2 * (k + 1) / 10), P(110, -8 - 3.2 * (k + 1) / 10), P(110, -8), P(-70, -8)], 'rgba(120,226,222,.086)');   // agua bajita
+    poly([P(-70, -8), P(110, -8), P(110, 0), P(-70, 0)], textura('arena') || '#f1dba4');   // la playa
+    poly([P(-70, -8), P(110, -8), P(110, -7.35), P(-70, -7.35)], 'rgba(196,160,100,.27)');   // arena mojada
+    c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const [k, dv, a] of [[0, -8.05, .92], [1, -8.9, .59], [2, -10.1, .35]]) {   // espuma: la de la orilla más blanca
+      c.beginPath();
+      const f = quieto() ? 0 : t * .5;
+      for (let u = -70; u <= 110; u += .5) { const [x, y] = P(u, dv + Math.sin(u * .9 + k * 2 + f) * .14 + Math.sin(u * 2.6 - f) * .05); u === -70 ? c.moveTo(x, y) : c.lineTo(x, y); }
+      c.globalAlpha = a; c.lineWidth = (5 - k) / 2; c.stroke(); c.globalAlpha = 1;
+    }
+    for (const [u, v, t] of COSITAS) dMundo('playa', t, 0, u, v);
     poly([P(-70, 0), P(110, 0), P(110, 24.2), P(-70, 24.2)], grama() || '#80bf5f');    // el pasto de alrededor
     poly([P(-70, 24.2), P(110, 24.2), P(110, 25), P(-70, 25)], '#ddd6c6');              // acera
     poly([P(-70, 25), P(110, 25), P(110, 29), P(-70, 29)], '#5f6672');                  // calle
@@ -436,7 +486,7 @@ const OBRA = (() => {
     c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#5cc6e0'; c.fillRect(0, 0, cv.width, cv.height);
     c.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y); LW = 1 / cam.z;
     const etiquetas = [];
-    fondo(); terrenos(herr ? etiquetas : null);
+    fondo(Date.now() / 1000); terrenos(herr ? etiquetas : null);
     for (const [k, id] of Object.entries(E.pisos)) { const [u, v] = k.split(',').map(Number); dPiso(u, v, id); }
     if (herr && herr !== 'mirar') cuadricula();
     if (arrastre && arrastre.rect) {   // vista previa del piso (un rectángulo en el suelo)
@@ -480,10 +530,13 @@ const OBRA = (() => {
       if (x.al < 1) funde = true;
       lista.push({ k: x.u + x.v + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
     }
-    for (const [u, v, e] of PALMAS) lista.push({ k: u + v, o: 1, f: () => dPalmaGrande(u, v, e) });
+    for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, f: () => dMundo('palmera', forma, 0, u, v, 0, espejo) });
+    for (const [u, v, t] of FLORES) if (!mia(u, v)) lista.push({ k: u + v, o: 1, f: () => dMundo('flores_silvestres', t, 0, u, v) });
+    for (const [u, v, g, pose] of PARADAS) lista.push({ k: u + v, o: 1, f: () => dMundo('gaviota_parada', pose, g, u, v) });
     lista.sort((a, b) => a.k - b.k || a.o - b.o);
     golpes = [];
     for (const x of lista) { x.f(); if (x.g) golpes.push(x.g); }
+    enElAire(ahora / 1000);
     // Paredes nuevas que se están dibujando
     if (arrastre && arrastre.paredes) { c.globalAlpha = .6; for (const clave of arrastre.paredes) dPared(clave, { c: 'crema' }); c.globalAlpha = 1; }
     if (arrastre && arrastre.punto) { const [x, y] = P(arrastre.punto[0], arrastre.punto[1]); c.beginPath(); c.arc(x, y, 5, 0, 2 * Math.PI); c.fillStyle = '#e9785a'; c.fill(); }
@@ -508,6 +561,7 @@ const OBRA = (() => {
       if (mon) c.drawImage(mon, x - w / 2 + 9 + tw + 3, y - 9, 18, 18);
     }
     ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) pedir();
+    else if (!quieto()) setTimeout(pedir, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
   }
   let monImg = null;   // la moneda del juego para los letreros del canvas
   function imgMoneda() {

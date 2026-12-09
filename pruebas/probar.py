@@ -434,6 +434,25 @@ def p_mano(b, url):
     c.close()
 
 
+def p_playa(b, url):
+    """Mundo de playa (v2.88): palmas, gaviotas, mariposas, flores y cositas 3D con medidas por color; mar y arena con textura;
+    todo se baja en la pantalla de carga y la cafetería se pinta sin errores (con lo que vuela moviéndose)."""
+    c, pg = abrir(b, url, TELEFONO)
+    r = pg.evaluate("""() => {
+        const piezas = ['palmera', 'gaviota', 'gaviota_parada', 'mariposa_naranja', 'mariposa_azul', 'mariposa_amarilla', 'flores_silvestres', 'playa'];
+        const faltan = piezas.filter(k => !FOTOS[k] || !FOTOS[k].por);
+        const nombres = piezas.flatMap(k => FOTOS[k] ? FOTOS[k].colores.flatMap(cl => FOTOS[k].por[cl].map((_, g) => `m3d_${k}_${cl}_g${g}`)) : []);
+        const sinDibujo = nombres.concat(['mar', 'arena']).filter(n => !DIBUJOS[n]);
+        const carga = archivosDelJuego().join(' '), sinCargar = nombres.concat(['mar', 'arena']).filter(n => !carga.includes(n + '.'));
+        return { faltan, sinDibujo, sinCargar: sinCargar.slice(0, 5), n: nombres.length }; }""")
+    assert not r['faltan'] and not r['sinDibujo'] and not r['sinCargar'] and r['n'] >= 40, r
+    pg.evaluate(CERRAR)
+    pg.evaluate("() => { $('app').classList.add('cafe'); OBRA.centrar(); }")
+    pg.wait_for_timeout(1500)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_caja(b, url):
     """Caja de la cafetería: junta monedas sola hasta llenarse (más asientos, más le cabe); tocar la burbuja las cobra y se guarda."""
     c, pg = abrir(b, url, TELEFONO)
@@ -614,6 +633,7 @@ PRUEBAS = [
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
+    ('Mundo de playa: palmas, gaviotas, mariposas, flores, mar y arena', p_playa),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
 
