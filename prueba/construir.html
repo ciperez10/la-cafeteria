@@ -229,7 +229,7 @@ function lugarMajo() {
 // Dibujo
 // =====================================================================================================
 const cv = document.getElementById('lienzo'), ctx = cv.getContext('2d');
-let c = ctx, dpr = 1, LW = 1, cam = { x: 0, y: 0, z: 1 }, golpes = [], pendiente = false;
+let c = ctx, dpr = 1, LW = 1, cam = { x: 0, y: 0, z: 1 }, golpes = [], letreros = [], pendiente = false;
 const sombras = new Map();
 function sombra(hex, k) {   // k > 0 oscurece, k < 0 aclara (devuelve #rrggbb: se puede volver a oscurecer)
   const clave = hex + k; let r = sombras.get(clave);
@@ -492,7 +492,7 @@ function terrenos(etiquetas) {
     else {
       poly(pts, '#76ad5b');
       c.setLineDash([6, 5]); poly(pts, null, 'rgba(255,255,255,.55)'); c.setLineDash([]);
-      if (vecina(k, f)) etiquetas.push([...P(u0 + PAR / 2, v0 + PAR / 2), `🏷️ ${precioParcela()} 💰`]);
+      if (vecina(k, f)) etiquetas.push([...P(u0 + PAR / 2, v0 + PAR / 2), `🏷️ ${precioParcela()} 💰`, k, f]);
     }
   }
 }
@@ -530,8 +530,8 @@ function dibujar() {
   const etiquetas = [];
   fondo(); terrenos(etiquetas);
   for (const [k, id] of Object.entries(E.pisos)) { const [u, v] = k.split(',').map(Number); dPiso(u, v, id); }
-  if (herr !== 'mirar' && herr !== 'terreno') cuadricula();
-  // Vista previa del cuarto o del piso (un rectángulo en el suelo)
+  if (herr !== 'mirar') cuadricula();
+  // Vista previa del piso (un rectángulo en el suelo)
   if (arrastre && arrastre.rect) {
     const { u0, u1, v0, v1 } = arrastre.rect;
     poly([P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], 'rgba(255,255,255,.35)', '#ffffff');
@@ -570,8 +570,10 @@ function dibujar() {
   if (sel != null && porN[sel]) { c.setLineDash([5 / cam.z, 4 / cam.z]); c.lineWidth = 2.5 / cam.z; c.strokeStyle = '#ffb300'; const pol = golpeCosa(porN[sel]); c.beginPath(); pol.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.stroke(); c.setLineDash([]); }
   // Letreros (a tamaño de pantalla)
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.font = '800 13px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  for (const [wx, wy, txt] of etiquetas) {
+  letreros = [];
+  for (const [wx, wy, txt, k, f] of etiquetas) {
     const x = wx * cam.z + cam.x, y = wy * cam.z + cam.y, w = c.measureText(txt).width + 18;
+    letreros.push({ x, y, w, k, f });
     c.fillStyle = 'rgba(255,248,236,.95)'; c.beginPath();
     if (c.roundRect) c.roundRect(x - w / 2, y - 13, w, 26, 13); else c.rect(x - w / 2, y - 13, w, 26);
     c.fill();
@@ -694,21 +696,19 @@ function quita(clave) { const w = E.paredes[clave]; if (!w) return; delete E.par
 
 function herrAbajo(x, y) {
   if (fant) { ponerFantasma(x, y); return; }
-  if (herr === 'cuarto' || herr === 'piso') { const a = casillaEntera(x, y); arrastre = { a, rect: rectDe(a, a) }; pedir(); }
+  if (herr === 'piso') { const a = casillaEntera(x, y); arrastre = { a, rect: rectDe(a, a) }; pedir(); }
   else if (herr === 'pared') { const p = aCasilla(x, y).map(Math.round); arrastre = { a: p, punto: p, paredes: [] }; pedir(); }
   else if (herr === 'pintar') { empezar(); const g = golpe(x, y, ['pared']); if (g) pinta(g.ref); }
   else if (herr === 'quitar') empezar();
 }
 function herrMueve(x, y) {
   if (fant) { ponerFantasma(x, y); return; }
-  if (herr === 'mirar' || herr === 'terreno' || ((herr === 'muebles' || herr === 'puertas') && gesto.movido)) {   // pasear
+  if (herr === 'mirar' || ((herr === 'muebles' || herr === 'puertas') && gesto.movido)) {   // pasear
     cam.x = gesto.cam0.x + x - gesto.x0; cam.y = gesto.cam0.y + y - gesto.y0; pedir(); return;
   }
   if (arrastre && arrastre.rect) {
     arrastre.rect = rectDe(arrastre.a, casillaEntera(x, y));
-    const { u0, u1, v0, v1 } = arrastre.rect;
-    if (herr === 'cuarto') { const r = planCuarto(arrastre.rect); mostrarCosto(x, y, `${u1 - u0} × ${v1 - v0} m · ${r.costo} 💰`); }
-    else mostrarCosto(x, y, opcion.piso === 'quitar' ? 'Quitar piso' : `${planPiso(arrastre.rect).costo} 💰`);
+    mostrarCosto(x, y, opcion.piso === 'quitar' ? 'Quitar piso' : `${planPiso(arrastre.rect).costo} 💰`);
     pedir();
   } else if (arrastre && arrastre.paredes) {
     const [u, v] = aCasilla(x, y).map(Math.round), [a, b] = arrastre.a, ps = [];
@@ -722,8 +722,9 @@ function herrMueve(x, y) {
 function herrArriba(x, y, toque) {
   mostrarCosto();
   if (fant) return;
-  if (herr === 'cuarto' && arrastre) { const r = arrastre.rect; arrastre = null; construirCuarto(r, toque); }
-  else if (herr === 'piso' && arrastre) { const r = arrastre.rect; arrastre = null; ponerPiso(r); }
+  const t = toque && letreros.find(l => Math.abs(x - l.x) <= l.w / 2 && Math.abs(y - l.y) <= 15);   // el 🏷️ de un terreno se toca con cualquier herramienta
+  if (t) { arrastre = null; if (foto) terminar(); comprarParcela(t.k, t.f); pedir(); return; }
+  if (herr === 'piso' && arrastre) { const r = arrastre.rect; arrastre = null; ponerPiso(r); }
   else if (herr === 'pared' && arrastre) {
     const ps = arrastre.paredes; arrastre = null;
     if (!ps.length) { if (toque) aviso('Arrastra el dedo por las rayas para levantar paredes'); pedir(); return; }
@@ -741,8 +742,8 @@ function herrArriba(x, y, toque) {
     const w = E.paredes[g.ref];
     if (w.a === opcion.abertura) return;
     empezar(); if (pagar(PRECIO[opcion.abertura])) { if (w.a) E.dinero += PRECIO[w.a]; w.a = opcion.abertura; } terminar();
-  } else if ((herr === 'mirar' || herr === 'muebles' || herr === 'terreno') && toque) {
-    const g = herr === 'terreno' ? null : golpe(x, y, ['cosa']);
+  } else if ((herr === 'mirar' || herr === 'muebles') && toque) {
+    const g = golpe(x, y, ['cosa']);
     if (g) { sel = g.ref; pintarPanel(); pedir(); return; }
     if (sel != null) { sel = null; pintarPanel(); pedir(); }
     const [u, v] = aCasilla(x, y), k = Math.floor(u / PAR), f = Math.floor(v / PAR);
@@ -751,23 +752,6 @@ function herrArriba(x, y, toque) {
     }
   }
   pedir();
-}
-function planCuarto({ u0, u1, v0, v1 }) {
-  const paredes = [], pisos = [];
-  for (let u = u0; u < u1; u++) for (const v of [v0, v1]) paredes.push(`${u},${v},a`);
-  for (let v = v0; v < v1; v++) for (const u of [u0, u1]) paredes.push(`${u},${v},b`);
-  for (let u = u0; u < u1; u++) for (let v = v0; v < v1; v++) if (!E.pisos[u + ',' + v]) pisos.push(u + ',' + v);
-  const nuevas = paredes.filter(k => !E.paredes[k] && !paredCruzaMueble(k));
-  return { nuevas, pisos, costo: nuevas.length * PRECIO.pared + pisos.length * PRECIO.piso };
-}
-function construirCuarto(r, toque) {
-  if (r.u1 - r.u0 < 2 || r.v1 - r.v0 < 2) { aviso('Arrastra el dedo para dibujar el cuarto (mínimo 2 × 2 m)'); return; }
-  for (let u = r.u0; u < r.u1; u++) for (let v = r.v0; v < r.v1; v++) if (!mia(u, v)) { aviso('Ese terreno todavía no es tuyo'); return; }
-  const p = planCuarto(r);
-  if (!p.costo) return;
-  empezar();
-  if (pagar(p.costo)) { p.nuevas.forEach(k => { E.paredes[k] = { c: 'crema' }; }); const piso = opcion.piso === 'quitar' ? 'madera' : opcion.piso; p.pisos.forEach(k => { E.pisos[k] = piso; }); }
-  terminar();
 }
 function planPiso({ u0, u1, v0, v1 }) {
   const cs = [];
@@ -796,8 +780,8 @@ function vender(n, sinFoto) {
 // Pantalla: arriba, herramientas, panel, avisos y ventanitas
 // =====================================================================================================
 const HERR = [
-  ['mirar', '✋', 'Mirar'], ['cuarto', '🏠', 'Cuarto'], ['pared', '🧱', 'Pared'], ['puertas', '🚪', 'Puertas'], ['pintar', '🖌️', 'Pintar'],
-  ['piso', '🟫', 'Piso'], ['muebles', '🛋️', 'Muebles'], ['terreno', '🗺️', 'Terreno'], ['quitar', '🧹', 'Quitar'],
+  ['mirar', '✋', 'Mirar'], ['pared', '🧱', 'Pared'], ['puertas', '🚪', 'Puertas'], ['pintar', '🖌️', 'Pintar'],
+  ['piso', '🟫', 'Piso'], ['muebles', '🛋️', 'Muebles'], ['quitar', '🧹', 'Quitar'],
 ];
 const $ = id => document.getElementById(id);
 function pintarArriba() {
@@ -813,9 +797,7 @@ function elegirHerr(h) {
 }
 const PISTAS = {
   mirar: 'Arrastra para pasear · dos dedos para acercar · toca un mueble para cambiarlo · toca un 🏷️ para comprar terreno',
-  cuarto: `Arrastra el dedo en tu terreno: salen las 4 paredes y el piso (${PRECIO.pared} 💰 cada metro de pared, ${PRECIO.piso} 💰 el m² de piso)`,
   pared: `Arrastra el dedo por las rayas para levantar paredes (${PRECIO.pared} 💰 el metro)`,
-  terreno: 'Toca un terreno con 🏷️ para comprarlo. Cada uno mide 8 × 8 m. Arrastra para pasear.',
   quitar: 'Toca un mueble para venderlo (te devuelve lo que costó) · toca o arrastra sobre las paredes para tumbarlas',
 };
 function pintarPanel() {
