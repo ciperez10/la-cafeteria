@@ -517,10 +517,10 @@ def p_caja(b, url):
     pg.evaluate("() => OBRA.entrar('muebles')")
     assert pg.evaluate("() => getComputedStyle($('cajaCafe')).display") == 'none'
     # Construyendo, las personas se desvanecen (las sillas quedan vacías) y vuelven al terminar
-    pg.wait_for_timeout(500)
-    assert pg.evaluate("() => OBRA.prueba.gente()") == 0
-    pg.evaluate("() => { $('panel').classList.remove('ver'); OBRA.salir(); }"); pg.wait_for_timeout(500)
-    assert pg.evaluate("() => OBRA.prueba.gente()") == 1
+    # (se espera a que termine de desvanecerse: en GitHub el primer cuadro a veces llega tarde y 0,5 s fijos no alcanzaban)
+    pg.wait_for_function("() => OBRA.prueba.gente() === 0", timeout=5000)
+    pg.evaluate("() => { $('panel').classList.remove('ver'); OBRA.salir(); }")
+    pg.wait_for_function("() => OBRA.prueba.gente() === 1", timeout=5000)
     assert not pg.errores, pg.errores
     c.close()
 

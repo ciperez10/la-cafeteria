@@ -1,7 +1,11 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
+<<<<<<< Updated upstream
 const VERSION = '3.01 · 9 dic 2026';
+=======
+const VERSION = '3.02 · 9 dic 2026';
+>>>>>>> Stashed changes
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -35,9 +39,9 @@ const CADENAS = {
     ['Nautilo a rayas','🐚'],['Caracola espinosa','🐚'],['Caracola de labio rosa','🐚'],['Espiral con espinas','🐚'],
     ['Caracola de borde blanco','🐚'],['Concha con estrella','⭐'],['Concha con perla','🦪'] ]},
   mariscos: { nombre: 'pescados y mariscos', niveles: [
-    ['Rodaja de salmón','🍣'],['Salmón glaseado','🐟'],['Pescado a la parrilla','🐟'],['Pescado con papas','🐟'],
-    ['Camarones con papas','🍤'],['Camarones y mejillones','🍤'],['Ostras al limón','🦪'],['Cangrejo con mantequilla','🦀'],
-    ['Cola de langosta','🦞'],['Torre de mariscos','🦞'] ]},
+    ['Rodaja de salmón','🍣'],['Lomo de pescado asado','🐟'],['Pescado con limón','🐟'],['Pescado con guarnición','🐟'],
+    ['Pasta con camarones','🍤'],['Camarones y mejillones','🍤'],['Mariscos en media concha','🦪'],['Cangrejo con salsa','🦀'],
+    ['Cola de langosta','🦞'],['Mariscada de dos pisos','🦞'] ]},
   buceo: { nombre: 'buceo', niveles: [
     ['Lentes de natación','🥽'],['Máscara con snorkel','🤿'],['Chaleco de buceo','🦺'],['Guantes de buceo','🧤'],
     ['Aletas de buceo','🩴'],['Tanque de aire','🧯'],['Tanques dobles','🧯'] ]},

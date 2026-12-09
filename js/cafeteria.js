@@ -579,7 +579,7 @@ const OBRA = (() => {
       c.fillStyle = '#4a3426'; c.textAlign = 'left'; c.fillText(mon ? txt : txt + ' 🪙', x - w / 2 + 9, y + 1); c.textAlign = 'center';
       if (mon) c.drawImage(mon, x - w / 2 + 9 + tw + 3, y - 9, 18, 18);
     }
-    ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) pedir();
+    tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) pedir();
     else if (!quieto()) setTimeout(pedir, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
   }
   let monImg = null;   // la moneda del juego para los letreros del canvas
@@ -601,6 +601,13 @@ const OBRA = (() => {
   burbuja.id = 'cajaCafe'; burbuja.title = 'Monedas de la cafetería';
   burbuja.innerHTML = `<span class="globo">${pic('icono_moneda', '🪙')}<b></b><i class="excl">!</i></span>`;
   $('cafe').insertBefore(burbuja, $('cafeVista').nextSibling);
+  // Las burbujas (pedidos y caja) crecen y se achican con el zoom, como el mundo, un poco más suave y sin hacerse diminutas ni enormes (v3.02;
+  // antes medían siempre lo mismo: alejado se veían enormes y de cerca, chiquitas)
+  let zbAntes = '';
+  function tamGlobos() {
+    const z = Math.max(.55, Math.min(2, Math.pow(cam.z, .75))).toFixed(3);
+    if (z !== zbAntes) { zbAntes = z; globos.style.setProperty('--zb', z); burbuja.style.setProperty('--zb', z); }
+  }
   // ---------- Pedidos sobre los clientes (v2.80) ----------
   // Cada cliente de la fila que está en la cafetería lleva encima una burbuja con lo que pide (las comidas que ya tienes salen marcadas;
   // con todo listo, la burbuja salta con ✓). Al tocarla se va al tablero con ese cliente señalado (senalarPedido en clientes.js)
