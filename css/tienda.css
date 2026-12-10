@@ -18,3 +18,14 @@
 #panel .art .quedan{font-size:11px;font-weight:700;color:#8a6a4a;margin:-3px 0 3px}
 #panel .art.rara{position:relative}
 #panel .art .etqRara{position:absolute;z-index:1;top:-9px;left:-12px;transform:rotate(-14deg);padding:4px 7px;border-radius:8px;background:linear-gradient(#ff86cf,#d23d9a);color:#fff;font-style:normal;font-weight:800;font-size:11px;line-height:1;box-shadow:0 2px 4px #0004}
+/* v3.37 (maqueta M04 del dueño): saldo en píldora, pestañas, tarjetas más bajitas y precio grande; cabe sin bajar */
+#panel .tiendaC .sub{display:table;margin:0 auto 8px;padding:4px 16px;border-radius:999px;background:#f6e6cf;color:#6b3a1f;font-size:16px;font-weight:800}
+#panel .tiendaC .tabs{margin:0 0 8px}
+#panel .tiendaC .secT{justify-content:center;margin:0 0 8px;font-size:13px;font-weight:700;color:#8a6a4a}
+#panel .tiendaC .art{padding:2px 0 0;gap:2px}
+#panel .tiendaC .art .pic{width:58px;height:58px}
+#panel .tiendaC .art small{font-size:13px;font-weight:800;color:#5a2e17;min-height:30px;justify-content:center}
+#panel .tiendaC .art .quedan{margin:-2px 0 2px;padding:0 8px;border-radius:999px;background:#f6e6cf;color:#7a4a2a}
+#panel .tiendaC .art .compra{height:38px;font-size:18px}
+#panel .tiendaC .art .compra .pic{width:20px;height:20px}
+#panel .tiendaC .nota{margin-top:8px;font-size:13px}

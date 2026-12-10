@@ -1370,9 +1370,9 @@ const OBRA = (() => {
   const PARTES_OBRA = [['pared', 'Pared', 'ac:crema'], ['puertas', 'Puertas y ventanas', 'ab:ventana'], ['pintar', 'Pintura', 'ac:coral'], ['piso', 'Piso', 'pi:madera']];
   const deObra = h => h === 'obra' || PARTES_OBRA.some(x => x[0] === h);
   const PISTAS = {
-    mirar: `Arrastra para pasear · dos dedos para acercar · toca un mueble para cambiarlo · toca un ${iconoT('cartel')} para comprar terreno`,
-    pared: `Arrastra por las rayas para levantar paredes (${PRECIO_OBRA.pared} ${monedaT()} el metro)`,
-    quitar: 'Toca un mueble, una pared o el piso para quitarlo · arrastra para quitar varios',
+    mirar: `Toca un mueble para moverlo o un ${iconoT('cartel')} para comprar terreno`,   // v3.37: más corto (pasear y acercar se descubren solos)
+    pared: `Arrastra por las rayas · ${PRECIO_OBRA.pared} ${monedaT()} el metro`,
+    quitar: 'Toca para quitar · arrastra para quitar varios',
   };
   const mo = n => `${n} ${monedaT()}`;
   // ¿Ya se puede comprar? (los que abre una tarea, desde que se cobra)
@@ -1400,8 +1400,8 @@ const OBRA = (() => {
   }
   $('obraHerr').innerHTML = HERR.map(([id, i, t]) => `<button data-h="${id}"><span class="i">${icono(i)}</span><span class="t">${t}</span></button>`).join('');
   // Botón de las paredes (v3.08): cada toque pasa a la siguiente vista y cambia su dibujo (un cuartico con las paredes así; dibujo propio)
-  // v3.36: el botón es un dibujo fijo (el cuartito); cómo quedan las paredes se ve en la cafetería misma
-  function ponerBotonParedes() { const b = $('paredesBtn'); b.innerHTML = pic('boton_paredes', '🧱'); b.title = NOMBRE_VISTA[vistaP]; b.setAttribute('aria-label', NOMBRE_VISTA[vistaP]); b.dataset.v = vistaP; }
+  // v3.37: la bolita crema con el cuartito de la vista que está puesta (dibujos del dueño: recortadas, abajo = solo el piso, arriba = la cajita)
+  function ponerBotonParedes() { const b = $('paredesBtn'); b.innerHTML = pic('icono_paredes_' + vistaP, '🧱'); b.title = NOMBRE_VISTA[vistaP]; b.setAttribute('aria-label', NOMBRE_VISTA[vistaP]); b.dataset.v = vistaP; }
   $('paredesBtn').addEventListener('click', () => {
     SON.toc(); vistaP = VISTAS_P[(VISTAS_P.indexOf(vistaP) + 1) % VISTAS_P.length];
     try { localStorage.setItem('cafeteria_paredes', vistaP); } catch (e) {}

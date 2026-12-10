@@ -23,15 +23,15 @@ function abrirTareas() {
   else {
     const cl = CLIENTES.find(c => c.id === t.quien), p = progresoTarea(t), abre = (t.abre || []).map(id => MUEBLES[id].nombre).join(', ');
     cuerpo = `<div class="pide"><div class="retrato">${pic(cl.id, cl.emo)}</div><div class="globo">${t.dice}</div></div>
-      <div class="lleva">${p.partes.map(([n, hay, falta]) => `<div class="${hay >= falta ? 'ok' : ''}"><span>${hay >= falta ? iconoT('tarea_lista') : '⬜'} ${n}</span><b>${hay}/${falta}</b></div>`).join('')}</div>
-      <div class="seccion">Premios:</div>
-      <div class="grilla"><div class="paso prod">${xpIco()}<b class="pct">+${t.xp}</b></div><div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+${t.diamantes || 2}</b></div>${t.premios.map(id => `<div class="paso prod">${pic(id, ESPECIALES[id].emo)}<div class="n">${ESPECIALES[id].nombre}</div></div>`).join('')}</div>
-      ${abre ? `<div class="nota">${iconoT('abierto')} Se abre en Muebles: <b>${abre}</b></div>` : ''}
+      <div class="lleva">${p.partes.map(([n, hay, falta]) => `<div class="${hay >= falta ? 'ok' : ''}"><i class="caja">${hay >= falta ? icono('tarea_lista') : ''}</i><span>${n}</span><b>${hay}/${falta}</b></div>`).join('')}</div>
+      <div class="seccion">Premios</div>
+      <div class="grilla"><div class="paso prod">${xpIco()}<b class="pct">+${t.xp}</b></div><div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+${t.diamantes || 2}</b></div>${t.premios.map(id => `<div class="paso prod">${pic(id, ESPECIALES[id].emo)}</div>`).join('')}</div>
+      ${abre ? `<div class="abreT">${icono('abierto')}<span>Se abre en Muebles: <b>${abre}</b></span></div>` : ''}
       ${p.lista ? '<button class="hacer">¡Listo! Cobrar</button>' : `<button class="hacer construir">${iconoT('martillo')} Construir</button>
-        <div class="nota">Necesitas unas ${t.cuesta} ${monedaT()}${S.monedas < t.cuesta ? `; te faltan ${t.cuesta - S.monedas}. Gánalas sirviendo pedidos` : ''}.</div>`}`;
+        <div class="nota">Necesitas unas ${t.cuesta} ${monedaT()}${S.monedas < t.cuesta ? ` · te faltan ${t.cuesta - S.monedas}` : ''}</div>`}`;
   }
   const barra = Array.from({ length: TAREAS_POR_DIA }, (_, k) => `<i class="${k < S.diaProg ? 'lleno' : ''}"></i>`).join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>
+  $('panel').innerHTML = `<div class="caja tareasV"><button class="cerrar" title="Cerrar">✕</button>
     <h2>Tareas</h2><div class="sub">${t ? `Construye tu cafetería · ${S.tarea} de ${TAREAS.length}` : '¡Cafetería completa!'}</div>${cuerpo}
     <div class="dia"><div class="cal">Día<b>${S.dia}</b></div><div class="barraDia">${barra}</div><div class="premioDia">${pic('cofre_dorado', '🧰')}</div></div></div>`;
   $('panel').classList.add('ver');

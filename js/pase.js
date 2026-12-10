@@ -22,10 +22,10 @@ function abrirPase() {
     return `<div class="paradaN${n === e + 1 ? ' prox' : ''}${hecho ? ' cobrado' : ''}${listo && !hecho ? ' listo' : ''}${n % 10 === 0 ? ' grande' : ''}" data-n="${n}"><span class="est">${estrellaSVG}<b>${n}</b></span><div class="regs">${barra}${regs}</div>${fin}</div>`;
   }).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Pase de temporada</h2>
-    <div class="sub">Termina en ${tiempoCorto(p.fin - Date.now())} · cada ${PASE_COSTO} ${xpT()} de experiencia abren un premio</div>
+    <div class="sub">Termina en ${tiempoCorto(p.fin - Date.now())} · cada ${PASE_COSTO} ${xpT()} abren un premio</div>
     ${cob.length > 1 ? `<button class="ajuste" data-pasetodo="1">¡Cobrar todo! (${cob.length})</button>` : ''}
     <div class="camino pase">${filas}</div>
-    <div class="nota">La experiencia se gana sirviendo pedidos y arreglando la cafetería. Al terminar la temporada empieza otra con premios nuevos.</div></div>`;
+    <div class="nota">Gana experiencia con pedidos y arreglando la cafetería</div></div>`;
   $('panel').classList.add('ver');
   const ir = $('panel').querySelector('.paradaN.listo') || $('panel').querySelector('.paradaN.prox');
   if (ir) ir.scrollIntoView({ block: 'center' });

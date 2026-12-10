@@ -63,9 +63,9 @@ function abrirMetas() {
   }).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Metas del día</h2>
     <div class="sub">Metas nuevas en ${faltaManana()}</div>
-    <div class="estrellas5">${[0, 1, 2, 3, 4].map(k => `<span class="${k < est ? 'on' : ''}">★</span>`).join('')}</div>${filas}
+    <div class="estrellas5">${[0, 1, 2, 3, 4].map(k => `<span class="${k < est ? 'on' : ''}">${pic('ventana_estrella', '★')}</span>`).join('')}</div>${filas}
     <div class="cofreMetas${todas && !m.cofre ? '' : ' no'}">${pic(COFRE_METAS.id, '🧰')}<div><b>${m.cofre ? '¡Ya abriste el cofre de hoy!' : 'Cofre del día'}</b>${m.cofre ? 'Mañana hay metas nuevas.'
-      : `Junta las 5 estrellas: trae ${textoPremio(ESPECIALES[COFRE_METAS.id].trae)} y ${FELIZ_MINUTOS} min de hora feliz ${iconoT('confeti')}`}</div><button class="cobrar" data-cofre="1">¡Abrir!</button></div></div>`;
+      : `Con las 5 estrellas: ${textoPremio(ESPECIALES[COFRE_METAS.id].trae)} y ${FELIZ_MINUTOS} min de hora feliz ${iconoT('confeti')}`}</div><button class="cobrar" data-cofre="1">¡Abrir!</button></div></div>`;
   $('panel').classList.add('ver');
 }
 $('tarjMetas').addEventListener('click', () => { SON.toc(); abrirMetas(); });

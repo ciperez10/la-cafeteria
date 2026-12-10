@@ -33,25 +33,36 @@ function comprarOferta(k) {
   S.diamantes -= p; x.quedan--; S.regalos.push({ t: 'obj', c: x.c, l: x.l });
   aviso('¡Comprado!<br>Está en tu caja de regalos 🎁'); SON.une(); guardar(); dibujar(); abrirTienda();
 }
-function abrirTienda() {
-  const arts = TIENDA.map((_, i) => {
+// v3.37 (el dueño: «la tienda no puede ser tan larga»): tres pestañas (Ofertas, Ayudas, Cofres) para que quepa sin bajar.
+// Las tres van en la ventana y solo se ve la elegida, así comprar algo y volver a abrir deja la misma pestaña
+let pestT = '';
+const grupoTienda = a => a.energia || !/^cofre_/.test(a.id) || /^cofre_adivino/.test(a.id) ? 'ayudas' : 'cofres';
+function abrirTienda(t) {
+  if (typeof t === 'string') pestT = t;
+  const arts = { ayudas: '', cofres: '' };
+  TIENDA.forEach((_, i) => {
     const a = precioTienda(i), [n, ico] = yaHoy(a, i) ? ['Mañana', ''] : precioDe(a), alcanza = !yaHoy(a, i) && (a.gratis || (a.monedas ? S.monedas >= a.monedas : S.diamantes >= a.diamantes));
     const dibujo = a.energia ? pic('icono_energia', '⚡') : picDe({ t: 'esp', id: a.id });
     const nombre = a.energia ? `+${a.energia} de energía` : ESPECIALES[a.id].nombre;
-    return `<div class="art">${dibujo}<small>${nombre}</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`;
-  }).join('');
+    arts[grupoTienda(a)] += `<div class="art">${dibujo}<small>${nombre}</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`;
+  });
   const ofs = ofertasDeHoy(), fin = new Date(); fin.setHours(24, 0, 0, 0);
   const falta = Math.max(0, fin - Date.now()), hh = Math.floor(falta / 3600e3), mm = Math.floor(falta / 60000) % 60;
   const ofertas = ofs.map((x, k) => { const o = { t: 'obj', c: x.c, l: x.l }, p = precioOferta(x), alcanza = x.quedan > 0 && S.diamantes >= p;
     return `<div class="art${x.rara ? ' rara' : ''}">${x.rara ? '<i class="etqRara">¡Rara!</i>' : ''}${picDe(o)}<small>${datos(o).nombre}</small>` +
       `<span class="quedan">${x.quedan ? `Quedan ${x.quedan}` : 'Agotada'}</span><button class="compra${alcanza ? '' : ' no'}" data-o="${k}">${x.quedan ? `${p} ${pic('icono_diamante', '💎')}` : 'Mañana'}</button></div>`; }).join('');
+  const pests = [...(ofs.length ? [['ofertas', 'Ofertas']] : []), ['ayudas', 'Ayudas'], ['cofres', 'Cofres']];
+  if (!pests.some(x => x[0] === pestT)) pestT = pests[0][0];
+  const hojas = { ofertas: `<div class="secT">Se renuevan en ${hh} h ${mm} min</div><div class="tiendaG">${ofertas}</div>`,
+    ayudas: `<div class="tiendaG">${arts.ayudas}</div><div class="nota">La energía sube de precio con cada compra del día</div>`,
+    cofres: `<div class="tiendaG">${arts.cofres}</div><div class="nota">El cofre sencillo es gratis una vez al día</div>` };
   $('panel').innerHTML = `<div class="caja tiendaC"><button class="cerrar" title="Cerrar">✕</button><h2>Tienda</h2>
-    <div class="sub">Tienes ${S.monedas} ${monedaT()} y ${S.diamantes} 💎</div>
-    ${ofs.length ? `<div class="secT">Ofertas del día<small>Se renuevan en ${hh} h ${mm} min</small></div><div class="tiendaG">${ofertas}</div><div class="secT">Siempre</div>` : ''}
-    <div class="tiendaG">${arts}</div>
-    <div class="nota">El cofre sencillo es gratis una vez al día y el de energía se puede comprar una vez al día. La energía sube de precio con cada compra; mañana vuelve a su precio normal. Los diamantes se ganan con pedidos de nivel alto, tareas, metas del día ★ y el regalo diario.</div></div>`;
+    <div class="sub">Tienes ${S.monedas} ${monedaT()} y ${S.diamantes} ${pic('icono_diamante', '💎', 'enTexto')}</div>
+    <div class="tabs">${pests.map(([id, n]) => `<button data-tt="${id}"${id === pestT ? ' class="on"' : ''}>${n}</button>`).join('')}</div>
+    ${pests.map(([id]) => `<div class="hojaT"${id === pestT ? '' : ' hidden'}>${hojas[id]}</div>`).join('')}</div>`;
   $('panel').classList.add('ver');
 }
+$('panel').addEventListener('click', e => { const t = e.target.closest('[data-tt]'); if (!t) return; SON.toc(); abrirTienda(t.dataset.tt); });
 function comprar(i, r) {
   const a = precioTienda(i), tiene = a.gratis || (a.monedas ? S.monedas >= a.monedas : S.diamantes >= a.diamantes);
   if (yaHoy(a, i)) { SON.error(); return aviso('Ya lo tomaste hoy<br>Vuelve mañana'); }
@@ -64,4 +75,4 @@ function comprar(i, r) {
   if ($('panel').querySelector('.sinE')) $('panel').classList.remove('ver'); else abrirTienda();
 }
 $('tienda').addEventListener('click', abrirTienda);
-$('masEnergia').addEventListener('click', abrirTienda);
+$('masEnergia').addEventListener('click', () => abrirTienda('ayudas'));

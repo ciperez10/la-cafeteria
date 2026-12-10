@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.36 · 10 dic 2026';
+const VERSION = '3.37 · 10 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -188,8 +188,8 @@ const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
 const METAS = {
   servir:  { txt: n => `Sirve ${n} pedidos`,              pic: ['cafe_8', '☕'],          meta: nv => Math.min(12, 4 + Math.floor(nv / 3)),           premio: { energia: 10 } },
   unir:    { txt: n => `Haz ${n} uniones`,                pic: ['boton_batidor', '🥄'],   meta: nv => Math.min(80, 20 + nv * 4),                      premio: { monedas: 25 } },
-  generar: { txt: n => `Saca ${n} cosas de generadores`, pic: ['espresso_9', '☕'],       meta: nv => Math.min(120, 30 + nv * 3),                     premio: { energia: 10 } },
-  monedas: { txt: n => `Gana ${n} monedas con pedidos`,   pic: ['icono_moneda', '🪙'],    meta: nv => Math.min(900, Math.round((40 + nv * 25) / 10) * 10), premio: { diamantes: 2 } },
+  generar: { txt: n => `Genera ${n} cosas`,           pic: ['espresso_9', '☕'],       meta: nv => Math.min(120, 30 + nv * 3),                     premio: { energia: 10 } },
+  monedas: { txt: n => `Gana ${n} monedas en pedidos`, pic: ['icono_moneda', '🪙'],    meta: nv => Math.min(900, Math.round((40 + nv * 25) / 10) * 10), premio: { diamantes: 2 } },
   caritas: { txt: n => `Gana ${n} de experiencia`,        pic: 'xp',    meta: nv => Math.min(150, 12 + nv * 4),                     premio: { energia: 10 } },
   cofres:  { txt: n => `Abre ${n} cofres`,                pic: ['cofre_sencillo', '🧰'],  meta: () => 2,                                              premio: { monedas: 30 } },
 };
@@ -452,9 +452,9 @@ const ENCANTO_MAX = 50;
 // pintada (metros de pared pintada de otro color), ventanas, piso (m²) o terrenos (cuántos tienes).
 // cuesta: más o menos cuántas monedas hacen falta (con eso se avisa que ya alcanza). abre: muebles que se pueden comprar desde que se cobra
 const TAREAS = [
-  { quien: 'mariela',   dice: '¡Hay que atender bien a la gente! Pon un mostrador y, encima, la caja registradora.', que: 'Mostrador y caja', pide: { mostrador: 1, caja: 1 }, cuesta: 80, xp: 8, premios: ['cofre_1'], abre: ['cafetera'] },
-  { quien: 'nico',      dice: 'Sin cafetera no hay cafecito. Ponla encima del mostrador.', que: 'Una cafetera', pide: { cafetera: 1 }, cuesta: 60, xp: 10, premios: ['energia_2'], abre: ['florero', 'puesta'] },
-  { quien: 'dona_ines', dice: 'Mija, la gente quiere sentarse. Pon 2 mesas con sus sillas mirando a la mesa.', que: '2 mesas con sillas', pide: { mesas: 2, asientos: 2 }, cuesta: 90, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], abre: ['mesa_cuadrada', 'silla_cuero'] },
+  { quien: 'mariela',   dice: 'Pon un mostrador y, encima, la caja registradora.', que: 'Mostrador y caja', pide: { mostrador: 1, caja: 1 }, cuesta: 80, xp: 8, premios: ['cofre_1'], abre: ['cafetera'] },
+  { quien: 'nico',      dice: '¡Sin cafetera no hay cafecito! Ponla en el mostrador.', que: 'Una cafetera', pide: { cafetera: 1 }, cuesta: 60, xp: 10, premios: ['energia_2'], abre: ['florero', 'puesta'] },
+  { quien: 'dona_ines', dice: 'Mija, la gente quiere sentarse: 2 mesas con sus sillas.', que: '2 mesas con sillas', pide: { mesas: 2, asientos: 2 }, cuesta: 90, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], abre: ['mesa_cuadrada', 'silla_cuero'] },
   { quien: 'mariela',   dice: '¿Y si ponemos matas? Todo se ve más fresco.', que: '2 matas', pide: { planta: 2 }, cuesta: 50, xp: 15, premios: ['cofre_2'], abre: ['lampara', 'monstera'] },
   { quien: 'nico',      dice: '¡Esas paredes están muy simples! Píntalas de colores.', que: 'Pintar 8 m de pared', pide: { pintada: 8 }, cuesta: 30, xp: 18, premios: ['energia_3'], abre: ['estante', 'columna'] },
   { quien: 'dona_ines', dice: 'Cada día viene más gente: hacen falta 4 asientos.', que: '4 asientos', pide: { asientos: 4 }, cuesta: 100, xp: 22, premios: ['cofre_2', 'moneda_3'], abre: ['sofa', 'banqueta'] },
@@ -468,7 +468,7 @@ const TAREAS = [
   { quien: 'nina',      dice: '¡Más terreno para jugar! Compra otro.', que: 'Otro terreno', pide: { terrenos: 3 }, cuesta: 1500, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_3'] },
   { quien: 'capitan',   dice: 'Un salón tan grande necesita 12 asientos.', que: '12 asientos', pide: { asientos: 12 }, cuesta: 900, xp: 44, premios: ['cofre_3'], diamantes: 4 },
   { quien: 'cliente_1', dice: 'Llega a 45 de encanto ✨: la más linda de la playa.', que: '45 de encanto', pide: { encanto: 45 }, cuesta: 1500, xp: 46, premios: ['cofre_3', 'moneda_4'] },
-  { quien: 'cliente_2', dice: 'Con 16 asientos no le cabe más gente a esta cafetería.', que: '16 asientos', pide: { asientos: 16 }, cuesta: 1200, xp: 48, premios: ['cofre_3', 'energia_3'], diamantes: 4 },
+  { quien: 'cliente_2', dice: '¡Con 16 asientos no cabe nadie más!', que: '16 asientos', pide: { asientos: 16 }, cuesta: 1200, xp: 48, premios: ['cofre_3', 'energia_3'], diamantes: 4 },
   { quien: 'christian', dice: '¡60 de encanto ✨! Que se sienta el Caribe de verdad.', que: '60 de encanto', pide: { encanto: 60 }, cuesta: 2000, xp: 50, premios: ['cofre_3', 'energia_4'], diamantes: 5 },
   { quien: 'capitan',   dice: 'Un terreno más y media playa es tuya.', que: 'El cuarto terreno', pide: { terrenos: 4 }, cuesta: 2200, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 6 },
 ];

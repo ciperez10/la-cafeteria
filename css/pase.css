@@ -9,3 +9,15 @@
 #panel .pase .hecho{flex:0 0 auto;color:#3fae2b;font-size:22px;font-weight:700}
 #panel .pase .candado{flex:0 0 auto;font-size:18px;opacity:.6}
 #panel .pase .candado .pic{width:22px;height:22px}  /* v3.14: el candado 3D */
+/* v3.37 (maqueta M03 del dueño): premios grandes con su número al lado y bien legible, candado dorado sin apagar y filas más bajitas */
+#panel .pase{max-height:56vh}
+#panel .pase .paradaN{padding:5px 10px 5px 8px;border-radius:16px;background:#fffaf2;box-shadow:inset 0 0 0 2px #f3e1c7}
+#panel .pase .paradaN.prox{background:#eafffb;box-shadow:0 0 0 3px var(--turq)}
+#panel .pase .paradaN .est{width:40px;height:40px}
+#panel .pase .paradaN .est b{line-height:42px;font-size:16px}
+#panel .pase .paradaN .regs{gap:2px 12px}
+#panel .pase .paradaN .regs .pic{width:36px;height:36px}
+#panel .pase .paradaN .regs small{margin-left:3px;font-size:18px;font-weight:800;color:var(--tinta)}
+#panel .pase .candado{opacity:1}
+#panel .pase .candado .pic{width:28px;height:28px}
+#panel .pase .paradaN.cobrado{opacity:.5}
