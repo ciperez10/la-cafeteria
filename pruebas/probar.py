@@ -802,20 +802,28 @@ def p_actualiza(b, url):
 
 
 def p_mascota(b, url):
-    """La perrita (v3.13; v3.19 cuidados, formato 8): partidas de antes, adoptarla (le llega su Bolsa de croquetas), su comida (cadena propia,
-    gratis; los clientes no la piden), mimos frotando (energía cada 2), popó, baño, racha, regalo, tienda (ropa, juguetes, camita en la
-    cafetería), dormir de noche, tristeza y la cafetería."""
+    """La perrita (v3.13; v3.19 cuidados, formato 8; v3.21 ventana nueva y cocina, formato 9): partidas de antes (su bolsa y su comida pasan
+    a la cocina), adoptarla, su cocina (1 ⚡ por toque, unir), arrastrar la comida hasta ella (abre la boca y come), cariño frotando
+    (energía cada 2), popó, baño, racha, regalo, tienda (lo comprado se va de la tienda y aparece en su cuarto; la camita también va
+    en la cafetería), dormir de noche, tristeza y la cafetería."""
     c, pg = abrir(b, url, TELEFONO)
     pg.evaluate("() => { MASCOTA.noche = [24, 0]; }")   # que no duerma mientras corre la prueba (salvo cuando se prueba dormir)
     # Partidas de antes: formato 6 sin perrito queda sin perrita; formato 7 con perrito pasa a perrita (nombre, pancita → comida, cariño → felicidad)
     r = pg.evaluate("() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 6; delete g.mascota; const h = leerPartida(JSON.stringify(g)); return [h.formato, h.mascota]; }")
-    assert r == [8, None], r
+    assert r == [9, None], r
     r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 7; g.regalos = [];
       g.mascota = { nombre: 'Canelo', nace: 1, t: Date.now(), pancita: 40, carino: 60, xp: 50, etapa: 1, dia: null };
-      const h = leerPartida(JSON.stringify(g)), m = h.mascota; return [h.formato, m.nombre, m.comida, m.feliz, m.higiene, 'etapa' in m, h.regalos.map(o => o.id)]; }""")
-    assert r == [8, 'Canelo', 40, 60, 90, False, ['croquetas_1']], r
-    # La Bolsa de croquetas da su comida; los clientes no la piden y no sale en las ofertas
-    assert pg.evaluate("tablaGenerador('croquetas_1').map(x => x.c + x.obj[0])") == ['perro1']
+      const h = leerPartida(JSON.stringify(g)), m = h.mascota;
+      return [h.formato, m.nombre, m.comida, m.feliz, m.higiene, 'etapa' in m, h.regalos.length, m.tab.length, m.tab[PGEN].gen, m.tab.filter(o => o && o.l).length]; }""")
+    assert r == [9, 'Canelo', 40, 60, 90, False, 0, 42, 1, 3], r
+    # Formato 8: la Bolsa de croquetas (la más alta) y la comida de perrito salen del tablero, del inventario y de los regalos y pasan a su cocina
+    r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 8; g.mascota = JSON.parse(JSON.stringify(perritaNueva('Nani'))); delete g.mascota.tab; delete g.mascota.vista;
+      g.b[5] = { t: 'gen', id: 'croquetas_3' }; g.b[6] = { t: 'obj', c: 'perro', l: 4 }; g.b[7] = { t: 'obj', c: 'pan', l: 2 };
+      g.inv = [{ t: 'obj', c: 'perro', l: 2 }, { t: 'obj', c: 'cafe', l: 1 }]; g.regalos = [{ t: 'gen', id: 'croquetas_1' }, { t: 'obj', c: 'pan', l: 1 }];
+      const h = leerPartida(JSON.stringify(g)), t = h.mascota.tab;
+      return [h.b[5], h.b[6], h.b[7].c, h.inv.map(o => o.c), h.regalos.map(o => o.id || o.c), t[PGEN].gen, t.filter(o => o && o.l).map(o => o.l).sort(), h.mascota.vista]; }""")
+    assert r == [None, None, 'pan', ['cafe'], ['pan'], 3, [2, 4], 4], r
+    # Los clientes no piden su comida y no sale en las ofertas
     assert pg.evaluate("!cadenasAbiertas().includes('perro') && !tiposAbiertos().includes('croquetas')")
     cosas = [{'n': 1, 'id': 'mostrador', 'u': 11, 'v': 19, 'g': 0, 'e': 0}]
     pg.evaluate("o => { const E = obraNueva(); E.cosas = o; E.sig = 9; E.intro = 1; S.obra = E; S.mascota = null; S.regalos = []; guardar(); }", cosas)
@@ -826,70 +834,100 @@ def p_mascota(b, url):
     pg.click('#panel .adoptar'); pg.wait_for_timeout(200)
     assert pg.evaluate("S.mascota") is None, 'se adoptó sin nombre'
     pg.fill('#nombrePerro', 'Nani'); pg.click('#panel .adoptar'); pg.wait_for_timeout(300)
-    assert pg.evaluate("[S.mascota.nombre, S.regalos.map(o => o.id)]") == ['Nani', ['croquetas_1']]
+    assert pg.evaluate("[S.mascota.nombre, S.regalos.length, !!$('panel').querySelector('.perroV.hud .cuarto')]") == ['Nani', 0, True]
     assert pg.evaluate("$('panel').querySelector('.perroNom span').textContent") == 'Nani'
-    # Comer: solo su comida, gratis, llena según el nivel; mastica (animación) y se lame
-    pg.evaluate("""() => { S.b.fill(null, 7, 30); S.b[10] = { t: 'obj', c: 'perro', l: 1 }; S.b[11] = { t: 'obj', c: 'perro', l: 4 }; S.b[12] = { t: 'obj', c: 'pan', l: 3 };
-      S.energia = 50; S.recarga = Date.now(); S.mascota.comida = 10; refrescarPerro(); }""")
-    assert pg.evaluate("[...$('panel').querySelectorAll('.plato')].map(x => x.dataset.c + x.dataset.l)") == ['perro4', 'perro1']
-    pg.click('#panel .plato[data-l="4"]', force=True); pg.wait_for_timeout(700)
-    r = pg.evaluate("() => ({ c: Math.round(S.mascota.comida), e: S.energia, b: S.b[11], pose: perroId() })")
-    assert r == {'c': round(10 + pg.evaluate('MASCOTA.llena(4)')), 'e': 50, 'b': None, 'pose': 'perro_come_anim'}, r
-    # Mimos: un toque es un mimo; la energía se cobra uno sí y uno no; frotando salen varios
-    pg.evaluate("() => { S.mascota.feliz = 40; S.mascota.mimos = 0; S.energia = 50; S.recarga = Date.now(); }")
-    pg.click('#panel .perroV .tamaPant', force=True, position={'x': 40, 'y': 40}); pg.wait_for_timeout(120)
-    pg.click('#panel .perroV .tamaPant', force=True, position={'x': 40, 'y': 40}); pg.wait_for_timeout(120)
+    centro = lambda sel: pg.evaluate(f"(() => {{ const r = $('panel').querySelector('{sel}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }})()")
+    def arrastra(a, z):
+        pg.mouse.move(a[0], a[1]); pg.mouse.down(); pg.mouse.move(a[0], a[1] - 20, steps=3); pg.mouse.move(z[0], z[1], steps=8)
+    # Su cocina: la bolsa gasta 1 ⚡ por toque y da croquetas; dos iguales se unen
+    pg.evaluate("() => { S.energia = 50; S.recarga = Date.now(); S.mascota.tab = cocinaNueva(1); }")
+    pg.click('#panel [data-cocina]', force=True); pg.wait_for_timeout(300)
+    assert pg.evaluate("!!$('pTab') && $('pTab').children.length") == 42
+    pg.click('#pTab .mc.gen', force=True); pg.wait_for_timeout(100); pg.click('#pTab .mc.gen', force=True); pg.wait_for_timeout(100)
+    r = pg.evaluate("() => [S.energia, S.mascota.tab.filter(o => o && o.l).map(o => o.l)]")
+    assert r == [48, [1, 1]], r
+    ij = pg.evaluate("S.mascota.tab.map((o, i) => o && o.l ? i : -1).filter(i => i >= 0)")
+    a = pg.evaluate(f"(() => {{ const r = $('pTab').children[{ij[0]}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+    z = pg.evaluate(f"(() => {{ const r = $('pTab').children[{ij[1]}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+    arrastra(a, z); pg.mouse.up(); pg.wait_for_timeout(200)
+    assert pg.evaluate("S.mascota.tab.filter(o => o && o.l).map(o => o.l)") == [2], pg.evaluate("S.mascota.tab.filter(o => o && o.l)")
+    pg.evaluate("() => { S.energia = 0; S.recarga = Date.now(); }")
+    pg.click('#pTab .mc.gen', force=True); pg.wait_for_timeout(100)
+    assert pg.evaluate("S.mascota.tab.filter(o => o && o.l).length") == 1, 'sin energía hizo comida'
+    pg.click('#panel [data-volverc]', force=True); pg.wait_for_timeout(300)
+    # Comer: se arrastra la comida hasta ella; encima abre la boca; al soltarla come (gratis, llena según el nivel) y mastica
+    pg.evaluate("() => { const t = S.mascota.tab; t[0] = { l: 4 }; S.energia = 50; S.recarga = Date.now(); S.mascota.comida = 10; refrescarPerro(); }")
+    assert pg.evaluate("[...$('panel').querySelectorAll('.plato')].map(x => +x.dataset.l)") == [4, 2]
+    arrastra(centro('.plato[data-l="4"]'), centro('.perroFig')); pg.wait_for_timeout(150)
+    assert pg.evaluate("perroId()") == 'perro_boca', 'no abre la boca con la comida encima'
+    pg.mouse.up(); pg.wait_for_timeout(300)
+    r = pg.evaluate("() => ({ c: Math.round(S.mascota.comida), e: S.energia, n: S.mascota.tab.filter(o => o && o.l === 4).length, pose: perroId() })")
+    assert r == {'c': round(10 + pg.evaluate('MASCOTA.llena(4)')), 'e': 50, 'n': 0, 'pose': 'perro_come_anim'}, r
+    # Soltarla lejos de ella no la da
+    arrastra(centro('.plato[data-l="2"]'), [centro('.tabsH')[0], centro('.tabsH')[1]]); pg.mouse.up(); pg.wait_for_timeout(200)
+    assert pg.evaluate("S.mascota.tab.filter(o => o && o.l === 2).length") == 1, 'comió sin llegarle la comida'
+    # Cariño: un toque es un mimo; la energía se cobra uno sí y uno no; frotando salen varios
+    pg.evaluate("() => { posePerro = null; S.mascota.feliz = 40; S.mascota.mimos = 0; S.energia = 50; S.recarga = Date.now(); refrescarPerro(); }")
+    f = centro('.perroFig'); pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(120); pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(120)
     r = pg.evaluate("() => [Math.round(S.mascota.feliz), S.energia]")
     assert r == [40 + 2 * pg.evaluate('MASCOTA.mimo.sube'), 49], r
-    bx = pg.evaluate("(() => { const r = $('panel').querySelector('.tamaPant').getBoundingClientRect(); return [r.left + 10, r.top + r.height / 2, r.width - 20]; })()")
+    bx = [f[0] - f[2] / 2, f[1], f[2]]
     pg.mouse.move(bx[0], bx[1]); pg.mouse.down()
-    for k in range(12): pg.mouse.move(bx[0] + (bx[2] if k % 2 == 0 else 0), bx[1], steps=4)
+    for k in range(14): pg.mouse.move(bx[0] + (bx[2] if k % 2 == 0 else 0), bx[1], steps=4)
     pg.mouse.up(); pg.wait_for_timeout(150)
     assert pg.evaluate("S.mascota.mimos") >= 5, ('frotar no dio mimos', pg.evaluate("S.mascota.mimos"))
     # Lleno de felicidad ya no gasta; sin energía no hay mimos
     pg.evaluate("() => { S.mascota.feliz = 100; S.mascota.regaloT = Date.now(); S.recarga = Date.now(); }"); e0 = pg.evaluate('S.energia')
-    pg.click('#panel .perroV .tamaPant', force=True, position={'x': 40, 'y': 40}); pg.wait_for_timeout(120)
+    pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(120)
     assert pg.evaluate('S.energia') == e0, 'gastó energía con la felicidad llena'
     pg.evaluate("() => { S.mascota.feliz = 40; S.mascota.mimos = 0; S.energia = 0; S.recarga = Date.now(); }")
-    pg.click('#panel .perroV .tamaPant', force=True, position={'x': 40, 'y': 40}); pg.wait_for_timeout(120)
+    pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(120)
     assert round(pg.evaluate('S.mascota.feliz')) == 40, 'mimo sin energía'
-    # Popó: sale sola con las horas, se ve en su pantalla y en la cafetería; tocarla la limpia gratis
-    pg.evaluate("() => { const m = S.mascota; m.popoH = MASCOTA.popoCada - .01; m.t = Date.now() - 60e3; m.higiene = 60; horasPerro(); refrescarPerro(); }")
-    assert pg.evaluate("[S.mascota.popos.length, $('panel').querySelectorAll('.popoP').length]") == [1, 1]
+    # Popó: sale sola con las horas y se ve en su cuarto; tocarla (o «Limpiar popó» en Higiene) la limpia gratis
+    pg.evaluate("() => { const m = S.mascota; m.popoH = MASCOTA.popoCada - .01; m.t = Date.now() - 60e3; m.higiene = 60; horasPerro(); m.popos.push(Date.now()); refrescarPerro(); }")
+    assert pg.evaluate("[S.mascota.popos.length, $('panel').querySelectorAll('.popoP').length]") == [2, 2]
     pg.click('#panel .popoP', force=True); pg.wait_for_timeout(150)
-    assert pg.evaluate("[S.mascota.popos.length, Math.round(S.mascota.higiene)]") == [0, 60 + pg.evaluate('MASCOTA.limpiar')]
-    # Baño: sucia sale «Bañar»; cuesta energía; frotando queda limpia
+    pg.click('#panel [data-hud=higiene]', force=True); pg.wait_for_timeout(150)
+    pg.click('#panel [data-limpia]', force=True); pg.wait_for_timeout(150)
+    assert pg.evaluate("[S.mascota.popos.length, Math.round(S.mascota.higiene)]") == [0, 60 + 2 * pg.evaluate('MASCOTA.limpiar')]
+    # Baño (pestaña Higiene): cuesta energía; sale la bañerita; frotando queda limpia
     pg.evaluate("() => { S.mascota.higiene = 20; S.energia = 30; S.recarga = Date.now(); posePerro = null; refrescarPerro(); }")
     assert pg.evaluate("perroId()") == 'perro_sucia'
     pg.click('#panel .banioB', force=True); pg.wait_for_timeout(150)
-    assert pg.evaluate("[S.energia, S.mascota.banio]") == [30 - pg.evaluate('MASCOTA.banio.energia'), 0]
+    assert pg.evaluate("[S.energia, S.mascota.banio, $('panel').querySelector('.cuarto').classList.contains('banio')]") == [30 - pg.evaluate('MASCOTA.banio.energia'), 0, True]
     pg.mouse.move(bx[0], bx[1]); pg.mouse.down()
     for k in range(int(pg.evaluate('MASCOTA.banio.frote') / bx[2]) + 4): pg.mouse.move(bx[0] + (bx[2] if k % 2 == 0 else 0), bx[1], steps=3)
     pg.mouse.up(); pg.wait_for_timeout(150)
     assert pg.evaluate("[Math.round(S.mascota.higiene), 'banio' in S.mascota]") == [100, False], pg.evaluate("[S.mascota.higiene, S.mascota.banio, MASCOTA.banio.frote]")
     # Racha: comió, quedó limpia y tuvo mimos hoy → cuenta el día y da su premio
     assert pg.evaluate("[S.mascota.racha.n, S.mascota.racha.k === claveDia()]") == [1, True]
-    # Regalo: con la felicidad al tope deja uno; se abre y da su premio
+    # Regalo: con la felicidad al tope deja uno (sale en su cuarto); se abre y da su premio
     pg.evaluate("() => { const m = S.mascota; m.feliz = 97; m.regaloT = 0; m.mimos = 1; S.energia = 20; S.recarga = Date.now(); }")
-    pg.click('#panel .perroV .tamaPant', force=True, position={'x': 40, 'y': 40}); pg.wait_for_timeout(150)
+    pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(150)
     assert pg.evaluate("!!S.mascota.regalo"), 'no dejó regalo'
     r0 = pg.evaluate("[S.monedas, S.energia, S.diamantes]")
     pg.evaluate("() => refrescarPerro()"); pg.click('#panel [data-regalo]', force=True); pg.wait_for_timeout(150)
     assert pg.evaluate("S.mascota.regalo") is None and pg.evaluate("[S.monedas, S.energia, S.diamantes]") != r0
-    # Tienda: comprar ropa (se la pone), un juguete (juega una vez por hora) y la camita (se pone en la cafetería)
+    # Tienda: lo comprado se va de la tienda y aparece en su cuarto (la ropa en el perchero: se toca para ponérsela)
     pg.evaluate("() => { S.monedas = 2000; }")
-    pg.click('#panel [data-tienda=ropa]', force=True); pg.wait_for_timeout(150)
+    pg.click('#panel [data-hud=tienda]', force=True); pg.wait_for_timeout(150)
+    pg.click('#panel [data-tab=ropa]', force=True); pg.wait_for_timeout(100)
     pg.click('#panel [data-compra=sueter]', force=True); pg.wait_for_timeout(150)
-    assert pg.evaluate("[S.monedas, S.mascota.ropa]") == [2000 - pg.evaluate('MASCOTA.tienda.ropa.sueter[2]'), 'sueter']
+    r = pg.evaluate("() => [S.monedas, S.mascota.ropa, !!$('panel').querySelector('[data-compra=sueter]'), !!$('panel').querySelector('.cuarto [data-ropa=sueter]')]")
+    assert r == [2000 - pg.evaluate('MASCOTA.tienda.ropa.sueter[2]'), 'sueter', False, True], r
+    pg.click('#panel .cuarto [data-ropa=sueter]', force=True); pg.wait_for_timeout(100)
+    assert pg.evaluate("S.mascota.ropa") == '', 'tocar la ropa no se la quita'
     pg.click('#panel [data-tab=juguetes]', force=True); pg.wait_for_timeout(100)
     pg.click('#panel [data-compra=dona]', force=True); pg.wait_for_timeout(100)
-    pg.click('#panel .volverP', force=True); pg.wait_for_timeout(150)
+    assert pg.evaluate("[!!$('panel').querySelector('[data-compra=dona]'), !!$('panel').querySelector('.cuarto [data-juega=dona]')]") == [False, True]
     pg.evaluate("() => { S.mascota.feliz = 50; }")
     pg.click('#panel [data-juega=dona]', force=True); pg.wait_for_timeout(100)
     pg.click('#panel [data-juega=dona]', force=True); pg.wait_for_timeout(100)
     assert round(pg.evaluate('S.mascota.feliz')) == 50 + pg.evaluate('MASCOTA.juguete.sube'), 'el juguete sube una sola vez por hora'
-    pg.click('#panel [data-tienda=cosas]', force=True); pg.wait_for_timeout(150)
-    pg.click('#panel [data-compra=camita]', force=True); pg.wait_for_timeout(300)
+    pg.click('#panel [data-tab=cosas]', force=True); pg.wait_for_timeout(100)
+    pg.click('#panel [data-compra=camita]', force=True); pg.wait_for_timeout(200)
+    assert pg.evaluate("!!$('panel').querySelector('.cuarto [data-pon=camita] .cuenta')"), 'la camita no está en su cuarto (con «!» para ponerla en la cafetería)'
+    pg.click('#panel .cuarto [data-pon=camita]', force=True); pg.wait_for_timeout(300)
     assert pg.evaluate("[$('panel').classList.contains('ver'), OBRA.prueba.colocando()]") == [False, 'camita']
     pp = pg.evaluate("OBRA.prueba.casillaEn(12, 20)"); pg.mouse.click(pp[0], pp[1]); pg.wait_for_timeout(300)
     assert pg.evaluate("[S.mascota.cosas.camita, OBRA.prueba.colocando()]") == [[12, 20], None], pg.evaluate("[S.mascota.cosas, OBRA.prueba.colocando()]")
@@ -899,19 +937,19 @@ def p_mascota(b, url):
     assert pg.evaluate("perroId()") in ('perro_durmiendo', 'perro_mimo')
     pg.screenshot(path=str(CAPTURAS / 'mascota_duerme.png'))
     pg.evaluate("() => abrirPerro()"); pg.wait_for_timeout(200)
-    pg.click('#panel .perroV .tamaPant', force=True, position={'x': 40, 'y': 40}); pg.wait_for_timeout(150)
+    f = centro('.perroFig'); pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(150)
     assert round(pg.evaluate('S.mascota.feliz')) == 50 and 'durmiendo' in pg.evaluate("$('aviso').textContent")
     pg.evaluate("() => { MASCOTA.noche = [24, 0]; }")
     # Con las horas baja todo y se pone triste: el Tamagotchi avisa
     pg.evaluate("() => { const m = S.mascota; m.comida = 80; m.feliz = 80; m.t = Date.now() - 10 * 3600e3; pintarPerroBtn(); }")
     r = pg.evaluate("() => [Math.round(S.mascota.comida), humorPerro(), $('perroBtn').classList.contains('alerta')]")
     assert r == [0, 'triste', True], r
-    # Pasea por la cafetería y al tocarla se abre su Tamagotchi
+    # Pasea por la cafetería y al tocarla se abre su ventana
     pg.evaluate("() => { const m = S.mascota; m.comida = 90; m.feliz = 90; m.higiene = 90; m.popos = []; $('panel').classList.remove('ver'); OBRA.centrar(); }"); pg.wait_for_timeout(1200)
     assert pg.evaluate("OBRA.prueba.perro()"), 'la perrita no está en la cafetería'
     pg.screenshot(path=str(CAPTURAS / 'mascota.png'))
     pp = pg.evaluate("OBRA.prueba.perroEn()"); pg.mouse.click(pp[0], pp[1]); pg.wait_for_timeout(400)
-    assert pg.evaluate("$('panel').classList.contains('ver') && !!$('panel').querySelector('.perroV')"), 'tocarla no abre su Tamagotchi'
+    assert pg.evaluate("$('panel').classList.contains('ver') && !!$('panel').querySelector('.perroV.hud')"), 'tocarla no abre su ventana'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -931,7 +969,7 @@ PRUEBAS = [
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('La encargada es la de la foto; Majo llega como clienta', p_encargado),
-    ('La perrita: comida, mimos, popó, baño, racha, regalo, tienda y dormir', p_mascota),
+    ('La perrita: su ventana, su cocina, comer arrastrando, cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Mapa de la cafetería con el dedo: un dedo lo mueve sin zoom', p_gestos),

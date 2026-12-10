@@ -185,9 +185,25 @@ function leerPartida(texto) {
     // Formato 7 (v3.13): el perrito (S.mascota). Empieza sin perrito: se adopta la primera vez que se abre su Tamagotchi
     if (g.formato < 7 && g.mascota === undefined) g.mascota = null;
     // Formato 8 (v3.19): la perrita ya no crece y tiene tres barras (comida, higiene, felicidad), popó, racha y tienda.
-    // Se queda con su nombre; la pancita pasa a comida y el cariño a felicidad; la higiene empieza casi llena. Le llega su Bolsa de croquetas
-    if (g.formato < 8 && g.mascota) { g.mascota = perritaNueva(g.mascota.nombre, g.mascota.pancita, g.mascota.carino, g.mascota.nace); darCroquetas(g); }
-    // if (g.formato < 9) { … } ← aquí van los pasos nuevos, uno por formato
+    // Se queda con su nombre; la pancita pasa a comida y el cariño a felicidad; la higiene empieza casi llena
+    if (g.formato < 8 && g.mascota) g.mascota = perritaNueva(g.mascota.nombre, g.mascota.pancita, g.mascota.carino, g.mascota.nace);
+    // Formato 9 (v3.21): la comida de la perrita se hace en su cocina (S.mascota.tab, un tablerito aparte). Su Bolsa de croquetas y su
+    // comida salen del tablero, del inventario y de la caja de regalos y pasan a la cocina (la bolsa, con el nivel más alto que tenía)
+    if (g.formato < 9) {
+      let genL = 1; const comida = [];
+      const toma = o => { if (!o) return false;
+        if (o.t === 'gen' && /^croquetas_\d+$/.test(o.id)) { genL = Math.max(genL, +o.id.split('_')[1]); return true; }
+        if (o.t === 'obj' && o.c === 'perro') { comida.push({ l: o.l }); return true; }
+        return false; };
+      g.b = g.b.map(o => toma(o) ? null : o);
+      g.inv = (g.inv || []).filter(o => !toma(o)); g.regalos = (g.regalos || []).filter(o => !toma(o));
+      if (g.mascota) {
+        const t = Array.isArray(g.mascota.tab) ? g.mascota.tab : cocinaNueva(); t[PGEN] = { gen: Math.max((t[PGEN] && t[PGEN].gen) || 1, genL) };
+        for (const o of comida) { const i = t.findIndex(x => !x); if (i >= 0) t[i] = o; }
+        g.mascota.tab = t; g.mascota.vista = Math.max(g.mascota.vista || 1, ...t.filter(o => o && o.l).map(o => o.l));
+      }
+    }
+    // if (g.formato < 10) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;

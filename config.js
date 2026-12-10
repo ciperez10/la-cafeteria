@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.20 · 9 dic 2026';
+const VERSION = '3.21 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -69,7 +69,7 @@ const GEN_UNE = {
   pesca: { desde: 4, inicio: 1, da: ['mariscos_1', 'mariscos_2', 'mariscos_3', 'mariscos_4', 'mariscos_5', 'mariscos_6', 'mariscos_7'], niveles: [
     ['Anzuelos','🪝'],['Señuelo','🎣'],['Cubeta con agua','🪣'],['Caña de pescar','🎣'],['Red de mano','🥅'],
     ['Trampa plegada','🥅'],['Trampa abierta','🥅'],['Cubeta con peces','🐟'],['Tanque con filtro','🐠'],['Tanque deluxe','🐠'] ]},
-  // La Bolsa de croquetas (v3.19): llega al adoptar a la perrita y produce desde el nivel 1
+  // La Bolsa de croquetas (v3.19): desde v3.21 vive en la cocina de la perrita (js/mascota.js), no en el tablero
   croquetas: { desde: 1, cuantos: [1, 2, 3, 3, 4], da: ['perro_1', 'perro_2', 'perro_3', 'perro_4'], niveles: [
     ['Bolsita de croquetas','🦴'],['Bolsa de croquetas','🛍️'],['Saco de croquetas','💼'],['Saco con lazo','🎀'],['Despensa perruna','🏠'] ]},
   acuatico: { desde: 4, inicio: 2, da: ['flotador_1', 'buceo_1', 'flotador_2', 'buceo_2', 'flotador_3', 'buceo_3', 'flotador_4', 'buceo_4'], niveles: [
@@ -324,7 +324,7 @@ const LOGRO_DIAMANTES = [2, 3, 4, 5, 6, 8, 10, 12];   // por el 1.º, 2.º, 3.º
 const CAJA_CAFE = { base: 10, porAsiento: 4, horas: 6 };
 // La perrita (v3.19, js/mascota.js): se cuida como un Tamagotchi. No crece (por ahora); siempre del mismo tamaño.
 // Tres barras de 0 a 100 que bajan solas con las horas: comida, higiene y felicidad. Bajo `triste` (comida o felicidad) se pone triste.
-// Come solo su comida (la cadena 'perro', de la Bolsa de croquetas): no gasta energía (hacerla en el tablero ya gastó).
+// Come solo su comida (la cadena 'perro', que se hace en su cocina con la Bolsa de croquetas): comer no gasta energía (hacerla ya gastó).
 // Mimos con el dedo (cada `mimo.energiaCada` mimos, 1 ⚡). Hace popó cada tanto: tocarla la limpia (gratis). Bañarla gasta energía.
 // Con la felicidad al tope deja un regalo en la cafetería. Racha: los días que comió, quedó limpia y tuvo mimos.
 // Su tienda (con monedas): ropa (un dibujo de ella con cada prenda), juguetes y camita.
