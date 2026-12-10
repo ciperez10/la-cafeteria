@@ -221,7 +221,8 @@ def p_ritmo(b, url):
 
 
 def p_mini(b, url):
-    """Tesoros de la marea: multiplicador, reserva al pasar de fase, libro, conchas y gotas en los pedidos."""
+    """Tesoros de la marea: multiplicador, reserva al pasar de fase, libro, conchas y gotas en los pedidos. v3.27: el piso no se mueve
+    (ni cambia con la pieza ni se sacude), lo soltado mal vuelve volando y la ventana cabe sin desplazarse."""
     c, pg = abrir(b, url)
     a_unir(pg)
     pg.evaluate("() => $('tarjMini').click()"); pg.wait_for_timeout(500)
@@ -238,6 +239,27 @@ def p_mini(b, url):
     assert r['tras'] == [2, True], f'al sacar la llave no pasó de fase o no guardó la reserva: {r}'
     assert r['libro'], 'el libro no dio su premio'
     assert pg.evaluate("[...document.querySelectorAll('#clientes .gotaB')].length") > 0, 'los pedidos no muestran sus gotas'
+    # v3.27, «se mueve el piso»: el piso de una casilla no cambia con la pieza (antes las conchas llevaban piso rosado, lo especial
+    # amarillo y la de un paso de la llave un brillo, y viajaban con ella); tocar la arena no mueve la casilla (suelta granitos)
+    pg.evaluate("abrirMini()"); pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const M = S.mini, l = M.b.map((o, i) => o ? -1 : i).filter(i => i >= 0);
+      M.b[l[0]] = { c: 'concha', l: 1 }; M.b[l[1]] = { e: 'moneda_1' }; M.b[l[2]] = { c: MINI_SERIE, l: faseMini().llave - 1 }; dibujarMini();
+      const bg = i => { const s = getComputedStyle(mcEl(i)); return s.backgroundColor + s.backgroundImage + s.boxShadow; };
+      const a = M.b.findIndex(o => o && o.arena); arenaMini(a);
+      return { pisos: [bg(l[0]), bg(l[1]), bg(l[2]), bg(l[3])], arena: mcEl(a).getAnimations().length, granos: document.querySelectorAll('.granoM').length }; }""")
+    assert len(set(r['pisos'])) == 1, f'el piso cambia con la pieza: {r}'
+    assert r['arena'] == 0 and r['granos'] > 0, f'tocar la arena mueve la casilla o no suelta granitos: {r}'
+    # Lo soltado fuera del tablero vuelve volando a su casilla (antes desaparecía de golpe)
+    j = pg.evaluate("S.mini.b.findIndex(o => o && o.c === MINI_SERIE && !o.atr && !o.arena)")
+    x, y = pg.evaluate(f"(() => {{ const r = mcEl({j}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+    fx, fy = pg.evaluate("(() => { const r = $('panel').querySelector('.mObj').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+    pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 15, y + 15, steps=3); pg.mouse.move(fx, fy, steps=6); pg.mouse.up()
+    assert pg.evaluate("document.querySelectorAll('.mFantasma').length") == 1, 'lo soltado fuera desaparece de golpe'
+    pg.wait_for_timeout(450)
+    assert pg.evaluate(f"[document.querySelectorAll('.mFantasma').length, mcEl({j}).classList.contains('lleva'), !!S.mini.b[{j}]]") == [0, False, True], 'no volvió a su casilla'
+    # La ventana cabe sin desplazarse aunque la pantalla sea bajita (el tablerito se achica lo justo; antes nunca se achicaba)
+    pg.set_viewport_size({'width': 390, 'height': 640}); pg.wait_for_timeout(400)
+    assert pg.evaluate("$('panel').scrollHeight - $('panel').clientHeight") <= 0, 'la ventana de Tesoros no cabe: se desplaza al arrastrar'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -917,7 +939,7 @@ def p_mascota(b, url):
     pg.evaluate("() => { posePerro = null; const m = S.mascota; m.comida = 30; m.popos = []; m.higiene = 90; m.feliz = 80; pestanaP = 'tienda'; refrescarPerro(); }")
     r = pg.evaluate("(() => { const g = $('panel').querySelector('.globoP'); return [g.classList.contains('ver'), g.dataset.pide, $('panel').querySelector('[data-hud=comida]').classList.contains('alerta')]; })()")
     assert r == [True, 'comida', True], r
-    pg.click('#panel .globoP', force=True); pg.wait_for_timeout(150)
+    pg.click('#panel .globoP', force=True); pg.wait_for_function("document.querySelector('#panel .plato')", timeout=5000); pg.wait_for_timeout(150)   # con la PC cargada, la pestaña tarda
     assert pg.evaluate("[pestanaP, $('panel').querySelector('.plato').getAnimations().some(a => a.id === 'llama')]") == ['comida', True]
     pg.evaluate("() => { const m = S.mascota; m.comida = 90; m.feliz = 20; refrescarPerro(); }")
     assert pg.evaluate("$('panel').querySelector('.globoP').dataset.pide") == 'carino'

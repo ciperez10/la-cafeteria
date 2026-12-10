@@ -83,7 +83,7 @@ function celdaMini(o, i) {
   if (o.gen) { const F = faseMini(), M = S.mini;
     return `<div class="mc gen" data-i="${i}">${pic(F.gen, GENERADORES[F.gen].emo)}<b>${M.reserva.length ? iconoT('bolso') + M.reserva.length : '×' + M.multi}</b></div>`; }
   if (o.arena) return `<div class="mc arena" data-i="${i}"></div>`;
-  const cls = o.atr ? ' atr' : o.e ? ' esp' : o.c === 'concha' ? ' concha' : o.l === faseMini().llave - 1 ? ' casi' : '';
+  const cls = o.atr ? ' atr' : o.e ? ' esp' : o.c === 'concha' ? '' : o.l === faseMini().llave - 1 ? ' casi' : '';
   return `<div class="mc${cls}" data-i="${i}">${picMini(o)}</div>`;
 }
 const cadenaMini = (lista, fin) => lista.map(o => `<span class="${S.mini.vistos.includes(idMini(o)) ? '' : 'no'}">${picMini(o)}</span>`).join('') + fin;
@@ -126,15 +126,55 @@ function dibujarMini() {
   [...$('mCadena').children].forEach((el, k) => { if (k < F.llave) el.className = M.vistos.includes(`${MINI_SERIE}_${k + 1}`) ? '' : 'no'; });
   if (!M.perla) [...$('mConchas').children].forEach((el, k) => { if (k < MINI_CONCHAS.length) el.className = M.vistos.includes(idMini({ c: 'concha', l: k + 1 })) ? '' : 'no'; });
 }
-// Si la ventana no cabe en la pantalla, el tablerito se achica lo justo (así nunca hay que desplazar mientras se arrastra)
+// Si la ventana no cabe en la pantalla, el tablerito se achica lo justo: así la ventana nunca se desplaza (ni se mueve al arrastrar).
+// Sirve para Tesoros (#mTab) y para la cocina de la perrita (#pTab). Antes medía la caja (que crece con lo de adentro) y nunca achicaba
 function ajustarMini() {
-  const t = $('mTab'), caja = t && t.closest('.caja'); if (!caja) return;
-  t.style.width = '';
-  const sobra = caja.scrollHeight - caja.clientHeight;
-  if (sobra > 0) { t.style.width = Math.max(180, t.offsetWidth * (t.offsetHeight - sobra - 2) / t.offsetHeight) + 'px'; t.style.margin = '0 auto'; }
+  const p = $('panel'), t = p.querySelector('#mTab, #pTab'); if (!t || !p.classList.contains('ver')) return;
+  t.style.width = ''; t.style.margin = '';
+  for (let k = 0; k < 2; k++) {   // dos pasadas: el alto no baja justo en proporción (bordes y espacios)
+    const sobra = p.scrollHeight - p.clientHeight; if (sobra <= 0) break;
+    t.style.width = Math.max(180, t.offsetWidth * (t.offsetHeight - sobra - 2) / t.offsetHeight) + 'px'; t.style.margin = '0 auto';
+  }
 }
 const mcEl = i => $('mTab')?.children[i];
-function mMarca(i, cls) { const c = mcEl(i); if (!c) return; c.classList.remove(cls); void c.offsetWidth; c.classList.add(cls); }
+// Movimientos de un momento en las casillas de los tableritos (Tesoros y la cocina de la perrita): se mueve el dibujo, nunca la casilla
+// (el piso se queda quieto, como en el tablero de la cafetería). Con el.animate(), así parchar() no los corta a la mitad
+const MUEVE_CASILLA = {
+  pop: [[{ transform: 'scale(.3)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], 350],
+  aprieta: [[{ transform: 'scale(1)' }, { transform: 'scale(.8,.88)', offset: .35 }, { transform: 'scale(1.08)', offset: .7 }, { transform: 'scale(1)' }], 280],
+  sacude: [[{ transform: 'none' }, { transform: 'translateX(-4px) rotate(-7deg)', offset: .25 }, { transform: 'translateX(4px) rotate(7deg)', offset: .75 }, { transform: 'none' }], 300]
+};
+function mueveCasilla(c, tipo) {
+  const p = c && c.querySelector('.pic'), [cuadros, ms] = MUEVE_CASILLA[tipo];
+  if (p && p.animate && !quietaP.matches) p.animate(cuadros, { duration: ms, easing: 'ease-out' });
+}
+function mMarca(i, tipo) { mueveCasilla(mcEl(i), tipo); }
+// Lo que sale del generador vuela de él a su casilla (como en el tablero de la cafetería)
+function brotaDe(gen, cel) {
+  const p = cel && cel.querySelector('.pic'); if (!gen || !p || !p.animate || quietaP.matches) return mueveCasilla(cel, 'pop');
+  const ra = gen.getBoundingClientRect(), rz = cel.getBoundingClientRect();
+  p.animate([{ transform: `translate(${(ra.left - rz.left).toFixed(1)}px,${(ra.top - rz.top).toFixed(1)}px) scale(.35)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.25,1.35,.5,1)' });
+}
+// Lo movido sale de donde iba la copia del dedo (r) y se posa en su casilla con un rebotito, sin saltar
+function aterrizaEn(cel, r) {
+  const p = cel && cel.querySelector('.pic'); if (!p || !r) return;
+  const q = p.getBoundingClientRect(); if (!q.width) return;
+  const dx = (r.left + r.width / 2 - q.left - q.width / 2).toFixed(1), dy = (r.top + r.height / 2 - q.top - q.height / 2).toFixed(1);
+  if (p.animate && !quietaP.matches) p.animate([{ transform: `translate(${dx}px,${dy}px) scale(${(r.width / q.width).toFixed(2)})` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.3,1.35,.5,1)' });
+}
+// La arena no se mueve al tocarla: suelta unos granitos
+function arenaMini(i) {
+  const c = mcEl(i); if (!c || quietaP.matches) return;
+  const r = c.getBoundingClientRect();
+  for (let k = 0; k < 7; k++) {
+    const g = document.createElement('i'), a = Math.PI * (1.1 + .8 * Math.random()), d = r.width * (.25 + Math.random() * .25);
+    g.className = 'granoM'; g.style.left = r.left + r.width * (.3 + .4 * Math.random()) + 'px'; g.style.top = r.top + r.height * .55 + 'px';
+    document.body.appendChild(g);
+    g.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(1)}px), calc(-50% + ${(Math.sin(a) * d).toFixed(1)}px)) scale(.6)`, opacity: .9, offset: .6 },
+      { transform: `translate(calc(-50% + ${(Math.cos(a) * d * 1.2).toFixed(1)}px), calc(-50% + ${(Math.sin(a) * d * .4 + r.height * .15).toFixed(1)}px)) scale(.4)`, opacity: 0 }],
+      { duration: 420 + Math.random() * 120, easing: 'ease-out' }).onfinish = () => g.remove();
+  }
+}
 function mInfo(t) { const el = $('mInfo'); if (el) el.innerHTML = t; }
 // La casilla libre más cerca de una casilla (-1 si no hay)
 function libreCercaMini(desde) {
@@ -157,7 +197,7 @@ function mGenerar() {
     o = { c: MINI_SERIE, l: l + extra };
   }
   M.b[lugar] = o; const nuevo = verMini(o);
-  SON.sale(); dibujarMini(); mMarca(lugar, 'pop'); mMarca(MINI_GEN, 'aprieta');
+  SON.sale(); dibujarMini(); brotaDe(mcEl(MINI_GEN), mcEl(lugar)); mMarca(MINI_GEN, 'aprieta');
   mInfo(nuevo ? `¡Nuevo! ${nombreMini(o)} ✨ ${verLibro()}` : txt || `${nombreMini(o)}${o.c === MINI_SERIE ? ` (${o.l} de ${F.llave})` : ''}`);
   guardar();
 }
@@ -172,10 +212,12 @@ function destaparMini(b) {
   });
   return dest;
 }
-function mSoltar(a, b) {
+// Soltar lo que se arrastra (de la casilla a a la b): une, mueve o cambia de lugar. g: dónde iba la copia del dedo (lo movido sale de
+// ahí, sin saltar). Devuelve false si ahí no se puede: la copia vuelve volando a su casilla
+function mSoltar(a, b, g) {
   const M = S.mini, A = M.b[a], B = M.b[b], F = faseMini();
-  if (a === b || !A || A.gen || A.arena || A.atr) return dibujarMini();
-  if (B && (B.gen || B.arena)) { SON.error(); mMarca(b, 'sacude'); return dibujarMini(); }
+  if (a === b || !A || A.gen || A.arena || A.atr) return false;
+  if (B && (B.gen || B.arena)) { SON.error(); B.arena ? arenaMini(b) : mMarca(b, 'sacude'); return false; }
   const o = B && igualesMini(A, B) ? siguienteMini(A) : null;
   if (o) {
     const libero = !!B.atr;
@@ -189,6 +231,7 @@ function mSoltar(a, b) {
       verMini(concha);
     }
     SON.une(Math.min(o.l || 1, 9)); dibujarMini(); mMarca(b, 'pop'); dest.forEach(j => mMarca(j, 'pop'));
+    const rb = mcEl(b)?.getBoundingClientRect(); if (rb) chispas(-1, rb);   // brilla como al unir en la cafetería
     if (dest.length) SON.sorpresa();
     const paso = o.c === MINI_SERIE ? ` (${o.l} de ${F.llave})` : '';
     mInfo(o.c === MINI_SERIE && o.l >= F.llave ? `¡${nombreMini(o)}! ${iconoT('llave')} ¡Sacaste la llave!`
@@ -196,10 +239,13 @@ function mSoltar(a, b) {
       : (libero ? '¡La sacaste de la arena! ' : '') + (nuevo ? `¡Nuevo! ${nombreMini(o)} ✨${paso} ${verLibro()}` : `${nombreMini(o)}${paso}`) + (concha ? ' · ¡salió una concha! 🐚' : ''));
     if (o.c === MINI_SERIE && o.l >= F.llave) setTimeout(faseLista, 700);
     if (o.c === 'concha' && o.l >= MINI_CONCHAS.length) setTimeout(() => perlaLista(b), 700);
-  } else if (B && B.atr) { SON.error(); mMarca(b, 'sacude'); mInfo('Está medio enterrada: tráele una igual para sacarla'); return dibujarMini(); }
-  else if (!B) { M.b[b] = A; M.b[a] = null; dibujarMini(); }
-  else { M.b[b] = A; M.b[a] = B; dibujarMini(); }
-  guardar();
+  } else if (B && B.atr) { SON.error(); mMarca(b, 'sacude'); mInfo('Está medio enterrada: tráele una igual para sacarla'); return false; }
+  else {
+    const rb = B && mcEl(b)?.querySelector('.pic')?.getBoundingClientRect();
+    M.b[b] = A; M.b[a] = B || null; dibujarMini(); aterrizaEn(mcEl(b), g);
+    if (rb) aterrizaEn(mcEl(a), rb);   // lo que estaba ahí se va a la casilla de donde salió el otro
+  }
+  guardar(); return true;
 }
 // Tocar una moneda, energía, diamante o cofre del tablerito: se cobra
 function recogerMini(i) {
@@ -273,7 +319,7 @@ $('panel').addEventListener('pointerdown', e => {
   const i = +c.dataset.i, o = S.mini.b[i];
   if (!o) return;
   if (o.gen) return mGenerar();
-  if (o.arena) { mMarca(i, 'sacude'); return mInfo('Arena: une algo al lado para destaparla 🏖️'); }
+  if (o.arena) { arenaMini(i); return mInfo('Arena: une algo al lado para destaparla 🏖️'); }
   if (o.atr) { mMarca(i, 'sacude'); return mInfo(`${nombreMini(o)} medio enterrada: tráele una igual para sacarla`); }
   e.preventDefault();
   const r = c.getBoundingClientRect();
@@ -288,6 +334,7 @@ addEventListener('pointermove', e => {
     const f = mArr.f = document.createElement('div'); f.className = 'mFantasma';
     f.style.width = f.style.height = mArr.tam + 'px'; f.style.fontSize = mArr.tam * .7 + 'px';
     f.innerHTML = picMini(S.mini.b[mArr.i]); document.body.appendChild(f);
+    if (f.animate && !quietaP.matches) f.animate([{ transform: 'translate(-50%,-60%) scale(.85)' }, { transform: 'translate(-50%,-60%) scale(1.2)' }], { duration: 140, easing: 'cubic-bezier(.3,1.5,.5,1)' });   // se levanta
     mcEl(mArr.i)?.classList.add('lleva');
   }
   mArr.f.style.left = e.clientX + 'px'; mArr.f.style.top = e.clientY + 'px';
@@ -296,12 +343,12 @@ addEventListener('pointerup', e => {
   if (!mArr) return;
   const a = mArr; mArr = null;
   if (!a.movio) { if (S.mini.b[a.i]?.e) recogerMini(a.i); return; }
-  a.f.remove(); noCerrarHasta = Date.now() + 400;
+  noCerrarHasta = Date.now() + 400;
   const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('#mTab .mc');
-  if (!c) return dibujarMini();
-  mSoltar(a.i, +c.dataset.i);
+  if (c && mSoltar(a.i, +c.dataset.i, a.f.getBoundingClientRect())) return a.f.remove();
+  vuelveFantasma(a.f, mcEl(a.i), dibujarMini);   // ahí no se puede (o fuera del tablero): vuelve volando a su casilla
 });
-addEventListener('pointercancel', () => { if (mArr) { mArr.f && mArr.f.remove(); mArr = null; dibujarMini(); } });
+addEventListener('pointercancel', () => { if (mArr) { const a = mArr; mArr = null; if (a.f) vuelveFantasma(a.f, mcEl(a.i), dibujarMini); else dibujarMini(); } });
 $('tarjMini').addEventListener('click', () => {
   if (S.nivel < MINI_DESDE) { SON.error(); return aviso(`Tesoros de la marea 🐚<br>Se abre en el nivel ${MINI_DESDE}`); }
   SON.toc(); abrirMini();

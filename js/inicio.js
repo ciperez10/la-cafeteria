@@ -45,7 +45,7 @@ $('modoBtn').innerHTML = pic('boton_taladro', '🛠️');
 $('batidorBtn').innerHTML = pic('boton_batidor', '🥄');
 document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue al dedo en coordenadas de pantalla
 document.documentElement.style.setProperty('--cols', COLS);
-escalar(); addEventListener('resize', escalar);
+escalar(); addEventListener('resize', () => { escalar(); ajustarMini(); });   // ajustarMini: Tesoros y la cocina de la perrita caben sin desplazarse
 new ResizeObserver(medir).observe($('zona'));
 new ResizeObserver(medirEventos).observe($('eventos'));  // los clientes empiezan donde terminan las tarjetas (js/clientes.js)
 if (document.fonts) document.fonts.ready.then(medir);

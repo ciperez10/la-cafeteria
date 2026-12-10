@@ -497,7 +497,7 @@ function abrirCocina() {
     <div id="pTab"></div>
     <div class="mAbajo"><button class="volverC" data-volverc="1" title="Volver con ${m.nombre}">‹ ${m.nombre}</button><span class="mGotas">${iconoT('energia')} <b id="pEnergia"></b></span>
       <span class="mInfo" id="pInfo">Toca la bolsa: cada toque gasta 1 ${iconoT('energia')}</span></div></div>`;
-  $('panel').classList.add('ver'); cambiaVentanaP(ya); dibujarCocina(); pistaLuego();
+  $('panel').classList.add('ver'); cambiaVentanaP(ya); dibujarCocina(); ajustarMini(); pistaLuego();   // ajustarMini: que la ventana quepa sin desplazarse
 }
 function celdaCocina(o, i) {
   if (!o) return `<div class="mc" data-i="${i}"></div>`;
@@ -519,19 +519,12 @@ function pintarRetrato() {
   const t = $('panel').querySelector('.cocinaP .hambreC i'); if (t) t.style.width = Math.round(S.mascota.comida) + '%';
 }
 const pcEl = i => $('pTab')?.children[i];
-function pMarca(i, cls) { const c = pcEl(i); if (!c) return; c.classList.remove(cls); void c.offsetWidth; c.classList.add(cls); }
+function pMarca(i, tipo) { mueveCasilla(pcEl(i), tipo); }   // se mueve el dibujo, no la casilla (js/minijuego.js)
 function pInfo(t) { const el = $('pInfo'); if (el) el.innerHTML = t; }
 function libreCercaCocina(desde) {
   const r0 = Math.floor(desde / PC), c0 = desde % PC; let mejor = -1, dist = 1e9;
   S.mascota.tab.forEach((o, i) => { if (o) return; const d = Math.hypot(Math.floor(i / PC) - r0, i % PC - c0) + Math.random() * .3; if (d < dist) { dist = d; mejor = i; } });
   return mejor;
-}
-// Lo que sale de la bolsa vuela de la bolsa a su casilla
-function vuelaDeBolsa(i) {
-  const a = pcEl(PGEN), z = pcEl(i), p = z && z.querySelector('.pic');
-  if (!a || !p || !p.animate) return pMarca(i, 'pop');
-  const ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect();
-  p.animate([{ transform: `translate(${(ra.left - rz.left).toFixed(1)}px,${(ra.top - rz.top).toFixed(1)}px) scale(.35)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.25,1.35,.5,1)' });
 }
 // La bolsa da croquetas (con más nivel, a veces algo más rico: `cuantos` de GEN_UNE.croquetas)
 function pGenerar() {
@@ -540,7 +533,8 @@ function pGenerar() {
   if (!gasta(1)) { pMarca(PGEN, 'sacude'); return pInfo(`¡Sin energía! ${iconoT('energia')} Se llena sola: 1 por minuto`); }
   const k = GEN_UNE.croquetas.cuantos[m.tab[PGEN].gen - 1] || 1, l = 1 + Math.floor(Math.random() * Math.random() * k);
   m.tab[lugar] = { l }; m.vista = Math.max(m.vista || 1, l);
-  SON.sale(); dibujarCocina(); vuelaDeBolsa(lugar); pMarca(PGEN, 'aprieta'); pInfo(`${nombreComida(l)} (${l} de ${nivelesPerro()})`); guardar();
+  SON.sale(); dibujarCocina(); brotaDe(pcEl(PGEN), pcEl(lugar));   // vuela de la bolsa a su casilla
+  pMarca(PGEN, 'aprieta'); pInfo(`${nombreComida(l)} (${l} de ${nivelesPerro()})`); guardar();
 }
 // Soltar lo que se arrastra (de la casilla a a la b): une, mueve o cambia de lugar. g: dónde iba la copia del dedo (lo movido
 // sale de ahí hasta su casilla, sin saltar). Devuelve false si ahí no se puede (la copia vuelve sola a su casilla)
@@ -559,17 +553,10 @@ function pSoltar(a, b, g) {
     pInfo(`${nuevo ? '¡Nuevo! ' : ''}${nombreComida(l)} (${l} de ${nivelesPerro()})${l === nivelesPerro() ? ' ¡Lo más rico! 🎂' : ''}`);
   } else {
     const rb = B && pcEl(b)?.querySelector('.pic')?.getBoundingClientRect();
-    t[b] = A; t[a] = B || null; dibujarCocina(); aterrizaP(b, g);
-    if (rb) aterrizaP(a, rb);   // lo que estaba ahí se va a la casilla de donde salió el otro
+    t[b] = A; t[a] = B || null; dibujarCocina(); aterrizaEn(pcEl(b), g);
+    if (rb) aterrizaEn(pcEl(a), rb);   // lo que estaba ahí se va a la casilla de donde salió el otro
   }
   guardar(); return true;
-}
-// Lo que se soltó llega a su casilla desde donde estaba (r: la copia del dedo o la casilla de antes), con un rebotito
-function aterrizaP(i, r) {
-  const p = pcEl(i)?.querySelector('.pic'); if (!p || !r) return;
-  const q = p.getBoundingClientRect(); if (!q.width) return;
-  const dx = (r.left + r.width / 2 - q.left - q.width / 2).toFixed(1), dy = (r.top + r.height / 2 - q.top - q.height / 2).toFixed(1);
-  animaP(p, [{ transform: `translate(${dx}px,${dy}px) scale(${(r.width / q.width).toFixed(2)})` }, { transform: 'none' }], 200, { easing: 'cubic-bezier(.3,1.35,.5,1)' });
 }
 
 // El botón del Tamagotchi en la cafetería: la perrita en su pantallita; «!» si necesita algo (🎁 si dejó un regalo)
