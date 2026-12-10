@@ -1556,6 +1556,17 @@ $('panel').addEventListener('click', e => {
   if ((e.target === $('panel') && Date.now() > noCerrarHasta) || e.target.closest('.cerrar')) $('panel').classList.remove('ver');
   const b = e.target.closest('.cuantos'); if (b) resaltar(b.dataset.id);
 });
+// v3.24: en iPhone a veces el click de la ✕ no llega (pasó en el pase): también cierra al soltar el dedo sobre ella, si el dedo
+// bajó ahí mismo. El click que llega después se descarta, para que no toque lo que estaba debajo de la ventana.
+// La ✕ de la sesión no: esa vuelve al perfil (js/perfil.js).
+let dedoEnX = false;
+$('panel').addEventListener('pointerdown', e => { dedoEnX = !!e.target.closest('.cerrar') && !e.target.closest('.sesionV'); });
+$('panel').addEventListener('pointerup', e => {
+  if (!dedoEnX || !e.target.closest('.cerrar')) return;
+  dedoEnX = false; $('panel').classList.remove('ver');
+  const traga = ev => { ev.stopPropagation(); ev.preventDefault(); };
+  addEventListener('click', traga, { capture: true, once: true }); setTimeout(() => removeEventListener('click', traga, true), 450);
+});
 
 $('clientes').addEventListener('click', e => {
   if (Date.now() - arrastreFila.fin < 250) return;  // fue un arrastre con el mouse, no un toque

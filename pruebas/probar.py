@@ -953,6 +953,30 @@ def p_mascota(b, url):
     assert not pg.errores, pg.errores
     c.close()
 
+def p_equis(b, url):
+    """v3.24: la ✕ de las ventanas se toca en un círculo más grande que su dibujo y cierra al soltar el dedo (en iPhone a veces no
+    llegaba el click, pasó en el pase); el click de después no toca lo que estaba debajo, y la ✕ de la sesión sigue volviendo al perfil."""
+    c, pg = abrir(b, url, TELEFONO)
+    pg.evaluate(CERRAR)
+    for f in ('abrirPase()', 'abrirTienda()', 'abrirPerfil()'):
+        pg.evaluate(CERRAR); pg.evaluate(f); pg.wait_for_timeout(500)
+        x, y, w = pg.evaluate("(() => { const r = $('panel').querySelector('.cerrar').getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2, r.width]; })()")
+        pg.touchscreen.tap(x - (w / 2 + 4) * .7071, y + (w / 2 + 4) * .7071)   # 4 px afuera del dibujo, abajo a la izquierda
+        pg.wait_for_timeout(600)
+        assert not pg.evaluate("$('panel').classList.contains('ver')"), f'{f}: la ✕ no cerró con un toque al borde'
+    # Solo con pointerup (sin click, como a veces en iPhone) también cierra
+    pg.evaluate("abrirPase()"); pg.wait_for_timeout(500)
+    pg.evaluate("""(() => { const x = $('panel').querySelector('.cerrar');
+      for (const t of ['pointerdown', 'pointerup']) x.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1, isPrimary: true })); })()""")
+    assert not pg.evaluate("$('panel').classList.contains('ver')"), 'sin click la ✕ no cierra'
+    pg.wait_for_timeout(500)
+    # La ✕ de la sesión vuelve al perfil
+    pg.evaluate("abrirSesion()"); pg.wait_for_timeout(400)
+    pg.locator('#panel .sesionV .cerrar').click(); pg.wait_for_timeout(400)
+    assert pg.evaluate("$('panel').classList.contains('ver') && !!$('panel').querySelector('.perfilV')"), 'la ✕ de la sesión no volvió al perfil'
+    c.close()
+
+
 def p_sentidos(b, url):
     """v3.22, lo que se siente (js/sentidos.js): vibra con los sonidos (no con los botones), la música suena después de un toque y
     se calla con su botón o con el sonido apagado, las ventanas rebotan solo al abrirse (no al redibujarse), subir de nivel sale
@@ -1031,6 +1055,7 @@ PRUEBAS = [
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
     ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, regalo con 3 toques y cofres', p_sentidos),
+    ('La ✕ de las ventanas: toque al borde, sin click (iPhone) y la de la sesión', p_equis),
     ('Mundo de playa: palmas, gaviotas, mariposas, flores, mar y arena', p_playa),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
