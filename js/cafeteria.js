@@ -381,20 +381,30 @@ const OBRA = (() => {
       perro.dur = camina ? CAMINA.paso * Math.max(1, Math.hypot(u - perro.de[0], v - perro.de[1])) : 450;
       perro.mira = u - v >= perro.de[0] - perro.de[1] ? 1 : -1;
     };
-    if (sitio && (perro.u !== sitio[0] || perro.v !== sitio[1])) { ir(sitio[0], sitio[1]); perro.sig = ahora + 3000; }
-    if (ahora >= perro.sig && !sitio && !quieto() && humorPerro() !== 'triste' && !durmiendo()) {
+    // Sentada con la hoja (v3.20, pedido del dueño): al llegar se sienta, se queda sentada unos segundos en el último cuadro
+    // y, para volver a caminar, se levanta con los mismos cuadros al revés (antes saltaba de golpe a su dibujo de siempre)
+    const [s0, s1] = CAMINA.sienta, nS = s1 - s0, tS = nS / CAMINA.fps * 1000;
+    const sentadaHoja = () => camina && perro.t0 && perroId(true) === 'perro_feliz';
+    if (sitio && (perro.u !== sitio[0] || perro.v !== sitio[1])) { perro.levanta = null; ir(sitio[0], sitio[1]); perro.sig = ahora + 3000; }
+    if (ahora >= perro.sig && !perro.levanta && !sitio && !quieto() && humorPerro() !== 'triste' && !durmiendo()) {
       const adentro = E.pisos[perro.u + ',' + perro.v];
       const op = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([du, dv]) => [perro.u + du, perro.v + dv])
         .filter(([u, v]) => libreP(u, v) && !paredEntre(perro.u, perro.v, u, v) && (!adentro || E.pisos[u + ',' + v]));
-      if (op.length) { const [u, v] = op[Math.floor(Math.random() * op.length)]; ir(u, v); }
-      perro.sig = ahora + (perro.dur || 450) + (camina ? 2600 : 1800) + Math.random() * 3000;
+      if (op.length) { const [u, v] = op[Math.floor(Math.random() * op.length)]; if (sentadaHoja()) perro.levanta = { t: ahora, a: [u, v] }; else ir(u, v); }
+      perro.sig = ahora + (perro.levanta ? tS : 0) + (perro.dur || 450) + (camina ? tS + 3000 : 1800) + Math.random() * 4000;
+    }
+    if (perro.levanta) {   // levantándose: los cuadros de sentarse al revés, en su sitio; al terminar, sale caminando
+      const k = Math.floor((ahora - perro.levanta.t) / 1000 * CAMINA.fps);
+      if (k < nS && camina) return { u: perro.u + .5, v: perro.v + .5, h: 0, cuadro: s1 - 1 - k, espejo: perro.mira > 0 };
+      const [u, v] = perro.levanta.a; perro.levanta = null;
+      if (libreP(u, v)) ir(u, v);
     }
     const dur = perro.dur || 450, a = Math.min(1, (ahora - perro.t0) / dur), x = { u: perro.de[0] + (perro.u - perro.de[0]) * a + .5, v: perro.de[1] + (perro.v - perro.de[1]) * a + .5, h: 0 };
     if (!camina || !perro.t0) { if (!camina) x.h = Math.sin(Math.PI * a) * .12; return x; }
-    // Caminando: un cuadro del ciclo; al llegar, se voltea y se sienta (después, su dibujo de siempre)
-    const t = ahora - perro.t0, [d0, d1] = perro.mira > 0 ? CAMINA.der : CAMINA.izq, [s0, s1] = CAMINA.sienta;
+    // Caminando: un cuadro del ciclo; al llegar, se voltea y se sienta y se queda sentada (si está contenta: si no, su dibujo de ese humor)
+    const t = ahora - perro.t0, [d0, d1] = perro.mira > 0 ? CAMINA.der : CAMINA.izq;
     if (a < 1) x.cuadro = d0 + Math.floor(t / 1000 * CAMINA.fps) % (d1 - d0);
-    else { const k = Math.floor((t - dur) / 1000 * CAMINA.fps); if (k < s1 - s0) { x.cuadro = s0 + k; x.espejo = perro.mira > 0; } }
+    else { const k = Math.floor((t - dur) / 1000 * CAMINA.fps); if (k < nS || sentadaHoja()) { x.cuadro = s0 + Math.min(k, nS - 1); x.espejo = perro.mira > 0; } }
     return x;
   }
   const altoPerro = () => MASCOTA.alto * M / .8;   // el dibujo es un poco más alto que la perrita (orejas, margen)
