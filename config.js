@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.34 · 10 dic 2026';
+const VERSION = '3.35 · 10 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -426,23 +426,24 @@ const MASCOTA = {
 };
 // Categorías del catálogo de Muebles (v2.81), en este orden. muestra: el mueble que sale en su tarjeta; ids: sus muebles.
 // Un mueble nuevo va en la lista de su categoría (si no está en ninguna, sale en Decoración)
+// v3.34 (pedido del dueño: «no quiero tantas agrupaciones»): de 9 a 7. Lo de la pared va en Decoración, las lámparas sueltas en Luces,
+// la entrada y el jardín juntos, y cada tarjeta con un mueble que se entienda de un vistazo
 const CATEGORIAS = [
-  { id: 'barra', nombre: 'Barra', muestra: 'cafetera', ids: ['mostrador', 'caja', 'cafetera', 'banqueta', 'estante_botellas'] },
-  { id: 'mesas', nombre: 'Mesas y sillas', muestra: 'mesa', ids: ['mesa', 'mesa_cuadrada', 'silla', 'silla_cuero', 'sofa', 'puesta',
+  { id: 'barra', nombre: 'Barra y café', muestra: 'caja', ids: ['mostrador', 'caja', 'cafetera', 'banqueta', 'estante_botellas'] },
+  { id: 'mesas', nombre: 'Mesas y sillas', muestra: 'reservado', ids: ['mesa', 'mesa_cuadrada', 'silla', 'silla_cuero', 'sofa',
     'mesa_horquilla', 'mesa_horquilla_redonda', 'mesa_pedestal', 'mesa_larga', 'silla_tapizada', 'butaca_concha', 'silla_varillas',
-    'reservado', 'banco_listones', 'mesa_centro', 'mesita_dorada', 'vela_mesa', 'servilletero'] },
+    'reservado', 'banco_listones', 'mesa_centro', 'mesita_dorada'] },
   // v3.31: luces (las colgantes van en el techo: se ponen encima de una mesa o del mostrador)
   { id: 'luces', nombre: 'Luces', muestra: 'colgante_mimbre', ids: ['colgante_mimbre', 'colgante_campana', 'colgante_geometrica', 'colgante_hoja', 'ventilador_techo',
-    'globo_piso', 'aplique_barra', 'aplique_cilindro', 'aplique_flexo', 'guirnalda', 'letrero_neon', 'letras_luz', 'liston_luz'] },
-  { id: 'plantas', nombre: 'Plantas y flores', muestra: 'monstera', ids: ['planta', 'monstera', 'palma', 'arbolito', 'jardinera', 'florero',
+    'lampara', 'globo_piso', 'vela_mesa', 'aplique', 'aplique_barra', 'aplique_cilindro', 'aplique_flexo', 'guirnalda', 'letrero_neon', 'letras_luz', 'liston_luz'] },
+  { id: 'plantas', nombre: 'Plantas', muestra: 'monstera', ids: ['planta', 'monstera', 'palma', 'arbolito', 'jardinera', 'florero',
     'enredadera_colgante', 'maceta_alta', 'jardinera_larga', 'pasto_caja', 'olivo', 'platano', 'topiario_mesa'] },
-  { id: 'deco', nombre: 'Decoración', muestra: 'lampara', ids: ['lampara', 'estante', 'alfombra', 'columna', 'barandal', 'columna_espiga', 'biombo_listones'] },
-  { id: 'pared', nombre: 'Para la pared', muestra: 'cuadro', ids: ['cuadro', 'cuadro_grande', 'aplique', 'bocina', 'muro_verde', 'nicho_arco', 'revestimiento'] },
-  // v3.31: la entrada (los aleros y el techito van sobre una puerta)
-  { id: 'entrada', nombre: 'Entrada', muestra: 'techito_tablas', ids: ['alero_paja', 'techito_tablas', 'alero_curvo', 'tapete', 'losa_luz', 'poste_tallado',
-    'atril', 'escultura', 'gavion', 'baranda_metal'] },
-  { id: 'jardin', nombre: 'Jardín', muestra: 'fuente', ids: ['arbusto', 'cantero', 'farol', 'banco', 'piedras', 'fuente'] },
-  { id: 'especiales', nombre: 'Especiales', muestra: 'arbol_navidad', ids: ['arbol_navidad', 'regalos_navidad', 'nochebuena', 'corona_navidad', 'guirnalda_navidad'] },   // v3.33: Navidad
+  { id: 'deco', nombre: 'Decoración', muestra: 'cuadro_grande', ids: ['cuadro', 'cuadro_grande', 'nicho_arco', 'muro_verde', 'revestimiento', 'bocina',
+    'alfombra', 'estante', 'columna', 'columna_espiga', 'biombo_listones', 'barandal', 'puesta', 'servilletero'] },
+  // v3.31: la entrada (los aleros y el techito van sobre una puerta); v3.34: junto con el jardín
+  { id: 'afuera', nombre: 'Entrada y jardín', muestra: 'fuente', ids: ['alero_paja', 'techito_tablas', 'alero_curvo', 'tapete', 'losa_luz', 'poste_tallado',
+    'atril', 'escultura', 'gavion', 'baranda_metal', 'arbusto', 'cantero', 'farol', 'banco', 'piedras', 'fuente'] },
+  { id: 'especiales', nombre: 'Navidad', muestra: 'arbol_navidad', ids: ['arbol_navidad', 'regalos_navidad', 'nochebuena', 'corona_navidad', 'guirnalda_navidad'] },   // v3.33
 ];
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
 const ENCANTO_MAX = 50;
