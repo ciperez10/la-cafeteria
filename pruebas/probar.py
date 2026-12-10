@@ -562,6 +562,46 @@ def p_pared(b, url):
     c.close()
 
 
+def p_restaurante(b, url):
+    """v3.31: las piezas de restaurante. Lámparas en el techo (encima de una mesa), puerta de vidrio con techito, pisos y pinturas nuevas."""
+    c, pg = abrir(b, url, IPAD)
+    pg.evaluate(CERRAR)
+    # Todas en una categoría, con su imagen 3D en cada color y giro
+    r = pg.evaluate("""() => { const en = new Set(CATEGORIAS.flatMap(x => x.ids)), sin = [], faltan = [];
+        for (const [id, d] of Object.entries(MUEBLES)) { if (!en.has(id)) sin.push(id); const f = FOTOS[d.foto];
+          if (!f) { faltan.push(d.foto); continue; } (d.tonos || f.colores).forEach(col => f.giros.forEach((x, g) => DIBUJOS[`m3d_${d.foto}_${col}_g${g}`] || faltan.push(`${d.foto}_${col}_g${g}`))); }
+        return { sin, faltan: faltan.slice(0, 5), n: Object.keys(MUEBLES).length }; }""")
+    assert not r['sin'] and not r['faltan'] and r['n'] >= 79, r
+    r = pg.evaluate("""() => { S.obra = obraNueva(); const E = S.obra, cab = (...x) => OBRA.prueba.cabe(...x) || '';
+        E.paredes['12,18,a'].a = 'puerta_vidrio';
+        E.cosas.push({ n: 1, id: 'mesa_horquilla', u: 12, v: 20, g: 0, e: 0 }, { n: 2, id: 'mostrador', u: 10, v: 20, g: 0, e: 0 });
+        S.obra = JSON.parse(JSON.stringify(E)); const r = {};
+        r.lampMesa = cab('colgante_mimbre', 12, 20, 0); r.lampBarra = cab('colgante_campana', 10, 20, 0); r.lampSola = cab('colgante_hoja', 13, 21, 0); r.lampFuera = cab('colgante_hoja', 9, 20, 0);
+        r.vela = cab('vela_mesa', 12, 20, 0); r.velaSuelo = cab('vela_mesa', 13, 21, 0);
+        r.techito = cab('techito_tablas', 12, 18, 0); r.techitoPared = cab('techito_tablas', 14, 18, 0); r.cuadroPuerta = cab('cuadro', 12, 18, 0);
+        S.obra.cosas.push({ n: 3, id: 'colgante_mimbre', u: 12, v: 20, g: 0, e: 0 }, { n: 4, id: 'techito_tablas', u: 12, v: 18, g: 0, e: 0 }, { n: 5, id: 'vela_mesa', u: 12, v: 20, g: 0, e: 0 });
+        S.obra = JSON.parse(JSON.stringify(S.obra));
+        r.otraLamp = cab('colgante_geometrica', 12, 20, 0); r.mesaBajoLamp = cab('mesa', 13, 21, 0); r.alto = OBRA.prueba.altoBase(5);
+        r.mover = OBRA.prueba.porQueNoAbre({ a: 'puerta_vidrio', clave: '14,18,a', de: '12,18,a' });
+        r.quedarse = OBRA.prueba.porQueNoAbre({ a: 'puerta_vidrio', clave: '12,18,a', de: '12,18,a' });
+        r.fotos = OBRA.fotosPuestas().filter(n => /puerta_vidrio|colgante_mimbre|techito/.test(n)).sort();
+        return r; }""")
+    assert r == {'lampMesa': '', 'lampBarra': '', 'lampSola': '', 'lampFuera': 'Va adentro, entre las paredes', 'vela': '', 'velaSuelo': 'Va encima de un mostrador o una mesa',
+                 'techito': '', 'techitoPared': 'Va encima de una puerta', 'cuadroPuerta': 'Ahí hay una puerta', 'otraLamp': 'Ya hay algo colgado ahí',
+                 'mesaBajoLamp': '', 'alto': .76, 'mover': 'Primero quita el techito que tiene encima', 'quedarse': '',
+                 'fotos': ['m3d_colgante_mimbre_globo_g0', 'm3d_puerta_vidrio_negra_g0', 'm3d_techito_tablas_nogal_g0']}, r
+    # Pisos y pinturas nuevas: se pintan sin errores; la cafetería se ve (captura)
+    pg.evaluate("""() => { const E = S.obra, ps = PISOS.map(p => p.id), ac = ACABADOS.map(a => a.id); let i = 0;
+        for (let u = 10; u < 15; u++) for (let v = 18; v < 22; v++) E.pisos[u + ',' + v] = ps[(i++) % ps.length];
+        Object.values(E.paredes).forEach((w, j) => { w.c = ac[ac.length - 1 - j % 4]; });
+        S.obra = JSON.parse(JSON.stringify(E)); $('app').classList.add('cafe'); OBRA.centrar(); }""")
+    pg.wait_for_timeout(1500)
+    pg.evaluate("() => OBRA.pintar()"); pg.wait_for_timeout(300)
+    pg.screenshot(path=str(CAPTURAS / 'restaurante.png'))
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_tijeras(b, url):
     """Tijeras (v3.28): encima de un objeto de nivel 2 o más lo parten en dos del nivel de abajo (el otro a la casilla libre más
     cercana: con el tablero lleno, la que dejan las tijeras); con nivel 1 o generadores no hacen nada y no se gastan. Están en la tienda."""
@@ -784,7 +824,7 @@ def p_obra_hud(b, url):
     c, pg = abrir(b, url, TELEFONO)
     pg.evaluate(CERRAR)
     pg.evaluate("() => { guardar = () => {}; S.obra.intro = 1; S.obra.cosas = []; S.obra = JSON.parse(JSON.stringify(S.obra)); $('app').classList.add('cafe'); OBRA.centrar(); OBRA.entrar('mirar'); $('panel').classList.remove('ver'); }")
-    cuantas = {'puertas': 3, 'pintar': pg.evaluate("ACABADOS.length"), 'piso': pg.evaluate("PISOS.length") + 1, 'pared': 1}
+    cuantas = {'puertas': 4, 'pintar': pg.evaluate("ACABADOS.length"), 'piso': pg.evaluate("PISOS.length") + 1, 'pared': 1}
     for h, n in cuantas.items():
         pg.evaluate(HERRAMIENTA, h); pg.wait_for_timeout(300)
         r = pg.evaluate("""() => [...document.querySelectorAll('#obraPanel .carta canvas')].map(lz => {
@@ -800,6 +840,20 @@ def p_obra_hud(b, url):
     assert pg.evaluate("OBRA.prueba.herramienta()") == 'obra'
     pg.evaluate("() => OBRA.entrar('pintar')"); pg.wait_for_timeout(300)
     assert pg.evaluate("document.querySelector('#obraHerr button.si').dataset.h") == 'obra' and pg.locator('#obraPanel .carta').count() == pg.evaluate("ACABADOS.length")
+    # v3.31 (video de Majo: en el iPhone la lista casi no se movía): con el dedo, en arco y empezando sobre una tarjeta, la lista sigue al dedo
+    # y al soltar sigue un poquito (impulso); un toque sin moverse sí escoge la tarjeta
+    cdp = c.new_cdp_session(pg)
+    def toque(tipo, x, y): cdp.send('Input.dispatchTouchEvent', {'type': tipo, 'touchPoints': [] if tipo == 'touchEnd' else [{'x': x, 'y': y, 'id': 1}]})
+    bb = pg.locator('#obraPanel .carta').nth(2).bounding_box(); x, y = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
+    toque('touchStart', x, y)
+    for k in range(1, 11): toque('touchMove', x - 15 * k, y - 14 * k + k * k * 1.2); pg.wait_for_timeout(16)
+    soltado = pg.evaluate("$('obraPanel').scrollLeft"); toque('touchEnd', 0, 0); pg.wait_for_timeout(800)
+    r = pg.evaluate("[$('obraPanel').scrollLeft, OBRA.prueba.herramienta()]")
+    assert soltado >= 140 and r[0] > soltado + 20 and r[1] == 'pintar', ('el dedo no desliza la lista', soltado, r)
+    antes = pg.evaluate("document.querySelector('#obraPanel .carta.si').dataset.ac")
+    bb = pg.locator('#obraPanel .carta').nth(4).bounding_box(); x, y = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
+    toque('touchStart', x, y); toque('touchMove', x + 3, y + 2); toque('touchEnd', 0, 0); pg.wait_for_timeout(300)
+    assert pg.evaluate("document.querySelector('#obraPanel .carta.si').dataset.ac") != antes, 'un toque no escogió la pintura'
     pg.evaluate(HERRAMIENTA, 'quitar'); pg.wait_for_timeout(300)
     en = """(k => { const [u, v] = k.split(',').map(Number), [x, y] = OBRA.prueba.aPantalla(u + .5, v + .5), r = $('lienzo').getBoundingClientRect(); return [r.left + x * ESC, r.top + y * ESC]; })"""
     ks = pg.evaluate("Object.keys(S.obra.pisos)"); us = [int(k.split(',')[0]) for k in ks]; vs = [int(k.split(',')[1]) for k in ks]
@@ -1302,6 +1356,7 @@ PRUEBAS = [
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('Avisos bonitos: los premios vuelan, el cliente da las gracias y la nube no avisa al abrir', p_avisos),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
+    ('Restaurantes: lámparas en el techo sobre las mesas, puerta de vidrio con techito, pisos y pinturas nuevas', p_restaurante),
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
     ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, regalo con 3 toques y cofres', p_sentidos),
     ('La ✕ de las ventanas: toque al borde, sin click (iPhone) y la de la sesión', p_equis),

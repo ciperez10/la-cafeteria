@@ -62,7 +62,7 @@ html.tableta #paredesBtn{width:52px;height:52px}
 #costo .pic{width:16px;height:16px;vertical-align:-3px}
 /* Abajo: el panel de la herramienta (se desliza de lado) y la barra de herramientas */
 #obraAbajo{position:absolute;z-index:5;left:0;right:0;bottom:0;background:#fff8ecf7;box-shadow:0 -2px 10px #0003;border-radius:18px 18px 0 0;padding:6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));color:var(--tinta)}
-#obraPanel{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;min-height:30px;touch-action:pan-x;scrollbar-width:none}
+#obraPanel{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;min-height:30px;touch-action:none;scrollbar-width:none}
 #obraPanel::-webkit-scrollbar{display:none}
 #obraPanel .pista{font-size:13px;font-weight:500;opacity:.8;line-height:1.25}
 #obraPanel .nombre{font-weight:700;font-size:15px;margin-right:2px;white-space:nowrap}

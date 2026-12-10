@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.30 · 10 dic 2026';
+const VERSION = '3.31 · 10 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -253,6 +253,9 @@ const ACABADOS = [
   { id: 'turquesa', nombre: 'Turquesa', c: '#86d2cb' }, { id: 'blanco', nombre: 'Blanco', c: '#fbf8f1' },
   { id: 'rayas_menta', nombre: 'Rayas', c: '#eef8f2', r: '#a9dcc2' }, { id: 'rayas_coral', nombre: 'Rayas', c: '#fdf0e8', r: '#f3b29b' },
   { id: 'madera', nombre: 'Madera', c: '#f3e6cf', z: '#b07b4e' }, { id: 'azulejo', nombre: 'Azulejo', c: '#f6f2ea', z: '#86c9dc', zt: 1 },
+  // v3.31 (de las fotos de restaurantes): m = manchitas (cemento, yeso); e = azulejo en espiga de arriba abajo
+  { id: 'cemento', nombre: 'Cemento', c: '#c9c5be', m: 1 }, { id: 'yeso', nombre: 'Yeso', c: '#efe5d4', m: 1 },
+  { id: 'espiga', nombre: 'Azulejo en espiga', c: '#f8f6f1', e: '#d8d2c6' }, { id: 'crema_calido', nombre: 'Crema cálido', c: '#f1d9b2' },
 ];
 // Pisos. c: color; l: líneas; t: tablas, baldosa o damero
 const PISOS = [
@@ -262,12 +265,19 @@ const PISOS = [
   { id: 'damero', nombre: 'Damero', c: '#f4f1ea', l: '#3d4b5c', t: 'damero' },
   { id: 'celeste', nombre: 'Azulejo', c: '#cfe8ee', l: '#9fbfc8', t: 'baldosa' },
   { id: 'piedra', nombre: 'Piedra', c: '#dad1c1', l: '#ada28c', t: 'baldosa' },
+  // v3.31 (de las fotos de restaurantes): terrazo (puntitos), espiga (tablitas en zigzag), hidráulica (rombos) y losa (una por metro)
+  { id: 'terrazo', nombre: 'Terrazo', c: '#d3cfc8', l: '#8f8a82', t: 'terrazo' },
+  { id: 'espiga', nombre: 'Madera en espiga', c: '#c9945f', l: '#93633a', t: 'espiga' },
+  { id: 'negra', nombre: 'Baldosa negra', c: '#45433f', l: '#2b2a28', t: 'baldosa' },
+  { id: 'hidraulica', nombre: 'Baldosa hidráulica', c: '#efe4c9', l: '#5c9a7c', t: 'hidraulica' },
+  { id: 'concreto', nombre: 'Losa de concreto', c: '#d6d3cc', l: '#b2aea6', t: 'losa' },
 ];
 // Precios de la obra: pared y pintura por metro, piso por m². Un terreno cuesta TERRENO_PRECIO + TERRENO_SUBE por cada uno que ya compraste
-const PRECIO_OBRA = { pared: 5, pintura: 3, piso: 2, puerta: 40, ventana: 30, ventanal: 60 };
+const PRECIO_OBRA = { pared: 5, pintura: 3, piso: 2, puerta: 40, ventana: 30, ventanal: 60, puerta_vidrio: 80 };
 // Ventanas 3D (v2.80): la ventana (con vidrio que deja ver afuera) y el ventanal (pared de vidrio de piso a techo) se ven con su imagen 3D.
 // Se ponen con la herramienta Puertas; tocando otra vez con la misma, cambia el color (w.e en la pared). En la pared bajita: la de siempre
-const VENTANAS = { ventana: { foto: 'ventana' }, ventanal: { foto: 'ventanal' } };
+// v3.31: la puerta de vidrio también (deja ver adentro por el vidrio; en la pared bajita es el hueco de siempre)
+const VENTANAS = { ventana: { foto: 'ventana' }, ventanal: { foto: 'ventanal' }, puerta_vidrio: { foto: 'puerta_vidrio' } };
 const TERRENO_PRECIO = 800, TERRENO_SUBE = 700;
 // Muebles. tam: casillas [largo, ancho]; giros: 4 si mira a los 4 lados (1 = igual de todos lados); sup: alto de su tapa (ahí se pone lo de «encima»);
 // encima: va sobre un mostrador o una mesa; mesa y asiento: una silla que mira a una mesa es un asiento; piso: va en el suelo (alfombra);
@@ -311,6 +321,57 @@ const MUEBLES = {
   cuadro: { nombre: 'Cuadro', precio: 35, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.5, encanto: 2, alto: .45, foto: 'cuadro' },
   cuadro_grande: { nombre: 'Cuadro grande', precio: 90, tam: [2, 1], giros: 1, pared: 1, cuelga: 1.5, encanto: 4, alto: .8, foto: 'cuadro_grande' },
   aplique: { nombre: 'Lámpara de pared', precio: 45, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.85, encanto: 2, alto: .3, foto: 'aplique' },
+  // Restaurantes (v3.31): las 48 piezas de Creador del Mundo (taller/muebles_3d/RESTAURANTES.md), ideas de 9 fotos de restaurantes del dueño.
+  // propia: 1 = silla que ningún dibujo de cliente sentado trae (ahí solo se sientan Majo, Christian y Mary).
+  // techo: 1 = cuelga del techo (lámparas y la matera): va en su propia capa, así se pone encima de una mesa o del mostrador; cuelga = su centro (m).
+  // sobrePuerta: 1 = de pared, pero va en una pared CON puerta (aleros y techito)
+  colgante_mimbre: { nombre: 'Lámpara de mimbre', precio: 70, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 3, alto: 1, foto: 'colgante_mimbre' },
+  colgante_campana: { nombre: 'Lámpara de campana', precio: 60, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 2, alto: 1, foto: 'colgante_campana' },
+  colgante_geometrica: { nombre: 'Lámpara de alambre', precio: 65, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 2, alto: 1, foto: 'colgante_geometrica' },
+  colgante_hoja: { nombre: 'Lámpara de hojas', precio: 80, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 3, alto: 1, foto: 'colgante_hoja' },
+  enredadera_colgante: { nombre: 'Matera colgante', precio: 50, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 2, alto: 1, foto: 'enredadera_colgante' },
+  vela_mesa: { nombre: 'Farolito de vela', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .17, foto: 'vela_mesa' },
+  topiario_mesa: { nombre: 'Matita de bolita', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .25, foto: 'topiario_mesa' },
+  servilletero: { nombre: 'Servilletero', precio: 10, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .12, foto: 'servilletero' },
+  globo_piso: { nombre: 'Esfera de luz', precio: 55, tam: [1, 1], giros: 1, encanto: 2, alto: .46, foto: 'globo_piso' },
+  aplique_barra: { nombre: 'Aplique de barra', precio: 45, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.85, encanto: 2, alto: .3, foto: 'aplique_barra' },
+  aplique_cilindro: { nombre: 'Aplique de cilindro', precio: 45, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.9, encanto: 2, alto: .3, foto: 'aplique_cilindro' },
+  aplique_flexo: { nombre: 'Aplique de cuello largo', precio: 45, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.8, encanto: 2, alto: .3, foto: 'aplique_flexo' },
+  guirnalda: { nombre: 'Guirnalda de bombillos', precio: 60, tam: [2, 1], giros: 1, pared: 1, cuelga: 2.3, encanto: 3, alto: .3, foto: 'guirnalda' },
+  letrero_neon: { nombre: 'Letrero de neón', precio: 80, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.9, encanto: 4, alto: .4, foto: 'letrero_neon' },
+  letras_luz: { nombre: 'Letras «Buen café»', precio: 90, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.8, encanto: 4, alto: .4, foto: 'letras_luz' },
+  liston_luz: { nombre: 'Listón con luz', precio: 60, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.3, encanto: 3, alto: .5, foto: 'liston_luz' },
+  muro_verde: { nombre: 'Muro verde', precio: 110, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.25, encanto: 4, alto: 2.4, foto: 'muro_verde' },
+  nicho_arco: { nombre: 'Arco con espejo', precio: 100, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.2, encanto: 4, alto: 2.2, foto: 'nicho_arco' },
+  revestimiento: { nombre: 'Forro de pared', precio: 40, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.25, encanto: 2, alto: 2.5, foto: 'revestimiento' },
+  alero_paja: { nombre: 'Alero de cana', precio: 70, tam: [1, 1], giros: 1, pared: 1, sobrePuerta: 1, cuelga: 2.3, encanto: 3, alto: .55, foto: 'alero_paja' },
+  techito_tablas: { nombre: 'Techito de tablas', precio: 80, tam: [1, 1], giros: 1, pared: 1, sobrePuerta: 1, cuelga: 2.2, encanto: 3, alto: .55, foto: 'techito_tablas' },
+  alero_curvo: { nombre: 'Alero curvo', precio: 80, tam: [1, 1], giros: 1, pared: 1, sobrePuerta: 1, cuelga: 2.45, encanto: 3, alto: .3, foto: 'alero_curvo' },
+  silla_tapizada: { nombre: 'Silla tapizada', precio: 30, tam: [1, 1], giros: 4, asiento: 1, propia: 1, encanto: 1, alto: 1, foto: 'silla_tapizada' },
+  butaca_concha: { nombre: 'Butaca de terciopelo', precio: 45, tam: [1, 1], giros: 4, asiento: 1, propia: 1, encanto: 2, alto: .85, foto: 'butaca_concha' },
+  silla_varillas: { nombre: 'Silla de varillas', precio: 25, tam: [1, 1], giros: 4, asiento: 1, propia: 1, encanto: 1, alto: .95, foto: 'silla_varillas' },
+  mesa_horquilla: { nombre: 'Mesa de horquilla', precio: 35, tam: [1, 1], giros: 1, sup: .76, mesa: 1, encanto: 1, alto: .78, foto: 'mesa_horquilla' },
+  mesa_horquilla_redonda: { nombre: 'Mesa redonda de horquilla', precio: 35, tam: [1, 1], giros: 1, sup: .76, mesa: 1, encanto: 1, alto: .78, foto: 'mesa_horquilla_redonda' },
+  mesa_pedestal: { nombre: 'Mesa de un pie', precio: 40, tam: [1, 1], giros: 1, sup: .76, mesa: 1, encanto: 1, alto: .78, foto: 'mesa_pedestal' },
+  mesa_larga: { nombre: 'Mesa larga', precio: 70, tam: [2, 1], giros: 4, sup: .76, mesa: 1, encanto: 2, alto: .78, foto: 'mesa_larga' },
+  mesa_centro: { nombre: 'Mesa de centro', precio: 40, tam: [1, 1], giros: 1, sup: .42, encanto: 1, alto: .45, foto: 'mesa_centro' },
+  mesita_dorada: { nombre: 'Mesita dorada', precio: 45, tam: [1, 1], giros: 1, sup: .52, encanto: 2, alto: .55, foto: 'mesita_dorada' },
+  banco_listones: { nombre: 'Banco de listones', precio: 50, tam: [2, 1], giros: 4, encanto: 1, alto: .9, foto: 'banco_listones' },
+  reservado: { nombre: 'Reservado redondo', precio: 220, tam: [2, 2], giros: 4, encanto: 6, alto: 1.1, foto: 'reservado' },
+  atril: { nombre: 'Atril de recepción', precio: 60, tam: [1, 1], giros: 4, encanto: 1, alto: 1.2, foto: 'atril' },
+  biombo_listones: { nombre: 'Biombo de listones', precio: 60, tam: [1, 1], giros: 4, encanto: 2, alto: 1.8, foto: 'biombo_listones' },
+  baranda_metal: { nombre: 'Baranda calada', precio: 15, tam: [1, 1], giros: 4, encanto: 0, alto: .95, foto: 'baranda_metal' },
+  gavion: { nombre: 'Gavión', precio: 20, tam: [1, 1], giros: 4, encanto: 1, alto: .5, foto: 'gavion' },
+  columna_espiga: { nombre: 'Columna en espiga', precio: 100, tam: [1, 1], giros: 1, encanto: 2, alto: 2.6, foto: 'columna_espiga' },
+  poste_tallado: { nombre: 'Poste tallado', precio: 70, tam: [1, 1], giros: 1, encanto: 2, alto: 2.6, foto: 'poste_tallado' },
+  escultura: { nombre: 'Adorno de piso', precio: 50, tam: [1, 1], giros: 1, encanto: 2, alto: .8, foto: 'escultura' },
+  tapete: { nombre: 'Tapete de entrada', precio: 15, tam: [1, 1], giros: 4, piso: 1, encanto: 1, alto: .02, foto: 'tapete' },
+  losa_luz: { nombre: 'Losa con luz', precio: 20, tam: [1, 1], giros: 1, piso: 1, encanto: 1, alto: .02, foto: 'losa_luz' },
+  jardinera_larga: { nombre: 'Jardinera larga', precio: 90, tam: [2, 1], giros: 4, encanto: 3, alto: 1.3, foto: 'jardinera_larga' },
+  maceta_alta: { nombre: 'Maceta alta', precio: 70, tam: [1, 1], giros: 1, encanto: 2, alto: 1.6, foto: 'maceta_alta' },
+  pasto_caja: { nombre: 'Jardinera de pasto', precio: 45, tam: [1, 1], giros: 1, encanto: 2, alto: .9, foto: 'pasto_caja' },
+  olivo: { nombre: 'Olivo', precio: 120, tam: [1, 1], giros: 1, encanto: 3, alto: 1.8, foto: 'olivo' },
+  platano: { nombre: 'Mata de plátano', precio: 110, tam: [1, 1], giros: 1, encanto: 3, alto: 2.2, foto: 'platano' },
 };
 // Logros (v2.78): metas de siempre que se cumplen jugando. Al cumplir una baja un letrerito desde arriba y da diamantes (LOGRO_DIAMANTES).
 // cuenta: dias (días que entraste a jugar), pedidos (servidos), muebles (comprados para la cafetería), tareas (de la cafetería).
@@ -360,10 +421,19 @@ const MASCOTA = {
 // Un mueble nuevo va en la lista de su categoría (si no está en ninguna, sale en Decoración)
 const CATEGORIAS = [
   { id: 'barra', nombre: 'Barra', muestra: 'cafetera', ids: ['mostrador', 'caja', 'cafetera', 'banqueta', 'estante_botellas'] },
-  { id: 'mesas', nombre: 'Mesas y sillas', muestra: 'mesa', ids: ['mesa', 'mesa_cuadrada', 'silla', 'silla_cuero', 'sofa', 'puesta'] },
-  { id: 'plantas', nombre: 'Plantas y flores', muestra: 'monstera', ids: ['planta', 'monstera', 'palma', 'arbolito', 'jardinera', 'florero'] },
-  { id: 'deco', nombre: 'Decoración', muestra: 'lampara', ids: ['lampara', 'estante', 'alfombra', 'columna', 'barandal'] },
-  { id: 'pared', nombre: 'Para la pared', muestra: 'cuadro', ids: ['cuadro', 'cuadro_grande', 'aplique', 'bocina'] },
+  { id: 'mesas', nombre: 'Mesas y sillas', muestra: 'mesa', ids: ['mesa', 'mesa_cuadrada', 'silla', 'silla_cuero', 'sofa', 'puesta',
+    'mesa_horquilla', 'mesa_horquilla_redonda', 'mesa_pedestal', 'mesa_larga', 'silla_tapizada', 'butaca_concha', 'silla_varillas',
+    'reservado', 'banco_listones', 'mesa_centro', 'mesita_dorada', 'vela_mesa', 'servilletero'] },
+  // v3.31: luces (las colgantes van en el techo: se ponen encima de una mesa o del mostrador)
+  { id: 'luces', nombre: 'Luces', muestra: 'colgante_mimbre', ids: ['colgante_mimbre', 'colgante_campana', 'colgante_geometrica', 'colgante_hoja',
+    'globo_piso', 'aplique_barra', 'aplique_cilindro', 'aplique_flexo', 'guirnalda', 'letrero_neon', 'letras_luz', 'liston_luz'] },
+  { id: 'plantas', nombre: 'Plantas y flores', muestra: 'monstera', ids: ['planta', 'monstera', 'palma', 'arbolito', 'jardinera', 'florero',
+    'enredadera_colgante', 'maceta_alta', 'jardinera_larga', 'pasto_caja', 'olivo', 'platano', 'topiario_mesa'] },
+  { id: 'deco', nombre: 'Decoración', muestra: 'lampara', ids: ['lampara', 'estante', 'alfombra', 'columna', 'barandal', 'columna_espiga', 'biombo_listones'] },
+  { id: 'pared', nombre: 'Para la pared', muestra: 'cuadro', ids: ['cuadro', 'cuadro_grande', 'aplique', 'bocina', 'muro_verde', 'nicho_arco', 'revestimiento'] },
+  // v3.31: la entrada (los aleros y el techito van sobre una puerta)
+  { id: 'entrada', nombre: 'Entrada', muestra: 'techito_tablas', ids: ['alero_paja', 'techito_tablas', 'alero_curvo', 'tapete', 'losa_luz', 'poste_tallado',
+    'atril', 'escultura', 'gavion', 'baranda_metal'] },
   { id: 'jardin', nombre: 'Jardín', muestra: 'fuente', ids: ['arbusto', 'cantero', 'farol', 'banco', 'piedras', 'fuente'] },
 ];
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %

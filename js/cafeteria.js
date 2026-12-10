@@ -68,6 +68,9 @@ const OBRA = (() => {
   const ordenPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? +a + .5 + +b : +a + +b + .5; };   // orden de dibujo
   // ¿Lo tapa una pared alta que se dibuja delante? (por ejemplo, por fuera del cuarto, detrás de la pared del fondo)
   function tapada(u, v, h, orden) { const [x, y] = P(u, v, h); return altas.some(w => w.k > orden && dentro(w.pol, x, y)); }
+  // Huecos en la cara de la pared donde va algo de vidrio (lo de atrás se ve): [desde, hasta] a lo largo y [desde, hasta] de alto, en m
+  const HUECOS = { ventana: [.14, .86, .86, 2.02], puerta_vidrio: [.05, .95, 0, 2.2] };
+  const esPuerta = a => a === 'puerta' || a === 'puerta_vidrio';   // v3.31: la puerta de vidrio cuenta como puerta
   const paredDe = (a, b, g) => `${a},${b},${g ? 'b' : 'a'}`;   // la pared de la que cuelga algo de pared en la casilla a,b (giro 0: la 'a'; 1: la 'b')
   const paredEntre = (u, v, u2, v2) => u2 !== u ? E.paredes[`${Math.max(u, u2)},${v},b`] : E.paredes[`${u},${Math.max(v, v2)},a`];
 
@@ -75,7 +78,7 @@ const OBRA = (() => {
     E = S.obra; hecho = S.obra;
     mias = new Set(E.parcelas); ocup = {}; porN = {}; asientos = []; encanto = 0;
     for (const k of E.cosas) {
-      porN[k.n] = k; const d = MUEBLES[k.id], capa = d.pared ? 'pared' + k.g : d.piso ? 'piso' : d.encima ? 'encima' : 'normal';
+      porN[k.n] = k; const d = MUEBLES[k.id], capa = d.pared ? 'pared' + k.g : d.techo ? 'techo' : d.piso ? 'piso' : d.encima ? 'encima' : 'normal';
       encanto += d.encanto;
       for (const [a, b] of celdas(k.id, k.u, k.v, k.g)) (ocup[a + ',' + b] = ocup[a + ',' + b] || {})[capa] = k;
     }
@@ -197,9 +200,10 @@ const OBRA = (() => {
     const ini = cruza(q.eje === 'a' ? `${q.u},${q.v},b` : `${q.u},${q.v},a`), fin = cruza(q.eje === 'a' ? `${q.u + 1},${q.v},b` : `${q.u},${q.v + 1},a`);
     const m0 = ini ? 2 * t : 0, m1 = fin ? L - 2 * t : L;
     if (w.a === 'ventanal' && !baja) { dVentana(clave, w); return; }   // pared de vidrio: la imagen trae todo (zócalo, tope y postes)
-    const hueco = w.a === 'ventana' && !baja && fotoVentana(clave, w);   // la cara no se pinta en el vidrio: se ve lo de atrás
-    if (hueco) { c.save(); c.beginPath(); c.rect(-1e5, -1e5, 2e5, 2e5); const hp = [f(t + .14, .86), f(t + .86, .86), f(t + .86, 2.02), f(t + .14, 2.02)]; c.moveTo(...hp[0]); hp.slice(1).forEach(p => c.lineTo(...p)); c.closePath(); c.clip('evenodd'); }
-    if (w.a === 'puerta' && baja) {   // en la pared bajita, la puerta es un hueco con su umbral
+    // La cara no se pinta en el vidrio: se ve lo de atrás. v3.31: también la puerta de vidrio (HUECO_PUERTA, del piso a 2,2 m)
+    const hq = HUECOS[w.a], hueco = hq && !baja && fotoVentana(clave, w);
+    if (hueco) { c.save(); c.beginPath(); c.rect(-1e5, -1e5, 2e5, 2e5); const hp = [f(t + hq[0], hq[2]), f(t + hq[1], hq[2]), f(t + hq[1], hq[3]), f(t + hq[0], hq[3])]; c.moveTo(...hp[0]); hp.slice(1).forEach(p => c.lineTo(...p)); c.closePath(); c.clip('evenodd'); }
+    if (esPuerta(w.a) && baja) {   // en la pared bajita, la puerta es un hueco con su umbral
       const tramo = (m0, m1, h0, h1, col) => q.eje === 'a' ? caja(q.u0 + m0, q.u0 + m1, q.v0, q.v1, h0, h1, col, TAPA) : caja(q.u0, q.u1, q.v0 + m0, q.v0 + m1, h0, h1, col, TAPA);
       tramo(t + .12, t + .88, 0, .03, '#c9b79c'); tramo(0, t + .12, 0, h, ac.c); tramo(t + .88, L, 0, h, ac.c);
       return;
@@ -207,6 +211,7 @@ const OBRA = (() => {
     if (q.eje === 'a') poly([P(q.u1, q.v0, 0), P(q.u1, q.v1, 0), P(q.u1, q.v1, h), P(q.u1, q.v0, h)], sombra(TAPA, .22), sombra(TAPA, .45));
     else poly([P(q.u0, q.v1, 0), P(q.u1, q.v1, 0), P(q.u1, q.v1, h), P(q.u0, q.v1, h)], sombra(TAPA, .1), sombra(TAPA, .45));
     cuad(m0, m1, 0, h, sombra(ac.c, k));
+    if (ac.m || ac.e) texturaPared(q, ac, k, m0, m1, h, f, cuad);   // v3.31: cemento, yeso y azulejo en espiga
     if (ac.r) for (let m = .06; m < m1; m += .25) if (m + .12 > m0) cuad(Math.max(m0, m), Math.min(m1, m + .12), 0, h, sombra(ac.r, k));
     if (ac.z) {
       const zt = Math.min(h, .95);
@@ -240,6 +245,25 @@ const OBRA = (() => {
     const a0 = q.eje === 'a' ? q.u0 + m0 : q.u0, a1 = q.eje === 'a' ? q.u0 + m1 : q.u1;   // en la esquina, la tapa de la otra pared cubre el cuadrito
     poly([P(a0, q.v0, h), P(a1, q.v0, h), P(a1, q.v1, h), P(a0, q.v1, h)], TAPA, sombra(TAPA, .45));
     if (hueco) dVentana(clave, w);
+  }
+  // Pinturas con textura (v3.31): m = manchitas suaves (cemento, yeso), siempre en el mismo sitio de cada pared; e = azulejo en espiga
+  function texturaPared(q, ac, k, m0, m1, h, f, cuad) {
+    if (ac.m) {
+      let sem = ((q.u * 73856093) ^ (q.v * 19349663) ^ (q.eje === 'a' ? 83492791 : 2971215073)) >>> 0;
+      const azar = () => (sem = (Math.imul(sem, 1664525) + 1013904223) >>> 0) / 4294967296;
+      for (let i = 0; i < 14; i++) {
+        const m = m0 + azar() * (m1 - m0 - .2), hh = azar() * (h - .14), w = .08 + azar() * .14, ah = .05 + azar() * .09, t = (azar() - .5) * .1;
+        cuad(m, Math.min(m1, m + w), hh, hh + ah, sombra(ac.c, k + t));
+      }
+    }
+    if (ac.e) {
+      c.lineWidth = LW * .8; c.strokeStyle = sombra(ac.e, k); c.beginPath();
+      for (let hh = .1; hh < h; hh += .2) {
+        let arriba = false; c.moveTo(...f(m0, hh));
+        for (let m = m0 + .1; m <= m1 + .001; m += .1) { arriba = !arriba; c.lineTo(...f(Math.min(m, m1), Math.min(h, hh + (arriba ? .1 : 0)))); }
+      }
+      c.stroke();
+    }
   }
   // Ventana o ventanal 3D (VENTANAS en config.js): g0 = pared 'a' de la casilla, g1 = la 'b'; el apoyo es el centro de esa casilla
   function fotoVentana(clave, w) {
@@ -290,7 +314,8 @@ const OBRA = (() => {
     const fila = S.pedidos.map((p, k) => p && { k, id: (CLIENTES[p.q] || {}).id }).filter(Boolean), ids = fila.map(x => x.id);
     const sillas = new Map(), pie = [], globos = [];
     // En las sillas de espaldas (giros 2 y 3) solo se sienta quien tiene dibujo de espaldas (Majo, v3.04; Christian, v3.09; Mary, v3.18)
-    const libres = asientos.slice().sort((a, b) => a.n - b.n), cabe = (k, q) => k.g < 2 || !!SENTADOS[q - 1].sinSilla;
+    // v3.31: en las sillas nuevas (propia: su dibujo no lo trae nadie) solo se sienta quien no trae silla en su dibujo (Majo, Christian, Mary)
+    const libres = asientos.slice().sort((a, b) => a.n - b.n), cabe = (k, q) => (k.g < 2 && !MUEBLES[k.id].propia) || !!SENTADOS[q - 1].sinSilla;
     for (const { k, id } of fila) {
       const i = SENTADOS.findIndex(x => x.id === id), j = i < 0 ? -1 : libres.findIndex(x => cabe(x, i + 1));
       if (j >= 0) { const s = libres.splice(j, 1)[0], [au, av] = acercaSilla(s); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5 + au, v: s.v + .55 + av, h: 1.4 }); continue; }   // (la silla se dibuja más cerca de su mesa)
@@ -536,7 +561,7 @@ const OBRA = (() => {
   }
   const altoBase = k => { const o = ocup[k.u + ',' + k.v]; return o && o.normal ? MUEBLES[o.normal.id].sup || 0 : 0; };
   function golpeCosa(k) {
-    if (MUEBLES[k.id].pared) {   // lo de pared se toca en su dibujo
+    if (MUEBLES[k.id].pared || MUEBLES[k.id].techo) {   // lo de pared (y lo del techo, v3.31) se toca en su dibujo
       const [, [w, h, ax, ay]] = nombreFoto(k.id, k.e, k.g), s = FOTO_ESCALA, [du, dv] = huella(k.id, k.g), [x, y] = P(k.u + du / 2, k.v + dv / 2, 0), x0 = x - ax / s, y0 = y - ay / s;
       return [[x0, y0], [x0 + w / s, y0], [x0 + w / s, y0 + h / s], [x0, y0 + h / s]];
     }
@@ -665,12 +690,41 @@ const OBRA = (() => {
       return;
     }
     poly(q, sombra(p.c, tono), sombra(p.l, .05));
+    if (p.t === 'terrazo' || p.t === 'hidraulica') { pisoDibujo(u, v, p); return; }   // v3.31
     c.lineWidth = LW; c.strokeStyle = p.l; c.beginPath();
+    if (p.t === 'losa') return;   // v3.31: una losa por casilla (solo su borde)
+    if (p.t === 'espiga') {   // v3.31: tablitas en zigzag
+      for (let j = 0; j < 4; j++) { const b = v + j / 4; c.moveTo(...P(u, b)); for (let i = 1; i <= 8; i++) c.lineTo(...P(u + i / 8, b + (i % 2 ? .25 : 0))); }
+      for (let i = 1; i < 8; i++) for (let j = 0; j < 4; j++) { const b = v + j / 4 + (i % 2 ? .25 : 0); c.moveTo(...P(u + i / 8, b)); c.lineTo(...P(u + i / 8, v + j / 4 + (i % 2 ? 0 : .25))); }
+      c.globalAlpha = .55; c.stroke(); c.globalAlpha = 1; return;
+    }
     if (p.t === 'tablas') {
       for (let j = 1; j < 4; j++) { c.moveTo(...P(u, v + j / 4)); c.lineTo(...P(u + 1, v + j / 4)); }
       for (let j = 0; j < 4; j++) { const s = ((u + j) % 2) * .5 + .25; c.moveTo(...P(u + s, v + j / 4)); c.lineTo(...P(u + s, v + (j + 1) / 4)); }
     } else { c.moveTo(...P(u + .5, v)); c.lineTo(...P(u + .5, v + 1)); c.moveTo(...P(u, v + .5)); c.lineTo(...P(u + 1, v + .5)); }
     c.globalAlpha = p.t === 'tablas' ? .7 : .45; c.stroke(); c.globalAlpha = 1;
+  }
+  // Pisos con dibujo (v3.31): terrazo = puntitos de piedra (siempre los mismos en cada casilla); hidráulica = un rombo en cada baldosa
+  function pisoDibujo(u, v, p) {
+    if (p.t === 'terrazo') {
+      let sem = ((u * 92837111) ^ (v * 689287499)) >>> 0;
+      const azar = () => (sem = (Math.imul(sem, 1664525) + 1013904223) >>> 0) / 4294967296;
+      for (const [col, n] of [[p.l, 9], ['#f7f4ee', 6], ['#b99f86', 4]]) {
+        c.fillStyle = col; c.beginPath();
+        for (let i = 0; i < n; i++) { const a = u + .06 + azar() * .88, b = v + .06 + azar() * .88, r = .025 + azar() * .03; const [x0, y0] = P(a, b); c.moveTo(x0 + r * W, y0); c.ellipse(x0, y0, r * W, r * H, 0, 0, 2 * Math.PI); }
+        c.fill();
+      }
+      return;
+    }
+    c.fillStyle = p.l; c.beginPath();
+    for (const [i, j] of [[0, 0], [.5, 0], [0, .5], [.5, .5]]) {
+      const a = u + i + .25, b = v + j + .25, d = .17;
+      for (const [x, y] of [[a - d, b], [a, b - d], [a + d, b], [a, b + d]].map(([x, y]) => P(x, y))) c.lineTo(x, y);
+      c.closePath();
+    }
+    c.globalAlpha = .7; c.fill(); c.globalAlpha = 1;
+    c.lineWidth = LW; c.strokeStyle = p.l; c.beginPath(); c.moveTo(...P(u + .5, v)); c.lineTo(...P(u + .5, v + 1)); c.moveTo(...P(u, v + .5)); c.lineTo(...P(u + 1, v + .5));
+    c.globalAlpha = .4; c.stroke(); c.globalAlpha = 1;
   }
   function cuadricula() {
     c.lineWidth = LW; c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath();
@@ -716,6 +770,11 @@ const OBRA = (() => {
         continue;
       }
       let clv = k.u + du / 2 + k.v + dv / 2, o = 1, h0 = 0;
+      if (d.techo) {   // v3.31: lo del techo se dibuja después de lo que hay en el piso de su casilla (mesa, mostrador y lo de encima)
+        const b = (ocup[k.u + ',' + k.v] || {}).normal;
+        if (b) { const [bu, bv] = huella(b.id, b.g); clv = Math.max(clv, b.u + bu / 2 + b.v + bv / 2); }
+        clv += .002; o = 1.8;
+      }
       if (d.encima) { const o2 = ocup[k.u + ',' + k.v]; h0 = altoBase(k); if (o2 && o2.normal) { const [bu, bv] = huella(o2.normal.id, o2.normal.g); clv = o2.normal.u + bu / 2 + o2.normal.v + bv / 2 + .001; o = 1.5; } }
       const sienta = esta.sillas.get(k.n), kk = Object.assign({}, k, { h0, sentado: sienta || 0 });
       let f = () => dibujarCosa(kk);
@@ -893,11 +952,23 @@ const OBRA = (() => {
         if (!mia(a, b)) return 'Ese terreno todavía no es tuyo';
         const clave = paredDe(a, b, g), w = E.paredes[clave], ya = (ocup[a + ',' + b] || {})['pared' + g];
         if (!w || cortada(clave)) return 'Va colgado en una pared alta';
-        if (w.a) return w.a === 'puerta' ? 'Ahí hay una puerta' : w.a === 'ventanal' ? 'Ahí hay un ventanal' : 'Ahí hay una ventana';
+        if (d.sobrePuerta) { if (!esPuerta(w.a)) return 'Va encima de una puerta'; }   // v3.31: aleros y techito
+        else if (w.a) return esPuerta(w.a) ? 'Ahí hay una puerta' : w.a === 'ventanal' ? 'Ahí hay un ventanal' : 'Ahí hay una ventana';
         if (ya && ya.n !== sin) return 'Ya hay algo colgado ahí';
       }
       const [du, dv] = huella(id, g);
       if ((du > 1 && E.paredes[`${u + 1},${v},b`]) || (dv > 1 && E.paredes[`${u},${v + 1},a`])) return 'Hay una pared en medio';
+      return '';
+    }
+    // v3.31: cuelga del techo, en cualquier casilla del piso que esté adentro (entre las 4 paredes; afuera no hay techo):
+    // encima de una mesa, del mostrador o de nada, pero uno solo por casilla
+    if (d.techo) {
+      for (const [a, b] of celdas(id, u, v, g)) {
+        if (!mia(a, b)) return 'Ese terreno todavía no es tuyo';
+        if (!interior.has(a + ',' + b)) return 'Va adentro, entre las paredes';
+        const ya = (ocup[a + ',' + b] || {}).techo; if (ya && ya.n !== sin) return 'Ya hay algo colgado ahí';
+        if (tapada(a + .5, b + .5, ALTO_PARED - d.alto / 2, a + b + 1.002)) return 'Ahí no se vería: lo tapa una pared';
+      }
       return '';
     }
     for (const [a, b] of celdas(id, u, v, g)) {
@@ -1070,12 +1141,14 @@ const OBRA = (() => {
     if (!pagar(PRECIO_OBRA.pintura)) return;
     w.c = opcion.acabado; pedir();
   }
-  const colgado = clave => E.cosas.some(k => MUEBLES[k.id].pared && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => paredDe(a, b, k.g) === clave));
+  const colgado = (clave, siPuerta) => E.cosas.some(k => MUEBLES[k.id].pared && !(siPuerta && MUEBLES[k.id].sobrePuerta) && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => paredDe(a, b, k.g) === clave));
+  const sobrePuerta = clave => E.cosas.some(k => MUEBLES[k.id].sobrePuerta && paredDe(k.u, k.v, k.g) === clave);   // v3.31: alero o techito
   function porQueNoAbre(m) {   // por qué no se puede dejar ahí la puerta o ventana ('' = sí se puede)
     const w = m.clave && E.paredes[m.clave];
     if (!w) return 'Ponla en una pared';
     if (w.a && m.clave !== m.de) return 'Esa pared ya tiene puerta o ventana';
-    if (colgado(m.clave)) return 'Primero quita lo que está colgado en esa pared';
+    if (m.de && m.clave !== m.de && sobrePuerta(m.de)) return 'Primero quita el techito que tiene encima';
+    if (colgado(m.clave, esPuerta(m.a))) return 'Primero quita lo que está colgado en esa pared';   // (sobre una puerta sí puede haber un alero)
     return '';
   }
   const centroPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? [+a + .5, +b] : [+a, +b + .5]; };
@@ -1102,7 +1175,7 @@ const OBRA = (() => {
     }
     if (fant) {
       const [wx, wy] = aMundo(x, y), d = MUEBLES[fant.id], [du, dv] = huella(fant.id, fant.g);
-      if (cerca(golpeCosa(fant), wx, wy, (conDedo ? 22 : 6) / cam.z)) { const [fx, fy] = aPantalla(fant.u + du / 2, fant.v + dv / 2, d.pared ? d.cuelga : d.encima ? altoBase(fant) : 0); agarre = [fx - x, fy - y]; }
+      if (cerca(golpeCosa(fant), wx, wy, (conDedo ? 22 : 6) / cam.z)) { const [fx, fy] = aPantalla(fant.u + du / 2, fant.v + dv / 2, d.pared || d.techo ? d.cuelga : d.encima ? altoBase(fant) : 0); agarre = [fx - x, fy - y]; }
       else agarre = null;
       return;
     }
@@ -1267,7 +1340,7 @@ const OBRA = (() => {
     if (h === 'muebles' && E.cosas.length && !dijoQuitar) { dijoQuitar = true; aviso(`Toca un mueble que ya pusiste<br>para moverlo, girarlo o quitarlo ${iconoT('papelera')}`); }
     if (h === 'puertas' && Object.values(E.paredes).some(w => w.a) && !dijoPuerta) { dijoPuerta = true; aviso(`Toca una puerta o ventana que ya pusiste<br>para moverla o quitarla ${iconoT('papelera')}`); }
   }
-  const NOMBRE_ABRE = { puerta: 'Puerta', ventana: 'Ventana', ventanal: 'Ventanal' };
+  const NOMBRE_ABRE = { puerta: 'Puerta', puerta_vidrio: 'Puerta de vidrio', ventana: 'Ventana', ventanal: 'Ventanal' };
   function pintarPanel() {
     const p = $('obraPanel');
     if (abre) {   // como con un mueble: los botones van en el anillo; abajo, su nombre, el precio (si es nueva) y qué hacer
@@ -1362,17 +1435,48 @@ const OBRA = (() => {
       pintarPanel();   // (el panel de abajo dice que se arrastra; un aviso encima taparía los botones del anillo)
     } else if (b.dataset.a) accion(b.dataset.a);
   });
-  {   // En la PC el panel de abajo se desliza arrastrando con el mouse o con la rueda (con el dedo ya se desliza solo)
-    const pn = $('obraPanel'); let ar = null;
-    pn.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) ar = { x: e.clientX, s: pn.scrollLeft, movido: false }; });
-    addEventListener('pointermove', e => { if (!ar) return; if (Math.abs(e.clientX - ar.x) > 6) ar.movido = true; if (ar.movido) pn.scrollLeft = ar.s - (e.clientX - ar.x) / ESC; });
-    addEventListener('pointerup', () => {
-      if (ar && ar.movido) {   // si arrastró, soltar no cuenta como tocar un botón
+  {   // El panel de abajo se desliza arrastrando: con el mouse en la PC y, desde v3.31, también con el dedo.
+    // (En el iPhone el deslizar propio del navegador casi no se movía: el dedo en arco o empezando sobre una tarjeta avanzaba
+    // a saltitos y rebotaba. Ahora lo mueve el juego: sigue al dedo para cualquier lado y al soltar sigue corriendo y frena solo)
+    const pn = $('obraPanel'); let ar = null, sigue = 0;
+    pn.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      cancelAnimationFrame(sigue); ar = { x: e.clientX, s: pn.scrollLeft, movido: false, dedo: e.pointerType !== 'mouse', pasos: [[e.timeStamp, e.clientX]] };
+    });
+    addEventListener('pointermove', e => {
+      if (!ar) return;
+      if (Math.abs(e.clientX - ar.x) > (ar.dedo ? 8 : 6)) ar.movido = true;
+      if (!ar.movido) return;
+      pn.scrollLeft = ar.s - (e.clientX - ar.x) / ESC;
+      ar.pasos.push([e.timeStamp, e.clientX]); while (ar.pasos.length > 2 && e.timeStamp - ar.pasos[0][0] > 90) ar.pasos.shift();
+    });
+    let dedoMovio = false;
+    const soltar = e => {
+      if (ar) dedoMovio = ar.dedo && ar.movido;
+      if (ar && ar.movido) {   // si arrastró, soltar no cuenta como tocar un botón (con el dedo lo decide el touchend de abajo)
         const parar = ev => { ev.stopPropagation(); ev.preventDefault(); };
-        pn.addEventListener('click', parar, { capture: true, once: true }); setTimeout(() => pn.removeEventListener('click', parar, true), 0);
+        if (!ar.dedo) { pn.addEventListener('click', parar, { capture: true, once: true }); setTimeout(() => pn.removeEventListener('click', parar, true), 0); }
+        // con impulso: la velocidad de los últimos 90 ms del dedo (no se usa dónde se suelta: en algunos aparatos llega en 0), que se va frenando
+        const [t0, x0] = ar.pasos[0], [t1, x1] = ar.pasos[ar.pasos.length - 1];
+        let v = t1 > t0 && e.timeStamp - t1 < 60 ? (x1 - x0) / (t1 - t0) : 0, antes = performance.now();
+        const correr = ahora => {
+          const paso = Math.min(40, ahora - antes); antes = ahora; v *= Math.pow(.995, paso);
+          const izq = pn.scrollLeft; pn.scrollLeft -= v * paso / ESC;
+          if (Math.abs(v) > .03 && pn.scrollLeft !== izq) sigue = requestAnimationFrame(correr);
+        };
+        if (Math.abs(v) > .15) sigue = requestAnimationFrame(correr);
       }
       ar = null;
-    });
+    };
+    addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+    // Con el dedo el toque lo decide el juego: el navegador, sin su deslizar, a veces no daba el click del primer toque después de arrastrar.
+    // Arrastrar nunca escoge; un toque sin moverse siempre escoge la tarjeta
+    pn.addEventListener('touchend', e => {
+      if (e.touches.length) return;
+      e.preventDefault();
+      const b = !dedoMovio && e.target.closest && e.target.closest('button'); dedoMovio = false;
+      if (b && pn.contains(b)) b.click();
+    }, { passive: false });
     pn.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { pn.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   }
   function buscarSitio(f) {   // el mueble nuevo sale en el sitio libre más cercano, mejor adentro (sobre piso) que afuera
@@ -1398,6 +1502,7 @@ const OBRA = (() => {
     if (a === 'color') abre.e = (abre.e + 1) % coloresAbre(abre.a);
     else if (a === 'listo') abre = null;   // ✕: la nueva no se pone; la que se movía se queda donde estaba
     else if (a === 'vender' && abre.de) {
+      if (sobrePuerta(abre.de)) { SON.error(); aviso('Primero quita el techito que tiene encima'); return; }
       empezar(); const w = E.paredes[abre.de], n = PRECIO_OBRA[w.a]; delete w.a; delete w.e; abre = null; cobrar(n); terminar();
       aviso(`Quitada: te devuelve ${n} ${monedaT()}`);
     } else if (a === 'poner') {
@@ -1548,7 +1653,7 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
+    prueba: { porQueNoAbre: m => { al(); return porQueNoAbre(m); }, altoBase: n => { al(); return altoBase(porN[n]); }, acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
       perro: () => perro && { u: perro.u, v: perro.v }, colocando: () => colocando, sitio: k => sitios[k] || null, casillaEn: (u, v) => { const [px, py] = P(u + .5, v + .5); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, tipoEn: (x, y) => { const g = golpe(x, y, ['perro', 'cosa', 'pared']); return g && g.tipo; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };
 })();
