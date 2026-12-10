@@ -54,6 +54,7 @@ def abrir(b, url, aparato=TELEFONO):
     pg.on('response', lambda r: r.status >= 400 and pg.malas.append(r.url))
     pg.goto(url)
     pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
+    pg.evaluate('() => OBRA.prueba.hora(12)')   # v3.40: la cafetería a mediodía (sin el tono de la tarde ni de la noche), salvo donde se prueba la noche
     pg.wait_for_timeout(300)
     return c, pg
 

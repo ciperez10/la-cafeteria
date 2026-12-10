@@ -155,9 +155,57 @@ const MUSICA = (() => {
   };
 })();
 
+// v3.40: sonido suave de playa mientras se está en la cafetería: olas (ruido grave que sube y baja despacito, cada ~7 s) y de vez en
+// cuando una gaviota a lo lejos. Va bajito y sigue al botón de música (y al sonido apagado); se calla en el tablero y con el juego oculto
+const PLAYA = (() => {
+  const VOL = .22;
+  let v = null;
+  function ruido(ac) {   // 4 s de ruido «marrón» (grave, como el mar), en bucle
+    const n = ac.sampleRate * 4, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let u = 0;
+    for (let i = 0; i < n; i++) { u = (u + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = u * 3.5; }
+    return b;
+  }
+  function armar(ac, destino) {
+    const bus = ac.createGain(); bus.gain.value = 0; bus.connect(destino);
+    const src = ac.createBufferSource(); src.buffer = ruido(ac); src.loop = true;
+    const filtro = ac.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 700;
+    const ola = ac.createGain(); ola.gain.value = .25;
+    const lfo = ac.createOscillator(); lfo.frequency.value = 1 / 7;   // la ola: sube el volumen y se abre el filtro, y vuelve
+    const vol = ac.createGain(); vol.gain.value = .22; const brillo = ac.createGain(); brillo.gain.value = 350;
+    lfo.connect(vol); vol.connect(ola.gain); lfo.connect(brillo); brillo.connect(filtro.frequency);
+    src.connect(filtro); filtro.connect(ola); ola.connect(bus); src.start(); lfo.start();
+    return { ac, bus, partes: [src, lfo] };
+  }
+  function gaviota(x) {   // 2 o 3 grititos que bajan de tono
+    const ac = x.ac, t = ac.currentTime + .05;
+    for (let k = 0, n = 2 + Math.floor(Math.random() * 2); k < n; k++) {
+      const t0 = t + k * .32, o = ac.createOscillator(), g = ac.createGain(), f = 1500 + Math.random() * 400;
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * .62, t0 + .26);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.025, t0 + .03); g.gain.exponentialRampToValueAtTime(.0005, t0 + .28);
+      o.connect(g); g.connect(x.bus); o.start(t0); o.stop(t0 + .3);
+    }
+  }
+  function revisar() {
+    if (!MUSICA.quiere() || mudo || document.hidden || !enCafe()) return parar();
+    if (v || navigator.userActivation?.hasBeenActive === false) return;
+    const ac = audio(); if (!ac || ac.state !== 'running') return;
+    v = armar(ac, ac.destination);
+    v.bus.gain.setValueAtTime(0, ac.currentTime); v.bus.gain.linearRampToValueAtTime(VOL, ac.currentTime + 3);
+    v.reloj = setInterval(x => { if (Math.random() < .12) gaviota(x); }, 1500, v);
+  }
+  function parar() {
+    if (!v) return; const x = v, ahora = x.ac.currentTime; v = null; clearInterval(x.reloj);
+    x.bus.gain.cancelScheduledValues(ahora); x.bus.gain.setValueAtTime(x.bus.gain.value, ahora); x.bus.gain.setTargetAtTime(0, ahora, .3);
+    setTimeout(() => { x.partes.forEach(p => { try { p.stop(); } catch (e) { } }); x.bus.disconnect(); }, 2000);
+  }
+  return { revisar, prueba: { suena: () => !!v } };
+})();
+
 // Lo que corre solo (lo llama inicio.js al arrancar)
 function iniciarSentidos() {
   rebotarVentanas();
   ['pointerdown', 'touchend'].forEach(ev => window.addEventListener(ev, MUSICA.revisar, { passive: true }));
   document.addEventListener('visibilitychange', MUSICA.revisar);
+  setInterval(PLAYA.revisar, 1000);   // v3.40: entra o sale de la cafetería, cambia la música o se oculta el juego
+  document.addEventListener('visibilitychange', PLAYA.revisar);
 }

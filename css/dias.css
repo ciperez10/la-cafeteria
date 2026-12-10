@@ -62,3 +62,7 @@
 .estallido{position:fixed;z-index:56;pointer-events:none;border-radius:50%;width:260px;height:260px;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(circle,#fff 0 30%,#fffbe0cc 48%,#ffe27a44 60%,transparent 70%);animation:estalla .55s ease-out forwards}
 @keyframes estalla{to{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
 @keyframes golpeRegalo{0%{transform:scale(1.2,.8) rotate(-7deg)}35%{transform:scale(.88,1.14) rotate(6deg)}65%{transform:scale(1.05,.96) rotate(-3deg)}100%{transform:none}}
+/* v3.40: en pantallas bajitas (iPhone SE) las Metas del día entran completas, con el cofre a la vista */
+@media (max-height:700px){#panel .estrellas5{margin-bottom:2px}#panel .estrellas5 span{width:34px;height:34px}
+#panel .meta{margin:4px 0;padding:3px 5px 3px 6px}#panel .meta>.pic{width:40px;height:40px}#panel .meta .premioM{height:40px}#panel .meta .cobrar{height:40px}#panel .meta .barraR{margin-top:3px}
+#panel .cofreMetas{margin-top:6px;padding:5px 8px 5px 6px}#panel .cofreMetas>.pic{width:50px;height:50px}#panel .cofreMetas b{margin-bottom:2px}}

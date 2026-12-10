@@ -594,15 +594,22 @@ const OBRA = (() => {
   }
   // v3.33 (pedido del dueño): las lámparas del techo están encendidas: un charquito de luz cálida sobre la mesa que tienen
   // debajo (o en el piso si no hay mesa) y un resplandor suave alrededor del bombillo. luz = alto del bombillo (m)
-  function luzCalida(k, d, que) {
+  function luzCalida(k, d, que, mas = 1) {
     const b = (ocup[k.u + ',' + k.v] || {}).normal, sup = b ? MUEBLES[b.id].sup || 0 : 0;
     const enMesa = sup > 0, h = que === 'foco' ? d.luz : enMesa ? sup : 0, r = que === 'foco' ? .3 : enMesa ? .4 : .85;
-    const [x, y] = P(k.u + .5, k.v + .5, h), R = r * W * Math.SQRT2;   // un círculo de radio r en el piso se ve como elipse de r·W·√2 de ancho y la mitad de alto
-    const fuerza = que === 'foco' ? .42 : enMesa ? .5 : .36;
+    const [x, y] = P(k.u + .5, k.v + .5, h), R = r * W * Math.SQRT2 * (mas > 1 ? 1.35 : 1);   // un círculo de radio r en el piso se ve como elipse de r·W·√2 de ancho y la mitad de alto
+    const fuerza = Math.min(1, (que === 'foco' ? .42 : enMesa ? .5 : .36) * mas);
     const g = c.createRadialGradient(0, 0, 0, 0, 0, R);
     g.addColorStop(0, `rgba(255,206,130,${fuerza})`); g.addColorStop(enMesa && que !== 'foco' ? .45 : .55, `rgba(255,190,110,${fuerza * .4})`); g.addColorStop(1, 'rgba(255,180,100,0)');
     c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); if (que !== 'foco') c.scale(1, .5);
     c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 2 * Math.PI); c.fill(); c.restore();
+  }
+  // v3.40: la hora del mundo sigue la del cuarto de Nani: al atardecer (17–19 h) un tono cálido; de noche (19–6 h) más oscuro y azulado,
+  // y las lámparas de techo brillan más (se vuelven a pintar encima del oscuro). horaFija: para las pruebas
+  let horaFija = null;
+  function tonoMundo() {
+    const h = horaFija ?? new Date().getHours();
+    return h >= 19 || h < 6 ? { c: '#8a93c4', noche: true } : h >= 17 ? { c: '#ffe2c4', noche: false } : null;
   }
   const altoBase = k => { const o = ocup[k.u + ',' + k.v]; return o && o.normal ? MUEBLES[o.normal.id].sup || 0 : 0; };
   function golpeCosa(k) {
@@ -843,7 +850,7 @@ const OBRA = (() => {
     al();
     c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#5cc6e0'; c.fillRect(0, 0, cv.width, cv.height);
     c.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y); LW = 1 / cam.z;
-    const etiquetas = [];
+    const etiquetas = [], lamparas = [];
     fondo(Date.now() / 1000);
     // v3.33: el suelo (pasto, calle, terrenos y pisos) se guarda en una capa mientras la cámara está quieta y nada cambia: así,
     // 20 veces por segundo (el mar, la gente, la perrita) solo se pega esa capa en vez de volver a pintar cientos de pedacitos.
@@ -907,7 +914,7 @@ const OBRA = (() => {
       const sienta = esta.sillas.get(k.n), kk = Object.assign({}, k, { h0, sentado: sienta || 0 });
       if (sienta) { const [a, b] = acercaSilla(k); hayGente.push([k.u + .5 + a, k.v + .55 + b, 1]); }
       let f = () => dibujarCosa(kk);
-      if (d.luz) { const pinta = f; f = () => { luzCalida(k, d, 'abajo'); pinta(); luzCalida(k, d, 'foco'); }; }   // v3.33
+      if (d.luz) { const pinta = f; f = () => { luzCalida(k, d, 'abajo'); pinta(); luzCalida(k, d, 'foco'); }; lamparas.push(k); }   // v3.33
       if (d.transluce && ag > 0) {   // (se mira al pintar: para entonces ya se sabe dónde está toda la gente)
         const pinta = f, clave = clv;
         f = () => { const a = tapaGente(k, clave) * ag; if (!a) return pinta(); const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - .5 * a); pinta(); c.globalAlpha = g0; };
@@ -945,6 +952,11 @@ const OBRA = (() => {
     golpes = [];
     for (const x of lista) { x.f(); if (x.g) golpes.push(x.g); }
     enElAire(ahora / 1000);
+    const tono = tonoMundo();   // v3.40: atardecer y noche
+    if (tono) {
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = tono.c; c.fillRect(0, 0, cv.width, cv.height); c.restore();
+      if (tono.noche) for (const k of lamparas) { luzCalida(k, MUEBLES[k.id], 'abajo', 2); luzCalida(k, MUEBLES[k.id], 'foco', 2.2); }
+    }
     // Paredes nuevas que se están dibujando
     if (arrastre && arrastre.paredes) { c.globalAlpha = .6; for (const clave of arrastre.paredes) dPared(clave, { c: 'crema' }); c.globalAlpha = 1; }
     if (arrastre && arrastre.punto) { const [x, y] = P(arrastre.punto[0], arrastre.punto[1]); c.beginPath(); c.arc(x, y, 5, 0, 2 * Math.PI); c.fillStyle = '#e9785a'; c.fill(); }
@@ -1797,7 +1809,7 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { porQueNoAbre: m => { al(); return porQueNoAbre(m); }, altoBase: n => { al(); return altoBase(porN[n]); }, acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
+    prueba: { hora: h => { horaFija = h; pedir(); }, tono: () => tonoMundo(), porQueNoAbre: m => { al(); return porQueNoAbre(m); }, altoBase: n => { al(); return altoBase(porN[n]); }, acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
       perro: () => perro && { u: perro.u, v: perro.v }, colocando: () => colocando, sitio: k => sitios[k] || null, casillaEn: (u, v) => { const [px, py] = P(u + .5, v + .5); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, tipoEn: (x, y) => { const g = golpe(x, y, ['perro', 'cosa', 'pared']); return g && g.tipo; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };
 })();

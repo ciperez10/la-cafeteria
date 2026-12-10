@@ -113,3 +113,7 @@
 /* v3.33: la Tienda en el iPad es más ancha, con 4 tarjetas por fila y aire a los lados */
 #panel .caja.tiendaC .tiendaG{padding:0 4px}
 @media (min-width:700px) and (min-height:700px){#panel .caja.tiendaC{max-width:560px}#panel .caja.tiendaC .tiendaG{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;padding:0 10px}}
+/* v3.40: el lápiz del nombre de Nani se toca en una zona más grande (se ve igual) */
+#panel .editar{position:relative}#panel .editar::before{content:'';position:absolute;inset:-10px}
+/* v3.40: en el iPad, si la última fila de la Tienda no se llena (5 ofertas en filas de 4), queda centrada en vez de dejar huecos a la derecha */
+@media (min-width:700px) and (min-height:700px){#panel .caja.tiendaC .tiendaG{display:flex;flex-wrap:wrap;justify-content:center}#panel .caja.tiendaC .tiendaG>*{flex:0 0 calc((100% - 36px) / 4);min-width:0}}
