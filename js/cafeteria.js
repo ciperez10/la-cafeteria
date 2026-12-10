@@ -755,6 +755,19 @@ const OBRA = (() => {
     for (const [clave, w] of Object.entries(E.paredes)) lista.push({ k: ordenPared(clave), o: 0, f: () => dPared(clave, verPared(clave, w)), g: { tipo: 'pared', ref: clave, pol: golpePared(clave) } });
     const ahora = Date.now(), esta = quienEsta(ahora), ag = alfaGente(ahora);
     let funde = ag !== (herr ? 0 : 1);
+    // v3.32 (el dueño: «si hay algún personaje y por ahí está el ventilador, que se ponga medio transparente»; solo el ventilador,
+    // no las lámparas): dónde hay personas [u, v, qué tan visibles], para que lo que lleva `transluce` y les queda delante deje verlas
+    const hayGente = [];
+    const tapaGente = (k, clave) => {
+      const pol = golpeCosa(k), xs = pol.map(q => q[0]), ys = pol.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      let a = 0;
+      for (const [u, v, al] of hayGente) {
+        if (u + v >= clave) continue;   // la que está delante ya se pinta encima
+        const [px, pie] = P(u, v, 0), cabeza = P(u, v, 1.9)[1];
+        if (px + 16 > x0 && px - 16 < x1 && cabeza < y1 && pie > y0) a = Math.max(a, al);
+      }
+      return a;
+    };
     for (const k of E.cosas) {
       const d = MUEBLES[k.id];
       if (d.piso || (fant && fant.n === k.n)) continue;
@@ -777,7 +790,12 @@ const OBRA = (() => {
       }
       if (d.encima) { const o2 = ocup[k.u + ',' + k.v]; h0 = altoBase(k); if (o2 && o2.normal) { const [bu, bv] = huella(o2.normal.id, o2.normal.g); clv = o2.normal.u + bu / 2 + o2.normal.v + bv / 2 + .001; o = 1.5; } }
       const sienta = esta.sillas.get(k.n), kk = Object.assign({}, k, { h0, sentado: sienta || 0 });
+      if (sienta) { const [a, b] = acercaSilla(k); hayGente.push([k.u + .5 + a, k.v + .55 + b, 1]); }
       let f = () => dibujarCosa(kk);
+      if (d.transluce && ag > 0) {   // (se mira al pintar: para entonces ya se sabe dónde está toda la gente)
+        const pinta = f, clave = clv;
+        f = () => { const a = tapaGente(k, clave) * ag; if (!a) return pinta(); const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - .5 * a); pinta(); c.globalAlpha = g0; };
+      }
       if (sienta != null) {   // recién cambió quién está sentado: el de antes se desvanece y el nuevo aparece
         const v = cambioSilla(k.n, sienta, ahora), a = (ahora - v.desde) / 700;
         if (a < 1 && v.antes !== v.s) {
@@ -791,9 +809,11 @@ const OBRA = (() => {
       lista.push({ k: clv, o, f, g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
     }
     const yo = atiende();
+    if (majo && yo && ag > 0) hayGente.push([majo[0] + .5, majo[1] + .5, 1]);
     if (majo && yo && ag > 0) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(yo, majo[0] + .5, majo[1] + .5, 'pie', false); c.globalAlpha = g0; } });
     for (const x of dePie(esta.pie, ahora)) {   // los clientes de la fila que esperan de pie
       if (x.al < 1) funde = true;
+      if (ag > 0) hayGente.push([x.u + .5, x.v + .5, x.al]);
       if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
     }
     if (S.mascota && ag > 0) {   // la perrita y sus cosas

@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.31 · 10 dic 2026';
+const VERSION = '3.32 · 10 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -329,6 +329,7 @@ const MUEBLES = {
   colgante_campana: { nombre: 'Lámpara de campana', precio: 60, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 2, alto: 1, foto: 'colgante_campana' },
   colgante_geometrica: { nombre: 'Lámpara de alambre', precio: 65, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 2, alto: 1, foto: 'colgante_geometrica' },
   colgante_hoja: { nombre: 'Lámpara de hojas', precio: 80, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 3, alto: 1, foto: 'colgante_hoja' },
+  ventilador_techo: { nombre: 'Ventilador de techo', precio: 120, tam: [1, 1], giros: 1, techo: 1, transluce: 1, cuelga: 2.24, encanto: 3, alto: .5, foto: 'ventilador_techo' },   // v3.32, pedido del dueño; transluce: medio transparente si tapa a alguien
   enredadera_colgante: { nombre: 'Matera colgante', precio: 50, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 2, alto: 1, foto: 'enredadera_colgante' },
   vela_mesa: { nombre: 'Farolito de vela', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .17, foto: 'vela_mesa' },
   topiario_mesa: { nombre: 'Matita de bolita', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .25, foto: 'topiario_mesa' },
@@ -425,7 +426,7 @@ const CATEGORIAS = [
     'mesa_horquilla', 'mesa_horquilla_redonda', 'mesa_pedestal', 'mesa_larga', 'silla_tapizada', 'butaca_concha', 'silla_varillas',
     'reservado', 'banco_listones', 'mesa_centro', 'mesita_dorada', 'vela_mesa', 'servilletero'] },
   // v3.31: luces (las colgantes van en el techo: se ponen encima de una mesa o del mostrador)
-  { id: 'luces', nombre: 'Luces', muestra: 'colgante_mimbre', ids: ['colgante_mimbre', 'colgante_campana', 'colgante_geometrica', 'colgante_hoja',
+  { id: 'luces', nombre: 'Luces', muestra: 'colgante_mimbre', ids: ['colgante_mimbre', 'colgante_campana', 'colgante_geometrica', 'colgante_hoja', 'ventilador_techo',
     'globo_piso', 'aplique_barra', 'aplique_cilindro', 'aplique_flexo', 'guirnalda', 'letrero_neon', 'letras_luz', 'liston_luz'] },
   { id: 'plantas', nombre: 'Plantas y flores', muestra: 'monstera', ids: ['planta', 'monstera', 'palma', 'arbolito', 'jardinera', 'florero',
     'enredadera_colgante', 'maceta_alta', 'jardinera_larga', 'pasto_caja', 'olivo', 'platano', 'topiario_mesa'] },
