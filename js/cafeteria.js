@@ -224,6 +224,12 @@ const OBRA = (() => {
       } else { c.lineWidth = LW; c.strokeStyle = sombra(ac.z, k + .2); c.beginPath(); for (let m = .14; m < m1; m += .14) if (m > m0) { c.moveTo(...f(m, 0)); c.lineTo(...f(m, zt)); } c.stroke(); }
       if (zt < h) cuad(m0, m1, zt - .03, zt + .03, sombra('#fbf8f1', k));
     }
+    if (!ac.z && !baja) {   // v3.34: zócalo blanco abajo, moldura a media altura y cornisa arriba (pinturas lisas)
+      const blanco = sombra('#fbf8f1', k), raya = sombra(ac.c, k + .1);
+      cuad(m0, m1, 0, .12, sombra('#fbf8f1', k + .05)); cuad(m0, m1, .12, .14, raya);
+      cuad(m0, m1, .9, .95, blanco); cuad(m0, m1, .95, .965, raya);
+      cuad(m0, m1, h - .1, h, blanco); cuad(m0, m1, h - .12, h - .1, raya);
+    }
     cuad(m0, m1, 0, h, null, linea);
     if (hueco) c.restore();
     if (w.a === 'ventana') {
@@ -678,15 +684,31 @@ const OBRA = (() => {
       c.globalAlpha = a; c.lineWidth = (5 - k) / 2; c.stroke(); c.globalAlpha = 1;
     }
   }
+  // Acera (v3.34): losas con sus juntas, bordillo del lado de la calle (b0–b1) y una sombrita donde empieza el pasto
+  function acera(v0, v1, b0, b1) {
+    poly([P(-70, v0), P(110, v0), P(110, v1), P(-70, v1)], '#e4dccb');
+    poly([P(-70, b0), P(110, b0), P(110, b1), P(-70, b1)], '#c4baa6');
+    c.strokeStyle = 'rgba(150,138,115,.45)'; c.lineWidth = 1; c.beginPath();
+    const a0 = Math.max(v0, b0 === v0 ? b1 : v0), a1 = b0 === v0 ? v1 : b0;
+    for (let u = -70; u < 110; u += 1.25) { c.moveTo(...P(u, a0)); c.lineTo(...P(u, a1)); }
+    c.moveTo(...P(-70, b0)); c.lineTo(...P(110, b0)); c.moveTo(...P(-70, b1)); c.lineTo(...P(110, b1)); c.stroke();
+    const borde = b0 === v0 ? v1 : v0;   // donde la acera toca el pasto
+    poly([P(-70, borde - .06), P(110, borde - .06), P(110, borde + .06), P(-70, borde + .06)], 'rgba(60,80,30,.18)');
+  }
   // v3.33: lo de la tierra (cosas de la playa, pasto, calle) no se mueve: va en la capa del suelo (ver «suelo» abajo)
   function tierra() {
     for (const [u, v, t] of COSITAS) dMundo('playa', t, 0, u, v);
     poly([P(-70, 0), P(110, 0), P(110, 24.2), P(-70, 24.2)], grama() || '#80bf5f');    // el pasto de alrededor
-    poly([P(-70, 24.2), P(110, 24.2), P(110, 25), P(-70, 25)], '#ddd6c6');              // acera
-    poly([P(-70, 25), P(110, 25), P(110, 29), P(-70, 29)], '#5f6672');                  // calle
-    c.strokeStyle = '#f4f1e8'; c.lineWidth = 2.4; c.lineCap = 'butt';
+    acera(24.2, 25, 24.88, 25);                                                         // acera de este lado, con su bordillo
+    poly([P(-70, 25), P(110, 25), P(110, 29), P(-70, 29)], '#596072');                  // calle
+    poly([P(-70, 25), P(110, 25), P(110, 25.35), P(-70, 25.35)], 'rgba(20,24,40,.16)');  // sombrita del bordillo
+    poly([P(-70, 25.9), P(110, 25.9), P(110, 26.5), P(-70, 26.5)], 'rgba(20,24,40,.07)'); // huellas de las ruedas
+    poly([P(-70, 27.5), P(110, 27.5), P(110, 28.1), P(-70, 28.1)], 'rgba(20,24,40,.07)');
+    c.strokeStyle = 'rgba(244,241,232,.75)'; c.lineWidth = 1.2; c.lineCap = 'butt';      // orillas blancas finitas
+    for (const v of [25.2, 28.8]) { c.beginPath(); c.moveTo(...P(-70, v)); c.lineTo(...P(110, v)); c.stroke(); }
+    c.strokeStyle = '#f4f1e8'; c.lineWidth = 2.4;
     for (let u = -70; u < 110; u += 3) { c.beginPath(); c.moveTo(...P(u, 27)); c.lineTo(...P(u + 1.5, 27)); c.stroke(); }
-    poly([P(-70, 29), P(110, 29), P(110, 29.8), P(-70, 29.8)], '#ddd6c6');
+    acera(29, 29.8, 29, 29.12);                                                         // acera del otro lado
     poly([P(-70, 29.8), P(110, 29.8), P(110, 110), P(-70, 110)], grama() || '#80bf5f');
   }
   const vecina = (a, b) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => mias.has((a + x) + ',' + (b + y)));
