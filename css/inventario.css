@@ -25,3 +25,6 @@
 #panel .compraEsp .pic{width:15px;height:15px;font-size:12px}
 #panel .compraEsp.seguro{background:linear-gradient(#5fd85f,#2fae2f);box-shadow:0 2px 0 #1f7a1f;animation:late .5s infinite alternate}
 @keyframes mano{to{transform:translate(-5px,-8px)}}
+/* v3.33: «Espacio nuevo» se toca en toda su casilla, no solo en el botoncito del precio */
+#panel .compraEsp{position:relative}
+#panel .compraEsp::before{content:'';position:absolute;inset:-22px -12px -8px}

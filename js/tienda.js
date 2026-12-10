@@ -45,7 +45,7 @@ function abrirTienda() {
   const ofertas = ofs.map((x, k) => { const o = { t: 'obj', c: x.c, l: x.l }, p = precioOferta(x), alcanza = x.quedan > 0 && S.diamantes >= p;
     return `<div class="art${x.rara ? ' rara' : ''}">${x.rara ? '<i class="etqRara">¡Rara!</i>' : ''}${picDe(o)}<small>${datos(o).nombre}</small>` +
       `<span class="quedan">${x.quedan ? `Quedan ${x.quedan}` : 'Agotada'}</span><button class="compra${alcanza ? '' : ' no'}" data-o="${k}">${x.quedan ? `${p} ${pic('icono_diamante', '💎')}` : 'Mañana'}</button></div>`; }).join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Tienda</h2>
+  $('panel').innerHTML = `<div class="caja tiendaC"><button class="cerrar" title="Cerrar">✕</button><h2>Tienda</h2>
     <div class="sub">Tienes ${S.monedas} ${monedaT()} y ${S.diamantes} 💎</div>
     ${ofs.length ? `<div class="secT">Ofertas del día<small>Se renuevan en ${hh} h ${mm} min</small></div><div class="tiendaG">${ofertas}</div><div class="secT">Siempre</div>` : ''}
     <div class="tiendaG">${arts}</div>

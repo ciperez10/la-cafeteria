@@ -126,3 +126,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) revi
 })();
 // Al volver a la app (otro día o después de un rato): regalo del día, metas nuevas y la energía al día
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('carga')) { revisarRacha(); dibujar(); } });
+// v3.33: la sombrita con flecha de «hay más abajo» en las ventanas largas
+(function () {
+  const p = $('panel'), f = $('masAbajo');
+  const mira = () => f.classList.toggle('ver', p.classList.contains('ver') && p.scrollHeight - p.clientHeight - p.scrollTop > 24);
+  const luego = () => { requestAnimationFrame(mira); setTimeout(mira, 400); };
+  p.addEventListener('scroll', mira, { passive: true });
+  new MutationObserver(luego).observe(p, { attributes: true, attributeFilter: ['class'], childList: true });
+  addEventListener('resize', luego);
+})();

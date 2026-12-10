@@ -847,9 +847,11 @@ def p_obra_hud(b, url):
     bb = pg.locator('#obraPanel .carta').nth(2).bounding_box(); x, y = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
     toque('touchStart', x, y)
     for k in range(1, 11): toque('touchMove', x - 15 * k, y - 14 * k + k * k * 1.2); pg.wait_for_timeout(16)
-    soltado = pg.evaluate("$('obraPanel').scrollLeft"); toque('touchEnd', 0, 0); pg.wait_for_timeout(800)
+    # (se suelta enseguida, como en un teléfono: si entre el último paso y soltar pasan más de 60 ms, el juego entiende que el dedo
+    # se detuvo y no da impulso; con la PC ocupada, preguntar scrollLeft antes de soltar tardaba más que eso)
+    toque('touchEnd', 0, 0); pg.wait_for_timeout(800)
     r = pg.evaluate("[$('obraPanel').scrollLeft, OBRA.prueba.herramienta()]")
-    assert soltado >= 140 and r[0] > soltado + 20 and r[1] == 'pintar', ('el dedo no desliza la lista', soltado, r)
+    assert r[0] >= 175 and r[1] == 'pintar', ('el dedo no desliza la lista (150 del arrastre + impulso)', r)
     antes = pg.evaluate("document.querySelector('#obraPanel .carta.si').dataset.ac")
     bb = pg.locator('#obraPanel .carta').nth(4).bounding_box(); x, y = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
     toque('touchStart', x, y); toque('touchMove', x + 3, y + 2); toque('touchEnd', 0, 0); pg.wait_for_timeout(300)

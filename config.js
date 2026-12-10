@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.32 · 10 dic 2026';
+const VERSION = '3.33 · 10 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -325,11 +325,17 @@ const MUEBLES = {
   // propia: 1 = silla que ningún dibujo de cliente sentado trae (ahí solo se sientan Majo, Christian y Mary).
   // techo: 1 = cuelga del techo (lámparas y la matera): va en su propia capa, así se pone encima de una mesa o del mostrador; cuelga = su centro (m).
   // sobrePuerta: 1 = de pared, pero va en una pared CON puerta (aleros y techito)
-  colgante_mimbre: { nombre: 'Lámpara de mimbre', precio: 70, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 3, alto: 1, foto: 'colgante_mimbre' },
-  colgante_campana: { nombre: 'Lámpara de campana', precio: 60, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 2, alto: 1, foto: 'colgante_campana' },
-  colgante_geometrica: { nombre: 'Lámpara de alambre', precio: 65, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 2, alto: 1, foto: 'colgante_geometrica' },
-  colgante_hoja: { nombre: 'Lámpara de hojas', precio: 80, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 3, alto: 1, foto: 'colgante_hoja' },
-  ventilador_techo: { nombre: 'Ventilador de techo', precio: 120, tam: [1, 1], giros: 1, techo: 1, transluce: 1, cuelga: 2.24, encanto: 3, alto: .5, foto: 'ventilador_techo' },   // v3.32, pedido del dueño; transluce: medio transparente si tapa a alguien
+  colgante_mimbre: { nombre: 'Lámpara de mimbre', precio: 70, tam: [1, 1], giros: 1, techo: 1, luz: 1.83, cuelga: 2.1, encanto: 3, alto: 1, foto: 'colgante_mimbre' },
+  colgante_campana: { nombre: 'Lámpara de campana', precio: 60, tam: [1, 1], giros: 1, techo: 1, luz: 1.76, cuelga: 2.1, encanto: 2, alto: 1, foto: 'colgante_campana' },
+  colgante_geometrica: { nombre: 'Lámpara de alambre', precio: 65, tam: [1, 1], giros: 1, techo: 1, luz: 1.79, cuelga: 2.1, encanto: 2, alto: 1, foto: 'colgante_geometrica' },
+  colgante_hoja: { nombre: 'Lámpara de hojas', precio: 80, tam: [1, 1], giros: 1, techo: 1, luz: 1.8, cuelga: 2.1, encanto: 3, alto: 1, foto: 'colgante_hoja' },
+  ventilador_techo: { nombre: 'Ventilador de techo', precio: 120, tam: [1, 1], giros: 1, techo: 1, luz: 2.14, transluce: 1, gira: 5, cuelga: 2.24, encanto: 3, alto: .5, foto: 'ventilador_techo' },   // v3.32, pedido del dueño; transluce: medio transparente si tapa a alguien
+  // Navidad (v3.33, pedido del dueño: van en Muebles, en «Especiales»; diseño propio hecho en Blender)
+  arbol_navidad: { nombre: 'Arbolito de Navidad', precio: 150, tam: [1, 1], giros: 1, encanto: 4, alto: 1.95, foto: 'arbol_navidad' },
+  regalos_navidad: { nombre: 'Regalos', precio: 60, tam: [1, 1], giros: 1, encanto: 2, alto: .45, foto: 'regalos_navidad' },
+  nochebuena: { nombre: 'Nochebuena', precio: 45, tam: [1, 1], giros: 1, encanto: 2, alto: .6, foto: 'nochebuena' },
+  corona_navidad: { nombre: 'Corona de Navidad', precio: 50, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.6, encanto: 2, alto: .5, foto: 'corona_navidad' },
+  guirnalda_navidad: { nombre: 'Guirnalda de Navidad', precio: 70, tam: [2, 1], giros: 1, pared: 1, cuelga: 2.25, encanto: 3, alto: .35, foto: 'guirnalda_navidad' },
   enredadera_colgante: { nombre: 'Matera colgante', precio: 50, tam: [1, 1], giros: 1, techo: 1, cuelga: 2.1, encanto: 2, alto: 1, foto: 'enredadera_colgante' },
   vela_mesa: { nombre: 'Farolito de vela', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .17, foto: 'vela_mesa' },
   topiario_mesa: { nombre: 'Matita de bolita', precio: 20, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .25, foto: 'topiario_mesa' },
@@ -436,6 +442,7 @@ const CATEGORIAS = [
   { id: 'entrada', nombre: 'Entrada', muestra: 'techito_tablas', ids: ['alero_paja', 'techito_tablas', 'alero_curvo', 'tapete', 'losa_luz', 'poste_tallado',
     'atril', 'escultura', 'gavion', 'baranda_metal'] },
   { id: 'jardin', nombre: 'Jardín', muestra: 'fuente', ids: ['arbusto', 'cantero', 'farol', 'banco', 'piedras', 'fuente'] },
+  { id: 'especiales', nombre: 'Especiales', muestra: 'arbol_navidad', ids: ['arbol_navidad', 'regalos_navidad', 'nochebuena', 'corona_navidad', 'guirnalda_navidad'] },   // v3.33: Navidad
 ];
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
 const ENCANTO_MAX = 50;

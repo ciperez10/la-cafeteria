@@ -295,7 +295,14 @@ const OBRA = (() => {
   }
   function dFoto(k) {
     if (k.sentado) { sentar(k); return; }
-    const [nombre, [w, h, ax, ay]] = nombreFoto(k.id, k.e, k.g), im = imgFoto(nombre), s = FOTO_ESCALA;
+    let [nombre, [w, h, ax, ay]] = nombreFoto(k.id, k.e, k.g), im = imgFoto(nombre), s = FOTO_ESCALA;
+    // v3.33: lo que gira (el ventilador): pasa por sus cuadros (<foto>_c1…cN, hechos en Blender) unas 10 veces por segundo.
+    // Si un cuadro todavía no cargó, se queda el de siempre (nunca parpadea)
+    const d = MUEBLES[k.id];
+    if (d.gira && !quieto()) {
+      const q = Math.floor(Date.now() / 100) % (d.gira + 1), f2 = q && FOTOS[d.foto + '_c' + q];
+      if (f2) { const im2 = imgFoto(`m3d_${d.foto}_c${q}_${(d.tonos || f2.colores)[k.e || 0]}_g0`); if (im2) { im = im2; [w, h, ax, ay] = f2.giros[0]; } }
+    }
     if (!im) return;
     const [x, y] = P(k.u + k.du / 2, k.v + k.dv / 2, k.h0);
     c.drawImage(im, x - ax / s, y - ay / s, w / s, h / s);
@@ -559,6 +566,18 @@ const OBRA = (() => {
     const [x, y] = aPantalla(k.u + du / 2, k.v + dv / 2, MUEBLES[k.id].cuelga || (k.h0 || 0) + Math.min(MUEBLES[k.id].alto, 1.4) / 2);
     chispas(-1, { left: b.left + x * f - w / 2, top: b.top + y * f - w / 2, width: w, height: w });
   }
+  // v3.33 (pedido del dueño): las lámparas del techo están encendidas: un charquito de luz cálida sobre la mesa que tienen
+  // debajo (o en el piso si no hay mesa) y un resplandor suave alrededor del bombillo. luz = alto del bombillo (m)
+  function luzCalida(k, d, que) {
+    const b = (ocup[k.u + ',' + k.v] || {}).normal, sup = b ? MUEBLES[b.id].sup || 0 : 0;
+    const enMesa = sup > 0, h = que === 'foco' ? d.luz : enMesa ? sup : 0, r = que === 'foco' ? .3 : enMesa ? .4 : .85;
+    const [x, y] = P(k.u + .5, k.v + .5, h), R = r * W * Math.SQRT2;   // un círculo de radio r en el piso se ve como elipse de r·W·√2 de ancho y la mitad de alto
+    const fuerza = que === 'foco' ? .42 : enMesa ? .5 : .36;
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, R);
+    g.addColorStop(0, `rgba(255,206,130,${fuerza})`); g.addColorStop(enMesa && que !== 'foco' ? .45 : .55, `rgba(255,190,110,${fuerza * .4})`); g.addColorStop(1, 'rgba(255,180,100,0)');
+    c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); if (que !== 'foco') c.scale(1, .5);
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 2 * Math.PI); c.fill(); c.restore();
+  }
   const altoBase = k => { const o = ocup[k.u + ',' + k.v]; return o && o.normal ? MUEBLES[o.normal.id].sup || 0 : 0; };
   function golpeCosa(k) {
     if (MUEBLES[k.id].pared || MUEBLES[k.id].techo) {   // lo de pared (y lo del techo, v3.31) se toca en su dibujo
@@ -658,6 +677,9 @@ const OBRA = (() => {
       for (let u = -70; u <= 110; u += .5) { const [x, y] = P(u, dv + Math.sin(u * .9 + k * 2 + f) * .14 + Math.sin(u * 2.6 - f) * .05); u === -70 ? c.moveTo(x, y) : c.lineTo(x, y); }
       c.globalAlpha = a; c.lineWidth = (5 - k) / 2; c.stroke(); c.globalAlpha = 1;
     }
+  }
+  // v3.33: lo de la tierra (cosas de la playa, pasto, calle) no se mueve: va en la capa del suelo (ver «suelo» abajo)
+  function tierra() {
     for (const [u, v, t] of COSITAS) dMundo('playa', t, 0, u, v);
     poly([P(-70, 0), P(110, 0), P(110, 24.2), P(-70, 24.2)], grama() || '#80bf5f');    // el pasto de alrededor
     poly([P(-70, 24.2), P(110, 24.2), P(110, 25), P(-70, 25)], '#ddd6c6');              // acera
@@ -742,8 +764,21 @@ const OBRA = (() => {
     c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#5cc6e0'; c.fillRect(0, 0, cv.width, cv.height);
     c.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y); LW = 1 / cam.z;
     const etiquetas = [];
-    fondo(Date.now() / 1000); terrenos(herr ? etiquetas : null);
-    for (const [k, id] of Object.entries(E.pisos)) { const [u, v] = k.split(',').map(Number); dPiso(u, v, id); }
+    fondo(Date.now() / 1000);
+    // v3.33: el suelo (pasto, calle, terrenos y pisos) se guarda en una capa mientras la cámara está quieta y nada cambia: así,
+    // 20 veces por segundo (el mar, la gente, la perrita) solo se pega esa capa en vez de volver a pintar cientos de pedacitos.
+    // Construyendo no se usa (ahí cambia a cada rato y lleva los precios de los terrenos). Cualquier pedir() la vuelve a armar
+    const pintaSuelo = () => { tierra(); terrenos(herr ? etiquetas : null); for (const [k, id] of Object.entries(E.pisos)) { const [u, v] = k.split(',').map(Number); dPiso(u, v, id); } };
+    const clave = herr ? '' : [cam.x, cam.y, cam.z, cv.width, cv.height, Object.keys(E.pisos).length, mias.size].join();
+    const pegar = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(capaSuelo, 0, 0); c.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y); };
+    if (clave && sueloVale && clave === sueloClave) pegar();
+    else if (clave && clave === clavePrevia) {   // la cámara se quedó quieta: se arma la capa
+      if (capaSuelo.width !== cv.width || capaSuelo.height !== cv.height) { capaSuelo.width = cv.width; capaSuelo.height = cv.height; }
+      const x = capaSuelo.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
+      x.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y);
+      c = x; pintaSuelo(); c = ctx; sueloClave = clave; sueloVale = true; pegar();
+    } else pintaSuelo();
+    clavePrevia = clave;
     if (herr && herr !== 'mirar') cuadricula();
     if (arrastre && arrastre.rect) {   // vista previa del piso (un rectángulo en el suelo)
       const { u0, u1, v0, v1 } = arrastre.rect;
@@ -792,6 +827,7 @@ const OBRA = (() => {
       const sienta = esta.sillas.get(k.n), kk = Object.assign({}, k, { h0, sentado: sienta || 0 });
       if (sienta) { const [a, b] = acercaSilla(k); hayGente.push([k.u + .5 + a, k.v + .55 + b, 1]); }
       let f = () => dibujarCosa(kk);
+      if (d.luz) { const pinta = f; f = () => { luzCalida(k, d, 'abajo'); pinta(); luzCalida(k, d, 'foco'); }; }   // v3.33
       if (d.transluce && ag > 0) {   // (se mira al pintar: para entonces ya se sabe dónde está toda la gente)
         const pinta = f, clave = clv;
         f = () => { const a = tapaGente(k, clave) * ag; if (!a) return pinta(); const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - .5 * a); pinta(); c.globalAlpha = g0; };
@@ -882,8 +918,8 @@ const OBRA = (() => {
       c.fillStyle = '#4a3426'; c.textAlign = 'left'; c.fillText(mon ? txt : txt + ' 🪙', x - w / 2 + 9, y + 1); c.textAlign = 'center';
       if (mon) c.drawImage(mon, x - w / 2 + 9 + tw + 3, y - 9, 18, 18);
     }
-    tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) pedir();
-    else if (!quieto()) setTimeout(pedir, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
+    tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) tic();
+    else if (!quieto()) setTimeout(tic, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
   }
   let cartelImg = null;   // el cartel 3D de los terrenos (v3.14)
   function imgCartel() {
@@ -895,7 +931,11 @@ const OBRA = (() => {
     if (!monImg) { monImg = new Image(); monImg.onload = pedir; monImg.src = archivoDe('icono_moneda'); }
     return monImg.complete && monImg.naturalWidth ? monImg : null;
   }
-  function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
+  // pedir(): algo cambió (se vuelve a armar la capa del suelo); tic(): solo pasa el tiempo (el mar, la gente que aparece)
+  function tic() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
+  function pedir() { sueloVale = false; tic(); }
+  const capaSuelo = document.createElement('canvas');
+  let sueloVale = false, sueloClave = '', clavePrevia = '';
 
   // ---------- Caja: monedas que la cafetería junta sola (CAJA_CAFE en config.js; v2.71) ----------
   // E.cajaT: desde cuándo cuenta. Se ve en una burbuja sobre Majo (solo mirando, no construyendo) y se cobra tocándola
