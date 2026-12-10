@@ -2,7 +2,7 @@
 /* Teléfonos bajitos: más espacio para el tablero */
 @media (max-height:740px){
   #escena{padding:26px 8px 24px}
-  #info{height:62px;padding:4px 8px}#info .txt span{font-size:12px}#abajo{margin-bottom:max(6px, env(safe-area-inset-bottom))}
+  #info{height:76px;padding:8px 14px 8px 16px}#info .txt span{font-size:12px}#abajo{margin-bottom:max(6px, env(safe-area-inset-bottom))}
 }
 @media (max-height:640px){
   #escena{padding:22px 6px 24px}
@@ -12,7 +12,7 @@
   #avatar{width:44px;height:44px;padding:5px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:36px;height:36px;padding:6px;font-size:20px}
   .redondo,#turboBtn{width:28px;height:28px;margin-top:3px}.redondo .ico{width:20px;height:20px;font-size:16px}#turboBtn{font-size:12px}
   .cliente .cara .emo{margin-bottom:0}
-  #info{height:56px;padding:4px 6px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}
+  #info{height:70px;padding:7px 12px 7px 14px}#tareasBtn{width:50px;font-size:24px}#tareasBtn small{font-size:9px}
   #info .tit{font-size:14px}#info .txt span{font-size:11px;line-height:1.15}
   #inventario{width:50px}
 }

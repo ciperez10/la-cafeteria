@@ -225,19 +225,19 @@ function dibujar(animar = -1) {
   if (!o) {
     ponerInfo(`<div class="txt"><div class="tit"><b>Tu cafetería</b></div><span>Toca un objeto para ver qué es.</span></div>`);
   } else if (o.bloq === 'caja') {
-    ponerInfo(`<div class="txt"><div class="tit"><b>Arena</b></div><span>Se destapa cuando liberas lo que tiene al lado.</span></div>`);
+    ponerInfo(`<div class="txt"><div class="tit"><b>Arena</b></div><span>Se destapa al liberar lo de al lado.</span></div>`);
   } else {
     const d = datos(o); let txt;
-    if (o.bloq) txt = 'Arrastra uno igual encima para sacarlo.';
-    else if (o.t === 'obj') txt = o.l < maxNivel(o.c) ? '<em>Une 2 iguales</em> para llegar al siguiente nivel.' : '¡Nivel máximo!';
-    else if (esCofre(o)) txt = !o.listo ? `Toca otra vez para abrirlo (${duracion(ESPECIALES[o.id].segundos)}).` : Date.now() < o.listo ? 'Se está abriendo. Tócalo para abrirlo ya con 💎.' : '¡Listo! Tócalo otra vez para abrirlo.';
-    else if (o.t === 'gen' && !produce(o.id)) txt = 'Une 2 iguales para que crezca. Desde el nivel 4 produce.';
-    else if (o.t === 'gen' && GENERADORES[o.id].produce) txt = `Toca para sacar cosas (${turboActual()} ⚡${turboActual() > 1 ? ', turbo' : ''}).` + (GENERADORES[o.id].une ? ' Une 2 iguales para que dé más.' : '');
-    else if (o.t === 'gen') { const n = o.n || 1; txt = `Toca para sacar ${CADENAS[GENERADORES[o.id].cadena].nombre} (1 ⚡). ` + (n < GEN_NIVEL_MAX ? `Sube de nivel en ${GEN_TOQUES[n] - (o.p || 0)} toques.` : '¡Nivel máximo!'); }
-    else if (ESPECIALES[o.id].adivino) txt = `Toca para sacar algo de los pedidos, sin ⚡. Le quedan ${o.usos ?? ESPECIALES[o.id].adivino.usos}.`;
-    else if (ESPECIALES[o.id].suelta) txt = `Toca para sacar sus cosas, sin ⚡. Le quedan ${o.usos ?? ESPECIALES[o.id].suelta.usos}.` + (ESPECIALES[o.id].une ? ' Une 2 para uno mejor.' : '');
-    else if (o.id === 'gema_arcoiris') txt = 'Arrástrala encima de un objeto para subirlo un nivel.';
-    else if (o.id === 'tijeras') txt = 'Arrástralas encima de un objeto para partirlo en dos.';
+    if (o.bloq) txt = 'Arrastra uno igual encima para soltarlo.';
+    else if (o.t === 'obj') txt = o.l < maxNivel(o.c) ? '<em>Une 2 iguales</em> para subir de nivel.' : '¡Nivel máximo!';
+    else if (esCofre(o)) txt = !o.listo ? `Toca otra vez para abrirlo (${duracion(ESPECIALES[o.id].segundos)}).` : Date.now() < o.listo ? 'Se está abriendo · ábrelo ya con 💎' : '¡Listo! Tócalo para abrirlo.';
+    else if (o.t === 'gen' && !produce(o.id)) txt = 'Une 2 para que crezca · produce desde el Nv. 4';
+    else if (o.t === 'gen' && GENERADORES[o.id].produce) txt = `Tócalo para sacar cosas (${turboActual()} ⚡)` + (GENERADORES[o.id].une ? ' · une 2 para que dé más' : '');   // v3.38: más corto (el dueño lo vio apretado)
+    else if (o.t === 'gen') { const n = o.n || 1; txt = `Saca ${CADENAS[GENERADORES[o.id].cadena].nombre} (1 ⚡) · ` + (n < GEN_NIVEL_MAX ? `sube en ${GEN_TOQUES[n] - (o.p || 0)} toques` : '¡nivel máximo!'); }
+    else if (ESPECIALES[o.id].adivino) txt = `Saca algo de los pedidos, sin ⚡ · quedan ${o.usos ?? ESPECIALES[o.id].adivino.usos}`;
+    else if (ESPECIALES[o.id].suelta) txt = `Saca sus cosas, sin ⚡ · quedan ${o.usos ?? ESPECIALES[o.id].suelta.usos}` + (ESPECIALES[o.id].une ? ' · une 2 para uno mejor' : '');
+    else if (o.id === 'gema_arcoiris') txt = 'Arrástrala sobre un objeto: sube un nivel.';
+    else if (o.id === 'tijeras') txt = 'Arrástralas sobre un objeto: lo parten en dos.';
     else if (ESPECIALES[o.id].trae) txt = 'Toca otra vez para abrirlo.';
     else { const e = ESPECIALES[o.id]; txt = (e.energia ? `Toca otra vez: +${e.energia} ⚡.` : e.monedas ? `Toca otra vez: +${e.monedas} ${monedaT()}.` : e.diamantes ? `Toca otra vez: +${e.diamantes} 💎.` : 'Tócalo otra vez para abrirla.') + (e.une ? ' Une 2 para más.' : ''); }
     // Título «Nombre (Nv. N)» con el botón i al lado; abajo, qué hacer; a la derecha, vender

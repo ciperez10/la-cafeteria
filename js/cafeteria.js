@@ -396,16 +396,24 @@ const OBRA = (() => {
   const CAMINA = { id: 'perro_camina', w: 0, h: 0, cols: 8, der: [0, 8], izq: [8, 16], sienta: [16, 39], fps: 12, escala: 1.932, paso: 900 };
   const perroImgs = {};
   const libreP = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !(majo && majo[0] === u && majo[1] === v);
+  // v3.38 (el dueño: «donde se ponga la cama ahí dormirá»): despierta no se sube a su camita; la camita es solo para dormir
+  const enCamita = (u, v) => { const c = (S.mascota.cosas || {}).camita; return !!c && c[0] === u && c[1] === v; };
   function lugarPerro() {
     // Mejor dentro de la cafetería (con piso), al lado de Majo; si no se puede, al lado de ella en la grama
-    for (const piso of [true, false]) if (majo) for (const [du, dv] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const u = majo[0] + du, v = majo[1] + dv; if (libreP(u, v) && !paredEntre(majo[0], majo[1], u, v) && (!piso || E.pisos[u + ',' + v])) return [u, v]; }
-    for (const k of Object.keys(E.pisos)) { const [u, v] = k.split(',').map(Number); if (libreP(u, v)) return [u, v]; }
+    for (const piso of [true, false]) if (majo) for (const [du, dv] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const u = majo[0] + du, v = majo[1] + dv; if (libreP(u, v) && !enCamita(u, v) && !paredEntre(majo[0], majo[1], u, v) && (!piso || E.pisos[u + ',' + v])) return [u, v]; }
+    for (const k of Object.keys(E.pisos)) { const [u, v] = k.split(',').map(Number); if (libreP(u, v) && !enCamita(u, v)) return [u, v]; }
     return null;
   }
-  // Dónde tiene que estar ahora: en su camita (dormida) o en su platito (el primer minuto después de comer)
+  // Dónde tiene que estar ahora: en su camita (dormida) o en su platito (el primer minuto después de comer).
+  // v3.38: sin camita duerme en el piso de la cafetería (si estaba en la grama, entra; elige el sitio una vez y se queda ahí)
   function sitioPerro(ahora) {
     const m = S.mascota, c = m.cosas || {};
-    if (c.camita && durmiendo()) return c.camita;
+    if (durmiendo()) {
+      if (c.camita) return c.camita;
+      if (!perro.piso || !libreP(...perro.piso)) perro.piso = E.pisos[perro.u + ',' + perro.v] ? [perro.u, perro.v] : lugarPerro() || [perro.u, perro.v];
+      return perro.piso;
+    }
+    perro.piso = null;
     if (c.platito && ahora - (m.comioT || 0) < 60e3) return c.platito;
     return null;
   }
@@ -427,7 +435,7 @@ const OBRA = (() => {
     if (ahora >= perro.sig && !perro.levanta && !sitio && !quieto() && humorPerro() !== 'triste' && !durmiendo()) {
       const adentro = E.pisos[perro.u + ',' + perro.v];
       const op = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([du, dv]) => [perro.u + du, perro.v + dv])
-        .filter(([u, v]) => libreP(u, v) && !paredEntre(perro.u, perro.v, u, v) && (!adentro || E.pisos[u + ',' + v]));
+        .filter(([u, v]) => libreP(u, v) && !enCamita(u, v) && !paredEntre(perro.u, perro.v, u, v) && (!adentro || E.pisos[u + ',' + v]));
       if (op.length) { const [u, v] = op[Math.floor(Math.random() * op.length)]; if (sentadaHoja()) perro.levanta = { t: ahora, a: [u, v] }; else ir(u, v); }
       perro.sig = ahora + (perro.levanta ? tS : 0) + (perro.dur || 450) + (camina ? tS + 3000 : 1800) + Math.random() * 4000;
     }
@@ -441,8 +449,8 @@ const OBRA = (() => {
     if (!camina || !perro.t0) { if (!camina) x.h = Math.sin(Math.PI * a) * .12; return x; }
     // Caminando: un cuadro del ciclo; al llegar, se voltea y se sienta y se queda sentada (si está contenta: si no, su dibujo de ese humor)
     const t = ahora - perro.t0, [d0, d1] = perro.mira > 0 ? CAMINA.der : CAMINA.izq;
-    if (a < 1) x.cuadro = d0 + Math.floor(t / 1000 * CAMINA.fps) % (d1 - d0);
-    else { const k = Math.floor((t - dur) / 1000 * CAMINA.fps); if (k < nS || sentadaHoja()) { x.cuadro = s0 + Math.min(k, nS - 1); x.espejo = perro.mira > 0; } }
+    if (a < 1) { x.cuadro = d0 + Math.floor(t / 1000 * CAMINA.fps) % (d1 - d0); x.anda = 1; }
+    else if (!durmiendo()) { const k = Math.floor((t - dur) / 1000 * CAMINA.fps); if (k < nS || sentadaHoja()) { x.cuadro = s0 + Math.min(k, nS - 1); x.espejo = perro.mira > 0; } }
     return x;
   }
   const altoPerro = () => MASCOTA.alto * M / .8;   // el dibujo es un poco más alto que la perrita (orejas, margen)
@@ -459,7 +467,7 @@ const OBRA = (() => {
     // Los dibujos de la perrita miden 384 px de alto (parada); el de dormida es más bajito y se pinta en proporción
     const id = comiendoAqui(ahora) ? 'perro_come' : perroId(true), al = altoPerro(), [px, py] = P(x.u, x.v), [, py2] = P(x.u, x.v, x.h);
     c.beginPath(); c.ellipse(px, py, al * .3, al * .12, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(60,40,20,.18)'; c.fill();
-    const hoja = x.cuadro != null && !durmiendo() && !comiendoAqui(ahora) && imgPerro(CAMINA.id), img = imgPerro(id);
+    const hoja = x.cuadro != null && (x.anda || !durmiendo()) && !comiendoAqui(ahora) && imgPerro(CAMINA.id), img = imgPerro(id);
     c.save(); c.translate(px, py2);
     if (hoja) {   // caminando o sentándose: un cuadro de la hoja
       if (x.espejo) c.scale(-1, 1);
@@ -468,7 +476,7 @@ const OBRA = (() => {
     } else if (img) { if (perro.mira < 0) c.scale(-1, 1); const k = al / 384, w = img.naturalWidth * k, h = img.naturalHeight * k; c.drawImage(img, -w / 2, -h, w, h); }
     else { if (perro.mira < 0) c.scale(-1, 1); c.font = `${Math.round(al * .75)}px serif`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillStyle = '#000'; c.fillText(id === 'perro_triste' ? '🥺' : '🐶', 0, 0); }
     c.restore();
-    if (durmiendo() && !quieto()) {   // zzz que suben despacito
+    if (durmiendo() && !x.anda && !quieto()) {   // zzz que suben despacito
       c.save(); c.font = `bold ${Math.round(al * .16)}px sans-serif`; c.textAlign = 'center'; c.fillStyle = '#5b6fd8';
       for (let k = 0; k < 3; k++) { const f = ((ahora / 1800 + k / 3) % 1); c.globalAlpha *= 1 - f; c.fillText('z', px + al * (.15 + .18 * f), py2 - al * (.5 + .4 * f)); c.globalAlpha /= Math.max(.01, 1 - f); }
       c.restore();
@@ -514,8 +522,20 @@ const OBRA = (() => {
   function colocarAqui(x, y) {
     const [u, v] = casillaEntera(x, y), id = colocando;
     if (!mia(u, v) || (ocup[u + ',' + v] || {}).normal) { SON.error(); return aviso('Ahí no cabe<br>Toca una casilla libre de tu cafetería'); }
-    S.mascota.cosas[id] = [u, v]; colocando = null; guardar(); SON.une(); pedir();
+    if (id === 'platito' && enCamita(u, v)) { SON.error(); return aviso('Ahí está su camita<br>Toca otra casilla'); }
+    S.mascota.cosas[id] = [u, v]; colocando = null; guardar(); SON.une(); pedir(); if (herr) pintarPanel();
+    if (perro && id === 'camita' && perro.u === u && perro.v === v && !durmiendo()) perro.sig = 0;   // si estaba ahí parada, se baja
     aviso(id === 'camita' ? `¡Su camita quedó lista! 🛏️<br>De noche ${S.mascota.nombre} duerme ahí` : `¡Su platito quedó listo! 🥣<br>Después de comer, ${S.mascota.nombre} va ahí`);
+  }
+  // Elegir su camita o su platito construyendo (v3.38): si no lo tiene se compra (como en su tienda) y el próximo toque dice dónde va
+  function elegirCosaPerro(id) {
+    const m = S.mascota, [nom, , precio] = MASCOTA.tienda.cosas[id];
+    if (!m.tiene.includes(id)) {
+      if (S.monedas < precio) { SON.error(); return aviso(`Te faltan ${precio - S.monedas} ${monedaT()}`); }
+      S.monedas -= precio; m.tiene.push(id); guardar(); dibujarBarra(); SON.monedas(); if (typeof pintarPerroBtn === 'function') pintarPerroBtn();
+    }
+    sel = null; fant = null; abre = null; colocando = id; pintarPanel(); pedir();
+    aviso(`Toca dónde va ${id === 'camita' ? 'su camita' : 'su platito'}`);
   }
   // Un cliente sentado: su dibujo ya trae la silla
   function sentar(k) {
@@ -1293,9 +1313,9 @@ const OBRA = (() => {
     mostrarCosto();
     if (fant) { if (toque && !agarre) ponerFantasma(x, y, true); agarre = null; pedir(); return; }
     if (abre) { if (toque && !agarre) llevarAbre(x, y); agarre = null; pedir(); return; }
-    if (!herr) {   // mirando: tocar a la perrita abre su Tamagotchi; su popó se limpia y su regalo se abre; o se pone su camita o su platito
+    if (colocando && toque) return colocarAqui(x, y);   // su camita o su platito: mirando (desde su cuarto) o construyendo (v3.38, tarjetas «De Nani»)
+    if (!herr) {   // mirando: tocar a la perrita abre su Tamagotchi; su popó se limpia y su regalo se abre
       if (!toque) return;
-      if (colocando) return colocarAqui(x, y);
       const g = golpe(x, y, ['popoP', 'regaloP', 'perro']); if (!g) return;
       if (g.tipo === 'popoP') return limpiarPopo(g.k);
       if (g.tipo === 'regaloP') { const r = cv.getBoundingClientRect(); return abrirRegaloPerro(new DOMRect(r.left + (x - 20) * ESC, r.top + (y - 20) * ESC, 40 * ESC, 40 * ESC)); }
@@ -1410,7 +1430,7 @@ const OBRA = (() => {
   ponerBotonParedes();
   $('obraHerr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SON.toc(); elegirHerr(b.dataset.h); } });
   function elegirHerr(h) {
-    herr = h; sel = null; fant = null; abre = null; arrastre = null; opcion.mueble = null; opcion.cat = null;
+    herr = h; sel = null; fant = null; abre = null; arrastre = null; opcion.mueble = null; opcion.cat = null; colocando = null;
     for (const b of $('obraHerr').children) b.classList.toggle('si', b.dataset.h === (deObra(h) ? 'obra' : h));
     pintarPanel(); pedir();
     // Cómo se quita o se cambia lo que ya está puesto (una vez por visita)
@@ -1452,10 +1472,18 @@ const OBRA = (() => {
         carta('data-pi="quitar"', opcion.piso === 'quitar', 'pi:quitar', 'Quitar piso', 'Gratis') + '<span class="pista corta">Arrastra sobre tu terreno para cubrirlo</span>';
     } else if (herr === 'pared') {
       p.innerHTML = volver + carta('data-h2="pared"', true, 'ac:crema', 'Pared', mo(PRECIO_OBRA.pared) + '<small>/m</small>') + '<span class="pista corta">Arrastra por las rayas para levantar paredes</span>';
+    } else if (herr === 'muebles' && opcion.cat === 'nani' && S.mascota) {
+      // v3.38: la camita y el platito de la perrita, como muebles (se compran aquí si no los tiene; después se toca dónde van)
+      const m = S.mascota;
+      p.innerHTML = `<button class="volver" data-cat="" title="Volver a las categorías"><b>‹</b><span>De ${m.nombre}</span></button>` +
+        Object.entries(MASCOTA.tienda.cosas).map(([id, [nom, emo, precio]]) => `<button class="carta perroC${colocando === id ? ' si' : ''}" data-np="${id}">${pic('perro_' + id, emo)}` +
+          `<span class="n">${nom}</span><span class="p">${m.tiene.includes(id) ? (m.cosas && m.cosas[id] ? 'Mover' : 'Poner') : mo(precio)}</span></button>`).join('') +
+        `<span class="pista corta">Elige y toca dónde va · ${m.nombre} duerme en su camita</span>`;
     } else if (herr === 'muebles') {
       // Primero las categorías; dentro, primero lo que ya se puede comprar (lo que abre una tarea sale con candado)
       const cat = CATS.find(x => x.id === opcion.cat);
-      if (!cat) p.innerHTML = CATS.map(x => `<button class="cat" data-cat="${x.id}"><canvas width="128" height="128" data-mi="${x.muestra}"></canvas><b>${x.nombre}</b><small>${x.ids.length}</small></button>`).join('');
+      if (!cat) p.innerHTML = CATS.map(x => `<button class="cat" data-cat="${x.id}"><canvas width="128" height="128" data-mi="${x.muestra}"></canvas><b>${x.nombre}</b><small>${x.ids.length}</small></button>`).join('') +
+        (S.mascota ? `<button class="cat perroC" data-cat="nani">${pic('perro_camita', '🛏️')}<b>De ${S.mascota.nombre}</b><small>${Object.keys(MASCOTA.tienda.cosas).length}</small></button>` : '');
       else p.innerHTML = `<button class="volver" data-cat="" title="Volver a las categorías"><b>‹</b><span>${cat.nombre}</span></button>` +
         cat.ids.slice().sort((a, b) => abierto(b) - abierto(a)).map(id => { const d = MUEBLES[id], si = abierto(id);
           return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas>` +
@@ -1502,7 +1530,8 @@ const OBRA = (() => {
     else if (b.dataset.ac) { opcion.acabado = b.dataset.ac; pintarPanel(); }
     else if (b.dataset.pi) { opcion.piso = b.dataset.pi; pintarPanel(); }
     else if ('ob' in b.dataset) { elegirHerr(b.dataset.ob || 'obra'); $('obraPanel').scrollLeft = 0; }
-    else if ('cat' in b.dataset) { opcion.cat = b.dataset.cat || null; pintarPanel(); $('obraPanel').scrollLeft = 0; }
+    else if ('cat' in b.dataset) { opcion.cat = b.dataset.cat || null; colocando = null; pintarPanel(); $('obraPanel').scrollLeft = 0; }
+    else if (b.dataset.np) elegirCosaPerro(b.dataset.np);
     else if (b.dataset.mu) {   // elegir un mueble: aparece en el sitio libre más cercano al medio de la pantalla, para arrastrarlo
       const id = b.dataset.mu;
       if (!abierto(id)) { const k = tareaQueAbre(id); aviso(`${iconoT('candado')} Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }

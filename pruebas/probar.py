@@ -741,6 +741,40 @@ def p_playa(b, url):
     c.close()
 
 
+def p_camita(b, url):
+    """La camita de la perrita (v3.38, pedido del dueño): se compra y se pone desde Construir › Muebles › «De Nani»; despierta no se sube
+    a ella; de noche va a su camita y se ve su dibujo de dormida; sin camita duerme en el piso de la cafetería."""
+    c, pg = abrir(b, url, TELEFONO)
+    pg.evaluate("() => { S.mascota = perritaNueva('Nani'); S.monedas = 5000; MASCOTA.noche = [24, 0]; }")
+    pg.evaluate(CERRAR); pg.evaluate("() => enCafe() || cambiarModo()"); pg.wait_for_timeout(2500)
+    pg.evaluate("() => OBRA.entrar('muebles')"); pg.wait_for_timeout(400)
+    pg.evaluate("() => document.querySelector('#obraHerr [data-h=muebles]').click()"); pg.wait_for_timeout(300)
+    pg.evaluate("() => document.querySelector('#obraPanel [data-cat=nani]').click()"); pg.wait_for_timeout(300)
+    pg.evaluate("() => document.querySelector('#obraPanel [data-np=camita]').click()"); pg.wait_for_timeout(300)
+    r = pg.evaluate("() => [S.mascota.tiene.includes('camita'), S.monedas, OBRA.prueba.colocando()]")
+    assert r == [True, 5000 - 500, 'camita'], r
+    pg.evaluate(CERRAR); pg.wait_for_timeout(200)
+    xy = pg.evaluate("""() => { const h = innerHeight - $('obraAbajo').offsetHeight; let m = null;
+      for (const k of Object.keys(S.obra.pisos)) { const [u, v] = k.split(',').map(Number), q = OBRA.prueba.casillaEn(u, v), d = Math.abs(q[1] - h * .55) + Math.abs(q[0] - innerWidth / 2);
+        if (q[1] > 120 && q[1] < h - 30 && (!m || d < m[0])) m = [d, q]; } return m[1]; }""")
+    pg.mouse.click(xy[0], xy[1]); pg.wait_for_timeout(400)
+    cama = pg.evaluate("() => S.mascota.cosas.camita")
+    assert cama and pg.evaluate("OBRA.prueba.colocando()") is None, 'la camita no quedó puesta'
+    pg.evaluate("() => OBRA.salir()"); pg.wait_for_timeout(600)
+    for _ in range(10):   # despierta no se para en su camita
+        p = pg.evaluate("OBRA.prueba.perro()")
+        assert not p or [p['u'], p['v']] != cama, 'despierta se subió a la camita'
+        pg.wait_for_timeout(600)
+    pg.evaluate("() => { MASCOTA.noche = [0, 24]; OBRA.pedir(); }"); pg.wait_for_timeout(7000)
+    p = pg.evaluate("OBRA.prueba.perro()")
+    assert [p['u'], p['v']] == cama and pg.evaluate("perroId(true)") == 'perro_durmiendo', ('no se fue a dormir a su camita', p, cama)
+    pg.screenshot(path=str(CAPTURAS / 'camita.png'))
+    pg.evaluate("() => { delete S.mascota.cosas.camita; OBRA.pedir(); }"); pg.wait_for_timeout(3000)
+    assert pg.evaluate("() => { const p = OBRA.prueba.perro(); return !!S.obra.pisos[p.u + ',' + p.v]; }"), 'sin camita no duerme en el piso'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_caja(b, url):
     """Caja de la cafetería: junta monedas sola hasta llenarse (más asientos, más le cabe); tocar la burbuja las cobra y se guarda."""
     c, pg = abrir(b, url, TELEFONO)
@@ -1347,6 +1381,7 @@ PRUEBAS = [
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('La encargada es la de la foto; Majo llega como clienta', p_encargado),
     ('La perrita: su ventana, su burbujita, su cocina, comer arrastrando (también desde la cocina), cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),
+    ('La camita de la perrita: se pone construyendo, duerme ahí (o en el piso) y despierta no se sube', p_camita),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Mapa de la cafetería con el dedo: un dedo lo mueve sin zoom', p_gestos),
