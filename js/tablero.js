@@ -112,6 +112,7 @@ function usarEspecial(i) {
     return;
   }
   else if (o.id === 'gema_arcoiris') return aviso('Arrástrala encima de un objeto<br>para subirlo un nivel');
+  else if (o.id === 'tijeras') return aviso('Arrástralas encima de un objeto<br>para partirlo en dos más chicos');
   else if (e.trae) {
     S.energia += e.trae.energia; S.monedas += e.trae.monedas; S.diamantes += e.trae.diamantes;
     S.b[i] = null; S.sel = -1; contar('cofres'); SON.cofre(); dibujar(); chispas(i);
@@ -160,6 +161,17 @@ function soltar(de, a) {
     if (B.t === 'obj' && !B.bloq && B.l < maxNivel(B.c)) { S.b[a] = { t: 'obj', c: B.c, l: B.l + 1 }; S.b[de] = null; S.sel = a; SON.une(B.l + 1); dibujar(a); return chispas(a); }
     SON.error(); dibujar(); sacudir(a);
     return aviso(B.t === 'gen' ? 'La gema no sirve con generadores' : B.bloq ? 'Primero hay que liberarlo' : B.t === 'obj' ? 'Ya está en el nivel máximo' : 'Ponla encima de un objeto');
+  }
+  // Tijeras encima de un objeto (v3.28): lo parten en dos del nivel de abajo; el otro sale volando a la casilla libre más cercana
+  // (siempre hay una: la que dejan las tijeras)
+  if (A.t === 'esp' && A.id === 'tijeras' && !(B.t === 'esp' && B.id === A.id)) {
+    if (B.t === 'obj' && !B.bloq && B.l > 1) {
+      S.b[a] = { t: 'obj', c: B.c, l: B.l - 1 }; S.b[de] = null; S.sel = a;
+      const j = vecinaLibre(a); S.b[j] = { t: 'obj', c: B.c, l: B.l - 1 };
+      SON.une(B.l - 1); dibujar(a); chispas(a); return salirVolando(a, j);
+    }
+    SON.error(); dibujar(); sacudir(a);
+    return aviso(B.t === 'gen' ? 'Las tijeras no sirven con generadores' : B.bloq ? 'Primero hay que liberarlo' : B.t === 'obj' ? 'Ya está en el nivel más bajo: no se puede partir' : 'Ponlas encima de un objeto');
   }
   const R = resultadoUnir(A, B);
   if (B.bloq) {

@@ -33,8 +33,12 @@ class Silencioso(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Servidor(socketserver.ThreadingTCPServer):
+    request_queue_size = 128   # con la PC ocupada, la cola de 5 se llenaba y el navegador recibía «conexión rechazada»
+
+
 def servir():
-    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), partial(Silencioso, directory=str(CARPETA)))
+    srv = Servidor(('127.0.0.1', 0), partial(Silencioso, directory=str(CARPETA)))
     srv.handle_error = lambda *a: None  # el navegador a veces corta una descarga al cerrar: no es una falla
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f'http://127.0.0.1:{srv.server_address[1]}/'
@@ -487,6 +491,60 @@ def p_pared(b, url):
     pg.click('#pedidosCafe [data-k="1"]', force=True)
     pg.wait_for_function("() => !enCafe() && senal && senal.k === 1", timeout=15000)
     assert pg.evaluate("() => $('clientes').children[1].classList.contains('senalado') || Date.now() > senal.hasta"), 'no se señaló el cliente'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_tijeras(b, url):
+    """Tijeras (v3.28): encima de un objeto de nivel 2 o más lo parten en dos del nivel de abajo (el otro a la casilla libre más
+    cercana: con el tablero lleno, la que dejan las tijeras); con nivel 1 o generadores no hacen nada y no se gastan. Están en la tienda."""
+    c, pg = abrir(b, url)
+    a_unir(pg)
+    r = pg.evaluate("""() => { S.b = S.b.map(() => null); S.regalos = [];
+      const t = () => ({ t: 'esp', id: 'tijeras' }), cad = Object.keys(CADENAS)[0];
+      S.b[0] = t(); S.b[1] = { t: 'obj', c: cad, l: 3 }; soltar(0, 1);
+      const parte = [S.b[0], S.b[1]].concat(S.b.slice(2)).filter(Boolean).map(o => o.t + o.l).sort();
+      S.b = S.b.map(() => null); S.b[0] = t(); S.b[1] = { t: 'obj', c: cad, l: 1 }; soltar(0, 1);
+      const uno = [S.b[0] && S.b[0].id, S.b[1].l];
+      S.b = S.b.map(() => null); S.b[0] = t(); S.b[1] = { t: 'gen', id: Object.keys(GENERADORES)[0] }; soltar(0, 1);
+      const gen = S.b[0] && S.b[0].id;
+      S.b = S.b.map(() => ({ t: 'obj', c: cad, l: 1 })); S.b[0] = t(); S.b[1] = { t: 'obj', c: cad, l: 5 }; soltar(0, 1);
+      const lleno = [S.b[0].l, S.b[1].l, S.regalos.map(o => o.l)];
+      return { parte, uno, gen, lleno, tienda: TIENDA.some(x => x.id === 'tijeras'), nivel: regalosDeNivel(9).some(x => x.id === 'tijeras') }; }""")
+    assert r == {'parte': ['obj2', 'obj2'], 'uno': ['tijeras', 1], 'gen': 'tijeras', 'lleno': [4, 4, []], 'tienda': True, 'nivel': True}, r
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_muebles_ajuste(b, url):
+    """v3.28: la caja registradora se levanta (antes se contaba a sí misma como «algo encima»), tiene 4 giros y sobre un mostrador mira
+    para donde mira él; las sillas se dibujan más cerca de la mesa que tienen al lado (de frente, de lado o en la esquina; con el
+    respaldo hacia la mesa, no); el cartel de cada terreno se clava en su centro y crece un poco si cae sobre paredes tuyas."""
+    c, pg = abrir(b, url)
+    pg.evaluate(CERRAR)
+    pg.evaluate("""() => { guardar = () => {}; const E = obraNueva(); E.parcelas.push('2,2');
+      for (const [id, u, v, g] of [['mostrador', 10, 18, 1], ['mesa', 12, 19, 0], ['silla', 12, 18, 0], ['silla', 13, 19, 1], ['silla', 13, 20, 3], ['silla', 11, 19, 0], ['silla', 14, 21, 0]])
+        E.cosas.push({ n: E.sig++, id, u, v, g, e: 0 });
+      for (let u = 16; u < 24; u++) { E.paredes[`${u},16,a`] = { c: 'crema' }; E.paredes[`${u},24,a`] = { c: 'crema' }; }
+      for (let v = 16; v < 24; v++) { E.paredes[`24,${v},b`] = { c: 'crema' }; E.paredes[`16,${v},b`] = { c: 'crema' }; }
+      S.monedas = 500; S.obra = E; OBRA.entrar('muebles'); $('panel').classList.remove('ver'); }""")
+    pg.wait_for_timeout(400)
+    r = pg.evaluate("[2, 3, 4, 5, 6, 7].map(n => OBRA.prueba.acerca(n).map(x => Math.round(x * 100)))")
+    # mesa (n 2); silla que la mira de frente: se acerca; de espaldas: no; en la esquina mirándola: en diagonal; de lado: también; lejos: no
+    assert r == [[0, 0], [0, 26], [0, 0], [-20, -20], [26, 0], [0, 0]], r
+    # La caja nueva sale sobre el mostrador mirando como él, y una vez puesta se puede levantar (el mostrador, con ella encima, no)
+    pg.evaluate("() => { const b = document.querySelector('#obraPanel [data-cat=\"barra\"]'); if (b) b.click(); }"); pg.wait_for_timeout(80)
+    pg.click('#obraPanel [data-mu="caja"]'); pg.wait_for_timeout(80); pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(80)
+    r = pg.evaluate("(() => { const k = S.obra.cosas.find(k => k.id === 'caja'); return [k.g, MUEBLES.caja.giros, OBRA.prueba.tieneEncima(k.n), OBRA.prueba.tieneEncima(1)]; })()")
+    assert r == [1, 4, False, True], r
+    # Carteles: el pie del poste en el centro del terreno; los que caen sobre las paredes del terreno comprado, un poquito más grandes
+    pg.evaluate("() => { for (let i = 0; i < 4; i++) document.querySelector('#cafe canvas').dispatchEvent(new WheelEvent('wheel', { deltaY: 200, clientX: 195, clientY: 420, bubbles: true, cancelable: true })); }")   # de lejos
+    pg.wait_for_timeout(300)
+    pg.wait_for_function("OBRA.prueba.letreros().length >= 4 && OBRA.prueba.letreros().every(l => l.h > 40)", timeout=8000)
+    r = pg.evaluate("OBRA.prueba.letreros().map(l => { const [x, y] = OBRA.prueba.centroTerreno(l.k, l.f); return [Math.round(Math.abs(l.x - x)), Math.round(Math.abs(l.y + .4 * l.h - y)), Math.round(l.h)]; })")
+    assert all(dx <= 1 and dy <= 1 for dx, dy, _ in r), f'el cartel no está en el medio de su terreno: {r}'
+    altos = sorted({h for *_, h in r})
+    assert len(altos) == 2 and abs(altos[1] / altos[0] - 1.15) < .03, f'los carteles sobre paredes no crecen (o crecen todos): {r}'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1160,6 +1218,8 @@ PRUEBAS = [
     ('Construir: tarjetas en puertas, pintura y piso; Quitar también quita piso', p_obra_hud),
     ('Puertas y ventanas como muebles: se arrastran de pared, ✓ las pone, 🗑️ las quita', p_puertas),
     ('Tienda: ofertas del día con diamantes', p_ofertas),
+    ('Tijeras: parten un objeto en dos del nivel de abajo', p_tijeras),
+    ('Caja registradora que se levanta y gira, sillas junto a la mesa y carteles en el medio', p_muebles_ajuste),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),

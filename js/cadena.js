@@ -98,6 +98,7 @@ function abrirFicha(o) {
       if (e.une) cuerpo += seccion(`Si unes dos, el siguiente trae ${ESPECIALES[e.une].suelta.usos}:`, ESPECIALES[e.une].suelta.tabla.map(fichaTabla).join(''));
     }
     else if (o.id === 'gema_arcoiris') cuerpo += `<div class="nota">Ponla encima de un objeto y sube un nivel al instante. No sirve con generadores.</div>`;
+    else if (o.id === 'tijeras') cuerpo += `<div class="nota">Ponlas encima de un objeto de nivel 2 o más y lo parten en dos del nivel de abajo. Sirve para completar un pedido que pide uno más chico. No sirven con generadores.</div>`;
     else if (e.trae) cuerpo += seccion('Trae:', [['icono_energia', '⚡', e.trae.energia], ['icono_moneda', '🪙', e.trae.monedas], ['icono_diamante', '💎', e.trae.diamantes]].map(([id, em, n]) => `<div class="paso prod">${pic(id, em)}<b class="pct">${n}x</b></div>`).join(''));
     else cuerpo += `<div class="nota">Toca para recoger ${e.energia ? e.energia + ' ⚡' : e.monedas ? e.monedas + ' ' + monedaT() : e.diamantes + ' 💎'}</div>`;
   }

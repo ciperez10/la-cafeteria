@@ -293,7 +293,7 @@ const OBRA = (() => {
     const libres = asientos.slice().sort((a, b) => a.n - b.n), cabe = (k, q) => k.g < 2 || !!SENTADOS[q - 1].sinSilla;
     for (const { k, id } of fila) {
       const i = SENTADOS.findIndex(x => x.id === id), j = i < 0 ? -1 : libres.findIndex(x => cabe(x, i + 1));
-      if (j >= 0) { const s = libres.splice(j, 1)[0]; sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5, v: s.v + .55, h: 1.4 }); continue; }
+      if (j >= 0) { const s = libres.splice(j, 1)[0], [au, av] = acercaSilla(s); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5 + au, v: s.v + .55 + av, h: 1.4 }); continue; }   // (la silla se dibuja más cerca de su mesa)
       const x = DE_PIE.find(x => x.id === id); if (x) pie.push([x, k]);
     }
     const enc = encargado(), usados = new Set(ids);   // la encargada tampoco se sienta (si es Majo, tampoco llega Majo clienta); nadie en dos sillas
@@ -497,12 +497,32 @@ const OBRA = (() => {
       dFoto(vacia); c.restore();
     }
   }
+  // Las sillas se acercan solas a la mesa que tienen al lado (v3.28, pedido de Majo: «que se vea más natural y no queden a tanta
+  // distancia»): de frente o de lado se corren hacia ella y en una esquina, en diagonal. Solo cambia dónde se dibujan (la silla sigue en
+  // su casilla: la partida no cambia); como se calcula al dibujar, la silla que se arrastra ya se ve donde va a quedar.
+  // Con el respaldo hacia la mesa no se mueve. Primero la mesa a la que mira, después una de lado y por último una en la esquina
+  const ACERCA = { recta: .26, esquina: .2 };
+  function acercaSilla(k) {
+    const [fu, fv] = FRENTE[k.g], esMesa = (a, b) => { const o = ocup[a + ',' + b]; return o && o.normal && MUEBLES[o.normal.id].mesa; };
+    let mejor = null, nota = -1;
+    for (const [du, dv] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const a = k.u + du, b = k.v + dv, mira = fu * du + fv * dv, diag = du && dv;
+      if (mira < 0 || !esMesa(a, b)) continue;
+      if (diag ? (paredEntre(k.u, k.v, a, k.v) || paredEntre(a, k.v, a, b)) && (paredEntre(k.u, k.v, k.u, b) || paredEntre(k.u, b, a, b)) : paredEntre(k.u, k.v, a, b)) continue;
+      const n = diag ? 0 : mira > 0 ? 2 : 1;
+      if (n > nota) { nota = n; mejor = [du, dv, diag]; }
+    }
+    if (!mejor) return [0, 0];
+    const d = mejor[2] ? ACERCA.esquina : ACERCA.recta;
+    return [mejor[0] * d, mejor[1] * d];
+  }
   function dibujarCosa(k) {
     const [du, dv] = huella(k.id, k.g), dib = dFoto, kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
+    if (MUEBLES[k.id].asiento) { const [a, b] = acercaSilla(k); kk.u += a; kk.v += b; }
     const t = brota && brota.n === k.n ? (performance.now() - brota.t0) / 420 : 1;
     if (t >= 1) return dib(kk);
     // Recién puesto (v2.71): sale del piso con un rebote (crece, se pasa un poquito y se asienta), estirándose al subir
-    const [x, y] = P(k.u + du / 2, k.v + dv / 2, kk.h0 + (MUEBLES[k.id].cuelga || 0)), q = t - 1, u = 1 + 3.5 * q * q * q + 2.5 * q * q, s = .55 + .45 * u, e = Math.sin(t * Math.PI) * .09;
+    const [x, y] = P(kk.u + du / 2, kk.v + dv / 2, kk.h0 + (MUEBLES[k.id].cuelga || 0)), q = t - 1, u = 1 + 3.5 * q * q * q + 2.5 * q * q, s = .55 + .45 * u, e = Math.sin(t * Math.PI) * .09;
     c.save(); c.translate(x, y); c.scale(s * (1 - e * .6), s * (1 + e)); c.translate(-x, -y); dib(kk); c.restore(); pedir();
   }
   // El mueble que se acaba de poner o mover: rebota (dibujarCosa) y suelta brillos donde quedó
@@ -746,16 +766,30 @@ const OBRA = (() => {
     c.setTransform(K, 0, 0, K, 0, 0); c.textBaseline = 'middle';
     letreros = [];
     const cartel = imgCartel();
+    // v3.28 (pedido de Majo): el cartel se clava en el medio de su terreno (el pie del poste, al 90 % del dibujo, cae en el centro;
+    // antes lo que caía ahí era el precio y el poste quedaba más abajo). Si se monta sobre las paredes de un terreno tuyo, un poquito
+    // más grande (×1,15) para que se distinga, pero siempre en el medio
+    const paredesAltas = Object.keys(E.paredes).filter(clave => !bajita(clave)).map(clave => golpePared(clave));
+    const sobreParedes = (x0, y0, x1, y1) => {   // el rectángulo del cartel (en el lienzo) toca alguna pared alta
+      const a0 = (x0 - cam.x) / cam.z, b0 = (y0 - cam.y) / cam.z, a1 = (x1 - cam.x) / cam.z, b1 = (y1 - cam.y) / cam.z;
+      return paredesAltas.some(pol => pol.some(([px, py]) => px > a0 && px < a1 && py > b0 && py < b1) ||
+        [[a0, b0], [a1, b0], [a0, b1], [a1, b1], [(a0 + a1) / 2, (b0 + b1) / 2]].some(([px, py]) => dentro(pol, px, py)));
+    };
     for (const [wx, wy, precio, k, f] of etiquetas) {
-      const mon = imgMoneda(), x = wx * cam.z + cam.x, y = wy * cam.z + cam.y;
+      const mon = imgMoneda(), x = wx * cam.z + cam.x, pie = wy * cam.z + cam.y;
       if (cartel && mon) {   // la tabla va del 13 % al 56 % del alto del dibujo y casi de lado a lado; lo escrito ocupa el 70 % del ancho
-        c.font = `700 15px ${letra}`; const tw = c.measureText(precio).width, L = Math.max(64, (tw + 21) / .7), x0 = x - (tw + 21) / 2;
-        c.drawImage(cartel, x - L / 2, y - .343 * L, L, L);
+        c.font = `700 15px ${letra}`; const tw = c.measureText(precio).width, L0 = Math.max(64, (tw + 21) / .7);
+        const e = sobreParedes(x - L0 * .45, pie - L0 * .88, x + L0 * .45, pie) ? 1.15 : 1, L = L0 * e, y = pie - .557 * L;
+        c.save(); c.translate(x, y); c.scale(e, e); c.translate(-x, -y);   // lo escrito crece con el cartel
+        const x0 = x - (tw + 21) / 2;
+        c.drawImage(cartel, x - L0 / 2, y - .343 * L0, L0, L0);
         c.textAlign = 'left'; c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = '#8a4a12'; c.strokeText(precio, x0, y + 1);
         c.fillStyle = '#fff'; c.fillText(precio, x0, y + 1); c.drawImage(mon, x0 + tw + 3, y - 9, 18, 18);
+        c.restore();
         letreros.push({ x, y: y + .157 * L, w: .84 * L, h: L, k, f });
         continue;
       }
+      const y = pie;
       c.font = `600 14px ${letra}`; c.textAlign = 'center';   // sin el dibujo (todavía no llega): la etiqueta de antes
       const txt = `🏷️ ${precio}`, tw = c.measureText(txt).width, w = tw + 18 + (mon ? 22 : c.measureText(' 🪙').width);
       letreros.push({ x, y, w, h: 30, k, f });
@@ -877,7 +911,8 @@ const OBRA = (() => {
     if (!d.encima && celdas(id, u, v, g).some(([a, b]) => tapada(a + .5, b + .5, d.alto * .6, u + du / 2 + v + dv / 2))) return 'Ahí no se vería: lo tapa una pared';
     return '';
   }
-  const tieneEncima = k => E.cosas.some(x => MUEBLES[x.id].encima && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => a === x.u && b === x.v));
+  // (v3.28: lo de encima no se cuenta a sí mismo; antes la caja registradora, una vez puesta, decía «Tiene algo encima» y nunca se movía ni giraba)
+  const tieneEncima = k => !MUEBLES[k.id].encima && E.cosas.some(x => x !== k && MUEBLES[x.id].encima && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => a === x.u && b === x.v));
   const paredPermitida = clave => ladosPared(clave).some(([a, b]) => mia(a, b));
   function paredCruzaMueble(clave) {   // no se levanta una pared por en medio de un mueble
     const [[a, b], [a2, b2]] = ladosPared(clave), o = ocup[a + ',' + b], o2 = ocup[a2 + ',' + b2];
@@ -1006,7 +1041,8 @@ const OBRA = (() => {
         const [wx, wy] = aMundo(x, y); let mejor = null;
         for (const [a, b] of celdas(k.id, k.u, k.v, k.g))
           if (dentro(envoltura(esquinas(a, a + 1, b, b + 1, 0, MUEBLES[k.id].sup)), wx, wy) && (!mejor || a + b > mejor[0] + mejor[1])) mejor = [a, b];
-        if (mejor) { [fant.u, fant.v] = mejor; pedir(); return; }
+        // al pasar a otro mostrador, la caja registradora mira para donde mira él (después se puede girar con ↻)
+        if (mejor) { [fant.u, fant.v] = mejor; if (fant.base !== k.n && MUEBLES[fant.id].giros === 4 && MUEBLES[k.id].giros === 4) fant.g = k.g; fant.base = k.n; pedir(); return; }
       }
     }
     if (MUEBLES[fant.id].pared) {   // lo de pared se pega a la pared que se señala (sin pared, a la del fondo de esa casilla)
@@ -1131,7 +1167,7 @@ const OBRA = (() => {
       const g = golpe(x, y, ['cosa']);
       if (g) {   // tocar un mueble ya puesto: se levanta para moverlo, con su anillo de botones (si tiene algo encima, solo se marca)
         const k = porN[g.ref]; SON.toc();
-        if (tieneEncima(k)) sel = g.ref; else { sel = null; fant = { id: k.id, g: k.g, e: k.e || 0, u: k.u, v: k.v, n: k.n }; }
+        if (tieneEncima(k)) sel = g.ref; else { sel = null; fant = { id: k.id, g: k.g, e: k.e || 0, u: k.u, v: k.v, n: k.n, base: ((ocup[k.u + ',' + k.v] || {}).normal || {}).n }; }   // base: sobre qué está (conserva su giro)
         pintarPanel(); pedir(); return;
       }
       const gp = golpe(x, y, ['pared']), wp = gp && E.paredes[gp.ref];
@@ -1344,6 +1380,8 @@ const OBRA = (() => {
       if (d < md) { md = d; mejor = [u, v, g]; }
     }
     if (mejor) [f.u, f.v, f.g] = mejor;
+    const b = MUEBLES[f.id].encima && (ocup[f.u + ',' + f.v] || {}).normal;   // la caja nueva sobre un mostrador mira para donde mira él
+    if (b && MUEBLES[f.id].giros === 4 && MUEBLES[b.id].giros === 4) { f.g = b.g; f.base = b.n; }
     pedir();
   }
   function siguienteGiro(id, u, v, g, n) {
@@ -1506,7 +1544,8 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { perro: () => perro && { u: perro.u, v: perro.v }, colocando: () => colocando, sitio: k => sitios[k] || null, casillaEn: (u, v) => { const [px, py] = P(u + .5, v + .5); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, tipoEn: (x, y) => { const g = golpe(x, y, ['perro', 'cosa', 'pared']); return g && g.tipo; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
+    prueba: { acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
+      perro: () => perro && { u: perro.u, v: perro.v }, colocando: () => colocando, sitio: k => sitios[k] || null, casillaEn: (u, v) => { const [px, py] = P(u + .5, v + .5); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, tipoEn: (x, y) => { const g = golpe(x, y, ['perro', 'cosa', 'pared']); return g && g.tipo; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };
 })();
 // Nombres de antes (los usan otros archivos y las pruebas)

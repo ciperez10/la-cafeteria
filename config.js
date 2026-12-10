@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.27 · 9 dic 2026';
+const VERSION = '3.28 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -218,6 +218,9 @@ const ESPECIALES = {
   cofre_adivino_2: { nombre: 'Cofre adivino plateado', emo: '🎁', adivino: { usos: 8, niveles: [2, 3] } },
   // Gema arcoíris: encima de un objeto lo sube un nivel al instante (no sirve con generadores)
   gema_arcoiris: { nombre: 'Gema arcoíris', emo: '🔮' },
+  // Tijeras (v3.28, pedido de Majo; idea de otros juegos, diseño propio): encima de un objeto de nivel 2 o más lo parte en dos del nivel
+  // de abajo (el otro va a la casilla libre más cercana). No sirve con generadores. Sin dibujo todavía: ✂️
+  tijeras: { nombre: 'Tijeras', emo: '✂️' },
   // Diamantes sueltos: se tocan para recoger o se unen dos iguales (se dibujan en burbuja, como la energía)
   diamante_1: { nombre: 'Un diamante',         emo: '💎', diamantes: 1, une: 'diamante_2' },
   diamante_2: { nombre: 'Par de diamantes',    emo: '💎', diamantes: 2, une: 'diamante_3' },
@@ -274,7 +277,7 @@ const TERRENO_PRECIO = 800, TERRENO_SUBE = 700;
 // para que lo que ya estaba puesto conserve un color parecido al de antes (la partida guarda el número del color, no el nombre)
 const MUEBLES = {
   mostrador: { nombre: 'Mostrador', precio: 50, tam: [2, 1], giros: 4, sup: 1.05, foto: 'barra', tonos: ['madera', 'verde', 'blanco'], encanto: 1, alto: 1.05 },
-  caja: { nombre: 'Caja registradora', precio: 30, tam: [1, 1], giros: 1, encima: 1, encanto: 0, alto: .33, foto: 'caja', tonos: ['menta', 'laton', 'negra'] },
+  caja: { nombre: 'Caja registradora', precio: 30, tam: [1, 1], giros: 4, encima: 1, encanto: 0, alto: .33, foto: 'caja', tonos: ['menta', 'laton', 'negra'] },
   cafetera: { nombre: 'Cafetera', precio: 60, tam: [1, 1], giros: 1, encima: 1, encanto: 1, alto: .4, foto: 'cafetera' },
   mesa: { nombre: 'Mesa redonda', precio: 30, tam: [1, 1], giros: 1, sup: .77, foto: 'mesa_redonda', tonos: ['blanca', 'nogal', 'verde'], mesa: 1, encanto: 1, alto: .8 },
   mesa_cuadrada: { nombre: 'Mesa cuadrada', precio: 35, tam: [1, 1], giros: 1, sup: .78, foto: 'mesa', tonos: ['nogal', 'blanca', 'verde'], mesa: 1, encanto: 1, alto: .8 },
@@ -406,7 +409,7 @@ const cadenasDe = k => [...new Set(GEN_UNE[k].da.map(s => s.split('_')[0]))];
 const cadenasAbiertas = () => [...new Set(tiposAbiertos().flatMap(cadenasDe))].filter(c => CADENAS[c]);
 // Regalos de cada nivel nuevo (van a la caja de regalos; la energía se suma directo)
 function regalosDeNivel(nv, dar = false) {
-  // Más reto (v2.39): un cofre y una pieza por nivel; el cofre regalo cada 2 niveles, el adivino cada 4 y la gema cada 5
+  // Más reto (v2.39): un cofre y una pieza por nivel; el cofre regalo cada 2 niveles, el adivino cada 4, la gema cada 5 y las tijeras cada 6
   const r = [{ t: 'esp', id: nv < 4 ? 'cofre_1' : nv < 8 ? 'cofre_2' : 'cofre_3' }];
   if (nv % 2 === 0) r.unshift({ t: 'esp', id: 'regalo_1' });
   // Generador nuevo en los niveles de GEN_DESDE; si no, una pieza de uno de los que ya tiene (más grande mientras más nivel)
@@ -415,6 +418,7 @@ function regalosDeNivel(nv, dar = false) {
   else { const ab = Object.keys(GEN_DESDE).filter(k => GEN_DESDE[k] <= nv); r.push({ t: 'gen', id: ab[nv % ab.length] + '_' + (nv < 3 ? 1 : nv < 8 ? 2 : nv < 14 ? 3 : 4) }); }
   if (nv % 4 === 0) r.push({ t: 'esp', id: nv < 8 ? 'cofre_adivino_1' : 'cofre_adivino_2' });
   if (nv % 5 === 0) r.push({ t: 'esp', id: 'gema_arcoiris' });
+  if (nv % 6 === 3) r.push({ t: 'esp', id: 'tijeras' });   // v3.28: las tijeras en los niveles 3, 9, 15…
   return r;
 }
 const CLIENTES = [
@@ -480,6 +484,7 @@ const TIENDA = [
   { id: 'cofre_3', diamantes: 15 },
   { id: 'cofre_adivino_1', diamantes: 6 },
   { id: 'gema_arcoiris', diamantes: 10 },
+  { id: 'tijeras', diamantes: 8 },
   // Uno gratis al día, el de energía una vez al día, y los dos grandes cuando quiera
   { id: 'cofre_sencillo', gratis: true, porDia: 1 },
   { id: 'cofre_energia', diamantes: 10, porDia: 1 },
