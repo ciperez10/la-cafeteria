@@ -184,7 +184,10 @@ function leerPartida(texto) {
     }
     // Formato 7 (v3.13): el perrito (S.mascota). Empieza sin perrito: se adopta la primera vez que se abre su Tamagotchi
     if (g.formato < 7 && g.mascota === undefined) g.mascota = null;
-    // if (g.formato < 8) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 8 (v3.19): la perrita ya no crece y tiene tres barras (comida, higiene, felicidad), popó, racha y tienda.
+    // Se queda con su nombre; la pancita pasa a comida y el cariño a felicidad; la higiene empieza casi llena. Le llega su Bolsa de croquetas
+    if (g.formato < 8 && g.mascota) { g.mascota = perritaNueva(g.mascota.nombre, g.mascota.pancita, g.mascota.carino, g.mascota.nace); darCroquetas(g); }
+    // if (g.formato < 9) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;
