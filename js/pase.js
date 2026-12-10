@@ -36,7 +36,9 @@ function cobrarPase(ns, rect) {
   ns.forEach(n => { if (P.cob.includes(n) || n > escalonPase()) return; P.cob.push(n); darPremio(PASE[n - 1]);
     Object.entries(PASE[n - 1]).forEach(([k, v]) => { if (typeof v === 'number') r[k] = (r[k] || 0) + v; else if (k === 'id') r.id = r.id ? r.id : v; else r[k] = v; }); });
   SON.monedas(); dibujar(); abrirPase(); if (rect) chispas(-1, rect);
-  aviso(`¡Premio del pase! ${iconoT('ticket')}<br>${textoPremio(r)}${ns.length > 1 ? '<br><small>Los cofres están en tu caja de regalos 🎁</small>' : ''}`);
+  // v3.29: energía, monedas y diamantes vuelan a su contador; el aviso solo con lo demás (gotas, cofres, hora feliz)
+  const resto = premioVuela(r, rect);
+  if (resto) aviso(`¡Premio del pase! ${iconoT('ticket')}<br>${resto}${r.id ? '<br>Los cofres están en tu caja de regalos 🎁' : ''}`);
 }
 $('panel').addEventListener('click', e => {
   const a = e.target.closest('[data-pase]'); if (a) return cobrarPase([+a.dataset.pase], a.getBoundingClientRect());

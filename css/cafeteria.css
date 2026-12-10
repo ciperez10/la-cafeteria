@@ -101,7 +101,8 @@ html.tableta #paredesBtn{width:52px;height:52px}
 #anillo .color i{position:absolute;left:50%;bottom:-11px;translate:-50% 0;font-style:normal;font-size:10px;line-height:14px;background:#fff;color:var(--tinta);border-radius:7px;padding:0 4px;box-shadow:0 1px 2px #0003}
 #anillo .quita{background:linear-gradient(#ff8f7c,#e0503c);box-shadow:0 3px 0 #a8321f;font-size:19px}
 /* Los avisos en construir salen arriba, debajo de los botones de arriba y más chiquitos: no tapan el mueble ni su anillo */
-#app.obra #aviso{top:calc(var(--bajoBarra,64px) + 50px);transform:translate(-50%,0);font-size:14px;padding:6px 14px;border-radius:14px;width:max-content;max-width:80%}
+#app.obra #aviso{top:calc(var(--bajoBarra,64px) + 50px);translate:-50% 0;padding:6px 14px 7px;border-radius:14px;max-width:80%}
+#app.obra #aviso b{font-size:14px}#app.obra #aviso small{font-size:12px;margin-top:1px}
 #anillo .gira{background:linear-gradient(#5ee0d0,var(--turq));box-shadow:0 3px 0 #12786e;font-size:25px}
 /* v3.14: ponerlo y girarlo son botones dibujados en 3D (sin el círculo de color detrás); paleta y papelera van dentro de su círculo */
 #anillo .si,#anillo .gira{background:none;border:0;box-shadow:none}

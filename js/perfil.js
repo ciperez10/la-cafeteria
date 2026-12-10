@@ -65,7 +65,7 @@ function abrirSesion() {
 $('avatar').addEventListener('click', () => { borrador = null; abrirPerfil(); });
 $('panel').addEventListener('input', e => { if (e.target.id === 'nombreP' && borrador) borrador.nombre = e.target.value; });
 $('panel').addEventListener('click', e => {
-  const c = e.target.closest('.compra'); if (c) return c.dataset.o != null ? comprarOferta(+c.dataset.o) : comprar(+c.dataset.i);
+  const c = e.target.closest('.compra'); if (c) return c.dataset.o != null ? comprarOferta(+c.dataset.o) : comprar(+c.dataset.i, c.getBoundingClientRect());
   if (!borrador || !$('panel').querySelector('.perfil, .sesionV')) return;
   if (e.target.closest('.sesionV .cerrar')) return abrirPerfil();  // la ✕ de la sesión vuelve al perfil
   const av = e.target.closest('[data-av]'), mc = e.target.closest('[data-mc]'), a = e.target.closest('[data-p]')?.dataset.p;

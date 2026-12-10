@@ -21,6 +21,13 @@ const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.ener
 const tiposPremio = r => [r.energia && 'energia', r.monedas && 'monedas', r.diamantes && 'diamantes', r.gotas && 'gotas', r.id && 'regalo', r.feliz && 'feliz'].filter(Boolean);
 const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} ${monedaT()}`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} ${iconoT('gota')}`,
   r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.feliz && `hora feliz ${iconoT('confeti')}`].filter(Boolean).join(' · ');
+// v3.29 (Majo: «feos esos carteles de más 25»): lo que tiene contador arriba (energía, monedas, diamantes) vuela desde rect con su «+N»
+// (recursoVuela). Devuelve el texto de lo demás (gotas, cofres, hora feliz) para el aviso, '' si no queda nada. Sin rect, todo en texto
+function premioVuela(r, rect) {
+  if (!rect) return textoPremio(r);
+  for (const t in RECURSO) recursoVuela(t, r[t], rect);
+  return textoPremio({ ...r, energia: 0, monedas: 0, diamantes: 0 });
+}
 // Un aviso que espera a que se vaya el que está en pantalla
 const avisoLuego = (t, son) => setTimeout(() => { aviso(t); son && son(); }, Math.max(0, avisoHasta - Date.now()) + 150);
 
@@ -140,16 +147,17 @@ function revisarLogros(g, callado) {
   return { n, d };
 }
 function sumarLogro(cuenta) { if (!S.logros) return; S.logros[cuenta] = (S.logros[cuenta] || 0) + 1; revisarLogros(S); }
-// El letrerito baja desde arriba, se queda un rato y sube; los diamantes vuelan a su contador (ya están sumados). Uno detrás de otro
+// El letrerito baja desde arriba, se queda un rato y sube; los diamantes vuelan a su contador (ya están sumados). Uno detrás de otro.
+// v3.29: también lo usa la partida que se puso al día al abrir (letreroPartida, sin diamantes): ico es lo que va en el círculo
 const filaLogros = [];
-function letreroLogro(texto, diamantes, titulo = '¡Logro cumplido!') {
-  filaLogros.push({ texto, diamantes, titulo });
+function letreroLogro(texto, diamantes, titulo = '¡Logro cumplido!', ico = icono('copa')) {
+  filaLogros.push({ texto, diamantes, titulo, ico });
   if (filaLogros.length === 1) siguienteLogro();
 }
 function siguienteLogro() {
   const x = filaLogros[0]; if (!x) return;
   const el = document.createElement('div'); el.className = 'logro';
-  el.innerHTML = `<span class="copa">${icono('copa')}</span><span class="tx"><small>${x.titulo}</small>${x.texto}</span><span class="dm">+${x.diamantes}${pic('icono_diamante', '💎')}</span>`;
+  el.innerHTML = `<span class="copa">${x.ico}</span><span class="tx"><small>${x.titulo}</small>${x.texto}</span>${x.diamantes ? `<span class="dm">+${x.diamantes}${pic('icono_diamante', '💎')}</span>` : ''}`;
   $('app').appendChild(el); SON.une();
   setTimeout(() => {
     const ico = $('icoDiamante'), dm = el.querySelector('.dm .pic');
@@ -196,9 +204,15 @@ $('panel').addEventListener('click', e => {
   const c = e.target.closest('[data-meta]');
   if (c) {
     const x = metasDeHoy().lista[+c.dataset.meta]; if (!x || x.cobrada || x.n < x.meta) return;
-    const r = c.getBoundingClientRect();
-    x.cobrada = true; darPremio(METAS[x.t].premio); SON.monedas(); dibujar(); abrirMetas(); chispas(-1, r);
-    return aviso(`⭐ ${estrellasMetas()}/5<br>${textoPremio(METAS[x.t].premio)}`);
+    const r = c.getBoundingClientRect(), pr = METAS[x.t].premio;
+    x.cobrada = true; darPremio(pr); SON.monedas(); dibujar(); abrirMetas(); chispas(-1, r);
+    // v3.29 (Majo: «feos esos carteles de más 25»): el premio vuela a su contador y la estrella nueva se prende en la fila
+    // con un giro (antes salía el aviso «⭐ 3/5 +25»)
+    premioVuela(pr, r);
+    const on = $('panel').querySelectorAll('.estrellas5 .on'), nueva = on[on.length - 1];
+    if (nueva) { nueva.animate([{ scale: '0', rotate: '-140deg' }, { scale: '1.45', rotate: '12deg', offset: .65 }, { scale: '1', rotate: '0deg' }], { duration: 560, easing: 'ease-out' });
+      chispas(-1, nueva.getBoundingClientRect()); }
+    return;
   }
   const f = e.target.closest('[data-cofre]');
   if (f) {

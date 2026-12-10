@@ -257,8 +257,9 @@ function recogerMini(i) {
 // La segunda colección completa: la Concha con perla se cambia por su premio
 function perlaLista(i) {
   const M = S.mini, o = M.b[i]; if (!o || o.c !== 'concha' || o.l < MINI_CONCHAS.length) return;
+  const rc = mcEl(i)?.getBoundingClientRect();   // v3.29: los diamantes vuelan desde la concha; en el aviso queda el cofre
   M.b[i] = null; M.perla = true; darPremio(MINI_PERLA); SON.cofre(); guardar(); dibujar();
-  aviso(`¡Concha con perla! 🐚<br>${textoPremio(MINI_PERLA)}`);
+  aviso(`¡Concha con perla! 🐚<br>${premioVuela(MINI_PERLA, rc)}`);
   abrirMini();
 }
 function faseLista() {
@@ -301,7 +302,9 @@ function cobrarLibroMini(ids, rect) {
     if (!o || !M.vistos.includes(id) || M.cob.includes(id)) return;
     M.cob.push(id); const p = MINI_LIBRO(o.c, o.l); darPremio(p); Object.entries(p).forEach(([k, v]) => r[k] = (r[k] || 0) + v); });
   SON.monedas(); guardar(); dibujar(); abrirLibroMini(); if (rect) chispas(-1, rect);
-  if (Object.keys(r).length) aviso(`¡Premio del libro! ${iconoT('libro')}<br>${textoPremio(r)}`);
+  // v3.29: el premio vuela a su contador; el aviso solo si queda algo que no vuela (o no se sabe desde dónde)
+  const resto = Object.keys(r).length ? premioVuela(r, rect) : '';
+  if (resto) aviso(`¡Premio del libro! ${iconoT('libro')}<br>${resto}`);
 }
 $('panel').addEventListener('click', e => {
   const c = e.target.closest('[data-mcob]'); if (c) return cobrarLibroMini([c.dataset.mcob], c.getBoundingClientRect());

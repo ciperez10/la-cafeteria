@@ -122,7 +122,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) revi
   // Regalo del día (si es el primer rato de hoy)
   setTimeout(revisarRacha, 300); setTimeout(logrosAtrasados, 1200);
   bajarNube();
-  { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => aviso(m), 900); }
+  { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => letreroPartida(m), 900); }
 })();
 // Al volver a la app (otro día o después de un rato): regalo del día, metas nuevas y la energía al día
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('carga')) { revisarRacha(); dibujar(); } });

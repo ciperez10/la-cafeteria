@@ -46,8 +46,12 @@
 #vender .pic{width:20px;height:20px;font-size:18px;flex:0 0 auto}
 #vender b{font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 0 #1d65a8}
 
-#aviso{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#0e5866ee;border:3px solid #fff;color:#fff;padding:10px 18px;border-radius:16px;font-weight:600;font-size:16px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:85%;box-shadow:0 6px 16px #0005}
-#aviso.ver{opacity:1}
+/* Avisos (v3.29, Majo: «se ven feos»; antes, cuadro verde azulado con borde blanco): tarjeta crema con borde dorado, como el letrero
+   de los logros. Título en café y lo demás más chiquito. Entra con un saltito (al irse se achica sin rebotar) */
+#aviso{position:absolute;left:50%;top:42%;translate:-50% -50%;z-index:60;width:max-content;max-width:85%;box-sizing:border-box;padding:9px 18px 10px;border-radius:18px;background:linear-gradient(#fffaf0,#ffefcf);border:3px solid #f2b632;box-shadow:0 4px 0 #c98a1b,0 10px 22px #0005;color:var(--tinta);text-align:center;line-height:1.2;pointer-events:none;opacity:0;scale:.85;transition:opacity .2s,scale .2s ease-in}
+#aviso.ver{opacity:1;scale:1;transition:opacity .15s,scale .32s cubic-bezier(.3,1.6,.5,1)}
+#aviso b{display:block;font-size:17px;font-weight:700}
+#aviso small{display:block;margin-top:3px;font-size:14px;font-weight:600;color:#8a5a2e}
 /* Deshacer la venta: aparece encima de la barra de abajo unos segundos */
 #deshacer{position:absolute;left:50%;bottom:calc(92px + max(0px, env(safe-area-inset-bottom) - 10px));transform:translate(-50%,12px);display:flex;align-items:center;gap:10px;background:#0e5866ee;border:3px solid #fff;border-radius:16px;padding:6px 6px 6px 14px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px #0005;z-index:45;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #deshacer.ver{opacity:1;pointer-events:auto;transform:translate(-50%,0)}

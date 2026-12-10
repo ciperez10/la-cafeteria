@@ -52,13 +52,13 @@ function abrirTienda() {
     <div class="nota">El cofre sencillo es gratis una vez al día y el de energía se puede comprar una vez al día. La energía sube de precio con cada compra; mañana vuelve a su precio normal. Los diamantes se ganan con pedidos de nivel alto, tareas, metas del día ★ y el regalo diario.</div></div>`;
   $('panel').classList.add('ver');
 }
-function comprar(i) {
+function comprar(i, r) {
   const a = precioTienda(i), tiene = a.gratis || (a.monedas ? S.monedas >= a.monedas : S.diamantes >= a.diamantes);
   if (yaHoy(a, i)) { SON.error(); return aviso('Ya lo tomaste hoy<br>Vuelve mañana'); }
   if (!tiene) { SON.error(); return aviso(a.monedas ? 'Te faltan monedas<br>Las ganas sirviendo pedidos' : 'Te faltan diamantes<br>Sirve pedidos de nivel alto 💎'); }
   if (a.monedas) S.monedas -= a.monedas; else if (a.diamantes) S.diamantes -= a.diamantes;
   if (a.escalera || a.porDia) S.compras[i] = (S.compras[i] || 0) + 1;
-  if (a.energia) { S.energia += a.energia; aviso(`+${a.energia} ⚡`); }
+  if (a.energia) { S.energia += a.energia; recursoVuela('energia', a.energia, r); }  // v3.29: vuela desde el botón (antes, el aviso «+25 ⚡»)
   else { S.regalos.push({ t: 'esp', id: a.id }); aviso('¡Comprado!<br>Está en tu caja de regalos 🎁'); }
   SON.une(); dibujar();
   if ($('panel').querySelector('.sinE')) $('panel').classList.remove('ver'); else abrirTienda();

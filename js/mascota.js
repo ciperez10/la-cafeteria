@@ -142,15 +142,16 @@ function revisarRegalo() {
   m.regalo = (ps.find(x => (r -= x.p) < 0) || ps[0]).premio; m.regaloT = Date.now();
   avisoLuego(`¡${m.nombre} te dejó un regalo en la cafetería! 🎁`, () => SON.cofre()); OBRA.pedir && OBRA.pedir();
 }
-function abrirRegaloPerro() {
+function abrirRegaloPerro(rect) {   // rect: dónde se tocó en la cafetería (v3.29: de ahí vuela el premio)
   const m = S.mascota; if (!m || !m.regalo) return;
   const p = m.regalo; m.regalo = null; darPremio(p); guardar(); dibujarBarra(); SON.cofre();
   // En su cuarto el regalo se abre (crece y se apaga, con brillitos) en vez de desaparecer de golpe
   const g = $('panel').classList.contains('ver') && cuartoP()?.querySelector('.regaloC');
-  if (g) { const r = g.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, va = document.createElement('i'); va.className = 'chispaP regaloVa';
+  if (g) { const r = g.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, va = document.createElement('i'); va.className = 'chispaP regaloVa'; rect = r;
     va.style.cssText = `left:${cx}px;top:${cy}px;width:${r.width}px;height:${r.height}px`; va.innerHTML = g.querySelector('.pic').outerHTML;
     document.body.appendChild(va); setTimeout(() => va.remove(), 600); chispasP(cx, cy, 10, 'brillo', '✨', 50); }
-  aviso(`¡Regalo de ${m.nombre}! 🎁<br>${textoPremio(p)}`); refrescarPerro(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir();
+  const resto = premioVuela(p, rect);   // v3.29: el premio vuela a su contador (antes: «¡Regalo de Nani! +40»)
+  aviso(`¡Regalo de ${m.nombre}! 🎁${resto ? `<br>${resto}` : ''}`); refrescarPerro(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir();
 }
 
 

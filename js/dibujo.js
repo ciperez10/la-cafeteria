@@ -1,7 +1,14 @@
 // La Cafetería · dibujar la pantalla del tablero (dibujar(), barra, casillas, clientes) y la guía.
 // ---------- Dibujo ----------
 let tAviso, avisoHasta = 0;
-function aviso(t) { const a = $('aviso'); a.innerHTML = String(t).replace(/🪙/g, monedaT); a.classList.add('ver'); clearTimeout(tAviso); avisoHasta = Date.now() + 1600; tAviso = setTimeout(() => a.classList.remove('ver'), 1600); }
+// v3.29 (Majo: «se ven feos esos carteles»): tarjeta crema con borde dorado, como el letrero de los logros (css/tablero.css).
+// El primer renglón es el título y lo demás va más chiquito debajo. Entra con un saltito; si llega otro mientras se ve, solo late
+function aviso(t) {
+  const a = $('aviso'), [tit, ...mas] = String(t).replace(/🪙/g, monedaT).split('<br>'), yaSeVe = a.classList.contains('ver');
+  a.innerHTML = `<b>${tit}</b>${mas.length ? `<small>${mas.join('<br>')}</small>` : ''}`; a.classList.add('ver');
+  if (yaSeVe) a.animate([{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], { duration: 240, easing: 'ease-out' });
+  clearTimeout(tAviso); avisoHasta = Date.now() + 1600; tAviso = setTimeout(() => a.classList.remove('ver'), 1600);
+}
 // Fase de una animación infinita según el reloj, para que no salte al redibujar
 const fase = (dur, desfase = 0) => ((Date.now() / 1000 + desfase) % dur).toFixed(2);
 // Lo que va volando a la barra de arriba y todavía no se suma al contador (se suma a medida que llega)
@@ -173,7 +180,7 @@ function dibujar(animar = -1) {
     const q = p ? p.q : saliendo[k], cl = CLIENTES[q];
     if (!cl) return `<div class="cliente vacio"><div class="cara">${pic('christian', '👤')}</div><div class="bandeja"><div class="espera">Ya viene alguien</div></div></div>`;
     const cara = `<div class="cara${cl.voltear ? ' voltear' : ''}" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${pic(cl.id, cl.emo)}</div>`;
-    if (!p) return `<div class="cliente sale">${cara}<div class="bandeja"></div></div>`;
+    if (!p) return `<div class="cliente sale">${cara}${agradece[k] ? `<div class="dice">${agradece[k]}</div>` : ''}<div class="bandeja"></div></div>`;
     const lg = llegadas[k] && Date.now() - llegadas[k].desde < 2600 ? llegadas[k] : null;
     const llega = lg ? ` llega" style="--t:${((lg.desde - Date.now()) / 1000).toFixed(2)}s` : '';
     pedidosAbiertos.push(p);

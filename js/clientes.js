@@ -4,6 +4,9 @@
 const clientesEnFila = (nv = S.nivel) => FILA_POR_NIVEL.filter(x => nv >= x.desde).pop().n;
 // Puesto → cliente que acaba de recibir su pedido y se está yendo (salta de alegría y baja)
 const saliendo = {};
+// v3.29 (Majo: «feos esos carteles de más 25»): al irse, el servido lo dice en su globito, como al llegar (antes salía el aviso
+// «¡Gracias! +25»; las monedas, la experiencia y lo demás ya vuelan a su contador)
+const agradece = {}, GRACIAS = ['¡Gracias!', '¡Qué rico!', '¡Delicioso!', '¡Riquísimo!', '¡Volveré!'];
 // Quién llega: alguien que no esté ya en la fila ni se esté yendo (nunca la encargada, v3.01)
 function quienLlega() {
   const fuera = fueraDeLaFila(), estan = new Set([...S.pedidos.filter(Boolean).map(p => p.q), ...Object.values(saliendo)]);
@@ -54,12 +57,15 @@ function servir(k) {
       for (let n = 0; n < Math.min(5, p.diamantes); n++) vuela(pic('icono_diamante', '💎'), band, dd, { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 560, retraso: 520 + n * 90 }).then(() => saltaPill($('icoDiamante'))); } }
   S.monedas += p.monedas; S.diamantes += p.diamantes || 0;
   // Propina sorpresa (PROPINA_PROB): no se sabe cuándo llega, por eso da gusto
-  let propina = '';
+  // v3.29: vuela a su contador (la energía, a la caja de regalos) y el cliente lo dice en su globito
+  let propina = false;
   if (Math.random() < PROPINA_PROB) {
-    const t = azar(1, 3);
-    if (t === 1) { S.monedas += p.monedas; propina = `<br>¡Propina sorpresa! +${p.monedas} ${monedaT()}`; }
-    else if (t === 2) { S.regalos.push({ t: 'esp', id: 'energia_2' }); propina = '<br>¡Propina sorpresa! ⚡ en tus regalos'; }
-    else { S.diamantes += 1; propina = '<br>¡Propina sorpresa! +1 💎'; }
+    const t = azar(1, 3); propina = true;
+    if (t === 1) { S.monedas += p.monedas; recursoVuela('monedas', p.monedas, band); }
+    else if (t === 2) { S.regalos.push({ t: 'esp', id: 'energia_2' });
+      setTimeout(() => { const g = $('regalos'), rg = g.getBoundingClientRect(); if (band && rg.width) vuela(picDe({ t: 'esp', id: 'energia_2' }), band, rg, { tam: 34, arco: 60, dur: 620 })
+        .then(() => g.animate([{ scale: '1' }, { scale: '1.2' }, { scale: '1' }], { duration: 240, easing: 'ease-out' })); }, 450); }
+    else { S.diamantes += 1; recursoVuela('diamantes', 1, band); }
     setTimeout(SON.sorpresa, 500);
   }
   // Hora feliz: cada cosa del pedido da energía extra (vuela al contador de energía)
@@ -74,13 +80,13 @@ function servir(k) {
   // Reseñas 😊: vuelan al botón de la carita y llenan la ronda
   const res = S.nivel >= RESENA_DESDE ? p.resenas || 0 : 0;
   if (res) sumarResenas(res, band);
-  S.pedidos[k] = null; saliendo[k] = p.q;
-  SON.sirve(); aviso(`¡Gracias! +${p.monedas} ${monedaT()}${p.diamantes ? ` +${p.diamantes} 💎` : ''}${extraE ? ` +${extraE} ⚡` : ''}${gotas ? ` +${gotas} ${iconoT('gota')}` : ''}${res ? ` +${res} 😊` : ''}${propina}`);
+  S.pedidos[k] = null; saliendo[k] = p.q; agradece[k] = propina ? '¡Propina sorpresa!' : GRACIAS[azar(0, GRACIAS.length - 1)];
+  SON.sirve();
   contar('servir'); contar('monedas', p.monedas); sumarLogro('pedidos');
   sumarXP(p.xp);
   guia('sirve');
   // El que se fue deja el puesto libre un ratito y llega otra persona
-  setTimeout(() => { if (!S.pedidos[k] && k < S.pedidos.length) { S.pedidos[k] = nuevoPedido(); llegada(k); } delete saliendo[k]; dibujar(); }, 1800);
+  setTimeout(() => { if (!S.pedidos[k] && k < S.pedidos.length) { S.pedidos[k] = nuevoPedido(); llegada(k); } delete saliendo[k]; delete agradece[k]; dibujar(); }, 1800);
   dibujar();
 }
 

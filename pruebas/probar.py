@@ -8,6 +8,7 @@ Cada prueba dice OK o FALLA. Al final, si algo falló, termina con error (así G
 Las capturas quedan en pruebas/capturas/ para mirarlas (no se publican).
 """
 import http.server
+import math
 import random
 import re
 import socketserver
@@ -436,6 +437,49 @@ def p_logros(b, url):
     c.close()
 
 
+def p_avisos(b, url):
+    """Avisos (v3.29, Majo: «feos esos carteles de más 25»): tarjeta crema con título y renglones chiquitos; los premios de las metas
+    y la tienda vuelan a su contador en vez del aviso «+25»; el servido da las gracias en su globito; al abrir con la partida traída
+    de la nube baja el letrerito de arriba con la foto del perfil (antes, un aviso con la nube ☁️ que parecía el clima)."""
+    c, pg = abrir(b, url, TELEFONO)
+    a_unir(pg)
+    r = pg.evaluate("""() => { aviso('Hola<br>uno<br>dos'); const a = $('aviso');
+        return [a.querySelector('b').textContent, a.querySelector('small').innerHTML, getComputedStyle(a).borderTopColor, a.classList.contains('ver')]; }""")
+    assert r == ['Hola', 'uno<br>dos', 'rgb(242, 182, 50)', True], r
+    pg.wait_for_timeout(1900)
+    assert not pg.evaluate("$('aviso').classList.contains('ver')"), 'el aviso no se va'
+    # Metas: el premio vuela con su «+N», la estrella nueva se prende y no sale aviso
+    r = pg.evaluate("""() => { const x = metasDeHoy().lista[0]; x.n = x.meta; x.cobrada = false; abrirMetas(); const est = estrellasMetas();
+        $('panel').querySelector('[data-meta="0"]').click();
+        return [document.querySelectorAll('.vuela.recurso').length > 0, (document.querySelector('.masN') || {}).textContent || '', estrellasMetas() - est,
+          $('panel').querySelectorAll('.estrellas5 .on').length === estrellasMetas(), $('aviso').classList.contains('ver')]; }""")
+    assert r[0] and r[1].startswith('+') and r[2:] == [1, True, False], r
+    # Tienda: la energía comprada vuela desde su botón
+    r = pg.evaluate("""() => { S.diamantes = 999; S.monedas = 9999; abrirTienda(); const b = $('panel').querySelector('.compra[data-i="0"]'), e = S.energia,
+        n = document.querySelectorAll('.vuela.recurso').length; b.click();
+        return [S.energia > e, document.querySelectorAll('.vuela.recurso').length > n, $('aviso').classList.contains('ver')]; }""")
+    assert r == [True, True, False], r
+    # Lo que no tiene contador arriba (gotas, cofres) queda para el aviso; sin desde dónde volar, todo en texto
+    r = pg.evaluate("""() => { const rc = $('tarjMetas').getBoundingClientRect(); return [premioVuela({ diamantes: 1, gotas: 3 }, rc), premioVuela({ monedas: 5 }, rc), premioVuela({ monedas: 5 })]; }""")
+    assert r[0].startswith('+3 ') and r[1] == '' and r[2].startswith('+5 '), r
+    # Servir: sin aviso; el cliente da las gracias en su globito mientras se va
+    r = pg.evaluate("""() => { $('panel').classList.remove('ver'); S.pedidos = S.pedidos.map(() => nuevoPedido()); dibujar(); const p = S.pedidos[0];
+        p.items.forEach(it => { const i = S.b.findIndex(o => !o); S.b[i] = { t: 'obj', c: it.c, l: it.l }; });
+        $('aviso').classList.remove('ver'); servir(0); const el = $('clientes').children[0], d = el.querySelector('.dice');
+        return [!!d && [...GRACIAS, '¡Propina sorpresa!'].includes(d.textContent), el.classList.contains('sale'), $('aviso').classList.contains('ver')]; }""")
+    assert r == [True, True, False], r
+    pg.wait_for_timeout(2000)
+    assert pg.evaluate("() => !$('clientes').children[0].classList.contains('sale') && !Object.keys(agradece).length"), 'el globito de las gracias se queda'
+    # Al abrir con la partida traída de la nube: el letrerito de arriba con la foto, sin aviso en el medio
+    pg.evaluate("() => sessionStorage.setItem('cafeteria_msg', 'Tu partida está al día<br>Seguimos con lo que jugaste en el otro aparato')")
+    pg.reload(); pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
+    pg.wait_for_function("() => !!document.querySelector('.logro .fotoL')", timeout=5000)
+    r = pg.evaluate("() => { const l = document.querySelector('.logro'); return [l.querySelector('small').textContent, l.querySelector('.tx').textContent, !!l.querySelector('.dm'), $('aviso').classList.contains('ver')]; }")
+    assert r == ['Tu partida está al día', 'Tu partida está al díaSeguimos con lo que jugaste en el otro aparato', False, False], r
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_pared(b, url):
     """Cosas de pared: van en paredes altas, nunca en puerta o ventana ni dos en la misma; los clientes de la fila están en la cafetería."""
     c, pg = abrir(b, url, TELEFONO)
@@ -540,11 +584,23 @@ def p_muebles_ajuste(b, url):
     # Carteles: el pie del poste en el centro del terreno; los que caen sobre las paredes del terreno comprado, un poquito más grandes
     pg.evaluate("() => { for (let i = 0; i < 4; i++) document.querySelector('#cafe canvas').dispatchEvent(new WheelEvent('wheel', { deltaY: 200, clientX: 195, clientY: 420, bubbles: true, cancelable: true })); }")   # de lejos
     pg.wait_for_timeout(300)
-    pg.wait_for_function("OBRA.prueba.letreros().length >= 4 && OBRA.prueba.letreros().every(l => l.h > 40)", timeout=8000)
+    pg.wait_for_function("OBRA.prueba.letreros().length >= 4 && OBRA.prueba.letreros().every(l => l.h > 32)", timeout=8000)   # con su dibujo (sin él, 30)
     r = pg.evaluate("OBRA.prueba.letreros().map(l => { const [x, y] = OBRA.prueba.centroTerreno(l.k, l.f); return [Math.round(Math.abs(l.x - x)), Math.round(Math.abs(l.y + .4 * l.h - y)), Math.round(l.h)]; })")
     assert all(dx <= 1 and dy <= 1 for dx, dy, _ in r), f'el cartel no está en el medio de su terreno: {r}'
     altos = sorted({h for *_, h in r})
     assert len(altos) == 2 and abs(altos[1] / altos[0] - 1.15) < .03, f'los carteles sobre paredes no crecen (o crecen todos): {r}'
+    # v3.29: crecen y se achican con el zoom como las burbujas (zoom^0,75 entre 0,55 y 1,25). El zoom sale de la distancia entre
+    # el centro de dos terrenos vecinos (8 casillas: 286 px del mundo)
+    def medir():
+        ls = pg.evaluate('OBRA.prueba.letreros()'); l = ls[0]
+        (x0, y0), (x1, y1) = pg.evaluate(f"[OBRA.prueba.centroTerreno({l['k']}, {l['f']}), OBRA.prueba.centroTerreno({l['k'] + 1}, {l['f']})]")
+        return math.hypot(x1 - x0, y1 - y0) / math.hypot(8 * 32, 8 * 16), min(x['h'] for x in ls)
+    zc = lambda z: max(.55, min(1.25, z ** .75))
+    z1, h1 = medir()   # aquí ya está en el zoom más lejano (0,3): se acerca un poco
+    pg.evaluate("() => { for (let i = 0; i < 3; i++) document.querySelector('#cafe canvas').dispatchEvent(new WheelEvent('wheel', { deltaY: -200, clientX: 195, clientY: 420, bubbles: true, cancelable: true })); }")
+    pg.wait_for_timeout(300)
+    z2, h2 = medir()
+    assert z2 > z1 and h2 > h1 and abs((h2 / h1) / (zc(z2) / zc(z1)) - 1) < .04, f'el cartel no crece y se achica con el zoom como las burbujas: zoom {z1:.2f} → {z2:.2f}, alto {h1:.0f} → {h2:.0f}'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1221,6 +1277,7 @@ PRUEBAS = [
     ('Tijeras: parten un objeto en dos del nivel de abajo', p_tijeras),
     ('Caja registradora que se levanta y gira, sillas junto a la mesa y carteles en el medio', p_muebles_ajuste),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
+    ('Avisos bonitos: los premios vuelan, el cliente da las gracias y la partida al día baja arriba', p_avisos),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
     ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, regalo con 3 toques y cofres', p_sentidos),

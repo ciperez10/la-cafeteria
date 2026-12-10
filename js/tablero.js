@@ -79,7 +79,7 @@ function usarEspecial(i) {
     for (let k = 0; k < t.cant; k++) { const r = crear(sortear(t.tabla)), j = vecinaLibre(i); if (j >= 0) { S.b[j] = r; if (r0?.width) { enVuelo.add(j); salen.push(j); } } else S.regalos.push(r); }
     // Los cofres medianos y grandes traen también diamantes
     const dia = { cofre_2: 1, cofre_3: 3 }[o.id] || 0;
-    if (dia) { S.diamantes += dia; aviso(`+${dia} 💎`); }
+    if (dia) { S.diamantes += dia; recursoVuela('diamantes', dia, r0); }  // v3.29: vuelan (antes, el aviso «+3 💎»)
     contar('cofres'); SON.cofre(); dibujar(); chispas(i);
     // v3.22: lo que trae sale del cofre una cosa tras otra, en arco, y aterriza en su casilla (con un pop que sube)
     return salen.forEach((j, n) => vuela(picDe(S.b[j]), r0, celdaEl(j).getBoundingClientRect(), { dur: 460, arco: 56, grande: 1.35, retraso: 200 + n * 140 }).then(() => {

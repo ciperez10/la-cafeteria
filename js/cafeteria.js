@@ -768,7 +768,11 @@ const OBRA = (() => {
     const cartel = imgCartel();
     // v3.28 (pedido de Majo): el cartel se clava en el medio de su terreno (el pie del poste, al 90 % del dibujo, cae en el centro;
     // antes lo que caía ahí era el precio y el poste quedaba más abajo). Si se monta sobre las paredes de un terreno tuyo, un poquito
-    // más grande (×1,15) para que se distinga, pero siempre en el medio
+    // más grande (×1,15) para que se distinga, pero siempre en el medio.
+    // v3.29 (Majo: «se ve feo esos carteles así grandes»): el cartel crece y se achica con el zoom, como lo demás del mundo (antes medía
+    // siempre lo mismo en la pantalla y de lejos tapaba casi todo el terreno). La misma medida que las burbujas (tamGlobos: zoom^0,75
+    // desde 0,55, así el precio se sigue leyendo), y de cerca crece poco
+    const zc = Math.max(.55, Math.min(1.25, Math.pow(cam.z, .75)));
     const paredesAltas = Object.keys(E.paredes).filter(clave => !bajita(clave)).map(clave => golpePared(clave));
     const sobreParedes = (x0, y0, x1, y1) => {   // el rectángulo del cartel (en el lienzo) toca alguna pared alta
       const a0 = (x0 - cam.x) / cam.z, b0 = (y0 - cam.y) / cam.z, a1 = (x1 - cam.x) / cam.z, b1 = (y1 - cam.y) / cam.z;
@@ -778,8 +782,8 @@ const OBRA = (() => {
     for (const [wx, wy, precio, k, f] of etiquetas) {
       const mon = imgMoneda(), x = wx * cam.z + cam.x, pie = wy * cam.z + cam.y;
       if (cartel && mon) {   // la tabla va del 13 % al 56 % del alto del dibujo y casi de lado a lado; lo escrito ocupa el 70 % del ancho
-        c.font = `700 15px ${letra}`; const tw = c.measureText(precio).width, L0 = Math.max(64, (tw + 21) / .7);
-        const e = sobreParedes(x - L0 * .45, pie - L0 * .88, x + L0 * .45, pie) ? 1.15 : 1, L = L0 * e, y = pie - .557 * L;
+        c.font = `700 15px ${letra}`; const tw = c.measureText(precio).width, L0 = Math.max(64, (tw + 21) / .7), Lz = L0 * zc;
+        const e = zc * (sobreParedes(x - Lz * .45, pie - Lz * .88, x + Lz * .45, pie) ? 1.15 : 1), L = L0 * e, y = pie - .557 * L;
         c.save(); c.translate(x, y); c.scale(e, e); c.translate(-x, -y);   // lo escrito crece con el cartel
         const x0 = x - (tw + 21) / 2;
         c.drawImage(cartel, x - L0 / 2, y - .343 * L0, L0, L0);
@@ -1139,7 +1143,7 @@ const OBRA = (() => {
       if (colocando) return colocarAqui(x, y);
       const g = golpe(x, y, ['popoP', 'regaloP', 'perro']); if (!g) return;
       if (g.tipo === 'popoP') return limpiarPopo(g.k);
-      if (g.tipo === 'regaloP') return abrirRegaloPerro();
+      if (g.tipo === 'regaloP') { const r = cv.getBoundingClientRect(); return abrirRegaloPerro(new DOMRect(r.left + (x - 20) * ESC, r.top + (y - 20) * ESC, 40 * ESC, 40 * ESC)); }
       SON.toc(); abrirPerro(); return;
     }
     const t = toque && letreros.find(l => Math.abs(x - l.x) <= l.w / 2 && Math.abs(y - l.y) <= l.h / 2);   // el cartel de un terreno se toca con cualquier herramienta
