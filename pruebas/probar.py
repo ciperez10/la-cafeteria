@@ -8,6 +8,7 @@ Cada prueba dice OK o FALLA. Al final, si algo falló, termina con error (así G
 Las capturas quedan en pruebas/capturas/ para mirarlas (no se publican).
 """
 import http.server
+import json
 import math
 import random
 import re
@@ -440,7 +441,8 @@ def p_logros(b, url):
 def p_avisos(b, url):
     """Avisos (v3.29, Majo: «feos esos carteles de más 25»): tarjeta crema con título y renglones chiquitos; los premios de las metas
     y la tienda vuelan a su contador en vez del aviso «+25»; el servido da las gracias en su globito; al abrir con la partida traída
-    de la nube baja el letrerito de arriba con la foto del perfil (antes, un aviso con la nube ☁️ que parecía el clima)."""
+    de la nube ya no sale nada (v3.29: el letrerito de arriba; antes, un aviso con la nube ☁️ que parecía el clima). Al entrar a la
+    cuenta sí baja el letrerito con la foto."""
     c, pg = abrir(b, url, TELEFONO)
     a_unir(pg)
     r = pg.evaluate("""() => { aviso('Hola<br>uno<br>dos'); const a = $('aviso');
@@ -470,12 +472,33 @@ def p_avisos(b, url):
     assert r == [True, True, False], r
     pg.wait_for_timeout(2000)
     assert pg.evaluate("() => !$('clientes').children[0].classList.contains('sale') && !Object.keys(agradece).length"), 'el globito de las gracias se queda'
-    # Al abrir con la partida traída de la nube: el letrerito de arriba con la foto, sin aviso en el medio
-    pg.evaluate("() => sessionStorage.setItem('cafeteria_msg', 'Tu partida está al día<br>Seguimos con lo que jugaste en el otro aparato')")
+    # Al entrar a la cuenta: el letrerito de arriba con la foto, sin aviso en el medio
+    pg.evaluate("() => sessionStorage.setItem('cafeteria_msg', '¡Hola otra vez!<br>Seguimos donde ibas: nivel 3')")
     pg.reload(); pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
     pg.wait_for_function("() => !!document.querySelector('.logro .fotoL')", timeout=5000)
     r = pg.evaluate("() => { const l = document.querySelector('.logro'); return [l.querySelector('small').textContent, l.querySelector('.tx').textContent, !!l.querySelector('.dm'), $('aviso').classList.contains('ver')]; }")
-    assert r == ['Tu partida está al día', 'Tu partida está al díaSeguimos con lo que jugaste en el otro aparato', False, False], r
+    assert r == ['¡Hola otra vez!', '¡Hola otra vez!Seguimos donde ibas: nivel 3', False, False], r
+    # v3.30 (el dueño: «es el aviso de la nube, quítalo»): cuando la partida se pone al día sola al abrir, no sale nada.
+    # La nube es de mentira (pg.route): la prueba nunca toca la de verdad
+    partida = pg.evaluate("() => localStorage.getItem(GUARDADO)")
+    pedidos = []
+    def nube_falsa(ruta):
+        pedidos.append(ruta.request.method)
+        ruta.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*'},
+                     body=json.dumps({'rev': 99, 'partida': partida}))
+    pg.route('**/*workers.dev/**', nube_falsa)
+    pg.evaluate("() => { localStorage.setItem(NUBE, JSON.stringify({ correo: 'prueba@local', token: 'falso', rev: 1, sucio: false })); }")
+    pg.reload()
+    for _ in range(3):  # al ponerse al día recarga otra vez: espera a la página que queda
+        try:
+            pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga") && nube && nube.rev === 99', timeout=30000); break
+        except Exception:
+            pg.wait_for_timeout(1000)
+    pg.wait_for_timeout(2500)
+    r = pg.evaluate("() => [!!document.querySelector('.logro'), $('aviso').classList.contains('ver'), !!nube.sucio]")
+    assert r == [False, False, False], r
+    assert 'GET' in pedidos, pedidos
+    pg.evaluate("() => { localStorage.removeItem(NUBE); }"); pg.unroute('**/*workers.dev/**')
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1277,7 +1300,7 @@ PRUEBAS = [
     ('Tijeras: parten un objeto en dos del nivel de abajo', p_tijeras),
     ('Caja registradora que se levanta y gira, sillas junto a la mesa y carteles en el medio', p_muebles_ajuste),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
-    ('Avisos bonitos: los premios vuelan, el cliente da las gracias y la partida al día baja arriba', p_avisos),
+    ('Avisos bonitos: los premios vuelan, el cliente da las gracias y la nube no avisa al abrir', p_avisos),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
     ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, regalo con 3 toques y cofres', p_sentidos),
