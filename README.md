@@ -113,7 +113,7 @@ Las burbujas de energía del tablero dan 10, 25, 60 y 150: no se cambian.
 Todo lo de la perrita está en `MASCOTA`, en `config.js`:
 - **Cuánto bajan solas sus barras:** `baja` (comida, higiene y felicidad, de 100 por hora). Dormida bajan a la mitad.
 - **Cuándo se pone triste o sucia:** `triste` (comida o felicidad) y `sucia` (higiene: ahí sale «Bañar»).
-- **Su comida:** la cadena `perro` en `CADENAS` y su generador `croquetas` en `GEN_UNE`. Cuánto llena cada nivel: `llena`.
+- **Su comida:** la cadena `perro` en `CADENAS` y su Bolsa de croquetas `croquetas` en `GEN_UNE` (nombres y `cuantos`: qué tan rico sale de cada nivel de la bolsa). Se hace en su cocina (un tablerito aparte: cada toque a la bolsa gasta 1 ⚡). Cuánto llena cada nivel: `llena`.
 - **Mimos:** `mimo` (cuánto sube la felicidad, cada cuántos mimos cuesta 1 ⚡ y cuánto hay que frotar).
 - **Popó:** `popoCada` (horas), `popoMax`, `moscas` (horas hasta que salen moscas) y `limpiar`.
 - **Baño:** `banio` (energía, cuánto frotar y felicidad que sube).
