@@ -80,3 +80,9 @@
 #panel .sesionV .nubeP{margin:4px 0 0}
 #panel .nubeP .nota{margin:8px 0 0;font-size:13px;line-height:1.25}
 #panel .ajuste.rojo{background:linear-gradient(#ff8a72,var(--coral));box-shadow:0 4px 0 #c9432f}
+/* Ajustes (v3.22): sonido, música y vibración son botones cuadrados con su dibujo; apagados se ven grises (música y vibración, tachados) */
+#panel .perfilV .filaAj .ajuste.interr,#panel .filaAj .ajuste.interr{flex:0 0 44px;width:44px;padding:0;display:flex;align-items:center;justify-content:center;position:relative}
+#panel .filaAj .interr .pic{width:28px;height:28px;font-size:22px}
+#panel .filaAj .interr.apagado{background:linear-gradient(#cfdcda,#9fb3b0);box-shadow:0 4px 0 #6f8784}
+#panel .filaAj .interr.apagado .pic{filter:grayscale(1);opacity:.6}
+#panel .filaAj .interr.apagado:not([data-p=sonido])::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:3px;border-radius:2px;background:#e0475b;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%) rotate(-45deg)}

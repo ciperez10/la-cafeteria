@@ -1,24 +1,33 @@
 // La Cafetería · premio al subir de nivel.
 // ---------- Premio al subir de nivel ----------
 // Si en este nivel llega un generador nuevo, se avisa en la ventana del premio
-// Ventana de nivel (diseño propio con marco de mar): estrella con el nivel, lo nuevo en recuadros, premios en casillas y Recoger
+// Ventana de nivel (diseño propio con marco de mar): estrella con el nivel, lo nuevo en recuadros, premios en casillas y Recoger.
+// Desde v3.22 sale por etapas: la ventana, la estrella que cae con rayos y confeti, los textos, los premios uno a uno y Recoger
 function mostrarPremio() {
   if (!S.premios) return;
-  SON.nivel();
+  SON.zum();
   // Si subió varios niveles de una vez, se muestran los regalos de todos (los mismos que da «Recoger»)
   const n = S.premios, niveles = Array.from({ length: n }, (_, k) => S.nivel - n + 1 + k), cuenta = new Map();
   niveles.flatMap(nv => regalosDeNivel(nv)).forEach(o => { const id = datos(o).id; cuenta.set(id, { o, n: (cuenta.get(id)?.n || 0) + 1 }); });
   const avisos = niveles.flatMap(avisosDeNivel).map(a => `<div class="nvAviso"><span class="ico">${a.ico}</span><div><small>${a.etq}</small><b>${a.tit}</b>${a.txt}</div></div>`).join('');
-  const casilla = (h, q) => `<div class="nvPremio">${h}<b>${q}</b></div>`;
-  $('premio').innerHTML = `<div class="escalaNv"><div class="caja ventanaNv"><div class="estrella"><span>${S.nivel}</span></div>
+  const casilla = (h, q, k) => `<div class="nvPremio" style="--k:${k}">${h}<b>${q}</b></div>`;
+  const premios = [casilla(pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL * n, 0), casilla(pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL * n, 1),
+    ...[...cuenta.values()].map((x, k) => casilla(picDe(x.o), '×' + x.n, k + 2))];
+  // Confeti que cae cuando llega la estrella (v3.22)
+  const confeti = Array.from({ length: 26 }, (_, k) => `<i style="left:${(k * 37 + 11) % 100}%;--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--t:${(.45 + (k % 9) * .08).toFixed(2)}s;--d:${(1.8 + (k % 5) * .2).toFixed(1)}s"></i>`).join('');
+  $('premio').innerHTML = `<div class="confetiNv">${confeti}</div><div class="escalaNv"><div class="caja ventanaNv"><div class="estrella"><span>${S.nivel}</span></div>
     <div class="nvEtq">Subiste al nivel ${S.nivel}</div>
     <h2>¡Muy buenas reseñas!</h2><div class="sub">¡Tus clientes están felices!</div>
     ${avisos}
     <div class="nvTit">Tus recompensas</div>
-    <div class="regalos">${casilla(pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL * n)}${casilla(pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL * n)}${[...cuenta.values()].map(x => casilla(picDe(x.o), '×' + x.n)).join('')}</div>
-    <button class="recoger">Recoger</button></div></div>`;
+    <div class="regalos">${premios.join('')}</div>
+    <button class="recoger" style="--tb:${(1.05 + premios.length * .09).toFixed(2)}s">Recoger</button></div><div class="rayosNv"></div></div>`;
   $('premio').classList.add('ver');
   ajustarPremio();
+  // Por etapas (v3.22, ver css/ventanas.css): cuando la estrella cae suena el nivel y suelta chispas; cada premio suena al salir
+  const est = $('premio').querySelector('.estrella'), sigue = () => $('premio').classList.contains('ver') && $('premio').contains(est);
+  setTimeout(() => { if (sigue()) { SON.nivel(); chispas(-1, est.getBoundingClientRect()); } }, 480);
+  premios.forEach((_, k) => setTimeout(() => sigue() && SON.brota(k), 950 + k * 90));
 }
 // La ventana mide siempre como el diseño (355 de ancho); si no cabe (iPhone SE, o muchos premios juntos), se achica entera
 function ajustarPremio() {

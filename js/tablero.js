@@ -73,14 +73,19 @@ function usarEspecial(i) {
       S.diamantes -= costo; o.listo = Date.now();
     }
     delete o.pagar;
-    const t = COFRE_TRAE[o.id];
+    const t = COFRE_TRAE[o.id], salen = [];
     S.b[i] = null; S.sel = -1;
     // Lo que no cabe en el tablero se guarda en la caja de regalos
-    for (let k = 0; k < t.cant; k++) { const r = crear(sortear(t.tabla)), j = vecinaLibre(i); if (j >= 0) S.b[j] = r; else S.regalos.push(r); }
+    for (let k = 0; k < t.cant; k++) { const r = crear(sortear(t.tabla)), j = vecinaLibre(i); if (j >= 0) { S.b[j] = r; if (r0?.width) { enVuelo.add(j); salen.push(j); } } else S.regalos.push(r); }
     // Los cofres medianos y grandes traen también diamantes
     const dia = { cofre_2: 1, cofre_3: 3 }[o.id] || 0;
     if (dia) { S.diamantes += dia; aviso(`+${dia} 💎`); }
-    contar('cofres'); SON.cofre(); dibujar(); return chispas(i);
+    contar('cofres'); SON.cofre(); dibujar(); chispas(i);
+    // v3.22: lo que trae sale del cofre una cosa tras otra, en arco, y aterriza en su casilla (con un pop que sube)
+    return salen.forEach((j, n) => vuela(picDe(S.b[j]), r0, celdaEl(j).getBoundingClientRect(), { dur: 460, arco: 56, grande: 1.35, retraso: 200 + n * 140 }).then(() => {
+      enVuelo.delete(j); const c = celdaEl(j); if (!c) return;
+      c.classList.remove('llega'); c.classList.add('aterriza'); SON.brota(n);
+    }));
   }
   else if (o.id === 'caja_sorpresa') {
     S.b[i] = crear({ obj: [2, 4] });

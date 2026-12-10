@@ -57,6 +57,7 @@ setInterval(() => {
   document.querySelectorAll('[data-cofre]').forEach(el => { const o = S.b[+el.dataset.cofre]; if (esCofre(o)) el.textContent = etqCofre(o); });
 }, 1000);
 setInterval(pista, 250);  // la pista (js/toques.js)
+iniciarSentidos();  // vibración, música y ventanas que rebotan (js/sentidos.js)
 mostrarPremio();
 // Como app instalada: guarda una copia para jugar sin internet y pide que el teléfono no borre la partida
 if ('serviceWorker' in navigator && isSecureContext) {

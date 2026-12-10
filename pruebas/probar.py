@@ -953,6 +953,57 @@ def p_mascota(b, url):
     assert not pg.errores, pg.errores
     c.close()
 
+def p_sentidos(b, url):
+    """v3.22, lo que se siente (js/sentidos.js): vibra con los sonidos (no con los botones), la música suena después de un toque y
+    se calla con su botón o con el sonido apagado, las ventanas rebotan solo al abrirse (no al redibujarse), subir de nivel sale
+    por etapas (Recoger escondido al principio), el regalo del día se abre con 3 toques y lo de un cofre sale volando a su casilla."""
+    c, pg = abrir(b, url, TELEFONO)
+    pg.evaluate(CERRAR); pg.evaluate("$('app').classList.remove('cafe'); dibujar()")
+    pg.mouse.click(195, 420); pg.wait_for_timeout(200); pg.evaluate(CERRAR)   # un toque: desde ahí el navegador deja sonar y vibrar
+    pg.evaluate("window._vib = []; navigator.vibrate = p => (window._vib.push(p), true); SON.une(3); SON.toc(); SON.sale()")
+    assert pg.evaluate("window._vib") == [[18], [10]], pg.evaluate("window._vib")
+    pg.evaluate("sinVibrar = true; window._vib = []; SON.une(3); sinVibrar = false")
+    assert pg.evaluate("window._vib") == [], 'vibra con la vibración apagada'
+    # Música
+    assert pg.evaluate("MUSICA.prueba.suena()"), 'la música no suena después de tocar'
+    pg.evaluate("MUSICA.cambiar()")
+    assert not pg.evaluate("MUSICA.prueba.suena()") and pg.evaluate("localStorage.getItem('cafeteria_musica')") == '0', 'la música no se apaga'
+    pg.evaluate("MUSICA.cambiar(); mudo = true; MUSICA.revisar()")
+    assert not pg.evaluate("MUSICA.prueba.suena()"), 'la música suena con el sonido apagado'
+    pg.evaluate("mudo = false; MUSICA.revisar()"); pg.wait_for_timeout(100)
+    assert pg.evaluate("MUSICA.prueba.suena()"), 'la música no vuelve con el sonido'
+    # Las ventanas rebotan al abrirse, no cada vez que se redibujan por dentro
+    r = pg.evaluate("""async () => { abrirPerfil(); await new Promise(r => requestAnimationFrame(r));
+      const a = $('panel').querySelector('.caja').getAnimations().map(x => x.animationName);
+      await new Promise(r => setTimeout(r, 600)); abrirPerfil(); await new Promise(r => requestAnimationFrame(r));
+      return [a, $('panel').querySelector('.caja').getAnimations().map(x => x.animationName)]; }""")
+    assert r == [['cajaEntra'], []], r
+    # Subir de nivel por etapas: Recoger aparece al final
+    pg.evaluate(CERRAR); pg.evaluate("S.premios = 1; mostrarPremio()")
+    vis = "s => getComputedStyle(document.querySelector(s)).visibility"
+    assert pg.evaluate(vis, '#premio .recoger') == 'hidden', 'Recoger se ve desde el principio'
+    pg.wait_for_timeout(1900)
+    assert pg.evaluate(vis, '#premio .recoger') == 'visible', 'Recoger no aparece'
+    pg.click('#premio .recoger'); pg.wait_for_timeout(200)
+    assert not pg.evaluate("$('premio').classList.contains('ver')"), 'Recoger no cierra la ventana de nivel'
+    # Regalo del día: cerrado, 3 toques y se abre
+    pg.evaluate("S.racha = { dia: claveDia(), dias: 2 }; abrirRacha()"); pg.wait_for_timeout(300)
+    assert pg.evaluate(vis, '#panel .recogerR') == 'hidden', '¡Recoger! se ve con el regalo cerrado'
+    for k in range(3):
+        pg.click('#panel .cajaR', force=True); pg.wait_for_timeout(150)
+    pg.wait_for_timeout(900)
+    assert pg.evaluate("$('panel').querySelector('.rachaV').classList.contains('abierta')") and pg.evaluate(vis, '#panel .recogerR') == 'visible', 'el regalo no se abre con 3 toques'
+    pg.click('#panel .recogerR', force=True); pg.wait_for_timeout(200)
+    assert not pg.evaluate("$('panel').classList.contains('ver')"), '¡Recoger! no cierra el regalo'
+    # Cofre del tablero: lo que trae sale volando y aterriza
+    k = pg.evaluate("() => { const id = Object.keys(COFRE_TRAE)[0], k = S.b.findIndex(x => !x); S.b[k] = { t: 'esp', id, listo: Date.now() - 1000 }; dibujar(); return k; }")
+    pg.evaluate(f"usarEspecial({k})")
+    assert pg.evaluate("enVuelo.size") > 0, 'lo del cofre no sale volando'
+    pg.wait_for_timeout(1600)
+    assert pg.evaluate("enVuelo.size") == 0, 'algo del cofre se quedó volando'
+    assert not pg.errores, pg.errores
+    c.close()
+
 PRUEBAS = [
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
@@ -979,6 +1030,7 @@ PRUEBAS = [
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
+    ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, regalo con 3 toques y cofres', p_sentidos),
     ('Mundo de playa: palmas, gaviotas, mariposas, flores, mar y arena', p_playa),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]

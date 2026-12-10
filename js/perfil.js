@@ -21,6 +21,8 @@ function pintarAvatar() {
 }
 // Foto redonda con el aro dibujado, igual que la de arriba (cada marco es el aro en otro color)
 const fotoConMarco = (av, mc) => { const m = MARCOS[mc] || MARCOS[0]; return `<span class="fotoM" style="--marco:${m.fondo};--marcoF:${m.filtro}">${fotoDe(av)}</span>`; };
+// Ajustes (v3.22): sonido, música y vibración son botones cuadrados con su dibujo; apagados se ven grises (música y vibración, tachados)
+const interruptor = (p, nombre, si, ico) => `<button class="ajuste interr${si ? '' : ' apagado'}" data-p="${p}" title="${nombre}" aria-label="${nombre}" aria-pressed="${si}">${ico}</button>`;
 // Botón de la sesión en Ajustes: «Iniciar sesión» o «Sesión iniciada» (la sesión queda guardada en el aparato)
 const botonSesion = () => !NUBE_URL ? '' : nube && nube.token
   ? '<button class="ajuste verde" data-p="sesion">✅ Sesión iniciada</button>' : `<button class="ajuste" data-p="sesion">${iconoT('nube')} Iniciar sesión</button>`;
@@ -44,7 +46,7 @@ function abrirPerfil() {
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
     <div class="avs" data-tab="${b.tab}">${opciones}</div>
     <div class="seccion">Ajustes</div>
-    <div class="filaAj"><button class="ajuste" data-p="sonido">${mudo ? iconoT('mudo') + ' Sonido apagado' : iconoT('sonido') + ' Sonido encendido'}</button>${botonSesion()}</div>
+    <div class="filaAj">${interruptor('sonido', 'Sonido', !mudo, icono(mudo ? 'mudo' : 'sonido'))}${interruptor('musica', 'Música', MUSICA.quiere(), pic('icono_musica', '🎵'))}${interruptor('vibrar', 'Vibración', !sinVibrar, pic('icono_vibrar', '📳'))}${botonSesion()}</div>
     <button class="guardar" data-p="guardar">Guardar</button>
     <div class="pieP"><button class="borrarP" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button><span class="version">Versión ${VERSION}</span></div></div>`;
   $('panel').classList.add('ver');
@@ -75,7 +77,9 @@ $('panel').addEventListener('click', e => {
   if (a === 'camino') { SON.toc(); return abrirCamino(); }
   if (a === 'editar') { e.preventDefault(); const i = $('nombreP'); i.focus(); i.select(); return; }
   if (a === 'copiar') { try { navigator.clipboard.writeText(S.perfil.id).then(() => aviso('ID copiado'), () => aviso(`Tu ID: ${S.perfil.id}`)); } catch (er) { aviso(`Tu ID: ${S.perfil.id}`); } return; }
-  if (a === 'sonido') { mudo = !mudo; localStorage.setItem('cafeteria_mudo', mudo ? '1' : '0'); if (!mudo) SON.toc(); return abrirPerfil(); }
+  if (a === 'sonido') { mudo = !mudo; localStorage.setItem('cafeteria_mudo', mudo ? '1' : '0'); if (!mudo) SON.toc(); MUSICA.revisar(); aviso(mudo ? 'Sonido apagado' : 'Sonido encendido'); return abrirPerfil(); }
+  if (a === 'musica') { const si = MUSICA.cambiar(); SON.toc(); aviso(si ? (mudo ? 'Música encendida<br>(suena cuando prendas el sonido)' : 'Música encendida') : 'Música apagada'); return abrirPerfil(); }
+  if (a === 'vibrar') { sinVibrar = !sinVibrar; localStorage.setItem('cafeteria_vibrar', sinVibrar ? '0' : '1'); vibrar(30); SON.toc(); aviso(sinVibrar ? 'Vibración apagada' : 'Vibración encendida'); return abrirPerfil(); }
   if (a === 'sesion') { SON.toc(); return abrirSesion(); }
   if (a === 'nubeCrear' || a === 'nubeEntrar') return entrarNube(a === 'nubeCrear');
   if (a === 'nubeSalir') { if (Date.now() > salirHasta) { salirHasta = Date.now() + 3000; abrirSesion(); return setTimeout(() => { if ($('panel').querySelector('.sesionV')) abrirSesion(); }, 3100); }

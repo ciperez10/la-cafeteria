@@ -50,6 +50,13 @@ Lo que no tiene dibujo se ve con su emoji.
 ### Los íconos de los botones y avisos
 Son `imagenes/icono_<nombre>` (martillo, mano, ladrillos, sofá, escoba, papelera, gota, llave, candado, nube, lápiz…). La lista con su emoji de respaldo está en `ICONOS`, en `js/base.js`. Para cambiar uno, reemplaza su dibujo (mismo nombre) y corre `python herramientas/dibujos.py`. Para uno nuevo: agrégalo a `ICONOS` y úsalo con `icono('nombre')` (en un texto, `iconoT('nombre')`).
 
+### Música, vibración y animaciones
+Están en `js/sentidos.js` (v3.22).
+- **Música:** se arma sola con el sintetizador, sin archivos. Volumen: `VOL` (al principio de `MUSICA`; ahora 0,85, más bajo = más suave). Ritmo: `BPM`. Los acordes de cada parte están en `PARTE` (A y B). Se apaga en Perfil › Ajustes (🎵); con el sonido apagado tampoco suena.
+- **Vibración:** cuánto vibra cada sonido está en `VIBRA` (milisegundos; con corchetes, vibra-pausa-vibra). Para que algo no vibre, quítalo de la lista. Se apaga en Perfil › Ajustes (📳). En iPhone solo vibra dentro de un toque y con iOS 18 o más.
+- **Los dibujos de los botones** de música y vibración serán `imagenes/icono_musica` e `imagenes/icono_vibrar` (como los demás íconos, ver «Cambiar un dibujo»); mientras no estén, salen 🎵 y 📳.
+- **Tiempos de las animaciones** (rebote de las ventanas, subir de nivel por etapas, regalo con 3 toques): en `css/ventanas.css` y `css/dias.css`, en las reglas que dicen v3.22.
+
 ### Qué suelta un generador
 En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
 - `desde`: el nivel en que empieza a producir; `da`: lo que puede dar, en orden (por ejemplo `'pan_1'`, `'papas_1'`).

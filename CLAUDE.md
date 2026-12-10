@@ -56,6 +56,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | Archivo | Qué tiene |
 |---|---|
 | `base.js` | Atajos (`$`), `S`, `GUARDADO`, `FORMATO_PARTIDA`, `pic()`, `xpIco()`, sonidos (`SON`), `parchar()` |
+| `sentidos.js` | Lo que se siente (v3.22): vibración (`vibrar()`; la piden los sonidos de `SON`, ver `VIBRA`), música de fondo (`MUSICA`) y ventanas que entran con rebote |
 | `partida.js` | Estado nuevo, `AVATARES`, `MARCOS`, `guardar()`, `leerPartida()` (migraciones), `cargar()`, energía, `nuevoPedido()` |
 | `clientes.js` | Fila de clientes (quién llega, servir, ordenar), caja de regalos, libreta (`#colIzq`), `medirEventos()` |
 | `tablero.js` | Unir, generar, especiales, cofres, vender y deshacer |
@@ -84,7 +85,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `arriba.css` | Mar, foto, barra de recursos, carita y turbo, vuelos, anuncio de ronda nueva |
 | `clientes.css` | Fila de clientes, bandejas, pedidos especiales, prisa, ventana de reseñas. **Medidas «Teléfono:» e «iPad:»** |
 | `tablero.css` | Casillas, generadores, especiales, barra de información, vender, avisos |
-| `ventanas.css` | Marco, cinta, ✕, `#panel`, ventana de cadena, guía, nivel |
+| `ventanas.css` | Marco, cinta, ✕, `#panel` (y su rebote al abrirse), ventana de cadena, guía, nivel (por etapas) |
 | `tareas.css` | Botón y ventana de tareas |
 | `dias.css` | Metas, regalo diario, falta energía |
 | `camino.css` | Camino de niveles |
@@ -124,6 +125,15 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
   - Cada ronda pide de 6 a 12 y se cobra cuando la jugadora quiera, tocando la carita: trae de 7 a 12 cosas de lo que piden los clientes en ese momento (un nivel menos que lo pedido), que vuelan al tablero (lo que no cabe, a la caja de regalos de arriba a la izquierda).
   - Cada 3.ª ronda es súper: si se llena en 2 horas, trae 60 % más.
   - Cómo se ve (v2.51): anillo verde de progreso alrededor de la carita; llena, la carita se ríe (`caritaRieSVG`, dibujo propio), el número se pone verde y sale un «!» rojo. La ventana llena muestra el premio saltando alrededor de la carita. Al cobrar, cada cosa vuela de la carita a una casilla libre con estela de luz (`enVuelo` deja la casilla vacía hasta que aterriza; lo que no cabe va a la caja de regalos) y luego `rondaNuevaAnuncio()` muestra la carita grande y la manda a su botón.
+- **Lo que se siente (v3.22, `js/sentidos.js`; ideas de los videos de referencia, diseño propio):**
+  - Vibración: cada sonido vibra a su medida (`VIBRA`: unir, generar, servir, cofre, nivel, error…; los botones y el «tin» de las monedas no). Android con `navigator.vibrate`; iPhone (iOS 18 o más) con un interruptor escondido (`toquecito()`), que solo funciona dentro de un toque.
+  - Música de fondo (`MUSICA`, sin archivos): calipso suave en Fa mayor hecho con el sintetizador (bajo, acordes, marimba, maraca y una melodía de steel pan que se arma sola con la pentatónica, así casi nunca se repite). Bajita (`VOL`), cada tanto descansa sin melodía y se calla con el juego oculto o con el sonido apagado. Empieza con el primer toque (antes el navegador no deja). `MUSICA.prueba.grabar(seg)` la graba sin parlantes.
+  - Perfil › Ajustes: sonido, música y vibración son botones cuadrados con su dibujo (apagados en gris; música y vibración, tachados), al lado de la sesión. Se recuerdan en el aparato, fuera de la partida (`cafeteria_mudo`, `cafeteria_musica`, `cafeteria_vibrar`). Faltan los dibujos `icono_musica` e `icono_vibrar` (hasta entonces, 🎵 y 📳).
+  - Las ventanas (`#panel`) entran con rebote: `.abre` solo cuando se abren, no cuando se redibujan por dentro (perfil, tienda…).
+  - Subir de nivel por etapas (`mostrarPremio()`): la ventana, la estrella que cae con chispas (rayos detrás y confeti), los textos, los premios uno a uno (cada uno con un pop que sube, `SON.brota`) y al final «Recoger» (antes está escondido para no tocarlo sin querer).
+  - Regalo del día: llega cerrado y se abre con 3 toques (`tocarRegalo()` en `js/dias.js`): cada toque lo agranda y lo sacude, al tercero revienta en luz. Los premios ya estaban sumados al abrir la ventana.
+  - Cofres del tablero: lo que traen sale volando del cofre, uno tras otro, a su casilla (`enVuelo` la deja vacía hasta que aterriza).
+  - Prueba `p_sentidos`.
 - Ventanas (v2.51): marco de `ventana_marco.webp`, cinta azul del título (`ventana_cinta.webp`), ✕ (`boton_cerrar.webp`), pestañas (`pestana_on/off.webp`), tarjetas y botón de precio de la tienda (`tarjeta_producto.webp`, `boton_precio.webp`). Lo que no cabe se desliza con toda la ventana (`#panel` tiene el scroll, no `.caja`). El minijuego conserva su ventana celeste.
 - Nivel y experiencia (v2.47): la experiencia (estrella azul, `xpIco()`) se gana sirviendo pedidos y con las tareas, y vuela a la estrella del nivel en la foto. Su barra se ve en el perfil; el regalo con «!» azul abre las recompensas del próximo nivel y «Ver camino de niveles ›». También llena el pase y la meta «Gana N de experiencia» (su clave sigue siendo `caritas`).
 - Clientes con prisa ⏰ (v2.46, desde el nivel 11, `PRISA_*`): uno a la vez, con reloj de 60 a 90 minutos. Pagan 50 % más monedas, 2 diamantes y 2 reseñas; si se acaba el tiempo se van y llega otro.
