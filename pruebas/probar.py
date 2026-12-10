@@ -802,10 +802,14 @@ def p_actualiza(b, url):
 
 
 def p_mascota(b, url):
-    """La perrita (v3.13; v3.19 cuidados, formato 8; v3.21 ventana nueva y cocina, formato 9): partidas de antes (su bolsa y su comida pasan
-    a la cocina), adoptarla, su cocina (1 ⚡ por toque, unir), arrastrar la comida hasta ella (abre la boca y come), cariño frotando
-    (energía cada 2), popó, baño, racha, regalo, tienda (lo comprado se va de la tienda y aparece en su cuarto; la camita también va
-    en la cafetería), dormir de noche, tristeza y la cafetería."""
+    """La perrita (v3.13; v3.19 cuidados, formato 8; v3.21 ventana nueva y cocina, formato 9; v3.26 más vida): partidas de antes (su bolsa
+    y su comida pasan a la cocina), adoptarla, sus sonidos, su cocina (1 ⚡ por toque, unir, la pista de dos iguales), darle de comer desde
+    la cocina (su retrato abre la boca), arrastrar la comida hasta ella (abre la boca, come con migas y la barra dice «+N»), su burbujita
+    (pide lo que necesita y lleva ahí), la pista de comer, la ventana con la hora, cariño frotando (energía cada 2), popó, baño (la higiene
+    sube de a poco), racha, regalo (corazones al tope), tienda (lo comprado se va de la tienda y aparece en su cuarto; la camita también
+    va en la cafetería), dormir de noche, tristeza y la cafetería. También que todo empiece y termine suave (v3.26): la comida que no se
+    da vuelve volando a su sitio, lo movido en la cocina llega desde el dedo, su dibujo cambia sin parpadeo, el reloj no corta lo de un
+    momento, las popós no se corren de lugar y la ventana cambia de alto despacito."""
     c, pg = abrir(b, url, TELEFONO)
     pg.evaluate("() => { MASCOTA.noche = [24, 0]; }")   # que no duerma mientras corre la prueba (salvo cuando se prueba dormir)
     # Partidas de antes: formato 6 sin perrito queda sin perrita; formato 7 con perrito pasa a perrita (nombre, pancita → comida, cariño → felicidad)
@@ -836,6 +840,7 @@ def p_mascota(b, url):
     pg.fill('#nombrePerro', 'Nani'); pg.click('#panel .adoptar'); pg.wait_for_timeout(300)
     assert pg.evaluate("[S.mascota.nombre, S.regalos.length, !!$('panel').querySelector('.perroV.hud .cuarto')]") == ['Nani', 0, True]
     assert pg.evaluate("$('panel').querySelector('.perroNom span').textContent") == 'Nani'
+    assert pg.evaluate("() => { SON.guau(2); SON.nam(); SON.burbuja(); SON.mimo(5); SON.sacude(); SON.boing(); return true; }")
     centro = lambda sel: pg.evaluate(f"(() => {{ const r = $('panel').querySelector('{sel}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }})()")
     def arrastra(a, z):
         pg.mouse.move(a[0], a[1]); pg.mouse.down(); pg.mouse.move(a[0], a[1] - 20, steps=3); pg.mouse.move(z[0], z[1], steps=8)
@@ -846,14 +851,37 @@ def p_mascota(b, url):
     pg.click('#pTab .mc.gen', force=True); pg.wait_for_timeout(100); pg.click('#pTab .mc.gen', force=True); pg.wait_for_timeout(100)
     r = pg.evaluate("() => [S.energia, S.mascota.tab.filter(o => o && o.l).map(o => o.l)]")
     assert r == [48, [1, 1]], r
+    # La pista: si no toca nada, dos iguales se mueven (con el.animate(), así redibujar el tablerito no las corta a la mitad)
+    pista = "[...$('pTab').querySelectorAll('.mc .pic')].filter(p => p.getAnimations().some(a => a.id === 'pistaP')).length"
+    assert pg.evaluate(f"(pistaYa(), dibujarCocina(), {pista})") == 2
     ij = pg.evaluate("S.mascota.tab.map((o, i) => o && o.l ? i : -1).filter(i => i >= 0)")
-    a = pg.evaluate(f"(() => {{ const r = $('pTab').children[{ij[0]}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
-    z = pg.evaluate(f"(() => {{ const r = $('pTab').children[{ij[1]}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+    celda = lambda i: pg.evaluate(f"(() => {{ const r = $('pTab').children[{i}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+    a, z = celda(ij[0]), celda(ij[1])
     arrastra(a, z); pg.mouse.up(); pg.wait_for_timeout(200)
     assert pg.evaluate("S.mascota.tab.filter(o => o && o.l).map(o => o.l)") == [2], pg.evaluate("S.mascota.tab.filter(o => o && o.l)")
+    # Soltada fuera del tablerito no desaparece de golpe: vuelve volando a su casilla (que se ve llena al llegar)
+    i = pg.evaluate("S.mascota.tab.findIndex(o => o && o.l)")
+    arrastra(celda(i), centro('h2')); pg.mouse.up()
+    vuela = f"[document.querySelectorAll('.mFantasma.comidaF').length, $('pTab').children[{i}].classList.contains('lleva')]"
+    assert pg.evaluate(vuela) == [1, True], ('no vuelve volando a su casilla', pg.evaluate(vuela))
+    pg.wait_for_timeout(450)
+    assert pg.evaluate(vuela) == [0, False] and pg.evaluate(f"S.mascota.tab[{i}].l") == 2, pg.evaluate(vuela)
+    # En una casilla vacía se mueve y llega desde donde iba el dedo (con un rebotito, sin saltar)
+    j = pg.evaluate(f"S.mascota.tab.findIndex((o, k) => !o && k !== {i} && k > {i})")
+    arrastra(celda(i), celda(j)); pg.mouse.up()
+    assert pg.evaluate(f"[S.mascota.tab[{i}], S.mascota.tab[{j}].l, $('pTab').children[{j}].querySelector('.pic').getAnimations().length > 0]") == [None, 2, True]
+    pg.wait_for_timeout(300)
     pg.evaluate("() => { S.energia = 0; S.recarga = Date.now(); }")
     pg.click('#pTab .mc.gen', force=True); pg.wait_for_timeout(100)
     assert pg.evaluate("S.mascota.tab.filter(o => o && o.l).length") == 1, 'sin energía hizo comida'
+    # Desde la cocina también se le da de comer: arrastrando la comida hasta su retrato (encima abre la boca)
+    pg.evaluate("() => { S.mascota.comida = 20; S.mascota.tab[0] = { l: 3 }; dibujarCocina(); }")
+    a = pg.evaluate("(() => { const r = $('pTab').children[0].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+    arrastra(a, centro('.retratoP')); pg.wait_for_timeout(100)
+    assert pg.evaluate("[perroId(), $('panel').querySelector('.retratoP').classList.contains('abre')]") == ['perro_boca', True]
+    pg.mouse.up(); pg.wait_for_timeout(300)
+    r = pg.evaluate("[S.mascota.tab[0], Math.round(S.mascota.comida), perroId()]")
+    assert r == [None, 20 + pg.evaluate('MASCOTA.llena(3)'), 'perro_come_anim'], r
     pg.click('#panel [data-volverc]', force=True); pg.wait_for_timeout(300)
     # Comer: se arrastra la comida hasta ella; encima abre la boca; al soltarla come (gratis, llena según el nivel) y mastica
     pg.evaluate("() => { const t = S.mascota.tab; t[0] = { l: 4 }; S.energia = 50; S.recarga = Date.now(); S.mascota.comida = 10; refrescarPerro(); }")
@@ -863,9 +891,45 @@ def p_mascota(b, url):
     pg.mouse.up(); pg.wait_for_timeout(300)
     r = pg.evaluate("() => ({ c: Math.round(S.mascota.comida), e: S.energia, n: S.mascota.tab.filter(o => o && o.l === 4).length, pose: perroId() })")
     assert r == {'c': round(10 + pg.evaluate('MASCOTA.llena(4)')), 'e': 50, 'n': 0, 'pose': 'perro_come_anim'}, r
-    # Soltarla lejos de ella no la da
-    arrastra(centro('.plato[data-l="2"]'), [centro('.tabsH')[0], centro('.tabsH')[1]]); pg.mouse.up(); pg.wait_for_timeout(200)
-    assert pg.evaluate("S.mascota.tab.filter(o => o && o.l === 2).length") == 1, 'comió sin llegarle la comida'
+    # Su dibujo cambia sin parpadeo (el nuevo entra encima y el de antes se apaga): al final queda uno solo, el nuevo
+    pg.wait_for_function("$('panel').querySelector('.perroFig').children.length === 1", timeout=3000)
+    assert 'perro_come_anim' in pg.evaluate("$('panel').querySelector('.perroFig img').getAttribute('src')")
+    # Si la comida pasa rápido por encima (abre y cierra la boca), la boca abierta solo se apaga: no vuelve a asomarse
+    r = pg.evaluate("""async () => { const f = $('panel').querySelector('.perroFig'), boca = () => [...f.children].find(c => c._h.includes('perro_boca'));
+      posePerro = { id: 'boca', hasta: Date.now() + 9e3 }; refrescarPerro(); await new Promise(r => setTimeout(r, 40));
+      const o0 = boca() ? +getComputedStyle(boca()).opacity : 0; posePerro = null; refrescarPerro(); let max = 0; const t0 = performance.now();
+      while (performance.now() - t0 < 300) { await new Promise(r => requestAnimationFrame(r)); const b = boca(); if (b) max = Math.max(max, +getComputedStyle(b).opacity); }
+      return [o0, max, f.children.length]; }""")
+    assert r[1] <= r[0] + .15 and r[2] == 1, ('la boca abierta se asoma al cambiar rápido', r)
+    # Al subir, la barra brilla y dice «+N»; al comer salen migas
+    assert pg.evaluate("[...$('panel').querySelectorAll('.barraP.comida .masP')].map(e => e.textContent)") == ['+%d' % pg.evaluate('MASCOTA.llena(4)')]
+    assert pg.evaluate("document.querySelectorAll('.chispaP.miga').length") > 0, 'al comer no salen migas'
+    # Soltarla lejos de ella no la da: vuelve volando a su plato
+    arrastra(centro('.plato[data-l="2"]'), [centro('.tabsH')[0], centro('.tabsH')[1]]); pg.mouse.up()
+    assert pg.evaluate("document.querySelectorAll('.mFantasma.comidaF').length") == 1, 'la comida desaparece de golpe en vez de volver a su plato'
+    pg.wait_for_timeout(450)
+    assert pg.evaluate("[document.querySelectorAll('.mFantasma.comidaF').length, S.mascota.tab.filter(o => o && o.l === 2).length]") == [0, 1], 'comió sin llegarle la comida'
+    # Lo de un momento (sacudirse, el saltito) se ve entero aunque el reloj la redibuje en medio, y al terminar se quita solo
+    assert pg.evaluate("(() => { refrescarPerro('sacudeP'); refrescarPerro(); return $('panel').querySelector('.perroFig').classList.contains('sacudeP'); })()"), 'el reloj corta la sacudida'
+    pg.wait_for_timeout(900)
+    assert not pg.evaluate("$('panel').querySelector('.perroFig').classList.contains('sacudeP')"), 'la sacudida no termina'
+    # Su burbujita: pide lo que más necesita (y la pestaña avisa); tocarla lleva ahí y lo hace brillar
+    pg.evaluate("() => { posePerro = null; const m = S.mascota; m.comida = 30; m.popos = []; m.higiene = 90; m.feliz = 80; pestanaP = 'tienda'; refrescarPerro(); }")
+    r = pg.evaluate("(() => { const g = $('panel').querySelector('.globoP'); return [g.classList.contains('ver'), g.dataset.pide, $('panel').querySelector('[data-hud=comida]').classList.contains('alerta')]; })()")
+    assert r == [True, 'comida', True], r
+    pg.click('#panel .globoP', force=True); pg.wait_for_timeout(150)
+    assert pg.evaluate("[pestanaP, $('panel').querySelector('.plato').getAnimations().some(a => a.id === 'llama')]") == ['comida', True]
+    pg.evaluate("() => { const m = S.mascota; m.comida = 90; m.feliz = 20; refrescarPerro(); }")
+    assert pg.evaluate("$('panel').querySelector('.globoP').dataset.pide") == 'carino'
+    pg.click('#panel .globoP', force=True); pg.wait_for_timeout(150)
+    assert pg.evaluate("!!$('panel').querySelector('.cuarto .manoP')"), 'no sale la manita que enseña a frotarla'
+    pg.evaluate("() => { S.mascota.feliz = 80; refrescarPerro(); }")
+    assert not pg.evaluate("$('panel').querySelector('.globoP').classList.contains('ver')"), 'la burbujita no se va cuando ya no necesita nada'
+    # La pista de comer: con hambre y comida hecha, una copia de la comida va sola del plato a su boca
+    pg.evaluate("() => { document.querySelectorAll('.pistaC').forEach(e => e.remove()); pistasComer = 0; S.mascota.comida = 30; refrescarPerro(); pistaYa(); }")
+    assert pg.evaluate("document.querySelectorAll('.pistaC').length") == 1, 'no sale la pista de comer'
+    # La ventana de su cuarto sigue la hora de verdad
+    assert pg.evaluate("(() => { const h = new Date().getHours(), c = $('panel').querySelector('.cuarto').classList; return c.contains('noche') === (h >= 19 || h < 6) && c.contains('tarde') === (h >= 17 && h < 19); })()")
     # Cariño: un toque es un mimo; la energía se cobra uno sí y uno no; frotando salen varios
     pg.evaluate("() => { posePerro = null; S.mascota.feliz = 40; S.mascota.mimos = 0; S.energia = 50; S.recarga = Date.now(); refrescarPerro(); }")
     f = centro('.perroFig'); pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(120); pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(120)
@@ -886,7 +950,9 @@ def p_mascota(b, url):
     # Popó: sale sola con las horas y se ve en su cuarto; tocarla (o «Limpiar popó» en Higiene) la limpia gratis
     pg.evaluate("() => { const m = S.mascota; m.popoH = MASCOTA.popoCada - .01; m.t = Date.now() - 60e3; m.higiene = 60; horasPerro(); m.popos.push(Date.now()); refrescarPerro(); }")
     assert pg.evaluate("[S.mascota.popos.length, $('panel').querySelectorAll('.popoP').length]") == [2, 2]
+    otra = pg.evaluate("$('panel').querySelectorAll('.popoP')[1].className")
     pg.click('#panel .popoP', force=True); pg.wait_for_timeout(150)
+    assert pg.evaluate("$('panel').querySelector('.popoP').className") == otra, 'al limpiar una popó, la otra se corre de lugar'
     pg.click('#panel [data-hud=higiene]', force=True); pg.wait_for_timeout(150)
     pg.click('#panel [data-limpia]', force=True); pg.wait_for_timeout(150)
     assert pg.evaluate("[S.mascota.popos.length, Math.round(S.mascota.higiene)]") == [0, 60 + 2 * pg.evaluate('MASCOTA.limpiar')]
@@ -895,8 +961,12 @@ def p_mascota(b, url):
     assert pg.evaluate("perroId()") == 'perro_sucia'
     pg.click('#panel .banioB', force=True); pg.wait_for_timeout(150)
     assert pg.evaluate("[S.energia, S.mascota.banio, $('panel').querySelector('.cuarto').classList.contains('banio')]") == [30 - pg.evaluate('MASCOTA.banio.energia'), 0, True]
+    n = int(pg.evaluate('MASCOTA.banio.frote') / bx[2]) + 4
     pg.mouse.move(bx[0], bx[1]); pg.mouse.down()
-    for k in range(int(pg.evaluate('MASCOTA.banio.frote') / bx[2]) + 4): pg.mouse.move(bx[0] + (bx[2] if k % 2 == 0 else 0), bx[1], steps=3)
+    for k in range(n // 2): pg.mouse.move(bx[0] + (bx[2] if k % 2 == 0 else 0), bx[1], steps=3)
+    h = pg.evaluate("S.mascota.higiene")
+    assert 25 < h < 95, ('la higiene no sube de a poco al bañarla', h)
+    for k in range(n // 2, n): pg.mouse.move(bx[0] + (bx[2] if k % 2 == 0 else 0), bx[1], steps=3)
     pg.mouse.up(); pg.wait_for_timeout(150)
     assert pg.evaluate("[Math.round(S.mascota.higiene), 'banio' in S.mascota]") == [100, False], pg.evaluate("[S.mascota.higiene, S.mascota.banio, MASCOTA.banio.frote]")
     # Racha: comió, quedó limpia y tuvo mimos hoy → cuenta el día y da su premio
@@ -905,12 +975,15 @@ def p_mascota(b, url):
     pg.evaluate("() => { const m = S.mascota; m.feliz = 97; m.regaloT = 0; m.mimos = 1; S.energia = 20; S.recarga = Date.now(); }")
     pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(150)
     assert pg.evaluate("!!S.mascota.regalo"), 'no dejó regalo'
+    assert pg.evaluate("document.querySelectorAll('.chispaP.corazon').length") > 0, 'al tope de felicidad no salen corazones'
     r0 = pg.evaluate("[S.monedas, S.energia, S.diamantes]")
     pg.evaluate("() => refrescarPerro()"); pg.click('#panel [data-regalo]', force=True); pg.wait_for_timeout(150)
     assert pg.evaluate("S.mascota.regalo") is None and pg.evaluate("[S.monedas, S.energia, S.diamantes]") != r0
     # Tienda: lo comprado se va de la tienda y aparece en su cuarto (la ropa en el perchero: se toca para ponérsela)
     pg.evaluate("() => { S.monedas = 2000; }")
-    pg.click('#panel [data-hud=tienda]', force=True); pg.wait_for_timeout(150)
+    pg.click('#panel [data-hud=tienda]', force=True)
+    assert pg.evaluate("$('panel').querySelector('.hudCuerpo').getAnimations().length > 0"), 'la ventana cambia de alto de golpe al abrir la Tienda'
+    pg.wait_for_timeout(150)
     pg.click('#panel [data-tab=ropa]', force=True); pg.wait_for_timeout(100)
     pg.click('#panel [data-compra=sueter]', force=True); pg.wait_for_timeout(150)
     r = pg.evaluate("() => [S.monedas, S.mascota.ropa, !!$('panel').querySelector('[data-compra=sueter]'), !!$('panel').querySelector('.cuarto [data-ropa=sueter]')]")
@@ -922,6 +995,7 @@ def p_mascota(b, url):
     assert pg.evaluate("[!!$('panel').querySelector('[data-compra=dona]'), !!$('panel').querySelector('.cuarto [data-juega=dona]')]") == [False, True]
     pg.evaluate("() => { S.mascota.feliz = 50; }")
     pg.click('#panel [data-juega=dona]', force=True); pg.wait_for_timeout(100)
+    assert pg.evaluate("$('panel').querySelector('.cuarto [data-juega=dona]').getAnimations().length > 0"), 'el juguete no salta'
     pg.click('#panel [data-juega=dona]', force=True); pg.wait_for_timeout(100)
     assert round(pg.evaluate('S.mascota.feliz')) == 50 + pg.evaluate('MASCOTA.juguete.sube'), 'el juguete sube una sola vez por hora'
     pg.click('#panel [data-tab=cosas]', force=True); pg.wait_for_timeout(100)
@@ -1028,7 +1102,20 @@ def p_sentidos(b, url):
     assert not pg.errores, pg.errores
     c.close()
 
+def p_nombres(b, url):
+    """Ningún nombre repetido (v3.26): los js/ son scripts comunes y los css/ comparten las animaciones, así que una función o un
+    @keyframes con el nombre de otro archivo lo pisa sin dar ningún error (pasó con «respira» y casi pasa con «chispas»)."""
+    vistos = {}
+    for f in sorted((CARPETA / 'js').glob('*.js')) + [CARPETA / 'config.js']:
+        for n in re.findall(r'^function\s+([\w$]+)', f.read_text(encoding='utf-8'), re.M): vistos.setdefault(n + '()', []).append(f.name)
+    for f in sorted((CARPETA / 'css').glob('*.css')):
+        for n in re.findall(r'@keyframes\s+([\w-]+)', f.read_text(encoding='utf-8')): vistos.setdefault('@keyframes ' + n, []).append(f.name)
+    repetidos = {n: v for n, v in vistos.items() if len(v) > 1}
+    assert not repetidos, ('nombres repetidos', repetidos)
+
+
 PRUEBAS = [
+    ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
     ('500 jugadas al azar sin errores', p_azar),
@@ -1044,7 +1131,7 @@ PRUEBAS = [
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('La encargada es la de la foto; Majo llega como clienta', p_encargado),
-    ('La perrita: su ventana, su cocina, comer arrastrando, cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),
+    ('La perrita: su ventana, su burbujita, su cocina, comer arrastrando (también desde la cocina), cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Mapa de la cafetería con el dedo: un dedo lo mueve sin zoom', p_gestos),

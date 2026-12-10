@@ -120,6 +120,7 @@ Las burbujas de energía del tablero dan 10, 25, 60 y 150: no se cambian.
 Todo lo de la perrita está en `MASCOTA`, en `config.js`:
 - **Cuánto bajan solas sus barras:** `baja` (comida, higiene y felicidad, de 100 por hora). Dormida bajan a la mitad.
 - **Cuándo se pone triste o sucia:** `triste` (comida o felicidad) y `sucia` (higiene: ahí sale «Bañar»).
+- **Cuándo lo pide con su burbujita:** `pide` (comida o felicidad por debajo de eso; la popó y el baño los pide cuando hay popó o está sucia).
 - **Su comida:** la cadena `perro` en `CADENAS` y su Bolsa de croquetas `croquetas` en `GEN_UNE` (nombres y `cuantos`: qué tan rico sale de cada nivel de la bolsa). Se hace en su cocina (un tablerito aparte: cada toque a la bolsa gasta 1 ⚡). Cuánto llena cada nivel: `llena`.
 - **Mimos:** `mimo` (cuánto sube la felicidad, cada cuántos mimos cuesta 1 ⚡ y cuánto hay que frotar).
 - **Popó:** `popoCada` (horas), `popoMax`, `moscas` (horas hasta que salen moscas) y `limpiar`.
@@ -130,7 +131,7 @@ Todo lo de la perrita está en `MASCOTA`, en `config.js`:
 - **Su tienda:** `tienda` (ropa, juguetes y sus cosas, con nombre, emoji y precio en monedas). La ropa necesita su dibujo `perro_ropa_<id>`.
 - **Tamaño en la cafetería:** `alto` (metros).
 
-Sus dibujos son `perro_feliz`, `perro_triste`, `perro_sucia`, `perro_boca`, `perro_come`, `perro_mimo` y `perro_durmiendo`, todos recortados con el mismo marco y a 384 px de alto como WebP. Las animaciones (`perro_come_anim`, `perro_mimo_anim`) son WebP animados y `perro_camina` es una hoja de cuadros para caminar en la cafetería. No los pases por `dibujos.py`, que los achicaría: después de copiarlos corre `python herramientas/dibujos.py` sin nada para rearmar la lista. Si falta uno, se ve un emoji. El Tamagotchi es `tamagotchi.webp`.
+Sus dibujos son `perro_feliz`, `perro_triste`, `perro_sucia`, `perro_boca`, `perro_come`, `perro_mimo` y `perro_durmiendo`, todos recortados con el mismo marco y a 384 px de alto como WebP. Las animaciones (`perro_come_anim`, `perro_mimo_anim`) son WebP animados y `perro_camina` es una hoja de cuadros para caminar en la cafetería. No los pases por `dibujos.py`, que los achicaría: después de copiarlos corre `python herramientas/dibujos.py` sin nada para rearmar la lista. Si falta uno, se ve un emoji. El Tamagotchi es `tamagotchi.webp`. La foto de la pared de su cuarto usa los bustos `jugadora` y `christian` (para cambiarla: `cuadroC` en `js/mascota.js`).
 
 ### Cambiar tamaños en el teléfono o el iPad
 En `css/clientes.css`, busca **«Teléfono:»** o **«iPad:»**. Ahí están juntas las medidas de clientes, bandejas y tarjetas de cada aparato. El tablero se ajusta solo (`medir()` en `js/nivel.js`).

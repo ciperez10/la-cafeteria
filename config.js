@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.25 · 9 dic 2026';
+const VERSION = '3.26 · 9 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -332,6 +332,7 @@ const MASCOTA = {
   alto: .55,                                    // metros: lo que mide su dibujo en la cafetería (con orejas y cola)
   baja: { comida: 8, higiene: 4, feliz: 6 },    // cuánto baja cada barra por hora (la comida se vacía en unas 12 h)
   triste: 25, sucia: 45,                        // bajo `triste` (comida o felicidad) está triste; bajo `sucia` (higiene) se ve sucia y sale Bañar
+  pide: 40,                                     // bajo esto (comida o felicidad) lo pide con una burbujita sobre su cabeza (v3.26)
   sucioBaja: 3,                                 // sucia, la felicidad baja esto más por hora
   popoCada: 4, popoMax: 3, moscas: 2,           // una popó cada 4 h (máximo 3 sin limpiar); con más de 2 h tiene moscas
   popoBaja: { higiene: 5, feliz: 2 },           // por hora y por cada popó sin limpiar, además de lo normal

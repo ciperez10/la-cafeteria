@@ -63,6 +63,18 @@ function nota(f, { f2 = f, d = .12, tipo = 'sine', vol = .14, ret = 0 } = {}) {
 }
 // Campanita: varios armónicos que se apagan despacio
 const campana = (f, ret = 0, vol = .1) => [[1, 1, 1.4], [2.76, .35, .7], [5.4, .15, .35]].forEach(([m, v, d]) => nota(f * m, { d, vol: vol * v, ret }));
+// Un soplo de ruido filtrado (v3.26): crujir de croquetas, el agua al sacudirse, el aire del ladrido
+function ruido({ d = .06, vol = .08, f = 2000, q = 1, ret = 0 } = {}) {
+  if (mudo) return;
+  const ac = audio(); if (!ac) return;
+  try {
+    if (!ruido.b || ruido.b.sampleRate !== ac.sampleRate) { const n = ac.sampleRate, b = ac.createBuffer(1, n, n), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; ruido.b = b; }
+    const t = ac.currentTime + ret, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = ruido.b; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    s.connect(fl).connect(g).connect(ac.destination); s.start(t, Math.random() * .8, d + .02);
+  } catch (e) {}
+}
 const SON = {
   sale: () => nota(380, { f2: 620, d: .09, tipo: 'triangle', vol: .1 }),
   // "Pop" al unir: más agudo mientras más alto el nivel que sale
@@ -80,6 +92,15 @@ const SON = {
   // Cada moneda (o diamante) que llega al contador: un «tin» que sube un poquito
   tin: (k = 0) => nota(1900 + Math.min(k, 9) * 70, { d: .06, tipo: 'triangle', vol: .05 }),
   subeGen: () => { [659, 880, 1175].forEach((f, k) => nota(f, { d: .18, tipo: 'triangle', vol: .1, ret: k * .08 })); campana(1760, .26, .08); },
+  // La perrita (v3.26): su ladridito (n seguidos), ñam ñam al comer, burbujas del baño, mimos que suben de tono (k: cuántos van seguidos),
+  // sacudirse el agua y rebote de juguete
+  guau: (n = 1) => { for (let k = 0; k < n; k++) { const r = k * .2, s = 1 - k * .06;
+    nota(900 * s, { f2: 1300 * s, d: .05, tipo: 'square', vol: .025, ret: r }); nota(1300 * s, { f2: 700 * s, d: .13, tipo: 'triangle', vol: .1, ret: r + .03 }); ruido({ d: .05, vol: .03, f: 1500, ret: r }); } },
+  nam: () => [0, .2, .42, .64].forEach(r => ruido({ d: .05, vol: .08, f: 2200 + Math.random() * 900, q: .9, ret: r })),
+  burbuja: () => nota(600 + Math.random() * 500, { f2: 1500 + Math.random() * 500, d: .06, vol: .05 }),
+  mimo: (k = 0) => { const s = Math.pow(2, Math.min(k, 12) / 12); nota(660 * s, { f2: 880 * s, d: .1, vol: .05 }); },
+  sacude: () => { for (let k = 0; k < 7; k++) ruido({ d: .045, vol: .05, f: 2800 + k * 150, q: .7, ret: k * .06 }); },
+  boing: () => { nota(180, { f2: 540, d: .16, tipo: 'triangle', vol: .1 }); nota(540, { f2: 360, d: .1, tipo: 'triangle', vol: .05, ret: .15 }); },
 };
 // El iPhone solo deja sonar después de que ella toca la pantalla
 ['pointerdown', 'touchend'].forEach(ev => window.addEventListener(ev, audio, { passive: true }));
