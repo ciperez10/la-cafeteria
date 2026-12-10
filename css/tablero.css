@@ -32,7 +32,7 @@
 .chispa{position:fixed;z-index:55;pointer-events:none;color:#fff6a8;font-size:16px;text-shadow:0 0 6px #ffd24a;animation:chispa .6s ease-out forwards}
 @keyframes chispa{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 /* Barra de información */
-#info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;background:linear-gradient(#fff,#fbf3e6);border:3px solid #fff;border-radius:18px;padding:6px 8px 6px 12px;height:68px;box-shadow:0 4px 0 #00000040}
+#info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;border:3px solid transparent;border-image:url(../imagenes/barra_info.webp) 50% 20% fill/100px 149px;padding:6px 14px 6px 16px;height:68px}  /* v3.36: barra dibujada */
 #info .txt{flex:1 1 auto;min-width:0}
 #info .tit{display:flex;align-items:center;gap:5px;min-width:0;font-size:16px}
 #info .tit .nv{flex:0 0 auto;font-style:normal;font-size:.92em;font-weight:600;color:var(--mar)}

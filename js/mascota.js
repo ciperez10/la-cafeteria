@@ -180,7 +180,7 @@ function gasta(e) {
   if (S.energia < e) { SON.error(); aviso('Te falta energía ⚡<br>Se llena sola: 1 por minuto'); return false; }
   S.energia -= e; dibujarBarra(); return true;
 }
-const shh = () => { SON.toc(); aviso(`Shh… ${S.mascota.nombre} está durmiendo 💤<br>Despierta a las ${MASCOTA.noche[1]}:00`); };
+const shh = () => { SON.toc(); aviso(`Shh… ${S.mascota.nombre} está durmiendo ${iconoT('dormir')}<br>Despierta a las ${MASCOTA.noche[1]}:00`); };
 const cuartoP = () => $('panel').querySelector('.perroV .cuarto');
 // Comer: la comida se arrastra hasta ella (con la boca abierta) y al soltarla mastica (salen migas) y se lame. No gasta energía (hacerla ya gastó).
 // i: la casilla de su cocina de donde sale (si no, la primera de ese nivel). Devuelve true si comió
@@ -295,7 +295,7 @@ function abrirPerro() {
       <div class="barraP higiene"><span class="ico">${pic('icono_higiene', '🫧')}</span><b>Higiene</b><span class="tubo"><i></i></span></div>
       <div class="barraP feliz"><span class="ico">${pic('icono_carino', '💗')}</span><b>Felicidad</b><span class="tubo"><i></i></span></div>
     </div>
-    <div class="cuarto" title="Frótala para darle cariño"><i class="pared"><i class="ventanaC"></i><i class="cuadroC">${pic('jugadora', '👩')}${pic('christian', '🧔')}</i></i><i class="piso"></i><i class="alfombra"></i>
+    <div class="cuarto" title="Frótala para darle cariño"><i class="fondoC"><i class="ventanaC"></i><i class="cuadroC">${pic('jugadora', '👩')}${pic('christian', '🧔')}</i></i>
       <span class="cosasC"></span><span class="tinaC">${pic('perro_banera', '🛁')}<i class="patoC">${pic('flotador_1', '🦆')}</i></span>
       <div class="perroFig"></div><i class="espuma"></i><span class="burbujasC"><i></i><i></i><i></i><i></i><i></i></span>
       <span class="popos"></span><span class="zzz">z<b>z</b><b>z</b></span>
@@ -353,11 +353,11 @@ function refrescarPerro(anim) {
   // Cada popó se queda en su sitio: al limpiar una, las otras ya no se corren de lugar (limpiarPopo quita el suyo de sitiosPopo)
   const claves = clavesPopo(); sitiosPopo.length = Math.min(sitiosPopo.length, m.popos.length);
   while (sitiosPopo.length < m.popos.length) sitiosPopo.push([0, 1, 2].find(x => !sitiosPopo.includes(x)) ?? sitiosPopo.length);
-  parchar(v.querySelector('.popos'), m.popos.map((t, k) => `<button class="popoP p${sitiosPopo[k]}" data-popo="${claves[k]}" title="Limpiar">${pic('perro_popo', '💩')}${ahora - t > MASCOTA.moscas * 3600e3 ? '<i class="mosca">🪰</i>' : ''}</button>`));
+  parchar(v.querySelector('.popos'), m.popos.map((t, k) => `<button class="popoP p${sitiosPopo[k]}" data-popo="${claves[k]}" title="Limpiar">${pic('perro_popo', '💩')}${ahora - t > MASCOTA.moscas * 3600e3 ? `<i class="mosca">${pic('perro_mosca', '🪰')}</i>` : ''}</button>`));
   const rc = v.querySelector('.rachaC'), n = rachaPerro();   // solo se cambia si cambió (y entonces salta)
   if (rc._n !== n) { if (rc._n != null) { rc.classList.remove('sube'); void rc.offsetWidth; rc.classList.add('sube'); } rc._n = n; rc.innerHTML = `${iconoT('llamita')}<b>${n}</b>`; }
   const en = pic('icono_energia', '⚡', 'enTexto');
-  v.querySelector('.pista').innerHTML = duerme ? `Está durmiendo 💤 Despierta a las ${MASCOTA.noche[1]}:00`
+  v.querySelector('.pista').innerHTML = duerme ? `Está durmiendo ${iconoT('dormir')} Despierta a las ${MASCOTA.noche[1]}:00`
     : m.banio != null ? 'Frótala con el dedo para bañarla 🫧'
     : `Frótala con el dedo para darle cariño · 1 ${en} cada ${MASCOTA.mimo.energiaCada} mimos`;
   pintarBarras(v);
@@ -439,7 +439,7 @@ function corazon(cu) {
 }
 function verRacha() {
   const hoy = hoyPerro(), n = rachaPerro(), sig = Object.keys(MASCOTA.racha.metas).map(Number).find(d => d > n);
-  const pasos = [['comio', 'Comió'], ['limpia', 'Limpia'], ['mimo', 'Cariño']].map(([k, t]) => `${hoy[k] ? '✅' : '⬜'} ${t}`).join(' · ');
+  const pasos = [['comio', 'Comió'], ['limpia', 'Limpia'], ['mimo', 'Cariño']].map(([k, t]) => `${hoy[k] ? iconoT('tarea_lista') : '⬜'} ${t}`).join(' · ');
   SON.toc(); aviso(`${iconoT('llamita')} Racha de cuidados: ${n} día${n === 1 ? '' : 's'}<br>Hoy: ${pasos}${sig ? `<br>Día ${sig}: ${textoPremio(MASCOTA.racha.metas[sig])}` : ''}`);
 }
 const TAMA = () => hayDibujo('tamagotchi') ? `<img class="tamaImg" src="${archivoDe('tamagotchi')}" alt="">` : '';

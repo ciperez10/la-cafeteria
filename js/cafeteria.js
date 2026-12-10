@@ -498,8 +498,8 @@ const OBRA = (() => {
       const [px, py] = P(s[0] + .5, s[1] + .5), viejo = ahora - t > MASCOTA.moscas * 3600e3, al = M * .3;
       lista.push({ k: s[0] + s[1] + .01, o: 2, f: ver(() => {
         dCosaPerro('perro_popo', '💩', px, py, al);
-        if (viejo) { c.font = `${Math.round(al * .45)}px serif`; c.textAlign = 'center'; c.fillStyle = '#000';
-          for (let j = 0; j < 2; j++) { const a = ahora / 260 + j * Math.PI; c.fillText('🪰', px + Math.cos(a) * al * .6, py - al * (1 + .25 * Math.sin(a * 1.3))); } }
+        if (viejo) for (let j = 0; j < 2; j++) { const a = ahora / 260 + j * Math.PI;   // v3.36: la mosquita dibujada (o 🪰 si falta)
+          dCosaPerro('perro_mosca', '🪰', px + Math.cos(a) * al * .6, py - al * (.8 + .25 * Math.sin(a * 1.3)), al * .4); }
       }), g: { tipo: 'popoP', k, pol: [[px - al, py - al * 1.6], [px + al, py - al * 1.6], [px + al, py + al * .4], [px - al, py + al * .4]] } });
     });
     if (m.regalo) {
@@ -1389,24 +1389,19 @@ const OBRA = (() => {
     if (t) {
       const p = progresoTarea(t);
       b.classList.toggle('lista', p.lista);
-      b.innerHTML = p.lista ? '✅ ¡Tarea lista! Cobrar' : `📋 <b>${p.hay}/${p.total}</b> ${t.que}`;   // el avance primero: en el teléfono el nombre se corta
+      b.innerHTML = p.lista ? `${iconoT('tarea_lista')} ¡Tarea lista! Cobrar` : `📋 <b>${p.hay}/${p.total}</b> ${t.que}`;   // el avance primero: en el teléfono el nombre se corta
     }
   }
   // Si con lo que se construyó se cumplió la tarea, se avisa una vez
   function revisarTarea() {
     dibujarBarra(); if (typeof dibujarColIzq === 'function') dibujarColIzq();
     const t = tareaActual();
-    if (t && avisada !== S.tarea && progresoTarea(t).lista) { avisada = S.tarea; SON.une(); aviso(`✅ ¡Tarea lista: ${t.que}!<br>Toca 📋 arriba para cobrar tu premio`); }
+    if (t && avisada !== S.tarea && progresoTarea(t).lista) { avisada = S.tarea; SON.une(); aviso(`${iconoT('tarea_lista')} ¡Tarea lista: ${t.que}!<br>Toca 📋 arriba para cobrar tu premio`); }
   }
   $('obraHerr').innerHTML = HERR.map(([id, i, t]) => `<button data-h="${id}"><span class="i">${icono(i)}</span><span class="t">${t}</span></button>`).join('');
   // Botón de las paredes (v3.08): cada toque pasa a la siguiente vista y cambia su dibujo (un cuartico con las paredes así; dibujo propio)
-  function iconoParedes(m) {
-    const ab = m === 'abajo' ? 4 : 13, fr = m === 'arriba' ? 13 : 4, L = [5, 27], T = [20, 19.5], R = [35, 27], B = [20, 34.5];
-    const p = pts => pts.map(q => q.join(',')).join(' '), pared = (a, b, al, col) => `<polygon points="${p([a, b, [b[0], b[1] - al], [a[0], a[1] - al]])}" fill="${col}"/>`;
-    return `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#7a5a3c" stroke-width="1.3" stroke-linejoin="round"><polygon points="${p([L, T, R, B])}" fill="#d9a066"/>` +
-      pared(L, T, ab, '#f6e9d3') + pared(T, R, ab, '#e0caa6') + pared(L, B, fr, '#efdcbc') + pared(B, R, fr, '#d6bd96') + '</g></svg>';
-  }
-  function ponerBotonParedes() { const b = $('paredesBtn'); b.innerHTML = iconoParedes(vistaP); b.title = NOMBRE_VISTA[vistaP]; b.setAttribute('aria-label', NOMBRE_VISTA[vistaP]); b.dataset.v = vistaP; }
+  // v3.36: el botón es un dibujo fijo (el cuartito); cómo quedan las paredes se ve en la cafetería misma
+  function ponerBotonParedes() { const b = $('paredesBtn'); b.innerHTML = pic('boton_paredes', '🧱'); b.title = NOMBRE_VISTA[vistaP]; b.setAttribute('aria-label', NOMBRE_VISTA[vistaP]); b.dataset.v = vistaP; }
   $('paredesBtn').addEventListener('click', () => {
     SON.toc(); vistaP = VISTAS_P[(VISTAS_P.indexOf(vistaP) + 1) % VISTAS_P.length];
     try { localStorage.setItem('cafeteria_paredes', vistaP); } catch (e) {}
@@ -1743,11 +1738,8 @@ const OBRA = (() => {
 function dibujarCafe() { OBRA.pintar(); }
 function camara(centrar) { if (centrar) OBRA.centrar(); else OBRA.pintar(); }
 const enCafe = () => $('app').classList.contains('cafe');
-// Telón propio: toldo de rayas, cosas de la cafetería colgando y burbujas que suben
-$('telon').innerHTML = '<div class="tToldo"></div>' +
-  ['☕', '🥐', '🍊', '🐚', '🧁', '⭐', '🍹'].map((x, k) => `<div class="cuelga" style="left:${7 + k * 14}%;height:${[22, 40, 14, 32, 20, 46, 26][k]}cqw;--v:${1.8 + k % 3 * .4}s;--r:-${k * .37}s"><b>${x}</b></div>`).join('') +
-  Array.from({ length: 14 }, (_, k) => `<i class="burbuja" style="left:${(k * 37) % 100}%;--s:${1.4 + k % 4 * .8}cqw;--v:${3 + k % 5 * .7}s;--r:-${k * .53}s"></i>`).join('') +
-  '<div class="tMar"><span class="palma">🌴</span><span class="vela">⛵</span></div>';
+// Telón propio (v3.36: el dibujo `telon` trae el toldo, las cosas colgando y la playa); encima, burbujas que suben
+$('telon').innerHTML = Array.from({ length: 14 }, (_, k) => `<i class="burbuja" style="left:${(k * 37) % 100}%;--s:${1.4 + k % 4 * .8}cqw;--v:${3 + k % 5 * .7}s;--r:-${k * .53}s"></i>`).join('');
 let cambiando = false, yaLlegaron = false;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 // Taladro: tablero → cafetería. Batidor: cafetería → tablero. El telón baja, se cambia la vista detrás y sube

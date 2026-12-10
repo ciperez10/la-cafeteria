@@ -18,7 +18,8 @@ function dibujarInventario() {
   g.classList.toggle('lleno', invAbierto() && n >= S.invEsp);
   if (g.dataset.k === k) return;
   g.dataset.k = k;
-  g.innerHTML = invSVG + (!invAbierto() ? `<span class="candado">${icono('candado')}<b>Nv. ${INVENTARIO_DESDE}</b></span>` : n ? `<span class="cuenta">${n}</span>` : '');
+  g.innerHTML = (archivoDe('boton_inventario') ? `<img class="invIco" src="${archivoDe('boton_inventario')}" alt="">` : invSVG) +   // v3.36: el armario dibujado
+     (!invAbierto() ? `<span class="candado">${icono('candado')}<b>Nv. ${INVENTARIO_DESDE}</b></span>` : n ? `<span class="cuenta">${n}</span>` : '');
 }
 function guardarInv(i) {
   const o = S.b[i];

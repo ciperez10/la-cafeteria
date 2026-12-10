@@ -31,7 +31,7 @@ const caritaT = () => pic('icono_carita', '😊', 'enTexto');
 const ICONOS = { martillo: '🔨', mano: '✋', ladrillos: '🧱', sofa: '🛋️', escoba: '🧹', encanto: '✨', silla: '🪑', deshacer: '↶', poner: '✓',
   girar: '↻', paleta: '🎨', papelera: '🗑️', cartel: '🏷️', gota: '💧', bolso: '🎒', libro: '📖', llave: '🔑', copa: '🏆', llamita: '🔥',
   ticket: '🎟️', prisa: '⏰', reloj_arena: '⏳', cronometro: '⏱️', candado: '🔒', abierto: '🔓', nube: '☁️', lapiz: '✏️', sonido: '🔊',
-  mudo: '🔇', confeti: '🎉' };
+  mudo: '🔇', confeti: '🎉', musica: '🎵', vibrar: '📳', copiar: '📋', dormir: '💤', tarea_lista: '✅' };
 const icono = (n, cls = '') => pic('icono_' + n, ICONOS[n], cls);
 const iconoT = n => icono(n, 'enTexto');
 function datos(o) {

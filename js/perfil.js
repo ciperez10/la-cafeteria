@@ -25,7 +25,7 @@ const fotoConMarco = (av, mc) => { const m = MARCOS[mc] || MARCOS[0]; return `<s
 const interruptor = (p, nombre, si, ico) => `<button class="ajuste interr${si ? '' : ' apagado'}" data-p="${p}" title="${nombre}" aria-label="${nombre}" aria-pressed="${si}">${ico}</button>`;
 // Botón de la sesión en Ajustes: «Iniciar sesión» o «Sesión iniciada» (la sesión queda guardada en el aparato)
 const botonSesion = () => !NUBE_URL ? '' : nube && nube.token
-  ? '<button class="ajuste verde" data-p="sesion">✅ Sesión iniciada</button>' : `<button class="ajuste" data-p="sesion">${iconoT('nube')} Iniciar sesión</button>`;
+  ? `<button class="ajuste verde" data-p="sesion">${iconoT('tarea_lista')} Sesión iniciada</button>` : `<button class="ajuste" data-p="sesion">${iconoT('nube')} Iniciar sesión</button>`;
 function abrirPerfil() {
   const b = borrador = borrador || { ...S.perfil, tab: 'avatar', globo: false };
   // Si se vuelve a dibujar la misma pestaña, la lista de fotos/marcos se queda donde estaba
@@ -38,7 +38,7 @@ function abrirPerfil() {
   $('panel').innerHTML = `<div class="caja perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugador</h2>
     <div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco)}</div>
       <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">${icono('lapiz')}</button></label>
-      <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">📋</button></div></div></div>
+      <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">${icono('copiar')}</button></div></div></div>
     <div class="nivelP"><span class="est">${estrellaSVG}<b>${S.nivel}</b></span>
       <div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>
       <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}<i class="info">!</i></button>
@@ -46,7 +46,7 @@ function abrirPerfil() {
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
     <div class="avs" data-tab="${b.tab}">${opciones}</div>
     <div class="seccion">Ajustes</div>
-    <div class="filaAj">${interruptor('sonido', 'Sonido', !mudo, icono(mudo ? 'mudo' : 'sonido'))}${interruptor('musica', 'Música', MUSICA.quiere(), pic('icono_musica', '🎵'))}${interruptor('vibrar', 'Vibración', !sinVibrar, pic('icono_vibrar', '📳'))}${botonSesion()}</div>
+    <div class="filaAj">${interruptor('sonido', 'Sonido', !mudo, icono(mudo ? 'mudo' : 'sonido'))}${interruptor('musica', 'Música', MUSICA.quiere(), icono('musica'))}${interruptor('vibrar', 'Vibración', !sinVibrar, icono('vibrar'))}${botonSesion()}</div>
     <button class="guardar" data-p="guardar">Guardar</button>
     <div class="pieP"><button class="borrarP" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button><span class="version">Versión ${VERSION}</span></div></div>`;
   $('panel').classList.add('ver');

@@ -17,10 +17,10 @@
 /* El mundo que se construye: un canvas del tamaño de la vista (js/cafeteria.js, OBRA) */
 #lienzo{position:absolute;left:0;top:0;display:block;touch-action:none}
 /* Botón de construir: abajo, en medio. Brinca hasta que se usa la primera vez */
-#construirBtn{position:relative;align-self:center;display:flex;align-items:center;gap:6px;height:54px;padding:0 18px 0 12px;border:3px solid #fff;border-radius:20px;background:linear-gradient(#ffc27a,#f07c3a);color:#fff;font-size:21px;font-weight:700;-webkit-text-stroke:1px #a84a14;paint-order:stroke fill;box-shadow:0 4px 0 #b4541f,0 3px 8px #0003;cursor:pointer}
+#construirBtn{position:relative;align-self:center;display:flex;align-items:center;gap:6px;height:54px;padding:0 18px 0 12px;border:0;border-radius:20px;background:url(../imagenes/boton_construir.webp) 0 0/100% 100% no-repeat;color:#fff;font-size:21px;font-weight:700;-webkit-text-stroke:1px #a84a14;paint-order:stroke fill;cursor:pointer}  /* v3.36: botón dibujado */
 #construirBtn span{font-size:26px;-webkit-text-stroke:0}
 #construirBtn .pic{flex:0 0 auto;width:38px;height:38px;filter:drop-shadow(0 2px 1px #0004)}  /* v3.14: el martillo 3D */
-#construirBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #b4541f}
+#construirBtn:active{transform:translateY(2px)}
 #construirBtn.nuevo{animation:brinca .6s ease-in-out infinite alternate}
 /* Construyendo: se esconden los botones de abajo, la fila de la carita y las tarjetas; salen las herramientas */
 #obraArriba,#obraAbajo{display:none}
@@ -29,12 +29,12 @@
 #app.obra #cafe .abajoC,#app.obra #filaNivel,#app.obra #eventos{visibility:hidden}
 #obraArriba{position:absolute;z-index:5;top:var(--bajoBarra,64px);left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));gap:6px;align-items:center;pointer-events:none}
 #obraArriba>*{pointer-events:auto;flex:0 0 auto}
-#obraArriba .chip{background:#fff8ecf2;border-radius:999px;padding:5px 10px;font-weight:700;font-size:15px;color:var(--tinta);box-shadow:0 2px 6px #0003;white-space:nowrap}
+#obraArriba .chip{border:2px solid transparent;border-image:url(../imagenes/pildora.webp) 50% 15% fill/100px 119px;padding:3px 12px;font-weight:700;font-size:15px;color:var(--tinta);filter:drop-shadow(0 2px 3px #0003);white-space:nowrap}
 #obraArriba .chip small{font-size:11px;margin-left:4px;color:#2e8a3e}
 #obraTarea{flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:2px solid #fff;border-radius:999px;padding:6px 11px;background:#fff8ecf2;font-size:14px;font-weight:600;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
 #obraTarea b{color:var(--coral)}
 #obraTarea.lista{background:linear-gradient(#7be36a,#3fae2b);color:#fff;font-weight:700;-webkit-text-stroke:.5px #1f6e14;animation:brinca .6s ease-in-out infinite alternate}
-#obraArriba .bolita{width:40px;height:40px;border:0;border-radius:50%;background:#fff8ecf2;font-size:21px;font-weight:700;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
+#obraArriba .bolita{width:40px;height:40px;border:0;border-radius:50%;background:url(../imagenes/bolita.webp) 0 0/100% 100%;font-size:21px;font-weight:700;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
 #obraArriba .bolita:disabled{opacity:.45}
 #obraArriba .bolita.listo{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff}
 /* v3.14: íconos 3D. La flecha de deshacer va dentro de la bolita; el ✓ verde ya es un botón dibujado (sin bolita detrás) */
@@ -43,10 +43,10 @@
 #obraArriba .bolita.listo{background:none;border:0;box-shadow:none}
 #obraArriba .bolita.listo .pic{width:46px;height:46px;flex:0 0 auto;filter:drop-shadow(0 2px 3px #0004)}
 /* Botón de las paredes (v3.08): a la izquierda, debajo de la fila de arriba (mirando y construyendo) */
-#paredesBtn{position:absolute;z-index:5;left:max(8px, env(safe-area-inset-left));top:calc(var(--bajoBarra,64px) + 52px);width:46px;height:46px;padding:3px;border:2px solid #fff;border-radius:50%;background:#fff8ecf2;box-shadow:0 2px 6px #0003;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
-#paredesBtn svg{width:100%;height:100%;pointer-events:none}
+#paredesBtn{position:absolute;z-index:5;left:max(8px, env(safe-area-inset-left));top:calc(var(--bajoBarra,64px) + 52px);width:50px;height:50px;padding:0;border:0;border-radius:50%;background:none;filter:drop-shadow(0 2px 3px #0003);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+#paredesBtn .pic{width:100%;height:100%;pointer-events:none}  /* v3.36: el cuartito dibujado */
 #paredesBtn:active{scale:.92}
-html.tableta #paredesBtn{width:52px;height:52px}
+html.tableta #paredesBtn{width:56px;height:56px}
 #costo{position:absolute;z-index:6;transform:translate(-50%,-100%);background:#fff;border-radius:10px;padding:4px 9px;font-weight:700;font-size:14px;color:var(--tinta);box-shadow:0 2px 6px #0004;pointer-events:none;white-space:nowrap;display:none}
 /* Caja de la cafetería (v2.71): burbuja con las monedas que juntó la cafetería, sobre Majo; llena, salta y sale el «!» */
 #cajaCafe{position:absolute;z-index:2;display:none;padding:0;border:0;background:none;font-family:inherit;transform:translate(-50%,-100%) scale(var(--zb,1));transform-origin:50% 100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -61,13 +61,13 @@ html.tableta #paredesBtn{width:52px;height:52px}
 #cajaCafe.cobra .globo{animation:cajaCobra .35s ease-out}
 #costo .pic{width:16px;height:16px;vertical-align:-3px}
 /* Abajo: el panel de la herramienta (se desliza de lado) y la barra de herramientas */
-#obraAbajo{position:absolute;z-index:5;left:0;right:0;bottom:0;background:#fff8ecf7;box-shadow:0 -2px 10px #0003;border-radius:18px 18px 0 0;padding:6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));color:var(--tinta)}
+#obraAbajo{position:absolute;z-index:5;left:0;right:0;bottom:0;border-image:url(../imagenes/panel_abajo.webp) 98 100 98 100 fill/42px 43px;filter:drop-shadow(0 -2px 6px #0002);padding:6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));color:var(--tinta)}
 #obraPanel{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;min-height:30px;touch-action:none;scrollbar-width:none}
 #obraPanel::-webkit-scrollbar{display:none}
 #obraPanel .pista{font-size:13px;font-weight:500;opacity:.8;line-height:1.25}
 #obraPanel .nombre{font-weight:700;font-size:15px;margin-right:2px;white-space:nowrap}
-#obraPanel .carta{flex:0 0 auto;width:84px;border:2px solid transparent;background:#fff;border-radius:14px;padding:2px 2px 5px;box-shadow:0 1px 3px #0003;display:flex;flex-direction:column;align-items:center;color:var(--tinta);cursor:pointer}
-#obraPanel .carta.si{border-color:var(--coral);background:#fff1ea}
+#obraPanel .carta{flex:0 0 auto;width:84px;border:2px solid transparent;background:url(../imagenes/tarjeta_catalogo.webp) 0 0/100% 100%;border-radius:14px;padding:2px 2px 7px;display:flex;flex-direction:column;align-items:center;color:var(--tinta);cursor:pointer}
+#obraPanel .carta.si{border-color:var(--coral)}
 #obraPanel .carta.cerrada canvas{filter:grayscale(1) opacity(.45)}
 #obraPanel .carta canvas{width:64px;height:64px}
 #obraPanel .carta .n{font-size:11px;font-weight:600;line-height:1.1;text-align:center}
@@ -79,7 +79,7 @@ html.tableta #paredesBtn{width:52px;height:52px}
 #obraPanel .cat canvas{position:absolute;left:50%;top:3px;width:68px;height:68px;translate:-50% 0;filter:drop-shadow(0 3px 2px #0003)}
 #obraPanel .cat b{position:relative;font-size:13px;line-height:1.05;text-align:center;font-weight:700;-webkit-text-stroke:2px #157a71;paint-order:stroke fill}
 #obraPanel .cat small{position:absolute;right:5px;top:4px;font-size:11px;font-weight:700;line-height:15px;background:#fff;color:#1d8a80;border-radius:8px;padding:0 5px}
-#obraPanel .volver{flex:0 0 auto;align-self:stretch;width:56px;border:0;border-radius:14px;background:#f3e3cc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;color:var(--tinta);cursor:pointer}
+#obraPanel .volver{flex:0 0 auto;align-self:stretch;width:56px;border:0;border-radius:14px;background:url(../imagenes/pestana_volver.webp) 0 0/100% 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;color:var(--tinta);cursor:pointer}
 #obraPanel .volver b{font-size:32px;line-height:.75}
 #obraPanel .volver span{font-size:10px;font-weight:600;text-align:center;line-height:1.1}
 #obraPanel .carta{position:relative}
@@ -118,7 +118,7 @@ html.tableta #obraPanel .cat b{font-size:15px}
 #obraHerr button .i .pic{width:28px;height:28px;display:flex}  /* v3.14: mano, ladrillos, sofá y escoba 3D */
 html.tableta #obraHerr button .i .pic{width:34px;height:34px}
 #obraHerr button .t{font-size:11px;font-weight:600;white-space:nowrap}
-#obraHerr button.si{background:#f3e3cc}
+#obraHerr button.si{background:url(../imagenes/herramienta_elegida.webp) 0 0/100% 100%}
 html.tableta #obraHerr button .i{font-size:26px}
 html.tableta #obraHerr button .t{font-size:13px}
 html.tableta #obraPanel .carta{width:100px}
@@ -139,19 +139,9 @@ html.tableta #obraPanel .pista.corta{flex-basis:170px;font-size:13px}
 @keyframes flechaV{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
 /* Telón del cambio: baja, se cambia la vista y sube */
 #telon{position:absolute;inset:0;z-index:80;display:none;overflow:hidden;container-type:size;transform:translateY(-102%);
-  background:radial-gradient(circle,#ffffff22 0 1.1cqw,#0000 1.3cqw) 0 0/14cqw 14cqw,repeating-linear-gradient(100deg,#ffffff0d 0 3cqw,#0000 3cqw 9cqw),radial-gradient(circle at 50% 40%,#36d3c2,#12877d 80%)}
-#telon .tToldo{position:absolute;left:0;right:0;top:0;height:13cqw;background:linear-gradient(#0003,#0000 60%),repeating-linear-gradient(90deg,var(--coral) 0 8cqw,#fff 8cqw 16cqw);z-index:2}
-#telon .tToldo::after{content:"";position:absolute;left:0;right:0;top:100%;height:4cqw;background:radial-gradient(ellipse 4cqw 3.8cqw at 4cqw 0,var(--coral) 97%,#0000) 0 0/16cqw 100% repeat-x,radial-gradient(ellipse 4cqw 3.8cqw at 4cqw 0,#fff 97%,#0000) 8cqw 0/16cqw 100% repeat-x;filter:drop-shadow(0 1cqw 1cqw #0003)}
-#telon .cuelga{position:absolute;top:13cqw;width:.5cqw;background:#ffffffaa;transform-origin:50% 0;animation:columpio var(--v,2.2s) ease-in-out infinite alternate;animation-delay:var(--r,0s)}
-#telon .cuelga b{position:absolute;left:50%;top:100%;translate:-50% -10%;font-size:13cqw;line-height:1;filter:drop-shadow(0 1cqw 1cqw #0004)}
-#telon .burbuja{position:absolute;bottom:-4cqw;width:var(--s,2cqw);height:var(--s,2cqw);border-radius:50%;background:#fff;opacity:.75;animation:subeB var(--v,4s) linear infinite;animation-delay:var(--r,0s)}
+  background:url(../imagenes/telon.webp) 50% 0/cover,#22b3a6}   /* v3.36: el telón dibujado (toldo, cosas colgando y playa) */
+#telon .burbuja{position:absolute;bottom:-4cqw;width:var(--s,2cqw);height:var(--s,2cqw);border-radius:50%;background:#fff;opacity:.6;animation:subeB var(--v,4s) linear infinite;animation-delay:var(--r,0s)}
 @keyframes subeB{from{transform:translateY(0)}to{transform:translateY(-110cqh)}}
-#telon .tMar{position:absolute;left:-5%;right:-5%;bottom:0;height:25cqh;background:radial-gradient(ellipse 9cqw 3.4cqw at 9cqw 3.4cqw,#a8f0f7 97%,#0000) 0 0/18cqw 3.4cqw repeat-x,linear-gradient(#0000 3.4cqw,#5fd6e4 0)}
-#telon .tMar::before{content:"";position:absolute;left:-12%;width:78%;bottom:0;height:15cqh;background:#f7e2bb;border-radius:50% 50% 0 0/100% 100% 0 0}
-#telon .tMar::after{content:"";position:absolute;right:-12%;width:72%;bottom:0;height:10cqh;background:#f1d29c;border-radius:50% 50% 0 0/100% 100% 0 0}
-#telon .tMar span{position:absolute;z-index:1;line-height:1}
-#telon .tMar .palma{left:9%;bottom:6cqh;font-size:22cqw;filter:brightness(0);opacity:.13}
-#telon .tMar .vela{right:16%;bottom:13cqh;font-size:14cqw;filter:brightness(0) invert(1);opacity:.75;animation:flota 2.2s ease-in-out infinite alternate}
 @media (max-height:740px){#cafe .abajoC{bottom:max(6px, env(safe-area-inset-bottom));height:62px}}
 @media (max-height:640px){#cafe .abajoC{height:56px}#modoBtn,#batidorBtn{width:58px}}
 /* Pedido sobre cada cliente de la fila que está en la cafetería (v2.80): se toca para ir a su pedido */

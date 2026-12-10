@@ -58,7 +58,8 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .cuarto .popos{position:absolute;inset:0;pointer-events:none}
 .popoP{position:absolute;bottom:3%;width:22%;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;font-size:20px}
 .popoP.p0{left:4%}.popoP.p1{right:4%}.popoP.p2{left:30%;bottom:1%}
-.popoP .mosca{position:absolute;left:30%;top:-30%;font-style:normal;font-size:11px;animation:mosca 1.2s linear infinite}
+.popoP .mosca .pic{width:100%;height:100%}
+.popoP .mosca{position:absolute;left:30%;top:-30%;width:16px;height:16px;font-style:normal;font-size:11px;animation:mosca 1.2s linear infinite}
 @keyframes mosca{25%{translate:8px -4px}50%{translate:0 -8px}75%{translate:-8px -4px}}
 /* El baño: espuma que se va llenando, burbujas donde frota el dedo y brillo al terminar */
 .cuarto .espuma{position:absolute;inset:auto 0 0 0;height:55%;opacity:0;pointer-events:none;
@@ -86,7 +87,7 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .perroV.adopta .adoptar{margin:10px auto 4px}
 
 /* La ventana nueva (v3.21, idea del dueño): su cuarto con ella en el centro, las tres barras arriba y abajo Comida, Higiene y Tienda.
-   El cuarto va dibujado con CSS (pared, ventana a la playa, piso de madera y alfombrita) hasta que lleguen los fondos */
+   El cuarto es un dibujo (v3.36; antes, CSS) */
 #panel .caja.hud{max-width:440px;padding:10px 10px 12px;background:linear-gradient(#fffaf2,#fff1de);border:5px solid #fff;border-image:none;border-radius:26px;filter:none;
   box-shadow:0 0 0 3px #f2b48f,0 8px 0 #d98d64,0 16px 30px #0006}
 #panel .hud h2{margin:-2px auto 6px;height:auto;min-width:0;line-height:normal;border:3px solid #fff;border-image:none;border-radius:16px;padding:4px 16px;filter:none;
@@ -99,13 +100,12 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .hud .barraP .tubo{height:10px}
 .cuarto{position:relative;height:clamp(230px,38vh,330px);border-radius:20px;overflow:hidden;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;
   box-shadow:inset 0 0 0 3px #fff,0 3px 0 #ecd2b4}
-.cuarto>.pared{position:absolute;inset:0 0 34% 0;background:repeating-linear-gradient(90deg,#0000 0 34px,#ffffff38 34px 40px),linear-gradient(#fff4e2,#f7e1c3)}
-.cuarto>.pared::after{content:'';position:absolute;left:0;right:0;bottom:0;height:9px;background:linear-gradient(#fffaf2,#e8c9a3)}
-.cuarto .ventanaC{position:absolute;left:10%;top:18%;width:29%;height:50%;border:6px solid #fff;border-radius:10px 10px 4px 4px;box-shadow:0 3px 0 #e6cfb0;
-  background:linear-gradient(#bfe9ff 0 52%,#4cc6cf 52% 68%,#9fe3e2 68% 72%,#f4dcae 72%)}
-.cuarto .ventanaC::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2.5px;background:#fff}
-.cuarto>.piso{position:absolute;inset:66% 0 0 0;background:repeating-linear-gradient(90deg,#0000 0 52px,#a8693a55 52px 54px),linear-gradient(#e2a86c,#c98a52)}
-.cuarto>.alfombra{position:absolute;left:24%;right:24%;bottom:4%;height:20%;border-radius:50%;background:radial-gradient(#ffd3df 0 52%,#ffb3c8 53% 64%,#ffd3df 65%);box-shadow:0 2px 0 #e79ab0}
+/* v3.36: el cuarto es el dibujo `fondo_cuarto_perrita` (pared, ventana a la playa, piso y alfombrita). .fondoC lo cubre como «cover»
+   pegado abajo, así la ventana de la tarde/noche y el cuadro de la familia caen siempre en su sitio del dibujo */
+.cuarto{container-type:size;background:#f7e1c3}
+.cuarto>.fondoC{position:absolute;left:50%;bottom:0;width:max(100cqw,122.5cqh);aspect-ratio:1536/1254;translate:-50% 0;background:url(../imagenes/fondo_cuarto_perrita.webp) 0 0/100% 100%}
+.cuarto .ventanaC{position:absolute;left:12.4%;top:12.3%;width:23.6%;height:31.6%;border-radius:4px;opacity:0;transition:opacity .6s}
+.cuarto.tarde .ventanaC,.cuarto.noche .ventanaC{opacity:.85}
 .cuarto .perroFig{position:absolute;left:30%;width:40%;bottom:9%;height:68%;z-index:2;transition:translate .3s ease-out,scale .3s ease-out,filter .4s}
 .cuarto .perroFig.ancha{left:22%;width:56%}
 .cuarto .perroFig .pic{font-size:90px}
@@ -135,8 +135,6 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
   transition:opacity .3s ease-in,translate .35s ease-in,visibility 0s .35s}
 .tinaC>.pic{width:100%;height:100%;font-size:110px}
 .cuarto.banio .tinaC{opacity:1;visibility:visible;translate:0 0;transition:opacity .3s ease-out,translate .45s cubic-bezier(.3,1.4,.5,1),visibility 0s}
-.cuarto>.alfombra{transition:opacity .3s}
-.cuarto.banio>.alfombra{opacity:0}
 .burbujasC{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .4s}
 .cuarto.banio .burbujasC{opacity:1}
 .burbujasC i{position:absolute;bottom:22%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d6f3ff 60%,#9fdcf5);opacity:0;animation:subeBP 2.6s ease-in infinite}
@@ -270,7 +268,7 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .cuarto::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:#1b2456;opacity:0;transition:opacity .6s}
 .cuarto.noche::before{opacity:.14}.cuarto.duerme::before{opacity:.3}
 /* La foto de su familia en la pared */
-.cuarto .cuadroC{position:absolute;left:43%;top:6%;width:17%;height:21%;display:flex;gap:2px;padding:3px;border-radius:5px;background:#fff;box-shadow:0 0 0 3px #c98a52,0 4px 4px #0003;rotate:-3deg}
+.cuarto .cuadroC{position:absolute;left:52%;top:13%;width:13%;height:17%;display:flex;gap:2px;padding:3px;border-radius:5px;background:#fff;box-shadow:0 0 0 3px #c98a52,0 4px 4px #0003;rotate:-3deg}
 .cuarto .cuadroC .pic{flex:1;min-width:0;border-radius:2px;overflow:hidden;background:#ffe3ec;font-size:16px}
 .cuarto .cuadroC .pic img{object-fit:cover;object-position:50% 42%}
 /* Su patito en la bañera */

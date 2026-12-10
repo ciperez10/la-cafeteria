@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.35 · 10 dic 2026';
+const VERSION = '3.36 · 10 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -219,7 +219,7 @@ const ESPECIALES = {
   // Gema arcoíris: encima de un objeto lo sube un nivel al instante (no sirve con generadores)
   gema_arcoiris: { nombre: 'Gema arcoíris', emo: '🔮' },
   // Tijeras (v3.28, pedido de Majo; idea de otros juegos, diseño propio): encima de un objeto de nivel 2 o más lo parte en dos del nivel
-  // de abajo (el otro va a la casilla libre más cercana). No sirve con generadores. Sin dibujo todavía: ✂️
+  // de abajo (el otro va a la casilla libre más cercana). No sirve con generadores. Dibujo `tijeras` desde v3.36
   tijeras: { nombre: 'Tijeras', emo: '✂️' },
   // Diamantes sueltos: se tocan para recoger o se unen dos iguales (se dibujan en burbuja, como la energía)
   diamante_1: { nombre: 'Un diamante',         emo: '💎', diamantes: 1, une: 'diamante_2' },

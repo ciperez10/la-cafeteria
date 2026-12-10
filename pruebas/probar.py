@@ -527,7 +527,7 @@ def p_pared(b, url):
     assert r == {'fondo': False, 'frente': True, 'cuadro': '', 'cerrada': True}, r
     # v3.08: botón de paredes: recortadas → abajo → arriba → recortadas. Solo cambia cómo se ven (colgar sigue igual) y se recuerda en el aparato
     r = pg.evaluate("""() => { const { u0, v0, v1 } = CUARTO, b = OBRA.prueba.bajita, fondo = `${u0},${v0},a`, frente = `${u0},${v1},a`, r = [];
-        const ver = () => [$('paredesBtn').dataset.v, b(fondo), b(frente), OBRA.prueba.cabe('cuadro', u0, v0, 0) || '', localStorage.getItem('cafeteria_paredes'), !!$('paredesBtn').querySelector('svg')];
+        const ver = () => [$('paredesBtn').dataset.v, b(fondo), b(frente), OBRA.prueba.cabe('cuadro', u0, v0, 0) || '', localStorage.getItem('cafeteria_paredes'), !!$('paredesBtn').querySelector('img')];   // v3.36: el botón es el dibujo boton_paredes
         for (let i = 0; i < 3; i++) { r.push(ver()); $('paredesBtn').click(); }
         r.push(ver()); return r; }""")
     assert r == [['recorte', False, True, '', None, True], ['abajo', True, True, '', 'abajo', True], ['arriba', False, False, '', 'arriba', True],
