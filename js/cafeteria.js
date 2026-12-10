@@ -642,7 +642,8 @@ const OBRA = (() => {
   const FORMAS_PALMA = ['recta', 'inclinada', 'doble'];
   const PALMAS = [];
   // Las palmas: en los mismos sitios que las de antes; cambia la forma y algunas van en espejo
-  for (let u = -22, i = 0; u < 58; u += 6.5, i++) PALMAS.push([u + (u * 7 % 3), -3.2 - (u * 13 % 3) * .5, FORMAS_PALMA[(i * 2 + (i >> 1)) % 3], i % 3 === 1]);
+  // v3.36: la fila de la playa va justo en la orilla del pasto (antes, en medio de la arena)
+  for (let u = -22, i = 0; u < 58; u += 6.5, i++) PALMAS.push([u + (u * 7 % 3), -.9 - (u * 13 % 3) * .35, FORMAS_PALMA[(i * 2 + (i >> 1)) % 3], i % 3 === 1]);
   for (const [u, v, i] of [[-5, 3, 0], [-7, 11, 1], [-4.5, 18, 2], [36, 4, 1], [38.5, 13, 2], [35.5, 20, 0]]) PALMAS.push([u, v, FORMAS_PALMA[i], i === 1]);
   // Flores silvestres: en la grama de afuera y en los terrenos que no son tuyos (al comprar uno, ahí ya no salen: nunca bajo un mueble)
   const FLORES = [], TIPOS_FLOR = ['amarillas', 'blancas', 'lirios', 'hibisco', 'buganvilla'];
@@ -704,6 +705,41 @@ const OBRA = (() => {
       c.globalAlpha = a; c.lineWidth = (5 - k) / 2; c.stroke(); c.globalAlpha = 1;
     }
   }
+  // Orilla del pasto (v3.36): en vez de una raya recta, lenguas de arena que entran en el pasto y matas de pasto que salen
+  // a la arena (siempre en el mismo sitio), y una franja de arena clarita que se va borrando
+  function orilla() {
+    const arena = textura('arena') || '#f1dba4', g = grama() || '#80bf5f';
+    for (let k = 0; k < 6; k++) { const a = .05 * (k + 1); poly([P(-70, 0), P(110, 0), P(110, a), P(-70, a)], 'rgba(241,219,164,.16)'); }
+    for (let u = -70, n = 0; u < 110; n++) {
+      const r = .5 + azar(n + 300) * 1.1, entra = azar(n + 400) < .55, cv = entra ? .05 + azar(n + 500) * .25 : -.05 - azar(n + 500) * .25;
+      const [x, y] = P(u + r, cv), rx = r * W * .9, ry = r * H * .55;
+      c.beginPath(); c.ellipse(x, y, rx, ry * (entra ? .55 : .45), 0, 0, 2 * Math.PI); c.fillStyle = entra ? arena : g; c.fill();
+      u += r * (1.2 + azar(n + 600));
+    }
+  }
+  // Sombra de las paredes en el pasto (v3.36): cada pared echa una sombra suave hacia donde la echan los muebles 3D
+  const SOL = [-.28, -.8];   // por metro de alto: el sol de taller/muebles_3d (LUZ) le pega de frente (+v) y un poco de +u
+  function sombraParedes() {
+    c.beginPath();
+    for (const clave of Object.keys(E.paredes)) {
+      const q = cajaPared(clave), h = bajita(clave) ? ALTO_CORTE : ALTO_PARED, mu = (q.u0 + q.u1) / 2, mv = (q.v0 + q.v1) / 2;
+      const [a0, b0, a1, b1] = q.eje === 'a' ? [q.u0, mv, q.u1, mv] : [mu, q.v0, mu, q.v1];
+      let pts = [[a0, b0], [a1, b1], [a1 + SOL[0] * h, b1 + SOL[1] * h], [a0 + SOL[0] * h, b0 + SOL[1] * h]];
+      const area = pts.reduce((s, [u, v], i) => { const [u2, v2] = pts[(i + 1) % 4]; return s + u * v2 - u2 * v; }, 0);
+      if (area < 0) pts = pts.reverse();   // todas para el mismo lado: donde se cruzan no se oscurece dos veces
+      pts.forEach(([u, v], i) => i ? c.lineTo(...P(u, v)) : c.moveTo(...P(u, v))); c.closePath();
+    }
+    c.fillStyle = 'rgba(30,62,22,.24)'; c.fill('nonzero');
+    // y alrededor del pie de cada pared, una sombrita suave (de más ancha y clarita a más angosta), la que se ve desde la cámara
+    for (const d of [.75, .5, .3, .15]) {
+      c.beginPath();
+      for (const clave of Object.keys(E.paredes)) {
+        const q = cajaPared(clave), u0 = q.u0 - d, u1 = q.u1 + d, v0 = q.v0 - d, v1 = q.v1 + d;
+        c.moveTo(...P(u0, v0)); c.lineTo(...P(u1, v0)); c.lineTo(...P(u1, v1)); c.lineTo(...P(u0, v1)); c.closePath();
+      }
+      c.fillStyle = 'rgba(30,62,22,.085)'; c.fill('nonzero');
+    }
+  }
   // Acera (v3.34): losas con sus juntas, bordillo del lado de la calle (b0–b1) y una sombrita donde empieza el pasto
   function acera(v0, v1, b0, b1) {
     poly([P(-70, v0), P(110, v0), P(110, v1), P(-70, v1)], '#e4dccb');
@@ -719,6 +755,7 @@ const OBRA = (() => {
   function tierra() {
     for (const [u, v, t] of COSITAS) dMundo('playa', t, 0, u, v);
     poly([P(-70, 0), P(110, 0), P(110, 24.2), P(-70, 24.2)], grama() || '#80bf5f');    // el pasto de alrededor
+    orilla();
     acera(24.2, 25, 24.88, 25);                                                         // acera de este lado, con su bordillo
     poly([P(-70, 25), P(110, 25), P(110, 29), P(-70, 29)], '#596072');                  // calle
     poly([P(-70, 25), P(110, 25), P(110, 25.35), P(-70, 25.35)], 'rgba(20,24,40,.16)');  // sombrita del bordillo
@@ -733,6 +770,7 @@ const OBRA = (() => {
   }
   const vecina = (a, b) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => mias.has((a + x) + ',' + (b + y)));
   function terrenos(etiquetas) {   // con etiquetas (construyendo): el precio 🏷️ en los terrenos que se pueden comprar
+    if (!herr) return;   // v3.36: mirando, el pasto se ve parejo (sin rayitas ni tu terreno más clarito); construyendo, sí
     for (let f = 0; f < TER_V; f++) for (let k = 0; k < TER_U; k++) {
       const u0 = k * PAR, v0 = f * PAR, pts = [P(u0, v0), P(u0 + PAR, v0), P(u0 + PAR, v0 + PAR), P(u0, v0 + PAR)];
       const g = grama();
@@ -810,7 +848,7 @@ const OBRA = (() => {
     // v3.33: el suelo (pasto, calle, terrenos y pisos) se guarda en una capa mientras la cámara está quieta y nada cambia: así,
     // 20 veces por segundo (el mar, la gente, la perrita) solo se pega esa capa en vez de volver a pintar cientos de pedacitos.
     // Construyendo no se usa (ahí cambia a cada rato y lleva los precios de los terrenos). Cualquier pedir() la vuelve a armar
-    const pintaSuelo = () => { tierra(); terrenos(herr ? etiquetas : null); for (const [k, id] of Object.entries(E.pisos)) { const [u, v] = k.split(',').map(Number); dPiso(u, v, id); } };
+    const pintaSuelo = () => { tierra(); terrenos(herr ? etiquetas : null); sombraParedes(); for (const [k, id] of Object.entries(E.pisos)) { const [u, v] = k.split(',').map(Number); dPiso(u, v, id); } };
     const clave = herr ? '' : [cam.x, cam.y, cam.z, cv.width, cv.height, Object.keys(E.pisos).length, mias.size].join();
     const pegar = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(capaSuelo, 0, 0); c.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y); };
     if (clave && sueloVale && clave === sueloClave) pegar();
