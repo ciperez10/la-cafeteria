@@ -2,6 +2,8 @@
 // ---------- Días: metas, regalo diario y hora feliz ----------
 const claveDia = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const claveAyer = () => { const d = new Date(); d.setDate(d.getDate() - 1); return claveDia(d); };
+// Cada cuánto se recarga sola la energía, dicho fácil (v3.42: «1 cada 2 minutos»)
+const textoRecarga = () => SEGUNDOS_POR_ENERGIA === 60 ? '1 por minuto' : `1 cada ${SEGUNDOS_POR_ENERGIA / 60} minutos`;
 const textoDuracion = min => min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
 // Cuánto falta para la medianoche (ahí se renuevan las metas)
 const faltaManana = () => { const d = new Date(), m = new Date(d); m.setHours(24, 0, 0, 0); return textoDuracion(Math.ceil((m - d) / 60000)); };

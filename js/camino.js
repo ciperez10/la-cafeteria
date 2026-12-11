@@ -12,6 +12,8 @@ function avisosDeNivel(nv) {
   if (nv === RESENA_DESDE) t.push({ etq: 'Novedad', tit: 'Reseñas', txt: 'Algunos clientes dejan reseñas. Llena la carita y gana cosas.', ico: pic('icono_carita', '😊'), linea: 'Reseñas 😊: llena la carita y gana cosas' });
   if (nv === TURBO_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo x2', txt: 'Los generadores sacan cosas 1 nivel más alto.', ico: pic('icono_energia', '⚡'), linea: 'Turbo x2 para los generadores ⚡' });
   if (nv === PRISA_DESDE) t.push({ etq: 'Novedad', tit: 'Clientes con prisa', txt: 'Pagan más, pero si tardas se van.', ico: icono('prisa'), linea: `Clientes con prisa ${iconoT('prisa')}: pagan más, pero si tardas se van` });
+  if (MUEBLES_NIVEL[nv]) { const n = MUEBLES_NIVEL[nv].map(id => MUEBLES[id].nombre), que = n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1];   // v3.42
+    t.push({ etq: 'Muebles nuevos', tit: '¡Muebles nuevos!', txt: `Ya puedes comprar ${que}.`, ico: icono('sofa'), linea: `¡Muebles nuevos! ${que}` }); }
   if (nv === TURBO4_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo x4', txt: 'Los generadores sacan cosas 2 niveles más alto.', ico: pic('icono_energia', '⚡'), linea: 'Turbo x4 para los generadores ⚡⚡' });
   return t;
 }
@@ -63,5 +65,8 @@ function abrirCamino() {
     <div class="camino">${filas}</div>
     <div class="nota">La experiencia ${xpT()} se gana sirviendo pedidos y arreglando la cafetería.</div></div>`;
   $('panel').classList.add('ver');
+  // v3.42: si no cabe (iPhone SE), se quitan niveles de abajo hasta que la ventana entre entera sin deslizar (quedan al menos 4)
+  const p = $('panel'), cm = p.querySelector('.camino');
+  while (p.scrollHeight > p.clientHeight && cm.children.length > 4) cm.lastElementChild.remove();
 }
 $('nivelBtn').addEventListener('click', () => { SON.toc(); if (S.nivel < RESENA_DESDE) return aviso(`Las reseñas 😊 llegan en el nivel ${RESENA_DESDE}`); abrirResenas(); });

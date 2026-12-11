@@ -263,7 +263,7 @@ def p_mini(b, url):
     pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 15, y + 15, steps=3); pg.mouse.move(fx, fy, steps=6); pg.mouse.up()
     assert pg.evaluate("document.querySelectorAll('.mFantasma').length") == 1, 'lo soltado fuera desaparece de golpe'
     pg.wait_for_timeout(450)
-    assert pg.evaluate(f"[document.querySelectorAll('.mFantasma').length, mcEl({j}).classList.contains('lleva'), !!S.mini.b[{j}]]") == [0, False, True], 'no volvió a su casilla'
+    assert pg.evaluate(f"[document.querySelectorAll('.mFantasma').length, mcEl({j}).classList.contains('levantada'), !!S.mini.b[{j}]]") == [0, False, True], 'no volvió a su casilla'
     # La ventana cabe sin desplazarse aunque la pantalla sea bajita (el tablerito se achica lo justo; antes nunca se achicaba)
     pg.set_viewport_size({'width': 390, 'height': 640}); pg.wait_for_timeout(400)
     assert pg.evaluate("$('panel').scrollHeight - $('panel').clientHeight") <= 0, 'la ventana de Tesoros no cabe: se desplaza al arrastrar'
@@ -1063,13 +1063,13 @@ def p_mascota(b, url):
     c, pg = abrir(b, url, TELEFONO)
     pg.evaluate("() => { MASCOTA.noche = [24, 0]; }")   # que no duerma mientras corre la prueba (salvo cuando se prueba dormir)
     # Partidas de antes: formato 6 sin perrito queda sin perrita; formato 7 con perrito pasa a perrita (nombre, pancita → comida, cariño → felicidad)
-    r = pg.evaluate("() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 6; delete g.mascota; const h = leerPartida(JSON.stringify(g)); return [h.formato, h.mascota]; }")
-    assert r == [9, None], r
+    r = pg.evaluate("() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 6; delete g.mascota; const h = leerPartida(JSON.stringify(g)); return [h.formato === FORMATO_PARTIDA, h.mascota]; }")
+    assert r == [True, None], r
     r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 7; g.regalos = [];
       g.mascota = { nombre: 'Canelo', nace: 1, t: Date.now(), pancita: 40, carino: 60, xp: 50, etapa: 1, dia: null };
       const h = leerPartida(JSON.stringify(g)), m = h.mascota;
-      return [h.formato, m.nombre, m.comida, m.feliz, m.higiene, 'etapa' in m, h.regalos.length, m.tab.length, m.tab[PGEN].gen, m.tab.filter(o => o && o.l).length]; }""")
-    assert r == [9, 'Canelo', 40, 60, 90, False, 0, 42, 1, 3], r
+      return [h.formato === FORMATO_PARTIDA, m.nombre, m.comida, m.feliz, m.higiene, 'etapa' in m, h.regalos.length, m.tab.length, m.tab[PGEN].gen, m.tab.filter(o => o && o.l).length]; }""")
+    assert r == [True, 'Canelo', 40, 60, 90, False, 0, 42, 1, 3], r
     # Formato 8: la Bolsa de croquetas (la más alta) y la comida de perrito salen del tablero, del inventario y de los regalos y pasan a su cocina
     r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 8; g.mascota = JSON.parse(JSON.stringify(perritaNueva('Nani'))); delete g.mascota.tab; delete g.mascota.vista;
       g.b[5] = { t: 'gen', id: 'croquetas_3' }; g.b[6] = { t: 'obj', c: 'perro', l: 4 }; g.b[7] = { t: 'obj', c: 'pan', l: 2 };
@@ -1112,7 +1112,7 @@ def p_mascota(b, url):
     # Soltada fuera del tablerito no desaparece de golpe: vuelve volando a su casilla (que se ve llena al llegar)
     i = pg.evaluate("S.mascota.tab.findIndex(o => o && o.l)")
     arrastra(celda(i), centro('h2')); pg.mouse.up()
-    vuela = f"[document.querySelectorAll('.mFantasma.comidaF').length, $('pTab').children[{i}].classList.contains('lleva')]"
+    vuela = f"[document.querySelectorAll('.mFantasma.comidaF').length, $('pTab').children[{i}].classList.contains('levantada')]"
     assert pg.evaluate(vuela) == [1, True], ('no vuelve volando a su casilla', pg.evaluate(vuela))
     pg.wait_for_timeout(450)
     assert pg.evaluate(vuela) == [0, False] and pg.evaluate(f"S.mascota.tab[{i}].l") == 2, pg.evaluate(vuela)
@@ -1426,8 +1426,38 @@ def p_tipos(b, url):
 
 
 
+def p_dificultad(b, url):
+    """v3.42: más reto. La energía se recarga 1 cada 2 minutos y las burbujas dan la mitad; quien tenía más de 150 guardada queda en 150
+    una sola vez (formato 10). Y en Tesoros y la cocina el tablero no salta al levantar una pieza (antes la clase chocaba con Tareas)."""
+    c, pg = abrir(b, url)
+    pg.evaluate(CERRAR)
+    r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 9; g.energia = 700; const h = leerPartida(JSON.stringify(g));
+      const g2 = JSON.parse(JSON.stringify(S)); g2.formato = 9; g2.energia = 90; const h2 = leerPartida(JSON.stringify(g2));
+      const g3 = JSON.parse(JSON.stringify(h)); g3.energia = 400; const h3 = leerPartida(JSON.stringify(g3));
+      return [h.energia, h.formato, h2.energia, h3.energia, SEGUNDOS_POR_ENERGIA, textoRecarga(), ESPECIALES.energia_1.energia, ESPECIALES.energia_4.energia]; }""")
+    assert r == [150, 10, 90, 400, 120, '1 cada 2 minutos', 5, 75], r
+    for abre, tab in (('abrirMini()', 'mTab'), ('abrirCocina()', 'pTab')):
+        pg.evaluate(f"() => {{ S.nivel = 14; S.gotas = 40; if (!S.mascota) S.mascota = perritaNueva('Nani'); MASCOTA.noche = [24, 0]; {abre}; }}")
+        pg.wait_for_timeout(600)
+        r = pg.evaluate(f"() => {{ const t = $('{tab}'), a = t.offsetHeight; t.children[0].classList.add('levantada'); const d = t.offsetHeight; t.children[0].classList.remove('levantada'); return [a, d]; }}")
+        assert r[0] == r[1], f'{abre}: el tablero cambia de alto al levantar una pieza {r}'
+        pg.evaluate(CERRAR); pg.wait_for_timeout(200)
+    # Muebles por nivel: con candado y «Nivel 16» antes; abiertos desde su nivel; la ventana de nivel lo anuncia
+    r = pg.evaluate("() => [Object.keys(NIVEL_MUEBLE).filter(id => !MUEBLES[id]), Object.keys(NIVEL_MUEBLE).filter(id => TAREAS.some(t => (t.abre || []).includes(id) || t.pide[id])), avisosDeNivel(16).some(a => a.etq === 'Muebles nuevos')]")
+    assert r == [[], [], True], r
+    carta = "() => { const c = document.querySelector('#obraPanel [data-mu=\"colgante_mimbre\"]'); return c && [c.classList.contains('cerrada'), c.querySelector('.p').textContent.trim().endsWith('Nivel 16')]; }"
+    pg.evaluate("() => { S.nivel = 14; S.tarea = 6; S.monedas = 500; OBRA.entrar('muebles'); $('panel').classList.remove('ver'); }"); pg.wait_for_timeout(300)   # la tarea 6 (luces) abre en Luces
+    assert pg.evaluate(carta) == [True, True], pg.evaluate(carta)
+    pg.evaluate("() => { S.nivel = 16; OBRA.entrar('muebles'); $('panel').classList.remove('ver'); }"); pg.wait_for_timeout(300)
+    assert pg.evaluate(carta)[0] is False, pg.evaluate(carta)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
+    ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
     ('500 jugadas al azar sin errores', p_azar),

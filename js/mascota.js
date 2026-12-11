@@ -177,7 +177,7 @@ function platosPerro() {
 // ---------- Cuidados ----------
 function gasta(e) {
   actualizarEnergia();
-  if (S.energia < e) { SON.error(); aviso('Te falta energía ⚡<br>Se llena sola: 1 por minuto'); return false; }
+  if (S.energia < e) { SON.error(); aviso(`Te falta energía ⚡<br>Se llena sola: ${textoRecarga()}`); return false; }
   S.energia -= e; dibujarBarra(); return true;
 }
 const shh = () => { SON.toc(); aviso(`Shh… ${S.mascota.nombre} está durmiendo ${iconoT('dormir')}<br>Despierta a las ${MASCOTA.noche[1]}:00`); };
@@ -531,7 +531,7 @@ function libreCercaCocina(desde) {
 function pGenerar() {
   const m = S.mascota, lugar = libreCercaCocina(PGEN);
   if (lugar < 0) { SON.error(); pMarca(PGEN, 'sacude'); return pInfo('¡No hay espacio! Une cosas iguales o dale de comer'); }
-  if (!gasta(1)) { pMarca(PGEN, 'sacude'); return pInfo(`¡Sin energía! ${iconoT('energia')} Se llena sola: 1 por minuto`); }
+  if (!gasta(1)) { pMarca(PGEN, 'sacude'); return pInfo(`¡Sin energía! ${iconoT('energia')} Se llena sola: ${textoRecarga()}`); }
   const k = GEN_UNE.croquetas.cuantos[m.tab[PGEN].gen - 1] || 1, l = 1 + Math.floor(Math.random() * Math.random() * k);
   m.tab[lugar] = { l }; m.vista = Math.max(m.vista || 1, l);
   SON.sale(); dibujarCocina(); brotaDe(pcEl(PGEN), pcEl(lugar));   // vuela de la bolsa a su casilla
@@ -664,11 +664,11 @@ function fantasmaP(a, html) {
   animaP(f, [{ transform: 'translate(-50%,-60%) scale(.85)' }, { transform: 'translate(-50%,-60%) scale(1.2)' }], 140, { easing: 'cubic-bezier(.3,1.5,.5,1)' });   // se levanta
 }
 // Ya no se arrastra: su casilla vuelve a verse llena (si no la están arrastrando otra vez)
-function sueltaCasilla(i) { if (pArr && pArr.movio && pArr.i === i) return; pcEl(i)?.classList.remove('lleva'); }
+function sueltaCasilla(i) { if (pArr && pArr.movio && pArr.i === i) return; pcEl(i)?.classList.remove('levantada'); }
 addEventListener('pointermove', e => {
   const a = pArr || pComer; if (!a) return;
   if (!a.movio && Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 6) return;
-  if (!a.movio) { a.movio = true; if (pArr) { fantasmaP(a, picComida(S.mascota.tab[a.i].l)); pcEl(a.i)?.classList.add('lleva'); } else { fantasmaP(a, picComida(a.l)); refrescarPerro(); } }
+  if (!a.movio) { a.movio = true; if (pArr) { fantasmaP(a, picComida(S.mascota.tab[a.i].l)); pcEl(a.i)?.classList.add('levantada'); } else { fantasmaP(a, picComida(a.l)); refrescarPerro(); } }
   a.f.style.left = e.clientX + 'px'; a.f.style.top = e.clientY + 'px';
   // Encima de ella (en su cuarto, o su retrato en la cocina) abre la boca; llenita o dormida, no
   const encima = (pComer ? sobrePerro(e.clientX, e.clientY) : sobreRetrato(e.clientX, e.clientY)) && !durmiendo() && S.mascota.comida < 99;

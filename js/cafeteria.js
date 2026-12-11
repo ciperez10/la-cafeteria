@@ -1641,8 +1641,10 @@ const OBRA = (() => {
     quitar: 'Toca para quitar · arrastra para quitar varios',
   };
   const mo = n => `${n} ${monedaT()}`;
-  // ¿Ya se puede comprar? (los que abre una tarea, desde que se cobra)
-  const abierto = id => { const k = tareaQueAbre(id); return k < 0 || S.tarea > k; };
+  // ¿Ya se puede comprar? (los que abre una tarea, desde que se cobra; v3.42: los de MUEBLES_NIVEL, desde su nivel)
+  const porNivel = id => S.nivel < (NIVEL_MUEBLE[id] || 0);
+  const abierto = id => { const k = tareaQueAbre(id); return (k < 0 || S.tarea > k) && !porNivel(id); };
+  const candadoDe = id => porNivel(id) ? `Nivel ${NIVEL_MUEBLE[id]}` : `Tarea ${tareaQueAbre(id) + 1}`;
   // Categorías del catálogo (CATEGORIAS en config.js); un mueble que no está en ninguna sale en Decoración
   const CATS = CATEGORIAS.map(x => ({ ...x, ids: x.ids.filter(id => MUEBLES[id]) }));
   { const hay = new Set(CATS.flatMap(x => x.ids)), resto = Object.keys(MUEBLES).filter(id => !hay.has(id)); if (resto.length) (CATS.find(x => x.id === 'deco') || CATS[0]).ids.push(...resto); }
@@ -1733,7 +1735,7 @@ const OBRA = (() => {
       else p.innerHTML = `<button class="volver" data-cat="" title="Volver a las categorías"><b>‹</b><span>${cat.nombre}</span></button>` +
         cat.ids.slice().sort((a, b) => abierto(b) - abierto(a)).map(id => { const d = MUEBLES[id], si = abierto(id);
           return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas>` +
-            (d.encanto ? `<i class="enc">${iconoT('encanto')}${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${si ? mo(d.precio) : `${iconoT('candado')} Tarea ${tareaQueAbre(id) + 1}`}</span></button>`; }).join('');
+            (d.encanto ? `<i class="enc">${iconoT('encanto')}${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${si ? mo(d.precio) : `${iconoT('candado')} ${candadoDe(id)}`}</span></button>`; }).join('');
     } else p.innerHTML = `<span class="pista">${PISTAS[herr] || ''}</span>`;
     p.querySelectorAll('canvas').forEach(miniatura);
   }
@@ -1780,7 +1782,8 @@ const OBRA = (() => {
     else if (b.dataset.np) elegirCosaPerro(b.dataset.np);
     else if (b.dataset.mu) {   // elegir un mueble: aparece en el sitio libre más cercano al medio de la pantalla, para arrastrarlo
       const id = b.dataset.mu;
-      if (!abierto(id)) { const k = tareaQueAbre(id); aviso(`${iconoT('candado')} Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
+      if (!abierto(id)) { const k = tareaQueAbre(id);
+        if (porNivel(id)) aviso(`${iconoT('candado')} Se abre en el nivel ${NIVEL_MUEBLE[id]}<br>${MUEBLES[id].nombre}`); else aviso(`${iconoT('candado')} Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
       opcion.mueble = id; sel = null;
       fant = { id, g: 0, e: 0, u: 0, v: 0 };
       const dedo = conDedo; conDedo = false; ponerFantasma(ancho / 2, (alto - $('obraAbajo').offsetHeight) / 2 + 20); conDedo = dedo; buscarSitio(fant);
