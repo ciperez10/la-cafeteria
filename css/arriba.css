@@ -128,3 +128,10 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 #libretaBtn{background:linear-gradient(#6ee6d6,var(--turq))!important;box-shadow:0 3px 0 #12786e,0 3px 5px #0003!important}
 #libretaBtn .alertaR{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:#ff3b30;border:2px solid #fff;color:#fff;font-size:12px;line-height:14px;font-weight:900;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005;animation:excl .9s ease-in-out infinite}
 #app.cafe #colIzq{display:none}
+/* v3.43: ronda nueva como la maqueta M20: rayos que giran detrás de la carita (más grande) y el título en una cinta turquesa */
+#rondaNueva::before{content:'';position:absolute;left:50%;top:45%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;
+  background:repeating-conic-gradient(#fff3a680 0 9deg,#0000 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 20%,#0000 66%);mask:radial-gradient(circle,#000 20%,#0000 66%);animation:rnRayos 6s linear infinite}
+@keyframes rnRayos{to{rotate:360deg}}
+#rondaNueva .cara{width:156px;height:156px}
+#rondaNueva .tit{padding:8px 30px 10px;border:3px solid #fff;border-radius:12px;background:linear-gradient(#4fd6c6,#1f9d90);box-shadow:0 5px 0 #13695f,0 10px 18px #0005;
+  font-size:25px;-webkit-text-stroke:4px #13695f;text-shadow:none}

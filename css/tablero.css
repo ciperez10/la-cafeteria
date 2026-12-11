@@ -69,3 +69,6 @@
 .celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
 @keyframes resalta{from{transform:scale(1);box-shadow:0 0 0 3px #fff,0 0 0 6px #5cbf4a}to{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 0 7px #5cbf4a,0 0 16px 6px #5cbf4acc}}
 @keyframes marca{from{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--coral)}to{box-shadow:0 0 0 3px #fff,0 0 0 9px var(--coral),0 0 18px 8px #ff6b5788}}
+/* v3.43: el aviso como la maqueta M25: más grande y con más aire */
+#aviso{padding:13px 26px 14px;border-radius:22px;border-width:4px}
+#aviso b{font-size:22px}#aviso small{font-size:15px;margin-top:4px}

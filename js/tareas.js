@@ -29,7 +29,7 @@ function abrirTareas() {
       <div class="grilla"><div class="paso prod">${xpIco()}<b class="pct">+${t.xp}</b></div><div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+${t.diamantes || 2}</b></div>${t.premios.map(id => `<div class="paso prod">${pic(id, ESPECIALES[id].emo)}</div>`).join('')}</div>
       ${abre ? `<div class="abreT">${icono('abierto')}<span>Se abre en Muebles: <b>${abre}</b></span></div>` : ''}
       ${p.lista ? '<button class="hacer">¡Listo! Cobrar</button>' : `<button class="hacer construir">${iconoT('martillo')} Construir</button>
-        <div class="nota">Necesitas unas ${t.cuesta} ${monedaT()}${S.monedas < t.cuesta ? ` · te faltan ${t.cuesta - S.monedas}` : ''}</div>`}`;
+        ${monedasTarea(t.cuesta)}`}`;
   }
   const barra = Array.from({ length: TAREAS_POR_DIA }, (_, k) => `<i class="${k < S.diaProg ? 'lleno' : ''}"></i>`).join('');
   $('panel').innerHTML = `<div class="caja tareasV"><button class="cerrar" title="Cerrar">✕</button>
@@ -37,6 +37,8 @@ function abrirTareas() {
     <div class="dia"><div class="cal">Día<b>${S.dia}</b></div><div class="barraDia">${barra}</div><div class="premioDia">${pic('cofre_dorado', '🧰')}</div></div></div>`;
   $('panel').classList.add('ver');
 }
+// v3.43: las monedas que tienes y las que cuesta la tarea, en una barrita que se llena (se ve de un vistazo cuánto falta)
+const monedasTarea = c => `<div class="monTarea${S.monedas >= c ? ' llena' : ''}"><i style="width:${Math.min(100, Math.round(S.monedas / c * 100))}%"></i>${monedaT()}<b>${Math.min(S.monedas, c)}/${c}</b></div>`;
 // El botón de la tarea: si ya está lista, se cobra; si no, a construir (desde el tablero, primero se va a la cafetería)
 function hacerTarea() {
   const t = tareaActual(); if (!t) return;

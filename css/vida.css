@@ -77,3 +77,8 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 .logro .dm .pic{width:24px;height:24px;font-size:20px}
 .logro .copa .fotoL .pic{width:38px;height:38px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,#8fb8ff)}  /* v3.29: la foto del perfil (partida al día) */
 @keyframes logroBaja{0%{transform:translate(-50%,-160%)}12%{transform:translate(-50%,0)}86%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-160%);opacity:.6}}
+/* v3.43: el letrero del logro como la maqueta M19: copa, textos y diamantes más grandes */
+.logro{padding:9px 16px 9px 9px;gap:10px}
+.logro .copa{width:54px;height:54px}.logro .copa .pic{width:44px;height:44px}.logro .copa .fotoL .pic{width:54px;height:54px}
+.logro .tx{font-size:18px;font-weight:700}.logro .tx small{font-size:12px}
+.logro .dm{font-size:20px}.logro .dm .pic{width:30px;height:30px}
