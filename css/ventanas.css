@@ -136,8 +136,8 @@
    título en el medio, arte_<v> 1200×500). El dibujo grande se achica solo si la ventana no cabe (encajarArte) */
 /* Va con más fuerza que los títulos propios de algunas ventanas (concurso, regalo de nivel, Tesoros): el cartel los reemplaza.
    La tablita del medio del dibujo es de color, con el título en blanco encima */
-#panel .caja>h2.cartelV{display:grid;place-items:center;width:min(290px,80%);height:auto;min-width:0;aspect-ratio:900/260;margin:-62px auto 2px;padding:3% 20% 0;border:0;border-image:none;border-radius:0;box-shadow:none;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#fff;line-height:1.05;font-size:19px;text-wrap:balance;text-shadow:0 2px 0 #0007,0 0 4px #0005;filter:drop-shadow(0 3px 2px #0003)}
-#panel h2.cartelV>span{display:block}
+#panel .caja>h2.cartelV{display:grid;place-items:center;width:min(310px,88%);height:auto;min-width:0;aspect-ratio:900/260;margin:-66px auto 4px;padding:0;position:relative;border:0;border-image:none;border-radius:0;box-shadow:none;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#fff;line-height:1.05;font-size:17px;text-wrap:balance;text-shadow:0 2px 0 #0007,0 0 4px #0005;filter:drop-shadow(0 3px 2px #0003)}
+#panel h2.cartelV>span{position:absolute;display:grid;place-items:center;text-align:center;white-space:nowrap;overflow:hidden;padding-bottom:2px}
 #panel .arteV{position:relative;height:150px;margin:0 0 8px;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 0 #0002;background:var(--papel2)}
 #panel .arteV>img{display:block;width:100%;height:100%;object-fit:cover}
 /* Tesoros tiene su ventana celeste sin marco arriba: el cartel va dentro, no encima */
@@ -145,5 +145,5 @@
 /* En el iPhone SE el tablerito ya va al mínimo: ahí Tesoros conserva su título de siempre */
 @media (max-height:600px){#panel .caja.mini>h2.cartelV{display:inline-block;width:auto;aspect-ratio:auto;padding:6px 20px;border:3px solid #fff;border-radius:14px;background:linear-gradient(#5fd0ff,#2a8ee0)!important;box-shadow:0 3px 0 #1b5a9e;filter:none;font-size:19px}}
 /* En teléfonos bajitos el cartel ocupa casi lo mismo que la cinta, para no alargar la ventana */
-@media (max-height:700px){#panel .caja>h2.cartelV{width:min(240px,74%);margin-top:-60px;font-size:17px}}
-@media (min-height:900px){#panel .caja>h2.cartelV{width:min(340px,80%);font-size:22px}#panel .arteV{height:190px}}
+@media (max-height:700px){#panel .caja>h2.cartelV{width:min(280px,84%);margin-top:-60px;font-size:15px}}
+@media (min-height:900px){#panel .caja>h2.cartelV{width:min(360px,86%);font-size:19px}#panel .arteV{height:190px}}

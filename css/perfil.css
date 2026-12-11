@@ -15,7 +15,7 @@
 /* Foto redonda con el aro dibujado (igual que la de arriba); --marco = fondo, --marcoF = color del aro */
 .fotoM{position:relative;display:block;width:100%;height:100%;padding:12%;box-sizing:border-box;filter:drop-shadow(0 3px 2px #0003)}
 .fotoM>.pic{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,var(--marco))}
-.fotoM::after{content:"";position:absolute;inset:0;background:var(--ui-marco_foto) center/100% 100%;filter:var(--marcoF,none);pointer-events:none}
+.fotoM::after{content:"";position:absolute;inset:-3.1%;background:var(--ui-marco_foto) center/100% 100%;filter:var(--marcoF,none);pointer-events:none}
 #panel .avs button:not(.mc) .pic{border-radius:11px;overflow:hidden;background:linear-gradient(#e9fbff,#bfe9f5)}
 #panel .perfil .datos{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
 #panel .campo{display:flex;align-items:center;gap:6px;background:#f6e4cc;border-radius:10px;padding:3px 3px 3px 9px;font-weight:700;color:#6b4a2f;font-size:14px}

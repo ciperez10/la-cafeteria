@@ -11,7 +11,7 @@
 /* Foto en un ojo de buey de latón (el aro va encima de la foto; el color de «Marco» queda de fondo de la foto) */
 #avatar{--marco:#8fb8ff;position:relative;width:52px;height:52px;padding:6px;border-radius:50%;font-size:32px;flex:0 0 auto;filter:drop-shadow(0 3px 2px #0004)}
 #avatar .pic{border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,var(--marco))}
-#avatar::after{content:"";position:absolute;inset:0;background:var(--ui-marco_foto) center/100% 100%;filter:var(--marcoF,none);pointer-events:none}
+#avatar::after{content:"";position:absolute;inset:-3.1%;background:var(--ui-marco_foto) center/100% 100%;filter:var(--marcoF,none);pointer-events:none}
 #estrellaNivel{position:absolute;left:-11px;bottom:-11px;width:30px;height:30px;filter:drop-shadow(0 2px 1px #0004);z-index:2}
 #estrellaNivel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #nivel{position:absolute;inset:3px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;-webkit-text-stroke:3px #1c4f9c;paint-order:stroke fill}

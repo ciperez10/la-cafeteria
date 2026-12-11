@@ -71,7 +71,7 @@ html.tableta .retoB{width:50px;height:50px}
 /* Concurso de cocina: la tabla con tu foto y la de los rivales, tu lugar resaltado y el premio de cada lugar */
 #panel .concursoV{border-image-source:var(--ui-ventana_marco_morado)}
 /* v3.52: el título va en la placa morada del dueño con la copa en el medallón (el texto, en la tabla de abajo) */
-#panel .concursoV h2:not(.cartelV){border:0;border-image:none;background:var(--ui-placa_concurso) center/100% 100% no-repeat;border-radius:0;min-width:0;width:250px;height:auto;aspect-ratio:600/246;margin:-48px auto 4px;padding:30px 14px 0;box-sizing:border-box;line-height:1;display:grid;place-items:center;font-size:19px;filter:drop-shadow(0 3px 2px #0003)}
+#panel .concursoV h2:not(.cartelV){border:0;border-image:none;background:var(--ui-placa_concurso) center/100% 100% no-repeat;border-radius:0;min-width:0;width:250px;height:auto;aspect-ratio:600/246;margin:-50px auto 6px;padding:56px 10px 0;box-sizing:border-box;line-height:1;display:grid;place-items:center;text-align:center;white-space:nowrap;font-size:19px;filter:drop-shadow(0 3px 2px #0003)}
 #panel .cTabla{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 #panel .cFila{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:14px;background:#fff8ec;text-align:left;box-shadow:0 2px 0 #0002}
 #panel .cFila.yo{background:#fff1a8;box-shadow:0 0 0 3px #f5a623}
