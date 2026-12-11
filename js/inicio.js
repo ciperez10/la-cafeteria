@@ -56,6 +56,7 @@ setInterval(() => {
   revisarPrisa();
   if (enCafe()) OBRA.caja();   // las monedas que va juntando la cafetería y los clientes que van y vienen
   pintarRetos();   // sus relojitos (js/retos.js)
+  ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
   vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
   vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)
   pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV:not(.adopta)')) refrescarPerro();   // el perrito (js/mascota.js)
@@ -98,7 +99,7 @@ function recargarFresco() {
   Promise.race([Promise.all(archivos.map(u => fetch(u, { cache: 'reload' }).catch(() => {}))), tope]).then(() => location.reload());
 }
 revisarVersion();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { revisarVersion(); ponerTema(temaDeHoy()); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { revisarVersion(); ponerTema(temaDeHoy()); paqDesde = Date.now(); } });
 // ---------- Pantalla de inicio: la dedicatoria, la portada (dibujo de la usuaria) con la barra de carga y luego se abre en la cafetería (como el original) ----------
 (async () => {
   const c = $('carga'), barra = c.querySelector('.barraC i'), txt = c.querySelector('.barraC b'),

@@ -54,6 +54,7 @@ def abrir(b, url, aparato=TELEFONO):
     pg.on('response', lambda r: r.status >= 400 and pg.malas.append(r.url))
     pg.goto(url)
     pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
+    pg.evaluate('() => { PAQUETES.desde = 999; }')   # v3.50: que la oferta no se abra sola en medio de otra prueba (p_paquetes la prueba)
     pg.evaluate('() => OBRA.prueba.hora(12)')   # v3.40: la cafetería a mediodía (sin el tono de la tarde ni de la noche), salvo donde se prueba la noche
     pg.wait_for_timeout(300)
     return c, pg
@@ -1610,6 +1611,39 @@ def p_tema(b, url):
     c.close()
 
 
+
+def p_paquetes(b, url):
+    """v3.50: paquetes de oferta (formato 13) con reloj, pagados con diamantes o monedas: el de bienvenida una vez y después uno por franja.
+    Se abre solo una vez por paquete al entrar al juego; su botón redondo y su anuncio en la tienda."""
+    c, pg = abrir(b, url)
+    pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 12; delete g.paq; const h = leerPartida(JSON.stringify(g));
+      PAQUETES.desde = 4; S.paq = paqNuevo(); S.nivel = 3; const antes = paqueteAhora(); S.nivel = 6; const A = paqueteAhora();
+      return [JSON.stringify(h.paq), h.formato === FORMATO_PARTIDA, antes, A.clave, Math.round((A.fin - Date.now()) / 3600e3)]; }""")
+    assert r == ['{"franja":-1,"bienv":0,"bienvB":false,"visto":""}', True, None, 'bienvenida', 48], r
+    # Se abre sola una vez (con nada más en pantalla), y no vuelve a salir al cerrarla
+    r = pg.evaluate("""() => { paqDesde = Date.now() - 7000; S.tuto = -1; ofrecerPaquete(); const v = !!$('panel').querySelector('.paqV');
+      $('panel').classList.remove('ver'); ofrecerPaquete(); return [v, S.paq.visto, $('panel').classList.contains('ver')]; }""")
+    assert r == [True, 'bienvenida', False], r
+    # Botón redondo con la rebaja y el reloj; anuncio en la tienda
+    r = pg.evaluate("() => { pintarRetos(); abrirTienda('ofertas'); return [$('paqueteBtn').hidden, $('paqueteBtnR').textContent, !!$('panel').querySelector('.pqAnuncio')]; }")
+    assert r == [False, '-75%', True], r
+    # Sin diamantes no se compra; con diamantes llega todo
+    r = pg.evaluate("""() => { S.diamantes = 3; abrirPaquete(); $('panel').querySelector('[data-pq]').click(); const no = [S.diamantes, S.paq.bienvB];
+      S.diamantes = 20; S.energia = 10; S.monedas = 0; S.regalos = []; S.album = albumNuevo(); abrirPaquete();
+      const cabe = $('panel').scrollHeight - $('panel').clientHeight <= 2; $('panel').querySelector('[data-pq]').click();
+      return [no, S.diamantes, S.energia, S.monedas, S.regalos.map(x => x.id).join(), S.album.sobres, S.paq.bienvB, cabe]; }""")
+    assert r == [[3, False], 5, 70, 300, 'cofre_dorado', 2, True, True], r
+    # Después, el de la franja: uno por franja y el botón se va al comprarlo
+    r = pg.evaluate("""() => { const A = paqueteAhora(); const p = A.p; S.diamantes = 99; S.monedas = 9999; abrirPaquete(); $('panel').querySelector('[data-pq]').click();
+      pintarRetos(); return [A.clave.startsWith('f'), paqueteAhora().comprado, $('paqueteBtn').hidden]; }""")
+    assert r == [True, True, True], r
+    pg.evaluate("() => { pintarRetos(); abrirPaquete(); }"); pg.wait_for_timeout(500)
+    pg.screenshot(path=str(CAPTURAS / 'paquete.png'))
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
@@ -1617,6 +1651,7 @@ PRUEBAS = [
     ('Álbum de recuerdos: sobres, cromos y premio del grupo', p_album),
     ('Burbuja al unir: se revienta con diamantes o se va sola', p_pompa),
     ('Línea gráfica: paleta y dibujos en tema.css; un tema de evento cambia solo lo suyo', p_tema),
+    ('Paquetes de oferta: bienvenida, uno por franja, botón y anuncio en la tienda', p_paquetes),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
     ('500 jugadas al azar sin errores', p_azar),

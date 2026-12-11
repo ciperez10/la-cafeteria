@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.49 · 11 dic 2026';
+const VERSION = '3.50 · 11 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -511,6 +511,23 @@ const BURBUJA = { prob: .05, desde: 3, nivel: 4, segundos: 60, por: .8 };
 // Ejemplo: { id: 'carnaval', nombre: 'Carnaval', desde: '2027-02-06', hasta: '2027-02-17', colores: { '--caja1': '#c86bff', '--caja2': '#7d2fc4' } },
 const TEMAS = [
 ];
+// Paquetes de oferta (v3.50, como las ofertas del juego original pero sin dinero real: se pagan con diamantes o monedas).
+// Sale uno a la vez: cada `cada` horas cambia (el mismo para todos en esa franja) y se compra una vez por franja. Al salir uno nuevo
+// se abre solo una vez. valor = lo que costaría suelto, en la misma moneda (de ahí sale la cinta «-N %»).
+// bienvenida: uno grande una sola vez, desde su nivel, por `dura` horas. trae = un premio como los de siempre (energia, monedas,
+// diamantes, id de un especial, sobre de cromos)
+const PAQUETES = {
+  desde: 4, cada: 8,
+  bienvenida: { nombre: 'Paquete de bienvenida', nivel: 4, dura: 48, diamantes: 15, valor: 60, trae: { energia: 60, monedas: 300, id: 'cofre_dorado', sobre: 2 } },
+  lista: [
+    { nombre: 'Paquete de energía', diamantes: 12, valor: 30, trae: { energia: 100, id: 'tijeras' } },
+    { nombre: 'Bolsa de monedas', diamantes: 10, valor: 25, trae: { monedas: 600, energia: 20 } },
+    { nombre: 'Paquete de cofres', diamantes: 18, valor: 40, trae: { id: 'cofre_3', energia: 40, sobre: 1 } },
+    { nombre: 'Paquete del álbum', monedas: 900, valor: 2400, trae: { sobre: 3, energia: 15 } },
+    { nombre: 'Paquete de la merienda', monedas: 700, valor: 1800, trae: { energia: 50, id: 'cofre_2' } },
+    { nombre: 'Paquete de la suerte', diamantes: 14, valor: 35, trae: { id: 'gema_arcoiris', energia: 40, diamantes: 3 } },
+  ],
+};
 const ALBUM = {
   desde: 3, porSobre: 3, porNivel: 1, repetida: 10,
   suerte: [42, 30, 17, 8, 3],
