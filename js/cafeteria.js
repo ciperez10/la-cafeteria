@@ -2098,5 +2098,6 @@ const sueltaFila = () => { if (arrastreFila.x !== null && arrastreFila.movio) ar
 addEventListener('pointerup', sueltaFila); addEventListener('pointercancel', sueltaFila);
 $('info').addEventListener('click', e => {
   if (e.target.closest('#vender')) return vender();
+  if (e.target.closest('#reventar')) return reventarPompa(S.sel);
   const v = e.target.closest('.ver'); if (v) abrirFicha(S.b[+v.dataset.i]);
 });

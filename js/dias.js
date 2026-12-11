@@ -14,15 +14,16 @@ function darPremio(r) {
   if (r.diamantes) S.diamantes += r.diamantes;
   if (r.gotas) S.gotas = (S.gotas || 0) + r.gotas;
   if (r.id) S.regalos.push({ t: 'esp', id: r.id });
+  if (r.sobre) S.album.sobres += r.sobre;
   if (r.feliz) empezarFeliz();
 }
 // Los dibujitos de un premio con su cantidad: [[html, cantidad], …]
 const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.energia], r.monedas && [pic('icono_moneda', '🪙'), '+' + r.monedas],
-  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [icono('gota'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.feliz && [icono('confeti'), '']].filter(Boolean);
+  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [icono('gota'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.sobre && [sobreP(), '+' + r.sobre], r.feliz && [icono('confeti'), '']].filter(Boolean);
 // Qué es cada uno de picsPremio (mismo orden): adónde vuela al recogerlo
-const tiposPremio = r => [r.energia && 'energia', r.monedas && 'monedas', r.diamantes && 'diamantes', r.gotas && 'gotas', r.id && 'regalo', r.feliz && 'feliz'].filter(Boolean);
+const tiposPremio = r => [r.energia && 'energia', r.monedas && 'monedas', r.diamantes && 'diamantes', r.gotas && 'gotas', r.id && 'regalo', r.sobre && 'sobre', r.feliz && 'feliz'].filter(Boolean);
 const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} ${monedaT()}`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} ${iconoT('gota')}`,
-  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.feliz && `hora feliz ${iconoT('confeti')}`].filter(Boolean).join(' · ');
+  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.sobre && `${r.sobre} ${r.sobre > 1 ? 'sobres' : 'sobre'} de cromos`, r.feliz && `hora feliz ${iconoT('confeti')}`].filter(Boolean).join(' · ');
 // v3.29 (Majo: «feos esos carteles de más 25»): lo que tiene contador arriba (energía, monedas, diamantes) vuela desde rect con su «+N»
 // (recursoVuela). Devuelve el texto de lo demás (gotas, cofres, hora feliz) para el aviso, '' si no queda nada. Sin rect, todo en texto
 function premioVuela(r, rect) {

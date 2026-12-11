@@ -42,9 +42,9 @@
 /* Vender: «Vender» arriba y el botón azul con la moneda y lo que pagan */
 #info .venta{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px}
 #info .venta small{font-size:12px;font-weight:600;color:#7a5a40;line-height:1}
-#vender{display:flex;align-items:center;justify-content:center;gap:3px;background:linear-gradient(#6fd0ff,#2a8fe0);color:#fff;border:2px solid #fff;border-radius:12px;font:inherit;width:56px;height:36px;cursor:pointer;box-shadow:0 3px 0 #1d65a8;padding:0 4px}
-#vender .pic{width:20px;height:20px;font-size:18px;flex:0 0 auto}
-#vender b{font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 0 #1d65a8}
+#vender,#reventar{display:flex;align-items:center;justify-content:center;gap:3px;background:linear-gradient(#6fd0ff,#2a8fe0);color:#fff;border:2px solid #fff;border-radius:12px;font:inherit;width:56px;height:36px;cursor:pointer;box-shadow:0 3px 0 #1d65a8;padding:0 4px}
+#vender .pic,#reventar .pic{width:20px;height:20px;font-size:18px;flex:0 0 auto}
+#vender b,#reventar b{font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 0 #1d65a8}
 
 /* Avisos (v3.29, Majo: «se ven feos»; antes, cuadro verde azulado con borde blanco): tarjeta crema con borde dorado, como el letrero
    de los logros. Título en café y lo demás más chiquito. Entra con un saltito (al irse se achica sin rebotar) */
@@ -72,3 +72,14 @@
 /* v3.43: el aviso como la maqueta M25: más grande y con más aire */
 #aviso{padding:13px 26px 14px;border-radius:22px;border-width:4px}
 #aviso b{font-size:22px}#aviso small{font-size:15px;margin-top:4px}
+/* Burbuja (v3.46, js/tablero.js): una copia de lo que uniste dentro de una pompa de jabón que se revienta con diamantes */
+.celda.pompa .pic{scale:.74}
+.celda .pompaB{position:absolute;inset:3%;border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at 30% 26%,#fff 0 5%,#ffffffa0 8%,transparent 22%),radial-gradient(circle at 70% 78%,#ffffff70 0 4%,transparent 12%),
+    radial-gradient(circle,transparent 60%,#bff4ff55 72%,#f3c8ff88 84%,#ffffffd0 95%,transparent 100%);
+  box-shadow:inset 0 0 6px #ffffffb0,inset -5px -7px 10px #c59bff55,inset 5px 4px 8px #7ff0ff55,0 2px 6px #0002;animation:flotaB 2.6s ease-in-out infinite}
+.celda .pompaB::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#7ff0ff40,#ffb8f040,#fff2a040,#a0ffc840,#7ff0ff40);
+  -webkit-mask:radial-gradient(circle,transparent 66%,#000 80%);mask:radial-gradient(circle,transparent 66%,#000 80%);animation:pompaGira 6s linear infinite}
+@keyframes pompaGira{to{rotate:360deg}}
+#reventar{background:linear-gradient(#c79cff,#7d52d8)}
+@media (prefers-reduced-motion:reduce){.celda .pompaB,.celda .pompaB::after{animation:none}}

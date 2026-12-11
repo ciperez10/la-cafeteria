@@ -106,3 +106,7 @@ html.tableta .retoB{width:50px;height:50px}
 #panel .rEscena .rCandado .pic{width:100%;height:100%;filter:drop-shadow(0 3px 3px #0005)}
 #panel .regaloNvV .sub{font-size:17px}#panel .regaloNvV .sub b{color:#e2457a}
 #panel .ajuste.gris{background:linear-gradient(#86e466,#3fae2b);box-shadow:0 4px 0 #2b7a1d}
+/* v3.46 (video del original): la fila que se cobra se pone verde un momento; la barra de puntos sube despacito */
+#panel .semanaV .sReto.cobrando{background:linear-gradient(#d8f7c2,#b6ea98);border-color:#6cc24a;transition:background .2s,border-color .2s}
+#panel .semanaV .sReto.cobrando .cobrar{scale:1.1;filter:brightness(1.15)}
+#panel .semanaV .sTubo>i{transition:width .65s cubic-bezier(.3,.8,.3,1)}

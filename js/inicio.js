@@ -54,6 +54,8 @@ setInterval(() => {
   revisarPrisa();
   if (enCafe()) OBRA.caja();   // las monedas que va juntando la cafetería y los clientes que van y vienen
   pintarRetos();   // sus relojitos (js/retos.js)
+  vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
+  vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)
   pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV:not(.adopta)')) refrescarPerro();   // el perrito (js/mascota.js)
   document.querySelectorAll('[data-cofre]').forEach(el => { const o = S.b[+el.dataset.cofre]; if (esCofre(o)) el.textContent = etqCofre(o); });
 }, 1000);

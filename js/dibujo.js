@@ -160,9 +160,27 @@ function sacudir(i) { const c = $('tablero').children[i]; c.classList.remove('sa
 
 // Escribe un texto solo si cambió (menos redibujo cada segundo, nada titila)
 const poner = (id, t) => { const el = $(id); if (el && el.textContent !== String(t)) el.textContent = t; };
+// v3.46 (videos de referencia: «animaciones a todo movimiento, sutil»): cada tanto un cliente de la fila hace algo solo:
+// mira a un lado, da un saltito o se balancea. Con el.animate() y las propiedades rotate/translate/scale, que se suman a su respirar
+// (transform) sin cortarlo. Lo llama el reloj de inicio.js
+let vidaT = 0;
+function vidaClientes() {
+  if (document.hidden || enCafe() || Date.now() < vidaT || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  vidaT = Date.now() + 2200 + Math.random() * 2600;
+  const caras = [...document.querySelectorAll('#clientes .cliente:not(.feliz):not(.llega) .cara .pic')]
+    .filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > 0 && r.left < innerWidth; });
+  if (!caras.length) return;
+  const el = caras[Math.floor(Math.random() * caras.length)], q = Math.random();
+  if (q < .45) { const g = Math.random() < .5 ? -4 : 4;
+    el.animate([{ rotate: '0deg' }, { rotate: g + 'deg', offset: .25 }, { rotate: g + 'deg', offset: .7 }, { rotate: '0deg' }], { duration: 1500, easing: 'ease-in-out' }); }
+  else if (q < .75) el.animate([{ translate: '0 0', scale: '1 1' }, { translate: '0 0', scale: '1.04 .95', offset: .2 }, { translate: '0 -6%', scale: '.97 1.04', offset: .45 },
+    { translate: '0 0', scale: '1.03 .97', offset: .7 }, { translate: '0 0', scale: '1 1' }], { duration: 620, easing: 'ease-out' });
+  else el.animate([{ translate: '0 0' }, { translate: '3% 0', offset: .3 }, { translate: '-2% 0', offset: .7 }, { translate: '0 0' }], { duration: 1800, easing: 'ease-in-out' });
+}
 function dibujarBarra() {
   actualizarEnergia();
   poner('energia', S.energia - enCamino.energia);
+  $('energia').classList.toggle('demas', S.energia - enCamino.energia > ENERGIA_MAX);
   if (S.energia < ENERGIA_MAX) {
     const falta = Math.max(0, SEGUNDOS_POR_ENERGIA - Math.floor((Date.now() - S.recarga) / 1000));
     poner('reloj', Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0'));
@@ -233,7 +251,7 @@ function dibujar(animar = -1) {
       return `<div class="celda caja a${h % 4}${h > 4 ? ' v2' : ''}${i === S.sel ? ' sel' : ''}" data-i="${i}"></div>`; }
     let cls = 'celda', etq = '';
     if (o.t === 'gen' && produce(o.id)) cls += ' gen';
-    if (o.bloq) cls += ' envuelto';
+    if (o.bloq) cls += o.bloq === 'pompa' ? ' pompa' : ' envuelto';
     if (o.t === 'esp') cls += ' esp';
     if (o.t === 'obj' && !o.bloq && pedidos.has(`${o.c}_${o.l}`)) cls += ' ok';
     if (o.t === 'esp' && ESPECIALES[o.id].etq) etq = `<span class="etq gen">${ESPECIALES[o.id].etq}</span>`;
@@ -246,8 +264,8 @@ function dibujar(animar = -1) {
     if (i === animar) cls += ' pop';
     if (resalto && Date.now() < resalto.hasta && (o.t === 'obj' ? `${o.c}_${o.l}` : o.id) === resalto.id) cls += ' resalta';
     const extra = (i === S.sel ? '<span class="marco"></span>' : '') + (o.t === 'gen' && produce(o.id) && !o.bloq
-      ? `<i class="destello" style="animation-delay:-${fase(2.6, i * .37)}s"></i><i class="destello b" style="animation-delay:-${fase(2.6, i * .37 + 1.3)}s"></i>` : '');
-    return `<div class="${cls}" data-i="${i}">${picDe(o)}${o.bloq ? '<span class="film"></span>' : ''}${etq}${extra}</div>`;
+      ? `<i class="destello" style="animation-delay:-${fase(2.6, i * .37)}s"></i><i class="destello b" style="animation-delay:-${fase(2.6, i * .37 + 1.3)}s"></i><i class="destello c" style="animation-delay:-${fase(2.6, i * .37 + .55)}s"></i>` : '');
+    return `<div class="${cls}" data-i="${i}">${picDe(o)}${o.bloq === 'pompa' ? '<span class="pompaB"></span>' : o.bloq ? '<span class="film"></span>' : ''}${etq}${extra}</div>`;
   }));
   // Información
   const o = S.b[S.sel];
@@ -257,7 +275,8 @@ function dibujar(animar = -1) {
     ponerInfo(`<div class="txt"><div class="tit"><b>Arena</b></div><span>Se destapa al liberar lo de al lado.</span></div>`);
   } else {
     const d = datos(o); let txt;
-    if (o.bloq) txt = 'Arrastra uno igual encima para soltarlo.';
+    if (o.bloq === 'pompa') txt = `se va en <b id="pompaT">${Math.max(0, Math.ceil((o.hasta - Date.now()) / 1000))}</b> s`;
+    else if (o.bloq) txt = 'Arrastra uno igual encima para soltarlo.';
     else if (o.t === 'obj') txt = o.l < maxNivel(o.c) ? '<em>Une 2 iguales</em> para subir de nivel.' : '¡Nivel máximo!';
     else if (esCofre(o)) txt = !o.listo ? `Toca otra vez para abrirlo (${duracion(ESPECIALES[o.id].segundos)}).` : Date.now() < o.listo ? 'Se está abriendo · ábrelo ya con 💎' : '¡Listo! Tócalo para abrirlo.';
     else if (o.t === 'gen' && !produce(o.id)) txt = 'Une 2 para que crezca · produce desde el Nv. 4';
@@ -271,8 +290,8 @@ function dibujar(animar = -1) {
     else { const e = ESPECIALES[o.id]; txt = (e.energia ? `Toca otra vez: +${e.energia} ⚡.` : e.monedas ? `Toca otra vez: +${e.monedas} ${monedaT()}.` : e.diamantes ? `Toca otra vez: +${e.diamantes} 💎.` : 'Tócalo otra vez para abrirla.') + (e.une ? ' Une 2 para más.' : ''); }
     // Título «Nombre (Nv. N)» con el botón i al lado; abajo, qué hacer; a la derecha, vender
     const nv = o.t === 'obj' ? o.l : o.t === 'gen' && GENERADORES[o.id].cadena ? o.n || 1 : o.t === 'gen' && familia(o.id, GENERADORES).length > 1 ? familia(o.id, GENERADORES).indexOf(o.id) + 1 : 0;
-    ponerInfo(`<div class="txt"><div class="tit"><b>${d.nombre}</b>${nv ? `<i class="nv">(Nv. ${nv})</i>` : ''}<button class="ver" data-i="${S.sel}" title="Ver qué da">i</button></div><span>${o.bloq ? 'Envuelto · ' : ''}${txt}</span></div>
-      ${seVende(o) ? `<div class="venta"><small>Vender</small><button id="vender" title="Vender por ${precioVenta(o)} monedas">${pic('icono_moneda', '🪙')}<b>+${precioVenta(o)}</b></button></div>` : ''}`);
+    ponerInfo(`<div class="txt"><div class="tit"><b>${d.nombre}</b>${nv ? `<i class="nv">(Nv. ${nv})</i>` : ''}<button class="ver" data-i="${S.sel}" title="Ver qué da">i</button></div><span>${o.bloq === 'envuelto' ? 'Envuelto · ' : o.bloq === 'pompa' ? 'En una burbuja · ' : ''}${txt}</span></div>
+      ${o.bloq === 'pompa' ? `<div class="venta"><small>Reventar</small><button id="reventar" title="Reventar por ${precioPompa(o)} diamantes">${pic('icono_diamante', '💎')}<b>${precioPompa(o)}</b></button></div>` : ''}${seVende(o) ? `<div class="venta"><small>Vender</small><button id="vender" title="Vender por ${precioVenta(o)} monedas">${pic('icono_moneda', '🪙')}<b>+${precioVenta(o)}</b></button></div>` : ''}`);
   }
   // Si el nombre no cabe, se achica el título entero (nombre y nivel) antes de cortarlo
   const tit = document.querySelector('#info .tit'), nom = tit && tit.querySelector('b');

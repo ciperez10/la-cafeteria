@@ -82,3 +82,24 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 .logro .copa{width:54px;height:54px}.logro .copa .pic{width:44px;height:44px}.logro .copa .fotoL .pic{width:54px;height:54px}
 .logro .tx{font-size:18px;font-weight:700}.logro .tx small{font-size:12px}
 .logro .dm{font-size:20px}.logro .dm .pic{width:30px;height:30px}
+/* v3.46 (videos de referencia del dueño: «animaciones a todo movimiento, sutil»): lo que se mueve solo, sin tocar nada */
+/* Generadores: un tercer destello y cada uno en su sitio, así titilan en lugares distintos */
+.destello.c{left:52%;top:4%;width:26%;height:26%}
+/* Burbujas de energía y diamantes: flotan despacito y un brillo les cruza */
+.celda .burbujaE>i{animation:flotaB 2.8s ease-in-out infinite;animation-delay:var(--fb,0s)}
+@keyframes flotaB{0%,100%{translate:0 0}50%{translate:0 -4%}}
+.celda .burbujaE>i::after{content:"";position:absolute;inset:6%;border-radius:50%;pointer-events:none;
+  background:linear-gradient(120deg,transparent 35%,#fff9 48%,transparent 60%) no-repeat;background-size:250% 100%;animation:cromoBrillo 3.6s ease-in-out infinite;animation-delay:var(--fb,0s)}
+/* Tarjetas de eventos: un brillo pasa cada tanto */
+.tarjeta::before{content:"";position:absolute;inset:4% 6% 6%;border-radius:14%;pointer-events:none;
+  background:linear-gradient(110deg,transparent 38%,#ffffff8c 49%,transparent 60%) no-repeat;background-size:260% 100%;animation:cromoBrillo 5.5s ease-in-out infinite;animation-delay:var(--tb,0s)}
+#tarjMini::before{--tb:-1.8s}#tarjPase::before{--tb:-3.6s}
+.tarjeta.bloq::before{display:none}
+/* Botones redondos de arriba con «!»: saltan un poquito, como pidiendo que los toquen */
+.retoB.alerta{animation:pideToque 2.4s ease-in-out infinite}
+@keyframes pideToque{0%,70%,100%{translate:0 0}76%{translate:0 -5px}82%{translate:0 0}88%{translate:0 -2px}94%{translate:0 0}}
+/* Cada burbuja flota a su ritmo (no todas a la vez) */
+.celda:nth-child(3n+1) .burbujaE>i{--fb:-.9s}.celda:nth-child(3n+2) .burbujaE>i{--fb:-1.9s}
+/* Energía de más (pasa de ENERGIA_MAX con regalos, como el original): el número sale dorado */
+#energia.demas{color:#ffd23a;-webkit-text-stroke-color:#9a5a00}
+@media (prefers-reduced-motion:reduce){.celda .burbujaE>i,.celda .burbujaE>i::after,.tarjeta::before,.retoB.alerta{animation:none}}
