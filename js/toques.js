@@ -45,7 +45,7 @@ function buscarPar(conEnvuelto) {
     const A = S.b[i]; if (!A || A.bloq === 'caja') continue;
     for (let j = i + 1; j < S.b.length; j++) {
       const B = S.b[j]; if (!B || B.bloq === 'caja') continue;
-      if ((A.bloq && B.bloq) || !resultadoUnir(A, B)) continue;
+      if ((A.bloq && B.bloq) || A.bloq === 'pompa' || B.bloq === 'pompa' || !resultadoUnir(A, B)) continue;
       const k = A.bloq || B.bloq ? 1 : 0;
       const n = Math.hypot(i % COLS - j % COLS, Math.floor(i / COLS) - Math.floor(j / COLS)) - (i === S.sel || j === S.sel ? 100 : 0);
       if (n < nota[k]) { nota[k] = n; mejor[k] = [i, j]; }

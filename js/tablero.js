@@ -152,6 +152,34 @@ function resultadoUnir(A, B) {
   if (A.t === 'gen' && B.t === 'gen' && A.id === B.id && GENERADORES[A.id].une) return { t: 'gen', id: GENERADORES[A.id].une };
   return null;
 }
+// Burbuja (v3.46, BURBUJA en config.js): a veces, al unir, sale una copia de lo que hiciste dentro de una burbuja (bloq: 'pompa',
+// así nada la mueve, la sirve ni la vende, como lo envuelto). Se revienta con diamantes o se va sola a su hora (vencerPompas)
+const precioPompa = o => Math.max(1, Math.round(o.l * BURBUJA.por));
+function quizasPompa(a, R) {
+  if (R.t !== 'obj' || R.l < BURBUJA.desde || S.nivel < BURBUJA.nivel || Math.random() >= BURBUJA.prob) return;
+  const j = vecinaLibre(a); if (j < 0) return;
+  S.b[j] = { t: 'obj', c: R.c, l: R.l, bloq: 'pompa', hasta: Date.now() + BURBUJA.segundos * 1000 };
+  SON.burbuja(); dibujar(); salirVolando(a, j);
+}
+function reventarPompa(i) {
+  const o = S.b[i]; if (!o || o.bloq !== 'pompa') return;
+  const p = precioPompa(o);
+  if (S.diamantes < p) { SON.error(); return aviso(`Te faltan diamantes<br>Necesitas ${p} 💎`); }
+  S.diamantes -= p; delete o.bloq; delete o.hasta; S.sel = i;
+  SON.burbuja(); guardar(); dibujar(i); chispas(i);
+  celdaEl(i)?.querySelector('.pic')?.animate([{ scale: '.7' }, { scale: '1.18' }, { scale: '.95' }, { scale: '1' }], { duration: 420, easing: 'ease-out' });
+}
+// Las que pasaron su hora se van solas (el reloj de inicio.js); la que está elegida dice cuánto le queda
+function vencerPompas() {
+  let hubo = false;
+  S.b.forEach((o, i) => {
+    if (!o || o.bloq !== 'pompa' || Date.now() < o.hasta) return;
+    const el = celdaEl(i); if (el) chispas(i);
+    S.b[i] = null; hubo = true; if (S.sel === i) S.sel = -1;
+  });
+  if (hubo) { SON.burbuja(); guardar(); dibujar(); }
+  const o = S.b[S.sel]; if (o && o.bloq === 'pompa') poner('pompaT', Math.max(0, Math.ceil((o.hasta - Date.now()) / 1000)));
+}
 function soltar(de, a) {
   if (de === a) return dibujar();
   const A = S.b[de], B = S.b[a];
@@ -181,9 +209,9 @@ function soltar(de, a) {
       SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); return guia('une');
     }
     SON.error(); dibujar(); sacudir(a);
-    return aviso(B.bloq === 'caja' ? 'Esta casilla todavía está tapada de arena' : 'Pon encima uno igual para sacarlo');
+    return aviso(B.bloq === 'caja' ? 'Esta casilla todavía está tapada de arena' : B.bloq === 'pompa' ? 'Está en una burbuja<br>Reviéntala con 💎 para usarlo' : 'Pon encima uno igual para sacarlo');
   }
-  if (R) { S.b[a] = R; S.b[de] = null; S.sel = a; SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); return guia('une'); }
+  if (R) { S.b[a] = R; S.b[de] = null; S.sel = a; SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); quizasPompa(a, R); return guia('une'); }
   // Si no se pueden unir, se intercambian
   S.b[a] = A; S.b[de] = B; S.sel = a; dibujar();
 }

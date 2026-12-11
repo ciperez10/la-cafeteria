@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.45 · 10 dic 2026';
+const VERSION = '3.46 · 10 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -471,36 +471,68 @@ const MUEBLES_NIVEL = {
 const NIVEL_MUEBLE = Object.fromEntries(Object.entries(MUEBLES_NIVEL).flatMap(([nv, ids]) => ids.map(id => [id, +nv])));
 // Retos de la semana (v3.45, idea del juego original; diseño propio, js/retos.js): cada día de la semana (lunes = día 1) abre 5 retos.
 // Cada reto: [qué se cuenta, cuánto, puntos]. Lo que se cuenta es de toda la semana. Cada reto da sus puntos y el doble en monedas.
-// Qué se cuenta: 'dias' (días que entras), 'servir', 'unir', 'generar', 'monedas', 'caritas' (experiencia), 'cofres', 'resenas', 'tareas'
+// Qué se cuenta: 'dias' (días que entras), 'servir', 'unir', 'generar', 'monedas', 'caritas' (experiencia), 'cofres', 'resenas', 'tareas',
+// 'sobres' (sobres del álbum abiertos) y 'cromos' (cromos sacados, repetidos también)
 const SEMANA_DESDE = 3;
 const SEMANA_RETOS = [
   [['dias', 1, 10], ['servir', 8, 10], ['unir', 30, 10], ['generar', 50, 10], ['monedas', 200, 15]],
   [['dias', 2, 10], ['servir', 20, 15], ['caritas', 60, 15], ['cofres', 2, 10], ['resenas', 6, 15]],
   [['dias', 3, 10], ['unir', 120, 15], ['monedas', 600, 20], ['generar', 180, 15], ['tareas', 1, 15]],
   [['dias', 4, 15], ['servir', 40, 20], ['resenas', 15, 20], ['caritas', 150, 15], ['cofres', 5, 15]],
-  [['dias', 5, 15], ['unir', 250, 20], ['monedas', 1200, 25], ['generar', 350, 20], ['tareas', 2, 20]],
-  [['dias', 6, 15], ['servir', 70, 25], ['resenas', 25, 25], ['caritas', 300, 20], ['cofres', 8, 20]],
+  [['dias', 5, 15], ['unir', 250, 20], ['monedas', 1200, 25], ['sobres', 2, 20], ['tareas', 2, 20]],
+  [['dias', 6, 15], ['servir', 70, 25], ['resenas', 25, 25], ['cromos', 12, 20], ['cofres', 8, 20]],
   [['dias', 7, 20], ['unir', 400, 25], ['monedas', 2000, 30], ['servir', 100, 30], ['tareas', 3, 25]],
 ];
 const SEMANA_TXT = { dias: n => n === 1 ? 'Entra al juego' : `Entra ${n} días`, servir: n => `Sirve ${n} pedidos`, unir: n => `Haz ${n} uniones`,
   generar: n => `Genera ${n} cosas`, monedas: n => `Gana ${n} monedas`, caritas: n => `Gana ${n} de experiencia`, cofres: n => `Abre ${n} cofres`,
-  resenas: n => `Junta ${n} reseñas`, tareas: n => n === 1 ? 'Haz 1 tarea' : `Haz ${n} tareas` };
+  resenas: n => `Junta ${n} reseñas`, tareas: n => n === 1 ? 'Haz 1 tarea' : `Haz ${n} tareas`,
+  sobres: n => n === 1 ? 'Abre 1 sobre' : `Abre ${n} sobres`, cromos: n => `Saca ${n} cromos` };
 // La barra de premios de la semana: con tantos puntos, este premio (el último es el grande)
 const SEMANA_PREMIOS = [
-  { pts: 40, premio: { energia: 10 } }, { pts: 100, premio: { monedas: 100 } }, { pts: 180, premio: { id: 'cofre_1', energia: 10 } },
-  { pts: 280, premio: { diamantes: 5 } }, { pts: 380, premio: { id: 'tijeras', energia: 20 } }, { pts: 500, premio: { id: 'cofre_dorado', diamantes: 10, feliz: true } },
+  { pts: 40, premio: { energia: 10 } }, { pts: 100, premio: { monedas: 100, sobre: 1 } }, { pts: 180, premio: { id: 'cofre_1', energia: 10 } },
+  { pts: 280, premio: { diamantes: 5, sobre: 1 } }, { pts: 380, premio: { id: 'tijeras', energia: 20 } }, { pts: 500, premio: { id: 'cofre_dorado', diamantes: 10, feliz: true } },
 ];
 // Concurso de cocina (v3.45): cada 3 días, 2 de concurso y 1 de descanso («¡Muy pronto!»). Cada cosa servida es un punto (los pedidos
 // especiales y con prisa, uno más). Compites con 4 clientes: meta = sus puntos al final (más o menos, y suben con tu nivel)
 const CONCURSO = { desde: 5, dias: 3, juega: 2,
   rivales: [{ id: 'dona_ines', meta: 230 }, { id: 'capitan', meta: 170 }, { id: 'fiorella', meta: 120 }, { id: 'nico', meta: 70 }],
-  premios: [{ diamantes: 15, id: 'cofre_dorado' }, { diamantes: 8, id: 'cofre_1' }, { diamantes: 4, energia: 10 }, { energia: 10 }, { monedas: 60 }] };
+  premios: [{ diamantes: 15, id: 'cofre_dorado', sobre: 2 }, { diamantes: 8, id: 'cofre_1', sobre: 1 }, { diamantes: 4, energia: 10 }, { energia: 10 }, { monedas: 60 }] };
 // Regalo de nivel (v3.45): un regalo con candado que se abre al llegar a su nivel, uno detrás de otro
 const REGALO_NIVEL = [
-  { nv: 5, premio: { energia: 15, monedas: 100 } }, { nv: 10, premio: { diamantes: 5, id: 'cofre_1' } }, { nv: 15, premio: { energia: 20, id: 'tijeras' } },
-  { nv: 20, premio: { diamantes: 8, id: 'cofre_girasol' } }, { nv: 25, premio: { energia: 25, monedas: 300 } }, { nv: 30, premio: { diamantes: 10, id: 'cofre_dorado' } },
+  { nv: 5, premio: { energia: 15, monedas: 100 } }, { nv: 10, premio: { diamantes: 5, id: 'cofre_1', sobre: 1 } }, { nv: 15, premio: { energia: 20, id: 'tijeras' } },
+  { nv: 20, premio: { diamantes: 8, id: 'cofre_girasol', sobre: 1 } }, { nv: 25, premio: { energia: 25, monedas: 300 } }, { nv: 30, premio: { diamantes: 10, id: 'cofre_dorado', sobre: 2 } },
   { nv: 35, premio: { energia: 30, id: 'cofre_girasol' } }, { nv: 40, premio: { diamantes: 20, id: 'cofre_dorado', feliz: true } },
 ];
+// Álbum de recuerdos (v3.47, js/album.js): cromos que salen en sobres de ALBUM.porSobre. est = estrellas (1 común … 5 muy rara).
+// Un cromo es un cliente (quien), la perrita (perro) o un objeto de una cadena (obj: 'cadena_nivel'). Al juntar todos los de un grupo
+// se cobra su premio. Los sobres se ganan al subir de nivel (desde ALBUM.desde), con el regalo de nivel, los retos de la semana y el concurso.
+// suerte = qué tan seguido sale cada cantidad de estrellas (1 a 5). repetida = monedas por estrella de un cromo que ya tenías.
+// Nunca quites ni cambies el id de un cromo (la partida guarda cuántos tienes de cada uno); se pueden agregar grupos al final.
+// Burbuja (v3.46, como en el juego original): a veces, al unir, sale una copia de lo que hiciste dentro de una burbuja, en la casilla
+// libre más cercana. Para usarla se revienta con diamantes (Math.max(1, nivel del objeto × por), redondeado); si no, a los `segundos`
+// se va sola. prob = qué tan seguido (0,05 = 5 de cada 100 uniones); desde = nivel mínimo del objeto; nivel = de la jugadora.
+const BURBUJA = { prob: .05, desde: 3, nivel: 4, segundos: 60, por: .8 };
+const ALBUM = {
+  desde: 3, porSobre: 3, porNivel: 1, repetida: 10,
+  suerte: [42, 30, 17, 8, 3],
+  grupos: [
+    { id: 'vecinos', nombre: 'Vecinos de la playa', premio: { diamantes: 15, energia: 20 }, cromos: [
+      { id: 'c_mariela', quien: 'mariela', est: 1 }, { id: 'c_nico', quien: 'nico', est: 1 }, { id: 'c_nina', quien: 'nina', est: 1 },
+      { id: 'c_dona_ines', quien: 'dona_ines', est: 2 }, { id: 'c_capitan', quien: 'capitan', est: 2 }, { id: 'c_yaneth', quien: 'yaneth', est: 2 },
+      { id: 'c_fiorella', quien: 'fiorella', est: 3 }, { id: 'c_laura', quien: 'laura', est: 4 }, { id: 'c_sasha', quien: 'sasha', est: 5 } ] },
+    { id: 'dulces', nombre: 'Cafecitos y dulces', premio: { diamantes: 15, id: 'cofre_sencillo' }, cromos: [
+      { id: 'c_cafe_2', obj: 'cafe_2', est: 1 }, { id: 'c_pan_4', obj: 'pan_4', est: 1 }, { id: 'c_tefrio_2', obj: 'tefrio_2', est: 1 },
+      { id: 'c_naranja_3', obj: 'naranja_3', est: 2 }, { id: 'c_cafe_7', obj: 'cafe_7', est: 2 }, { id: 'c_pan_12', obj: 'pan_12', est: 3 },
+      { id: 'c_tefrio_7', obj: 'tefrio_7', est: 3 }, { id: 'c_naranja_7', obj: 'naranja_7', est: 4 }, { id: 'c_cafe_14', obj: 'cafe_14', est: 5 } ] },
+    { id: 'mar', nombre: 'Tesoros del mar', premio: { diamantes: 20, id: 'cofre_dorado' }, cromos: [
+      { id: 'c_concha_1', obj: 'concha_1', est: 1 }, { id: 'c_flotador_1', obj: 'flotador_1', est: 1 }, { id: 'c_buceo_1', obj: 'buceo_1', est: 1 },
+      { id: 'c_mariscos_3', obj: 'mariscos_3', est: 2 }, { id: 'c_flotador_6', obj: 'flotador_6', est: 2 }, { id: 'c_buceo_5', obj: 'buceo_5', est: 3 },
+      { id: 'c_mariscos_10', obj: 'mariscos_10', est: 4 }, { id: 'c_flotador_10', obj: 'flotador_10', est: 4 }, { id: 'c_concha_12', obj: 'concha_12', est: 5 } ] },
+    { id: 'familia', nombre: 'La familia', premio: { diamantes: 30, energia: 30, feliz: true }, cromos: [
+      { id: 'c_majo', quien: 'jugadora', nombre: 'Majo', est: 4 }, { id: 'c_christian', quien: 'christian', est: 4 }, { id: 'c_mary', quien: 'mary', est: 4 },
+      { id: 'c_gabriella', quien: 'gabriella', est: 3 }, { id: 'c_nani', perro: 1, est: 5 } ] }
+  ]
+};
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
 const ENCANTO_MAX = 50;
 // Tareas: lo que pide cada cliente para la cafetería. Se cumplen solas cuando la cafetería lo tiene y se cobran en la libreta.

@@ -13,6 +13,9 @@ function mostrarPremio() {
   const casilla = (h, q, k) => `<div class="nvPremio" style="--k:${k}">${h}<b>${q}</b></div>`;
   const premios = [casilla(pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL * n, 0), casilla(pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL * n, 1),
     ...[...cuenta.values()].map((x, k) => casilla(picDe(x.o), '×' + x.n, k + 2))];
+  // v3.46: sobres de cromos (uno por nivel desde ALBUM.desde); vuelan al álbum, no a la caja de regalos
+  const sobres = niveles.filter(nv => nv >= ALBUM.desde).length * ALBUM.porNivel;
+  if (sobres) premios.push(casilla(sobreP(), '×' + sobres, premios.length).replace('nvPremio', 'nvPremio nvSobre'));
   // Confeti que cae cuando llega la estrella (v3.22)
   const confeti = Array.from({ length: 26 }, (_, k) => `<i style="left:${(k * 37 + 11) % 100}%;--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--t:${(.45 + (k % 9) * .08).toFixed(2)}s;--d:${(1.8 + (k % 5) * .2).toFixed(1)}s"></i>`).join('');
   $('premio').innerHTML = `<div class="confetiNv">${confeti}</div><div class="escalaNv"><div class="caja ventanaNv"><div class="estrella"><span>${S.nivel}</span></div>
@@ -40,13 +43,18 @@ addEventListener('resize', ajustarPremio);
 $('premio').addEventListener('click', e => {
   if (!e.target.closest('.recoger')) return;
   // Los premios salen volando de la ventana (v2.71): la energía y los diamantes a su contador, lo demás a la caja de regalos
-  const casillas = [...$('premio').querySelectorAll('.nvPremio')].map(x => ({ r: x.getBoundingClientRect(), html: x.querySelector('.pic')?.outerHTML || '' }));
+  const sob = $('premio').querySelector('.nvSobre'), rSob = sob?.getBoundingClientRect();
+  const casillas = [...$('premio').querySelectorAll('.nvPremio:not(.nvSobre)')].map(x => ({ r: x.getBoundingClientRect(), html: x.querySelector('.pic')?.outerHTML || '' }));
   const n = S.premios;
   for (let nv = S.nivel - S.premios + 1; S.premios > 0; S.premios--, nv++) {
     S.energia += ENERGIA_POR_NIVEL; S.diamantes += DIAMANTES_POR_NIVEL;
     S.regalos.push(...regalosDeNivel(nv, true));
+    if (nv >= ALBUM.desde) S.album.sobres += ALBUM.porNivel;
   }
   $('premio').classList.remove('ver'); SON.une(); dibujar();
+  const ab = $('albumBtn');
+  if (rSob && ab && ab.getBoundingClientRect().width) vuela(sobreP(), rSob, ab.getBoundingClientRect(), { dur: 650, arco: 80, tam: 40, retraso: 120 })
+    .then(() => ab.animate([{ scale: '1' }, { scale: '1.25' }, { scale: '1' }], { duration: 260, easing: 'ease-out' }));
   if (casillas.length >= 2) { recursoVuela('energia', ENERGIA_POR_NIVEL * n, casillas[0].r); recursoVuela('diamantes', DIAMANTES_POR_NIVEL * n, casillas[1].r); }
   // (en la cafetería la caja de regalos no se ve: van al botón que lleva al tablero)
   const destino = [$('regalos'), $('batidorBtn')].find(el => el.getBoundingClientRect().width), caja = destino && destino.getBoundingClientRect();

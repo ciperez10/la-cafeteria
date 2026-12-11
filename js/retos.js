@@ -32,13 +32,15 @@ function retosListos() {
   return n + SEMANA_PREMIOS.filter((p, k) => W.pts >= p.pts && !W.cob.includes(k)).length;
 }
 let diaVisto = -1;   // el día que se está mirando en la ventana (al abrir, hoy)
-function abrirSemana(d = diaSemana()) {
+function abrirSemana(d = diaSemana(), desdePts) {
   const W = semanaActual(), hoy = diaSemana(), fin = SEMANA_PREMIOS[SEMANA_PREMIOS.length - 1].pts; diaVisto = d;
   const premios = SEMANA_PREMIOS.map((p, k) => { const ya = W.cob.includes(k), puede = W.pts >= p.pts && !ya;
     return `<button class="sPremio${ya ? ' ya' : ''}${puede ? ' puede' : ''}" data-sp="${k}" style="left:${(p.pts / fin * 100).toFixed(1)}%">${picsPremio(p.premio).slice(0, 1).map(([h]) => h).join('')}<b>${p.pts}</b></button>`; }).join('');
-  const filas = SEMANA_RETOS[d].map(([t, m, pts], k) => {
+  // v3.46 (video del original): las cobradas bajan al final
+  const orden = SEMANA_RETOS[d].map((_, k) => k).sort((a, b) => retoHecho(W, d, a) - retoHecho(W, d, b) || a - b);
+  const filas = orden.map(k => { const [t, m, pts] = SEMANA_RETOS[d][k];
     const n = Math.min(m, W.c[t] || 0), hecho = retoHecho(W, d, k), listo = !hecho && n >= m && d <= hoy;
-    return `<div class="sReto${hecho ? ' hecho' : ''}${d > hoy ? ' cerrado' : ''}"><span class="sIco">${picReto(t)}</span>
+    return `<div class="sReto${hecho ? ' hecho' : ''}${listo ? ' listo' : ''}${d > hoy ? ' cerrado' : ''}" data-rk="${k}"><span class="sIco">${picReto(t)}</span>
       <div class="sTxt"><b>${SEMANA_TXT[t](m)}</b><span class="barraR"><i style="width:${Math.round(n / m * 100)}%"></i><b>${n}/${m}</b></span></div>
       ${hecho ? `<span class="sOk">${icono('tarea_lista')}</span>` : listo ? `<button class="cobrar" data-sr="${k}">${icono('medalla')}+${pts}</button>`
         : `<span class="sPts">${d > hoy ? icono('candado') : ''}${icono('medalla')}<b>+${pts}</b></span>`}</div>`; }).join('');
@@ -46,20 +48,46 @@ function abrirSemana(d = diaSemana()) {
     return `<button class="sDia${k === d ? ' on' : ''}${k > hoy ? ' cerrado' : ''}" data-sd="${k}">Día<b>${k + 1}</b>${k > hoy ? icono('candado') : hay ? '<i>!</i>' : ''}</button>`; }).join('');
   $('panel').innerHTML = `<div class="caja semanaV"><button class="cerrar" title="Cerrar">✕</button><h2>Retos de la semana</h2>
     <div class="sReloj">${iconoT('cronometro')} ${tiempoCorto(periodo(7).fin - Date.now())}</div>
-    <div class="sBarra"><span class="sPts0">${icono('medalla')}<b>${W.pts}</b></span><div class="sTubo"><i style="width:${Math.min(100, W.pts / fin * 100).toFixed(1)}%"></i>${premios}</div></div>
+    <div class="sBarra"><span class="sPts0">${icono('medalla')}<b>${desdePts ?? W.pts}</b></span><div class="sTubo"><i style="width:${Math.min(100, (desdePts ?? W.pts) / fin * 100).toFixed(1)}%"></i>${premios}</div></div>
     <div class="sRetos">${filas}</div><div class="sDias">${dias}</div></div>`;
   $('panel').classList.add('ver');
+  // Desde los puntos de antes: la barra se llena despacito y el número cuenta hasta los de ahora
+  if (desdePts != null && desdePts !== W.pts) {
+    const tubo = $('panel').querySelector('.sTubo>i'), num = $('panel').querySelector('.sPts0 b'), t0 = performance.now();
+    requestAnimationFrame(() => { tubo.style.width = Math.min(100, W.pts / fin * 100).toFixed(1) + '%'; });
+    const paso = t => { const u = Math.min(1, (t - t0) / 650); num.textContent = Math.round(desdePts + (W.pts - desdePts) * u); if (u < 1 && num.isConnected) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  }
+}
+// Dónde está cada fila (para moverlas suave al reordenar)
+const filasSemana = () => new Map([...$('panel').querySelectorAll('.sReto[data-rk]')].map(f => [f.dataset.rk, f.getBoundingClientRect().top]));
+// La recién cobrada (cobrada = su clave) no cruza por encima de las otras: aparece abajo creciendo cuando las demás ya subieron
+function moverFilas(antes, cobrada) {
+  $('panel').querySelectorAll('.sReto[data-rk]').forEach(f => {
+    if (f.dataset.rk === String(cobrada)) return f.animate([{ opacity: 0, scale: '.9 .3' }, { opacity: 1, scale: '1.03 1.05', offset: .7 }, { opacity: 1, scale: '1 1' }], { duration: 380, delay: 260, easing: 'ease-out', fill: 'backwards' });
+    const t0 = antes.get(f.dataset.rk); if (t0 == null) return;
+    const dy = t0 - f.getBoundingClientRect().top;
+    if (Math.abs(dy) > 1) f.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], { duration: 460, easing: 'cubic-bezier(.3,.8,.3,1)' });
+  });
 }
 // Dibujo de cada tipo de reto
-const picReto = t => t === 'dias' ? icono('llamita') : t === 'resenas' ? pic('icono_carita', '😊') : t === 'tareas' ? icono('tarea_lista')
+const picReto = t => t === 'dias' ? icono('llamita') : t === 'sobres' ? sobreP() : t === 'cromos' ? pic('icono_libro', '📖') : t === 'resenas' ? pic('icono_carita', '😊') : t === 'tareas' ? icono('tarea_lista')
   : t === 'caritas' ? xpIco() : pic(...METAS[t].pic);
 function cobrarReto(k, el) {
   const W = semanaActual(), d = diaVisto, [, , pts] = SEMANA_RETOS[d][k];
   if (retoHecho(W, d, k) || !retoCumplido(W, d, k) || d > diaSemana()) return;
-  W.hechos.push(d * 10 + k); W.pts += pts;
+  const antesPts = W.pts; W.hechos.push(d * 10 + k); W.pts += pts;
   const r = el.getBoundingClientRect(), mon = pts * 2; S.monedas += mon;
-  chispas(-1, r); recursoVuela('monedas', mon, r); SON.une(); guardar(); abrirSemana(d); pintarRetos();
-  const t = $('panel').querySelector('.sPts0'); t && t.animate([{ scale: '1' }, { scale: '1.3' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
+  chispas(-1, r); recursoVuela('monedas', mon, r); SON.une(); guardar(); pintarRetos();
+  // v3.46 (video del original): la fila se pone verde, la medalla vuela a los puntos y después la fila baja al final
+  el.disabled = true; el.closest('.sReto')?.classList.add('cobrando');
+  const meta = $('panel').querySelector('.sPts0');
+  if (meta) vuela(icono('medalla'), r, meta.getBoundingClientRect(), { dur: 480, arco: 50, tam: 30 });
+  setTimeout(() => {
+    if (!$('panel').classList.contains('ver') || !$('panel').querySelector('.semanaV') || diaVisto !== d) return;
+    const antes = filasSemana(); abrirSemana(d, antesPts); moverFilas(antes, k);
+    $('panel').querySelector('.sPts0')?.animate([{ scale: '1' }, { scale: '1.3' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
+  }, 480);
 }
 function cobrarPremioSemana(k, el) {
   const W = semanaActual(), p = SEMANA_PREMIOS[k];
@@ -183,6 +211,7 @@ function tomarRegaloNv(el) {
 // ---------- Los tres botones ----------
 function pintarRetos() {
   const f = $('retosFila'); if (!f) return;
+  pintarAlbum();
   // Los dibujos de los botones, una sola vez
   if (!f.dataset.listo) { f.dataset.listo = 1; $('concursoBtn').querySelector('.ico').innerHTML = icono('copa');
     $('regaloNvBtn').querySelector('.ico').innerHTML = pic('caja_sorpresa', '🎁') + icono('candado', 'candado'); }
@@ -206,7 +235,9 @@ function pintarRetos() {
 $('retosFila').addEventListener('click', e => {
   const b = e.target.closest('.retoB'); if (!b) return;
   SON.toc();
-  if (b.id === 'semanaBtn') abrirSemana(); else if (b.id === 'concursoBtn') abrirConcurso(); else abrirRegaloNv();
+  if (b.id === 'semanaBtn') abrirSemana(); else if (b.id === 'concursoBtn') abrirConcurso();
+  else if (b.id === 'albumBtn') { if (S.album.sobres) abrirSobre(() => abrirAlbum()); else abrirAlbum(); }
+  else abrirRegaloNv();
 });
 $('panel').addEventListener('click', e => {
   const t = e.target;

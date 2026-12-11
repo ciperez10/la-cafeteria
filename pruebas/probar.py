@@ -1498,16 +1498,80 @@ def p_retos(b, url):
     pg.click('#panel [data-rn]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.regNv, S.energia, S.monedas, regaloNv().nv]")
     assert r == [1, 15, 100, 10], r
-    # Los botones: los tres a la vista, sin tapar las tarjetas de eventos (tablero) ni la perrita (cafetería)
+    # Los botones: los cuatro a la vista (v3.46: también el álbum), sin tapar las tarjetas de eventos (tablero) ni la perrita (cafetería)
     pg.evaluate("() => { S.nivel = 12; dibujar(); }"); pg.wait_for_timeout(200)
     for modo in ('tablero', 'cafe'):
         r = pg.evaluate("""() => { const bs = [...document.querySelectorAll('#retosFila .retoB')].filter(x => !x.hidden).map(x => x.getBoundingClientRect());
-          const otros = [...document.querySelectorAll(enCafe() ? '#perroBtn, #paredesBtn, #eventos .tarjeta' : '#eventos .tarjeta, #colIzq button')].map(x => x.getBoundingClientRect()).filter(q => q.width);
+          const otros = [...document.querySelectorAll(enCafe() ? '#perroBtn, #paredesBtn, #eventos .tarjeta, #tareasBtn' : '#eventos .tarjeta, #colIzq button')].map(x => x.getBoundingClientRect()).filter(q => q.width);
           const choca = bs.some(a => otros.some(o => a.left < o.right && a.right > o.left && a.top < o.bottom && a.bottom + 10 > o.top));
           return [enCafe(), bs.length, choca]; }""")
-        assert r[1] == 3 and not r[2], f'{modo}: {r}'
+        assert r[1] == 4 and not r[2], f'{modo}: {r}'
         pg.screenshot(path=str(CAPTURAS / f'retos_{modo}.png'))
         pg.evaluate("() => cambiarModo()"); pg.wait_for_timeout(1500)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_album(b, url):
+    """v3.46: álbum de recuerdos (formato 12). Los sobres traen 3 cromos (los repetidos dan monedas) y se abren con su animación;
+    al juntar un grupo se cobra su premio. Sobres al subir de nivel (desde ALBUM.desde) y en los premios ({ sobre: n })."""
+    c, pg = abrir(b, url)
+    pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 11; g.nivel = 10; delete g.album; const h = leerPartida(JSON.stringify(g));
+      return [h.album.sobres, Object.keys(h.album.c).length, h.formato === FORMATO_PARTIDA]; }""")
+    assert r == [2, 0, True], r
+    r = pg.evaluate("() => { S.nivel = 8; S.album = albumNuevo(); darPremio({ sobre: 2 }); pintarRetos(); return [S.album.sobres, $('albumBtn').hidden, $('albumBtn').classList.contains('alerta')]; }")
+    assert r == [2, False, True], r
+    # Abrir un sobre: la capa, 3 cromos, «Toca para recoger» y al tocar se va
+    pg.click('#albumBtn', force=True); pg.wait_for_timeout(2600)
+    r = pg.evaluate("() => [S.album.sobres, Object.values(S.album.c).reduce((a, b) => a + b, 0), document.querySelectorAll('#sobreCapa .sSitio .cromo').length, $('sobreCapa').classList.contains('listo')]")
+    assert r == [1, 3, 3, True], r
+    pg.screenshot(path=str(CAPTURAS / 'album_sobre.png'))
+    pg.click('#sobreCapa', force=True); pg.wait_for_timeout(1500)
+    r = pg.evaluate("() => [!!$('sobreCapa'), $('panel').classList.contains('ver'), !!$('panel').querySelector('.albumV')]")
+    assert r == [False, True, True], r
+    # La ventana cabe sin deslizar; un grupo lleno se cobra una sola vez
+    r = pg.evaluate("""() => { S.diamantes = 0; S.energia = 0; for (const k of ALBUM.grupos[0].cromos) S.album.c[k.id] = 1; abrirAlbum(0);
+      return [$('panel').scrollHeight - $('panel').clientHeight, !!$('panel').querySelector('[data-acob="0"]')]; }""")
+    assert r[0] <= 4, f'hay que deslizar el álbum ({r[0]} px)'
+    assert r[1], r
+    pg.screenshot(path=str(CAPTURAS / 'album.png'))
+    pg.click('#panel [data-acob="0"]', force=True); pg.wait_for_timeout(300)
+    r = pg.evaluate("() => [S.diamantes, S.energia, S.album.hechos, !!$('panel').querySelector('[data-acob]')]")
+    assert r == [15, 20, ['vecinos'], False], r
+    # Subir de nivel da un sobre (vuela al álbum)
+    pg.evaluate(CERRAR)
+    r = pg.evaluate("() => { S.album.sobres = 0; S.nivel = 9; S.premios = 1; mostrarPremio(); return !!$('premio').querySelector('.nvSobre'); }")
+    assert r
+    pg.wait_for_timeout(2500); pg.click('#premio .recoger', force=True); pg.wait_for_timeout(400)
+    assert pg.evaluate("S.album.sobres") == 1
+    c.close()
+
+
+def p_pompa(b, url):
+    """v3.46: a veces, al unir, sale una copia en una burbuja (bloq 'pompa'): no se une ni se mueve, se revienta con diamantes
+    y si no, se va sola a su hora."""
+    c, pg = abrir(b, url)
+    pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+    pg.evaluate("() => enCafe() && cambiarModo()"); pg.wait_for_timeout(1500); pg.evaluate(CERRAR)
+    r = pg.evaluate("""() => { guardar = () => {}; S.nivel = 10; BURBUJA.prob = 1; S.b = S.b.map(o => o && o.t === 'obj' ? null : o);
+      const v = S.b.map((o, i) => o ? -1 : i).filter(i => i >= 0); S.b[v[0]] = { t: 'obj', c: 'cafe', l: 3 }; S.b[v[1]] = { t: 'obj', c: 'cafe', l: 3 };
+      soltar(v[0], v[1]); const k = S.b.findIndex(o => o && o.bloq === 'pompa'); BURBUJA.prob = 0;
+      return [k >= 0, k >= 0 && S.b[k].l, S.b[v[1]].l, k]; }""")
+    assert r[:3] == [True, 4, 4], r
+    k = r[3]
+    pg.wait_for_timeout(600)
+    # Encima no se une; tocarla dice cuánto cuesta y se revienta
+    r = pg.evaluate(f"""() => {{ const j = S.b.findIndex((o, i) => o && o.t === 'obj' && !o.bloq && o.c === 'cafe' && o.l === 4); soltar(j, {k});
+      const sigue = S.b[{k}].bloq === 'pompa'; S.diamantes = 10; tocar({k}); return [sigue, !!$('reventar'), !!document.querySelector('.celda.pompa .pompaB')]; }}""")
+    assert r == [True, True, True], r
+    pg.screenshot(path=str(CAPTURAS / 'burbuja.png'))
+    pg.click('#reventar'); pg.wait_for_timeout(300)
+    r = pg.evaluate(f"() => [S.diamantes, S.b[{k}].bloq || null, S.b[{k}].l]")
+    assert r == [7, None, 4], r
+    # La que pasó su hora se va sola
+    r = pg.evaluate(f"() => {{ S.b[{k}] = {{ t: 'obj', c: 'cafe', l: 4, bloq: 'pompa', hasta: Date.now() - 1 }}; vencerPompas(); return S.b[{k}]; }}")
+    assert r is None, r
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1516,6 +1580,8 @@ PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
     ('Retos de la semana, concurso de cocina y regalo de nivel', p_retos),
+    ('Álbum de recuerdos: sobres, cromos y premio del grupo', p_album),
+    ('Burbuja al unir: se revienta con diamantes o se va sola', p_pompa),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
     ('500 jugadas al azar sin errores', p_azar),

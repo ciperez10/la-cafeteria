@@ -1,0 +1,96 @@
+/* La Cafetería · Álbum de recuerdos (v3.47): cromos, ventana del álbum y la capa de abrir un sobre (diseño propio) */
+/* ---------- Un cromo ---------- */
+.cromo{position:relative;aspect-ratio:3/4;border-radius:10px;padding:5px 5px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(#fffaf0,#f3e3c4);border:3px solid #e2b866;box-shadow:0 2px 0 #b58a3e,0 3px 6px #0003;transform-style:preserve-3d;backface-visibility:hidden}
+.cromo.e3{border-color:#5fc4e0;box-shadow:0 2px 0 #2f8fb0,0 3px 6px #0003}
+.cromo.e4{border-color:#b98ae8;box-shadow:0 2px 0 #7d52b5,0 3px 6px #0003;background:linear-gradient(#fdf6ff,#ead8fb)}
+.cromo.e5{border-color:#ffcf3a;box-shadow:0 2px 0 #c8890c,0 0 10px #ffd84f99,0 3px 6px #0003;background:linear-gradient(#fffbe6,#ffe8a0)}
+.cromo .cEst{position:absolute;top:-9px;left:0;right:0;text-align:center;font-size:12px;line-height:1;color:#ffc21a;letter-spacing:-1px;-webkit-text-stroke:1px #a8650a;paint-order:stroke fill;z-index:2}
+.cromo .cArte{flex:1;width:100%;border-radius:7px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff 0,#cdeef0 70%);display:flex;align-items:flex-end;justify-content:center}
+.cromo .cArte .pic{width:100%;height:100%}
+.cromo .cArte .pic img{object-fit:contain;object-position:50% 100%}
+.cromo .cNom{display:block;width:100%;padding:3px 0 4px;font-size:10px;line-height:1.1;text-align:center;color:#6b3f17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cromo[data-rep]::after{content:attr(data-rep);position:absolute;right:-6px;top:-6px;min-width:18px;padding:0 4px;height:18px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-weight:700;line-height:14px;text-align:center}
+.cromo.falta{border-style:dashed;border-color:#c9b48e;box-shadow:none;background:#efe3cc}
+.cromo.falta .cArte{background:#e3d4b8}
+.cromo.falta .cArte .pic{filter:brightness(0) opacity(.18)}
+.cromo.falta .cEst{filter:grayscale(1) opacity(.5)}
+.cromo.falta .cNom{color:#a8916b}
+/* Brillo que cruza los cromos de 4 y 5 estrellas (y los recién sacados) */
+.cromo.e4 .cArte,.cromo.e5 .cArte,.cromo.brilla .cArte{position:relative}
+.cromo.e4:not(.falta) .cArte::after,.cromo.e5:not(.falta) .cArte::after,.cromo.brilla .cArte::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,#ffffffb0 48%,transparent 60%) no-repeat;background-size:250% 100%;animation:cromoBrillo 3.2s ease-in-out infinite}
+@keyframes cromoBrillo{0%,55%{background-position:150% 0}85%,100%{background-position:-60% 0}}
+
+/* ---------- Ventana del álbum ---------- */
+#panel .albumV{text-align:center}
+#panel .albumV .aTabs{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
+#panel .albumV .aTab{position:relative;width:58px;padding:3px 0 2px;border-radius:12px;border:2px solid #e2c48d;background:#fff6e2;font-family:inherit;cursor:pointer}
+#panel .albumV .aTab.on{background:#ffd55a;border-color:#c8900e;box-shadow:0 2px 0 #a8720a}
+#panel .albumV .aTab .pic{width:34px;height:34px;margin:0 auto;border-radius:50%;overflow:hidden;background:#cdeef0}
+#panel .albumV .aTab small{display:block;font-size:11px;font-weight:700;color:#6b3f17}
+#panel .albumV .aTab.alerta::after{content:"!";position:absolute;right:-5px;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--coral);color:#fff;font-size:11px;font-weight:700;line-height:16px}
+#panel .albumV .aCab{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;margin:0 4px 10px;text-align:left}
+#panel .albumV .aCab>b{font-size:15px;color:#6b3f17}
+#panel .albumV .aBarra{grid-column:1;position:relative;height:16px;border-radius:8px;background:#e9d8b6;overflow:hidden;box-shadow:inset 0 1px 2px #0003}
+#panel .albumV .aBarra i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#8ee06a,#4cb43a);border-radius:8px;transition:width .5s}
+#panel .albumV .aBarra span{position:relative;display:block;text-align:center;font-size:11px;font-weight:700;color:#fff;-webkit-text-stroke:2px #0006;paint-order:stroke fill;line-height:16px}
+#panel .albumV .aPremio{grid-column:2;grid-row:1/3;display:flex;gap:3px;padding:4px 6px;border-radius:10px;background:#fff;border:2px solid #e2c48d}
+#panel .albumV .aPremio .aP{position:relative;width:30px;height:30px}
+#panel .albumV .aPremio .aP .pic{width:100%;height:100%}
+#panel .albumV .aPremio .aP b{position:absolute;right:-3px;bottom:-4px;font-size:10px;color:#fff;-webkit-text-stroke:2px #6b3f17;paint-order:stroke fill}
+#panel .albumV .aPremio.hecho .pic{width:30px;height:30px}
+#panel .albumV .aCromos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:6px 6px 0;margin-bottom:10px}
+#panel .albumV .aCromos.n5{grid-template-columns:repeat(3,1fr);justify-items:center}
+#panel .albumV .aCromos.n5 .cromo{width:100%}
+@media (max-height:700px){#panel .albumV .aCromos{gap:9px 8px;padding:4px 16px 0}#panel .albumV .aTab .pic{width:28px;height:28px}}
+
+/* ---------- Abrir un sobre ---------- */
+#sobreCapa{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at 50% 60%,#1d3b5acc,#071322ee);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:calc(70px + env(safe-area-inset-bottom));cursor:pointer;-webkit-user-select:none;user-select:none;overflow:hidden}
+#sobreCapa .sLuz{position:absolute;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));width:520px;height:520px;margin:0 0 -260px -260px;border-radius:50%;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(from 0deg,#bfe8ff33 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 68%);mask:radial-gradient(circle,#000 0,transparent 68%)}
+#sobreCapa .sLuz.on{opacity:1;transition:opacity .4s;animation:sobreRayos 9s linear infinite}
+@keyframes sobreRayos{to{transform:rotate(360deg)}}
+/* El sobre: azul con brillo y tres estrellas, dibujado con CSS */
+#sobreCapa .sobre{position:relative;width:96px;height:118px;border-radius:12px 12px 16px 16px;background:linear-gradient(155deg,#7fd2ff,#2d7fe0 55%,#1d5cb8);
+  box-shadow:0 0 0 3px #bfe8ff,0 0 26px 8px #67c8ffaa,inset 0 -8px 0 #0002;z-index:1}
+#sobreCapa .sobre::before{content:"";position:absolute;left:-3px;right:-3px;top:-6px;height:16px;border-radius:6px;
+  background:repeating-linear-gradient(90deg,#a9dcff 0 6px,#7fc4f2 6px 12px);box-shadow:0 2px 0 #1d5cb855}
+#sobreCapa .sobre.abierto::before{animation:sobreRasga .3s ease-in forwards}
+@keyframes sobreRasga{to{transform:translate(40px,-60px) rotate(30deg);opacity:0}}
+#sobreCapa .sEst{position:absolute;width:30px;height:30px;background:#ffd23a;filter:drop-shadow(0 2px 0 #c48a0a);
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+#sobreCapa .sEst.a{left:33px;top:30px}#sobreCapa .sEst.b{left:16px;top:58px}#sobreCapa .sEst.c{left:50px;top:58px}
+#sobreCapa .sBrillo{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,#fff9 45%,transparent 58%) no-repeat;background-size:260% 100%;animation:cromoBrillo 2.2s ease-in-out infinite}
+/* Los cromos que salen: dos arriba y uno en el medio, como cartas sobre la mesa */
+#sobreCapa .sCromos{position:absolute;left:0;right:0;top:calc(var(--bajoBarra,64px) + 20px);height:330px;pointer-events:none}
+#sobreCapa .sSitio{position:absolute;width:104px;perspective:600px}
+#sobreCapa .sSitio.p0{left:calc(50% - 116px);top:0}
+#sobreCapa .sSitio.p1{left:calc(50% + 12px);top:0}
+#sobreCapa .sSitio.p2{left:calc(50% - 52px);top:162px}
+#sobreCapa .sSitio .cromo{width:104px}
+#sobreCapa .sSitio .cromo .cNom{font-size:11px}
+#sobreCapa .cromo.nuevo::before{content:"¡Nuevo!";position:absolute;right:-10px;top:8px;padding:2px 6px;border-radius:6px;background:#ff5a4f;color:#fff;font-size:10px;font-weight:700;
+  transform:rotate(12deg);box-shadow:0 2px 0 #b8322a;z-index:3}
+#sobreCapa .sRep{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:12px;font-weight:700;color:#fff;-webkit-text-stroke:2px #0008;paint-order:stroke fill;white-space:nowrap}
+#sobreCapa .sRep .pic{width:15px;height:15px;display:inline-block;vertical-align:-3px}
+#sobreCapa .sToca{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;font-weight:700;font-size:15px;opacity:0;-webkit-text-stroke:3px #0006;paint-order:stroke fill}
+#sobreCapa.listo .sToca{opacity:1;transition:opacity .3s;animation:late .8s .3s infinite alternate}
+#sobreCapa.va .sToca{opacity:0}
+.tableta #sobreCapa .sCromos{top:calc(var(--bajoBarra,64px) + 60px)}
+/* Teléfonos bajitos (iPhone SE): cromos más chicos para que el de abajo no tape el sobre */
+@media (max-height:700px){#sobreCapa .sCromos{top:calc(var(--bajoBarra,64px) + 14px)}#sobreCapa .sSitio,#sobreCapa .sSitio .cromo{width:84px}
+  #sobreCapa .sSitio.p0{left:calc(50% - 94px)}#sobreCapa .sSitio.p1{left:calc(50% + 10px)}#sobreCapa .sSitio.p2{left:calc(50% - 42px);top:132px}
+  #sobreCapa .sobre{width:84px;height:104px}#sobreCapa .sEst.a{left:27px;top:24px}#sobreCapa .sEst.b{left:11px;top:50px}#sobreCapa .sEst.c{left:43px;top:50px}}
+
+/* El botón del álbum (en #retosFila): un librito */
+#albumBtn .libroA{position:absolute;inset:7px 8px 9px;border-radius:3px 6px 6px 3px;background:linear-gradient(90deg,#b8322a 0 18%,#e8574a 18%);box-shadow:inset -3px 0 0 #fff8,0 2px 0 #8a2520}
+#albumBtn .libroA::after{content:"";position:absolute;left:38%;top:24%;width:44%;height:40%;background:#ffd23a;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+@media (prefers-reduced-motion:reduce){#sobreCapa .sLuz.on,#sobreCapa .sBrillo,.cromo .cArte::after{animation:none}}
+/* Sobre chiquito de los premios (sobreP) */
+.pic.sobreP{display:inline-flex;align-items:center;justify-content:center}
+.pic.sobreP>i{position:relative;display:block;width:72%;height:88%;border-radius:12%;background:linear-gradient(155deg,#7fd2ff,#2d7fe0 55%,#1d5cb8);box-shadow:0 0 0 1.5px #bfe8ff,0 2px 3px #0004}
+.pic.sobreP>i::after{content:"";position:absolute;left:24%;top:28%;width:52%;height:44%;background:#ffd23a;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
