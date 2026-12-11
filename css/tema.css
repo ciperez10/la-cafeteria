@@ -23,46 +23,96 @@
   --g-caja:linear-gradient(var(--caja1),var(--caja2));
   /* Letras: tres tamaños (título de ventana, texto, letra chica) */
   --t-titulo:22px;--t-texto:15px;--t-chico:12px;
-  /* Piezas dibujadas: --ui-<nombre del dibujo>. Un evento las cambia solas si trae ese dibujo */
-  --ui-bandeja:url(../imagenes/bandeja.webp);
-  --ui-barra_capsula:url(../imagenes/barra_capsula.webp);
-  --ui-barra_info:url(../imagenes/barra_info.webp);
-  --ui-bolita:url(../imagenes/bolita.webp);
-  --ui-boton_cerrar:url(../imagenes/boton_cerrar.webp);
-  --ui-boton_construir:url(../imagenes/boton_construir.webp);
-  --ui-boton_precio:url(../imagenes/boton_precio.webp);
-  --ui-boton_redondo:url(../imagenes/boton_redondo.webp);
-  --ui-boton_tareas:url(../imagenes/boton_tareas.webp);
-  --ui-boton_tienda:url(../imagenes/boton_tienda.webp);
-  --ui-boton_verde:url(../imagenes/boton_verde.webp);
-  --ui-casilla_arena:url(../imagenes/casilla_arena.webp);
-  --ui-casilla_arena_2:url(../imagenes/casilla_arena_2.webp);
-  --ui-casilla_arena_3:url(../imagenes/casilla_arena_3.webp);
-  --ui-casilla_arena_4:url(../imagenes/casilla_arena_4.webp);
-  --ui-casilla_poca_arena:url(../imagenes/casilla_poca_arena.webp);
-  --ui-casilla_telarana:url(../imagenes/casilla_telarana.png);
-  --ui-fondo_cuarto_perrita:url(../imagenes/fondo_cuarto_perrita.webp);
-  --ui-fondo_marina:url(../imagenes/fondo_marina.webp);
-  --ui-herramienta_elegida:url(../imagenes/herramienta_elegida.webp);
-  --ui-icono_candado:url(../imagenes/icono_candado.webp);
-  --ui-marco_foto:url(../imagenes/marco_foto.webp);
-  --ui-mostrador_teca:url(../imagenes/mostrador_teca.webp);
-  --ui-pestana_off:url(../imagenes/pestana_off.webp);
-  --ui-pestana_on:url(../imagenes/pestana_on.webp);
-  --ui-pestana_volver:url(../imagenes/pestana_volver.webp);
-  --ui-portada:url(../imagenes/portada.webp);
-  --ui-portada_ipad:url(../imagenes/portada_ipad.webp);
-  --ui-rayo_generador:url(../imagenes/rayo_generador.webp);
-  --ui-tarjeta_catalogo:url(../imagenes/tarjeta_catalogo.webp);
-  --ui-tarjeta_metas:url(../imagenes/tarjeta_metas.webp);
-  --ui-tarjeta_pase:url(../imagenes/tarjeta_pase.webp);
-  --ui-tarjeta_producto:url(../imagenes/tarjeta_producto.webp);
-  --ui-tarjeta_tesoros:url(../imagenes/tarjeta_tesoros.webp);
-  --ui-telon:url(../imagenes/telon.webp);
-  --ui-toldo:url(../imagenes/toldo.webp);
-  --ui-ventana_aviso:url(../imagenes/ventana_aviso.webp);
-  --ui-ventana_casilla:url(../imagenes/ventana_casilla.webp);
-  --ui-ventana_cinta:url(../imagenes/ventana_cinta.webp);
-  --ui-ventana_estrella:url(../imagenes/ventana_estrella.webp);
-  --ui-ventana_marco:url(../imagenes/ventana_marco.webp);
+  /* Piezas dibujadas: --ui-<nombre del dibujo>. Un evento las cambia solas si trae ese dibujo */
+
+  --ui-baldosa:url(../imagenes/baldosa.webp);
+  --ui-bandeja:url(../imagenes/bandeja.webp);
+
+  --ui-barra_capsula:url(../imagenes/barra_capsula.webp);
+
+  --ui-barra_info:url(../imagenes/barra_info.webp);
+  --ui-barra_relleno:url(../imagenes/barra_relleno.webp);
+  --ui-barra_relleno_verde:url(../imagenes/barra_relleno_verde.webp);
+  --ui-barra_riel:url(../imagenes/barra_riel.webp);
+
+  --ui-bolita:url(../imagenes/bolita.webp);
+  --ui-globito:url(../imagenes/globito.webp);
+
+  --ui-boton_cerrar:url(../imagenes/boton_cerrar.webp);
+
+  --ui-boton_construir:url(../imagenes/boton_construir.webp);
+
+  --ui-boton_precio:url(../imagenes/boton_precio.webp);
+
+  --ui-boton_redondo:url(../imagenes/boton_redondo.webp);
+
+  --ui-boton_tareas:url(../imagenes/boton_tareas.webp);
+
+  --ui-boton_tienda:url(../imagenes/boton_tienda.webp);
+
+  --ui-boton_verde:url(../imagenes/boton_verde.webp);
+
+  --ui-casilla_arena:url(../imagenes/casilla_arena.webp);
+
+  --ui-casilla_arena_2:url(../imagenes/casilla_arena_2.webp);
+
+  --ui-casilla_arena_3:url(../imagenes/casilla_arena_3.webp);
+
+  --ui-casilla_arena_4:url(../imagenes/casilla_arena_4.webp);
+
+  --ui-casilla_poca_arena:url(../imagenes/casilla_poca_arena.webp);
+
+  --ui-casilla_telarana:url(../imagenes/casilla_telarana.png);
+
+  --ui-fondo_cuarto_perrita:url(../imagenes/fondo_cuarto_perrita.webp);
+
+  --ui-fondo_marina:url(../imagenes/fondo_marina.webp);
+
+  --ui-herramienta_elegida:url(../imagenes/herramienta_elegida.webp);
+
+  --ui-icono_candado:url(../imagenes/icono_candado.webp);
+
+  --ui-marco_foto:url(../imagenes/marco_foto.webp);
+
+  --ui-mostrador_teca:url(../imagenes/mostrador_teca.webp);
+
+  --ui-pestana_off:url(../imagenes/pestana_off.webp);
+
+  --ui-pestana_on:url(../imagenes/pestana_on.webp);
+
+  --ui-pestana_volver:url(../imagenes/pestana_volver.webp);
+
+  --ui-portada:url(../imagenes/portada.webp);
+
+  --ui-portada_ipad:url(../imagenes/portada_ipad.webp);
+
+  --ui-rayo_generador:url(../imagenes/rayo_generador.webp);
+
+  --ui-tarjeta_catalogo:url(../imagenes/tarjeta_catalogo.webp);
+
+  --ui-tarjeta_metas:url(../imagenes/tarjeta_metas.webp);
+
+  --ui-tarjeta_pase:url(../imagenes/tarjeta_pase.webp);
+
+  --ui-tarjeta_producto:url(../imagenes/tarjeta_producto.webp);
+
+  --ui-tarjeta_tesoros:url(../imagenes/tarjeta_tesoros.webp);
+
+  --ui-telon:url(../imagenes/telon.webp);
+
+  --ui-toldo:url(../imagenes/toldo.webp);
+
+  --ui-ventana_aviso:url(../imagenes/ventana_aviso.webp);
+
+  --ui-ventana_casilla:url(../imagenes/ventana_casilla.webp);
+
+  --ui-ventana_cinta:url(../imagenes/ventana_cinta.webp);
+
+  --ui-ventana_estrella:url(../imagenes/ventana_estrella.webp);
+
+  --ui-ventana_marco:url(../imagenes/ventana_marco.webp);
+  --ui-ventana_marco_coral:url(../imagenes/ventana_marco_coral.webp);
+  --ui-ventana_marco_morado:url(../imagenes/ventana_marco_morado.webp);
+  --ui-placa_concurso:url(../imagenes/placa_concurso.webp);
+
 }

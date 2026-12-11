@@ -1,8 +1,13 @@
 /* La Cafetería · perfil de jugador, muy buenas reseñas y la sesión en la nube. */
 /* Muy buenas reseñas (al tocar la foto de arriba) */
-#panel .barraR{position:relative;flex:1 1 auto;height:24px;background:#e7d3b3;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 0 #0000001a}
-#panel .barraR i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe36b,#ffb21f);border-radius:12px}
-#panel .barraR b{position:relative;display:block;text-align:center;line-height:24px;font-size:15px;color:#fff;-webkit-text-stroke:3px #9a5c31;paint-order:stroke fill}
+/* Barras de progreso (v3.52): el riel azul del dueño (barra_riel) y el relleno dorado (barra_relleno) en su canal.
+   Todo se mide con --hR (el alto): el canal empieza a 1,11 alturas de cada punta y ocupa del 23 % al 77 % del alto,
+   así el borde de la barra es el canal y «width:N%» del relleno llena el canal justo. Para otro alto, cambia --hR, no height */
+#panel .barraR{--hR:24px;position:relative;flex:1 1 auto;box-sizing:border-box;height:var(--hR);border:solid transparent;border-width:calc(var(--hR)*.227) calc(var(--hR)*1.11) calc(var(--hR)*.232)}
+#panel .barraR::before{content:"";position:absolute;inset:calc(var(--hR)*-.227) calc(var(--hR)*-1.11) calc(var(--hR)*-.232);border:solid transparent;border-width:0 calc(var(--hR)*1.24);border-image:var(--ui-barra_riel) 0 99 fill / 0 calc(var(--hR)*1.24) stretch;pointer-events:none}
+#panel .barraR i{position:absolute;left:0;top:0;bottom:0;box-sizing:border-box;min-width:calc(var(--hR)*.54);border:solid transparent;border-width:0 calc(var(--hR)*.27);border-image:var(--ui-barra_relleno) 0 40 fill / 0 calc(var(--hR)*.27) stretch}
+#panel .barraR i[style^="width:0%"]{display:none}
+#panel .barraR b{position:relative;display:block;margin:calc(var(--hR)*-.227) calc(var(--hR)*-1.11) 0;text-align:center;line-height:var(--hR);font-size:15px;color:#fff;-webkit-text-stroke:3px #9a5c31;paint-order:stroke fill}
 /* Ajustes */
 /* Perfil de jugadora */
 #panel .perfil{display:flex;gap:10px;align-items:center;background:#fff3e4;border-radius:16px;padding:10px;text-align:left}
@@ -51,7 +56,7 @@
 #panel .perfilV .tabs button{height:36px}
 #panel .perfilV .seccion{margin:8px 0 4px;padding-top:6px;font-size:13px}
 #panel .perfilV .filaAj .ajuste{margin-top:0;font-size:14px;padding:8px 4px;white-space:nowrap}
-#panel .perfilV h2{margin-bottom:2px}
+#panel .perfilV h2{margin-bottom:12px}
 #panel .perfilV .guardar{margin-top:6px;padding:6px 40px;font-size:19px}
 #panel .perfilV .pieP{margin-top:4px}
 @media (max-height:620px){
@@ -104,11 +109,11 @@
   #panel .perfilV .nivelP{margin-top:10px}
   #panel .perfilV .nivelP .est{width:42px;height:42px}#panel .perfilV .nivelP .est b{line-height:44px;font-size:17px}
   #panel .perfilV .nivelP .regaloN{width:46px;height:46px}
-  #panel .perfilV .barraR{height:26px}#panel .perfilV .barraR b{line-height:26px;font-size:16px}
+  #panel .perfilV .barraR{--hR:26px}#panel .perfilV .barraR b{line-height:26px;font-size:16px}
   #panel .perfilV .tabs{margin:10px 0 8px}#panel .perfilV .tabs button{height:46px;font-size:19px}
   #panel .perfilV .seccion{font-size:16px;margin:10px 0 6px}
-  #panel .perfilV .filaAj .ajuste{height:56px;font-size:16px;border-radius:16px}
-  #panel .perfilV .filaAj .ajuste.interr{flex:0 0 56px;width:56px}
+  #panel .perfilV .filaAj .ajuste{height:54px;font-size:15px;border-radius:16px;min-width:0}
+  #panel .perfilV .filaAj .ajuste.interr{flex:0 0 52px;width:52px}
   #panel .perfilV .filaAj .interr .pic{width:36px;height:36px;font-size:28px}
   #panel .perfilV .guardar{margin-top:12px;padding:9px 60px;font-size:24px;border-radius:20px}
   #panel .perfilV .borrarP{font-size:13px}

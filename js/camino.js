@@ -62,7 +62,7 @@ function abrirCamino() {
     return `<div class="paradaN${k ? '' : ' prox'}"><span class="est">${estrellaSVG}<b>${nv}</b></span><div class="regs">${k ? '' : `<div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>`}${regs}${nov}</div></div>`;
   }).join('');
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Camino de niveles</h2>
-    <div class="sub">Nivel ${S.nivel} · te faltan ${m - S.xp} ${xpT()} de experiencia para el ${S.nivel + 1}</div>
+    <div class="sub">Nivel ${S.nivel} · faltan ${m - S.xp} ${xpT()} para el ${S.nivel + 1}</div>
     <div class="camino">${filas}</div>
     <div class="nota">La experiencia ${xpT()} se gana sirviendo pedidos y arreglando la cafetería.</div></div>`;
   $('panel').classList.add('ver');

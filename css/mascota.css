@@ -152,7 +152,7 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .tabsH button .pic{width:26px;height:26px;font-size:20px}
 .tabsH button.on{background:#fff3e0;color:#7a3b22;translate:0 -3px}
 /* El «!» de la pestaña que hace falta: aparece con un pop y se va apagándose (v3.26; antes salía y se iba de golpe) */
-.tabsH button::after{content:'!';position:absolute;right:4px;top:-6px;width:17px;height:17px;border-radius:50%;background:var(--coral);color:#fff;border:2px solid #fff;font-size:11px;line-height:13px;
+.tabsH button::after{content:'!';position:absolute;right:4px;top:-6px;width:17px;height:17px;border-radius:50%;background:var(--ui-globito) center/100% 100%;color:#fff;border:0;font-size:11px;line-height:17px;
   opacity:0;scale:.3;pointer-events:none;transition:opacity .2s,scale .3s cubic-bezier(.3,1.6,.5,1)}
 .tabsH button.alerta::after{opacity:1;scale:1}
 /* min-height: Comida e Higiene miden lo mismo, así al pasar de una a otra la ventana no se mueve (v3.26) */

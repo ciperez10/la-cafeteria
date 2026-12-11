@@ -9,11 +9,11 @@
 #panel .meta>.pic{width:50px;height:50px;padding:5px;box-sizing:border-box;border-radius:14px;background:linear-gradient(#e6faf5,#c6ece4);font-size:30px;flex:0 0 auto}
 #panel .meta>.pic img{filter:drop-shadow(1px 2px 1px #0003)}
 #panel .meta .t{flex:1 1 auto;min-width:0;font-weight:700;font-size:16px;line-height:1.15;color:#7a3b22}
-#panel .meta .barraR{height:20px;margin-top:5px}
+#panel .meta .barraR{--hR:20px;margin-top:5px}
 #panel .meta .barraR b{line-height:20px;font-size:13px;-webkit-text-stroke:2.5px #9a5c31}
-#panel .meta .premioM{display:flex;align-items:center;justify-content:center;gap:2px;min-width:74px;height:50px;box-sizing:border-box;padding:0 6px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #f1e2cc;font-size:19px;font-weight:800;color:var(--tinta);flex:0 0 auto}
+#panel .meta .premioM{display:flex;align-items:center;justify-content:center;gap:2px;flex:0 0 92px;width:92px;height:50px;box-sizing:border-box;padding:0 6px;border:7px solid transparent;border-image:var(--ui-baldosa) 60 fill / 7px stretch;background:none;font-size:19px;font-weight:800;color:var(--tinta);flex:0 0 auto}
 #panel .meta .premioM .pic{width:32px;height:32px;font-size:24px;filter:drop-shadow(1px 2px 1px #0003)}
-#panel .meta .cobrar{flex:0 0 auto;min-width:74px;height:46px;border:3px solid #fff;border-radius:14px;background:var(--g-verde);color:#fff;font-weight:800;font-size:16px;padding:0 8px;cursor:pointer;box-shadow:0 3px 0 var(--verdeS);animation:late .8s infinite alternate}
+#panel .meta .cobrar{flex:0 0 92px;width:92px;height:46px;border:3px solid #fff;border-radius:14px;background:var(--g-verde);color:#fff;font-weight:800;font-size:16px;padding:0 8px;cursor:pointer;box-shadow:0 3px 0 var(--verdeS);animation:late .8s infinite alternate}
 #panel .meta .hecho{flex:0 0 auto;min-width:74px;text-align:center;color:#3fae2b;font-size:28px;font-weight:700}
 #panel .meta.cobrada{opacity:.55}
 #panel .cofreMetas{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 10px 10px 8px;border:3px solid #5fd0c3;border-radius:20px;background:linear-gradient(#fffaf0,#fff1dc);box-shadow:0 3px 0 #2fa597;text-align:left;font-size:14px;font-weight:700;line-height:1.3;color:#7a3b22}

@@ -1,5 +1,5 @@
 /* La Cafetería · paquetes de oferta (v3.50, js/paquetes.js): su ventana, el anuncio en la tienda y su botón redondo */
-#panel .paqV{text-align:center}
+#panel .paqV{text-align:center;border-image-source:var(--ui-ventana_marco_coral)}
 #panel .paqV .pqReloj{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:10px;background:#fff3d9;color:#a8551a;font-size:13px;font-weight:700}
 #panel .paqV .pqReloj .pic{width:15px;height:15px;display:inline-block;vertical-align:-3px}
 #panel .paqV .pqEscena{position:relative;height:150px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:16px;

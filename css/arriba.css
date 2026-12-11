@@ -46,7 +46,7 @@
 /* Llena: la carita se ríe, el anillo brilla verde y sale un «!» rojo que late */
 #nivelBtn.alerta{filter:drop-shadow(0 0 5px #8cff6a) drop-shadow(0 2px 2px #0004)}
 #nivelBtn.alerta>b{background:#2f9e44}
-#nivelBtn .excl,.barraRes .excl{display:none;position:absolute;right:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:#ff3b30;border:2px solid #fff;color:#fff;font:900 11px/12px inherit;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005}
+#nivelBtn .excl,.barraRes .excl{display:none;position:absolute;right:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--ui-globito) center/100% 100%;border:0;color:#fff;font:900 11px/16px inherit;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005}
 #nivelBtn.alerta .excl{display:block;animation:excl .9s ease-in-out infinite}
 @keyframes excl{0%,100%{transform:scale(1)}50%{transform:scale(1.25) rotate(-8deg)}}
 .pic.rie svg{width:100%;height:100%;overflow:visible}
@@ -126,7 +126,7 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 #regalos .flechaR{position:absolute;left:50%;bottom:-12px;width:18px;height:18px;margin-left:-9px;filter:drop-shadow(0 1px 1px #0005);animation:flechaR .6s ease-in-out infinite alternate;pointer-events:none}
 @keyframes flechaR{to{transform:translateY(4px)}}
 #libretaBtn{background:linear-gradient(#6ee6d6,var(--turq))!important;box-shadow:0 3px 0 #12786e,0 3px 5px #0003!important}
-#libretaBtn .alertaR{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:#ff3b30;border:2px solid #fff;color:#fff;font-size:12px;line-height:14px;font-weight:900;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005;animation:excl .9s ease-in-out infinite}
+#libretaBtn .alertaR{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--ui-globito) center/100% 100%;border:0;color:#fff;font-size:12px;line-height:18px;font-weight:900;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005;animation:excl .9s ease-in-out infinite}
 #app.cafe #colIzq{display:none}
 /* v3.43: ronda nueva como la maqueta M20: rayos que giran detrás de la carita (más grande) y el título en una cinta turquesa */
 #rondaNueva::before{content:'';position:absolute;left:50%;top:45%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;

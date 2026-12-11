@@ -59,7 +59,7 @@ html.tableta #paredesBtn{width:40px;height:40px}html.tableta #app.obra #paredesB
 #cajaCafe .globo::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top:9px solid #fffaf0;border-bottom:0}
 #cajaCafe .pic{width:30px;height:30px}
 #cajaCafe b{font-size:12px;font-weight:800;color:var(--tinta);line-height:1.1;white-space:nowrap}
-#cajaCafe .excl{display:none;position:absolute;top:-8px;right:-8px;width:19px;height:19px;border-radius:50%;background:#e53935;color:#fff;font:800 13px/19px sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff}
+#cajaCafe .excl{display:none;position:absolute;top:-8px;right:-8px;width:19px;height:19px;border-radius:50%;background:var(--ui-globito) center/100% 100%;color:#fff;font:800 13px/19px sans-serif;font-style:normal;text-align:center}
 #cajaCafe.llena .excl{display:block}
 #cajaCafe.llena .globo{animation:cajaSalta 1.8s ease-in-out infinite}
 #cajaCafe.cobra .globo{animation:cajaCobra .35s ease-out}

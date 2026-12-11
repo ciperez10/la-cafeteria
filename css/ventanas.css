@@ -6,7 +6,7 @@
 #panel.ver{display:flex}
 /* Ventanas con el mismo marco turquesa de la ventana de nivel (imagenes/ventana_marco.webp) y la cinta azul marino del título (kit Casa de Campo) */
 #panel .caja{position:relative;width:100%;max-width:400px;margin:auto 0;box-sizing:border-box;background:none;border:solid transparent;border-width:46px 26px 38px;border-image:var(--ui-ventana_marco) 120 64 100 fill / 46px 26px 38px stretch;padding:0 2px 4px;text-align:center;filter:drop-shadow(0 12px 22px #0007)}
-#panel h2{margin:-34px auto 6px;display:inline-block;box-sizing:border-box;height:42px;min-width:170px;background:none;border:solid transparent;border-width:0 40px;border-image:var(--ui-ventana_cinta) 0 116 fill / 0 40px / 0 0 10px stretch;color:#fff;font-size:20px;font-weight:700;line-height:40px;padding:0 8px;text-shadow:0 2px 0 #071d4d;filter:drop-shadow(0 3px 2px #0003)}
+#panel h2{margin:-34px auto 16px;display:inline-block;box-sizing:border-box;height:42px;min-width:170px;background:none;border:solid transparent;border-width:0 40px;border-image:var(--ui-ventana_cinta) 0 116 fill / 0 40px / 0 0 10px stretch;color:#fff;font-size:20px;font-weight:700;line-height:40px;padding:0 8px;text-shadow:0 2px 0 #071d4d;filter:drop-shadow(0 3px 2px #0003)}
 #panel .sub{color:var(--madera);font-weight:600;font-size:14px;margin-bottom:10px}
 #panel .cerrar{position:absolute;right:-18px;top:-36px;z-index:3;background:var(--ui-boton_cerrar) center/100% 100%;color:transparent;border:0;border-radius:50%;width:36px;height:36px;font-size:0;cursor:pointer;padding:0;filter:drop-shadow(0 2px 2px #0004)}
 /* v3.24: la ✕ se toca en un círculo más grande que el dibujo (56 px; antes solo sus 36), así en el teléfono un toque un poquito afuera igual cierra */
@@ -119,7 +119,7 @@
 @media (min-width:700px) and (min-height:700px){#panel .caja.tiendaC .tiendaG{display:flex;flex-wrap:wrap;justify-content:center}#panel .caja.tiendaC .tiendaG>*{flex:0 0 calc((100% - 36px) / 4);min-width:0}}
 /* v3.43: ventanas como las maquetas del dueño (M05, M06, M08, M09, M10, M13): letras, botones y dibujos más grandes.
    La clase .grandeV va en su .caja; la cinta del título crece un poco (en el iPhone SE se queda como antes para que todo quepa) */
-@media (min-height:700px){#panel .grandeV h2{height:48px;line-height:46px;font-size:23px;min-width:200px;border-width:0 45px;border-image-width:0 45px;border-image-outset:0 0 12px}}
+@media (min-height:700px){#panel .grandeV h2{height:48px;line-height:46px;font-size:23px;min-width:200px;margin-bottom:18px;border-width:0 45px;border-image-width:0 45px;border-image-outset:0 0 12px}}
 #panel .grandeV .sub{font-size:16px;line-height:1.3}
 #panel .grandeV .nota{font-size:15px;font-weight:700;line-height:1.3}
 /* v3.43: Subir de nivel como la maqueta M02 en pantallas altas: estrella, título, premios y «Recoger» más grandes

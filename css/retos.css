@@ -20,7 +20,7 @@ html.tableta #filaNivel #albumBtn{width:38px;height:38px}
 .retoB .cuenta{position:absolute;right:-8px;top:-7px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 .retoB .cuenta:empty{display:none}
 .retoB.alerta{animation:late .8s infinite alternate}
-.retoB.alerta::after{content:'!';position:absolute;right:-6px;top:-6px;width:17px;height:17px;border-radius:50%;background:var(--coral);color:#fff;border:2px solid #fff;font-size:11px;font-weight:700;line-height:13px}
+.retoB.alerta::after{content:'!';position:absolute;right:-6px;top:-6px;width:17px;height:17px;border-radius:50%;background:var(--ui-globito) center/100% 100%;color:#fff;border:0;font-size:11px;font-weight:700;line-height:17px}
 .retoB.alerta small{background:var(--coral)}
 .retoB.sube{animation:pillSalta .35s ease-out}
 #concursoBtn{background:radial-gradient(circle at 50% 35%,#f5ecff,#c9a6ff);box-shadow:0 3px 0 #7d4bc9,0 5px 8px #0004}
@@ -33,7 +33,7 @@ html.tableta .retoB{width:50px;height:50px}
 
 /* Retos de la semana: puntos y barra de premios arriba, los 5 retos del día y los 7 días abajo */
 #panel .semanaV .sReloj{display:inline-flex;align-items:center;gap:4px;margin:-2px auto 4px;padding:2px 12px;border-radius:12px;background:#fff;font-weight:700;color:#6b3a1f;font-size:14px}
-#panel .sBarra{display:flex;align-items:center;gap:8px;margin:34px 6px 22px 0}
+#panel .sBarra{display:flex;align-items:center;gap:8px;margin:18px 26px 22px 0}
 #panel .sPts0{flex:0 0 auto;position:relative;width:46px;height:46px;display:grid;place-items:center}
 #panel .sPts0>.pic{width:100%;height:100%}
 #panel .sPts0 b{position:absolute;left:50%;bottom:-12px;translate:-50% 0;padding:0 6px;border-radius:8px;background:#fff;color:#6b3a1f;font-size:13px;line-height:16px;box-shadow:0 1px 0 #0003}
@@ -52,7 +52,7 @@ html.tableta .retoB{width:50px;height:50px}
 #panel .sReto .sIco .pic{width:100%;height:100%}
 #panel .sReto .sTxt{flex:1 1 auto;min-width:0}
 #panel .sReto .sTxt>b{display:block;font-size:14px;color:#5a3a24;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#panel .sReto .barraR{display:block;height:18px}#panel .sReto .barraR b{line-height:18px;font-size:12px}
+#panel .sReto .barraR{display:block;--hR:18px}#panel .sReto .barraR b{line-height:18px;font-size:12px}
 #panel .sReto .cobrar{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:40px;padding:0 8px;border:3px solid #fff;border-radius:12px;background:var(--g-verde);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--verdeS);cursor:pointer;animation:late .7s infinite alternate}
 #panel .sReto .cobrar .pic,#panel .sReto .sPts .pic{width:22px;height:22px}
 #panel .sReto .sPts{flex:0 0 auto;display:flex;align-items:center;gap:1px;font-size:14px;color:#8a6a50}
@@ -69,7 +69,9 @@ html.tableta .retoB{width:50px;height:50px}
 @media (min-height:740px){#panel .sReto{padding:7px 10px}#panel .sReto .sIco{width:46px;height:46px}#panel .sReto .sTxt>b{font-size:15px}#panel .sDia b{font-size:21px}}
 
 /* Concurso de cocina: la tabla con tu foto y la de los rivales, tu lugar resaltado y el premio de cada lugar */
-#panel .concursoV h2{background-image:none;background:var(--g-morado);border:3px solid #fff;border-radius:14px;min-width:0;padding:0 22px;height:auto;line-height:40px;filter:none}
+#panel .concursoV{border-image-source:var(--ui-ventana_marco_morado)}
+/* v3.52: el título va en la placa morada del dueño con la copa en el medallón (el texto, en la tabla de abajo) */
+#panel .concursoV h2:not(.cartelV){border:0;border-image:none;background:var(--ui-placa_concurso) center/100% 100% no-repeat;border-radius:0;min-width:0;width:250px;height:auto;aspect-ratio:600/246;margin:-48px auto 4px;padding:30px 14px 0;box-sizing:border-box;line-height:1;display:grid;place-items:center;font-size:19px;filter:drop-shadow(0 3px 2px #0003)}
 #panel .cTabla{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 #panel .cFila{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:14px;background:#fff8ec;text-align:left;box-shadow:0 2px 0 #0002}
 #panel .cFila.yo{background:#fff1a8;box-shadow:0 0 0 3px #f5a623}

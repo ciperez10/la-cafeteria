@@ -58,7 +58,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 #panel .resenas .barraRes{position:relative;display:flex;align-items:center;gap:6px;margin:6px 8px 10px}
 #panel .resenas .barraRes>.pic{width:34px;height:34px;font-size:28px;flex:0 0 auto;filter:drop-shadow(0 2px 2px #0003)}
 #panel .resenas .barraRes .barraR{margin:0}
-#panel .resenas.llena .barraR i{background:linear-gradient(#8cf06a,#3fae2b)}
+#panel .resenas.llena .barraR i{border-image-source:var(--ui-barra_relleno_verde)}
 #panel .resenas .barraRes .excl{display:block;right:-4px;top:-4px;animation:excl .9s ease-in-out infinite}
 /* Fiesta de la ronda llena: rayos que giran, la carita que se ríe y el premio saltando alrededor */
 #panel .fiestaR{position:relative;height:190px;margin:4px 0 8px;overflow:hidden;border-radius:18px;background:radial-gradient(circle at 50% 50%,#fff8d6,#ffe9a8 45%,#ffd27a)}
@@ -99,7 +99,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 /* v3.43: Reseñas como la maqueta M10: la carita, la barra y el premio más grandes */
 #panel .resenas .barraRes{gap:8px;margin:10px 4px 14px}
 #panel .resenas .barraRes>.pic{width:50px;height:50px;font-size:40px}
-#panel .resenas .barraRes .barraR{height:30px;border-radius:15px}
+#panel .resenas .barraRes .barraR{--hR:30px}
 #panel .resenas .barraRes .barraR b{line-height:30px;font-size:18px}
 #panel .resenas .premioR{font-size:17px;font-weight:600;line-height:1.3;color:#6b3a1f}
 #panel .resenas .superR{font-size:15px}#panel .resenas .superR b{font-size:16px}
