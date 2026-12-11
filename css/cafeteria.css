@@ -122,7 +122,7 @@ html.tableta #obraPanel .cat b{font-size:15px}
 #obraHerr button .i .pic{width:32px;height:32px;display:flex}  /* v3.14: mano, ladrillos, sofá y escoba 3D */
 html.tableta #obraHerr button .i .pic{width:34px;height:34px}
 #obraHerr button .t{font-size:11px;font-weight:600;white-space:nowrap}
-#obraHerr button.si{border:0 solid transparent;border-image:var(--ui-herramienta_elegida) 45 60 fill/14px 18px}   /* v3.37: más alto y sin aplastar las esquinas (el dueño lo vio bajito) */
+#obraHerr button.si{border:0 solid transparent;border-image:var(--ui-herramienta_elegida) 45 fill/14px 18px}   /* v3.37: más alto y sin aplastar las esquinas (el dueño lo vio bajito) */
 html.tableta #obraHerr button .i{font-size:26px}
 html.tableta #obraHerr button .t{font-size:13px}
 html.tableta #obraPanel .carta{width:100px}
