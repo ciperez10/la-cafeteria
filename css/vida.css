@@ -56,6 +56,7 @@
 .cliente .dice{position:absolute;left:0;bottom:50px;z-index:4;background:#fff;color:#123f4a;border:2px solid #0e58662e;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:700;max-width:60%;width:max-content;white-space:normal;text-align:center;line-height:1.1;box-shadow:0 3px 0 #0003,0 3px 8px #0003;transform-origin:20% 0;pointer-events:none;animation:dice 2.6s ease-out both;animation-delay:var(--t)}
 .cliente .dice::after{content:"";position:absolute;left:14px;top:-7px;border:6px solid transparent;border-bottom-color:#fff;border-top:0}
 html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
+.cliente .dice.larga{max-width:100%;z-index:5}   /* v3.41: lo que comentan de los muebles nuevos, más largo: más ancho y menos alto */
 /* v3.29: el servido da las gracias en su globito mientras se va (se apaga con su carita, saleCli) */
 .cliente.sale .dice{animation:graciasDice 1.25s ease-out both}
 @keyframes graciasDice{0%{transform:scale(0);opacity:0}16%{transform:scale(1.12);opacity:1}26%{transform:scale(1)}70%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:0}}

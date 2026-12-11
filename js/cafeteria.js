@@ -36,7 +36,7 @@ const OBRA = (() => {
 
   // ---------- Lo construido (E = S.obra) y lo que se calcula de ahí ----------
   let E = null, hecho = null;   // hecho: el S.obra con el que se calculó todo lo de abajo (si S cambia, por la nube o al empezar de cero, se recalcula)
-  let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null, altas = [];
+  let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null, altas = [], cuartos = new Map(), formaCuarto = [], cajaLuz = null, verCuartos = 0;
   const pila = [];   // para deshacer: { obra (texto), gasto (monedas) }
   let foto = null, avisada = -1, dijoQuitar = false, dijoPuerta = false;
   function al() { if (S && S.obra !== hecho) { pila.length = 0; foto = null; sel = fant = abre = arrastre = null; rehacer(); } }
@@ -98,6 +98,31 @@ const OBRA = (() => {
       }
     }
     for (let u = 0; u < PAR * TER_U; u++) for (let v = 0; v < PAR * TER_V; v++) if (!visto.has(u + ',' + v)) interior.add(u + ',' + v);
+    // v3.41: los cuartos (casillas de adentro que se tocan sin cruzar una pared) y lo que ocupan en la pantalla, del piso al techo
+    // (con el grueso de las paredes): la luz de una lámpara se queda en su cuarto
+    cuartos = new Map(); formaCuarto = [];
+    for (const k0 of interior) {
+      if (cuartos.has(k0)) continue;
+      const id = formaCuarto.length, forma = new Path2D(), cola = [k0]; cuartos.set(k0, id);
+      while (cola.length) {
+        const [u, v] = cola.pop().split(',').map(Number), e = .1, H = ALTO_PARED + .1;
+        [P(u - e, v - e, H), P(u + 1 + e, v - e, H), P(u + 1 + e, v - e, 0), P(u + 1 + e, v + 1 + e, 0), P(u - e, v + 1 + e, 0), P(u - e, v + 1 + e, H)]
+          .forEach((p, i) => i ? forma.lineTo(...p) : forma.moveTo(...p));
+        forma.closePath();
+        for (const [du, dv] of FRENTE) { const a = u + du, b = v + dv, k = a + ',' + b; if (interior.has(k) && !cuartos.has(k) && !paredEntre(u, v, a, b)) { cuartos.set(k, id); cola.push(k); } }
+      }
+      formaCuarto.push(forma);
+    }
+    // Lo que ocupan los cuartos en el mundo (del piso hasta un poco más arriba del techo, por lo alto que hay adentro): la luz de adentro va ahí
+    cajaLuz = null; verCuartos++;
+    for (const k0 of interior) {
+      const [u, v] = k0.split(',').map(Number);
+      for (const [x, y] of [P(u, v, ALTO_PARED), P(u + 1, v, 0), P(u, v + 1, 0), P(u + 1, v + 1, 0)]) {
+        if (!cajaLuz) cajaLuz = [x, y, x, y];
+        else { cajaLuz[0] = Math.min(cajaLuz[0], x); cajaLuz[1] = Math.min(cajaLuz[1], y); cajaLuz[2] = Math.max(cajaLuz[2], x); cajaLuz[3] = Math.max(cajaLuz[3], y); }
+      }
+    }
+    if (cajaLuz) { cajaLuz[0] -= 10; cajaLuz[1] -= 2 * M; cajaLuz[2] += 10; cajaLuz[3] += 10; }
     altas = Object.keys(E.paredes).filter(clave => !cortada(clave) && E.paredes[clave].a !== 'ventanal').map(clave => ({ k: ordenPared(clave), pol: golpePared(clave, ALTO_PARED) }));
     majo = lugarMajo();
     if (perro && !libreP(perro.u, perro.v)) perro = null;   // el perrito: si donde estaba ya no se puede, vuelve junto a Majo
@@ -123,6 +148,7 @@ const OBRA = (() => {
   function cuanto(clave) {
     al();
     if (MUEBLES[clave]) return E.cosas.filter(k => k.id === clave).length;
+    if (TIPOS_PIDE[clave]) return E.cosas.filter(k => TIPOS_PIDE[clave].ids.includes(k.id)).length;   // v3.41: cualquiera de ese tipo
     const ps = Object.values(E.paredes);
     return { mesas: E.cosas.filter(k => MUEBLES[k.id].mesa).length, asientos: asientos.length, encanto,
       pintada: ps.filter(w => w.c && w.c !== 'crema').length, ventanas: ps.filter(w => w.a === 'ventana').length,
@@ -131,6 +157,11 @@ const OBRA = (() => {
 
   // ---------- Dibujo ----------
   const cv = $('lienzo'), ctx = cv.getContext('2d');
+  // v3.41: la luz de la tarde y la noche va en un lienzo encima, que el navegador multiplica sobre el dibujo (mix-blend-mode, sin
+  // gastar en cada cuadro). Construyendo, en cambio, se multiplica en el mismo lienzo: lo que se dibuja después (el mueble en la mano,
+  // los carteles de los terrenos) no se oscurece
+  const cvLuz = document.createElement('canvas'); cvLuz.id = 'luzLienzo'; cv.after(cvLuz);
+  const solTarde = document.createElement('div'); solTarde.id = 'solTarde'; cvLuz.after(solTarde);   // el sol de la tarde sobre el mar
   let c = ctx, K = 1, LW = 1, ancho = 0, alto = 0, cam = { x: 0, y: 0, z: 1 }, golpes = [], letreros = [], pendiente = false, letra = '';
   const sombras = new Map();
   function sombra(hex, k) {   // k > 0 oscurece, k < 0 aclara (devuelve #rrggbb: se puede volver a oscurecer)
@@ -280,7 +311,21 @@ const OBRA = (() => {
   function dVentana(clave, w) {
     const x = fotoVentana(clave, w), im = x && imgFoto(x.nombre), s = FOTO_ESCALA; if (!im) return;
     const [ww, hh, ax, ay] = x.medidas, [px, py] = P(x.u, x.v, 0);
-    c.drawImage(im, px - ax / s, py - ay / s, ww / s, hh / s);
+    c.drawImage(enMascara ? marcoDe(im) : im, px - ax / s, py - ay / s, ww / s, hh / s);
+  }
+  // v3.41: para saber qué es de adentro (la luz de las lámparas), la ventana cuenta sin su vidrio: por el vidrio se ve lo de atrás
+  let enMascara = false;
+  const soloMarco = new Map();
+  function marcoDe(im) {
+    let m = soloMarco.get(im); if (m) return m;
+    m = document.createElement('canvas'); m.width = im.naturalWidth; m.height = im.naturalHeight;
+    try {
+      const x = m.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, m.width, m.height), q = d.data;
+      for (let i = 3; i < q.length; i += 4) q[i] = q[i] > 200 ? 255 : 0;
+      x.putImageData(d, 0, 0);
+    } catch (e) { m = im; }
+    soloMarco.set(im, m); return m;
   }
   // Con una puerta o ventana en la mano (v2.96): donde estaba se ve la pared lisa y donde está, como quedaría
   const verPared = (clave, w) => !abre || (clave !== abre.clave && clave !== abre.de) ? w : clave === abre.clave ? Object.assign({}, w, { a: abre.a, e: abre.e }) : { c: w.c };
@@ -312,6 +357,35 @@ const OBRA = (() => {
     if (!im) return;
     const [x, y] = P(k.u + k.du / 2, k.v + k.dv / 2, k.h0);
     c.drawImage(im, x - ax / s, y - ay / s, w / s, h / s);
+    // v3.41: al atardecer y de noche, lo que alumbra se ve encendido. La luz va solo sobre la lámpara misma, no en un halo encima de
+    // la gente (el dueño: «que se vea que alumbra pero que no me afecte la vista de los personajes»). Las del techo (luz) ya brillan
+    // así desde v3.33 y de noche se quedan igual (el dueño, al verlas como de día: «así me encantó»)
+    const L = encendido && !enMascara && !d.luz && LUCES[k.id];
+    if (L) {
+      let ub = k.u + k.du / 2, vb = k.v + k.dv / 2;
+      if (d.pared) { if (k.g % 2) ub = k.u + .1; else vb = k.v + .1; }   // (donde está su luz: como en fuentesDeLuz)
+      const [bx, by] = P(ub, vb, k.h0 + L[0]), r = (L[1] > 2.3 ? .42 : .32) * W * Math.SQRT2 * s;
+      const m = brilloDe(im, (bx - x) * s + ax, (by - y) * s + ay, r, L[3] || '255,226,175'), g0 = c.globalAlpha, op = c.globalCompositeOperation;
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = g0 * encendido;
+      c.drawImage(m, bx - r / s, by - r / s, m.width / s, m.height / s);
+      c.globalAlpha = g0; c.globalCompositeOperation = op;
+    }
+  }
+  // La luz de una lámpara encendida: un cuadrito alrededor de su bombillo con la luz recortada a la forma de la lámpara
+  // (bx, by, r: en puntos de su foto). Se hace una vez y se guarda
+  let encendido = 0;   // qué tan encendidas están las luces (0 de día; 1 de noche): lo pone pintar()
+  const brillos = new Map();
+  function brilloDe(im, bx, by, r, col) {
+    const clave = [im.src, Math.round(bx), Math.round(by), Math.round(r), col].join('|');
+    let m = brillos.get(clave); if (m) return m;
+    const n = Math.max(1, Math.ceil(2 * r)), x = (m = document.createElement('canvas')).getContext('2d');
+    m.width = m.height = n;
+    // (dos veces la lámpara: lo que es medio transparente, como los huecos del mimbre, casi no se enciende y deja ver lo de atrás)
+    x.drawImage(im, r - bx, r - by); x.globalCompositeOperation = 'destination-in'; x.drawImage(im, r - bx, r - by); x.globalCompositeOperation = 'source-in';
+    const g = x.createRadialGradient(r, r, 0, r, r, r);
+    g.addColorStop(0, 'rgba(255,240,214,.42)'); g.addColorStop(.4, `rgba(${col},.28)`); g.addColorStop(.8, `rgba(${col},.07)`); g.addColorStop(1, `rgba(${col},0)`);
+    x.fillStyle = g; x.fillRect(0, 0, n, n);
+    brillos.set(clave, m); return m;
   }
   // Los clientes van y vienen (v2.74): cada silla que mira a una mesa cambia cada CICLO_SILLA (cada una a su hora):
   // 7 de cada 10 veces hay alguien y casi siempre es otra persona. 0 = vacía; si no, cuál de SENTADOS
@@ -594,22 +668,141 @@ const OBRA = (() => {
   }
   // v3.33 (pedido del dueño): las lámparas del techo están encendidas: un charquito de luz cálida sobre la mesa que tienen
   // debajo (o en el piso si no hay mesa) y un resplandor suave alrededor del bombillo. luz = alto del bombillo (m)
-  function luzCalida(k, d, que, mas = 1) {
+  function luzCalida(k, d, que) {
     const b = (ocup[k.u + ',' + k.v] || {}).normal, sup = b ? MUEBLES[b.id].sup || 0 : 0;
     const enMesa = sup > 0, h = que === 'foco' ? d.luz : enMesa ? sup : 0, r = que === 'foco' ? .3 : enMesa ? .4 : .85;
-    const [x, y] = P(k.u + .5, k.v + .5, h), R = r * W * Math.SQRT2 * (mas > 1 ? 1.35 : 1);   // un círculo de radio r en el piso se ve como elipse de r·W·√2 de ancho y la mitad de alto
-    const fuerza = Math.min(1, (que === 'foco' ? .42 : enMesa ? .5 : .36) * mas);
+    const [x, y] = P(k.u + .5, k.v + .5, h), R = r * W * Math.SQRT2;   // un círculo de radio r en el piso se ve como elipse de r·W·√2 de ancho y la mitad de alto
+    const fuerza = que === 'foco' ? .42 : enMesa ? .5 : .36;
     const g = c.createRadialGradient(0, 0, 0, 0, 0, R);
     g.addColorStop(0, `rgba(255,206,130,${fuerza})`); g.addColorStop(enMesa && que !== 'foco' ? .45 : .55, `rgba(255,190,110,${fuerza * .4})`); g.addColorStop(1, 'rgba(255,180,100,0)');
     c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); if (que !== 'foco') c.scale(1, .5);
     c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 2 * Math.PI); c.fill(); c.restore();
   }
-  // v3.40: la hora del mundo sigue la del cuarto de Nani: al atardecer (17–19 h) un tono cálido; de noche (19–6 h) más oscuro y azulado,
-  // y las lámparas de techo brillan más (se vuelven a pintar encima del oscuro). horaFija: para las pruebas
-  let horaFija = null;
+  // ---------- Atardecer y noche (v3.41) ----------
+  // La hora del mundo sigue a la del cuarto de Nani: de 16:30 a 17:30 llega el atardecer (tono cálido), de 18:30 a 19:30 se hace de
+  // noche y de 5:30 a 6:30 vuelve el día (cambia despacito, sin saltos). horaFija: para las pruebas
+  let horaFija = null, verObra = 0;
+  const DIA = [255, 255, 255], TARDE = [255, 208, 168], NOCHE = [84, 96, 158];
+  const mezcla = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
   function tonoMundo() {
-    const h = horaFija ?? new Date().getHours();
-    return h >= 19 || h < 6 ? { c: '#8a93c4', noche: true } : h >= 17 ? { c: '#ffe2c4', noche: false } : null;
+    const t = new Date(), h = horaFija ?? t.getHours() + t.getMinutes() / 60, rampa = (a, b) => Math.min(1, Math.max(0, (h - a) / (b - a)));
+    let tarde = 0, noche = 0;
+    if (h >= 16.5 && h < 19.5) { noche = rampa(18.5, 19.5); tarde = rampa(16.5, 17.5) * (1 - noche); }
+    else if (h >= 19.5 || h < 5.5) noche = 1;
+    else if (h < 6.5) noche = 1 - rampa(5.5, 6.5);
+    if (!tarde && !noche) return null;
+    return { base: mezcla(mezcla(DIA, TARDE, tarde), NOCHE, noche), tarde, noche, on: Math.max(noche, tarde * .45) };
+  }
+  // Cómo se alumbra: el dibujo se hace como de día y encima va un lienzo de luz que el navegador multiplica (blanco = como de día;
+  // azul = noche). Afuera: oscuro, con la luz de los faroles y la que sale por puertas y ventanas. Adentro: la misma oscuridad, más la
+  // luz de las lámparas de cada cuarto (no pasa sus paredes; con varias, el cuarto se ve como de día). Qué es de adentro lo dice una
+  // máscara que se pinta en el mismo orden que el dibujo: el piso de los cuartos, la cara de adentro de las paredes, los muebles y la
+  // gente de adentro la llenan, y lo de afuera (la cara de afuera de las paredes, lo que está en la terraza) la borra. Así lo que está
+  // delante manda, y por el vidrio de las ventanas se ve lo de atrás (de noche, afuera). Lo de adentro va en el espacio del mundo
+  // (pasear la cámara no lo cambia) y solo se vuelve a hacer cuando algo cambia: un mueble, la hora, alguien que llega o la perrita que
+  // camina. Así, de noche casi no pesa
+  const capaAfuera = document.createElement('canvas'), luzAdentro = document.createElement('canvas'), mascara = document.createElement('canvas');
+  const medir = (x, w, h) => { if (x.width !== w || x.height !== h) { x.width = w; x.height = h; } return x.getContext('2d'); };
+  const LUZ_PX = 2;   // la luz es suave: 1 punto por cada 2 de la pantalla
+  const enMundo = x => x.setTransform(cam.z / LUZ_PX, 0, 0, cam.z / LUZ_PX, cam.x / LUZ_PX, cam.y / LUZ_PX);
+  let luzVisible = false, solAntes = '0', claveAfuera = '', claveAdentro = '', firmaMascara = '', tMascara = 0, camAntes = '', obraAntes = -1, luzLista = false;
+  const verLuz = si => { if (si !== luzVisible) { luzVisible = si; cvLuz.style.display = si ? 'block' : 'none'; } };
+  const verSol = a => { const s = a.toFixed(2); if (s !== solAntes) { solAntes = s; solTarde.style.opacity = s; } };
+  // Lo que alumbra (LUCES en config.js): dónde está la luz (u, v, alto), su radio en casillas, su fuerza, su color y su cuarto
+  function fuentesDeLuz() {
+    const r = [];
+    for (const k of E.cosas) {
+      const L = LUCES[k.id], d = MUEBLES[k.id]; if (!L) continue;
+      if (d.pared && bajita(paredDe(k.u, k.v, k.g))) continue;   // en una pared bajita no se ve (ni alumbra)
+      const [du, dv] = huella(k.id, k.g); let u = k.u + du / 2, v = k.v + dv / 2;
+      if (d.pared) { if (k.g % 2) u = k.u + .1; else v = k.v + .1; }   // pegada a su pared
+      r.push({ u, v, h: (d.encima ? altoBase(k) : 0) + L[0], R: L[1], s: L[2], col: L[3] || '255,232,200', cuarto: cuartos.get(k.u + ',' + k.v) });
+    }
+    return r;
+  }
+  function charco(x, f, a, soloPiso) {   // la luz de una lámpara: en el piso (un círculo) y en el aire (paredes, muebles y gente cerca)
+    const R = f.R * W * Math.SQRT2, partes = [[0, R, .5, 1]];
+    if (!soloPiso) partes.push([Math.min(Math.max(f.h * .6, .6), 1.4), R * .85, .8, .85]);
+    for (const [hh, rr, esc, k] of partes) {
+      const [px, py] = P(f.u, f.v, hh), g = x.createRadialGradient(0, 0, 0, 0, 0, rr), s = Math.min(1, f.s * a * k);
+      g.addColorStop(0, `rgba(255,247,235,${s})`); g.addColorStop(.35, `rgba(${f.col},${s * .8})`); g.addColorStop(.7, `rgba(${f.col},${s * .3})`); g.addColorStop(1, `rgba(${f.col},0)`);
+      x.save(); x.translate(px, py); x.scale(1, esc); x.fillStyle = g; x.beginPath(); x.arc(0, 0, rr, 0, 2 * Math.PI); x.fill(); x.restore();
+    }
+  }
+  function hacerAfuera(t, fuentes, w, h) {   // la luz de afuera, del tamaño de la pantalla
+    const x = medir(capaAfuera, w, h);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgb(${t.base})`; x.fillRect(0, 0, w, h);
+    if (t.noche) {   // de noche: las orillas de la pantalla más oscuras y la luna sobre el mar (arriba a la derecha)
+      const o = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.hypot(w, h) * .6);
+      o.addColorStop(0, 'rgba(10,14,40,0)'); o.addColorStop(1, `rgba(10,14,40,${.35 * t.noche})`); x.fillStyle = o; x.fillRect(0, 0, w, h);
+      const l = x.createRadialGradient(w * .95, 0, 0, w * .95, 0, Math.max(w, h) * .7);
+      l.addColorStop(0, `rgba(175,195,240,${.4 * t.noche})`); l.addColorStop(1, 'rgba(175,195,240,0)'); x.fillStyle = l; x.fillRect(0, 0, w, h);
+    }
+    enMundo(x);
+    for (const f of fuentes) if (f.cuarto == null) charco(x, f, t.on);   // los faroles y lo que alumbra en la terraza
+    // Por las puertas y ventanas de un cuarto alumbrado sale luz al piso de afuera
+    for (const [clave, w2] of Object.entries(E.paredes)) {
+      if (!w2.a) continue;
+      const [A, B] = ladosPared(clave), ia = interior.has(A.join()), ib = interior.has(B.join()); if (ia === ib) continue;
+      const [I, X] = ia ? [A, B] : [B, A], id = cuartos.get(I.join()), [u0, v0, e] = clave.split(','), cu = e === 'a' ? +u0 + .5 : +u0, cvv = e === 'a' ? +v0 : +v0 + .5;
+      let s = 0; for (const f of fuentes) if (f.cuarto === id) s += f.s * Math.pow(Math.max(0, 1 - Math.hypot(f.u - cu, f.v - cvv) / (f.R + .5)), 1.5);
+      if (s < .05) continue;
+      const k = esPuerta(w2.a) || w2.a === 'ventanal' ? 1 : .6;
+      charco(x, { u: cu + (X[0] - I[0]) * .7, v: cvv + (X[1] - I[1]) * .7, h: 0, R: 1.6, s: Math.min(.8, s) * k, col: '255,226,180' }, t.on, true);
+    }
+  }
+  function hacerAdentro(t, fuentes, es) {   // la luz de los cuartos, en el espacio del mundo (lo que ocupan: cajaLuz)
+    const [x0, y0, x1, y1] = cajaLuz, x = medir(luzAdentro, Math.ceil((x1 - x0) * es), Math.ceil((y1 - y0) * es));
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgb(${t.base})`; x.fillRect(0, 0, luzAdentro.width, luzAdentro.height);
+    x.setTransform(es, 0, 0, es, -x0 * es, -y0 * es);
+    // Un cuarto con lámparas se aclara un poco entero (la luz rebota) y cada lámpara alumbra alrededor, sin pasar sus paredes
+    const fuerzaCuarto = new Map();
+    for (const f of fuentes) if (f.cuarto != null) fuerzaCuarto.set(f.cuarto, (fuerzaCuarto.get(f.cuarto) || 0) + f.s);
+    for (const [id, s] of fuerzaCuarto) { x.fillStyle = `rgba(255,236,212,${Math.min(.4, .12 * s) * t.on})`; x.fill(formaCuarto[id]); }
+    for (const f of fuentes) if (f.cuarto != null) { x.save(); x.clip(formaCuarto[f.cuarto]); charco(x, f, t.on); x.restore(); }
+  }
+  function hacerMascara(lista, es) {   // qué es de adentro (ya con su luz): el piso de los cuartos y, en orden, lo de adentro llena y lo de afuera borra
+    const [x0, y0, x1, y1] = cajaLuz, d = medir(mascara, luzAdentro.width, luzAdentro.height);
+    d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = 'source-over'; d.globalAlpha = 1; d.clearRect(0, 0, mascara.width, mascara.height);
+    d.setTransform(es, 0, 0, es, -x0 * es, -y0 * es); d.fillStyle = '#fff'; d.beginPath();
+    for (const k of interior) { const [u, v] = k.split(',').map(Number); [P(u, v), P(u + 1, v), P(u + 1, v + 1), P(u, v + 1)].forEach((p, i) => i ? d.lineTo(...p) : d.moveTo(...p)); d.closePath(); }
+    d.fill();
+    const lejos = pol => { let a = 1e9, b = 1e9, e = -1e9, f = -1e9; for (const [px, py] of pol) { a = Math.min(a, px); b = Math.min(b, py); e = Math.max(e, px); f = Math.max(f, py); } return e < x0 || a > x1 || f < y0 || b > y1; };
+    const antes = c; c = d; enMascara = true;
+    try {
+      for (const x of lista) {
+        if (x.mundo || (x.g && x.g.pol && lejos(x.g.pol))) continue;   // lo que no toca los cuartos no cambia nada
+        d.globalCompositeOperation = x.dentro ? 'source-over' : 'destination-out'; x.f();
+      }
+    } finally { c = antes; enMascara = false; }
+    d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = 'source-in'; d.drawImage(luzAdentro, 0, 0);
+  }
+  function luzDeNoche(t, lista, ahora, gente) {
+    const w = Math.ceil(ancho / LUZ_PX), h = Math.ceil(alto / LUZ_PX), fuentes = fuentesDeLuz(), ff = JSON.stringify(fuentes);
+    const es = Math.min(1, Math.max(.5, Math.round(cam.z / LUZ_PX * 4) / 4));   // la máscara, más fina de cerca
+    let cambio = !luzLista || cvLuz.width !== w || cvLuz.height !== h;
+    const kf = [cam.x, cam.y, cam.z, w, h, t.base, t.on.toFixed(3), verCuartos, ff].join();
+    if (kf !== claveAfuera) { hacerAfuera(t, fuentes, w, h); claveAfuera = kf; cambio = true; }
+    // Un pedir() que no es de la cámara (llegó un dibujo, se movió algo): la máscara se vuelve a hacer
+    const camara = [cam.x, cam.y, cam.z].join(), obra = verObra !== obraAntes && camara === camAntes;
+    camAntes = camara; obraAntes = verObra;
+    if (cajaLuz) {
+      const kd = [t.base, t.on.toFixed(3), verCuartos, ff, es].join(), firma = [kd, gente, herr ? verObra : ''].join('|');
+      if (kd !== claveAdentro) { hacerAdentro(t, fuentes, es); claveAdentro = kd; }
+      if (firma !== firmaMascara || obra || ahora - tMascara > 1000) { hacerMascara(lista, es); firmaMascara = firma; tMascara = ahora; cambio = true; }
+    }
+    if (cambio) {   // se junta en el lienzo de encima: la luz de afuera y, donde toca, la de adentro
+      const j = medir(cvLuz, w, h);
+      j.setTransform(1, 0, 0, 1, 0, 0); j.globalCompositeOperation = 'copy'; j.drawImage(capaAfuera, 0, 0);
+      if (cajaLuz) {
+        const z = cam.z / LUZ_PX / es;
+        j.globalCompositeOperation = 'source-over'; j.setTransform(z, 0, 0, z, (cam.x + cajaLuz[0] * cam.z) / LUZ_PX, (cam.y + cajaLuz[1] * cam.z) / LUZ_PX); j.drawImage(mascara, 0, 0);
+      }
+      luzLista = true;
+    }
+    // Construyendo, la luz se multiplica aquí mismo (lo que se dibuja después no se oscurece); si no, la multiplica el navegador
+    verLuz(!herr); verSol(t.tarde);
+    if (herr) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.drawImage(cvLuz, 0, 0, cv.width, cv.height); c.restore(); }
   }
   const altoBase = k => { const o = ocup[k.u + ',' + k.v]; return o && o.normal ? MUEBLES[o.normal.id].sup || 0 : 0; };
   function golpeCosa(k) {
@@ -850,7 +1043,8 @@ const OBRA = (() => {
     al();
     c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#5cc6e0'; c.fillRect(0, 0, cv.width, cv.height);
     c.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y); LW = 1 / cam.z;
-    const etiquetas = [], lamparas = [];
+    const etiquetas = [], tono = tonoMundo();   // v3.41: atardecer y noche, con la luz de las lámparas
+    encendido = tono ? tono.on : 0;
     fondo(Date.now() / 1000);
     // v3.33: el suelo (pasto, calle, terrenos y pisos) se guarda en una capa mientras la cámara está quieta y nada cambia: así,
     // 20 veces por segundo (el mar, la gente, la perrita) solo se pega esa capa en vez de volver a pintar cientos de pedacitos.
@@ -874,12 +1068,13 @@ const OBRA = (() => {
     for (const k of E.cosas) if (MUEBLES[k.id].piso && !(fant && fant.n === k.n)) dibujarCosa(k);
     // Lo que tiene alto se ordena de atrás hacia adelante
     const lista = [];
-    for (const [clave, w] of Object.entries(E.paredes)) lista.push({ k: ordenPared(clave), o: 0, f: () => dPared(clave, verPared(clave, w)), g: { tipo: 'pared', ref: clave, pol: golpePared(clave) } });
+    for (const [clave, w] of Object.entries(E.paredes)) lista.push({ k: ordenPared(clave), o: 0, dentro: interior.has(ladosPared(clave)[1].join()), f: () => dPared(clave, verPared(clave, w)), g: { tipo: 'pared', ref: clave, pol: golpePared(clave) } });
     const ahora = Date.now(), esta = quienEsta(ahora), ag = alfaGente(ahora);
     let funde = ag !== (herr ? 0 : 1);
     // v3.32 (el dueño: «si hay algún personaje y por ahí está el ventilador, que se ponga medio transparente»; solo el ventilador,
     // no las lámparas): dónde hay personas [u, v, qué tan visibles], para que lo que lleva `transluce` y les queda delante deje verlas
     const hayGente = [];
+    let perroMov = '';   // (para la luz de la noche: si la perrita se movió)
     const tapaGente = (k, clave) => {
       const pol = golpeCosa(k), xs = pol.map(q => q[0]), ys = pol.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
       let a = 0;
@@ -900,7 +1095,7 @@ const OBRA = (() => {
           if (bajita(paredDe(a, b, k.g))) return;   // v3.08: en una pared bajita, lo colgado no se ve (quedaría flotando)
           const izq = P(a + .5, b + .5)[0] < xj;
           const f = cs.length < 2 ? () => dibujarCosa(k) : () => { c.save(); c.beginPath(); c.rect(izq ? xj - 1e4 : xj - .5, -1e5, 1e4 + .5, 2e5); c.clip(); dibujarCosa(k); c.restore(); };
-          lista.push({ k: ordenPared(paredDe(a, b, k.g)) + .01, o: 0, f, g: i ? null : { tipo: 'cosa', ref: k.n, pol } });
+          lista.push({ k: ordenPared(paredDe(a, b, k.g)) + .01, o: 0, dentro: interior.has(a + ',' + b), f, g: i ? null : { tipo: 'cosa', ref: k.n, pol } });
         });
         continue;
       }
@@ -914,7 +1109,7 @@ const OBRA = (() => {
       const sienta = esta.sillas.get(k.n), kk = Object.assign({}, k, { h0, sentado: sienta || 0 });
       if (sienta) { const [a, b] = acercaSilla(k); hayGente.push([k.u + .5 + a, k.v + .55 + b, 1]); }
       let f = () => dibujarCosa(kk);
-      if (d.luz) { const pinta = f; f = () => { luzCalida(k, d, 'abajo'); pinta(); luzCalida(k, d, 'foco'); }; lamparas.push(k); }   // v3.33
+      if (d.luz) { const pinta = f; f = () => { luzCalida(k, d, 'abajo'); pinta(); luzCalida(k, d, 'foco'); }; }   // v3.33
       if (d.transluce && ag > 0) {   // (se mira al pintar: para entonces ya se sabe dónde está toda la gente)
         const pinta = f, clave = clv;
         f = () => { const a = tapaGente(k, clave) * ag; if (!a) return pinta(); const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - .5 * a); pinta(); c.globalAlpha = g0; };
@@ -929,34 +1124,35 @@ const OBRA = (() => {
         if (ag === 0) f = () => dibujarCosa({ ...kk, sentado: 0 });
         else if (ag < 1) { const g = f; f = () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - ag); dibujarCosa({ ...kk, sentado: 0 }); c.globalAlpha = g0 * ag; g(); c.globalAlpha = g0; }; }
       }
-      lista.push({ k: clv, o, f, g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
+      lista.push({ k: clv, o, dentro: interior.has(k.u + ',' + k.v), f, g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
     }
     const yo = atiende();
     if (majo && yo && ag > 0) hayGente.push([majo[0] + .5, majo[1] + .5, 1]);
-    if (majo && yo && ag > 0) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(yo, majo[0] + .5, majo[1] + .5, 'pie', false); c.globalAlpha = g0; } });
+    if (majo && yo && ag > 0) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, dentro: interior.has(majo[0] + ',' + majo[1]), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(yo, majo[0] + .5, majo[1] + .5, 'pie', false); c.globalAlpha = g0; } });
     for (const x of dePie(esta.pie, ahora)) {   // los clientes de la fila que esperan de pie
       if (x.al < 1) funde = true;
       if (ag > 0) hayGente.push([x.u + .5, x.v + .5, x.al]);
-      if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
+      if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
     }
     if (S.mascota && ag > 0) {   // la perrita y sus cosas
       horasPerro();
       const x = pasoPerro(ahora);
-      if (x) lista.push({ k: x.u + x.v + .01, o: 2, f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; dPerro(x, ahora); c.globalAlpha = g0; }, g: { tipo: 'perro', pol: polPerro(x) } });
+      if (x) perroMov = [x.u, x.v, x.h, x.cuadro, x.espejo, x.anda].join();
+      if (x) lista.push({ k: x.u + x.v + .01, o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; dPerro(x, ahora); c.globalAlpha = g0; }, g: { tipo: 'perro', pol: polPerro(x) } });
       cosasPerro(lista, ahora, ag);
     }
-    for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, f: () => dMundo('palmera', forma, 0, u, v, 0, espejo) });
-    for (const [u, v, t] of FLORES) if (!mia(u, v)) lista.push({ k: u + v, o: 1, f: () => dMundo('flores_silvestres', t, 0, u, v) });
-    for (const [u, v, g, pose] of PARADAS) lista.push({ k: u + v, o: 1, f: () => dMundo('gaviota_parada', pose, g, u, v) });
+    for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('palmera', forma, 0, u, v, 0, espejo) });
+    for (const [u, v, t] of FLORES) if (!mia(u, v)) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('flores_silvestres', t, 0, u, v) });
+    for (const [u, v, g, pose] of PARADAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('gaviota_parada', pose, g, u, v) });
     lista.sort((a, b) => a.k - b.k || a.o - b.o);
     golpes = [];
     for (const x of lista) { x.f(); if (x.g) golpes.push(x.g); }
     enElAire(ahora / 1000);
-    const tono = tonoMundo();   // v3.40: atardecer y noche
     if (tono) {
-      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = tono.c; c.fillRect(0, 0, cv.width, cv.height); c.restore();
-      if (tono.noche) for (const k of lamparas) { luzCalida(k, MUEBLES[k.id], 'abajo', 2); luzCalida(k, MUEBLES[k.id], 'foco', 2.2); }
-    }
+      const gente = [ag, funde || (brota && performance.now() - brota.t0 < 500) ? ahora : 0, majo, yo && yo.id, [...esta.sillas].join(), esta.pie.map(([s]) => s.id).join(),
+        perroMov, abre ? [abre.clave, abre.a, abre.de].join() : '', vistaP, S.mascota ? JSON.stringify(S.mascota.cosas || {}) : ''].join('|');
+      luzDeNoche(tono, lista, ahora, gente);
+    } else { verLuz(false); verSol(0); }
     // Paredes nuevas que se están dibujando
     if (arrastre && arrastre.paredes) { c.globalAlpha = .6; for (const clave of arrastre.paredes) dPared(clave, { c: 'crema' }); c.globalAlpha = 1; }
     if (arrastre && arrastre.punto) { const [x, y] = P(arrastre.punto[0], arrastre.punto[1]); c.beginPath(); c.arc(x, y, 5, 0, 2 * Math.PI); c.fillStyle = '#e9785a'; c.fill(); }
@@ -1025,7 +1221,7 @@ const OBRA = (() => {
   }
   // pedir(): algo cambió (se vuelve a armar la capa del suelo); tic(): solo pasa el tiempo (el mar, la gente que aparece)
   function tic() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
-  function pedir() { sueloVale = false; tic(); }
+  function pedir() { sueloVale = false; verObra++; tic(); }
   const capaSuelo = document.createElement('canvas');
   let sueloVale = false, sueloClave = '', clavePrevia = '';
 
@@ -1683,6 +1879,7 @@ const OBRA = (() => {
       empezar();
       if (fant.n) { Object.assign(porN[fant.n], { u: fant.u, v: fant.v, g: fant.g, e: fant.e }); const n = fant.n; fant = null; terminar(); pintarPanel(); brotar(n); return; }
       if (!pagar(MUEBLES[fant.id].precio)) return terminar();
+      notarMueble(fant.id);   // v3.41: el próximo cliente que llega lo comenta
       E.cosas.push({ n: E.sig++, id: fant.id, u: fant.u, v: fant.v, g: fant.g, e: fant.e }); fant = null; SON.une(); sumarLogro('muebles'); terminar(); brotar(E.sig - 1);   // vuelve el catálogo
     } else if (a === 'listo') { fant = null; opcion.mueble = null; pintarPanel(); }
     else if (sel != null) {
@@ -1752,7 +1949,7 @@ const OBRA = (() => {
   function medirLienzo() {
     const v = $('cafeVista'), w = v.offsetWidth, h = v.offsetHeight; if (!w) return false;
     const k = ESC * Math.min(2, devicePixelRatio || 1);
-    if (w !== ancho || h !== alto || k !== K) { ancho = w; alto = h; K = k; cv.width = Math.round(w * K); cv.height = Math.round(h * K); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
+    if (w !== ancho || h !== alto || k !== K) { ancho = w; alto = h; K = k; cv.width = Math.round(w * K); cv.height = Math.round(h * K); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cvLuz.style.width = w + 'px'; cvLuz.style.height = h + 'px'; luzLista = false; }
     // Lo de arriba de construir va justo debajo de la barra de monedas
     const b = $('barra').getBoundingClientRect(), r = $('cafe').getBoundingClientRect();
     $('app').style.setProperty('--bajoBarra',   // en #app: también lo usa #aviso, que está fuera de #cafe
@@ -1780,7 +1977,9 @@ const OBRA = (() => {
     elegirHerr(h); pintarArriba(); medirLienzo();
     if (h === 'muebles') {   // si la tarea pide un mueble (o mesas y asientos), el catálogo abre en su categoría
       const t = tareaActual(), id = t && Object.keys(t.pide).map(x => x === 'mesas' || x === 'asientos' ? 'mesa' : x).find(x => MUEBLES[x]);
+      const tipo = t && Object.keys(t.pide).find(x => TIPOS_PIDE[x]);   // v3.41: si pide un tipo (luces, plantas, pared), en su categoría
       if (id) { opcion.cat = (CATS.find(x => x.ids.includes(id)) || {}).id || null; pintarPanel(); }
+      else if (tipo) { opcion.cat = TIPOS_PIDE[tipo].cat; pintarPanel(); }
     }
     if (!E.intro) {   // la primera vez: cómo se construye (y, si venía de las tareas viejas, las monedas que se le devolvieron)
       E.intro = 1; guardar();
@@ -1809,7 +2008,8 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { hora: h => { horaFija = h; pedir(); }, tono: () => tonoMundo(), porQueNoAbre: m => { al(); return porQueNoAbre(m); }, altoBase: n => { al(); return altoBase(porN[n]); }, acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
+    prueba: { hora: h => { horaFija = h; pedir(); }, tono: () => tonoMundo(), luzVisible: () => luzVisible,
+      luz: (u, v, h = 0) => { const [x, y] = P(u, v, h), d = cvLuz.getContext('2d').getImageData(Math.floor((x * cam.z + cam.x) / LUZ_PX), Math.floor((y * cam.z + cam.y) / LUZ_PX), 1, 1).data; return [d[0], d[1], d[2]]; }, porQueNoAbre: m => { al(); return porQueNoAbre(m); }, altoBase: n => { al(); return altoBase(porN[n]); }, acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
       perro: () => perro && { u: perro.u, v: perro.v }, colocando: () => colocando, sitio: k => sitios[k] || null, casillaEn: (u, v) => { const [px, py] = P(u + .5, v + .5); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, tipoEn: (x, y) => { const g = golpe(x, y, ['perro', 'cosa', 'pared']); return g && g.tipo; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };
 })();

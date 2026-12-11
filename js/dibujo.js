@@ -48,7 +48,36 @@ function recursoVuela(tipo, cant, r0) {
 // Clientes que acaban de llegar: suben desde el mostrador y saludan
 const FRASES = ['¡Hola!', '¡Ya llegué!', '¡Qué rico huele!', '¿Me atiendes?', '¡Tengo hambre!', '¡Buenas!'];
 let llegadas = {};
-function llegada(k, retraso = 0) { llegadas[k] = { desde: Date.now() + retraso, frase: FRASES[azar(0, FRASES.length - 1)] }; }
+function llegada(k, retraso = 0) { llegadas[k] = { desde: Date.now() + retraso, frase: fraseLlegada() }; }
+// v3.41: los clientes notan lo nuevo (el dueño: «cuando pone un mueble, el siguiente cliente lo comenta… en vez de decir que tienen
+// hambre, algunos digan cosas así»). Al poner un mueble nuevo (notarMueble, desde js/cafeteria.js), el próximo que llega lo comenta
+// («¡Qué linda la lámpara nueva!»); si no hay nada nuevo, a veces alguno elogia algo que ya está puesto. Es un cariño: no da nada
+const novedades = [];   // los últimos muebles nuevos (hasta 3), sin repetir
+function notarMueble(id) { const i = novedades.indexOf(id); if (i >= 0) novedades.splice(i, 1); novedades.push(id); if (novedades.length > 3) novedades.shift(); }
+// Cómo se dice el mueble: su primera palabra («Lámpara de mimbre» → «lámpara») y el/la/los/las, lindo/linda/lindos/lindas…
+function formasMueble(id) {
+  const w = MUEBLES[id].nombre.split(' ')[0], pl = /s$/.test(w), base = pl ? w.slice(0, -1) : w, fem = /a$/.test(base) || base === 'Fuente';
+  const i = (fem ? 1 : 0) + (pl ? 2 : 0);
+  return { n: w.charAt(0).toLowerCase() + w.slice(1), pl, el: ['el', 'la', 'los', 'las'][i], un: ['Un', 'Una', 'Unos', 'Unas'][i], ese: ['Ese', 'Esa', 'Esos', 'Esas'][i], o: x => x + ['o', 'a', 'os', 'as'][i] };
+}
+const DICE_NUEVO = [
+  f => `¡Qué ${f.o('lind')} ${f.el} ${f.n} ${f.o('nuev')}!`,
+  f => `¡${f.o('Nuev')} ${f.n}! ¡Me encanta${f.pl ? 'n' : ''}!`,
+  f => `¡${f.ese} ${f.n} ${f.pl ? 'quedaron' : 'quedó'} ${f.o('precios')}!`,
+  f => `¿${f.un} ${f.n} ${f.o('nuev')}? ¡Qué ${f.o('bonit')}!`,
+];
+const DICE_PUESTO = [
+  f => `¡Me encanta${f.pl ? 'n' : ''} ${f.el} ${f.n}!`,
+  f => `¡Qué ${f.o('lind')} ${f.el} ${f.n}!`,
+  f => `¡${f.ese} ${f.n} ${f.pl ? 'están' : 'está'} ${f.o('precios')}!`,
+];
+function fraseLlegada() {
+  const puestos = S.obra ? S.obra.cosas.map(k => k.id).filter(id => MUEBLES[id]) : [];
+  while (novedades.length) { const id = novedades.pop(); if (puestos.includes(id)) return DICE_NUEVO[azar(0, DICE_NUEVO.length - 1)](formasMueble(id)); }
+  const lindos = puestos.filter(id => MUEBLES[id].encanto >= 2);
+  if (lindos.length && Math.random() < .3) return DICE_PUESTO[azar(0, DICE_PUESTO.length - 1)](formasMueble(lindos[azar(0, lindos.length - 1)]));
+  return FRASES[azar(0, FRASES.length - 1)];
+}
 const saltaPill = el => { const pl = el.closest('.pill'); pl.classList.remove('salta'); void pl.offsetWidth; pl.classList.add('salta'); };
 // La experiencia vuela a la estrella del nivel (en la foto)
 function xpVuela(r0, retraso = 0) {
@@ -186,7 +215,7 @@ function dibujar(animar = -1) {
     pedidosAbiertos.push(p);
     const idx = asignar(p), listo = idx.every(i => i >= 0);
     const objs = p.items.map((it, n) => `<div class="obj ${idx[n] >= 0 ? 'ok' : ''}" data-c="${it.c}" data-l="${it.l}" title="${datos({ t: 'obj', ...it }).nombre}">${picDe({ t: 'obj', ...it })}</div>`).join('');
-    return `<div class="cliente${p.especial ? ' especial' : ''}${p.prisa ? ' prisa' : ''}${senalado(k) ? ' senalado' : ''}${llega}">${cara}${lg ? `<div class="dice">${lg.frase}</div>` : ''}${p.prisa && !listo ? `<span class="prisaB" title="Tiene prisa: si se acaba el tiempo, se va">${icono('prisa')}<b data-prisa="${k}"></b></span>` : ''}
+    return `<div class="cliente${p.especial ? ' especial' : ''}${p.prisa ? ' prisa' : ''}${senalado(k) ? ' senalado' : ''}${llega}">${cara}${lg ? `<div class="dice${lg.frase.length > 16 ? ' larga' : ''}">${lg.frase}</div>` : ''}${p.prisa && !listo ? `<span class="prisaB" title="Tiene prisa: si se acaba el tiempo, se va">${icono('prisa')}<b data-prisa="${k}"></b></span>` : ''}
       ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios">${p.resenas && S.nivel >= RESENA_DESDE ? `<span class="chip xp" title="Reseñas">${pic('icono_carita', '😊')}+${p.resenas}</span>` : ''}<span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
       <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${icono('gota')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}</div></div>`;
   }));

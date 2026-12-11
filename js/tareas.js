@@ -1,6 +1,7 @@
 // La Cafetería · tareas: lo que piden los clientes para la cafetería que se construye (v2.68). Se cumplen solas y se cobran aquí.
 // ---------- Tareas ----------
-const NOMBRE_PIDE = { mesas: 'Mesas', asientos: 'Asientos', encanto: 'Encanto ✨', pintada: 'Pared pintada (m)', ventanas: 'Ventanas', piso: 'Piso (m²)', terrenos: 'Terrenos' };
+const NOMBRE_PIDE = { mesas: 'Mesas', asientos: 'Asientos', encanto: 'Encanto ✨', pintada: 'Pared pintada (m)', ventanas: 'Ventanas', piso: 'Piso (m²)', terrenos: 'Terrenos',
+  luces: 'Luces', plantas: 'Plantas', pared: 'Cosas en la pared' };   // v3.41: deseos por tipo
 // Cuánto lleva de cada cosa que pide la tarea: partes [[nombre, hay, falta]], hay/total (para «1/2») y si ya está lista
 function progresoTarea(t) {
   const partes = Object.entries(t.pide).map(([k, n]) => [MUEBLES[k] ? MUEBLES[k].nombre : NOMBRE_PIDE[k], Math.min(n, OBRA.cuanto(k)), n]);

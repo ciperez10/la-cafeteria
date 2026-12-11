@@ -1364,6 +1364,68 @@ def p_nombres(b, url):
     assert not repetidos, ('nombres repetidos', repetidos)
 
 
+def p_noche(b, url):
+    """v3.41: de noche las lámparas alumbran su cuarto (piso y paredes; más cerca, más luz), afuera sigue oscuro y por el vidrio de la
+    ventana se ve la noche; al mediodía no hay capa de luz."""
+    c, pg = abrir(b, url, IPAD)
+    pg.evaluate(CERRAR)
+    pg.evaluate("""() => { guardar = () => {}; const E = obraNueva(); E.intro = 1; let n = 1; const pon = (id, u, v, g = 0) => E.cosas.push({ n: n++, id, u, v, g, e: 0 });
+      pon('mesa_pedestal', 13, 19); pon('colgante_mimbre', 13, 19); pon('lampara', 14, 21); E.sig = n; S.obra = E; $('app').classList.add('cafe'); OBRA.centrar(); }""")
+    pg.wait_for_timeout(600)
+    assert pg.evaluate("OBRA.prueba.luzVisible()") is False, 'al mediodía no debería haber capa de luz'
+    pg.evaluate("() => OBRA.prueba.hora(22)"); pg.wait_for_timeout(900)
+    r = pg.evaluate("""() => ({ visible: OBRA.prueba.luzVisible(), mezcla: getComputedStyle($('luzLienzo')).mixBlendMode, lampara: OBRA.prueba.luz(13.5, 19.5),
+        rincon: OBRA.prueba.luz(10.5, 20.5), pared: OBRA.prueba.luz(12.5, 18, 1.2), afuera: OBRA.prueba.luz(13.5, 25), vidrio: OBRA.prueba.luz(11.5, 18.06, 1.45) })""")
+    assert r['visible'] and r['mezcla'] == 'multiply', f'de noche la capa de luz no se ve: {r}'
+    assert sum(r['lampara']) > sum(r['afuera']) + 250, f'la lámpara no alumbra el piso: {r}'
+    assert sum(r['pared']) > sum(r['afuera']) + 150, f'la lámpara no alumbra la pared: {r}'
+    assert sum(r['lampara']) > sum(r['rincon']) + 150, f'lejos de la lámpara debería verse más oscuro: {r}'
+    assert sum(r['rincon']) > sum(r['afuera']) + 40, f'un cuarto con lámparas se aclara entero un poco: {r}'
+    assert sum(r['vidrio']) < min(sum(r['pared']) - 120, sum(r['afuera']) + 100), f'por el vidrio de la ventana debería verse la noche: {r}'
+    pg.screenshot(path=str(CAPTURAS / 'noche.png'))
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_comentan(b, url):
+    """v3.41: el cliente que llega después de poner un mueble nuevo lo comenta («¡Qué linda la lámpara nueva!», con el/la bien dicho);
+    lo que ya no está puesto no se comenta."""
+    c, pg = abrir(b, url)
+    a_unir(pg)
+    r = pg.evaluate("""() => { const r = {};
+      S.obra.cosas.push({ n: S.obra.sig++, id: 'lampara', u: 11, v: 19, g: 0, e: 0 }); notarMueble('lampara'); llegada(0, 0); r.uno = llegadas[0].frase;
+      S.obra.cosas.push({ n: S.obra.sig++, id: 'farol', u: 12, v: 23, g: 0, e: 0 }); notarMueble('farol'); llegada(1, 0); r.dos = llegadas[1].frase;
+      notarMueble('sofa'); llegada(2, 0); r.tres = llegadas[2].frase;
+      r.formas = ['lampara', 'farol', 'letras_luz', 'regalos_navidad', 'sofa'].map(id => DICE_NUEVO[0](formasMueble(id)));
+      dibujar(); return r; }""")
+    assert 'lámpara' in r['uno'] and 'farol' in r['dos'], f'no comentan el mueble nuevo: {r}'
+    assert 'sofá' not in r['tres'], f'comentó un mueble que no está puesto: {r}'
+    assert r['formas'] == ['¡Qué linda la lámpara nueva!', '¡Qué lindo el farol nuevo!', '¡Qué lindas las letras nuevas!', '¡Qué lindos los regalos nuevos!',
+                           '¡Qué lindo el sofá nuevo!'], r['formas']
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("document.querySelectorAll('#clientes .dice.larga').length") >= 1, 'el comentario largo no lleva su burbuja ancha'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_tipos(b, url):
+    """v3.41: tareas por tipo: «2 luces» cuenta cualquier cosa que alumbra (y el catálogo abre en Luces), «2 plantas» cualquier planta,
+    y al final hay tres más (pared, luces y plantas)."""
+    c, pg = abrir(b, url)
+    pg.evaluate(CERRAR)
+    r = pg.evaluate("""() => { guardar = () => {}; const E = obraNueva(); E.intro = 1; let n = 1; const pon = (id, u, v, g = 0) => E.cosas.push({ n: n++, id, u, v, g, e: 0 });
+      pon('vela_mesa', 12, 20); pon('farol', 13, 23); pon('topiario_mesa', 11, 20); pon('arbusto', 9, 23); pon('cuadro', 12, 18, 0); E.sig = n; S.obra = E;
+      const r = { luces: OBRA.cuanto('luces'), plantas: OBRA.cuanto('plantas'), pared: OBRA.cuanto('pared'), total: TAREAS.length, finales: TAREAS.slice(19).map(t => Object.keys(t.pide)[0]) };
+      S.tarea = 6; r.t6 = progresoTarea(tareaActual()).lista; S.tarea = 3; r.t3 = progresoTarea(tareaActual()).lista; return r; }""")
+    assert r == {'luces': 2, 'plantas': 2, 'pared': 1, 'total': 22, 'finales': ['pared', 'luces', 'plantas'], 't6': True, 't3': True}, r
+    pg.evaluate("() => { S.tarea = 6; S.monedas = 500; OBRA.entrar('muebles'); $('panel').classList.remove('ver'); }")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => TIPOS_PIDE.luces.ids.includes(document.querySelector('#obraPanel [data-mu]').dataset.mu)"), 'con la tarea de las luces, el catálogo no abre en Luces'
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
@@ -1399,6 +1461,9 @@ PRUEBAS = [
     ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, regalo con 3 toques y cofres', p_sentidos),
     ('La ✕ de las ventanas: toque al borde, sin click (iPhone) y la de la sesión', p_equis),
     ('Mundo de playa: palmas, gaviotas, mariposas, flores, mar y arena', p_playa),
+    ('Noche: las lámparas alumbran su cuarto, afuera oscuro y por el vidrio se ve la noche', p_noche),
+    ('Los clientes comentan el mueble nuevo (el/la bien dicho)', p_comentan),
+    ('Tareas por tipo: luces, plantas y cosas en la pared', p_tipos),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
 ]
 

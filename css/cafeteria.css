@@ -162,3 +162,5 @@ html.tableta #pedidosCafe .obj.ok::after{width:9px;height:9px;font-size:6.5px}
 #obraPanel .cat.perroC>.pic{position:absolute;left:50%;top:6px;width:64px;height:64px;translate:-50% 0;filter:drop-shadow(0 3px 2px #0003)}
 #obraPanel .carta.perroC>.pic{width:64px;height:64px}
 html.tableta #obraPanel .carta.perroC>.pic{width:76px;height:76px}
+#luzLienzo{position:absolute;left:0;top:0;display:none;pointer-events:none;mix-blend-mode:multiply}   /* v3.41: la luz de la tarde y la noche */
+#solTarde{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at 100% 0,rgba(255,170,95,.34),rgba(255,170,95,.12) 40%,rgba(255,170,95,0) 75%)}   /* v3.41: el sol de la tarde */
