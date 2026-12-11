@@ -2036,6 +2036,7 @@ function cambiarModo() {
       $('panel').classList.remove('ver');
       if (!aCafe) OBRA.salir();
       $('app').classList.toggle('cafe', aCafe);
+      ubicarTesoros();   // v3.49: Tesoros va a la izquierda en la cafetería y con las tarjetas en el tablero (js/retos.js)
       if (aCafe) { dibujarCafe(); camara(true); }
       // La primera vez que se ve el tablero, los clientes llegan saludando
       else if (!yaLlegaron) { yaLlegaron = true; S.pedidos.forEach((_, k) => llegada(k, 450 + k * 300)); dibujar(); }

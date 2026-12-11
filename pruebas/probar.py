@@ -1456,8 +1456,8 @@ def p_dificultad(b, url):
 
 
 def p_retos(b, url):
-    """v3.45: retos de la semana (7 días, cada uno abre 5 retos; puntos que llenan una barra de premios), concurso de cocina contra
-    4 clientes (al terminar se cobra el premio de tu lugar) y regalo de nivel (con candado hasta su nivel). Formato 11 (S.regNv)."""
+    """v3.45: retos de la semana (7 días, cada uno abre 5 retos; puntos que llenan una barra de premios). v3.49: el concurso de cocina
+    es el ranking de las cuentas por nivel, ya no hay regalo de nivel y estos botones solo se ven en la cafetería. Formato 11 (S.regNv)."""
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR); pg.wait_for_timeout(300)
     r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 10; delete g.regNv; const h = leerPartida(JSON.stringify(g));
@@ -1477,36 +1477,34 @@ def p_retos(b, url):
     pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.energia, S.semana.cob]")
     assert r == [10, [0]], r
-    # Concurso: tabla de 5; uno terminado con muchos puntos queda 1.º y se cobra; después empieza uno nuevo
+    # Concurso (v3.49): ranking de las cuentas de la nube por nivel; tu fila va con tu nivel de este aparato
     pg.evaluate(CERRAR)
-    r = pg.evaluate("""() => { const T = tramoConcurso(), t = tablaConcurso(T); S.diamantes = 0; S.regalos = []; S.concurso = { id: T.id - 1, pts: 500 };
-      const C = concursoDe(T); abrirConcurso(); return [t.filas.length, t.filas.filter(f => f.yo).length, C.fin, concursoPorCobrar(), !!$('panel').querySelector('[data-cc]'),
-        puntosRival(tramoConcurso(T.id - 1), 0) === puntosRival(tramoConcurso(T.id - 1), 0)]; }""")
-    assert r == [5, 1, 1, True, True, True], r
+    r = pg.evaluate("""() => { rankingNube = { t: Date.now(), filas: [{ id: 'A', nom: 'Ana', foto: 0, nv: 30 }, { id: S.perfil.id, nom: 'Vieja', foto: 0, nv: 5 }, { id: 'B', nom: 'Bea', foto: 1, nv: 2 }] };
+      S.nivel = 12; const sin = tablaConcurso(); nube = { token: 'x' }; const con = tablaConcurso(); nube = null; abrirConcurso(); pintarRetos();
+      return [sin.filas.length, sin.lugar, con.filas.length, con.lugar, con.filas.find(f => f.yo).nv, document.querySelectorAll('#panel .cFila').length,
+        !!$('panel').querySelector('.cFila.yo'), $('concursoBtnT').textContent]; }""")
+    assert r == [4, 2, 3, 2, 12, 4, True, '2.º'], r
+    pg.screenshot(path=str(CAPTURAS / 'concurso_ranking.png'))
+    # Un premio del concurso viejo (v3.45–3.48) que quedó sin cobrar se cobra una vez
+    r = pg.evaluate("() => { S.diamantes = 0; S.regalos = []; S.concurso = { id: 1, pts: 50, fin: 1 }; abrirConcurso(); return !!$('panel').querySelector('[data-cc]'); }")
+    assert r, 'no sale el premio del concurso viejo'
     pg.click('#panel [data-cc]', force=True); pg.wait_for_timeout(300)
-    r = pg.evaluate("() => { const T = tramoConcurso(); return [S.diamantes, S.regalos.some(x => x.id === 'cofre_dorado'), S.concurso.id === T.id, S.concurso.pts]; }")
-    assert r == [15, True, True, 0], r
-    r = pg.evaluate("() => { if (!concursoAbierto()) return 'cerrado'; const C = concursoDe(); C.pts = 0; puntosConcurso({ items: [1, 2], especial: true }, null); return C.pts; }")
-    assert r in ('cerrado', 3), r
-    # Regalo de nivel: con candado hasta su nivel; después se abre y da su premio, y sigue el siguiente
-    r = pg.evaluate("() => { S.regNv = 0; S.nivel = 3; abrirRegaloNv(); return [!!$('panel').querySelector('.rCandado'), $('panel').querySelector('[data-rn]').textContent]; }")
-    assert r == [True, 'OK'], r
-    pg.click('#panel [data-rn]', force=True); pg.wait_for_timeout(200)
-    assert pg.evaluate("() => [S.regNv, $('panel').classList.contains('ver')]") == [0, False]
-    pg.evaluate("() => { S.nivel = 12; S.energia = 0; S.monedas = 0; abrirRegaloNv(); }"); pg.wait_for_timeout(200)
-    assert not pg.evaluate("!!$('panel').querySelector('.rCandado')")
-    pg.click('#panel [data-rn]', force=True); pg.wait_for_timeout(300)
-    r = pg.evaluate("() => [S.regNv, S.energia, S.monedas, regaloNv().nv]")
-    assert r == [1, 15, 100, 10], r
-    # Los botones: los cuatro a la vista (v3.46: también el álbum), sin tapar las tarjetas de eventos (tablero) ni la perrita (cafetería)
+    r = pg.evaluate("() => [S.diamantes, S.regalos.some(x => x.id === 'cofre_dorado'), S.concurso.cob, typeof abrirRegaloNv, !!$('regaloNvBtn')]")
+    assert r == [15, True, True, 'undefined', False], r
+    # Los botones (v3.49): solo en la cafetería; a la izquierda la perrita, la semana, Tesoros y el concurso sin chocar; a la derecha Metas
+    # y Pase; el álbum y las paredes junto a la carita. En el tablero no se ve ninguno (Tesoros vuelve a las tarjetas)
     pg.evaluate("() => { S.nivel = 12; dibujar(); }"); pg.wait_for_timeout(200)
-    for modo in ('tablero', 'cafe'):
-        r = pg.evaluate("""() => { const bs = [...document.querySelectorAll('#retosFila .retoB')].filter(x => !x.hidden).map(x => x.getBoundingClientRect());
-          const otros = [...document.querySelectorAll(enCafe() ? '#perroBtn, #paredesBtn, #eventos .tarjeta, #tareasBtn' : '#eventos .tarjeta, #colIzq button')].map(x => x.getBoundingClientRect()).filter(q => q.width);
-          const choca = bs.some(a => otros.some(o => a.left < o.right && a.right > o.left && a.top < o.bottom && a.bottom + 10 > o.top));
-          return [enCafe(), bs.length, choca]; }""")
-        assert r[1] == 4 and not r[2], f'{modo}: {r}'
-        pg.screenshot(path=str(CAPTURAS / f'retos_{modo}.png'))
+    for _ in range(2):
+        r = pg.evaluate("""() => { const vis = x => !!x.getBoundingClientRect().width;
+          const izq = ['perroBtn', 'semanaBtn', 'tarjMini', 'concursoBtn'].map(id => $(id).getBoundingClientRect());
+          const choca = izq.some((a, i) => izq.some((o, k) => k > i && a.left < o.right && a.right > o.left && a.top < o.bottom && a.bottom + 8 > o.top));
+          const ev = [...$('eventos').querySelectorAll('.tarjeta')].map(x => x.id);
+          if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), vis($('paredesBtn')), ev];
+          const al = $('albumBtn').getBoundingClientRect(), pa = $('paredesBtn').getBoundingClientRect(), ca = $('nivelBtn').getBoundingClientRect();
+          return ['cafe', choca, $('tarjMini').parentNode.id, ev, pa.right <= al.left + 1 && al.right <= ca.left + 1 && Math.abs(al.top - ca.top) < 12]; }""")
+        if r[0] == 'tablero': assert r == ['tablero', False, False, False, ['tarjMetas', 'tarjMini', 'tarjPase']], r
+        else: assert r == ['cafe', False, 'retosFila', ['tarjMetas', 'tarjPase'], True], r
+        pg.screenshot(path=str(CAPTURAS / f'retos_{r[0]}.png'))
         pg.evaluate("() => cambiarModo()"); pg.wait_for_timeout(1500)
     assert not pg.errores, pg.errores
     c.close()
@@ -1615,7 +1613,7 @@ def p_tema(b, url):
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
-    ('Retos de la semana, concurso de cocina y regalo de nivel', p_retos),
+    ('Retos de la semana, concurso (ranking por nivel) y botones de la cafetería', p_retos),
     ('Álbum de recuerdos: sobres, cromos y premio del grupo', p_album),
     ('Burbuja al unir: se revienta con diamantes o se va sola', p_pompa),
     ('Línea gráfica: paleta y dibujos en tema.css; un tema de evento cambia solo lo suyo', p_tema),

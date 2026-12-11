@@ -19,7 +19,7 @@ function avisosDeNivel(nv) {
 }
 const novedadesDeNivel = nv => avisosDeNivel(nv).map(a => a.linea);
 function dibujarFilaNivel() {
-  pintarRetos();   // los botones de la semana, el concurso y el regalo de nivel (js/retos.js)
+  pintarRetos();   // los botones de la semana y el concurso (js/retos.js)
   // Botón de la carita: la ronda de reseñas (el nivel se ve en el perfil)
   // Tarjeta de metas: tiempo hasta medianoche y estrellas
   poner('tarjMetasT', tiempoCorto(periodo(1).fin - Date.now()));

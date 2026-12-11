@@ -1,8 +1,14 @@
-/* La Cafetería · retos de la semana, concurso de cocina y regalo de nivel (v3.45, js/retos.js). */
-/* Los tres botones redondos: en el tablero, arriba a la izquierda sobre las tarjetas; en la cafetería, debajo de la perrita */
-#retosFila{position:absolute;z-index:4;left:max(6px, env(safe-area-inset-left));top:calc(var(--bajoBarra,64px) - 2px);display:flex;gap:8px;pointer-events:none}
-#app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 200px);flex-direction:column;gap:16px;left:max(10px, env(safe-area-inset-left))}
-html.tableta #app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 214px)}
+/* La Cafetería · retos de la semana y concurso de cocina (v3.45, js/retos.js; v3.49 el concurso es un ranking por nivel). */
+/* v3.49 (pedido del dueño): solo en la cafetería, debajo de la perrita: retos de la semana, Tesoros de la marea (la tarjeta se muda
+   aquí, ubicarTesoros()) y el concurso. En el tablero no se ve ninguno */
+#retosFila{position:absolute;z-index:4;left:max(4px, env(safe-area-inset-left));top:calc(var(--bajoBarra,64px) + 152px);width:66px;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none;--h:77.5px}
+html.tableta #retosFila{top:calc(var(--bajoBarra,64px) + 164px)}
+#app:not(.cafe) #retosFila{display:none}
+#retosFila .tarjeta{pointer-events:auto;margin:-2px 0 -4px}
+/* El álbum va arriba, entre el botón de paredes y la carita (#filaNivel) */
+#filaNivel #albumBtn{flex:0 0 auto;width:34px;height:34px;margin-top:2px;border-width:2px;box-shadow:0 2px 0 #c98a1b,0 3px 6px #0004}
+#filaNivel #albumBtn .libroA{inset:5px 7px 7px}
+html.tableta #filaNivel #albumBtn{width:38px;height:38px}
 #app.obra #retosFila{visibility:hidden}
 .retoB{position:relative;width:44px;height:44px;padding:0;border:3px solid #fff;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fffaf0,#ffe1a8);box-shadow:0 3px 0 #c98a1b,0 5px 8px #0004;cursor:pointer;pointer-events:auto;font-family:inherit;-webkit-tap-highlight-color:transparent}
 .retoB[hidden]{display:none}
@@ -19,9 +25,6 @@ html.tableta #app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 214px)}
 .retoB.sube{animation:pillSalta .35s ease-out}
 #concursoBtn{background:radial-gradient(circle at 50% 35%,#f5ecff,#c9a6ff);box-shadow:0 3px 0 #7d4bc9,0 5px 8px #0004}
 #concursoBtn.pronto .ico{filter:saturate(.6)}
-#regaloNvBtn{background:radial-gradient(circle at 50% 35%,#fff0f4,#ffb3c6);box-shadow:0 3px 0 #c94b6d,0 5px 8px #0004}
-#regaloNvBtn .ico .candado{position:absolute;right:-2px;bottom:-1px;width:18px;height:18px}
-#regaloNvBtn.alerta .ico .candado{display:none}
 /* El calendario de la semana, dibujado: cinta roja arriba y el número del día */
 #semanaBtn .cal{position:absolute;left:50%;top:50%;translate:-50% -50%;width:26px;height:26px;border-radius:6px;background:#fff;box-shadow:0 1px 0 #0003;overflow:hidden}
 #semanaBtn .cal i{display:block;height:8px;background:#e9504a}
@@ -75,36 +78,20 @@ html.tableta .retoB{width:50px;height:50px}
 #panel .cFoto{flex:0 0 auto;width:42px;height:42px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,#ffd8bd);box-shadow:inset 0 0 0 2px #fff}
 #panel .cFoto .pic{width:100%;height:100%}#panel .cFoto .pic img{object-fit:cover;object-position:50% 20%}
 #panel .cNom{flex:1 1 auto;min-width:0;font-size:15px;color:#5a3a24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#panel .cPts{flex:0 0 auto;display:flex;align-items:center;gap:1px;font-size:16px;color:#6b36c4}#panel .cPts .pic{width:22px;height:22px}
-#panel .cPremio{flex:0 0 auto;display:flex;gap:2px}#panel .cPremio>span{position:relative}#panel .cPremio .pic{width:26px;height:26px}
-#panel .cPremio small{position:absolute;right:-3px;bottom:-4px;font-size:10px;font-weight:700;color:#5a3a24;-webkit-text-stroke:2px #fff;paint-order:stroke}
-#panel .cEscena{display:flex;align-items:center;gap:10px;margin:12px 4px}
-#panel .cQuien{flex:0 0 auto;width:96px;height:120px}#panel .cQuien .pic{width:100%;height:100%}
-#panel .cEscena .globo{flex:1 1 auto;padding:10px 12px;border-radius:16px;background:#fff;font-weight:700;color:#5a3a24;font-size:16px;text-align:left;box-shadow:0 2px 0 #0002}
-#panel .cEmpieza{font-size:16px;font-weight:600;color:#5a3a24}#panel .cEmpieza b{display:inline-flex;align-items:center;gap:3px;padding:2px 10px;border-radius:12px;background:#fff;color:#6b36c4}
-#panel .cPronto{margin:12px -8px 2px;padding:10px;border-radius:14px;background:var(--g-morado);color:#fff;font-size:24px;font-weight:700;text-shadow:0 2px 0 #3d1a7a}
+#panel .cNom small{font-size:12px;color:#a0745a}
+#panel .cNv{flex:0 0 auto;padding:2px 10px;border-radius:12px;background:#ece2ff;color:#6b36c4;font-size:14px;font-weight:700}#panel .cNv b{font-size:18px}  /* v3.49: el nivel de cada cuenta */
+#panel .concursoV .cTabla{max-height:46vh;overflow-y:auto;padding:4px 4px 6px}
 #panel .cFinal{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0;font-size:16px;font-weight:600;color:#5a3a24}
 #panel .cCopa{position:relative;width:96px;height:96px;border-radius:50%;background:linear-gradient(#e0d4c6,#b8a48f);display:grid;place-items:center;box-shadow:0 0 0 4px #fff,0 0 20px 6px #ffd84a88}
 #panel .cCopa .pic{width:66px;height:66px}
 #panel .cCopa b{position:absolute;bottom:-8px;padding:0 8px;border-radius:10px;background:#fff;color:#6b36c4;font-size:16px}
 
-/* Los premios en casillas (concurso y regalo de nivel), como los de la ventana de nivel */
-#panel .concursoV .regalos,#panel .regaloNvV .regalos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
-#panel .concursoV .nvPremio,#panel .regaloNvV .nvPremio{position:relative;width:60px;height:80px;background:var(--ui-ventana_casilla) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center}
-#panel .concursoV .nvPremio .pic,#panel .regaloNvV .nvPremio .pic{width:46px;height:46px;margin-top:6px}
-#panel .concursoV .nvPremio b,#panel .regaloNvV .nvPremio b{position:absolute;left:0;right:0;bottom:4px;font-size:16px;font-weight:700;color:#12474a}
+/* Los premios en casillas (un concurso viejo por cobrar), como los de la ventana de nivel */
+#panel .concursoV .regalos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+#panel .concursoV .nvPremio{position:relative;width:60px;height:80px;background:var(--ui-ventana_casilla) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center}
+#panel .concursoV .nvPremio .pic{width:46px;height:46px;margin-top:6px}
+#panel .concursoV .nvPremio b{position:absolute;left:0;right:0;bottom:4px;font-size:16px;font-weight:700;color:#12474a}
 
-/* Regalo de nivel: la caja sorpresa con rayos; mientras falta el nivel, amarrada con dos cadenas y un candado */
-#panel .regaloNvV h2{background-image:none;background:linear-gradient(#ff7fa0,#e2457a);border:3px solid #fff;border-radius:14px;min-width:0;padding:0 22px;height:auto;line-height:40px;filter:none}
-#panel .rEscena{position:relative;height:170px;margin:8px 0 0;display:grid;place-items:center}
-#panel .rEscena .rayos{position:absolute;left:50%;top:50%;width:280px;height:280px;margin:-140px 0 0 -140px;border-radius:50%;background:repeating-conic-gradient(#ffd34a80 0 9deg,#0000 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 22%,#0000 66%);mask:radial-gradient(circle,#000 22%,#0000 66%);animation:rnRayos 8s linear infinite}
-#panel .rEscena>.pic{position:relative;width:140px;height:140px;filter:drop-shadow(0 6px 6px #0004)}
-#panel .regaloNvV.listo .rEscena>.pic{animation:late .7s infinite alternate}
-#panel .rEscena .cadena{position:absolute;left:50%;top:50%;width:170px;height:12px;margin:-6px 0 0 -85px;border-radius:6px;background:repeating-linear-gradient(90deg,#d9dee3 0 12px,#8d979f 12px 14px,#eef1f3 14px 26px,#8d979f 26px 28px);box-shadow:0 2px 3px #0005}
-#panel .rEscena .cadena.c1{rotate:28deg}#panel .rEscena .cadena.c2{rotate:-28deg}
-#panel .rEscena .rCandado{position:absolute;left:50%;top:56%;translate:-50% -50%;width:54px;height:54px;z-index:1}
-#panel .rEscena .rCandado .pic{width:100%;height:100%;filter:drop-shadow(0 3px 3px #0005)}
-#panel .regaloNvV .sub{font-size:17px}#panel .regaloNvV .sub b{color:#e2457a}
 #panel .ajuste.gris{background:var(--g-verde);box-shadow:0 4px 0 var(--verdeS)}
 /* v3.46 (video del original): la fila que se cobra se pone verde un momento; la barra de puntos sube despacito */
 #panel .semanaV .sReto.cobrando{background:linear-gradient(#d8f7c2,#b6ea98);border-color:#6cc24a;transition:background .2s,border-color .2s}

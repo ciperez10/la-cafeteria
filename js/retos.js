@@ -1,4 +1,4 @@
-// La Cafetería · retos de la semana, concurso de cocina y regalo de nivel (v3.45).
+// La Cafetería · retos de la semana y concurso de cocina (v3.45; v3.49: el concurso es el ranking de las cuentas por nivel y ya no hay regalo de nivel).
 // ---------- Botones redondos de estos tres eventos (#retosFila) ----------
 // En el tablero van arriba a la izquierda, sobre las tarjetas de eventos; en la cafetería, debajo de la perrita.
 // Cada uno lleva su relojito o su cuenta debajo y un «!» cuando hay algo para cobrar.
@@ -98,152 +98,90 @@ function cobrarPremioSemana(k, el) {
   if (queda) aviso(`¡Premio de la semana!<br>${queda}`);
 }
 
-// ---------- Concurso de cocina ----------
-// Cada CONCURSO.dias días: los primeros CONCURSO.juega se compite (cada pedido servido suma un punto por cosa) contra 4
-// clientes que también cocinan; el último día se descansa («¡Muy pronto!» con su reloj). Los puntos de los rivales no se
-// guardan: salen del número del concurso y de la hora (siempre los mismos), así que crecen solos mientras tanto.
-function tramoConcurso(id = periodo(CONCURSO.dias).id) {
-  const fin = new Date(INICIO_EVENTOS); fin.setDate(fin.getDate() + (id + 1) * CONCURSO.dias);
-  const ini = new Date(fin); ini.setDate(ini.getDate() - CONCURSO.dias);
-  const cierra = new Date(ini); cierra.setDate(cierra.getDate() + CONCURSO.juega);
-  return { id, ini: +ini, cierra: +cierra, fin: +fin };
+// ---------- Concurso de cocina (v3.49: ranking de las cuentas por nivel) ----------
+// Pedido del dueño: «básicamente será un ranking … según cada cuenta que tengamos registro, los lugares se medirán por el nivel».
+// La lista sale de la nube (GET /ranking: nombre, foto y nivel del perfil de cada cuenta, nunca el correo). Tu fila va con tu nivel
+// de este aparato (la nube puede ir atrás); sin cuenta o sin internet sales tú solita con un aviso.
+let rankingNube = null, pidiendoRanking = false;   // { t, filas: [{ id, nom, foto, nv }] }
+function pedirRanking(luego) {
+  if (!NUBE_URL || pidiendoRanking || (rankingNube && Date.now() - rankingNube.t < 120000)) return;
+  pidiendoRanking = true;
+  fetch(NUBE_URL + '/ranking', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => { rankingNube = { t: Date.now(), filas: Array.isArray(d.filas) ? d.filas : [] }; pintarRetos(); if (luego) luego(); })
+    .catch(() => {}).finally(() => { pidiendoRanking = false; });
 }
-const concursoAbierto = () => { const T = tramoConcurso(), a = Date.now(); return a >= T.ini && a < T.cierra; };
-// Azar fijo: el mismo número da siempre lo mismo
-const azarFijo = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
-// Los puntos de un rival a esta hora: una suma de horas con más o menos ganas (de noche, poquito)
-function puntosRival(T, r) {
-  const horas = CONCURSO.juega * 24, hecho = Math.max(0, Math.min(horas, (Math.min(Date.now(), T.cierra) - T.ini) / 36e5));
-  const meta = CONCURSO.rivales[r].meta * (.85 + azarFijo(T.id * 7 + r) * .3) * Math.min(1.6, .55 + S.nivel / 30);
-  let total = 0, va = 0;
-  for (let h = 0; h < horas; h++) {
-    const hora = (h + 24) % 24, ganas = (hora < 7 ? .15 : 1) * (.4 + azarFijo(T.id * 1000 + r * 100 + h) * 1.2);
-    total += ganas; if (h < Math.floor(hecho)) va += ganas; else if (h < hecho) va += ganas * (hecho - h);
-  }
-  return Math.round(meta * va / total);
-}
-function concursoDe(T = tramoConcurso()) {
-  let C = S.concurso;
-  // Terminado (llegó la hora de cerrar, o ya empezó otro): queda fijo tu lugar, para cobrarlo (resultadoConcurso). Sin puntos no hay premio
-  if (C && C.pts > 0 && !C.cob && !C.fin && (C.id !== T.id || Date.now() >= T.cierra)) C.fin = tablaConcurso(tramoConcurso(C.id), C.pts).lugar;
-  // Uno nuevo empieza cuando el de antes ya se cobró (o no tenía puntos)
-  if (!C || (C.id !== T.id && (C.cob || !C.pts))) C = S.concurso = { id: T.id, pts: 0 };
-  return C;
-}
-const concursoPorCobrar = () => { const C = S.nivel >= CONCURSO.desde && concursoDe(); return !!(C && C.fin && !C.cob); };
-// Tabla del concurso: tú y los rivales, del primero al último; lugar = el tuyo (1 a 5)
-function tablaConcurso(T, pts = S.concurso ? S.concurso.pts : 0) {
-  const filas = [{ yo: true, pts, nom: S.perfil.nombre || 'Tú', id: (AVATARES[S.perfil.avatar] || JUGADORA).id },
-    ...CONCURSO.rivales.map((x, r) => ({ pts: puntosRival(T, r), nom: CLIENTES.find(c => c.id === x.id).nombre, id: x.id }))];
-  filas.sort((a, b) => b.pts - a.pts || (a.yo ? -1 : b.yo ? 1 : 0));
-  return { filas, lugar: filas.findIndex(f => f.yo) + 1 };
-}
-// Al servir un pedido: un punto por cada cosa (los pedidos especiales y con prisa, uno más)
-function puntosConcurso(p, band) {
-  if (S.nivel < CONCURSO.desde || !concursoAbierto()) return;
-  const C = concursoDe(); if (C.fin) return;
-  const n = p.items.length + (p.especial || p.prisa ? 1 : 0);
-  C.pts += n;
-  const b = $('concursoBtn');
-  if (band && b.getBoundingClientRect().width) vuela(icono('medalla'), band, b.getBoundingClientRect(), { tam: 22, grande: 1.3, chico: .8, arco: 40, dur: 600, retraso: 500 })
-    .then(() => { b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); });
+const conCuenta = () => !!(nube && nube.token);
+// La tabla: las cuentas de la nube con la tuya al día, de más nivel a menos; lugar = el tuyo
+function tablaConcurso() {
+  const yo = { yo: true, id: S.perfil.id, nom: S.perfil.nombre || 'Tú', foto: S.perfil.avatar, nv: S.nivel };
+  const filas = (rankingNube ? rankingNube.filas : []).filter(f => !(conCuenta() && f.id === S.perfil.id)).map(f => ({ ...f }));
+  filas.push(yo); filas.sort((a, b) => b.nv - a.nv || (a.yo ? -1 : b.yo ? 1 : 0));
+  return { filas, lugar: filas.indexOf(yo) + 1 };
 }
 const lugarTxt = n => `${n}.º`;
+const fotoRanking = f => pic((AVATARES[f.foto] || JUGADORA).id, '🙂');
 function abrirConcurso() {
-  const T = tramoConcurso(), C = concursoDe(T);
-  if (concursoPorCobrar()) return resultadoConcurso();
-  if (!concursoAbierto()) {
-    $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('concurso', 'Concurso de cocina')}${arteV('concurso')}
-      <div class="cEscena"><span class="cQuien">${pic(CONCURSO.rivales[0].id, '👵')}</span><div class="globo">¿Quién cocina más rico? ¡Ya viene el concurso!</div></div>
-      <div class="cEmpieza">Empieza en <b>${iconoT('cronometro')} ${tiempoCorto(T.fin - Date.now())}</b></div><div class="cPronto">¡Muy pronto!</div></div>`;
-    return $('panel').classList.add('ver');
-  }
-  const tb = tablaConcurso(T), filas = tb.filas.map((f, k) => `<div class="cFila${f.yo ? ' yo' : ''}"><span class="cLugar l${k + 1}">${k + 1}</span>
-    <span class="cFoto">${pic(f.id, '🙂')}</span><b class="cNom">${f.nom}</b><span class="cPts">${icono('medalla')}<b>${f.pts}</b></span>
-    <span class="cPremio">${picsPremio(CONCURSO.premios[k]).slice(0, 2).map(([h, q]) => `<span>${h}<small>${q}</small></span>`).join('')}</span></div>`).join('');
+  if (S.concurso && S.concurso.fin && !S.concurso.cob) return resultadoConcurso();   // un premio del concurso de antes sin cobrar
+  const tb = tablaConcurso(), filas = tb.filas.map((f, k) => `<div class="cFila${f.yo ? ' yo' : ''}"><span class="cLugar l${Math.min(k + 1, 4)}">${k + 1}</span>
+    <span class="cFoto">${fotoRanking(f)}</span><b class="cNom">${String(f.nom).replace(/</g, '&lt;')}${f.yo ? ' <small>(tú)</small>' : ''}</b><span class="cNv">Nv <b>${f.nv}</b></span></div>`).join('');
+  const nota = !NUBE_URL ? '' : !conCuenta() ? 'Entra con tu cuenta (Perfil › Ajustes) para salir en el ranking.' : !rankingNube ? 'Sin internet: no se ven las demás.' : `Vas de ${lugarTxt(tb.lugar)}. ¡Sube de nivel para pasar adelante!`;
   $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('concurso', 'Concurso de cocina')}${arteV('concurso')}
-    <div class="sub">Sirve pedidos: cada cosa es un punto ${iconoT('medalla')}. ¡Quedan ${tiempoCorto(T.cierra - Date.now())}!</div>
-    <div class="cTabla">${filas}</div><div class="nota">Vas de ${lugarTxt(tb.lugar)}. Los premios se cobran al terminar.</div></div>`;
+    <div class="sub">Gana quien tenga más nivel ${iconoT('copa')}</div>
+    <div class="cTabla">${filas}</div><div class="nota">${nota}</div></div>`;
   $('panel').classList.add('ver');
 }
-// Terminó: tu lugar, tu premio y «Cobrar»
+// Partidas de antes (v3.45–3.48) con un premio del concurso viejo sin cobrar: se cobra una vez y listo
 function resultadoConcurso() {
-  const C = S.concurso, k = C.fin - 1, p = CONCURSO.premios[k];
+  const C = S.concurso, p = CONCURSO_VIEJO[C.fin - 1] || CONCURSO_VIEJO[4];
   $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('concurso', '¡Terminó el concurso!')}${arteV('concurso')}
-    <div class="cFinal"><span class="cCopa l${C.fin}">${icono('copa')}<b>${lugarTxt(C.fin)}</b></span>
-    <div>${C.fin === 1 ? '¡Ganaste! Tu comida fue la más rica.' : `Quedaste de ${lugarTxt(C.fin)} con ${C.pts} puntos.`}</div></div>
+    <div class="cFinal"><span class="cCopa l${Math.min(C.fin, 4)}">${icono('copa')}<b>${lugarTxt(C.fin)}</b></span>
+    <div>${C.fin === 1 ? '¡Ganaste! Tu comida fue la más rica.' : `Quedaste de ${lugarTxt(C.fin)}.`}</div></div>
     <div class="regalos">${picsPremio(p).map(([h, q]) => `<div class="nvPremio">${h}<b>${q || '×1'}</b></div>`).join('')}</div>
     <button class="ajuste" data-cc="1">Cobrar</button></div>`;
   $('panel').classList.add('ver');
 }
 function cobrarConcurso(el) {
   const C = S.concurso; if (!C || !C.fin || C.cob) return;
-  const p = CONCURSO.premios[C.fin - 1]; C.cob = true; darPremio(p);
+  const p = CONCURSO_VIEJO[C.fin - 1] || CONCURSO_VIEJO[4]; C.cob = true; darPremio(p);
   const queda = premioVuela(p, el.getBoundingClientRect());
-  $('panel').classList.remove('ver'); SON.nivel(); concursoDe(); guardar(); dibujar(); pintarRetos();
+  $('panel').classList.remove('ver'); SON.nivel(); guardar(); dibujar(); pintarRetos();
   if (queda) aviso(`¡Premio del concurso!<br>${queda}`);
 }
 
-// ---------- Regalo de nivel ----------
-// Un regalo con candado que se abre al llegar al nivel que dice (REGALO_NIVEL). S.regNv = cuántos ya se abrieron.
-const regaloNv = () => REGALO_NIVEL[S.regNv || 0];
-function abrirRegaloNv() {
-  const g = regaloNv(); if (!g) return;
-  const listo = S.nivel >= g.nv;
-  $('panel').innerHTML = `<div class="caja regaloNvV${listo ? ' listo' : ''}"><button class="cerrar" title="Cerrar">✕</button>${tituloV('regalonv', '¡Regalo de nivel!')}${arteV('regalonv')}
-    <div class="rEscena"><div class="rayos"></div>${pic('caja_sorpresa', '🎁')}${listo ? '' : `<span class="rCandado">${icono('candado')}</span><i class="cadena c1"></i><i class="cadena c2"></i>`}</div>
-    <div class="regalos">${picsPremio(g.premio).map(([h, q]) => `<div class="nvPremio">${h}<b>${q || '×1'}</b></div>`).join('')}</div>
-    <div class="sub">${listo ? '¡Ya llegaste al nivel ' + g.nv + '! Ábrelo.' : `¡Sube al nivel <b>${g.nv}</b> para abrirlo!`}</div>
-    <button class="ajuste${listo ? '' : ' gris'}" data-rn="1">${listo ? '¡Abrir!' : 'OK'}</button></div>`;
-  $('panel').classList.add('ver');
+// ---------- Los botones de la izquierda (solo en la cafetería, v3.49) ----------
+// En la cafetería, a la izquierda: la perrita, retos de la semana, Tesoros de la marea y el concurso; a la derecha Metas y Pase.
+// La tarjeta de Tesoros se muda entre las tarjetas del tablero (#eventos) y esta columna según la vista.
+function ubicarTesoros() {
+  const t = $('tarjMini'), cafe = enCafe();
+  if (cafe && t.parentNode !== $('retosFila')) $('retosFila').insertBefore(t, $('concursoBtn'));
+  else if (!cafe && t.parentNode !== $('eventos')) $('eventos').insertBefore(t, $('tarjPase'));
 }
-function tomarRegaloNv(el) {
-  const g = regaloNv();
-  if (!g || S.nivel < g.nv) return $('panel').classList.remove('ver');
-  S.regNv = (S.regNv || 0) + 1; darPremio(g.premio);
-  const r = $('panel').querySelector('.rEscena').getBoundingClientRect(), queda = premioVuela(g.premio, r);
-  const est = document.createElement('div'); est.className = 'estallido'; est.style.left = r.left + r.width / 2 + 'px'; est.style.top = r.top + r.height / 2 + 'px';
-  document.body.appendChild(est); setTimeout(() => est.remove(), 600);
-  $('panel').classList.remove('ver'); SON.nivel(); guardar(); dibujar(); pintarRetos();
-  if (queda) avisoLuego(`¡Regalo de nivel!<br>${queda}<br>Está en tu caja de regalos 🎁`);
-}
-
-// ---------- Los tres botones ----------
 function pintarRetos() {
   const f = $('retosFila'); if (!f) return;
-  pintarAlbum();
-  // Los dibujos de los botones, una sola vez
-  if (!f.dataset.listo) { f.dataset.listo = 1; $('concursoBtn').querySelector('.ico').innerHTML = icono('copa');
-    $('regaloNvBtn').querySelector('.ico').innerHTML = pic('caja_sorpresa', '🎁') + icono('candado', 'candado'); }
+  pintarAlbum(); ubicarTesoros();
+  if (!f.dataset.listo) { f.dataset.listo = 1; $('concursoBtn').querySelector('.ico').innerHTML = icono('copa'); }
   // Retos de la semana
   const sb = $('semanaBtn'), sOk = S.nivel >= SEMANA_DESDE;
   sb.hidden = !sOk;
   if (sOk) { const n = retosListos(); sb.classList.toggle('alerta', n > 0);
     poner('semanaBtnT', n ? '¡Cobra!' : tiempoCorto(periodo(7).fin - Date.now())); poner('semanaBtnD', String(diaSemana() + 1)); }
-  // Concurso
+  // Concurso: tu lugar en el ranking
   const cb = $('concursoBtn'), cOk = S.nivel >= CONCURSO.desde;
   cb.hidden = !cOk;
-  if (cOk) { const T = tramoConcurso(), C = concursoDe(T), abierto = concursoAbierto();
-    const cobra = concursoPorCobrar(); cb.classList.toggle('alerta', cobra); cb.classList.toggle('pronto', !abierto && !cobra);
-    poner('concursoBtnT', cobra ? '¡Cobra!' : abierto ? tiempoCorto(T.cierra - Date.now()) : tiempoCorto(T.fin - Date.now()));
-    poner('concursoBtnN', abierto && !cobra ? lugarTxt(tablaConcurso(T).lugar) : ''); }
-  // Regalo de nivel
-  const rb = $('regaloNvBtn'), g = regaloNv();
-  rb.hidden = !g;
-  if (g) { rb.classList.toggle('alerta', S.nivel >= g.nv); poner('regaloNvBtnT', S.nivel >= g.nv ? '¡Ábrelo!' : `Nv ${g.nv}`); }
+  if (cOk) { const cobra = !!(S.concurso && S.concurso.fin && !S.concurso.cob); cb.classList.toggle('alerta', cobra);
+    poner('concursoBtnT', cobra ? '¡Cobra!' : lugarTxt(tablaConcurso().lugar)); poner('concursoBtnN', '');
+    pedirRanking(); }
 }
 $('retosFila').addEventListener('click', e => {
   const b = e.target.closest('.retoB'); if (!b) return;
   SON.toc();
-  if (b.id === 'semanaBtn') abrirSemana(); else if (b.id === 'concursoBtn') abrirConcurso();
-  else if (b.id === 'albumBtn') { if (S.album.sobres) abrirSobre(() => abrirAlbum()); else abrirAlbum(); }
-  else abrirRegaloNv();
+  if (b.id === 'semanaBtn') abrirSemana(); else if (b.id === 'concursoBtn') { abrirConcurso(); rankingNube && (rankingNube.t = 0); pedirRanking(() => $('panel').querySelector('.concursoV') && abrirConcurso()); }
 });
+$('albumBtn').addEventListener('click', () => { SON.toc(); if (S.album.sobres) abrirSobre(() => abrirAlbum()); else abrirAlbum(); });
 $('panel').addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-sd]')) { SON.toc(); abrirSemana(+t.closest('[data-sd]').dataset.sd); }
   else if (t.closest('[data-sr]')) cobrarReto(+t.closest('[data-sr]').dataset.sr, t.closest('[data-sr]'));
   else if (t.closest('[data-sp]')) cobrarPremioSemana(+t.closest('[data-sp]').dataset.sp, t.closest('[data-sp]'));
   else if (t.closest('[data-cc]')) cobrarConcurso(t.closest('[data-cc]'));
-  else if (t.closest('[data-rn]')) tomarRegaloNv(t.closest('[data-rn]'));
 });

@@ -56,10 +56,11 @@
       <div class="pill"><span class="ico" id="icoDiamante"></span><span id="diamantes">0</span></div>
       <button id="tienda" title="Tienda"></button>
     </div>
-    <!-- Botones redondos: a la izquierda la hora feliz; a la derecha la carita (ronda de reseñas) y turbo -->
+    <!-- Botones redondos: a la izquierda la hora feliz; a la derecha paredes y álbum (cafetería), la carita (ronda de reseñas) y turbo -->
     <div id="filaNivel">
       <div class="grupo"><span id="felizChip" class="redondo" title="Hora feliz: cada pedido te da energía"><span class="ico">🎉</span><b id="felizT"></b></span></div>
-      <div class="grupo"><button id="nivelBtn" class="redondo" title="Reseñas"><span class="ico" id="icoCarita"></span><b id="nivelXP"></b><i class="excl">!</i></button>
+      <!-- v3.49 (cafetería): paredes y álbum a la izquierda de la carita; en el tablero no se ven -->
+      <div class="grupo"><button id="paredesBtn" title="Paredes recortadas"></button><button id="albumBtn" class="retoB" title="Álbum de recuerdos" hidden><span class="libroA"></span><small id="albumBtnT"></small></button><button id="nivelBtn" class="redondo" title="Reseñas"><span class="ico" id="icoCarita"></span><b id="nivelXP"></b><i class="excl">!</i></button>
         <button id="turboBtn" title="Turbo de los generadores"></button></div>
     </div>
     <div id="filaClientes">
@@ -82,15 +83,13 @@
     <div id="obraAbajo"><div id="obraPanel"></div><div id="obraHerr"></div></div>
     <!-- Botones alrededor del mueble que se pone o se mueve: poner, no poner, color, quitar y girar -->
     <div id="anillo" hidden></div>
-    <!-- Paredes arriba / recortadas / abajo (v3.08): mirando y construyendo -->
-    <button id="paredesBtn" title="Paredes recortadas"></button>
-    <!-- El perrito (v3.13): su Tamagotchi debajo del botón de paredes -->
+    <!-- El perrito (v3.13): su Tamagotchi arriba a la izquierda (v3.49) -->
     <button id="perroBtn" title="Tu perrito"></button>
     <div id="costo"></div></div>
   <div id="telon"></div>
   <div id="fantasma"></div>
-  <!-- Retos de la semana, concurso de cocina y regalo de nivel (v3.45, js/retos.js) -->
-  <div id="retosFila"><button id="semanaBtn" class="retoB" title="Retos de la semana" hidden><span class="cal"><i></i><b id="semanaBtnD"></b></span><small id="semanaBtnT"></small></button><button id="concursoBtn" class="retoB" title="Concurso de cocina" hidden><span class="ico"></span><i class="cuenta" id="concursoBtnN"></i><small id="concursoBtnT"></small></button><button id="regaloNvBtn" class="retoB" title="Regalo de nivel" hidden><span class="ico"></span><small id="regaloNvBtnT"></small></button><button id="albumBtn" class="retoB" title="Álbum de recuerdos" hidden><span class="libroA"></span><small id="albumBtnT"></small></button></div>
+  <!-- Retos de la semana y concurso de cocina (v3.45, js/retos.js); solo en la cafetería, con Tesoros en medio (v3.49) -->
+  <div id="retosFila"><button id="semanaBtn" class="retoB" title="Retos de la semana" hidden><span class="cal"><i></i><b id="semanaBtnD"></b></span><small id="semanaBtnT"></small></button><button id="concursoBtn" class="retoB" title="Concurso de cocina" hidden><span class="ico"></span><i class="cuenta" id="concursoBtnN"></i><small id="concursoBtnT"></small></button></div>
   <div id="aviso"></div>
   <div id="globoCofre"></div>
   <div id="deshacer"></div>
