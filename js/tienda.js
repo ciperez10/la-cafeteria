@@ -51,9 +51,11 @@ function abrirTienda(t) {
   const ofertas = ofs.map((x, k) => { const o = { t: 'obj', c: x.c, l: x.l }, p = precioOferta(x), alcanza = x.quedan > 0 && S.diamantes >= p;
     return `<div class="art${x.rara ? ' rara' : ''}">${x.rara ? '<i class="etqRara">¡Rara!</i>' : ''}${picDe(o)}<small>${datos(o).nombre}</small>` +
       `<span class="quedan">${x.quedan ? `Quedan ${x.quedan}` : 'Agotada'}</span><button class="compra${alcanza ? '' : ' no'}" data-o="${k}">${x.quedan ? `${p} ${pic('icono_diamante', '💎')}` : 'Mañana'}</button></div>`; }).join('');
-  const pests = [...(ofs.length ? [['ofertas', 'Ofertas']] : []), ['ayudas', 'Ayudas'], ['cofres', 'Cofres']];
+  // v3.50: el paquete de oferta, como anuncio arriba de las ofertas (lo abre en su ventana)
+  const PQ = paqueteAhora(), anuncio = PQ && !PQ.comprado ? `<button class="pqAnuncio" data-verpq>${artePaq(PQ.p)}<b>${PQ.p.nombre}</b><small>-${rebajaPaq(PQ.p)}% · ${tiempoCorto(PQ.fin - Date.now())}</small></button>` : '';
+  const pests = [...(ofs.length || anuncio ? [['ofertas', 'Ofertas']] : []), ['ayudas', 'Ayudas'], ['cofres', 'Cofres']];
   if (!pests.some(x => x[0] === pestT)) pestT = pests[0][0];
-  const hojas = { ofertas: `<div class="secT">Se renuevan en ${hh} h ${mm} min</div><div class="tiendaG">${ofertas}</div>`,
+  const hojas = { ofertas: `${anuncio}<div class="secT">Se renuevan en ${hh} h ${mm} min</div><div class="tiendaG">${ofertas}</div>`,
     ayudas: `<div class="tiendaG">${arts.ayudas}</div><div class="nota">La energía sube de precio con cada compra del día</div>`,
     cofres: `<div class="tiendaG">${arts.cofres}</div><div class="nota">El cofre sencillo es gratis una vez al día</div>` };
   $('panel').innerHTML = `<div class="caja tiendaC"><button class="cerrar" title="Cerrar">✕</button>${tituloV('tienda', 'Tienda')}${arteV('tienda')}

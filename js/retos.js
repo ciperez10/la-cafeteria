@@ -158,7 +158,7 @@ function ubicarTesoros() {
 }
 function pintarRetos() {
   const f = $('retosFila'); if (!f) return;
-  pintarAlbum(); ubicarTesoros();
+  pintarAlbum(); ubicarTesoros(); pintarPaquete();
   if (!f.dataset.listo) { f.dataset.listo = 1; $('concursoBtn').querySelector('.ico').innerHTML = icono('copa'); }
   // Retos de la semana
   const sb = $('semanaBtn'), sOk = S.nivel >= SEMANA_DESDE;
@@ -176,6 +176,7 @@ $('retosFila').addEventListener('click', e => {
   const b = e.target.closest('.retoB'); if (!b) return;
   SON.toc();
   if (b.id === 'semanaBtn') abrirSemana(); else if (b.id === 'concursoBtn') { abrirConcurso(); rankingNube && (rankingNube.t = 0); pedirRanking(() => $('panel').querySelector('.concursoV') && abrirConcurso()); }
+  else if (b.id === 'paqueteBtn') abrirPaquete();
 });
 $('albumBtn').addEventListener('click', () => { SON.toc(); if (S.album.sobres) abrirSobre(() => abrirAlbum()); else abrirAlbum(); });
 $('panel').addEventListener('click', e => {

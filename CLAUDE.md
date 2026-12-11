@@ -84,6 +84,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `minijuego.js` | Eventos con reloj y el minijuego Tesoros de la marea |
 | `pase.js` | Pase de temporada |
 | `retos.js` | Retos de la semana y concurso de cocina (v3.45; v3.49 ranking por nivel), sus botones (`pintarRetos()`) y `ubicarTesoros()` |
+| `paquetes.js` | Paquetes de oferta (v3.50): `paqueteAhora()`, su ventana (`abrirPaquete()`), comprar, `ofrecerPaquete()` (se abre sola al entrar) y su botón (`pintarPaquete()`) |
 | `album.js` | Álbum de recuerdos (v3.46): cromos, sobres (`abrirSobre()`, la animación), ventana (`abrirAlbum()`) y `sobreP()` |
 | `mascota.js` | La perrita: su ventana (`abrirPerro()`, cuarto y pestañas), su burbujita (`pideAhora()`), su cocina (`abrirCocina()`), comer arrastrando, cariño, popó, baño, regalo, racha, pistas (`pistaYa()`) y su tienda (`MASCOTA` en `config.js`) |
 | `inicio.js` | Precarga (`archivosDelJuego`, `cargarTodo`), arranque, `revisarVersion()`, pantalla de carga |
@@ -104,6 +105,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `pase.css` | Pase |
 | `retos.css` | Columna de la izquierda en la cafetería (`#retosFila`), el álbum junto a la carita y las ventanas de la semana y el concurso |
 | `album.css` | Cromos, ventana del álbum, la capa de abrir un sobre y el botón del librito |
+| `paquetes.css` | Ventana de la oferta, su anuncio en la tienda y su botón redondo |
 | `inventario.css` | Inventario |
 | `perfil.css` | Perfil, muy buenas reseñas, sesión |
 | `tienda.css` | Tienda |
@@ -196,6 +198,16 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
   - Sobres de 3 cromos desde el nivel 3, igual que los retos de la semana (`ALBUM.suerte` = qué tan seguido sale cada cantidad de estrellas); un repetido da `repetida` × estrellas en monedas. Se ganan al subir de nivel (uno por nivel desde `ALBUM.desde`; en la ventana de nivel van aparte, `.nvSobre`, y vuelan al librito), y con `sobre: n` en cualquier premio (`darPremio()`): retos de la semana, concurso y regalo de nivel. Las partidas de antes que ya pasaron del nivel 3 reciben 2.
   - Abrir un sobre (`abrirSobre()`, capa `#sobreCapa` encima de todo, con `el.animate()`): cae y brilla, se sacude, rayos de luz, se rasga y los cromos salen volando del sobre girando y dándose la vuelta, con «¡Nuevo!»; «Toca para recoger» y vuelan uno tras otro al botón del librito (`#albumBtn`, 4.º de `#retosFila`, dice cuántos sobres hay).
   - Ventana (`abrirAlbum(g)`): una pestaña por grupo con su cuenta, barra, premio del grupo y los cromos (los que faltan, en sombra con «?»). Con el grupo lleno, «¡Cobrar premio!» (una vez). Cabe sin deslizar en el iPhone SE. Prueba `p_album`.
+- **Paquetes de oferta (v3.50, formato 13, como las ofertas del original pero sin dinero real; `js/paquetes.js`, `PAQUETES` en `config.js`, estado `S.paq`):**
+  - Sale uno a la vez, con reloj, y se paga con diamantes o monedas:
+    - desde el nivel 4, el de bienvenida (una sola vez, 48 h);
+    - después, uno de `PAQUETES.lista` cada 8 h (el mismo para todos en esa franja, `azarFijo`). Se compra una vez por franja.
+  - La cinta «-N %» sale de `valor` (lo que costaría suelto).
+  - Al salir uno nuevo, se abre solo una vez (`S.paq.visto`), solo entre 6 y 90 s después de entrar o volver al juego (`paqDesde`, nunca a mitad de una jugada) y con nada más en pantalla.
+  - Tiene botón redondo (el último de `#retosFila`, debajo del concurso y solo en la cafetería, con la rebaja y el reloj) y anuncio arriba de las ofertas de la tienda (en el iPhone SE no, porque la tienda ya no cabe).
+  - Lo que trae vuela desde su casilla.
+  - Cartel y fondo propios con `cartel_paquete` y `arte_paquete`.
+  - Las pruebas ponen `PAQUETES.desde = 999` en `abrir()`, para que no salga en medio de otra prueba; prueba `p_paquetes`.
 - **Movimientos sutiles (v3.46, videos de referencia del dueño: «animaciones a todo movimiento, sutil»):** los generadores titilan con 3 destellos en sitios distintos; las burbujas de energía y diamantes flotan con un brillo que las cruza (cada una a su ritmo); un brillo pasa por las tarjetas de eventos y por los cromos de 4 y 5 estrellas; los botones redondos con «!» dan un saltito; y cada tanto un cliente de la fila mira a un lado, da un saltito o se balancea (`vidaClientes()` en `js/dibujo.js`, desde el reloj de `inicio.js`; usa las propiedades `rotate`/`translate`/`scale` con `el.animate()` para no cortar su respirar). Con movimiento reducido no se mueven.
 - **Burbuja al unir (v3.46, el dueño la vio en el juego original):** a veces (`BURBUJA` en `config.js`: 5 % de las uniones de nivel 3 o más, desde el nivel 4 de la jugadora) sale de lo que uniste una copia igual dentro de una pompa de jabón, en la casilla libre más cercana. Es un objeto con `bloq: 'pompa'` y `hasta` (la hora en que se va), así que como lo envuelto no se mueve, no se une, no se sirve ni se vende. Al tocarla, la barra de abajo dice cuántos segundos le quedan y «Reventar» con su precio en diamantes (`precioPompa()`); reventada queda libre. Si no, a los 60 s se va sola (`vencerPompas()` en el reloj de `inicio.js`). Código en `js/tablero.js` (`quizasPompa()` al unir en `soltar()`), estilo `.pompaB` en `css/tablero.css`. Prueba `p_pompa`.
 - **Energía como el original (v3.46, decisión del dueño):** la recarga sola para en `ENERGIA_MAX` (100) y lo que se gana pasa de 100 sin límite (no hay máximo; el tope de 150 de v3.42 fue una sola vez). Arriba, el número sale dorado cuando pasa de 100 (`#energia.demas`).
