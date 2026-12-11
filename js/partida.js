@@ -203,7 +203,9 @@ function leerPartida(texto) {
         g.mascota.tab = t; g.mascota.vista = Math.max(g.mascota.vista || 1, ...t.filter(o => o && o.l).map(o => o.l));
       }
     }
-    // if (g.formato < 10) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 10 (v3.42): el juego da menos energía. La que sobraba guardada (había quien tenía 700) queda, una sola vez, en ENERGIA_TOPE_V342
+    if (g.formato < 10 && g.energia > ENERGIA_TOPE_V342) g.energia = ENERGIA_TOPE_V342;
+    // if (g.formato < 11) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;

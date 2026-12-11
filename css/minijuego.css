@@ -54,7 +54,7 @@
 .mc.atr::after{content:"";position:absolute;left:6%;right:6%;bottom:4%;height:38%;border-radius:40% 40% 30% 30%;background:linear-gradient(#f4d79bdd,#e2b86bee);pointer-events:none}
 .mc.esp::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fffcf0c0 0,#fff7e2a0 40%,#fff0cc70 70%,#fff6e0a8 100%);box-shadow:inset 0 0 0 2px #ffffffb8,inset 0 0 9px #ffffffa0,0 1px 3px #00000026;pointer-events:none}
 .mc.esp>.pic{z-index:1;scale:.84}   /* lo especial, en su burbuja (como en el tablero de la cafetería) */
-.mc.lleva .pic{opacity:.3}
+.mc.levantada .pic{opacity:.3}   /* v3.42: la casilla de lo que se arrastra (antes .lleva: la lista de Tareas le ponía margen y el tablero saltaba) */
 /* pop, aprieta y sacude: con mueveCasilla() (js/minijuego.js), solo el dibujo */
 .granoM{position:fixed;z-index:61;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff1c9,#e2b465);pointer-events:none}   /* granitos al tocar la arena */.mFantasma{position:fixed;z-index:61;pointer-events:none;transform:translate(-50%,-60%) scale(1.2);filter:drop-shadow(0 8px 6px #0006)}
 #panel .mAbajo{display:flex;align-items:center;gap:8px;margin-top:8px}

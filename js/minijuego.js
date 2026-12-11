@@ -338,7 +338,7 @@ addEventListener('pointermove', e => {
     f.style.width = f.style.height = mArr.tam + 'px'; f.style.fontSize = mArr.tam * .7 + 'px';
     f.innerHTML = picMini(S.mini.b[mArr.i]); document.body.appendChild(f);
     if (f.animate && !quietaP.matches) f.animate([{ transform: 'translate(-50%,-60%) scale(.85)' }, { transform: 'translate(-50%,-60%) scale(1.2)' }], { duration: 140, easing: 'cubic-bezier(.3,1.5,.5,1)' });   // se levanta
-    mcEl(mArr.i)?.classList.add('lleva');
+    mcEl(mArr.i)?.classList.add('levantada');   // v3.42: antes 'lleva', que chocaba con la lista de Tareas (#panel .lleva le ponía margen: el tablero saltaba)
   }
   mArr.f.style.left = e.clientX + 'px'; mArr.f.style.top = e.clientY + 'px';
 });
