@@ -15,9 +15,9 @@
 .celda.arrastre .pic{opacity:.25}
 /* Generador: en su casilla de agua como todo (v2.84: sin el cuadro amarillo); lo distinguen el rayo de la esquina y los destellos */
 /* Rayo en la esquina: así se distingue un generador de un objeto */
-.celda.gen::before{content:"";position:absolute;right:2px;bottom:2px;width:calc(var(--cell)*.3);height:calc(var(--cell)*.3);background:url(../imagenes/rayo_generador.webp) center/contain no-repeat;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(1px 2px 1px #0005);z-index:3;pointer-events:none}
+.celda.gen::before{content:"";position:absolute;right:2px;bottom:2px;width:calc(var(--cell)*.3);height:calc(var(--cell)*.3);background:var(--ui-rayo_generador) center/contain no-repeat;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(1px 2px 1px #0005);z-index:3;pointer-events:none}
 .celda .etq{position:absolute;left:2px;top:2px;min-width:calc(var(--cell)*.3);height:calc(var(--cell)*.3);padding:0 3px;border-radius:9px;background:#ffffffd9;font-size:calc(var(--cell)*.2);font-weight:700;color:var(--mar);display:flex;align-items:center;justify-content:center;line-height:1}
-.celda .etq.gen{color:#fff;background:linear-gradient(#ff8a72,var(--coral))}
+.celda .etq.gen{color:#fff;background:var(--g-coral)}
 .celda.pop .pic{animation:pop .35s ease-out}
 /* Especiales del tablero: burbuja crema transparente, más pequeña que la casilla, con el objeto adentro */
 .celda.esp::before{content:"";position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fffcf0c0 0,#fff7e2a0 40%,#fff0cc70 70%,#fff6e0a8 100%);box-shadow:inset 0 0 0 2px #ffffffb8,inset 0 0 9px #ffffffa0,inset 0 -4px 7px #e2b45f33,0 1px 3px #00000026;pointer-events:none}
@@ -32,7 +32,7 @@
 .chispa{position:fixed;z-index:55;pointer-events:none;color:#fff6a8;font-size:16px;text-shadow:0 0 6px #ffd24a;animation:chispa .6s ease-out forwards}
 @keyframes chispa{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 /* Barra de información */
-#info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;border:3px solid transparent;border-image:url(../imagenes/barra_info.webp) 50% 20% fill/100px 149px;padding:10px 16px 10px 18px;height:84px;box-sizing:border-box}  /* v3.36: barra dibujada; v3.38: con aire dentro del borde dorado (el dueño vio el texto apretado) */
+#info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;border:3px solid transparent;border-image:var(--ui-barra_info) 50% 20% fill/100px 149px;padding:10px 16px 10px 18px;height:84px;box-sizing:border-box}  /* v3.36: barra dibujada; v3.38: con aire dentro del borde dorado (el dueño vio el texto apretado) */
 #info .txt{flex:1 1 auto;min-width:0}
 #info .tit{display:flex;align-items:center;gap:5px;min-width:0;font-size:16px}
 #info .tit .nv{flex:0 0 auto;font-style:normal;font-size:.92em;font-weight:600;color:var(--mar)}
@@ -55,16 +55,16 @@
 /* Deshacer la venta: aparece encima de la barra de abajo unos segundos */
 #deshacer{position:absolute;left:50%;bottom:calc(92px + max(0px, env(safe-area-inset-bottom) - 10px));transform:translate(-50%,12px);display:flex;align-items:center;gap:10px;background:#0e5866ee;border:3px solid #fff;border-radius:16px;padding:6px 6px 6px 14px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px #0005;z-index:45;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #deshacer.ver{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-#deshacer button{border:2px solid #fff;border-radius:12px;background:linear-gradient(#ffd86b,#f5a623);color:#6b3a10;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;box-shadow:0 2px 0 #b9741a}
+#deshacer button{border:2px solid #fff;border-radius:12px;background:var(--g-oro);color:#6b3a10;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;box-shadow:0 2px 0 #b9741a}
 /* Casillas por descubrir */
 .celda.caja{background:none;cursor:default}
-.celda.caja::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url(../imagenes/casilla_arena.webp) center/120% 120%}  /* se recorta el borde del dibujo: la arena se ve de una pieza */
+.celda.caja::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ui-casilla_arena) center/120% 120%}  /* se recorta el borde del dibujo: la arena se ve de una pieza */
 .celda.caja.v2::before{transform:scaleX(-1)}
-.celda.caja.a1::before{background-image:url(../imagenes/casilla_arena_2.webp)}.celda.caja.a2::before{background-image:url(../imagenes/casilla_arena_3.webp)}.celda.caja.a3::before{background-image:url(../imagenes/casilla_arena_4.webp)}
-.celda.envuelto,.celda.envuelto:nth-child(2n){background:url(../imagenes/casilla_poca_arena.webp) 50% 70%/120% 120% no-repeat,#9ee0f6}
+.celda.caja.a1::before{background-image:var(--ui-casilla_arena_2)}.celda.caja.a2::before{background-image:var(--ui-casilla_arena_3)}.celda.caja.a3::before{background-image:var(--ui-casilla_arena_4)}
+.celda.envuelto,.celda.envuelto:nth-child(2n){background:var(--ui-casilla_poca_arena) 50% 70%/120% 120% no-repeat,#9ee0f6}
 /* Envuelto: objeto un poco apagado y telaraña bien marcada (hilos blancos con borde azul oscuro) para que se note encima del agua */
 .celda.envuelto .pic{opacity:.8;filter:saturate(.6) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203350)}
-.celda .film{position:absolute;inset:0;background:url(../imagenes/casilla_telarana.png) center/100% 100%;filter:drop-shadow(0 0 .7px #24526b) drop-shadow(0 0 .7px #24526bcc) drop-shadow(0 0 2px #ffffffaa);pointer-events:none;z-index:1}
+.celda .film{position:absolute;inset:0;background:var(--ui-casilla_telarana) center/100% 100%;filter:drop-shadow(0 0 .7px #24526b) drop-shadow(0 0 .7px #24526bcc) drop-shadow(0 0 2px #ffffffaa);pointer-events:none;z-index:1}
 .celda.marca{animation:marca .9s ease-in-out infinite alternate;z-index:3}
 .celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
 @keyframes resalta{from{transform:scale(1);box-shadow:0 0 0 3px #fff,0 0 0 6px #5cbf4a}to{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 0 7px #5cbf4a,0 0 16px 6px #5cbf4acc}}
@@ -81,5 +81,5 @@
 .celda .pompaB::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#7ff0ff40,#ffb8f040,#fff2a040,#a0ffc840,#7ff0ff40);
   -webkit-mask:radial-gradient(circle,transparent 66%,#000 80%);mask:radial-gradient(circle,transparent 66%,#000 80%);animation:pompaGira 6s linear infinite}
 @keyframes pompaGira{to{rotate:360deg}}
-#reventar{background:linear-gradient(#c79cff,#7d52d8)}
+#reventar{background:var(--g-morado)}
 @media (prefers-reduced-motion:reduce){.celda .pompaB,.celda .pompaB::after{animation:none}}

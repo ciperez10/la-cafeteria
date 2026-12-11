@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.46 · 10 dic 2026';
+const VERSION = '3.47 · 10 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -512,6 +512,12 @@ const REGALO_NIVEL = [
 // libre más cercana. Para usarla se revienta con diamantes (Math.max(1, nivel del objeto × por), redondeado); si no, a los `segundos`
 // se va sola. prob = qué tan seguido (0,05 = 5 de cada 100 uniones); desde = nivel mínimo del objeto; nivel = de la jugadora.
 const BURBUJA = { prob: .05, desde: 3, nivel: 4, segundos: 60, por: .8 };
+// Temas de eventos (línea gráfica, v3.47; guía en taller/linea_grafica/LINEA_GRAFICA.md). Entre `desde` y `hasta`
+// (año-mes-día; `hasta` ya no cuenta) el juego usa los dibujos de imagenes/temas/<id>/ en vez de los de siempre y los colores de
+// `colores` (nombres de css/tema.css). Lo que el tema no trae se queda igual. Para verlo antes: la dirección del juego con ?tema=<id>.
+// Ejemplo: { id: 'carnaval', nombre: 'Carnaval', desde: '2027-02-06', hasta: '2027-02-17', colores: { '--caja1': '#c86bff', '--caja2': '#7d2fc4' } },
+const TEMAS = [
+];
 const ALBUM = {
   desde: 3, porSobre: 3, porNivel: 1, repetida: 10,
   suerte: [42, 30, 17, 8, 3],

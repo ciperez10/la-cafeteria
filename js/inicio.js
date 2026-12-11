@@ -11,6 +11,8 @@ function archivosDelJuego() {
     for (const r of reglas) for (const m of r.cssText.matchAll(/url\("?([^")]+\.(?:png|webp|jpe?g))"?\)/g)) css.push(new URL(m[1], h.href || location.href).href);
   }
   const abs = x => new URL(x, location.href).href;
+  // Las piezas del tema de hoy (las de los css se piden por su variable, que la regla de arriba no ve)
+  ids.push(...Object.keys(TEMA_PIEZAS).map(archivoDe));
   return [...new Set([...ids.map(abs), ...css, ...[...document.images].map(i => i.currentSrc || i.src).filter(Boolean)])];
 }
 // Baja todos los archivos (6 a la vez) y avisa cuántos van. Quedan guardados: después el juego no espera a ningún dibujo y sirve sin internet
@@ -96,7 +98,7 @@ function recargarFresco() {
   Promise.race([Promise.all(archivos.map(u => fetch(u, { cache: 'reload' }).catch(() => {}))), tope]).then(() => location.reload());
 }
 revisarVersion();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarVersion(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { revisarVersion(); ponerTema(temaDeHoy()); } });
 // ---------- Pantalla de inicio: la dedicatoria, la portada (dibujo de la usuaria) con la barra de carga y luego se abre en la cafetería (como el original) ----------
 (async () => {
   const c = $('carga'), barra = c.querySelector('.barraC i'), txt = c.querySelector('.barraC b'),

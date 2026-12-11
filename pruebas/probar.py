@@ -1576,12 +1576,41 @@ def p_pompa(b, url):
     c.close()
 
 
+
+def p_tema(b, url):
+    """v3.47, línea gráfica: los dibujos de los css y los colores salen de css/tema.css, y un tema de evento cambia solo lo que trae."""
+    import re
+    css = {p.name: p.read_text(encoding='utf-8') for p in (CARPETA / 'css').glob('*.css')}
+    fuera = [n for n, t in css.items() if n != 'tema.css' and re.search(r'url\(\.\./imagenes/', t)]
+    assert not fuera, f'dibujos puestos a mano fuera de tema.css: {fuera}'
+    usadas = {m for t in css.values() for m in re.findall(r'var\(--ui-([a-z0-9_]+)\)', t)}
+    definidas = set(re.findall(r'--ui-([a-z0-9_]+):', css['tema.css']))
+    assert usadas <= definidas, usadas - definidas
+    c, pg = abrir(b, url)
+    pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+    # Los dibujos de los css se encuentran (la ruta de la variable se lee bien desde cualquier css)
+    r = pg.evaluate("""async () => { const u = getComputedStyle($('info')).borderImageSource.match(/url\\("?([^")]+)/)[1];
+      return [u, (await fetch(u)).ok]; }""")
+    assert r[1] and 'barra_info' in r[0], r
+    # Un tema de prueba: trae un dibujo y un color; lo demás queda igual, y al quitarlo vuelve todo
+    r = pg.evaluate("""() => { DIBUJOS_TEMA.prueba = { ventana_cinta: '../boton_verde.webp' }; TEMAS.push({ id: 'prueba', desde: '2000-01-01', hasta: '2999-01-01', colores: { '--caja1': '#ff00ff' } });
+      const hoy = temaDeHoy(); ponerTema('prueba'); const st = getComputedStyle(document.documentElement);
+      const en = [hoy, archivoDe('ventana_cinta'), st.getPropertyValue('--ui-ventana_cinta').includes('boton_verde'), st.getPropertyValue('--caja1').trim(), archivoDe('ventana_marco')];
+      ponerTema(''); const st2 = getComputedStyle(document.documentElement);
+      return [en, [archivoDe('ventana_cinta'), st2.getPropertyValue('--ui-ventana_cinta').includes('ventana_cinta'), st2.getPropertyValue('--caja1').trim()]]; }""")
+    assert r[0] == ['prueba', 'imagenes/temas/../boton_verde.webp', True, '#ff00ff', 'imagenes/ventana_marco.webp'], r
+    assert r[1] == ['imagenes/ventana_cinta.webp', True, '#37c3b4'], r
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
     ('Retos de la semana, concurso de cocina y regalo de nivel', p_retos),
     ('Álbum de recuerdos: sobres, cromos y premio del grupo', p_album),
     ('Burbuja al unir: se revienta con diamantes o se va sola', p_pompa),
+    ('Línea gráfica: paleta y dibujos en tema.css; un tema de evento cambia solo lo suyo', p_tema),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
     ('500 jugadas al azar sin errores', p_azar),

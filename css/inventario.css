@@ -23,7 +23,7 @@
 #panel .invC.nuevo small{font-size:10px;line-height:1.05;font-weight:700;color:#bff4ec;text-align:center}
 #panel .compraEsp{display:flex;align-items:center;gap:2px;padding:2px 7px 2px 4px;border:2px solid #fff;border-radius:10px;background:linear-gradient(#6ab7ff,#2a7fe0);color:#fff;font-family:inherit;font-weight:700;font-size:13px;box-shadow:0 2px 0 #1b5a9e;cursor:pointer}
 #panel .compraEsp .pic{width:15px;height:15px;font-size:12px}
-#panel .compraEsp.seguro{background:linear-gradient(#5fd85f,#2fae2f);box-shadow:0 2px 0 #1f7a1f;animation:late .5s infinite alternate}
+#panel .compraEsp.seguro{background:var(--g-verde);box-shadow:0 2px 0 #1f7a1f;animation:late .5s infinite alternate}
 @keyframes mano{to{transform:translate(-5px,-8px)}}
 /* v3.33: «Espacio nuevo» se toca en toda su casilla, no solo en el botoncito del precio */
 #panel .compraEsp{position:relative}

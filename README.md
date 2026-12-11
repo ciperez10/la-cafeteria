@@ -47,6 +47,14 @@ En `config.js`, dentro de `CADENAS`, cada comida es `['Nombre', 'emoji']`. Cámb
 
 Lo que no tiene dibujo se ve con su emoji.
 
+### Colores del juego y vestirlo para un evento (línea gráfica)
+- **Colores:** están en `css/tema.css`, cada uno con su uso (verde = acción, oro = premio, turquesa = ver, coral = cuidado, morado = diamantes). Si cambias uno ahí, cambia en todo el juego.
+- **Un evento** (Carnaval, verano…) cambia solo unas piezas del juego. La guía completa está en `taller/linea_grafica/LINEA_GRAFICA.md`:
+  1. Haz las piezas en ChatGPT con `taller/linea_grafica/evento.zip`.
+  2. Corre `python herramientas/dibujos.py --tema carnaval ventana_cinta.png toldo.png …`.
+  3. En `config.js`, agrega en `TEMAS` el evento con sus fechas.
+  4. Para verlo antes de tiempo, abre el juego con `?tema=carnaval` al final de la dirección.
+
 ### Los íconos de los botones y avisos
 Son `imagenes/icono_<nombre>` (martillo, mano, ladrillos, sofá, escoba, papelera, gota, llave, candado, nube, lápiz…). La lista con su emoji de respaldo está en `ICONOS`, en `js/base.js`. Para cambiar uno, reemplaza su dibujo (mismo nombre) y corre `python herramientas/dibujos.py`. Para uno nuevo: agrégalo a `ICONOS` y úsalo con `icono('nombre')` (en un texto, `iconoT('nombre')`).
 

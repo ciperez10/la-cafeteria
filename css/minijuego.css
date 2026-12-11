@@ -24,7 +24,7 @@
 #panel .mCadena.conchas .pic{width:24px;height:24px;font-size:18px}
 #panel .mCadena .perlaYa{width:auto;padding:0 10px;font-size:13px;font-weight:700;color:#e2457a}
 /* Libro de tesoros y multiplicador */
-#panel .mLibroB{position:relative;border:2px solid #fff;border-radius:12px;background:linear-gradient(#7be36a,#3fae2b);color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:3px 9px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d}
+#panel .mLibroB{position:relative;border:2px solid #fff;border-radius:12px;background:var(--g-verde);color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:3px 9px;cursor:pointer;box-shadow:0 2px 0 var(--verdeS)}
 #panel .mLibroB i{position:absolute;right:-7px;top:-8px;width:18px;height:18px;border-radius:50%;background:var(--coral);border:2px solid #fff;font-style:normal;font-size:11px;line-height:14px;animation:late .8s infinite alternate}
 #panel .mMulti{flex:0 0 auto;border:2px solid #fff;border-radius:12px;background:linear-gradient(#ffb64d,#f27c1f);color:#fff;font-family:inherit;font-weight:700;font-size:16px;padding:4px 9px;cursor:pointer;box-shadow:0 2px 0 #a6500f;-webkit-text-stroke:1px #a6500f;paint-order:stroke fill}
 #panel .libro h3{margin:10px 0 4px;font-size:15px;color:#0e5866;text-align:left}
@@ -34,14 +34,14 @@
 #panel .lItem.no>.pic{filter:brightness(0) opacity(.2)}
 #panel .lItem small{font-size:10px;line-height:1.1;font-weight:700;color:#0e5866;min-height:22px;display:flex;align-items:center;text-align:center}
 #panel .lItem .cobrar,#panel .lItem .lPremio{display:flex;align-items:center;gap:2px;font-family:inherit;font-weight:700;font-size:12px;border-radius:10px;padding:2px 6px}
-#panel .lItem .cobrar{border:2px solid #fff;background:linear-gradient(#86e466,#3fae2b);color:#fff;cursor:pointer;box-shadow:0 2px 0 #2b7a1d}
+#panel .lItem .cobrar{border:2px solid #fff;background:var(--g-verde);color:#fff;cursor:pointer;box-shadow:0 2px 0 var(--verdeS)}
 #panel .lItem .lPremio{color:#7a8f95;opacity:.8}
 #panel .lItem .cobrar .pic,#panel .lItem .lPremio .pic{width:16px;height:16px;font-size:13px}
 #panel .lItem .hecho{color:#3fae2b;font-size:18px;font-weight:700}
 #mTab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px;background:linear-gradient(#2fb4c6,#17808f);border-radius:16px;box-shadow:inset 0 2px 0 #7fe0ea,0 4px 0 #0e5866;touch-action:none;user-select:none;-webkit-user-select:none}
 .mc{position:relative;aspect-ratio:1;border-radius:9px;background:#ffffff40;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
 .mc .pic{width:88%;height:88%;filter:drop-shadow(1px 2px 1px #0005)}
-.mc.arena{background:url(../imagenes/casilla_arena.webp) center/100% 100%;cursor:default}
+.mc.arena{background:var(--ui-casilla_arena) center/100% 100%;cursor:default}
 .mc.gen{background:#fff8d8;box-shadow:inset 0 0 0 2px #ffd86b}
 .mc.gen b{position:absolute;right:-3px;bottom:-3px;min-width:20px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:11px;line-height:14px;text-align:center;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:1px}
 .mc.gen b .pic{width:12px;height:12px;font-size:10px;vertical-align:0}   /* v3.27: el número de la reserva se salía de su globito, debajo */
@@ -49,7 +49,7 @@
    Antes el brillo, el amarillo de lo especial y el rosado de las conchas eran el piso y viajaban con la pieza: parecía que se movía el piso */
 .mc.casi .pic{filter:drop-shadow(0 0 4px #ffe066) drop-shadow(0 0 7px #ffd84a) drop-shadow(1px 2px 1px #0005)}  /* a un paso de la llave */
 /* Medio enterrada: se ve, pero con arena encima; se libera llevándole una igual */
-.mc.atr{background:url(../imagenes/casilla_poca_arena.webp) center/100% 100%}
+.mc.atr{background:var(--ui-casilla_poca_arena) center/100% 100%}
 .mc.atr .pic{filter:saturate(.55) brightness(.9) drop-shadow(1px 2px 1px #0005)}
 .mc.atr::after{content:"";position:absolute;left:6%;right:6%;bottom:4%;height:38%;border-radius:40% 40% 30% 30%;background:linear-gradient(#f4d79bdd,#e2b86bee);pointer-events:none}
 .mc.esp::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fffcf0c0 0,#fff7e2a0 40%,#fff0cc70 70%,#fff6e0a8 100%);box-shadow:inset 0 0 0 2px #ffffffb8,inset 0 0 9px #ffffffa0,0 1px 3px #00000026;pointer-events:none}
@@ -64,7 +64,7 @@
    ventana ya no cabía); en pantallas angostas, letra un poquito más chica */
 #panel .mInfo{height:3.75em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 @media (max-width:360px){#panel .mInfo{font-size:11px}}
-#panel .mComprar{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;line-height:1.1;border:2px solid #fff;border-radius:12px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:5px 8px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d}
+#panel .mComprar{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;line-height:1.1;border:2px solid #fff;border-radius:12px;background:var(--g-verde);color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:5px 8px;cursor:pointer;box-shadow:0 2px 0 var(--verdeS)}
 #panel .mComprar .pic{width:15px;height:15px;font-size:12px;vertical-align:-2px}
 #panel .mini .nota{margin-top:8px;font-size:12px;color:#0e5866}
 #panel .mFin{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0;font-weight:600;font-size:14px;color:#0e5866}

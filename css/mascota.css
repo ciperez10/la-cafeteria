@@ -77,13 +77,13 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .barraP .ico{font-size:16px;text-align:center}.barraP .ico .pic{width:20px;height:20px;font-size:16px}
 .barraP .tubo{height:12px;border-radius:6px;background:#0001;box-shadow:inset 0 1px 2px #0002;overflow:hidden}
 .barraP .tubo i{display:block;height:100%;border-radius:6px;transition:width .4s}
-.barraP.comida .tubo i{background:linear-gradient(#ffcf70,#f0a020)}
+.barraP.comida .tubo i{background:var(--g-oro)}
 .barraP.higiene .tubo i{background:linear-gradient(#a6e6ff,#3ab3e8)}
 .barraP.feliz .tubo i{background:linear-gradient(#ff9fb3,#ff5d7a)}
 .barraP.bajo{color:#c0392b}.barraP.bajo .tubo{animation:late .7s infinite alternate}
 .barraP small{font-size:11px;text-align:right;opacity:.8}
 .perroV.adopta p{margin:8px 12px;font-size:14px}
-.perroV .adoptar{display:inline-flex;align-items:center;gap:6px;margin:14px auto 2px;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:3px solid #fff;border-radius:16px;padding:9px 28px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
+.perroV .adoptar{display:inline-flex;align-items:center;gap:6px;margin:14px auto 2px;background:var(--g-verde);color:#fff;border:3px solid #fff;border-radius:16px;padding:9px 28px;font-size:20px;font-weight:700;box-shadow:0 4px 0 var(--verdeS);cursor:pointer}
 .perroV.adopta .adoptar{margin:10px auto 4px}
 
 /* La ventana nueva (v3.21, idea del dueño): su cuarto con ella en el centro, las tres barras arriba y abajo Comida, Higiene y Tienda.
@@ -91,7 +91,7 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 #panel .caja.hud{max-width:440px;padding:10px 10px 12px;background:linear-gradient(#fffaf2,#fff1de);border:5px solid #fff;border-image:none;border-radius:26px;filter:none;
   box-shadow:0 0 0 3px #f2b48f,0 8px 0 #d98d64,0 16px 30px #0006}
 #panel .hud h2{margin:-2px auto 6px;height:auto;min-width:0;line-height:normal;border:3px solid #fff;border-image:none;border-radius:16px;padding:4px 16px;filter:none;
-  background:linear-gradient(#ff9f80,#f2704e);box-shadow:0 3px 0 #c4502f;color:#fff;font-size:20px}
+  background:var(--g-coral);box-shadow:0 3px 0 #c4502f;color:#fff;font-size:20px}
 #panel .hud .cerrar{right:8px;top:8px;width:34px;height:34px}
 .hud .barrasP{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
 .hud .barraP{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto 12px;column-gap:4px;align-items:center;padding:4px 7px 6px;border-radius:14px;background:#fff;box-shadow:0 2px 0 #f0d9bf;font-size:12px}
@@ -103,7 +103,7 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 /* v3.36: el cuarto es el dibujo `fondo_cuarto_perrita` (pared, ventana a la playa, piso y alfombrita). .fondoC lo cubre como «cover»
    pegado abajo, así la ventana de la tarde/noche y el cuadro de la familia caen siempre en su sitio del dibujo */
 .cuarto{container-type:size;background:#f7e1c3}
-.cuarto>.fondoC{position:absolute;left:50%;bottom:0;width:max(100cqw,122.5cqh);aspect-ratio:1536/1254;translate:-50% 0;background:url(../imagenes/fondo_cuarto_perrita.webp) 0 0/100% 100%}
+.cuarto>.fondoC{position:absolute;left:50%;bottom:0;width:max(100cqw,122.5cqh);aspect-ratio:1536/1254;translate:-50% 0;background:var(--ui-fondo_cuarto_perrita) 0 0/100% 100%}
 .cuarto .ventanaC{position:absolute;left:12.4%;top:12.3%;width:23.6%;height:31.6%;border-radius:4px;opacity:0;transition:opacity .6s}
 .cuarto.tarde .ventanaC,.cuarto.noche .ventanaC{opacity:.85}
 .cuarto .perroFig{position:absolute;left:30%;width:40%;bottom:9%;height:68%;z-index:2;transition:translate .3s ease-out,scale .3s ease-out,filter .4s}
@@ -164,8 +164,8 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .hudCuerpo .plato i{position:absolute;right:-6px;top:-6px;padding:0 5px;border-radius:8px;background:#2a8ee0;color:#fff;font-size:11px;font-style:normal;line-height:16px}
 .hudCuerpo .vacio{font-size:13px;opacity:.85;margin:6px 10px}
 .hudCuerpo .pista.corta{margin:8px 0 4px;font-size:12px;opacity:.75}
-.hacerC{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:6px 20px 6px 10px;border:3px solid #fff;border-radius:18px;background:linear-gradient(#86e466,#3fae2b);
-  color:#fff;font:inherit;font-weight:700;font-size:18px;box-shadow:0 4px 0 #2b7a1d;cursor:pointer}
+.hacerC{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:6px 20px 6px 10px;border:3px solid #fff;border-radius:18px;background:var(--g-verde);
+  color:#fff;font:inherit;font-weight:700;font-size:18px;box-shadow:0 4px 0 var(--verdeS);cursor:pointer}
 .hacerC .pic{width:38px;height:38px;font-size:28px}
 .hacerC:active{translate:0 3px;box-shadow:0 1px 0 #2b7a1d}
 .accionesH{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
@@ -187,15 +187,15 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .artP .pic{width:60px;height:60px;font-size:44px}
 .artP b{font-size:13px;line-height:1.15;min-height:2.3em;display:flex;align-items:center}
 .compraP{min-width:92px;padding:5px 10px;border:2px solid #fff;border-radius:14px;font:inherit;font-size:14px;font-weight:700;color:#fff;cursor:pointer;
-  background:linear-gradient(#86e466,#3fae2b);box-shadow:0 3px 0 #2b7a1d;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+  background:var(--g-verde);box-shadow:0 3px 0 var(--verdeS);display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .compraP .pic{width:22px;height:22px;font-size:18px}
 .compraP:active{translate:0 2px;box-shadow:none}
 /* La cocina: el tablerito celeste del minijuego, con su casilla de 6 */
 #pTab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px;background:linear-gradient(#ffcf9e,#e9995c);border-radius:16px;box-shadow:inset 0 2px 0 #ffe6c8,0 4px 0 #b86a35;touch-action:none;user-select:none;-webkit-user-select:none}
 #panel .cocinaP{background:linear-gradient(#fffaf2,#ffe9cf);border-color:#e9995c;box-shadow:0 6px 0 #b86a35,0 14px 30px #0006}
-#panel .cocinaP h2{background:linear-gradient(#ff9f80,#f2704e);box-shadow:0 3px 0 #c4502f}
+#panel .cocinaP h2{background:var(--g-coral);box-shadow:0 3px 0 #c4502f}
 #panel .cocinaP .mObj b{color:#c4502f}
-.volverC{flex:0 0 auto;padding:5px 12px;border:2px solid #fff;border-radius:14px;background:linear-gradient(#ff9f80,#f2704e);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 0 #c4502f}
+.volverC{flex:0 0 auto;padding:5px 12px;border:2px solid #fff;border-radius:14px;background:var(--g-coral);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 0 #c4502f}
 @media (prefers-reduced-motion:reduce){.perroFig,.perroFig.triste,.perroFig.juega,#perroBtn.alerta,.regaloC,.popoP .mosca,.cuarto .zzz,.cuarto .zzz b,.burbujasC i{animation:none}}
 
 /* v3.26 (pedido del dueño: «mejora aún más»): más vida en su cuarto y en su cocina */
@@ -286,7 +286,7 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .retratoP .pic img{object-fit:cover;object-position:50% 12%}
 .retratoP.abre{scale:1.15;box-shadow:inset 0 0 0 3px #fff,0 0 0 4px #ffd84a}
 .mObj .hambreC{display:block;height:7px;margin-top:4px;border-radius:4px;background:#0001;overflow:hidden}
-.mObj .hambreC i{display:block;height:100%;border-radius:4px;background:linear-gradient(#ffcf70,#f0a020);transition:width .4s}
+.mObj .hambreC i{display:block;height:100%;border-radius:4px;background:var(--g-oro);transition:width .4s}
 /* La pista de la cocina (dos iguales se mueven) y lo nuevo en la cadena los hace pistaYa() y pSoltar() con el.animate() */
 @media (prefers-reduced-motion:reduce){.chispaP,.pistaC,.manoP{display:none}
   .globoP,.cuarto .perroFig.sacudeP,.cuarto .perroFig .pic,.tinaC .patoC,.hud .barraP.sube .tubo i,.hud .barraP.sube .ico,.rachaC.sube,.cuarto .popoP{animation:none}}

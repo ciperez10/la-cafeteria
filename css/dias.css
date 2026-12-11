@@ -13,14 +13,14 @@
 #panel .meta .barraR b{line-height:20px;font-size:13px;-webkit-text-stroke:2.5px #9a5c31}
 #panel .meta .premioM{display:flex;align-items:center;justify-content:center;gap:2px;min-width:74px;height:50px;box-sizing:border-box;padding:0 6px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #f1e2cc;font-size:19px;font-weight:800;color:var(--tinta);flex:0 0 auto}
 #panel .meta .premioM .pic{width:32px;height:32px;font-size:24px;filter:drop-shadow(1px 2px 1px #0003)}
-#panel .meta .cobrar{flex:0 0 auto;min-width:74px;height:46px;border:3px solid #fff;border-radius:14px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-weight:800;font-size:16px;padding:0 8px;cursor:pointer;box-shadow:0 3px 0 #2b7a1d;animation:late .8s infinite alternate}
+#panel .meta .cobrar{flex:0 0 auto;min-width:74px;height:46px;border:3px solid #fff;border-radius:14px;background:var(--g-verde);color:#fff;font-weight:800;font-size:16px;padding:0 8px;cursor:pointer;box-shadow:0 3px 0 var(--verdeS);animation:late .8s infinite alternate}
 #panel .meta .hecho{flex:0 0 auto;min-width:74px;text-align:center;color:#3fae2b;font-size:28px;font-weight:700}
 #panel .meta.cobrada{opacity:.55}
 #panel .cofreMetas{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 10px 10px 8px;border:3px solid #5fd0c3;border-radius:20px;background:linear-gradient(#fffaf0,#fff1dc);box-shadow:0 3px 0 #2fa597;text-align:left;font-size:14px;font-weight:700;line-height:1.3;color:#7a3b22}
 #panel .cofreMetas>.pic{width:70px;height:70px;font-size:50px;flex:0 0 auto;filter:drop-shadow(0 3px 3px #0003)}
 #panel .cofreMetas div{flex:1 1 auto;min-width:0}
-#panel .cofreMetas b{display:table;margin-bottom:4px;padding:2px 12px;border:2px solid #fff;border-radius:12px;background:linear-gradient(#37c3b4,#1d8f84);color:#fff;font-size:16px;box-shadow:0 2px 0 #157a71}
-#panel .cofreMetas .cobrar{flex:0 0 auto;border:3px solid #fff;border-radius:14px;background:linear-gradient(#ffd86b,#f5a623);color:#fff;-webkit-text-stroke:2.5px #a0560f;paint-order:stroke fill;font-weight:700;font-size:16px;padding:7px 14px;cursor:pointer;box-shadow:0 3px 0 #b9741a;animation:late .8s infinite alternate}
+#panel .cofreMetas b{display:table;margin-bottom:4px;padding:2px 12px;border:2px solid #fff;border-radius:12px;background:var(--g-caja);color:#fff;font-size:16px;box-shadow:0 2px 0 #157a71}
+#panel .cofreMetas .cobrar{flex:0 0 auto;border:3px solid #fff;border-radius:14px;background:var(--g-oro);color:#fff;-webkit-text-stroke:2.5px #a0560f;paint-order:stroke fill;font-weight:700;font-size:16px;padding:7px 14px;cursor:pointer;box-shadow:0 3px 0 #b9741a;animation:late .8s infinite alternate}
 #panel .cofreMetas.no .cobrar{display:none}
 /* Regalo por entrar cada día seguido */
 #panel .racha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
@@ -78,12 +78,12 @@
    el regalo y «¡Tócalo!» (botón verde) más grandes */
 #panel .dRacha{padding:0 0 6px;overflow:hidden;border:2px solid #fff;gap:3px}
 #panel .dRacha .dN{display:block;width:100%;padding:3px 0;background:linear-gradient(#5ee0d0,#1fae9f);color:#fff;font-size:13px;text-shadow:0 1px 0 #0b6b62}
-#panel .dRacha.hoy .dN{background:linear-gradient(#ffd86b,#f5a623);text-shadow:0 1px 0 #9a5c0f}
+#panel .dRacha.hoy .dN{background:var(--g-oro);text-shadow:0 1px 0 #9a5c0f}
 #panel .dRacha.d7{background:linear-gradient(#f6ebff,#e7d2ff);border-color:#fff}
 #panel .dRacha.d7 .dN{background:linear-gradient(#c79bff,#9b5be8);text-shadow:0 1px 0 #5a2a9a}
 #panel .dRacha.ya::after{top:22px}
-#panel .regaloHoy .cajaR b{margin-top:6px;padding:4px 26px;border:3px solid #fff;border-radius:22px;background:linear-gradient(#86e466,#3fae2b);box-shadow:0 4px 0 #2b7a1d;
-  color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 #2b7a1d;font-size:20px}
+#panel .regaloHoy .cajaR b{margin-top:6px;padding:4px 26px;border:3px solid #fff;border-radius:22px;background:var(--g-verde);box-shadow:0 4px 0 var(--verdeS);
+  color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 var(--verdeS);font-size:20px}
 #panel .regaloHoy{height:140px}   /* con el botón «¡Tócalo!» debajo del regalo */
 @media (min-height:700px){
   #panel .regaloHoy{height:180px;margin-bottom:10px}

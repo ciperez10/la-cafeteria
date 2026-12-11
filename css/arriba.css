@@ -1,39 +1,39 @@
 /* La Cafetería · arriba: escena del mar, foto, barra de recursos, tienda, carita de reseñas y turbo, vuelos, ronda nueva, tarjetas de eventos, mostrador y la columna de regalos/libreta. */
 /* Escena de arriba: toldo, cielo, mar y mostrador */
 #escena{position:relative;z-index:2;flex:0 0 auto;padding:28px 8px 24px;
-  background:url(../imagenes/fondo_marina.webp) center top/cover,
+  background:var(--ui-fondo_marina) center top/cover,
   linear-gradient(#86d9f0 0%,#c8f2fb 46%,#3cc0d2 46%,#2aa5bb 62%,#f7e2bb 62%)}
 /* Toldo marinero (dibujo del kit Casa de Campo): un tramo de 4 ondas que se repite de lado a lado */
-#escena::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:url(../imagenes/toldo.webp) 0 0/auto 100% repeat-x;filter:drop-shadow(0 2px 2px #0003)}
+#escena::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:var(--ui-toldo) 0 0/auto 100% repeat-x;filter:drop-shadow(0 2px 2px #0003)}
 #escena::after{display:none}
 #barra{position:relative;z-index:2;display:flex;align-items:center;gap:6px;margin-top:-4px}
 @property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
 /* Foto en un ojo de buey de latón (el aro va encima de la foto; el color de «Marco» queda de fondo de la foto) */
 #avatar{--marco:#8fb8ff;position:relative;width:52px;height:52px;padding:6px;border-radius:50%;font-size:32px;flex:0 0 auto;filter:drop-shadow(0 3px 2px #0004)}
 #avatar .pic{border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,var(--marco))}
-#avatar::after{content:"";position:absolute;inset:0;background:url(../imagenes/marco_foto.webp) center/100% 100%;filter:var(--marcoF,none);pointer-events:none}
+#avatar::after{content:"";position:absolute;inset:0;background:var(--ui-marco_foto) center/100% 100%;filter:var(--marcoF,none);pointer-events:none}
 #estrellaNivel{position:absolute;left:-11px;bottom:-11px;width:30px;height:30px;filter:drop-shadow(0 2px 1px #0004);z-index:2}
 #estrellaNivel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #nivel{position:absolute;inset:3px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;-webkit-text-stroke:3px #1c4f9c;paint-order:stroke fill}
-.pill{display:flex;align-items:center;gap:4px;border:solid transparent;border-width:0 8px 0 6px;border-image:url(../imagenes/barra_capsula.webp) 0 57 fill / 0 19px stretch;padding:0;font-weight:700;font-size:17px;flex:1 1 0;min-width:0;height:38px}
+.pill{display:flex;align-items:center;gap:4px;border:solid transparent;border-width:0 8px 0 6px;border-image:var(--ui-barra_capsula) 0 57 fill / 0 19px stretch;padding:0;font-weight:700;font-size:17px;flex:1 1 0;min-width:0;height:38px}
 .pill .ico{width:28px;height:28px;font-size:22px;flex:0 0 auto;filter:drop-shadow(0 2px 1px #0003)}
 .pill small{display:block;font-size:10px;color:#d88400;font-weight:600;margin-top:-3px}
-.pill .mas{margin-left:auto;background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;font-weight:700;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 #2b7a1d;padding:0}
+.pill .mas{margin-left:auto;background:var(--g-verde);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;font-weight:700;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 var(--verdeS);padding:0}
 #avatar{cursor:pointer}
 /* Tienda (carrito) en la esquina y, debajo, el medidor de caritas (reseñas de los clientes) */
-#tienda{background:url(../imagenes/boton_tienda.webp) center/100% 100%;border:0;border-radius:12px;width:42px;height:42px;font-size:24px;cursor:pointer;flex:0 0 auto;padding:7px;filter:drop-shadow(0 2px 2px #0003)}
+#tienda{background:var(--ui-boton_tienda) center/100% 100%;border:0;border-radius:12px;width:42px;height:42px;font-size:24px;cursor:pointer;flex:0 0 auto;padding:7px;filter:drop-shadow(0 2px 2px #0003)}
 /* Botones redondos arriba: a la izquierda la hora feliz; a la derecha caritas del nivel y turbo */
 #filaNivel{position:relative;z-index:3;height:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 2px 0 30px}
 #filaNivel .grupo{display:flex;align-items:flex-start;gap:5px}
 #app.cafe #filaNivel{pointer-events:auto}
-.redondo{position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:50%;border:0;background:url(../imagenes/boton_redondo.webp) center/100% 100%;filter:drop-shadow(0 2px 2px #0004);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.redondo{position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:50%;border:0;background:var(--ui-boton_redondo) center/100% 100%;filter:drop-shadow(0 2px 2px #0004);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
 .redondo .ico{width:23px;height:23px;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 1px #0004)}
 .redondo>b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:30px;padding:0 4px;border-radius:7px;background:#1d2b37d9;color:#fff;font-size:10.5px;font-weight:700;line-height:14px;text-align:center;white-space:nowrap}
 #nivelBtn.sube{animation:pillSalta .35s ease-out}
 .redondo.sube{animation:pillSalta .35s ease-out}
 #felizChip{display:none;cursor:default}
 #turboBtn.bloq{filter:grayscale(1);opacity:.8}
-#turboBtn.bloq::after{content:"";position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;background:url(../imagenes/icono_candado.webp) center/contain no-repeat}  /* v3.14: el candado 3D */
+#turboBtn.bloq::after{content:"";position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;background:var(--ui-icono_candado) center/contain no-repeat}  /* v3.14: el candado 3D */
 #felizChip.ver{display:flex}
 /* Ronda de reseñas en la carita: en súper, naranja y brillando; llena, salta para que la cobres; antes del nivel 3, apagada */
 #nivelBtn.super{animation:brillaSuper 1.6s ease-in-out infinite}
@@ -93,9 +93,9 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 #app:not(.cafe) #eventos{transform:translateX(calc(var(--corre, 0) * -1px))}
 #app.cafe #eventos{left:auto;right:2px;top:54px;bottom:auto;flex-direction:column;gap:8px;pointer-events:auto;--h:77.5px}
 .tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:432/540;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
-#tarjMetas{background-image:url(../imagenes/tarjeta_metas.webp)}
-#tarjMini{background-image:url(../imagenes/tarjeta_tesoros.webp)}
-#tarjPase{background-image:url(../imagenes/tarjeta_pase.webp)}
+#tarjMetas{background-image:var(--ui-tarjeta_metas)}
+#tarjMini{background-image:var(--ui-tarjeta_tesoros)}
+#tarjPase{background-image:var(--ui-tarjeta_pase)}
 .tarjeta .tiempo{position:absolute;left:10.65%;width:78.7%;top:77.8%;height:13.5%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--h) * .136);font-weight:700;line-height:1;-webkit-text-stroke:2.5px #0006;paint-order:stroke fill;white-space:nowrap}
 .tarjeta .cuenta{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 #tarjMetas .cuenta{background:#f0a020}
@@ -105,14 +105,14 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 .tarjeta.bloq{filter:grayscale(1) drop-shadow(0 3px 2px #0004);opacity:.85}
 .tarjeta.sube{animation:pillSalta .35s ease-out}
 /* Turbo de los generadores: cuadradito como un botón, x1 gris, x2 azul, x4 naranja */
-#turboBtn{display:block;position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:50%;border:0;background:url(../imagenes/boton_redondo.webp) center/100% 100%;filter:drop-shadow(0 2px 2px #0004);cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;color:#fff;-webkit-text-stroke:3px #0005;paint-order:stroke fill}
+#turboBtn{display:block;position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:50%;border:0;background:var(--ui-boton_redondo) center/100% 100%;filter:drop-shadow(0 2px 2px #0004);cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;color:#fff;-webkit-text-stroke:3px #0005;paint-order:stroke fill}
 #turboBtn.x2{box-shadow:0 0 0 2px #5fd0ff,0 0 10px 2px #5fd0ffaa}
 #turboBtn.x4{box-shadow:0 0 0 2px #ff9a5a,0 0 10px 3px #ffb21fcc}
 /* ¡Combo! cuando se une rápido una vez tras otra */
 .combo{position:fixed;z-index:57;pointer-events:none;white-space:nowrap;font-weight:700;font-size:calc(22px * var(--esc,1));color:#fff;-webkit-text-stroke:calc(5px * var(--esc,1)) #e0452f;paint-order:stroke fill;animation:combo .95s ease-out forwards}
 @keyframes combo{0%{transform:translate(-50%,-30%) scale(.4);opacity:0}18%{transform:translate(-50%,-75%) scale(1.15);opacity:1}30%{transform:translate(-50%,-80%) scale(1)}100%{transform:translate(-50%,-170%);opacity:0}}
 /* Mostrador de yate (dibujo del kit): un tramo de madera, latón y cuerda que se repite de lado a lado */
-#mostrador{position:absolute;left:0;right:0;bottom:-7px;height:40px;background:url(../imagenes/mostrador_teca.webp) 0 0/auto 100% repeat-x;filter:drop-shadow(0 3px 3px #0003);pointer-events:none}
+#mostrador{position:absolute;left:0;right:0;bottom:-7px;height:40px;background:var(--ui-mostrador_teca) 0 0/auto 100% repeat-x;filter:drop-shadow(0 3px 3px #0003);pointer-events:none}
 @keyframes flota{to{transform:translateY(-10px) rotate(6deg)}}
 /* Arriba, a la izquierda de los eventos: regalos (con flecha hacia abajo) y libreta de tareas (si ya alcanza para una).
    Cada uno aparece solo cuando hay algo; si están los dos, uno encima del otro. Cada toque a los regalos pone uno en el tablero */

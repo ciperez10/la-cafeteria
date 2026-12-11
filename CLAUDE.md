@@ -9,6 +9,11 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
 - **No romper las partidas guardadas.** La partida vive en `localStorage` con la clave `cafeteria_v2` (constante `GUARDADO`) y lleva su número de formato (`S.formato`). Si cambia cómo se guarda algo en `S`: sube `FORMATO_PARTIDA` en `js/base.js` y agrega al final de `leerPartida()` (`js/partida.js`) el paso `if (g.formato < N) { … }` que pasa lo viejo a lo nuevo.
 - **Sube el número de versión en cada cambio que se publique.** Es la constante `VERSION` al principio de `config.js` y se ve en el perfil. Antes de elegir el número, revisa cuál tiene `main`: nunca se repite uno.
 - **Pantallas con esquinas curvas (iPhone, iPad).** El juego usa `viewport-fit=cover`: todo lo que va pegado abajo o a los lados debe dejar libre `env(safe-area-inset-*)`.
+- **Línea gráfica (v3.47).** Los colores y los dibujos de los `css/` salen de `css/tema.css`:
+  - colores por lo que significan: `var(--g-verde)` acción, `--g-oro` premio, `--g-turq` ver o abrir, `--g-coral` cuidado, `--g-morado` diamantes, `--g-caja` fondo de listas;
+  - dibujos con `var(--ui-<archivo>)`.
+  
+  No escribas un color de botón ni una ruta de `imagenes/` en otro css (lo revisa `p_tema`). Un evento (`TEMAS` en `config.js`, `js/tema.js`) cambia los dibujos que trae en `imagenes/temas/<evento>/` y los colores que pida. Guía: `taller/linea_grafica/LINEA_GRAFICA.md`.
 - **Cuidado con los "glitches".** Al dueño no le gustan los parpadeos ni las cosas que saltan. Para redibujar listas (clientes, tablero, minijuego) usa `parchar()`, que cambia solo lo que cambió. No reemplaces todo con `innerHTML`.
 
 ## Cómo está hecho
@@ -56,7 +61,8 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 **`js/`** (en el orden en que se cargan)
 | Archivo | Qué tiene |
 |---|---|
-| `base.js` | Atajos (`$`), `S`, `GUARDADO`, `FORMATO_PARTIDA`, `pic()`, `xpIco()`, sonidos (`SON`), `parchar()` |
+| `base.js` | Atajos (`$`), `S`, `GUARDADO`, `FORMATO_PARTIDA`, `pic()`, `archivoDe()` (mira primero el tema puesto), `xpIco()`, sonidos (`SON`), `parchar()` |
+| `tema.js` | Temas de eventos (v3.47): `temaDeHoy()` (fechas de `TEMAS` o `?tema=`), `ponerTema()` (dibujos de `DIBUJOS_TEMA` y colores) |
 | `sentidos.js` | Lo que se siente (v3.22): vibración (`vibrar()`; la piden los sonidos de `SON`, ver `VIBRA`), música de fondo (`MUSICA`) y ventanas que entran con rebote |
 | `partida.js` | Estado nuevo, `AVATARES`, `MARCOS`, `guardar()`, `leerPartida()` (migraciones), `cargar()`, energía, `nuevoPedido()` |
 | `clientes.js` | Fila de clientes (quién llega, servir, ordenar), caja de regalos, libreta (`#colIzq`), `medirEventos()` |
@@ -84,6 +90,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 **`css/`** (en el orden en que se cargan)
 | Archivo | Qué tiene |
 |---|---|
+| `tema.css` | La línea gráfica: paleta por significado, degradados, tamaños de letra y las piezas dibujadas `--ui-…` (un evento las cambia) |
 | `base.css` | Colores (`:root`), `#app`, fondo de los lados, `.pic` (dibujo o emoji), burbuja de energía, globo del cofre |
 | `arriba.css` | Mar, foto, barra de recursos, carita y turbo, vuelos, anuncio de ronda nueva |
 | `clientes.css` | Fila de clientes, bandejas, pedidos especiales, prisa, ventana de reseñas. **Medidas «Teléfono:» e «iPad:»** |

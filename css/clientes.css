@@ -44,7 +44,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente.especial .bandeja{filter:drop-shadow(0 0 5px #7fd8ff) drop-shadow(0 3px 2px #0003)}
 .cliente .chip .pic{width:17px;height:17px;font-size:14px;flex:0 0 auto;-webkit-text-stroke:0;filter:drop-shadow(0 1px 1px #0005)}
 .cliente .nom{position:absolute;left:3px;bottom:41px;z-index:2;font-size:10px;font-weight:600;color:#fff;background:var(--mar);border:2px solid #fff;border-radius:9px;padding:0 6px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
-.cliente .bandeja{position:absolute;left:0;right:0;bottom:0;height:42px;border:11px solid transparent;border-image:url(../imagenes/bandeja.webp) 40 fill / 11px stretch;filter:drop-shadow(0 3px 2px #0003);display:flex;align-items:flex-end;justify-content:center;gap:1px;z-index:1}
+.cliente .bandeja{position:absolute;left:0;right:0;bottom:0;height:42px;border:11px solid transparent;border-image:var(--ui-bandeja) 40 fill / 11px stretch;filter:drop-shadow(0 3px 2px #0003);display:flex;align-items:flex-end;justify-content:center;gap:1px;z-index:1}
 /* Gotas para Tesoros de la marea: bolita en la esquina de abajo a la izquierda de la bandeja (no se suma a los chips, que no caben) */
 .cliente .gotaB{position:absolute;left:-15px;bottom:-10px;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#d9f4ff 45%,#8fd3f0);border:1.5px solid #fff;box-shadow:0 2px 3px #0004,inset 0 -2px 3px #1aa6d855;z-index:3;pointer-events:none}
 .cliente .gotaB .pic{width:15px;height:15px;font-size:12px;-webkit-text-stroke:0}
@@ -76,15 +76,15 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 #panel .resenas .superR .pic{width:30px;height:30px;font-size:24px;flex:0 0 auto}
 #panel .resenas .superR b{display:block;font-size:14px}
 #panel .resenas .premioR{margin:0 6px 10px;font-size:14px}
-#panel .resenas .cobrar{border:3px solid #fff;border-radius:14px;background:linear-gradient(#ffd86b,#f5a623);color:#fff;-webkit-text-stroke:2.5px #a0560f;paint-order:stroke fill;font-family:inherit;font-weight:700;font-size:18px;padding:8px 28px;cursor:pointer;box-shadow:0 3px 0 #b9741a;animation:late .8s infinite alternate}
+#panel .resenas .cobrar{border:3px solid #fff;border-radius:14px;background:var(--g-oro);color:#fff;-webkit-text-stroke:2.5px #a0560f;paint-order:stroke fill;font-family:inherit;font-weight:700;font-size:18px;padding:8px 28px;cursor:pointer;box-shadow:0 3px 0 #b9741a;animation:late .8s infinite alternate}
 #panel .resenas .lGrid{margin:8px 4px 4px}
 /* Como máximo 3 comidas por pedido: cada una ocupa un tercio de la bandeja (casi sin espacio entre ellas) y se para
    encima, un poco más grande que su lugar. Con 1 o 2 se ven del mismo tamaño que con 3 */
 .cliente{container-type:inline-size;--obj:60px}
 .cliente .obj{--tam:min(var(--obj), calc((100cqw - 24px) / 3));position:relative;flex:0 0 auto;width:var(--tam);height:var(--tam);margin-bottom:-5px;font-size:calc(var(--tam) * .75);cursor:pointer}
 .cliente .obj .pic{filter:drop-shadow(2px 4px 2px #00000073);transform:scale(1.14);transform-origin:50% 90%}
-.cliente .obj.ok::after,.celda.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:linear-gradient(#5fd85f,#2fae2f);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 0 #0003}
-.cliente .servir{position:absolute;left:50%;translate:-50% 0;bottom:50px;z-index:3;transform-origin:50% 50%;background:linear-gradient(#ff8a72,var(--coral));color:#fff;border:2px solid #fff;border-radius:14px;padding:5px 14px;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 3px 0 #c9432f;animation:late .8s infinite alternate;white-space:nowrap}
+.cliente .obj.ok::after,.celda.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:var(--g-verde);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 0 #0003}
+.cliente .servir{position:absolute;left:50%;translate:-50% 0;bottom:50px;z-index:3;transform-origin:50% 50%;background:var(--g-coral);color:#fff;border:2px solid #fff;border-radius:14px;padding:5px 14px;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 3px 0 #c9432f;animation:late .8s infinite alternate;white-space:nowrap}
 /* Puesto vacío mientras llega el siguiente: una silueta suave que respira y un letrero en la bandeja */
 .cliente.vacio .cara .pic img{filter:brightness(0) invert(1) drop-shadow(0 0 3px #4f9fc4);opacity:.8}
 .cliente.vacio .cara{animation:espera 1.6s ease-in-out infinite alternate}

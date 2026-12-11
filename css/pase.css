@@ -5,7 +5,7 @@
 #panel .pase .paradaN.cobrado{opacity:.55}
 #panel .pase .paradaN.grande{background:#fff2c4}
 #panel .pase .paradaN.grande.listo{background:#eaffdf}
-#panel .pase .cobrar{flex:0 0 auto;border:2px solid #fff;border-radius:12px;background:linear-gradient(#86e466,#3fae2b);color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 0 #2b7a1d;animation:late .8s infinite alternate}
+#panel .pase .cobrar{flex:0 0 auto;border:2px solid #fff;border-radius:12px;background:var(--g-verde);color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 0 var(--verdeS);animation:late .8s infinite alternate}
 #panel .pase .hecho{flex:0 0 auto;color:#3fae2b;font-size:22px;font-weight:700}
 #panel .pase .candado{flex:0 0 auto;font-size:18px;opacity:.6}
 #panel .pase .candado .pic{width:22px;height:22px}  /* v3.14: el candado 3D */

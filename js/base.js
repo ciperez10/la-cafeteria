@@ -11,7 +11,9 @@ let S;
 
 // ---------- Imágenes con emoji de respaldo ----------
 // Qué dibujos hay lo dice DIBUJOS (dibujos.js): así no se prueba si existen y no parpadea el emoji
-const archivoDe = id => DIBUJOS[id] ? 'imagenes/' + DIBUJOS[id] : '';
+// Con un tema de evento puesto (js/tema.js), sus dibujos ganan a los de siempre
+let TEMA_PIEZAS = {};
+const archivoDe = id => TEMA_PIEZAS[id] ? 'imagenes/temas/' + TEMA_PIEZAS[id] : DIBUJOS[id] ? 'imagenes/' + DIBUJOS[id] : '';
 function pic(id, emo, cls = '') {
   // La energía siempre se ve igual: el rayo con su número dentro de una burbuja dorada
   if (/^energia_\d$/.test(id) && ESPECIALES[id]) return `<span class="pic burbujaE ${cls}"><i>${pic('icono_energia', '⚡')}<b>${ESPECIALES[id].energia}</b></i></span>`;

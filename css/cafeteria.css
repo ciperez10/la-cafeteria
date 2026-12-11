@@ -17,7 +17,7 @@
 /* El mundo que se construye: un canvas del tamaño de la vista (js/cafeteria.js, OBRA) */
 #lienzo{position:absolute;left:0;top:0;display:block;touch-action:none}
 /* Botón de construir: abajo, en medio. Brinca hasta que se usa la primera vez */
-#construirBtn{position:relative;align-self:center;display:flex;align-items:center;gap:6px;height:54px;padding:0 18px 0 12px;border:0;border-radius:20px;background:url(../imagenes/boton_construir.webp) 0 0/100% 100% no-repeat;color:#fff;font-size:21px;font-weight:700;-webkit-text-stroke:1px #a84a14;paint-order:stroke fill;cursor:pointer}  /* v3.36: botón dibujado */
+#construirBtn{position:relative;align-self:center;display:flex;align-items:center;gap:6px;height:54px;padding:0 18px 0 12px;border:0;border-radius:20px;background:var(--ui-boton_construir) 0 0/100% 100% no-repeat;color:#fff;font-size:21px;font-weight:700;-webkit-text-stroke:1px #a84a14;paint-order:stroke fill;cursor:pointer}  /* v3.36: botón dibujado */
 #construirBtn span{font-size:26px;-webkit-text-stroke:0}
 #construirBtn .pic{flex:0 0 auto;width:38px;height:38px;filter:drop-shadow(0 2px 1px #0004)}  /* v3.14: el martillo 3D */
 #construirBtn:active{transform:translateY(2px)}
@@ -33,17 +33,17 @@
 #obraArriba .chip small{font-size:11px;margin-left:4px;color:#2e8a3e}
 #obraTarea{flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:2px solid #fff;border-radius:999px;padding:6px 11px;background:#fff8ecf2;font-size:14px;font-weight:600;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
 #obraTarea b{color:var(--coral)}
-#obraTarea.lista{background:linear-gradient(#7be36a,#3fae2b);color:#fff;font-weight:700;-webkit-text-stroke:.5px #1f6e14;animation:brinca .6s ease-in-out infinite alternate}
-#obraArriba .bolita{width:40px;height:40px;border:0;border-radius:50%;background:url(../imagenes/bolita.webp) 0 0/100% 100%;font-size:21px;font-weight:700;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
+#obraTarea.lista{background:var(--g-verde);color:#fff;font-weight:700;-webkit-text-stroke:.5px #1f6e14;animation:brinca .6s ease-in-out infinite alternate}
+#obraArriba .bolita{width:40px;height:40px;border:0;border-radius:50%;background:var(--ui-bolita) 0 0/100% 100%;font-size:21px;font-weight:700;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
 #obraArriba .bolita:disabled{opacity:.45}
-#obraArriba .bolita.listo{background:linear-gradient(#86e466,#3fae2b);color:#fff;border:2px solid #fff}
+#obraArriba .bolita.listo{background:var(--g-verde);color:#fff;border:2px solid #fff}
 /* v3.14: íconos 3D. La flecha de deshacer va dentro de la bolita; el ✓ verde ya es un botón dibujado (sin bolita detrás) */
 #obraArriba .bolita{display:flex;align-items:center;justify-content:center;padding:0}
 #obraArriba .bolita .pic{width:28px;height:28px}
 #obraArriba .bolita.listo{background:none;border:0;box-shadow:none}
 #obraArriba .bolita.listo .pic{width:46px;height:46px;flex:0 0 auto;filter:drop-shadow(0 2px 3px #0004)}
 /* Botón de las paredes (v3.08): a la izquierda, debajo de la fila de arriba (mirando y construyendo) */
-#paredesBtn{position:absolute;z-index:5;left:max(8px, env(safe-area-inset-left));top:calc(var(--bajoBarra,64px) + 52px);width:50px;height:50px;padding:8px;border:0;border-radius:50%;background:url(../imagenes/bolita.webp) 0 0/100% 100%;filter:drop-shadow(0 2px 3px #0003);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+#paredesBtn{position:absolute;z-index:5;left:max(8px, env(safe-area-inset-left));top:calc(var(--bajoBarra,64px) + 52px);width:50px;height:50px;padding:8px;border:0;border-radius:50%;background:var(--ui-bolita) 0 0/100% 100%;filter:drop-shadow(0 2px 3px #0003);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 #paredesBtn .pic{width:100%;height:100%;pointer-events:none}  /* v3.37: el cuartito de cada vista */
 #paredesBtn:active{scale:.92}
 html.tableta #paredesBtn{width:56px;height:56px}
@@ -66,7 +66,7 @@ html.tableta #paredesBtn{width:56px;height:56px}
 #obraPanel::-webkit-scrollbar{display:none}
 #obraPanel .pista{font-size:13px;font-weight:500;opacity:.8;line-height:1.25}
 #obraPanel .nombre{font-weight:700;font-size:15px;margin-right:2px;white-space:nowrap}
-#obraPanel .carta{flex:0 0 auto;width:84px;border:2px solid transparent;background:url(../imagenes/tarjeta_catalogo.webp) 0 0/100% 100%;border-radius:14px;padding:2px 2px 7px;display:flex;flex-direction:column;align-items:center;color:var(--tinta);cursor:pointer}
+#obraPanel .carta{flex:0 0 auto;width:84px;border:2px solid transparent;background:var(--ui-tarjeta_catalogo) 0 0/100% 100%;border-radius:14px;padding:2px 2px 7px;display:flex;flex-direction:column;align-items:center;color:var(--tinta);cursor:pointer}
 #obraPanel .carta.si{border-color:var(--coral)}
 #obraPanel .carta.cerrada canvas{filter:grayscale(1) opacity(.45)}
 #obraPanel .carta canvas{width:64px;height:64px}
@@ -79,7 +79,7 @@ html.tableta #paredesBtn{width:56px;height:56px}
 #obraPanel .cat canvas{position:absolute;left:50%;top:3px;width:68px;height:68px;translate:-50% 0;filter:drop-shadow(0 3px 2px #0003)}
 #obraPanel .cat b{position:relative;font-size:13px;line-height:1.05;text-align:center;font-weight:700;-webkit-text-stroke:2px #157a71;paint-order:stroke fill}
 #obraPanel .cat small{position:absolute;right:5px;top:4px;font-size:11px;font-weight:700;line-height:15px;background:#fff;color:#1d8a80;border-radius:8px;padding:0 5px}
-#obraPanel .volver{flex:0 0 auto;align-self:stretch;width:56px;border:0;border-radius:14px;background:url(../imagenes/pestana_volver.webp) 0 0/100% 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;color:var(--tinta);cursor:pointer}
+#obraPanel .volver{flex:0 0 auto;align-self:stretch;width:56px;border:0;border-radius:14px;background:var(--ui-pestana_volver) 0 0/100% 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;color:var(--tinta);cursor:pointer}
 #obraPanel .volver b{font-size:32px;line-height:.75}
 #obraPanel .volver span{font-size:10px;font-weight:600;text-align:center;line-height:1.1}
 #obraPanel .carta{position:relative}
@@ -95,7 +95,7 @@ html.tableta #paredesBtn{width:56px;height:56px}
 #anillo .b{position:absolute;left:0;top:0;touch-action:manipulation;width:46px;height:46px;margin:-23px 0 0 -23px;padding:0;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#fff;box-shadow:0 3px 0 #0003,0 2px 8px #0003;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #anillo.mueve .b{pointer-events:none}
 #anillo button.b:active{scale:.88}
-#anillo .si{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:30px;background:linear-gradient(#86e466,#3fae2b);box-shadow:0 4px 0 #2b7a1d,0 2px 8px #0003}
+#anillo .si{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:30px;background:var(--g-verde);box-shadow:0 4px 0 var(--verdeS),0 2px 8px #0003}
 #anillo .no{background:linear-gradient(#ffb36b,#f07c3a);box-shadow:0 3px 0 #b4541f}
 #anillo .color{background:#fff8ec;color:var(--tinta)}
 #anillo .color i{position:absolute;left:50%;bottom:-11px;translate:-50% 0;font-style:normal;font-size:10px;line-height:14px;background:#fff;color:var(--tinta);border-radius:7px;padding:0 4px;box-shadow:0 1px 2px #0003}
@@ -103,7 +103,7 @@ html.tableta #paredesBtn{width:56px;height:56px}
 /* Los avisos en construir salen arriba, debajo de los botones de arriba y más chiquitos: no tapan el mueble ni su anillo */
 #app.obra #aviso{top:calc(var(--bajoBarra,64px) + 50px);translate:-50% 0;padding:6px 14px 7px;border-radius:14px;max-width:80%}
 #app.obra #aviso b{font-size:14px}#app.obra #aviso small{font-size:12px;margin-top:1px}
-#anillo .gira{background:linear-gradient(#5ee0d0,var(--turq));box-shadow:0 3px 0 #12786e;font-size:25px}
+#anillo .gira{background:var(--g-turq);box-shadow:0 3px 0 #12786e;font-size:25px}
 /* v3.14: ponerlo y girarlo son botones dibujados en 3D (sin el círculo de color detrás); paleta y papelera van dentro de su círculo */
 #anillo .si,#anillo .gira{background:none;border:0;box-shadow:none}
 #anillo .si .pic,#anillo .gira .pic{filter:drop-shadow(0 3px 2px #0004)}
@@ -118,7 +118,7 @@ html.tableta #obraPanel .cat b{font-size:15px}
 #obraHerr button .i .pic{width:32px;height:32px;display:flex}  /* v3.14: mano, ladrillos, sofá y escoba 3D */
 html.tableta #obraHerr button .i .pic{width:34px;height:34px}
 #obraHerr button .t{font-size:11px;font-weight:600;white-space:nowrap}
-#obraHerr button.si{border:0 solid transparent;border-image:url(../imagenes/herramienta_elegida.webp) 45 60 fill/14px 18px}   /* v3.37: más alto y sin aplastar las esquinas (el dueño lo vio bajito) */
+#obraHerr button.si{border:0 solid transparent;border-image:var(--ui-herramienta_elegida) 45 60 fill/14px 18px}   /* v3.37: más alto y sin aplastar las esquinas (el dueño lo vio bajito) */
 html.tableta #obraHerr button .i{font-size:26px}
 html.tableta #obraHerr button .t{font-size:13px}
 html.tableta #obraPanel .carta{width:100px}
@@ -139,7 +139,7 @@ html.tableta #obraPanel .pista.corta{flex-basis:170px;font-size:13px}
 @keyframes flechaV{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
 /* Telón del cambio: baja, se cambia la vista y sube */
 #telon{position:absolute;inset:0;z-index:80;display:none;overflow:hidden;container-type:size;transform:translateY(-102%);
-  background:url(../imagenes/telon.webp) 50% 0/cover,#22b3a6}   /* v3.36: el telón dibujado (toldo, cosas colgando y playa) */
+  background:var(--ui-telon) 50% 0/cover,#22b3a6}   /* v3.36: el telón dibujado (toldo, cosas colgando y playa) */
 #telon .burbuja{position:absolute;bottom:-4cqw;width:var(--s,2cqw);height:var(--s,2cqw);border-radius:50%;background:#fff;opacity:.6;animation:subeB var(--v,4s) linear infinite;animation-delay:var(--r,0s)}
 @keyframes subeB{from{transform:translateY(0)}to{transform:translateY(-110cqh)}}
 @media (max-height:740px){#cafe .abajoC{bottom:max(6px, env(safe-area-inset-bottom));height:62px}}
@@ -153,7 +153,7 @@ html.tableta #obraPanel .pista.corta{flex-basis:170px;font-size:13px}
 #pedidosCafe .obj{position:relative;display:block}
 #pedidosCafe .obj .pic{width:15px;height:15px;font-size:12px}
 /* La comida que ya está en el tablero lleva el mismo ✓ verde que en las bandejas (v2.98; antes era un puntico) */
-#pedidosCafe .obj.ok::after{content:"✓";position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;background:linear-gradient(#5fd85f,#2fae2f);color:#fff;font-size:5.5px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #fff;box-shadow:0 1px 0 #0003}
+#pedidosCafe .obj.ok::after{content:"✓";position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;background:var(--g-verde);color:#fff;font-size:5.5px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #fff;box-shadow:0 1px 0 #0003}
 #pedidosCafe .listo .globo{background:#eaffef;box-shadow:0 0 0 1.5px #3fae5a,0 2px 4px #0003;animation:cajaSalta 1.8s ease-in-out infinite}
 #pedidosCafe .listo .globo::after{border-top-color:#eaffef}
 html.tableta #pedidosCafe .obj .pic{width:19px;height:19px;font-size:15px}

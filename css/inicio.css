@@ -10,7 +10,7 @@
 #carga .estudio b{margin-top:3.4vh;font-size:min(7vw,4vh);font-weight:700}
 #carga .estudio small{font-size:min(5vw,2.8vh);font-weight:600;color:#a0703f}
 #carga .portada{position:absolute;inset:0;display:grid;place-items:center;background:#48200d}
-#carga .portada::before{content:"";position:absolute;inset:-60px;background:url(../imagenes/portada.webp) center/cover;filter:blur(35px) brightness(.58)}
+#carga .portada::before{content:"";position:absolute;inset:-60px;background:var(--ui-portada) center/cover;filter:blur(35px) brightness(.58)}
 #carga .verC{position:absolute;left:3vw;top:1.2vh;z-index:2;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 2px #0009}
 /* La portada llena la pantalla del teléfono: si sobra alto se corta un poquito arriba y abajo (más abajo que arriba, así el letrero y la barra se ven enteros) */
 #carga .arteP{position:absolute;--w:max(100vw,45.946dvh);width:var(--w);aspect-ratio:850/1850;left:calc(50vw - var(--w) / 2);top:calc((100dvh - var(--w) * 2.17647) * .4);container-type:inline-size;box-shadow:0 0 42px #180e0866}
@@ -21,6 +21,6 @@
 #carga .barraC b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:italic 900 4.7cqw/1 system-ui,sans-serif;-webkit-text-stroke:.5cqw #21420f;paint-order:stroke fill;text-shadow:0 .32cqw .35cqw #092e00}
 /* iPad, teléfonos con la barra del navegador (pantalla más ancha que la portada del teléfono) y PC: la portada ancha
    (portada_ipad.jpg, 1500×2000) a todo el alto; en el teléfono se corta un poco a los lados, en la PC quedan bordes borrosos */
-@media (min-width:700px),(min-aspect-ratio:13/25){#carga .arteP{--w:75dvh;aspect-ratio:1500/2000;top:0}#carga .portada::before{background-image:url(../imagenes/portada_ipad.webp)}#carga .barraC{left:26.87%;top:90.5%;width:46.47%;height:2.7%}#carga .barraC b{font-size:2.6cqw;-webkit-text-stroke:.3cqw #21420f}}
+@media (min-width:700px),(min-aspect-ratio:13/25){#carga .arteP{--w:75dvh;aspect-ratio:1500/2000;top:0}#carga .portada::before{background-image:var(--ui-portada_ipad)}#carga .barraC{left:26.87%;top:90.5%;width:46.47%;height:2.7%}#carga .barraC b{font-size:2.6cqw;-webkit-text-stroke:.3cqw #21420f}}
 #panel .verCamino{border:0;background:none;padding:0;color:#2a8ee0;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 #panel .globoR .verCamino{flex:1 0 100%;margin-top:4px;font-size:13px}

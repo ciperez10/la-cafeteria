@@ -1,0 +1,68 @@
+/* La Cafetería · línea gráfica (v3.47): la paleta del juego y sus piezas dibujadas, en un solo sitio.
+   Los demás css usan estos nombres (var(--g-verde), var(--ui-ventana_cinta)…), nunca el color o el archivo a mano.
+   Un evento (TEMAS en config.js, js/tema.js) cambia los dibujos que trae en imagenes/temas/<evento>/ y los colores que pida;
+   lo que no trae se queda como aquí. Guía completa: taller/linea_grafica/LINEA_GRAFICA.md */
+:root{
+  /* Qué quiere decir cada color (un botón del mismo color hace siempre lo mismo):
+     verde = la acción principal (Guardar, Comprar, Hacer) · oro = cobrar un premio · turquesa = ver, ir, abrir
+     coral = cuidado o salir (Empezar de cero, avisos) · morado = lo especial que cuesta diamantes */
+  --verde1:#86e466;--verde2:#3fae2b;--verdeS:#2b7a1d;
+  --oro1:#ffd86b;--oro2:#f5a623;--oroS:#b8740f;
+  --turq1:#5ee0d0;--turqS:#12786e;
+  --coral1:#ff8a72;--coralS:#c9432f;
+  --morado1:#a56cf0;--morado2:#6b36c4;--moradoS:#4b2390;
+  --caja1:#37c3b4;--caja2:#1d8f84;
+  /* Papel (fondos de tarjetas y filas dentro de las ventanas) y texto */
+  --papel:#fff8ec;--papel2:#ffefcf;--papelApagado:#efe3d2;--hueco:#e7d3b3;--tinta2:#6b3a1f;
+  /* Degradados (los botones y barras los toman de aquí) */
+  --g-verde:linear-gradient(var(--verde1),var(--verde2));
+  --g-oro:linear-gradient(var(--oro1),var(--oro2));
+  --g-turq:linear-gradient(var(--turq1),var(--turq));
+  --g-coral:linear-gradient(var(--coral1),var(--coral));
+  --g-morado:linear-gradient(var(--morado1),var(--morado2));
+  --g-caja:linear-gradient(var(--caja1),var(--caja2));
+  /* Letras: tres tamaños (título de ventana, texto, letra chica) */
+  --t-titulo:22px;--t-texto:15px;--t-chico:12px;
+  /* Piezas dibujadas: --ui-<nombre del dibujo>. Un evento las cambia solas si trae ese dibujo */
+  --ui-bandeja:url(../imagenes/bandeja.webp);
+  --ui-barra_capsula:url(../imagenes/barra_capsula.webp);
+  --ui-barra_info:url(../imagenes/barra_info.webp);
+  --ui-bolita:url(../imagenes/bolita.webp);
+  --ui-boton_cerrar:url(../imagenes/boton_cerrar.webp);
+  --ui-boton_construir:url(../imagenes/boton_construir.webp);
+  --ui-boton_precio:url(../imagenes/boton_precio.webp);
+  --ui-boton_redondo:url(../imagenes/boton_redondo.webp);
+  --ui-boton_tareas:url(../imagenes/boton_tareas.webp);
+  --ui-boton_tienda:url(../imagenes/boton_tienda.webp);
+  --ui-boton_verde:url(../imagenes/boton_verde.webp);
+  --ui-casilla_arena:url(../imagenes/casilla_arena.webp);
+  --ui-casilla_arena_2:url(../imagenes/casilla_arena_2.webp);
+  --ui-casilla_arena_3:url(../imagenes/casilla_arena_3.webp);
+  --ui-casilla_arena_4:url(../imagenes/casilla_arena_4.webp);
+  --ui-casilla_poca_arena:url(../imagenes/casilla_poca_arena.webp);
+  --ui-casilla_telarana:url(../imagenes/casilla_telarana.png);
+  --ui-fondo_cuarto_perrita:url(../imagenes/fondo_cuarto_perrita.webp);
+  --ui-fondo_marina:url(../imagenes/fondo_marina.webp);
+  --ui-herramienta_elegida:url(../imagenes/herramienta_elegida.webp);
+  --ui-icono_candado:url(../imagenes/icono_candado.webp);
+  --ui-marco_foto:url(../imagenes/marco_foto.webp);
+  --ui-mostrador_teca:url(../imagenes/mostrador_teca.webp);
+  --ui-pestana_off:url(../imagenes/pestana_off.webp);
+  --ui-pestana_on:url(../imagenes/pestana_on.webp);
+  --ui-pestana_volver:url(../imagenes/pestana_volver.webp);
+  --ui-portada:url(../imagenes/portada.webp);
+  --ui-portada_ipad:url(../imagenes/portada_ipad.webp);
+  --ui-rayo_generador:url(../imagenes/rayo_generador.webp);
+  --ui-tarjeta_catalogo:url(../imagenes/tarjeta_catalogo.webp);
+  --ui-tarjeta_metas:url(../imagenes/tarjeta_metas.webp);
+  --ui-tarjeta_pase:url(../imagenes/tarjeta_pase.webp);
+  --ui-tarjeta_producto:url(../imagenes/tarjeta_producto.webp);
+  --ui-tarjeta_tesoros:url(../imagenes/tarjeta_tesoros.webp);
+  --ui-telon:url(../imagenes/telon.webp);
+  --ui-toldo:url(../imagenes/toldo.webp);
+  --ui-ventana_aviso:url(../imagenes/ventana_aviso.webp);
+  --ui-ventana_casilla:url(../imagenes/ventana_casilla.webp);
+  --ui-ventana_cinta:url(../imagenes/ventana_cinta.webp);
+  --ui-ventana_estrella:url(../imagenes/ventana_estrella.webp);
+  --ui-ventana_marco:url(../imagenes/ventana_marco.webp);
+}

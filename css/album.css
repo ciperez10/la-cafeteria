@@ -85,6 +85,8 @@
   #sobreCapa .sobre{width:84px;height:104px}#sobreCapa .sEst.a{left:27px;top:24px}#sobreCapa .sEst.b{left:11px;top:50px}#sobreCapa .sEst.c{left:43px;top:50px}}
 
 /* El botón del álbum (en #retosFila): un librito */
+/* Línea gráfica: cobrar un premio va en oro, como en todo el juego */
+#panel .albumV .ajuste[data-acob]{background:var(--g-oro);box-shadow:0 4px 0 var(--oroS)}
 #albumBtn .libroA{position:absolute;inset:7px 8px 9px;border-radius:3px 6px 6px 3px;background:linear-gradient(90deg,#b8322a 0 18%,#e8574a 18%);box-shadow:inset -3px 0 0 #fff8,0 2px 0 #8a2520}
 #albumBtn .libroA::after{content:"";position:absolute;left:38%;top:24%;width:44%;height:40%;background:#ffd23a;
   clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
