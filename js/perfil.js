@@ -35,7 +35,7 @@ function abrirPerfil() {
   const opciones = b.tab === 'avatar'
     ? ordenFotos().map(k => `<button class="${k === b.avatar ? 'on' : ''}${sePuede(k) ? '' : ' gris'}" data-${sePuede(k) ? 'av' : 'gris'}="${k}">${fotoDe(k)}</button>`).join('')
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
-  $('panel').innerHTML = `<div class="caja perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugador</h2>
+  $('panel').innerHTML = `<div class="caja grandeV perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugador</h2>
     <div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco)}</div>
       <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">${icono('lapiz')}</button></label>
       <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">${icono('copiar')}</button></div></div></div>
@@ -59,7 +59,7 @@ function abrirPerfil() {
 }
 // Ventana de la sesión (desde Ajustes): entrar o crear cuenta, o ver que ya está iniciada y cerrarla
 function abrirSesion() {
-  $('panel').innerHTML = `<div class="caja sesionV"><button class="cerrar" title="Volver">✕</button><h2>${nube && nube.token ? 'Sesión iniciada' : 'Iniciar sesión'}</h2>${seccionNube()}</div>`;
+  $('panel').innerHTML = `<div class="caja grandeV sesionV"><button class="cerrar" title="Volver">✕</button><h2>${nube && nube.token ? 'Sesión iniciada' : 'Iniciar sesión'}</h2>${seccionNube()}</div>`;
   $('panel').classList.add('ver');
 }
 $('avatar').addEventListener('click', () => { borrador = null; abrirPerfil(); });

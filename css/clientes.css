@@ -96,3 +96,11 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .celda.senala{animation:senalaCelda .65s ease-in-out 4}
 @keyframes senalado{50%{box-shadow:0 0 0 4px #ffd34a,0 0 18px 6px #ffd34acc}}
 @keyframes senalaCelda{50%{transform:scale(1.12);filter:brightness(1.15) drop-shadow(0 0 6px #ffd34a)}}
+/* v3.43: Reseñas como la maqueta M10: la carita, la barra y el premio más grandes */
+#panel .resenas .barraRes{gap:8px;margin:10px 4px 14px}
+#panel .resenas .barraRes>.pic{width:50px;height:50px;font-size:40px}
+#panel .resenas .barraRes .barraR{height:30px;border-radius:15px}
+#panel .resenas .barraRes .barraR b{line-height:30px;font-size:18px}
+#panel .resenas .premioR{font-size:17px;font-weight:600;line-height:1.3;color:#6b3a1f}
+#panel .resenas .superR{font-size:15px}#panel .resenas .superR b{font-size:16px}
+#panel .resenas .cobrar{font-size:22px;padding:10px 34px}

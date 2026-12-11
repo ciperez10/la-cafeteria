@@ -86,3 +86,30 @@
 #panel .filaAj .interr.apagado{background:linear-gradient(#cfdcda,#9fb3b0);box-shadow:0 4px 0 #6f8784}
 #panel .filaAj .interr.apagado .pic{filter:grayscale(1);opacity:.6}
 #panel .filaAj .interr.apagado:not([data-p=sonido])::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:3px;border-radius:2px;background:#e0475b;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%) rotate(-45deg)}
+/* v3.43: Iniciar sesión como la maqueta M06: campos y botones grandes */
+#panel .sesionV .nubeP{padding:14px 12px;font-size:16px}
+#panel .sesionV .nubeP p{margin-bottom:10px;font-weight:700;text-align:center}
+#panel .sesionV .nubeP input{padding:12px 14px;margin-bottom:10px;font-size:18px;border-radius:16px}
+#panel .sesionV .nubeP .filaAj .ajuste{font-size:19px;padding:12px 4px;border-radius:18px;white-space:nowrap}
+#panel .sesionV .nubeP>small{font-size:14px;font-weight:600;text-align:center}
+#panel .sesionV .nubeYa{font-size:17px}
+/* v3.43: Perfil como la maqueta M05 en pantallas altas (en el iPhone SE se queda como antes, para que quepa sin deslizar):
+   foto, campos, pestañas, botones de Ajustes y Guardar más grandes */
+@media (min-height:740px){
+  #panel .perfilV .perfil{padding:8px 10px}
+  #panel .perfilV .perfil .foto{width:92px;height:92px}
+  #panel .perfilV .perfil .datos{gap:8px}
+  #panel .perfilV .campo{font-size:17px;padding:4px 4px 4px 12px;border-radius:12px}
+  #panel .perfilV .campo button{width:34px;height:34px}
+  #panel .perfilV .nivelP{margin-top:10px}
+  #panel .perfilV .nivelP .est{width:42px;height:42px}#panel .perfilV .nivelP .est b{line-height:44px;font-size:17px}
+  #panel .perfilV .nivelP .regaloN{width:46px;height:46px}
+  #panel .perfilV .barraR{height:26px}#panel .perfilV .barraR b{line-height:26px;font-size:16px}
+  #panel .perfilV .tabs{margin:10px 0 8px}#panel .perfilV .tabs button{height:46px;font-size:19px}
+  #panel .perfilV .seccion{font-size:16px;margin:10px 0 6px}
+  #panel .perfilV .filaAj .ajuste{height:56px;font-size:16px;border-radius:16px}
+  #panel .perfilV .filaAj .ajuste.interr{flex:0 0 56px;width:56px}
+  #panel .perfilV .filaAj .interr .pic{width:36px;height:36px;font-size:28px}
+  #panel .perfilV .guardar{margin-top:12px;padding:9px 60px;font-size:24px;border-radius:20px}
+  #panel .perfilV .borrarP{font-size:13px}
+}

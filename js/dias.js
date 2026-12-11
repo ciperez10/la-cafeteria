@@ -86,13 +86,13 @@ function revisarRacha() {
 }
 function abrirRacha() {
   const d = S.racha.dias, r = RACHA[d - 1];
-  const cajas = RACHA.map((x, k) => `<div class="dRacha${k === RACHA.length - 1 ? ' d7' : ''}${k + 1 < d ? ' ya' : ''}${k + 1 === d ? ' hoy' : ''}">Día ${k + 1}
+  const cajas = RACHA.map((x, k) => `<div class="dRacha${k === RACHA.length - 1 ? ' d7' : ''}${k + 1 < d ? ' ya' : ''}${k + 1 === d ? ' hoy' : ''}"><span class="dN">Día ${k + 1}</span>
     <div class="ps">${picsPremio(x).map(([h, n]) => `<span>${h}${n ? `<b>${n}</b>` : ''}</span>`).join('')}</div></div>`).join('');
   // v2.77: el regalo de hoy, grande, con rayos de luz que giran y confeti; al recogerlo sale volando (ver [data-racha] abajo).
   // v3.22: llega cerrado y se abre con 3 toques (tocarRegalo)
   const tipos = tiposPremio(r), grandes = picsPremio(r).map(([h, n], k) => `<span class="gp" data-t="${tipos[k]}" style="--k:${k}">${h}${n ? `<b>${n}</b>` : ''}</span>`).join('');
   const confeti = Array.from({ length: 22 }, (_, k) => `<i style="left:${(k * 37 + 7) % 100}%;--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--t:${(k % 7) * .09}s;--d:${1.3 + (k % 5) * .18}s"></i>`).join('');
-  $('panel').innerHTML = `<div class="caja rachaV cerrada"><div class="confeti">${confeti}</div><h2>¡Regalo del día ${d}!</h2>
+  $('panel').innerHTML = `<div class="caja grandeV rachaV cerrada"><div class="confeti">${confeti}</div><h2>¡Regalo del día ${d}!</h2>
     <div class="sub">${d > 1 ? `¡Llevas ${d} días seguidos! ${iconoT('llamita')} Vuelve mañana por el siguiente` : 'Entra cada día seguido: los regalos crecen hasta el día 7'}</div>
     <div class="regaloHoy"><div class="rayos"></div><button class="cajaR" data-abrir="1" aria-label="Abrir el regalo">${pic('caja_sorpresa', '🎁')}<b>¡Tócalo!</b></button><div class="gps">${grandes}</div></div>
     <div class="racha">${cajas}</div>
@@ -188,13 +188,14 @@ $('turboBtn').addEventListener('click', () => {
 function abrirSinEnergia(falta = 1) {
   actualizarEnergia();
   const sg = Math.max(0, SEGUNDOS_POR_ENERGIA - Math.floor((Date.now() - S.recarga) / 1000));
-  const llena = textoDuracion(Math.ceil(((ENERGIA_MAX - S.energia - 1) * SEGUNDOS_POR_ENERGIA + sg) / 60));
+  // v3.43: con la barra llena (o más) decía «se llena en -20 min»
+  const llena = S.energia >= ENERGIA_MAX ? null : textoDuracion(Math.ceil(((ENERGIA_MAX - S.energia - 1) * SEGUNDOS_POR_ENERGIA + sg) / 60));
   const arts = [0, 1].map(i => {
     const a = precioTienda(i), [n, ico] = precioDe(a), alcanza = a.monedas ? S.monedas >= a.monedas : S.diamantes >= a.diamantes;
     return `<div class="art">${pic('icono_energia', '⚡')}<small>+${a.energia} de energía</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`;
   }).join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>${S.energia < 1 ? '¡Sin energía!' : 'Falta energía'}</h2>
-    <div class="sub">${falta > 1 ? `El turbo x${falta} gasta ${falta} ⚡ por toque y tienes ${S.energia}.<br>` : ''}+1 ⚡ en ${Math.floor(sg / 60)}:${String(sg % 60).padStart(2, '0')} · se llena en ${llena}</div>
+  $('panel').innerHTML = `<div class="caja grandeV sinEV"><button class="cerrar" title="Cerrar">✕</button><h2>${S.energia < 1 ? '¡Sin energía!' : 'Falta energía'}</h2>
+    <div class="sub">${falta > 1 ? `El turbo x${falta} gasta ${falta} ⚡ por toque y tienes ${S.energia}.<br>` : ''}${llena ? `+1 ⚡ en ${Math.floor(sg / 60)}:${String(sg % 60).padStart(2, '0')} · se llena en ${llena}` : 'Tu energía está llena'}</div>
     <div class="sinE">${arts}</div>
     ${falta > 1 ? '<button class="ajuste" data-sinturbo="1">Apagar el turbo</button>' : ''}
     <div class="nota">También ganas energía con las metas del día ★, el regalo diario y la hora feliz ${iconoT('confeti')}</div></div>`;

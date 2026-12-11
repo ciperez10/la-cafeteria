@@ -290,3 +290,31 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 /* La pista de la cocina (dos iguales se mueven) y lo nuevo en la cadena los hace pistaYa() y pSoltar() con el.animate() */
 @media (prefers-reduced-motion:reduce){.chispaP,.pistaC,.manoP{display:none}
   .globoP,.cuarto .perroFig.sacudeP,.cuarto .perroFig .pic,.tinaC .patoC,.hud .barraP.sube .tubo i,.hud .barraP.sube .ico,.rachaC.sube,.cuarto .popoP{animation:none}}
+/* v3.43: la cocina de Nani como la maqueta M17 (cadena con flechitas, su retrato y «Une 2 iguales» grandes, botón «‹ Nani» grande)
+   y la ventana de Nani como la M16 (barras, pestañas, platos y «Hacer comida» más grandes). En el iPhone SE se queda como antes */
+#panel .cocinaP .mCadena{gap:9px;padding:4px 6px;background:#ffffff80;border-radius:14px}
+#panel .cocinaP .mCadena>span{position:relative}
+#panel .cocinaP .mCadena>span+span::before{content:'';position:absolute;left:-7px;top:50%;margin-top:-4px;border:4px solid transparent;border-left:5px solid #e9995c;border-right:0}
+@media (min-height:700px){
+  #panel .cocinaP h2{font-size:22px;padding:7px 24px}
+  #panel .cocinaP .mObj{font-size:14px;padding:6px 10px;gap:10px}
+  #panel .cocinaP .retratoP{width:84px;height:84px}
+  #panel .cocinaP .mObj b{font-size:19px}
+  #panel .cocinaP .mObj .hambreC{height:10px}
+  #panel .cocinaP .volverC{font-size:18px;padding:6px 14px}
+  #panel .cocinaP .mGotas{font-size:19px;padding:5px 12px}
+  #panel .cocinaP .mInfo{font-size:13px}
+}
+@media (min-height:740px){
+  #panel .hud h2{font-size:22px;padding:5px 20px}
+  .hud .barraP{padding:6px 8px 8px;grid-template-columns:32px 1fr}
+  .hud .barraP .ico .pic{width:30px;height:30px}
+  .hud .barraP b{font-size:14px}
+  .hud .barraP .tubo{height:12px}
+  .tabsH button{font-size:16px;padding:8px 4px}
+  .tabsH button .pic{width:30px;height:30px}
+  .hudCuerpo .plato{width:80px;height:80px}
+  .hudCuerpo .plato b{font-size:12px;line-height:17px}
+  .hacerC{font-size:20px;padding:8px 26px 8px 12px}
+  .hacerC .pic{width:44px;height:44px}
+}

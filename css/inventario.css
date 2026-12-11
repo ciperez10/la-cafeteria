@@ -28,3 +28,10 @@
 /* v3.33: «Espacio nuevo» se toca en toda su casilla, no solo en el botoncito del precio */
 #panel .compraEsp{position:relative}
 #panel .compraEsp::before{content:'';position:absolute;inset:-22px -12px -8px}
+/* v3.43: Inventario como la maqueta M13: estantes más altos (los lugares crecen solos con el ancho) y el espacio nuevo más grande */
+#panel .inventarioV .estantes{padding:14px 12px 4px}
+#panel .inventarioV .estante{gap:10px;padding-top:10px;margin-bottom:16px;border-bottom-width:12px}
+#panel .inventarioV .invC{font-size:44px}
+#panel .inventarioV .invC.nuevo small{font-size:13px}
+#panel .inventarioV .compraEsp{font-size:16px;padding:3px 9px 3px 5px}
+#panel .inventarioV .compraEsp .pic{width:19px;height:19px}

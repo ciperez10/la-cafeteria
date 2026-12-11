@@ -41,7 +41,7 @@ function abrirInventario() {
     casillas.push(`<div class="invC nuevo"><small>${seguro ? '¿Lo compras?' : 'Espacio nuevo'}</small><button class="compraEsp${seguro ? ' seguro' : ''}" data-espacio="1">${pic('icono_diamante', '💎')}<b>${p}</b></button></div>`); }
   while (casillas.length % 4) casillas.push('<div class="invC"></div>');
   const filas = []; for (let k = 0; k < casillas.length; k += 4) filas.push(`<div class="estante">${casillas.slice(k, k + 4).join('')}</div>`);
-  $('panel').innerHTML = `<div class="caja inventarioV"><button class="cerrar" title="Cerrar">✕</button><h2>Inventario</h2>
+  $('panel').innerHTML = `<div class="caja grandeV inventarioV"><button class="cerrar" title="Cerrar">✕</button><h2>Inventario</h2>
     <div class="sub">${S.inv.length ? 'Toca algo para sacarlo al tablero.' : 'Arrastra algo del tablero encima del botón para guardarlo.'} <b>${S.inv.length}/${S.invEsp}</b></div>
     <div class="estantes">${filas.join('')}</div></div>`;
   $('panel').classList.add('ver');

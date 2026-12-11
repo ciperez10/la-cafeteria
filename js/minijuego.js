@@ -101,8 +101,8 @@ function abrirMini() {
   }
   const F = faseMini(), top = { c: MINI_SERIE, l: F.llave };
   const serie = Array.from({ length: F.llave }, (_, k) => ({ c: MINI_SERIE, l: k + 1 })), conchas = MINI_CONCHAS.map((_, k) => ({ c: 'concha', l: k + 1 }));
-  $('panel').innerHTML = `<div class="caja mini"><button class="cerrar" title="Cerrar">✕</button><h2>Tesoros de la marea</h2>
-    <div class="mFase"><div class="dots">${fases}</div>${libroB}<span>${iconoT('cronometro')} ${tiempoCorto(p.fin - Date.now())}</span></div>
+  $('panel').innerHTML = `<div class="caja mini tesorosV"><button class="cerrar" title="Cerrar">✕</button><h2>Tesoros de la marea</h2>
+    <div class="mFase"><div class="dots">${fases}</div>${libroB}<span class="mReloj">${iconoT('cronometro')} ${tiempoCorto(p.fin - Date.now())}</span></div>
     <div class="mObj">${picMini(top)}<div><b>Fase ${M.fase} de ${MINI_FASES.length}</b>Une flotadores hasta «${nombreMini(top)}» y saca la llave ${iconoT('llave')}</div></div>
     <div class="mCadena" id="mCadena">${cadenaMini(serie, `<span class="llave">${icono('llave')}</span>`)}</div>
     <div class="mCadena conchas" id="mConchas">${M.perla ? '<span class="perlaYa">🐚 ¡Concha con perla lista!</span>' : cadenaMini(conchas, `<span class="llave">${pic('cofre_dorado', '🧰')}</span>`)}</div>

@@ -34,7 +34,7 @@ function abrirResenas() {
       <button class="cobrar" data-res="1">¡Cobrar!</button>`;
   } else cuerpo = `<div class="sub">Sirve pedidos con ${caritaT()} para llenar la ronda.</div>${barra}${sup}
       <div class="premioR">Premio: <b>${premioRonda()} cosas</b> de lo que piden tus clientes. Cóbralo cuando te convenga: trae lo que pidan en ese momento.</div>`;
-  $('panel').innerHTML = `<div class="caja resenas${llena ? ' llena' : ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${llena ? '¡Reseñas completas!' : 'Reseñas'}</h2>${cuerpo}</div>`;
+  $('panel').innerHTML = `<div class="caja grandeV resenas${llena ? ' llena' : ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${llena ? '¡Reseñas completas!' : 'Reseñas'}</h2>${cuerpo}</div>`;
   $('panel').classList.add('ver');
 }
 // Cobrar: cada cosa sale volando de la carita a una casilla libre (lo que no cabe, a la caja de regalos); luego empieza otra ronda

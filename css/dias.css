@@ -66,3 +66,34 @@
 @media (max-height:700px){#panel .estrellas5{margin-bottom:2px}#panel .estrellas5 span{width:34px;height:34px}
 #panel .meta{margin:4px 0;padding:3px 5px 3px 6px}#panel .meta>.pic{width:40px;height:40px}#panel .meta .premioM{height:40px}#panel .meta .cobrar{height:40px}#panel .meta .barraR{margin-top:3px}
 #panel .cofreMetas{margin-top:6px;padding:5px 8px 5px 6px}#panel .cofreMetas>.pic{width:50px;height:50px}#panel .cofreMetas b{margin-bottom:2px}}
+/* v3.43: Falta energía como la maqueta M09: tarjetas con el rayo grande, «+20 de energía» y el precio en botón grande */
+#panel .sinEV .sinE{gap:12px;margin-top:10px}
+#panel .sinEV .art{padding:10px 0 2px;gap:6px}
+#panel .sinEV .art .pic{width:80px;height:80px;font-size:60px}
+#panel .sinEV .art small{font-size:17px;min-height:0;color:#6b3a1f}
+#panel .sinEV .art .compra{height:50px;font-size:24px;border-width:12px 13px 14px}
+#panel .sinEV .art .compra .pic{width:26px;height:26px;font-size:22px}
+#panel .sinEV .ajuste{width:94%;margin-top:14px;padding:12px;font-size:24px;border-radius:22px}
+/* v3.43: Regalo del día como la maqueta M08: cada día con su cinta «Día N» arriba (dorada la de hoy, morada la del 7),
+   el regalo y «¡Tócalo!» (botón verde) más grandes */
+#panel .dRacha{padding:0 0 6px;overflow:hidden;border:2px solid #fff;gap:3px}
+#panel .dRacha .dN{display:block;width:100%;padding:3px 0;background:linear-gradient(#5ee0d0,#1fae9f);color:#fff;font-size:13px;text-shadow:0 1px 0 #0b6b62}
+#panel .dRacha.hoy .dN{background:linear-gradient(#ffd86b,#f5a623);text-shadow:0 1px 0 #9a5c0f}
+#panel .dRacha.d7{background:linear-gradient(#f6ebff,#e7d2ff);border-color:#fff}
+#panel .dRacha.d7 .dN{background:linear-gradient(#c79bff,#9b5be8);text-shadow:0 1px 0 #5a2a9a}
+#panel .dRacha.ya::after{top:22px}
+#panel .regaloHoy .cajaR b{margin-top:6px;padding:4px 26px;border:3px solid #fff;border-radius:22px;background:linear-gradient(#86e466,#3fae2b);box-shadow:0 4px 0 #2b7a1d;
+  color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 0 #2b7a1d;font-size:20px}
+#panel .regaloHoy{height:140px}   /* con el botón «¡Tócalo!» debajo del regalo */
+@media (min-height:700px){
+  #panel .regaloHoy{height:180px;margin-bottom:10px}
+  #panel .regaloHoy .rayos{width:320px;height:320px;margin:-160px 0 0 -160px}
+  #panel .regaloHoy .cajaR .pic{width:124px;height:124px;font-size:96px}
+  #panel .regaloHoy .cajaR b{font-size:24px;padding:5px 32px}
+  #panel .regaloHoy .gp .pic{width:86px;height:86px}
+  #panel .racha{gap:10px}
+  #panel .dRacha .ps{min-height:52px}
+  #panel .dRacha .pic{width:44px;height:44px;font-size:34px}
+  #panel .dRacha .ps b{font-size:15px}
+  #panel .dRacha .dN{font-size:15px;padding:4px 0}
+}
