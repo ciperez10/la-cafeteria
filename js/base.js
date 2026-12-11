@@ -6,7 +6,7 @@ const GUARDADO = 'cafeteria_v2';
 // Número de formato de la partida guardada. Si cambias cómo se guarda algo, súbelo y agrega al final de
 // leerPartida() su paso:  if (g.formato < 2) { …pasar lo viejo a lo nuevo… }
 // Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
-const FORMATO_PARTIDA = 10;
+const FORMATO_PARTIDA = 11;
 let S;
 
 // ---------- Imágenes con emoji de respaldo ----------
@@ -31,7 +31,7 @@ const caritaT = () => pic('icono_carita', '😊', 'enTexto');
 const ICONOS = { martillo: '🔨', mano: '✋', ladrillos: '🧱', sofa: '🛋️', escoba: '🧹', encanto: '✨', silla: '🪑', deshacer: '↶', poner: '✓',
   girar: '↻', paleta: '🎨', papelera: '🗑️', cartel: '🏷️', gota: '💧', bolso: '🎒', libro: '📖', llave: '🔑', copa: '🏆', llamita: '🔥',
   ticket: '🎟️', prisa: '⏰', reloj_arena: '⏳', cronometro: '⏱️', candado: '🔒', abierto: '🔓', nube: '☁️', lapiz: '✏️', sonido: '🔊',
-  mudo: '🔇', confeti: '🎉', musica: '🎵', vibrar: '📳', copiar: '📋', dormir: '💤', tarea_lista: '✅' };
+  mudo: '🔇', confeti: '🎉', musica: '🎵', vibrar: '📳', copiar: '📋', dormir: '💤', tarea_lista: '✅', medalla: '🏅' };
 const icono = (n, cls = '') => pic('icono_' + n, ICONOS[n], cls);
 const iconoT = n => icono(n, 'enTexto');
 function datos(o) {

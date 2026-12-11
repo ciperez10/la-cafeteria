@@ -76,6 +76,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `camino.js` | Novedades de cada nivel (`avisosDeNivel`), línea y camino de niveles |
 | `minijuego.js` | Eventos con reloj y el minijuego Tesoros de la marea |
 | `pase.js` | Pase de temporada |
+| `retos.js` | Retos de la semana, concurso de cocina y regalo de nivel (v3.45) y sus botones redondos (`pintarRetos()`) |
 | `mascota.js` | La perrita: su ventana (`abrirPerro()`, cuarto y pestañas), su burbujita (`pideAhora()`), su cocina (`abrirCocina()`), comer arrastrando, cariño, popó, baño, regalo, racha, pistas (`pistaYa()`) y su tienda (`MASCOTA` en `config.js`) |
 | `inicio.js` | Precarga (`archivosDelJuego`, `cargarTodo`), arranque, `revisarVersion()`, pantalla de carga |
 
@@ -92,6 +93,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `camino.css` | Camino de niveles |
 | `minijuego.css` | Minijuego |
 | `pase.css` | Pase |
+| `retos.css` | Botones redondos y ventanas de la semana, el concurso y el regalo de nivel |
 | `inventario.css` | Inventario |
 | `perfil.css` | Perfil, muy buenas reseñas, sesión |
 | `tienda.css` | Tienda |
@@ -174,6 +176,11 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 - Inventario (v2.52, `INVENTARIO_DESDE`/`INV_*` en `config.js`, estado `S.inv` y `S.invEsp`, formato 4): botón de abajo a la izquierda (v3.36: el armario dibujado `boton_inventario`; si faltara, el SVG `invSVG`). Se arrastra algo del tablero encima para guardarlo; en la ventana (estantes de 4) se toca para sacarlo a una casilla libre. 5 espacios gratis y más con diamantes (dos toques para comprar). Todavía no tiene la pestaña de piezas de generador.
 - Arriba a la izquierda de las tarjetas (v2.52, `#colIzq`): la caja de regalos con flecha ↓ (solo si hay regalos) y la libreta de tareas con «!» (solo si alcanza para una; abre las tareas ahí mismo y «Hacer» es lo que lleva a la cafetería, v2.56). En teléfono, con la columna visible, las tarjetas se achican un poco para que el cliente no se corra.
 - Energía (v3.42, más reto como el juego original, pedido del dueño): se recarga 1 cada 2 minutos (`SEGUNDOS_POR_ENERGIA = 120`; los textos salen de `textoRecarga()` en `js/dias.js`) y todo lo que regala energía da la mitad que antes: burbujas `energia_1…4` = 5, 12, 30, 75; metas del día, racha, pase, nivel nuevo (`ENERGIA_POR_NIVEL = 8`), hora feliz (2 por cosa), Tesoros, regalo y racha de la perrita, cofre dorado. El formato 10 dejó una sola vez en `ENERGIA_TOPE_V342` (150) a quien tenía más guardada (había quien tenía 700); después se puede pasar de 100 como siempre.
+- **Más ganchos (v3.45, formato 11, pedido del dueño con capturas del juego original: «hay que tener enviciada a la gente»; diseño propio, `js/retos.js`).** Tres botones redondos (`#retosFila`): en el tablero arriba a la izquierda, sobre las tarjetas; en la cafetería, debajo de la perrita. Cada uno con su relojito o cuenta debajo y «!» si hay algo que cobrar.
+  - Retos de la semana (`SEMANA_*` en `config.js`, desde el nivel 3, estado `S.semana`, se arma solo): la semana va de lunes a domingo (`periodo(7)`); cada día abre 5 retos y los de días que vienen se ven con candado. Lo que se cuenta es de toda la semana: `contar()` de las metas del día llama a `contarSemana()`, y además las reseñas (`sumarResenas`) y las tareas (`hacerTarea`); «Entra N días» suma una vez por día. Cada reto da puntos (🏅, `icono('medalla')`) y el doble en monedas; los puntos llenan la barra de premios de arriba (el último es el grande). Abajo, las pestañas de los 7 días.
+  - Concurso de cocina (`CONCURSO`, desde el nivel 5, estado `S.concurso`): cada 3 días, 2 de concurso y 1 de descanso («¡Muy pronto!» con reloj). Cada cosa servida es un punto (especial o con prisa, uno más; `puntosConcurso()` al servir). Compites con 4 clientes: sus puntos no se guardan, salen del número del concurso y de la hora (`puntosRival()`, siempre los mismos, de noche casi no suben, y la meta sube con tu nivel). Al cerrar queda fijo tu lugar (`S.concurso.fin`) y se cobra el premio de ese lugar; uno nuevo no empieza hasta cobrar el de antes. El botón dice tu lugar.
+  - Regalo de nivel (`REGALO_NIVEL`, `S.regNv` = cuántos abiertos): una caja sorpresa amarrada con cadenas y candado que se abre al llegar a su nivel (5, 10 … 40), uno detrás de otro. Las partidas de antes empiezan desde el primero (formato 11): los de niveles ya pasados salen listos para abrir.
+  - Prueba `p_retos`.
 - Monedas, diamantes y energía que se cobran en el tablero (v2.52, `recursoVuela`): salen tantas como valen (hasta 10), se riegan alrededor de la casilla y suben una tras otra a su contador, que suma con cada una (`enCamino`). El cofre dorado hace lo mismo con sus tres premios.
 - **Avisos (v3.29, Majo: «feos esos carteles de más 25»):**
   - `aviso()` (`js/dibujo.js`, estilo en `css/tablero.css`) es una tarjeta crema con borde dorado, como el letrero de los logros (antes, cuadro verde azulado con borde blanco). El primer renglón (hasta el primer `<br>`) es el título y lo demás va más chiquito debajo. Entra con un saltito; si llega otro mientras se ve, solo late.

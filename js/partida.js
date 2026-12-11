@@ -47,7 +47,7 @@ function nuevoEstado() {
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
-  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), logros: logrosNuevos(), diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS, mascota: null };
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), logros: logrosNuevos(), diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS, mascota: null, regNv: 0 };
 }
 // La cafetería que se construye (v2.68): al empezar, un cuartico vacío de 5 × 4 m con piso de madera, 3 ventanas y la puerta, en el terreno '1,2'.
 // parcelas: terrenos de 8 × 8 m que son tuyos ('columna,fila'); compras: cuántos compraste; paredes: 'u,v,a' (a lo largo de u) o 'u,v,b' (a lo largo de v)
@@ -205,7 +205,10 @@ function leerPartida(texto) {
     }
     // Formato 10 (v3.42): el juego da menos energía. La que sobraba guardada (había quien tenía 700) queda, una sola vez, en ENERGIA_TOPE_V342
     if (g.formato < 10 && g.energia > ENERGIA_TOPE_V342) g.energia = ENERGIA_TOPE_V342;
-    // if (g.formato < 11) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 11 (v3.45): regalos de nivel (S.regNv, cuántos se abrieron). Las partidas de antes los reciben desde el primero: los de
+    // niveles que ya pasaron salen listos para abrir, uno detrás de otro. La semana (S.semana) y el concurso (S.concurso) se arman solos
+    if (g.formato < 11) g.regNv = 0;
+    // if (g.formato < 12) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;

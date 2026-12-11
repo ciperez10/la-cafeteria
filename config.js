@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.44 · 10 dic 2026';
+const VERSION = '3.45 · 10 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -469,6 +469,38 @@ const MUEBLES_NIVEL = {
   40: ['fuente', 'cuadro_grande', 'techito_tablas'],
 };
 const NIVEL_MUEBLE = Object.fromEntries(Object.entries(MUEBLES_NIVEL).flatMap(([nv, ids]) => ids.map(id => [id, +nv])));
+// Retos de la semana (v3.45, idea del juego original; diseño propio, js/retos.js): cada día de la semana (lunes = día 1) abre 5 retos.
+// Cada reto: [qué se cuenta, cuánto, puntos]. Lo que se cuenta es de toda la semana. Cada reto da sus puntos y el doble en monedas.
+// Qué se cuenta: 'dias' (días que entras), 'servir', 'unir', 'generar', 'monedas', 'caritas' (experiencia), 'cofres', 'resenas', 'tareas'
+const SEMANA_DESDE = 3;
+const SEMANA_RETOS = [
+  [['dias', 1, 10], ['servir', 8, 10], ['unir', 30, 10], ['generar', 50, 10], ['monedas', 200, 15]],
+  [['dias', 2, 10], ['servir', 20, 15], ['caritas', 60, 15], ['cofres', 2, 10], ['resenas', 6, 15]],
+  [['dias', 3, 10], ['unir', 120, 15], ['monedas', 600, 20], ['generar', 180, 15], ['tareas', 1, 15]],
+  [['dias', 4, 15], ['servir', 40, 20], ['resenas', 15, 20], ['caritas', 150, 15], ['cofres', 5, 15]],
+  [['dias', 5, 15], ['unir', 250, 20], ['monedas', 1200, 25], ['generar', 350, 20], ['tareas', 2, 20]],
+  [['dias', 6, 15], ['servir', 70, 25], ['resenas', 25, 25], ['caritas', 300, 20], ['cofres', 8, 20]],
+  [['dias', 7, 20], ['unir', 400, 25], ['monedas', 2000, 30], ['servir', 100, 30], ['tareas', 3, 25]],
+];
+const SEMANA_TXT = { dias: n => n === 1 ? 'Entra al juego' : `Entra ${n} días`, servir: n => `Sirve ${n} pedidos`, unir: n => `Haz ${n} uniones`,
+  generar: n => `Genera ${n} cosas`, monedas: n => `Gana ${n} monedas`, caritas: n => `Gana ${n} de experiencia`, cofres: n => `Abre ${n} cofres`,
+  resenas: n => `Junta ${n} reseñas`, tareas: n => n === 1 ? 'Haz 1 tarea' : `Haz ${n} tareas` };
+// La barra de premios de la semana: con tantos puntos, este premio (el último es el grande)
+const SEMANA_PREMIOS = [
+  { pts: 40, premio: { energia: 10 } }, { pts: 100, premio: { monedas: 100 } }, { pts: 180, premio: { id: 'cofre_1', energia: 10 } },
+  { pts: 280, premio: { diamantes: 5 } }, { pts: 380, premio: { id: 'tijeras', energia: 20 } }, { pts: 500, premio: { id: 'cofre_dorado', diamantes: 10, feliz: true } },
+];
+// Concurso de cocina (v3.45): cada 3 días, 2 de concurso y 1 de descanso («¡Muy pronto!»). Cada cosa servida es un punto (los pedidos
+// especiales y con prisa, uno más). Compites con 4 clientes: meta = sus puntos al final (más o menos, y suben con tu nivel)
+const CONCURSO = { desde: 5, dias: 3, juega: 2,
+  rivales: [{ id: 'dona_ines', meta: 230 }, { id: 'capitan', meta: 170 }, { id: 'fiorella', meta: 120 }, { id: 'nico', meta: 70 }],
+  premios: [{ diamantes: 15, id: 'cofre_dorado' }, { diamantes: 8, id: 'cofre_1' }, { diamantes: 4, energia: 10 }, { energia: 10 }, { monedas: 60 }] };
+// Regalo de nivel (v3.45): un regalo con candado que se abre al llegar a su nivel, uno detrás de otro
+const REGALO_NIVEL = [
+  { nv: 5, premio: { energia: 15, monedas: 100 } }, { nv: 10, premio: { diamantes: 5, id: 'cofre_1' } }, { nv: 15, premio: { energia: 20, id: 'tijeras' } },
+  { nv: 20, premio: { diamantes: 8, id: 'cofre_girasol' } }, { nv: 25, premio: { energia: 25, monedas: 300 } }, { nv: 30, premio: { diamantes: 10, id: 'cofre_dorado' } },
+  { nv: 35, premio: { energia: 30, id: 'cofre_girasol' } }, { nv: 40, premio: { diamantes: 20, id: 'cofre_dorado', feliz: true } },
+];
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
 const ENCANTO_MAX = 50;
 // Tareas: lo que pide cada cliente para la cafetería. Se cumplen solas cuando la cafetería lo tiene y se cobran en la libreta.

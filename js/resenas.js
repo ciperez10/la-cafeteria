@@ -6,7 +6,7 @@ const superActiva = () => (S.res.sup || 0) > Date.now();
 const premioRonda = () => { const R = S.res, c = RESENA_PREMIO(R.r); return R.supOk ? Math.round(c * RESENA_SUPER.extra) : c; };
 function sumarResenas(n, r0) {
   const R = S.res, m = RESENA_META(R.r), antes = R.n;
-  R.n += n;
+  R.n += n; contarSemana('resenas', n);
   if (antes < m && R.n >= m) { if (superActiva()) R.supOk = true; avisoLuego('¡Ronda de reseñas completa! 😊<br>Toca la carita para cobrarla', SON.nivel); }
   if (r0) caritasVuelan(r0, 560, Math.min(4, n * 2));
 }

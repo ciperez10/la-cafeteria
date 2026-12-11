@@ -1434,8 +1434,8 @@ def p_dificultad(b, url):
     r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 9; g.energia = 700; const h = leerPartida(JSON.stringify(g));
       const g2 = JSON.parse(JSON.stringify(S)); g2.formato = 9; g2.energia = 90; const h2 = leerPartida(JSON.stringify(g2));
       const g3 = JSON.parse(JSON.stringify(h)); g3.energia = 400; const h3 = leerPartida(JSON.stringify(g3));
-      return [h.energia, h.formato, h2.energia, h3.energia, SEGUNDOS_POR_ENERGIA, textoRecarga(), ESPECIALES.energia_1.energia, ESPECIALES.energia_4.energia]; }""")
-    assert r == [150, 10, 90, 400, 120, '1 cada 2 minutos', 5, 75], r
+      return [h.energia, h.formato === FORMATO_PARTIDA, h2.energia, h3.energia, SEGUNDOS_POR_ENERGIA, textoRecarga(), ESPECIALES.energia_1.energia, ESPECIALES.energia_4.energia]; }""")
+    assert r == [150, True, 90, 400, 120, '1 cada 2 minutos', 5, 75], r
     for abre, tab in (('abrirMini()', 'mTab'), ('abrirCocina()', 'pTab')):
         pg.evaluate(f"() => {{ S.nivel = 14; S.gotas = 40; if (!S.mascota) S.mascota = perritaNueva('Nani'); MASCOTA.noche = [24, 0]; {abre}; }}")
         pg.wait_for_timeout(600)
@@ -1455,9 +1455,67 @@ def p_dificultad(b, url):
 
 
 
+def p_retos(b, url):
+    """v3.45: retos de la semana (7 días, cada uno abre 5 retos; puntos que llenan una barra de premios), concurso de cocina contra
+    4 clientes (al terminar se cobra el premio de tu lugar) y regalo de nivel (con candado hasta su nivel). Formato 11 (S.regNv)."""
+    c, pg = abrir(b, url)
+    pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 10; delete g.regNv; const h = leerPartida(JSON.stringify(g));
+      return [h.regNv, h.formato === FORMATO_PARTIDA, FORMATO_PARTIDA >= 11]; }""")
+    assert r == [0, True, True], r
+    # Retos de la semana: lo que se cuenta en las metas cuenta también aquí; se cobra el reto y luego un premio de la barra
+    r = pg.evaluate("""() => { S.nivel = 10; S.semana = null; S.monedas = 0; contar('servir', 8); const W = semanaActual();
+      const listos = retosListos(); abrirSemana(0); return [W.c.servir, W.c.dias, listos >= 2, !!$('panel').querySelector('[data-sr="1"]')]; }""")
+    assert r == [8, 1, True, True], r
+    pg.click('#panel [data-sr="1"]', force=True); pg.wait_for_timeout(300)
+    r = pg.evaluate("() => [S.semana.pts, S.monedas, S.semana.hechos.includes(1), $('panel').scrollHeight - $('panel').clientHeight, document.querySelectorAll('#panel .sDia.cerrado').length, diaSemana()]")
+    assert r[:3] == [10, 20, True], r
+    assert r[3] <= 4, f'hay que deslizar los retos de la semana ({r[3]} px)'
+    assert r[4] == 6 - r[5], r
+    pg.screenshot(path=str(CAPTURAS / 'retos_semana.png'))
+    pg.evaluate("() => { S.semana.pts = 40; S.energia = 0; abrirSemana(0); }"); pg.wait_for_timeout(200)
+    pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
+    r = pg.evaluate("() => [S.energia, S.semana.cob]")
+    assert r == [10, [0]], r
+    # Concurso: tabla de 5; uno terminado con muchos puntos queda 1.º y se cobra; después empieza uno nuevo
+    pg.evaluate(CERRAR)
+    r = pg.evaluate("""() => { const T = tramoConcurso(), t = tablaConcurso(T); S.diamantes = 0; S.regalos = []; S.concurso = { id: T.id - 1, pts: 500 };
+      const C = concursoDe(T); abrirConcurso(); return [t.filas.length, t.filas.filter(f => f.yo).length, C.fin, concursoPorCobrar(), !!$('panel').querySelector('[data-cc]'),
+        puntosRival(tramoConcurso(T.id - 1), 0) === puntosRival(tramoConcurso(T.id - 1), 0)]; }""")
+    assert r == [5, 1, 1, True, True, True], r
+    pg.click('#panel [data-cc]', force=True); pg.wait_for_timeout(300)
+    r = pg.evaluate("() => { const T = tramoConcurso(); return [S.diamantes, S.regalos.some(x => x.id === 'cofre_dorado'), S.concurso.id === T.id, S.concurso.pts]; }")
+    assert r == [15, True, True, 0], r
+    r = pg.evaluate("() => { if (!concursoAbierto()) return 'cerrado'; const C = concursoDe(); C.pts = 0; puntosConcurso({ items: [1, 2], especial: true }, null); return C.pts; }")
+    assert r in ('cerrado', 3), r
+    # Regalo de nivel: con candado hasta su nivel; después se abre y da su premio, y sigue el siguiente
+    r = pg.evaluate("() => { S.regNv = 0; S.nivel = 3; abrirRegaloNv(); return [!!$('panel').querySelector('.rCandado'), $('panel').querySelector('[data-rn]').textContent]; }")
+    assert r == [True, 'OK'], r
+    pg.click('#panel [data-rn]', force=True); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => [S.regNv, $('panel').classList.contains('ver')]") == [0, False]
+    pg.evaluate("() => { S.nivel = 12; S.energia = 0; S.monedas = 0; abrirRegaloNv(); }"); pg.wait_for_timeout(200)
+    assert not pg.evaluate("!!$('panel').querySelector('.rCandado')")
+    pg.click('#panel [data-rn]', force=True); pg.wait_for_timeout(300)
+    r = pg.evaluate("() => [S.regNv, S.energia, S.monedas, regaloNv().nv]")
+    assert r == [1, 15, 100, 10], r
+    # Los botones: los tres a la vista, sin tapar las tarjetas de eventos (tablero) ni la perrita (cafetería)
+    pg.evaluate("() => { S.nivel = 12; dibujar(); }"); pg.wait_for_timeout(200)
+    for modo in ('tablero', 'cafe'):
+        r = pg.evaluate("""() => { const bs = [...document.querySelectorAll('#retosFila .retoB')].filter(x => !x.hidden).map(x => x.getBoundingClientRect());
+          const otros = [...document.querySelectorAll(enCafe() ? '#perroBtn, #paredesBtn, #eventos .tarjeta' : '#eventos .tarjeta, #colIzq button')].map(x => x.getBoundingClientRect()).filter(q => q.width);
+          const choca = bs.some(a => otros.some(o => a.left < o.right && a.right > o.left && a.top < o.bottom && a.bottom + 10 > o.top));
+          return [enCafe(), bs.length, choca]; }""")
+        assert r[1] == 3 and not r[2], f'{modo}: {r}'
+        pg.screenshot(path=str(CAPTURAS / f'retos_{modo}.png'))
+        pg.evaluate("() => cambiarModo()"); pg.wait_for_timeout(1500)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
+    ('Retos de la semana, concurso de cocina y regalo de nivel', p_retos),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
     ('500 jugadas al azar sin errores', p_azar),

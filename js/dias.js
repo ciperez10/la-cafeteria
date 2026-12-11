@@ -50,6 +50,7 @@ const estrellasMetas = () => metasDeHoy().lista.filter(x => x.cobrada).length;
 const metasPorCobrar = () => { const m = metasDeHoy(); return m.lista.some(x => x.n >= x.meta && !x.cobrada) || (!m.cofre && m.lista.every(x => x.cobrada)); };
 // Suma a una meta (servir, unir, generar, monedas, caritas, cofres)
 function contar(t, n = 1) {
+  contarSemana(t, n);   // los retos de la semana cuentan lo mismo (js/retos.js)
   const x = metasDeHoy().lista.find(y => y.t === t);
   if (!x || x.n >= x.meta || !(n > 0)) return;
   x.n = Math.min(x.meta, x.n + n);
