@@ -56,7 +56,7 @@ function abrirAlbum(g = grupoAlbum) {
   const premio = picsPremio(G.premio).map(([h, q]) => `<span class="aP">${h}<b>${q}</b></span>`).join('');
   const boton = lleno && !cobrado ? `<button class="ajuste" data-acob="${g}">¡Cobrar premio!</button>`
     : S.album.sobres ? `<button class="ajuste" data-asob>Abrir sobre (${S.album.sobres})</button>` : `<p class="nota">Ganas sobres al subir de nivel y en los retos</p>`;
-  $('panel').innerHTML = `<div class="caja albumV grandeV"><button class="cerrar" title="Cerrar">✕</button><h2>Mi álbum</h2>
+  $('panel').innerHTML = `<div class="caja albumV grandeV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('album', 'Mi álbum')}${arteV('album')}
     <div class="aTabs">${tabs}</div>
     <div class="aCab"><b>${G.nombre}</b><div class="aBarra"><i style="width:${Math.round(n / G.cromos.length * 100)}%"></i><span>${n}/${G.cromos.length}</span></div><div class="aPremio${cobrado ? ' hecho' : ''}">${cobrado ? icono('tarea_lista') : premio}</div></div>
     <div class="aCromos n${G.cromos.length}">${cromos}</div>${boton}</div>`;

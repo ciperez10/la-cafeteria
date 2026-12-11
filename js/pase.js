@@ -21,7 +21,7 @@ function abrirPase() {
     const barra = n === e + 1 ? `<div class="barraR"><i style="width:${pct}%"></i><b>${en}/${PASE_COSTO}</b></div>` : '';
     return `<div class="paradaN${n === e + 1 ? ' prox' : ''}${hecho ? ' cobrado' : ''}${listo && !hecho ? ' listo' : ''}${n % 10 === 0 ? ' grande' : ''}" data-n="${n}"><span class="est">${estrellaSVG}<b>${n}</b></span><div class="regs">${barra}${regs}</div>${fin}</div>`;
   }).join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Pase de temporada</h2>
+  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>${tituloV('pase', 'Pase de temporada')}${arteV('pase')}
     <div class="sub">Termina en ${tiempoCorto(p.fin - Date.now())} · cada ${PASE_COSTO} ${xpT()} abren un premio</div>
     ${cob.length > 1 ? `<button class="ajuste" data-pasetodo="1">¡Cobrar todo! (${cob.length})</button>` : ''}
     <div class="camino pase">${filas}</div>

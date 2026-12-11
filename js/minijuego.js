@@ -94,14 +94,14 @@ function abrirMini() {
   const fases = MINI_FASES.map((_, k) => `<span class="${k + 1 < M.fase ? 'ya' : k + 1 === M.fase ? 'hoy' : ''}">${k + 1 < M.fase ? icono('llave') : k + 1}</span>`).join('');
   const libroB = `<button class="mLibroB" data-mlibro="1">${iconoT('libro')} <b id="mCol">${M.vistos.length}/${totalMini()}</b>${pend ? '<i>!</i>' : ''}</button>`;
   if (M.fase > MINI_FASES.length) {
-    $('panel').innerHTML = `<div class="caja mini"><button class="cerrar" title="Cerrar">✕</button><h2>Tesoros de la marea</h2>
+    $('panel').innerHTML = `<div class="caja mini"><button class="cerrar" title="Cerrar">✕</button>${tituloV('tesoros', 'Tesoros de la marea')}
       <div class="mFase"><div class="dots">${fases}</div>${libroB}</div>
       <div class="mFin">${pic('cofre_girasol', '🧰')}<b>¡Encontraste todos los tesoros!</b>Vuelve en ${tiempoCorto(p.fin - Date.now())}: llega una marea nueva con más tesoros.</div></div>`;
     return $('panel').classList.add('ver');
   }
   const F = faseMini(), top = { c: MINI_SERIE, l: F.llave };
   const serie = Array.from({ length: F.llave }, (_, k) => ({ c: MINI_SERIE, l: k + 1 })), conchas = MINI_CONCHAS.map((_, k) => ({ c: 'concha', l: k + 1 }));
-  $('panel').innerHTML = `<div class="caja mini tesorosV"><button class="cerrar" title="Cerrar">✕</button><h2>Tesoros de la marea</h2>
+  $('panel').innerHTML = `<div class="caja mini tesorosV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('tesoros', 'Tesoros de la marea')}
     <div class="mFase"><div class="dots">${fases}</div>${libroB}<span class="mReloj">${iconoT('cronometro')} ${tiempoCorto(p.fin - Date.now())}</span></div>
     <div class="mObj">${picMini(top)}<div><b>Fase ${M.fase} de ${MINI_FASES.length}</b>Une flotadores hasta «${nombreMini(top)}» y saca la llave ${iconoT('llave')}</div></div>
     <div class="mCadena" id="mCadena">${cadenaMini(serie, `<span class="llave">${icono('llave')}</span>`)}</div>

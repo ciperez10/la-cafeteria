@@ -46,7 +46,7 @@ function abrirSemana(d = diaSemana(), desdePts) {
         : `<span class="sPts">${d > hoy ? icono('candado') : ''}${icono('medalla')}<b>+${pts}</b></span>`}</div>`; }).join('');
   const dias = SEMANA_RETOS.map((_, k) => { const hay = k <= hoy && SEMANA_RETOS[k].some((x, j) => !retoHecho(W, k, j) && retoCumplido(W, k, j));
     return `<button class="sDia${k === d ? ' on' : ''}${k > hoy ? ' cerrado' : ''}" data-sd="${k}">Día<b>${k + 1}</b>${k > hoy ? icono('candado') : hay ? '<i>!</i>' : ''}</button>`; }).join('');
-  $('panel').innerHTML = `<div class="caja semanaV"><button class="cerrar" title="Cerrar">✕</button><h2>Retos de la semana</h2>
+  $('panel').innerHTML = `<div class="caja semanaV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('semana', 'Retos de la semana')}${arteV('semana')}
     <div class="sReloj">${iconoT('cronometro')} ${tiempoCorto(periodo(7).fin - Date.now())}</div>
     <div class="sBarra"><span class="sPts0">${icono('medalla')}<b>${desdePts ?? W.pts}</b></span><div class="sTubo"><i style="width:${Math.min(100, (desdePts ?? W.pts) / fin * 100).toFixed(1)}%"></i>${premios}</div></div>
     <div class="sRetos">${filas}</div><div class="sDias">${dias}</div></div>`;
@@ -153,7 +153,7 @@ function abrirConcurso() {
   const T = tramoConcurso(), C = concursoDe(T);
   if (concursoPorCobrar()) return resultadoConcurso();
   if (!concursoAbierto()) {
-    $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button><h2>Concurso de cocina</h2>
+    $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('concurso', 'Concurso de cocina')}${arteV('concurso')}
       <div class="cEscena"><span class="cQuien">${pic(CONCURSO.rivales[0].id, '👵')}</span><div class="globo">¿Quién cocina más rico? ¡Ya viene el concurso!</div></div>
       <div class="cEmpieza">Empieza en <b>${iconoT('cronometro')} ${tiempoCorto(T.fin - Date.now())}</b></div><div class="cPronto">¡Muy pronto!</div></div>`;
     return $('panel').classList.add('ver');
@@ -161,7 +161,7 @@ function abrirConcurso() {
   const tb = tablaConcurso(T), filas = tb.filas.map((f, k) => `<div class="cFila${f.yo ? ' yo' : ''}"><span class="cLugar l${k + 1}">${k + 1}</span>
     <span class="cFoto">${pic(f.id, '🙂')}</span><b class="cNom">${f.nom}</b><span class="cPts">${icono('medalla')}<b>${f.pts}</b></span>
     <span class="cPremio">${picsPremio(CONCURSO.premios[k]).slice(0, 2).map(([h, q]) => `<span>${h}<small>${q}</small></span>`).join('')}</span></div>`).join('');
-  $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button><h2>Concurso de cocina</h2>
+  $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('concurso', 'Concurso de cocina')}${arteV('concurso')}
     <div class="sub">Sirve pedidos: cada cosa es un punto ${iconoT('medalla')}. ¡Quedan ${tiempoCorto(T.cierra - Date.now())}!</div>
     <div class="cTabla">${filas}</div><div class="nota">Vas de ${lugarTxt(tb.lugar)}. Los premios se cobran al terminar.</div></div>`;
   $('panel').classList.add('ver');
@@ -169,7 +169,7 @@ function abrirConcurso() {
 // Terminó: tu lugar, tu premio y «Cobrar»
 function resultadoConcurso() {
   const C = S.concurso, k = C.fin - 1, p = CONCURSO.premios[k];
-  $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button><h2>¡Terminó el concurso!</h2>
+  $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('concurso', '¡Terminó el concurso!')}${arteV('concurso')}
     <div class="cFinal"><span class="cCopa l${C.fin}">${icono('copa')}<b>${lugarTxt(C.fin)}</b></span>
     <div>${C.fin === 1 ? '¡Ganaste! Tu comida fue la más rica.' : `Quedaste de ${lugarTxt(C.fin)} con ${C.pts} puntos.`}</div></div>
     <div class="regalos">${picsPremio(p).map(([h, q]) => `<div class="nvPremio">${h}<b>${q || '×1'}</b></div>`).join('')}</div>
@@ -190,7 +190,7 @@ const regaloNv = () => REGALO_NIVEL[S.regNv || 0];
 function abrirRegaloNv() {
   const g = regaloNv(); if (!g) return;
   const listo = S.nivel >= g.nv;
-  $('panel').innerHTML = `<div class="caja regaloNvV${listo ? ' listo' : ''}"><button class="cerrar" title="Cerrar">✕</button><h2>¡Regalo de nivel!</h2>
+  $('panel').innerHTML = `<div class="caja regaloNvV${listo ? ' listo' : ''}"><button class="cerrar" title="Cerrar">✕</button>${tituloV('regalonv', '¡Regalo de nivel!')}${arteV('regalonv')}
     <div class="rEscena"><div class="rayos"></div>${pic('caja_sorpresa', '🎁')}${listo ? '' : `<span class="rCandado">${icono('candado')}</span><i class="cadena c1"></i><i class="cadena c2"></i>`}</div>
     <div class="regalos">${picsPremio(g.premio).map(([h, q]) => `<div class="nvPremio">${h}<b>${q || '×1'}</b></div>`).join('')}</div>
     <div class="sub">${listo ? '¡Ya llegaste al nivel ' + g.nv + '! Ábrelo.' : `¡Sube al nivel <b>${g.nv}</b> para abrirlo!`}</div>

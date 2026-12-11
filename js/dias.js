@@ -65,7 +65,7 @@ function abrirMetas() {
       : `<span class="premioM">${picsPremio(d.premio).map(([h, n]) => h + n).join('')}</span>`;
     return `<div class="meta${x.cobrada ? ' cobrada' : ''}">${d.pic === 'xp' ? xpIco() : pic(...d.pic)}<div class="t">${d.txt(x.meta)}<div class="barraR"><i style="width:${pct}%"></i><b>${x.n}/${x.meta}</b></div></div>${fin}</div>`;
   }).join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Metas del día</h2>
+  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>${tituloV('metas', 'Metas del día')}${arteV('metas')}
     <div class="sub">Metas nuevas en ${faltaManana()}</div>
     <div class="estrellas5">${[0, 1, 2, 3, 4].map(k => `<span class="${k < est ? 'on' : ''}">${pic('ventana_estrella', '★')}</span>`).join('')}</div>${filas}
     <div class="cofreMetas${todas && !m.cofre ? '' : ' no'}">${pic(COFRE_METAS.id, '🧰')}<div><b>${m.cofre ? '¡Ya abriste el cofre de hoy!' : 'Cofre del día'}</b>${m.cofre ? 'Mañana hay metas nuevas.'

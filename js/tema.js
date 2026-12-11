@@ -23,4 +23,24 @@ function ponerTema(id) {
   const t = TEMAS.find(x => x.id === id);
   if (t) for (const [k, v] of Object.entries(t.colores || {})) raiz.setProperty(k, v);
 }
+// v3.48 (capturas del original que mandó el dueño): cada ventana de evento puede tener su propio cartel de título (cartel_<v>)
+// y su dibujo grande arriba (arte_<v>), y un tema puede cambiarlos como cualquier dibujo. Sin el dibujo: la cinta de siempre y nada
+function tituloV(v, t) {
+  const f = archivoDe('cartel_' + v);
+  // La ruta va completa: una variable con url() se leería desde la carpeta css/
+  return f ? `<h2 class="cartelV" style="background-image:url('${new URL(f, location.href).href}')"><span>${t}</span></h2>` : `<h2>${t}</h2>`;
+}
+function arteV(v) {
+  const f = archivoDe('arte_' + v); if (!f) return '';
+  requestAnimationFrame(encajarArte);   // ya en pantalla, antes de pintarla
+  return `<div class="arteV"><img src="${f}" alt=""></div>`;
+}
+// El dibujo grande se achica (o se esconde) lo justo para que la ventana quepa sin deslizar (iPhone SE)
+function encajarArte() {
+  const p = $('panel'), a = p.querySelector('.arteV'); if (!a) return;
+  a.style.height = ''; a.style.display = '';
+  let h = a.offsetHeight;
+  while (p.scrollHeight > p.clientHeight + 2 && h > 64) { h -= 8; a.style.height = h + 'px'; }
+  if (p.scrollHeight > p.clientHeight + 2) a.style.display = 'none';
+}
 ponerTema(temaDeHoy());   // antes de dibujar nada (solo usa config.js, dibujos.js y base.js)

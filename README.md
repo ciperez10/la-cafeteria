@@ -54,6 +54,7 @@ Lo que no tiene dibujo se ve con su emoji.
   2. Corre `python herramientas/dibujos.py --tema carnaval ventana_cinta.png toldo.png …`.
   3. En `config.js`, agrega en `TEMAS` el evento con sus fechas.
   4. Para verlo antes de tiempo, abre el juego con `?tema=carnaval` al final de la dirección.
+- **Cartel y dibujo de cada ventana de evento:** agrega `cartel_semana.png` o `arte_concurso.png` como cualquier dibujo nuevo (`python herramientas/dibujos.py cartel_semana.png`). La ventana los toma sola. El pedido para ChatGPT con las 15 imágenes está en `taller/linea_grafica/ventanas.zip`.
 
 ### Los íconos de los botones y avisos
 Son `imagenes/icono_<nombre>` (martillo, mano, ladrillos, sofá, escoba, papelera, gota, llave, candado, nube, lápiz…). La lista con su emoji de respaldo está en `ICONOS`, en `js/base.js`. Para cambiar uno, reemplaza su dibujo (mismo nombre) y corre `python herramientas/dibujos.py`. Para uno nuevo: agrégalo a `ICONOS` y úsalo con `icono('nombre')` (en un texto, `iconoT('nombre')`).

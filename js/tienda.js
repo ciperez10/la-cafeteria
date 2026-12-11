@@ -56,7 +56,7 @@ function abrirTienda(t) {
   const hojas = { ofertas: `<div class="secT">Se renuevan en ${hh} h ${mm} min</div><div class="tiendaG">${ofertas}</div>`,
     ayudas: `<div class="tiendaG">${arts.ayudas}</div><div class="nota">La energía sube de precio con cada compra del día</div>`,
     cofres: `<div class="tiendaG">${arts.cofres}</div><div class="nota">El cofre sencillo es gratis una vez al día</div>` };
-  $('panel').innerHTML = `<div class="caja tiendaC"><button class="cerrar" title="Cerrar">✕</button><h2>Tienda</h2>
+  $('panel').innerHTML = `<div class="caja tiendaC"><button class="cerrar" title="Cerrar">✕</button>${tituloV('tienda', 'Tienda')}${arteV('tienda')}
     <div class="sub">Tienes ${S.monedas} ${monedaT()} y ${S.diamantes} ${pic('icono_diamante', '💎', 'enTexto')}</div>
     <div class="tabs">${pests.map(([id, n]) => `<button data-tt="${id}"${id === pestT ? ' class="on"' : ''}>${n}</button>`).join('')}</div>
     ${pests.map(([id]) => `<div class="hojaT"${id === pestT ? '' : ' hidden'}>${hojas[id]}</div>`).join('')}</div>`;

@@ -14,6 +14,7 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
   - dibujos con `var(--ui-<archivo>)`.
   
   No escribas un color de botón ni una ruta de `imagenes/` en otro css (lo revisa `p_tema`). Un evento (`TEMAS` en `config.js`, `js/tema.js`) cambia los dibujos que trae en `imagenes/temas/<evento>/` y los colores que pida. Guía: `taller/linea_grafica/LINEA_GRAFICA.md`.
+  - **Ventanas de evento (v3.48):** el título va con `tituloV(v, título)` y el dibujo grande con `arteV(v)` (`js/tema.js`). Si existe el dibujo `cartel_<v>` (900×260, con una tablita de color en el medio para el título), el cartel reemplaza a la cinta; si existe `arte_<v>` (1200×500), va arriba y `encajarArte()` lo achica o lo esconde para que la ventana quepa sin deslizar. Las ventanas son semana, concurso, regalonv, album, pase, metas, tienda y tesoros (este último solo con cartel; en pantallas de menos de 600 px de alto conserva su título). Un tema los cambia como cualquier dibujo. Pedido a ChatGPT: `taller/linea_grafica/ventanas.zip`.
 - **Cuidado con los "glitches".** Al dueño no le gustan los parpadeos ni las cosas que saltan. Para redibujar listas (clientes, tablero, minijuego) usa `parchar()`, que cambia solo lo que cambió. No reemplaces todo con `innerHTML`.
 
 ## Cómo está hecho

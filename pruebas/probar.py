@@ -1600,6 +1600,14 @@ def p_tema(b, url):
       return [en, [archivoDe('ventana_cinta'), st2.getPropertyValue('--ui-ventana_cinta').includes('ventana_cinta'), st2.getPropertyValue('--caja1').trim()]]; }""")
     assert r[0] == ['prueba', 'imagenes/temas/../boton_verde.webp', True, '#ff00ff', 'imagenes/ventana_marco.webp'], r
     assert r[1] == ['imagenes/ventana_cinta.webp', True, '#37c3b4'], r
+    # v3.48: con cartel_<v> y arte_<v> la ventana lleva su cartel y su dibujo grande, y sigue cabiendo sin deslizar; sin ellos, como siempre
+    r = pg.evaluate("""async () => { guardar = () => {}; S.nivel = 10; DIBUJOS.cartel_semana = 'ventana_estrella.webp'; DIBUJOS.arte_semana = 'fondo_marina.webp';
+      abrirSemana(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+      const p = $('panel'), h = p.querySelector('h2'), a = p.querySelector('.arteV');
+      const con = [h.className, getComputedStyle(h).backgroundImage.includes('ventana_estrella'), !!a && a.querySelector('img').src.includes('fondo_marina'), p.scrollHeight - p.clientHeight <= 2];
+      delete DIBUJOS.cartel_semana; delete DIBUJOS.arte_semana; abrirSemana();
+      return [con, [p.querySelector('h2').className, !!p.querySelector('.arteV')]]; }""")
+    assert r == [['cartelV', True, True, True], ['', False]], r
     assert not pg.errores, pg.errores
     c.close()
 
