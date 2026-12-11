@@ -48,7 +48,7 @@ function hacerTarea() {
     return OBRA.entrar(herrDeTarea(t));
   }
   const r = $('panel').querySelector('.hacer').getBoundingClientRect();
-  S.tarea++; S.diamantes += t.diamantes || 2; revisarLogros(S);
+  S.tarea++; S.diamantes += t.diamantes || 2; revisarLogros(S); contarSemana('tareas');
   t.premios.forEach(id => S.regalos.push({ t: 'esp', id }));
   let extra = '';
   if (++S.diaProg >= TAREAS_POR_DIA) { S.diaProg = 0; S.dia++; S.regalos.push({ t: 'esp', id: 'cofre_dorado' }); extra = '<br>¡Completaste el día! +1 cofre dorado'; }

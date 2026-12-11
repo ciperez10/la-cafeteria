@@ -82,7 +82,7 @@ function servir(k) {
   if (res) sumarResenas(res, band);
   S.pedidos[k] = null; saliendo[k] = p.q; agradece[k] = propina ? '¡Propina sorpresa!' : GRACIAS[azar(0, GRACIAS.length - 1)];
   SON.sirve();
-  contar('servir'); contar('monedas', p.monedas); sumarLogro('pedidos');
+  contar('servir'); contar('monedas', p.monedas); sumarLogro('pedidos'); puntosConcurso(p, band);
   sumarXP(p.xp);
   guia('sirve');
   // El que se fue deja el puesto libre un ratito y llega otra persona
