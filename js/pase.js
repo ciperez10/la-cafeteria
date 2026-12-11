@@ -83,7 +83,11 @@ $('panel').addEventListener('click', e => {
   if (e.target.closest('[data-vippronto]')) { SON.toc(); return aviso(`¡Muy pronto! ${iconoT('ticket')}<br>Los pases de paga llegan con la tienda nueva`); }
   const t = e.target.closest('[data-pasetodo]'); if (t) return cobrarPase(porCobrarPase(), t.getBoundingClientRect());
   if (e.target.closest('[data-mseguir]')) { SON.toc(); return abrirMini(); }
-  if (e.target.closest('[data-mcomprar]')) {
+  const mc = e.target.closest('[data-mcomprar]');
+  if (mc) {
+    // v3.57: está al lado del botón grande, así que pide un segundo toque (nunca gasta diamantes sin querer)
+    const listo = mc.classList.contains('pide'); clearTimeout(mc._t); mc._t = setTimeout(() => mc.classList.remove('pide'), 3500); mc.classList.add('pide');
+    if (!listo) { SON.toc(); return mInfo(`¿${MINI_COMPRA.gotas} ${iconoT('gota')} por ${MINI_COMPRA.diamantes} ${pic('icono_diamante', '💎', 'enTexto')}? Toca otra vez`); }
     if (S.diamantes < MINI_COMPRA.diamantes) { SON.error(); return mInfo(`Te faltan ${MINI_COMPRA.diamantes - S.diamantes} 💎`); }
     S.diamantes -= MINI_COMPRA.diamantes; S.gotas = (S.gotas || 0) + MINI_COMPRA.gotas; SON.monedas(); guardar(); dibujar(); dibujarMini();
     return mInfo(`+${MINI_COMPRA.gotas} ${iconoT('gota')} ¡A seguir uniendo!`);

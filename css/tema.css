@@ -78,6 +78,33 @@
 
   --ui-marco_foto:url(../imagenes/marco_foto.webp);
 
+  /* Tesoros de la marea (v3.57): las capas de su ventana, css/marea.css */
+  --ui-marea_caleta:url(../imagenes/marea_caleta.webp);
+  --ui-marea_cartel:url(../imagenes/marea_cartel.webp);
+  --ui-marea_info:url(../imagenes/marea_info.webp);
+  --ui-marea_cerrar:url(../imagenes/marea_cerrar.webp);
+  --ui-marea_reloj:url(../imagenes/marea_reloj.webp);
+  --ui-marea_almeja:url(../imagenes/marea_almeja.webp);
+  --ui-marea_llave:url(../imagenes/marea_llave.webp);
+  --ui-marea_pez:url(../imagenes/marea_pez.webp);
+  --ui-marea_tabla:url(../imagenes/marea_tabla.webp);
+  --ui-marea_riel:url(../imagenes/marea_riel.webp);
+  --ui-marea_relleno:url(../imagenes/marea_relleno.webp);
+  --ui-marea_tablero:url(../imagenes/marea_tablero.webp);
+  --ui-marea_panel:url(../imagenes/marea_panel.webp);
+  --ui-marea_arena:url(../imagenes/marea_arena.webp);
+  --ui-marea_marco:url(../imagenes/marea_marco.webp);
+  --ui-marea_red_izq:url(../imagenes/marea_red_izq.webp);
+  --ui-marea_red_der:url(../imagenes/marea_red_der.webp);
+  --ui-marea_cuerda:url(../imagenes/marea_cuerda.webp);
+  --ui-marea_base:url(../imagenes/marea_base.webp);
+  --ui-marea_pastilla:url(../imagenes/marea_pastilla.webp);
+  --ui-marea_coral:url(../imagenes/marea_coral.webp);
+  --ui-marea_naranja:url(../imagenes/marea_naranja.webp);
+  --ui-marea_boya_1:url(../imagenes/marea_boya_1.webp);
+  --ui-marea_boya_2:url(../imagenes/marea_boya_2.webp);
+  --ui-marea_boya_3:url(../imagenes/marea_boya_3.webp);
+  --ui-marea_boya_4:url(../imagenes/marea_boya_4.webp);
   --ui-mostrador_teca:url(../imagenes/mostrador_teca.webp);
 
   --ui-pestana_off:url(../imagenes/pestana_off.webp);

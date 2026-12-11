@@ -212,7 +212,9 @@ function leerPartida(texto) {
     if (g.formato < 12) { g.album = albumNuevo(); if (g.nivel >= ALBUM.desde) g.album.sobres = 2; }
     // Formato 13 (v3.50): paquetes de oferta (lo comprado y lo ya mostrado)
     if (g.formato < 13) g.paq = paqNuevo();
-    // if (g.formato < 14) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 14 (v3.57): en Tesoros de la marea el generador es el botón grande de abajo; su casilla queda libre
+    if (g.formato < 14 && g.mini && Array.isArray(g.mini.b)) g.mini.b = g.mini.b.map(o => o && o.gen ? null : o);
+    // if (g.formato < 15) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;

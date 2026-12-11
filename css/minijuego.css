@@ -1,16 +1,9 @@
-/* La Cafetería · minijuego Tesoros de la marea. */
-/* Minijuego: Tesoros de la marea (un tablerito aparte, se une hasta el tesoro y sale la llave) */
-/* El minijuego conserva su ventana celeste (sin el marco ni la cinta del kit) */
+/* La Cafetería · minijuegos: lo que comparten Tesoros de la marea y la cocina de la perrita (casillas, cadenas, libro). */
+/* v3.57: la ventana de Tesoros está en css/marea.css; la celeste de aquí es la de la cocina */
 #panel .caja.mini{max-width:420px;padding:12px 10px;background:linear-gradient(#f2fcff,#d4f1f8);border:6px solid #17808f;border-image:none;border-radius:22px;filter:none;box-shadow:0 6px 0 #0e5866,0 14px 30px #0006}
 #panel .mini h2{margin:-4px auto 4px;height:auto;min-width:0;line-height:normal;border:3px solid #fff;border-image:none;border-radius:14px;padding:6px 20px;text-shadow:none;filter:none;background:linear-gradient(#5fd0ff,#2a8ee0);box-shadow:0 3px 0 #1b5a9e}
 #panel .mini .cerrar{right:8px;top:8px;width:32px;height:32px}
 #panel .mini .sub{margin-bottom:6px;color:#0e5866}
-#panel .mFase{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:#0e5866;font-size:14px;margin-bottom:6px}
-#panel .mFase .dots{display:flex;gap:5px}
-#panel .mFase .dots span{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #9fd6e2;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0e5866}
-#panel .mFase .dots .ya{background:#ffe48a;border-color:#f5a623}
-#panel .mFase .dots .pic{width:19px;height:19px}  /* v3.14: la llave 3D en las fases ya cumplidas */
-#panel .mFase .dots .hoy{border-color:#2a8ee0;box-shadow:0 0 0 3px #2a8ee055}
 #panel .mObj{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:5px 8px;text-align:left;font-size:13px;font-weight:600;color:#0e5866;line-height:1.25}
 #panel .mObj>.pic{width:42px;height:42px;font-size:32px;flex:0 0 auto;filter:drop-shadow(0 0 6px #ffd84a)}
 #panel .mObj b{display:block;color:#e2457a;font-size:14px}
@@ -18,7 +11,6 @@
 #panel .mCadena>span{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#ffffffa0;border-radius:10px}
 #panel .mCadena .pic{width:30px;height:30px;font-size:22px}
 #panel .mCadena .no .pic{filter:brightness(0) opacity(.22)}
-#panel .mCadena .llave{font-size:22px;background:#ffe48a}
 #panel .mCadena.conchas{margin-top:-2px}
 #panel .mCadena.conchas>span{width:28px;height:28px;border-radius:8px}
 #panel .mCadena.conchas .pic{width:24px;height:24px;font-size:18px}
@@ -64,36 +56,9 @@
    ventana ya no cabía); en pantallas angostas, letra un poquito más chica */
 #panel .mInfo{height:3.75em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 @media (max-width:360px){#panel .mInfo{font-size:11px}}
-#panel .mComprar{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;line-height:1.1;border:2px solid #fff;border-radius:12px;background:var(--g-verde);color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:5px 8px;cursor:pointer;box-shadow:0 2px 0 var(--verdeS)}
-#panel .mComprar .pic{width:15px;height:15px;font-size:12px;vertical-align:-2px}
 #panel .mini .nota{margin-top:8px;font-size:12px;color:#0e5866}
-#panel .mFin{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0;font-weight:600;font-size:14px;color:#0e5866}
-#panel .mFin>.pic{width:84px;height:84px;font-size:64px;filter:drop-shadow(0 0 12px #ffd84a)}
-#panel .mFin b{font-size:17px;color:#e2457a}
 #panel .premioFase{display:flex;justify-content:center;gap:12px}
 #panel .premioFase>span{position:relative;width:46px;height:46px;font-size:34px}
 #panel .premioFase b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:13px;color:#fff;-webkit-text-stroke:3px #9a5c31;paint-order:stroke fill;white-space:nowrap}
 /* v3.33: el botón del libro se toca en una zona más grande que su dibujo */
 #panel .mLibroB::before{content:'';position:absolute;inset:-10px -6px}
-/* v3.43: Tesoros como la maqueta M14. Abajo: gotas, ×, el texto y el botón de comprar en una fila que nunca aprieta al botón
-   (en el iPhone se salía por la derecha, angosto y en dos pisos); las cadenas llevan flechitas entre pieza y pieza */
-#panel .tesorosV .mAbajo{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center}
-#panel .tesorosV .mComprar{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 3px;min-width:58px;padding:4px 8px}
-#panel .tesorosV .mCadena{gap:9px;padding:4px 6px;background:#ffffff80;border-radius:14px}
-#panel .tesorosV .mCadena>span{position:relative}
-#panel .tesorosV .mCadena>span+span::before{content:'';position:absolute;left:-7px;top:50%;margin-top:-4px;border:4px solid transparent;border-left:5px solid #2a8ee0;border-right:0}
-#panel .tesorosV .mReloj{display:flex;align-items:center;gap:3px;padding:2px 9px 2px 5px;border:2px solid #9fd6e2;border-radius:14px;background:#fff}
-@media (min-height:700px){
-  #panel .tesorosV h2{font-size:22px;padding:7px 24px}
-  #panel .tesorosV .mFase{font-size:16px}
-  #panel .tesorosV .mFase .dots span{width:32px;height:32px;font-size:15px}
-  #panel .tesorosV .mLibroB{font-size:16px;padding:4px 12px}
-  #panel .tesorosV .mObj{font-size:14px;padding:6px 10px}
-  #panel .tesorosV .mObj>.pic{width:58px;height:58px}
-  #panel .tesorosV .mObj b{font-size:18px}
-  #panel .tesorosV .mGotas{font-size:19px;padding:5px 12px}
-  #panel .tesorosV .mMulti{font-size:20px;padding:5px 12px}
-  #panel .tesorosV .mInfo{font-size:13px}
-  #panel .tesorosV .mComprar{font-size:17px;padding:5px 10px;border-radius:14px}
-  #panel .tesorosV .mComprar .pic{width:19px;height:19px}
-}
