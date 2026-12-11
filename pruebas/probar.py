@@ -1612,6 +1612,26 @@ def p_tema(b, url):
 
 
 
+def p_pase(b, url):
+    """v3.54: el pase en dos columnas (Gratis y VIP) con el número en el medio; cobrar la gratis da su premio y la VIP abre la
+    ventana de los pases de paga (todavía «Pronto»), que vuelve al pase. Las dos ventanas caben sin deslizar."""
+    for vista in (TELEFONO, IPAD):
+        c, pg = abrir(b, url, vista)
+        pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+        r = pg.evaluate("""async () => { guardar = () => {}; const P = paseActual(); P.pts = 3 * PASE_COSTO + 5; P.cob = [1];
+          abrirPase(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+          const p = $('panel'), filas = p.querySelectorAll('.pFila');
+          const a = [filas.length, p.querySelectorAll('.pCarta.vip').length, p.querySelectorAll('.pCarta.gratis.listo').length, p.querySelectorAll('.pFila.alc').length, p.scrollHeight - p.clientHeight <= 2];
+          const d = S.monedas; p.querySelector('.pCarta.gratis.listo').click(); await new Promise(f => setTimeout(f, 50));
+          const b2 = [paseActual().cob.join(), S.monedas - d];
+          p.querySelector('[data-pasevip]').click(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+          const c2 = [p.querySelectorAll('.vipOp').length, p.scrollHeight - p.clientHeight <= 2];
+          p.querySelector('[data-pasevolver]').click();
+          return [a, b2, c2, !!p.querySelector('.paseLista')]; }""")
+        assert r == [[30, 30, 2, 3, True], ['1,2', 20 + 2 * 5], [2, True], True], r
+        c.close()
+
+
 def p_paquetes(b, url):
     """v3.50: paquetes de oferta (formato 13) con reloj, pagados con diamantes o monedas: el de bienvenida una vez y después uno por franja.
     Se abre solo una vez por paquete al entrar al juego; su botón redondo y su anuncio en la tienda."""
@@ -1652,6 +1672,7 @@ PRUEBAS = [
     ('Burbuja al unir: se revienta con diamantes o se va sola', p_pompa),
     ('Línea gráfica: paleta y dibujos en tema.css; un tema de evento cambia solo lo suyo', p_tema),
     ('Paquetes de oferta: bienvenida, uno por franja, botón y anuncio en la tienda', p_paquetes),
+    ('Pase en dos columnas: Gratis y VIP (VIP todavía «Pronto»)', p_pase),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
     ('500 jugadas al azar sin errores', p_azar),

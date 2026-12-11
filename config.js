@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.53 · 11 dic 2026';
+const VERSION = '3.54 · 11 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -182,6 +182,15 @@ const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
   if (n % 10 === 0) return { id: 'cofre_dorado', diamantes: 5, feliz: true };
   if (n % 5 === 0) return { id: n < 15 ? 'cofre_sencillo' : 'cofre_lazo', diamantes: 3 };
   return [{ energia: 5 + n }, { monedas: 20 + n * 5 }, { gotas: 5 + Math.floor(n / 4) * 2 }, { diamantes: 1 + Math.floor(n / 10) }][(n - 1) % 4];
+});
+// Pase VIP (v3.54, pedido del dueño: «ir preparando todo para cuando tenga cosas de paga»): la segunda columna del pase, un premio
+// más grande en cada escalón. Todavía no se puede comprar (se ve con candado y «Desbloquear» avisa que llega pronto); cuando haya
+// pagos, la partida dirá si lo tiene y se cobrará igual que la columna gratis
+const PASE_VIP = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
+  if (n === 30) return { id: 'cofre_girasol', diamantes: 30, sobre: 3 };
+  if (n % 10 === 0) return { id: 'cofre_girasol', diamantes: 15, sobre: 2 };
+  if (n % 5 === 0) return { id: 'cofre_dorado', diamantes: 8 };
+  return [{ diamantes: 3 + Math.floor(n / 10) }, { energia: 15 + n * 2 }, { sobre: 1 }, { monedas: 80 + n * 10 }][(n - 1) % 4];
 });
 // Metas del día: cada día salen 5 (servir y unir siempre, las otras 3 al azar); crecen con el nivel.
 // Cada meta cumplida se cobra (premio chiquito + una estrella); con las 5 estrellas se abre el cofre del día

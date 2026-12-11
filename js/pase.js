@@ -11,24 +11,60 @@ function sumarPase(x) {
   const antes = escalonPase(); paseActual().pts += x;
   if (escalonPase() > antes) { const b = $('tarjPase'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }
 }
+// v3.54 (pedido del dueño, con una captura de referencia): dos columnas, Gratis a la izquierda y VIP a la derecha, con el número
+// de cada escalón en el medio sobre un camino que se llena hasta donde vas. Arriba, el dibujo del pase de borde a borde con el
+// reloj y las dos etiquetas; abajo, cuánto falta para el próximo. La lista se desliza y se mide para que la ventana quepa (encajarPase)
 function abrirPase() {
   const P = paseActual(), e = escalonPase(), p = periodo(PASE_DIAS), cob = porCobrarPase();
   const en = P.pts - e * PASE_COSTO, pct = e >= PASE.length ? 100 : Math.round(100 * en / PASE_COSTO);
+  const regsDe = r => { const l = picsPremio(r); return `<div class="pRegs${l.length > 2 ? ' muchos' : ''}">${l.map(([h, q]) => `<span>${h}${q ? `<small>${q}</small>` : ''}</span>`).join('')}</div>`; };
   const filas = PASE.map((r, k) => {
     const n = k + 1, listo = n <= e, hecho = P.cob.includes(n);
-    const regs = picsPremio(r).map(([h, q]) => `<span>${h}${q ? `<small>${q}</small>` : ''}</span>`).join('');
-    const fin = hecho ? '<span class="hecho">✔</span>' : listo ? `<button class="cobrar" data-pase="${n}">¡Cobrar!</button>` : `<span class="candado">${icono('candado')}</span>`;
-    const barra = n === e + 1 ? `<div class="barraR"><i style="width:${pct}%"></i><b>${en}/${PASE_COSTO}</b></div>` : '';
-    return `<div class="paradaN${n === e + 1 ? ' prox' : ''}${hecho ? ' cobrado' : ''}${listo && !hecho ? ' listo' : ''}${n % 10 === 0 ? ' grande' : ''}" data-n="${n}"><span class="est">${estrellaSVG}<b>${n}</b></span><div class="regs">${barra}${regs}</div>${fin}</div>`;
+    const gratis = hecho ? `<div class="pCarta gratis hecho">${regsDe(r)}<span class="pVisto">✔</span></div>`
+      : listo ? `<button class="pCarta gratis listo" data-pase="${n}">${regsDe(r)}<b class="pCobrar">¡Cobrar!</b></button>`
+      : `<div class="pCarta gratis">${regsDe(r)}</div>`;
+    const vip = `<button class="pCarta vip" data-pasevip="${n}">${regsDe(PASE_VIP[k])}<span class="pCandado">${icono('candado')}</span></button>`;
+    return `<div class="pFila${listo ? ' alc' : ''}${n === e + 1 ? ' prox' : ''}${n % 10 === 0 ? ' grande' : ''}" data-n="${n}">${gratis}<span class="pNum">${estrellaSVG}<b>${n}</b></span>${vip}</div>`;
   }).join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>${tituloV('pase', 'Pase de temporada')}${arteV('pase')}
-    <div class="sub">Termina en ${tiempoCorto(p.fin - Date.now())} · cada ${PASE_COSTO} ${xpT()} abren un premio</div>
+  const arte = archivoDe('arte_pase');
+  const prox = e >= PASE.length ? '¡Completaste el pase!' : `<span class="barraR"><i style="width:${pct}%"></i><b>${en}/${PASE_COSTO}</b></span><span class="pNum chico">${estrellaSVG}<b>${e + 1}</b></span>`;
+  $('panel').innerHTML = `<div class="caja paseV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('pase', 'Pase de temporada')}
+    <div class="paseCab">${arte ? `<img src="${arte}" alt="">` : ''}<span class="paseReloj">${icono('cronometro')}${tiempoCorto(p.fin - Date.now())}</span>
+      <span class="paseEtq gratis">Gratis</span><span class="paseEtq vip">VIP<button data-pasevip="0">Desbloquear</button></span></div>
     ${cob.length > 1 ? `<button class="ajuste" data-pasetodo="1">¡Cobrar todo! (${cob.length})</button>` : ''}
-    <div class="camino pase">${filas}</div>
-    <div class="nota">Gana experiencia con pedidos y arreglando la cafetería</div></div>`;
+    <div class="paseLista">${filas}</div>
+    <div class="paseProx">${xpIco()}${prox}</div>
+    <div class="nota">Cada ${PASE_COSTO} ${xpT()} de experiencia abre un premio</div></div>`;
   $('panel').classList.add('ver');
-  const ir = $('panel').querySelector('.paradaN.listo') || $('panel').querySelector('.paradaN.prox');
-  if (ir) ir.scrollIntoView({ block: 'center' });
+  encajarPase();
+  requestAnimationFrame(encajarPase);   // otra vez cuando el cartel ya tomó su medida (encajarTitulo)
+}
+// La lista del pase mide lo que deja libre la ventana (nunca menos de 3 filas): así la ventana cabe sin deslizar
+function encajarPase() {
+  const p = $('panel'), L = p.querySelector('.paseLista'); if (!L) return;
+  L.style.maxHeight = '';
+  const sobra = p.scrollHeight - p.clientHeight;
+  if (sobra > 0) L.style.maxHeight = Math.max(200, L.offsetHeight - sobra - 4) + 'px';
+  const ir = L.querySelector('.pCarta.listo') || L.querySelector('.pFila.prox'), f = ir && ir.closest('.pFila');
+  if (f) L.scrollTop = f.offsetTop - L.clientHeight / 2 + f.offsetHeight / 2;
+}
+// v3.54: lo que traerá cada pase de paga (idea de la referencia del dueño: un montón de tesoros arriba y dos opciones, la grande
+// marcada como la mejor; textos y diseño propios, con los dibujos del juego). Todavía no se compra: los botones dicen «Pronto»
+function abrirPaseVip() {
+  const cosa = (h, t, cls = '') => `<span class="vipCosa ${cls}">${h}<b>${t}</b></span>`;
+  const ticket = icono('ticket'), rayo = pic('icono_energia', '⚡'), diam = pic('icono_diamante', '💎');
+  const op = (cls, nom, cosas, marca) => `<div class="vipOp ${cls}"><b class="vipCinta">${nom}</b>${marca ? `<span class="vipMarca"><i>${marca}</i></span>` : ''}
+    <small class="vipLema">Abre premios especiales</small><span class="vipMas">+</span>
+    <div class="vipCosas">${cosas.join('')}</div><button class="vipPronto" data-vippronto="1">Pronto</button></div>`;
+  const vuela = [['icono_diamante', '💎', 'a'], ['icono_energia', '⚡', 'b'], ['icono_moneda', '🪙', 'c'], ['icono_diamante', '💎', 'd'], ['icono_moneda', '🪙', 'e']]
+    .map(([id, em, k]) => `<span class="vipVuela ${k}">${pic(id, em)}</span>`).join('');
+  $('panel').innerHTML = `<div class="caja paseV vipV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('pase', 'Pase VIP')}
+    <div class="vipTesoro"><span class="vipRayos"></span><span class="vipCofre">${pic('cofre_girasol', '🧰')}</span>
+      <span class="vipLado i">${sobreP()}</span><span class="vipLado d">${ticket}</span>${vuela}</div>
+    <div class="vipOps">${op('vip', 'VIP', [cosa(ticket, 'Columna VIP', 'ancha'), cosa(rayo, '×150', 'ancha')])}
+      ${op('super', 'Súper VIP', [cosa(ticket, 'Columna VIP'), cosa(rayo, '×300'), cosa(diam, '×50'), cosa(xpIco() + '<i class="vipSube">▲</i>', '+50 %'), cosa(pic('cofre_lazo', '🎁'), 'Cofres sin fin', 'ancha')], '¡El mejor!')}</div>
+    <button class="vipVolver" data-pasevolver="1">‹ Volver al pase</button></div>`;
+  $('panel').classList.add('ver');
 }
 $('tarjPase').addEventListener('click', () => { SON.toc(); abrirPase(); });
 function cobrarPase(ns, rect) {
@@ -42,6 +78,9 @@ function cobrarPase(ns, rect) {
 }
 $('panel').addEventListener('click', e => {
   const a = e.target.closest('[data-pase]'); if (a) return cobrarPase([+a.dataset.pase], a.getBoundingClientRect());
+  if (e.target.closest('[data-pasevip]')) { SON.toc(); return abrirPaseVip(); }
+  if (e.target.closest('[data-pasevolver]')) { SON.toc(); return abrirPase(); }
+  if (e.target.closest('[data-vippronto]')) { SON.toc(); return aviso(`¡Muy pronto! ${iconoT('ticket')}<br>Los pases de paga llegan con la tienda nueva`); }
   const t = e.target.closest('[data-pasetodo]'); if (t) return cobrarPase(porCobrarPase(), t.getBoundingClientRect());
   if (e.target.closest('[data-mseguir]')) { SON.toc(); return abrirMini(); }
   if (e.target.closest('[data-mcomprar]')) {
