@@ -7,6 +7,7 @@ Uso (desde la carpeta del juego):
 Cada prueba dice OK o FALLA. Al final, si algo falló, termina con error (así GitHub avisa antes de publicar).
 Las capturas quedan en pruebas/capturas/ para mirarlas (no se publican).
 """
+import base64
 import http.server
 import json
 import math
@@ -53,7 +54,8 @@ def abrir(b, url, aparato=TELEFONO):
     pg.on('pageerror', lambda e: pg.errores.append(str(e)))
     pg.on('response', lambda r: r.status >= 400 and pg.malas.append(r.url))
     pg.goto(url)
-    pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
+    pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=120000)   # el juego espera a tener todo (v3.58): con la PC ocupada puede tardar
+    pg.evaluate('() => { cargarResto = async () => {}; }')   # v3.58: aquí no hace falta bajar los 670 dibujos del catálogo en cada prueba
     pg.evaluate('() => { PAQUETES.desde = 999; }')   # v3.50: que la oferta no se abra sola en medio de otra prueba (p_paquetes la prueba)
     pg.evaluate('() => OBRA.prueba.hora(12)')   # v3.40: la cafetería a mediodía (sin el tono de la tarde ni de la noche), salvo donde se prueba la noche
     pg.wait_for_timeout(300)
@@ -99,6 +101,69 @@ def p_lento(b, url):
             c, pg = abrir(b, f'http://127.0.0.1:{srv.server_address[1]}/', aparato)
             pg.wait_for_timeout(1000)
             assert not pg.errores, pg.errores
+            c.close()
+    finally:
+        srv.shutdown()
+
+
+def p_carga(b, url):
+    """v3.58 (el dueño: «que el juego no se abra hasta que esté cargado»): abre con todo listo, aunque algún dibujo falle la primera vez;
+    y si hay versión nueva o una partida más nueva en la nube, se cambia con la portada puesta, nunca con el juego ya abierto."""
+    vistos, dados, nueva = {}, set(), {'config.js': False}
+
+    class Falla(Silencioso):
+        def do_GET(self):
+            r = self.path.split('?')[0].lstrip('/')
+            vistos[r] = vistos.get(r, 0) + 1
+            if r.startswith('imagenes/') and (vistos[r] == 1 and len(r) % 4 == 0 or vistos[r] <= 4 and any(x in r for x in ('icono_moneda', 'grama', 'marea_poste'))):
+                return self.send_error(503)
+            if r == 'config.js' and nueva['config.js']:   # la primera vez llega la de antes; al preguntar, ya hay otra
+                t = (CARPETA / 'config.js').read_text(encoding='utf-8')
+                t = re.sub(r"const VERSION = '[^']*';", f"const VERSION = '{'vieja' if vistos[r] == 1 else 'nueva'}';", t, count=1).encode('utf-8')
+                self.send_response(200); self.send_header('Content-Type', 'text/javascript'); self.send_header('Content-Length', str(len(t))); self.end_headers()
+                return self.wfile.write(t)
+            dados.add(r)
+            return super().do_GET()
+    srv = Servidor(('127.0.0.1', 0), partial(Falla, directory=str(CARPETA)))
+    srv.handle_error = lambda *a: None
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    dir_ = f'http://127.0.0.1:{srv.server_address[1]}/'
+    abierto = "() => typeof OBRA !== 'undefined' && (!document.getElementById('carga') || document.getElementById('carga').classList.contains('fuera'))"
+    # Anota con qué versión y qué nivel se vio el juego abierto cada vez (sobrevive a las recargas)
+    anota = """setInterval(() => { try { if (typeof OBRA !== 'undefined' && S && document.body && (!document.getElementById('carga') || document.getElementById('carga').classList.contains('fuera'))) {
+      const l = JSON.parse(sessionStorage.abierto || '[]'), x = VERSION + '|' + S.nivel; if (!l.includes(x)) { l.push(x); sessionStorage.abierto = JSON.stringify(l); } } } catch (e) {} }, 20)"""
+    try:
+        # 1. Uno de cada tantos dibujos falla la primera vez, y cuatro (un ícono, uno del canvas y dos de un css) cuatro veces: al abrir están todos.
+        # Antes uno que fallaba se quedaba faltando hasta cerrar el juego (en el iPhone del dueño, el marco de Tesoros)
+        c = b.new_context(service_workers='block', **TELEFONO); pg = c.new_page()
+        pg.goto(dir_); pg.wait_for_function(abierto, timeout=60000)
+        faltan = [x for x in pg.evaluate("() => archivosDelJuego().map(u => decodeURI(new URL(u).pathname.slice(1)))") if x not in dados]
+        assert not faltan, f'abrió sin estos dibujos: {faltan[:8]}'
+        assert pg.evaluate("[FALTAN.size, FALLAN.size, !!document.querySelector('#icoMoneda img')]") == [0, 0, True], 'abrió con dibujos que fallaron sin recuperar'
+        assert pg.evaluate("OBRA.listo() && document.fonts.check('600 20px Fredoka')"), 'abrió con la cafetería a medio pintar'
+        # Y si tuvo que abrir sin una pieza de los css, al llegar se pone sola en la ventana abierta
+        r = pg.evaluate("""async () => { const u = new URL('imagenes/marea_poste_izq.webp', location.href).href, v = () => getComputedStyle(document.documentElement).getPropertyValue('--ui-marea_poste_izq');
+          document.documentElement.style.setProperty('--ui-marea_poste_izq', 'url(nada.webp)'); FALTAN.add(u); await completar(); return [FALTAN.size, v().includes('marea_poste_izq.webp?n=')]; }""")
+        assert r == [0, True], f'una pieza que llega tarde no se pone en la ventana: {r}'
+        c.close()
+        # Si Google no contesta con la letra, la página no se queda en blanco esperándola
+        c = b.new_context(service_workers='block', **TELEFONO); pg = c.new_page(); letra = []
+        pg.route('**/fonts.googleapis.com/**', lambda r: letra.append(r))
+        pg.goto(dir_, wait_until='commit'); pg.wait_for_function("() => typeof OBRA !== 'undefined' && !!S", timeout=10000)
+        assert letra, 'no pidió la letra'
+        letra[0].abort(); pg.wait_for_function(abierto, timeout=30000); c.close()
+        # 2. Versión nueva y 3. partida más nueva en la nube: el juego solo se llega a ver ya cambiado
+        for caso in ('version', 'nube'):
+            vistos.clear(); nueva['config.js'] = caso == 'version'
+            c = b.new_context(service_workers='block', **TELEFONO); pg = c.new_page(); pg.add_init_script(anota)
+            if caso == 'nube':
+                c2 = b.new_context(**TELEFONO); p2 = c2.new_page(); p2.goto(url); p2.wait_for_function(abierto, timeout=60000)
+                partida = p2.evaluate("() => { S.nivel = 17; guardar(); return localStorage.getItem(GUARDADO); }"); c2.close()
+                pg.route('**/partida', lambda r: r.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*'}, json={'rev': 5, 'partida': partida}))
+                pg.add_init_script("localStorage.cafeteria_nube || localStorage.setItem('cafeteria_nube', JSON.stringify({ correo: 'prueba', token: 'x', rev: 1, sucio: false }))")
+            pg.goto(dir_); pg.wait_for_function(abierto, timeout=60000); pg.wait_for_timeout(1500)
+            vio = json.loads(pg.evaluate('sessionStorage.abierto'))
+            assert len(vio) == 1 and (vio[0].startswith('nueva|') if caso == 'version' else vio[0].endswith('|17')), f'{caso}: se vio el juego abierto antes de cambiar: {vio}'
             c.close()
     finally:
         srv.shutdown()
@@ -277,21 +342,48 @@ def p_mini(b, url):
     pg.click('#panel .mrBase .mGotas', force=True); pg.wait_for_timeout(100); uno = pg.evaluate("[S.gotas, S.diamantes]")
     pg.click('#panel .mrBase .mGotas', force=True); pg.wait_for_timeout(100); dos = pg.evaluate("[S.gotas - MINI_COMPRA.gotas, S.diamantes + MINI_COMPRA.diamantes]")
     assert uno == dos == [8, 10], f'comprar gotas no pide dos toques: {uno} {dos}'
+    # v3.58: después de comprar la pastilla vuelve a su número (el precio se quedaba pegado y descuadrado), también con 4 cifras
+    r = pg.evaluate("""() => { const m = document.querySelector('#panel .mrBase .mGotas'), ve = s => m.querySelector(s).getBoundingClientRect().width > 0, pide = [m.classList.contains('pide'), ve('.precio'), ve('#mGotas')];
+      S.gotas = 1288; dibujarMini(); const a = m.getBoundingClientRect(), n = $('mGotas').getBoundingClientRect(); return [pide, n.right <= a.right && n.left > a.left]; }""")
+    assert r == [[False, False, True], True], f'la pastilla de las gotas queda mal después de comprar: {r}'
+    # v3.58 (el dueño: «esas monedas tienen que ir para el dinero»): vuelan a su contador, que asoma encima de la ventana y va sumando
+    r = pg.evaluate("""() => { const i = libreCercaMini(0), m0 = S.monedas; S.mini.b[i] = { e: 'moneda_2' }; dibujarMini(); dibujar(); recogerMini(i);
+      const a = document.querySelector('.pill.asoma'); return [S.monedas - m0 === ESPECIALES.moneda_2.monedas, document.querySelectorAll('.vuela.recurso').length > 0, !!a && a.textContent.includes(String(m0)), document.querySelectorAll('#monedas').length]; }""")
+    assert r == [True, True, True, 1], f'las monedas de Tesoros no vuelan a su contador: {r}'
+    pg.wait_for_timeout(3600)
+    assert pg.evaluate("[$('monedas').textContent === String(S.monedas), document.querySelectorAll('.pill.asoma, .vuela.recurso').length]") == [True, 0], 'el contador no quedó al día o la copia no se fue'
+    pg.evaluate("() => { S.gotas = 18; dibujarMini(); }")
     # Las boyas dicen la fase y la «i» explica cómo se juega
     assert pg.evaluate("[...document.querySelectorAll('.mrBoyas>span')].map(b => b.className)") == ['ya', 'hoy', 'falta', 'falta'], 'las boyas no dicen la fase'
     pg.click('#panel .mrAyuda', force=True); pg.wait_for_timeout(200); assert pg.evaluate("document.querySelectorAll('.ayudaM .mrCarta div').length") == 4
     pg.click('#panel .mrBoton', force=True); pg.wait_for_timeout(300); assert pg.evaluate("!!$('mTab')"), '«¡A jugar!» no vuelve al tablero'
     # La ventana cabe sin desplazarse en cualquier pantalla, y sus botones se tocan (nada los tapa)
-    for an, al in ((390, 640), (320, 568), (375, 667), (390, 797), (430, 932)):
+    for an, al in ((390, 640), (320, 568), (375, 667), (390, 797), (402, 812), (430, 932)):
         pg.set_viewport_size({'width': an, 'height': al}); pg.wait_for_timeout(400)
         r = pg.evaluate("""() => { const p = $('panel'), w = p.getBoundingClientRect(), mal = ['.cerrar', '.mrAyuda', '.mLibroB', '#mGenB', '.mMulti', '.mrBase .mGotas', '.mrAlmeja'].filter(s => {
           const e = p.querySelector(s), r = e.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !q || q.closest(s) !== e || r.right > w.right + 1 || r.bottom > w.bottom + 1; });
           return [p.scrollHeight - p.clientHeight <= 0, mal]; }""")
         assert r == [True, []], f'Tesoros en {an}x{al}: {r}'
+        # v3.58: los postes bajan enteros de la tabla a la arena (en el iPhone del dueño solo se veía el pedacito que traen las redes)
+        r = pg.evaluate("""() => { const q = s => document.querySelector('#panel ' + s).getBoundingClientRect(), c = q('.mareaV'), u = c.width / 100, a = q('.mrTabla').bottom + 5 * u, b = q('.mrBase').top - 9 * u;
+          document.querySelectorAll('.mrRed').forEach(e => e.style.visibility = 'hidden'); return [[c.left + 3 * u, c.right - 3.4 * u], [a, (a + b) / 2, b]]; }""")
+        col = pg.evaluate("""async ([b64, xs, ys]) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+          const x = c.getContext('2d'); x.drawImage(im, 0, 0); return xs.flatMap(a => ys.map(b => [...x.getImageData(Math.round(a), Math.round(b), 1, 1).data].slice(0, 3))); }""", [base64.b64encode(pg.screenshot(scale='css')).decode(), *r])
+        pg.evaluate("() => document.querySelectorAll('.mrRed').forEach(e => e.style.visibility = '')")
+        assert all(R > 150 and R - B > 60 for R, G, B in col), f'los postes de Tesoros no llegan a la arena en {an}x{al}: {col}'
     # Al sacar la llave, vuela a la almeja y sale el premio de la fase
     pg.evaluate("() => { const l = S.mini.b.map((o, i) => o ? -1 : i).filter(i => i >= 0), n = faseMini().llave - 1; S.mini.b[l[0]] = { c: MINI_SERIE, l: n }; S.mini.b[l[1]] = { c: MINI_SERIE, l: n }; dibujarMini(); mSoltar(l[0], l[1]); }")
     pg.wait_for_selector('.mrVuela', state='attached', timeout=3000); pg.wait_for_selector('.mrAlmeja.abierta', timeout=5000)
     assert pg.evaluate("[S.mini.fase, document.querySelectorAll('.mrVuela').length]") == [3, 0], 'la llave no abrió la almeja'
+    pg.wait_for_timeout(2600)   # los premios ya saltaron a la tabla
+    # v3.58: los premios quedan en la tabla, la ventana cabe en todas las pantallas y al seguir los diamantes vuelan a su contador
+    for an, al in ((320, 568), (390, 664), (430, 932)):
+        pg.set_viewport_size({'width': an, 'height': al}); pg.wait_for_timeout(300)
+        r = pg.evaluate("""() => { const p = $('panel'), t = p.querySelector('.mrTabla').getBoundingClientRect(), l = [...p.querySelectorAll('.premioFase .pic')].map(e => e.getBoundingClientRect());
+          return [p.scrollHeight - p.clientHeight <= 0, l.length, l.every(r => r.width > 30 && r.left > t.left && r.right < t.right), p.querySelectorAll('.mrBoyas .ya').length]; }""")
+        assert r == [True, 3, True, 2], f'«Fase lista» en {an}x{al}: {r}'
+    pg.click('.faseM .mrBoton', force=True); pg.wait_for_timeout(250)
+    assert pg.evaluate("[!!$('mTab'), document.querySelectorAll('.vuela.recurso').length, !!document.querySelector('.pill.asoma')]") == [True, 3, True], 'los premios de la fase no vuelan a su contador'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1518,6 +1610,7 @@ def p_retos(b, url):
     # Un premio del concurso viejo (v3.45–3.48) que quedó sin cobrar se cobra una vez
     r = pg.evaluate("() => { S.diamantes = 0; S.regalos = []; S.concurso = { id: 1, pts: 50, fin: 1 }; abrirConcurso(); return !!$('panel').querySelector('[data-cc]'); }")
     assert r, 'no sale el premio del concurso viejo'
+    pg.wait_for_timeout(500)   # la ventana entra con rebote: tocar mientras se mueve a veces caía fuera del botón
     pg.click('#panel [data-cc]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.diamantes, S.regalos.some(x => x.id === 'cofre_dorado'), S.concurso.cob, typeof abrirRegaloNv, !!$('regaloNvBtn')]")
     assert r == [15, True, True, 'undefined', False], r
@@ -1730,6 +1823,7 @@ PRUEBAS = [
     ('Pase en dos columnas: Gratis y VIP (VIP todavía «Pronto»)', p_pase),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
+    ('el juego abre solo cuando todo está cargado', p_carga),
     ('500 jugadas al azar sin errores', p_azar),
     ('Pedidos: máximo 3 comidas, nunca repetidas, ni fáciles ni imposibles', p_pedidos),
     ('Partida vieja de 8 × 8 pasa a 7 × 9 sin perder nada', p_tablero_viejo),

@@ -89,6 +89,10 @@ const cadenaMini = (lista, fin) => lista.map(o => `<span class="${S.mini.vistos.
 // El paisaje: los rayos de luz, las burbujas y los peces se mueven solos; dentro va lo de cada ventana (boyas, almeja, reloj)
 const caletaMini = dentro => `<div class="mrCaleta"><span class="mrRayos"></span><i class="mrPez"></i><i class="mrPez dos"></i>${'<i class="mrBurb"></i>'.repeat(5)}${dentro}</div>`;
 const almejaMini = '<span class="mrLuz"></span><i></i>';
+// v3.58: la almeja abierta de verdad (la tapa y el cuenco lleno de tesoro salen del mismo dibujo, taller/linea_grafica/armar_almeja_abierta.py)
+const almejaAbierta = '<span class="mrAlmeja abierta"><span class="mrLuz"></span><i class="tapa"></i><i class="cuenco"></i></span>';
+// Las 4 fases como boyas: las pasadas con su ✓, la de hoy encendida
+const boyasMini = () => `<i class="mrOla"></i><div class="mrBoyas">${MINI_FASES.map((_, k) => { const de = k + 1 - S.mini.fase; return `<span class="${de < 0 ? 'ya' : de ? 'falta' : 'hoy'}" style="--k:${k}" title="Fase ${k + 1}"><u></u><u></u><em class="bajo"><i></i></em><em><i></i></em><s></s>${de < 0 ? icono('tarea_lista') : ''}</span>`; }).join('')}</div>`;
 const maximoMini = () => Math.max(0, ...[...S.mini.b, ...S.mini.reserva].filter(o => o && o.c === MINI_SERIE && !o.atr).map(o => o.l));
 function abrirMini() {
   const M = miniActual(), p = periodo(MINI_DIAS);
@@ -97,15 +101,14 @@ function abrirMini() {
   const libroB = `<button class="mLibroB" data-mlibro="1" title="Libro de tesoros">${icono('libro')}<b id="mCol">${M.vistos.length}/${totalMini()}</b>${pend ? '<i>!</i>' : ''}</button>`;
   if (M.fase > MINI_FASES.length) {
     $('panel').innerHTML = `<div class="caja mini mareaV avisoM"><span class="mrFondo"></span>${tituloV('tesoros', '¡Todo encontrado!')}<button class="cerrar" title="Cerrar">✕</button>
-      ${caletaMini(`<span class="mrAlmeja abierta">${almejaMini}${icono('llave')}</span>`)}<span class="mrMarco"></span>${libroB}
+      ${caletaMini(almejaAbierta)}<span class="mrMarco"></span>${libroB}
       <div class="mrCarta"><b>¡Encontraste todos los tesoros!</b>Vuelve en ${tiempoCorto(p.fin - Date.now())}: llega una marea nueva con más tesoros.</div></div>`;
     $('panel').classList.add('ver'); return ajustarMini();
   }
   const F = faseMini(), serie = Array.from({ length: F.llave }, (_, k) => ({ c: MINI_SERIE, l: k + 1 })), conchas = MINI_CONCHAS.map((_, k) => ({ c: 'concha', l: k + 1 }));
   if (!multisMini().includes(M.multi)) M.multi = 1;
-  const boya = k => { const de = k + 1 - M.fase; return `<span class="${de < 0 ? 'ya' : de ? 'falta' : 'hoy'}" style="--k:${k}" title="Fase ${k + 1}"><u></u><u></u><em class="bajo"><i></i></em><em><i></i></em><s></s>${de < 0 ? icono('tarea_lista') : ''}</span>`; };
   $('panel').innerHTML = `<div class="caja mini mareaV juegoM"><span class="mrFondo"></span>
-    ${caletaMini(`<i class="mrOla"></i><div class="mrBoyas">${MINI_FASES.map((_, k) => boya(k)).join('')}</div><button class="mrAlmeja" data-malmeja="1" title="La almeja del tesoro">${almejaMini}</button>`)}
+    ${caletaMini(`${boyasMini()}<button class="mrAlmeja" data-malmeja="1" title="La almeja del tesoro">${almejaMini}</button>`)}
     <span class="mrMarco"></span><span class="mrRed izq"></span><span class="mrRed der"></span>
     <span class="mrReloj">${tiempoCorto(p.fin - Date.now())}</span><h2 class="mrCartel" aria-label="Tesoros de la marea"></h2>
     <button class="mrAyuda" data-mayuda="1" title="Cómo se juega"></button><button class="cerrar" title="Cerrar">✕</button>${libroB}
@@ -113,7 +116,7 @@ function abrirMini() {
       <div class="mCadena conchas" id="mConchas">${M.perla ? '<span class="perlaYa">🐚 ¡Concha con perla lista!</span>' : cadenaMini(conchas, `<span class="llave">${pic('cofre_dorado', '🧰')}</span>`)}</div><span class="mrLlave"></span></div>
     <div class="mrMesa"><div id="mTab"></div></div>
     <div class="mInfo" id="mInfo"><span>${M.reserva.length ? `Primero salen tus ${M.reserva.length} piezas de la reserva ${iconoT('bolso')}` : `Fase ${M.fase} de ${MINI_FASES.length}: une hasta «${nombreMini({ c: MINI_SERIE, l: F.llave }).replace(/ /g, '\u00a0')}» y saca la llave`}</span></div>
-    <div class="mrBase"><button class="mGotas" data-mcomprar="1" title="Más gotas"><span>${icono('gota')}<b id="mGotas">${S.gotas || 0}</b></span><em>+</em><span class="precio">+${MINI_COMPRA.gotas} ${iconoT('gota')}<br>${MINI_COMPRA.diamantes} ${pic('icono_diamante', '💎', 'enTexto')}</span></button>
+    <div class="mrBase"><button class="mGotas" data-mcomprar="1" title="Más gotas"><span>${icono('gota')}<b id="mGotas">${S.gotas || 0}</b></span><span class="precio">${pic('icono_diamante', '💎')}<b>${MINI_COMPRA.diamantes}</b></span><em>+</em></button>
       <button class="mGenB" id="mGenB" title="Sacar una pieza">${pic(F.gen, GENERADORES[F.gen].emo)}<span><b>¡Sacar!</b><small id="mCosto"></small></span></button>
       <button class="mMulti" data-mmulti="1" title="Multiplicador">×<b id="mMulti">${M.multi}</b></button></div></div>`;
   $('panel').classList.add('ver');
@@ -124,7 +127,7 @@ function dibujarMini() {
   const t = $('mTab'); if (!t || !S.mini) return;
   const M = S.mini;
   parchar(t, M.b.map(celdaMini));
-  $('mGotas').textContent = S.gotas || 0;
+  $('mGotas').textContent = S.gotas || 0; $('mGotas').parentNode.classList.toggle('largo', S.gotas > 999);
   $('mMulti').textContent = M.multi;
   $('mCol').textContent = `${M.vistos.length}/${totalMini()}`;
   const F = faseMini(); if (!F) return;
@@ -144,7 +147,10 @@ function ajustarMarea(c) {
   const p = $('panel'), e = getComputedStyle(p), pon = (k, v) => c.style.setProperty(k, v);
   const an = p.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight), al = p.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom);
   if (!c.classList.contains('juegoM')) {
-    let u = Math.min(an, 520, al / 1.2) / 100; pon('--u', u.toFixed(3) + 'px');
+    const fase = c.classList.contains('faseM');
+    let u = Math.min(an, fase ? 640 : 520, al / (fase ? 1.34 : 1.2)) / 100;
+    // Fase lista: lo que sobra de alto es para el paisaje, y la almeja crece con él (las boyas quedan a los lados)
+    if (fase) { const alto = Math.max(62, Math.min(74, al / u - 70)); pon('--c', alto.toFixed(1)); pon('--alF', Math.min(52, alto * .76).toFixed(1)); } pon('--u', u.toFixed(3) + 'px');
     for (let k = 0; k < 20 && p.scrollHeight > p.clientHeight; k++) { u *= .96; pon('--u', u.toFixed(3) + 'px'); }
     return;
   }
@@ -282,8 +288,10 @@ function mSoltar(a, b, g) {
 function recogerMini(i) {
   const M = S.mini, o = M.b[i]; if (!o || !o.e) return;
   M.b[i] = null; const r = cobrarExtrasMini([o]);
-  SON.monedas(); dibujarMini(); dibujar(); guardar();
-  mInfo(Object.keys(r).length ? `¡${textoPremio(r)}!` : `${ESPECIALES[o.e].nombre}: está en tu caja de regalos 🎁`);
+  // v3.58: las monedas, la energía y los diamantes vuelan a su contador (antes solo decía «¡+3!» abajo)
+  const rc = mcEl(i)?.getBoundingClientRect(); SON.monedas(); dibujarMini(); dibujar(); guardar();
+  if (!Object.keys(r).length) return mInfo(`${ESPECIALES[o.e].nombre}: está en tu caja de regalos 🎁`);
+  premioVuela(r, rc);
 }
 // La segunda colección completa: la Concha con perla se cambia por su premio
 function perlaLista(i) {
@@ -318,17 +326,30 @@ function faseLista() {
   // Lo que sobra a la vista pasa a la reserva (lo más alto sale primero)
   const pasa = M.b.filter(o => o && !o.arena && !o.atr).sort((x, y) => (y.e ? 0 : y.l) - (x.e ? 0 : x.l));
   darPremio(F.premio); M.fase++;
-  const ultima = M.fase > MINI_FASES.length;
-  let extra = '';
-  if (ultima) { const r = cobrarExtrasMini([...pasa, ...M.reserva]); M.reserva = []; M.b = []; if (Object.keys(r).length) extra = `<br>Lo que quedó en el tablero: ${textoPremio(r)}`; }
-  else { M.reserva.push(...pasa); M.b = tableroMini(M.fase); if (M.reserva.length) extra = `<br>Tus ${M.reserva.length} piezas sueltas pasan a la reserva ${iconoT('bolso')}: salen primero.`; }
+  const ultima = M.fase > MINI_FASES.length, P = { ...F.premio }, notas = [];
+  if (ultima) { const r = cobrarExtrasMini([...pasa, ...M.reserva]); M.reserva = []; M.b = []; for (const k in r) P[k] = (P[k] || 0) + r[k]; }   // lo que quedó en el tablero se suma al premio
+  else { M.reserva.push(...pasa); M.b = tableroMini(M.fase); if (M.reserva.length) notas.push(`Tus ${M.reserva.length} piezas sueltas salen primero ${iconoT('bolso')}`); }
+  if (P.id) notas.unshift('El cofre te espera en tus regalos 🎁');
   SON.cofre(); guardar(); dibujar();
-  $('panel').innerHTML = `<div class="caja mini mareaV avisoM"><span class="mrFondo"></span>${tituloV('tesoros', ultima ? '¡Tesoros completos!' : `¡Fase ${M.fase - 1} lista!`)}
-    ${caletaMini(`<span class="mrAlmeja abierta">${almejaMini}${icono('llave')}</span>`)}<span class="mrMarco"></span>
-    <div class="mrCarta"><b>¡Abriste la almeja del tesoro!</b><div class="premioFase">${picsPremio(F.premio).map(([h, n], q) => `<span style="--k:${q}">${h}${n ? `<b>${n}</b>` : ''}</span>`).join('')}</div>
-      <div class="nota">${F.premio.id ? `${ESPECIALES[F.premio.id].nombre}: está en tu caja de regalos 🎁<br>` : ''}${extra.replace(/^<br>/, '')}</div></div>
-    <button class="mrBoton" data-mseguir="1">${ultima ? '¡Genial!' : `¡A la fase ${M.fase}!`}</button></div>`;
-  ajustarMini(); chispas(-1, $('panel').querySelector('.mrAlmeja').getBoundingClientRect());
+  // v3.58 (el dueño: «eso está feo, mejóralo»): la almeja se abre de verdad, de adentro saltan los premios a la tabla y la boya de la fase recibe su ✓
+  const ps = picsPremio(P), tipos = tiposPremio(P);
+  $('panel').innerHTML = `<div class="caja mini mareaV avisoM faseM"><span class="mrFondo"></span>${tituloV('tesoros', ultima ? '¡Tesoros completos!' : `¡Fase ${M.fase - 1} lista!`)}
+    ${caletaMini(boyasMini() + almejaAbierta)}<span class="mrMarco"></span>
+    <div class="mrTabla"><div class="premioFase" style="--n:${ps.length}">${ps.map(([h, n], q) => `<span data-t="${tipos[q]}" data-c="${P[tipos[q]] || 0}" style="--k:${q}">${h}<b>${n || '×1'}</b></span>`).join('')}</div></div>
+    <div class="mInfo"><span>${notas.join('<br>') || '¡La marea te trajo un regalo!'}</span></div>
+    <div class="mrBase"><button class="mrBoton" data-mseguir="1">${ultima ? '¡Genial!' : `¡A la fase ${M.fase}!`}</button></div></div>`;
+  $('panel').querySelectorAll('.mrBoyas>span')[M.fase - 2].classList.add('recien');
+  ajustarMini();
+}
+// Al seguir, los premios de la fase vuelan de la tabla a su contador (ya estaban sumados) y las gotas a su pastilla. Se miden antes de
+// cambiar de ventana; lo que devuelve los echa a volar ya con el tablero puesto
+function premiosFase() {
+  const l = [...$('panel').querySelectorAll('.faseM [data-t]')].map(e => [e.dataset.t, +e.dataset.c, e.querySelector('.pic').getBoundingClientRect()]);
+  return () => l.forEach(([t, n, r]) => {
+    if (RECURSO[t]) return recursoVuela(t, n, r);
+    const g = t === 'gotas' && document.querySelector('#panel .mGotas>span .pic'); if (!g) return;
+    for (let k = 0; k < Math.min(5, n); k++) vuela(icono('gota'), r, g.getBoundingClientRect(), { dur: 620, arco: 40, tam: 30, grande: 1.2, chico: .8, retraso: 1 + k * 80 });
+  });
 }
 // La «i» del barco: cómo se juega, en cuatro dibujos
 function abrirAyudaMini() {

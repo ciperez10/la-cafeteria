@@ -53,6 +53,8 @@
 /* Lo que sale de la carita vuela con luz y deja una estela */
 .vuela.conLuz{filter:drop-shadow(0 0 6px #fff7b0) drop-shadow(0 0 12px #ffd84a) drop-shadow(0 5px 4px #0004)}
 .vuela.estela{filter:none;z-index:55}
+/* La copia del contador que asoma encima de una ventana mientras le llega lo que vuela (asomaContador, v3.58) */
+.pill.asoma{position:fixed;z-index:55;box-sizing:border-box;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 0 6px #fff3b0) drop-shadow(0 4px 5px #0007)}
 /* Monedas, diamantes y energía que suben a la barra: con un brillito, y el «+N» que sube desde la casilla */
 .vuela.recurso{filter:drop-shadow(0 0 4px #fff8c8) drop-shadow(0 3px 3px #0005)}
 .vuela.recurso .pic{width:100%;height:100%}

@@ -48,12 +48,14 @@ function letreroPartida(msg) {
   const [tit, ...tx] = msg.split('<br>');
   letreroLogro(tx.length ? tx.join(' ') : tit, 0, tx.length ? tit : 'Tu partida', `<span class="fotoL">${fotoDe(S.perfil.avatar)}</span>`);
 }
+// Si hay que recargar con la portada puesta, la de después sigue la barra donde iba y no repite la dedicatoria (index.html, v3.58)
+function sigueCarga() { const i = document.querySelector('#carga .barraC i'); try { i && sessionStorage.setItem('cafeteria_sigue', parseFloat(i.style.width) || 1); } catch (e) {} }
 // Cambia a la partida de la nube: la de este aparato queda apartada y se recarga el juego
 function usarPartidaNube(d, msg) {
   if (!leerPartida(d.partida)) return;
   try { localStorage.setItem(GUARDADO + '_anterior', localStorage.getItem(GUARDADO) || ''); localStorage.setItem(GUARDADO, d.partida); localStorage.setItem(GUARDADO + '_respaldo', d.partida); } catch (e) { return; }
   nube.rev = d.rev; nube.sucio = false; guardarNube();
-  recargando = true;
+  recargando = true; sigueCarga();
   try { sessionStorage.setItem('cafeteria_msg', msg || ''); } catch (e) {}
   location.reload();
 }
@@ -80,7 +82,7 @@ async function bajarNube() {
   try {
     const r = await pedirNube('/partida');
     if (r.status === 401) { nube.token = null; guardarNube(); return aviso('Inicia sesión otra vez<br>(Perfil › Ajustes)'); }
-    if (r.status !== 200 || !(r.d.rev > nube.rev)) return subirNube();
+    if (r.status !== 200 || !(r.d.rev > nube.rev)) { subirNube(); return; }
     if (!nube.sucio || avanceDe(leerPartida(r.d.partida)) >= avanceDe(S)) return usarPartidaNube(r.d);  // v3.30: sin aviso
     nube.rev = r.d.rev; guardarNube(); subirNube();
   } catch (e) {}

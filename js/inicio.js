@@ -15,16 +15,59 @@ function archivosDelJuego() {
   ids.push(...Object.keys(TEMA_PIEZAS).map(archivoDe));
   return [...new Set([...ids.map(abs), ...css, ...[...document.images].map(i => i.currentSrc || i.src).filter(Boolean)])];
 }
-// Baja todos los archivos (6 a la vez) y avisa cuántos van. Quedan guardados: después el juego no espera a ningún dibujo y sirve sin internet
+// Baja todos los archivos (6 a la vez) y avisa cuántos van. Quedan guardados: después el juego no espera a ningún dibujo y sirve sin internet.
+// v3.58 (el dueño: «que el juego no se abra hasta que esté cargado»): ya no hay un máximo de tiempo y un dibujo que falla vuelve a la cola hasta que
+// llega. Solo si en 20 s no llega NADA (se cayó internet) sigue con lo que hay, para no dejarla afuera; lo que falte queda en FALTAN y lo trae completar()
+const FALTAN = new Set();
 function cargarTodo(alAvanzar) {
-  const lista = archivosDelJuego(), total = lista.length + 1;  // +1: la letra
-  let listos = 0, k = 0;
+  const cola = archivosDelJuego(), total = cola.length + 1, fallo = new Set();  // +1: la letra
+  let listos = 0, ultimo = Date.now(), ya = false; cola.forEach(u => FALTAN.add(u));
   return new Promise(fin => {
-    const uno = () => { listos++; alAvanzar(listos / total); if (listos >= total) fin(); };
-    const sig = () => { if (k >= lista.length) return; const im = new Image(); im.onload = im.onerror = () => { uno(); sig(); }; im.src = lista[k++]; };
+    const acaba = () => { ya = true; clearInterval(vigila); fin(); }, vigila = setInterval(() => { if (Date.now() - ultimo > 20000) acaba(); }, 1000);
+    const uno = () => { listos++; ultimo = Date.now(); alAvanzar(listos / total); if (listos >= total) acaba(); };
+    const sig = async () => {
+      for (let u; !ya && (u = cola.shift());) {
+        if (await llega(u)) { FALTAN.delete(u); if (fallo.delete(u)) refrescaDibujo(u); uno(); }
+        else if (!navigator.onLine) uno();   // sin internet no tiene caso esperar: sale de la copia guardada o después
+        else { fallo.add(u); cola.push(u); if (cola.every(x => fallo.has(x))) await espera(700); }   // primero los demás; después, con calma, los que fallaron
+      }
+    };
     for (let n = 0; n < 6; n++) sig();
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(uno, uno);
+    Promise.race([letraLista(), espera(12000)]).then(uno, uno);
   });
+}
+const llega = u => new Promise(f => { const im = new Image(); im.onload = () => f(true); im.onerror = () => f(false); im.src = u; });
+// Un dibujo que llegó tarde (o que cambió en internet) se pone en lo que ya está en pantalla: las <img> y, si es una pieza de los css, su variable --ui-…
+// (a un fondo de css que falló, el navegador no lo vuelve a pedir solo)
+function refrescaDibujo(u) {
+  const ruta = new URL(u).pathname, id = ruta.split('/').pop().replace(/\.\w+$/, ''), raiz = document.documentElement, n = new URL(ruta + '?n=' + Date.now(), location.href).href;
+  document.querySelectorAll('img').forEach(im => { if (new URL(im.src, location.href).pathname === ruta) im.src = n; });
+  if (new URL(archivoDe(id), location.href).pathname === ruta && getComputedStyle(raiz).getPropertyValue('--ui-' + id)) raiz.style.setProperty('--ui-' + id, `url("${n}")`);
+}
+// Si el juego tuvo que abrir sin algún dibujo, se sigue pidiendo hasta que esté todo
+async function completar() {
+  if (navigator.onLine) for (const u of [...FALTAN]) if (await llega(u)) { FALTAN.delete(u); refrescaDibujo(u); }
+  if (FALTAN.size) setTimeout(completar, 5000);
+}
+// La letra (viene de Google): primero su hoja y después sus tres gruesos. Si Google no contesta, a los 12 s se abre con la del teléfono
+const letraLista = () => new Promise(f => { const l = $('letraG'); if (l.sheet) return f(); l.addEventListener('load', f); l.addEventListener('error', f); })
+  .then(() => Promise.all([500, 600, 700].map(g => document.fonts.load(`${g} 20px Fredoka`))));
+// Ya bajó todo: espera a que la cafetería esté pintada y lo que se ve al abrir esté listo para mostrarse (si no, en iPhone aparece un instante después)
+async function pintadoListo() {
+  medir(); dibujarCafe();
+  for (let n = 0; n < 100 && (FALLAN.size || !OBRA.listo()); n++) await espera(50);
+  await Promise.race([Promise.all([...document.images].map(i => i.decode().catch(() => {}))), espera(3000)]);
+  dibujarCafe(); await Promise.race([new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))), espera(300)]);
+}
+// Con el juego ya abierto baja calladito lo que falta (los muebles del catálogo…), de uno en uno y solo lo que no está guardado:
+// así la primera vez que abre una ventana también está todo
+async function cargarResto() {
+  if (!navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
+  const ya = new Set(archivosDelJuego());
+  for (const id in DIBUJOS) {
+    const u = new URL(archivoDe(id), location.href).href; if (ya.has(u) || await caches.match(u)) continue;
+    await llega(u);
+  }
 }
 
 // ---------- Inicio ----------
@@ -71,22 +114,21 @@ if ('serviceWorker' in navigator && isSecureContext) {
   // Si un dibujo cambió en internet, el service worker avisa y se cambia en pantalla sin recargar
   navigator.serviceWorker.addEventListener('message', e => {
     if (!e.data || e.data.tipo !== 'dibujoNuevo') return;
-    const ruta = new URL(e.data.url).pathname;
-    document.querySelectorAll('img').forEach(im => { const u = new URL(im.src, location.href); if (u.pathname === ruta) { u.searchParams.set('n', Date.now()); im.src = u.href; } });
+    refrescaDibujo(e.data.url);
   });
 }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 // Versión nueva: al abrir el juego y cada vez que se vuelve a él, pregunta a internet qué versión hay.
 // Si es otra, guarda la partida y recarga sola (una sola vez por versión, para no quedarse recargando).
-let ultimaRevision = 0;
+let ultimaRevision = 0, cambiaVersion = false;
 function revisarVersion() {
   if (!navigator.onLine || Date.now() - ultimaRevision < 30000) return;
   ultimaRevision = Date.now();
   // La versión vive en config.js: se pide ese archivo (sin copia guardada) y se compara
-  fetch('config.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+  return fetch('config.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const v = (t.match(/const VERSION = '([^']*)'/) || [])[1];
     if (!v || v === VERSION || sessionStorage.getItem('recargaPara') === v) return;
-    sessionStorage.setItem('recargaPara', v); guardar(); recargarFresco();
+    sessionStorage.setItem('recargaPara', v); cambiaVersion = true; guardar(); recargarFresco();
   }).catch(() => {});
 }
 // Antes de recargar se vuelven a pedir a internet la página y todos sus archivos (cache: 'reload' deja guardada la copia nueva).
@@ -96,9 +138,8 @@ function recargarFresco() {
   const propio = u => { try { return new URL(u, location.href).origin === location.origin; } catch (e) { return false; } };
   const archivos = [location.href.split('#')[0], ...[...document.scripts].map(s => s.src), ...[...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href)].filter(u => u && propio(u));
   const tope = new Promise(r => setTimeout(r, 5000));   // si internet tarda mucho, se recarga igual
-  Promise.race([Promise.all(archivos.map(u => fetch(u, { cache: 'reload' }).catch(() => {}))), tope]).then(() => location.reload());
+  Promise.race([Promise.all(archivos.map(u => fetch(u, { cache: 'reload' }).catch(() => {}))), tope]).then(() => { sigueCarga(); location.reload(); });
 }
-revisarVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { revisarVersion(); ponerTema(temaDeHoy()); paqDesde = Date.now(); } });
 // ---------- Pantalla de inicio: la dedicatoria, la portada (dibujo de la usuaria) con la barra de carga y luego se abre en la cafetería (como el original) ----------
 (async () => {
@@ -107,27 +148,31 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   c.querySelector('.verC').textContent = 'v' + VERSION.split(' ')[0];
   // La cafetería se arma detrás de la portada, así sus dibujos ya se van cargando
   $('app').classList.add('cafe'); dibujarCafe(); camara(true);
-  // La carga empieza ya, mientras se ve la dedicatoria. La barra muestra lo que de verdad va bajando:
-  // se llena cuando están todos los dibujos y la letra (si algo no llega en 25 s, el juego abre igual)
-  let real = 0;
-  const todo = Promise.race([cargarTodo(f => { real = f; }), espera(25000)]).then(() => { real = 1; });
-  await espera(lento ? 300 : 1700);  // la dedicatoria a Majo
-  c.querySelector('.estudio').classList.add('fuera');
-  let p = 0;
+  // v3.58: lo que puede recargar la página (versión nueva, partida más nueva en la nube) se pregunta PRIMERO y con la portada puesta.
+  // Antes se preguntaba con el juego ya abierto y se recargaba en la cara. Si en 8 s no contestan, se sigue
+  const alDia = Promise.race([Promise.all([revisarVersion(), bajarNube()]), espera(8000)]);
+  // La carga empieza ya, mientras se ve la dedicatoria. La barra muestra lo que de verdad va bajando y solo llega a 100 cuando
+  // están todos los dibujos, la letra y la cafetería pintada
+  let real = 0, p = (window.sigueEn || 0) / 100;   // sigueEn: venía cargando y se recargó (index.html): la barra sigue donde iba, sin dedicatoria
+  cargarTodo(f => { real = f * .96; }).then(() => alDia).then(() => cambiaVersion || recargando ? new Promise(() => {}) : pintadoListo()).catch(() => {}).then(() => { real = 1; });
+  const ded = c.querySelector('.estudio');
+  if (ded) {
+    await Promise.all([espera(lento ? 300 : 1700), Promise.race([c.querySelector('.arteP img').decode().catch(() => {}), espera(6000)])]);  // la dedicatoria a Majo, hasta que la portada esté lista
+    ded.classList.add('fuera');
+  }
   await new Promise(fin => (function paso() {
-    p += (real - p) * .25; if (real - p < .004) p = real;  // la barra corre suave hasta lo que ya cargó, nunca se adelanta
+    p = Math.max(p, p + (real - p) * .25); if (Math.abs(real - p) < .004) p = real;  // la barra corre suave hasta lo que ya cargó, nunca se adelanta
     barra.style.width = p * 100 + '%';
     txt.textContent = Math.floor(p * 100) + '%';
     if (p >= 1) fin(); else setTimeout(paso, 33);
   })());
-  await todo;
   await espera(250);
   c.classList.add('fuera');
   if (!lento) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
   setTimeout(() => c.remove(), 500);
   // Regalo del día (si es el primer rato de hoy)
   setTimeout(revisarRacha, 300); setTimeout(logrosAtrasados, 1200);
-  bajarNube();
+  completar(); setTimeout(() => cargarResto(), 10000);
   { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => letreroPartida(m), 900); }
 })();
 // Al volver a la app (otro día o después de un rato): regalo del día, metas nuevas y la energía al día

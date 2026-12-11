@@ -15,12 +15,30 @@ const fase = (dur, desfase = 0) => ((Date.now() / 1000 + desfase) % dur).toFixed
 const enCamino = { monedas: 0, diamantes: 0, energia: 0 };
 // Monedas, diamantes y energía que se cobran en el tablero: salen tantas como valen (hasta 10), se riegan un momento
 // alrededor de la casilla y suben una tras otra a su contador, que va sumando con cada una que llega
+// v3.58 (el dueño: «esas monedas tienen que ir para el dinero»): con una ventana abierta el contador queda tapado o a oscuras, así que
+// sale una copia encima de todo, en su mismo sitio, mientras le va llegando lo que vuela. Devuelve cómo ponerle el número
+const asomados = {};
+function asomaContador(tipo, dura) {
+  if (!$('panel').classList.contains('ver')) return;
+  const pl = $(tipo).closest('.pill'), r = pl.getBoundingClientRect(); if (!r.width) return;
+  let a = asomados[tipo];
+  if (!a) {
+    const el = pl.cloneNode(true); el.classList.add('asoma'); el.classList.remove('salta');
+    const num = el.querySelector('#' + tipo), ico = el.querySelector('.ico'); el.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); el.removeAttribute('id');
+    Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width / ESC + 'px', transform: ESC === 1 ? '' : `scale(${ESC})` });
+    document.body.appendChild(el); a = asomados[tipo] = { el, num, ico };
+    el.animate([{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }], { duration: 200, easing: 'ease-out' });
+  }
+  clearTimeout(a.t); a.t = setTimeout(() => { delete asomados[tipo]; const f = a.el.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -10px' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); f.onfinish = () => a.el.remove(); }, dura + 700);
+}
+// El número del contador de arriba (y de su copia, si está asomada)
+function ponerContador(tipo) { const n = S[tipo] - enCamino[tipo]; poner(tipo, n); const a = asomados[tipo]; if (a) a.num.textContent = n; }
 const RECURSO = { monedas: ['icono_moneda', '🪙', 'icoMoneda'], diamantes: ['icono_diamante', '💎', 'icoDiamante'], energia: ['icono_energia', '⚡', 'icoEnergia'] };
 function recursoVuela(tipo, cant, r0) {
   if (!cant || !r0) return;
   const [id, emo, ico] = RECURSO[tipo], n = Math.min(cant, 10), [x0, y0] = centro(r0), [x1, y1] = centro($(ico).getBoundingClientRect());
   const tam = 28 * ESC, h = tam / 2, sale = 280, junta = 140, cada = 75, sube = 560;
-  enCamino[tipo] += cant; poner(tipo, S[tipo] - enCamino[tipo]);
+  enCamino[tipo] += cant; asomaContador(tipo, sale + junta + (n - 1) * cada + sube); ponerContador(tipo);
   // «+8» que sube desde la casilla
   const t = document.createElement('div'); t.className = 'masN ' + tipo; t.innerHTML = `+${cant}`;
   t.style.left = x0 + 'px'; t.style.top = y0 + 'px'; t.style.fontSize = 22 * ESC + 'px';
@@ -41,7 +59,7 @@ function recursoVuela(tipo, cant, r0) {
       { transform: p(xs, ys - 3 * ESC, 1.05), offset: (sale + junta + k * cada) / T, easing: 'cubic-bezier(.55,0,.9,.5)' },
       { transform: p(x1, y1, .75), opacity: 1 }
     ], { duration: T, fill: 'both' }).finished.then(() => {
-      v.remove(); enCamino[tipo] -= parte; poner(tipo, S[tipo] - enCamino[tipo]); saltaPill($(ico)); SON.tin(k);
+      v.remove(); enCamino[tipo] -= parte; ponerContador(tipo); saltaPill($(ico)); if (asomados[tipo]) saltaPill(asomados[tipo].ico); SON.tin(k);
     }, () => v.remove());
   }
 }

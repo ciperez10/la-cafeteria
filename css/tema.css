@@ -85,6 +85,8 @@
   --ui-marea_cerrar:url(../imagenes/marea_cerrar.webp);
   --ui-marea_reloj:url(../imagenes/marea_reloj.webp);
   --ui-marea_almeja:url(../imagenes/marea_almeja.webp);
+  --ui-marea_tapa:url(../imagenes/marea_tapa.webp);
+  --ui-marea_cuenco:url(../imagenes/marea_cuenco.webp);
   --ui-marea_llave:url(../imagenes/marea_llave.webp);
   --ui-marea_pez:url(../imagenes/marea_pez.webp);
   --ui-marea_tabla:url(../imagenes/marea_tabla.webp);
@@ -93,7 +95,10 @@
   --ui-marea_tablero:url(../imagenes/marea_tablero.webp);
   --ui-marea_panel:url(../imagenes/marea_panel.webp);
   --ui-marea_arena:url(../imagenes/marea_arena.webp);
-  --ui-marea_marco:url(../imagenes/marea_marco.webp);
+  --ui-marea_marco_arriba:url(../imagenes/marea_marco_arriba.webp);
+  --ui-marea_marco_abajo:url(../imagenes/marea_marco_abajo.webp);
+  --ui-marea_poste_izq:url(../imagenes/marea_poste_izq.webp);
+  --ui-marea_poste_der:url(../imagenes/marea_poste_der.webp);
   --ui-marea_red_izq:url(../imagenes/marea_red_izq.webp);
   --ui-marea_red_der:url(../imagenes/marea_red_der.webp);
   --ui-marea_cuerda:url(../imagenes/marea_cuerda.webp);

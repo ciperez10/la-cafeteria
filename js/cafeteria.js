@@ -15,6 +15,8 @@ const OBRA = (() => {
   const ACAB = Object.fromEntries(ACABADOS.map(a => [a.id, a])), PIS = Object.fromEntries(PISOS.map(p => [p.id, p]));
   // Las personas son los dibujos cuerpo_* del juego. Clientes sentados (traen su propia silla; mira: 1 = a la derecha, -1 = a la izquierda) y Majo.
   // Regla de tamaño: los ojos de todos quedan a la misma altura del piso (OJOS, en metros); ojos = dónde están en el dibujo (de arriba, entre el alto)
+  // Los dibujos del canvas: al llegar uno se vuelve a pintar; si falla, se pide otra vez (insiste(), js/base.js)
+  const PEDIDAS = [], traer = id => { const i = new Image(), u = archivoDe(id); if (u) { i.onload = pedir; i.onerror = () => insiste(i); i.src = u; PEDIDAS.push(i); } return i; };
   const SENTADOS = [{ id: 'cliente_2', ojos: 128 / 520, mira: 1 },
     // Christian (v3.09): dibujos nuevos sin silla, hechos con la misma plantilla que los de Majo (mismas medidas de la silla)
     { id: 'christian', sinSilla: { frente: { id: 'christian_sentado', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'christian_espalda', pxm: 456, x: 182.7, y: 678.6 } } },
@@ -208,7 +210,7 @@ const OBRA = (() => {
     });
   }
   function persona(s, uc, vc, pose, voltear) {
-    if (!s.img) { s.img = new Image(); s.img.onload = pedir; s.img.src = archivoDe('cuerpo_' + (s.cuerpo || s.id)); }
+    if (!s.img) s.img = traer('cuerpo_' + (s.cuerpo || s.id));
     if (!s.img.complete || !s.img.naturalWidth) return;
     const alt = OJOS[pose] * M / (1 - s.ojos) * (s.grande || 1), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
     c.beginPath(); c.ellipse(x, y, anch * .42, anch * .17, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(60,40,20,.18)'; c.fill();
@@ -341,7 +343,7 @@ const OBRA = (() => {
   function nombreFoto(id, e, g) { const d = MUEBLES[id], f = FOTOS[d.foto], gg = g < f.giros.length ? g : 0; return [`m3d_${d.foto}_${(d.tonos || f.colores)[e || 0]}_g${gg}`, f.giros[gg]]; }
   function imgFoto(nombre) {
     let im = FOTO_IMG[nombre];
-    if (!im) { im = FOTO_IMG[nombre] = new Image(); im.onload = pedir; im.src = archivoDe(nombre); }
+    if (!im) im = FOTO_IMG[nombre] = traer(nombre);
     return im.complete && im.naturalWidth ? im : null;
   }
   function dFoto(k) {
@@ -530,7 +532,7 @@ const OBRA = (() => {
   const altoPerro = () => MASCOTA.alto * M / .8;   // el dibujo es un poco más alto que la perrita (orejas, margen)
   // Dónde se puede tocar: un poco más grande que el dibujo (es chiquito para el dedo)
   function polPerro(x) { const al = altoPerro(), m = M * .3, [px, py] = P(x.u, x.v, x.h); return [[px - al * .4 - m, py - al - m], [px + al * .4 + m, py - al - m], [px + al * .4 + m, py + m], [px - al * .4 - m, py + m]]; }
-  const imgPerro = id => { if (!(id in perroImgs)) { const src = archivoDe(id); perroImgs[id] = src ? Object.assign(new Image(), { onload: pedir, src }) : null; } const i = perroImgs[id]; return i && i.complete && i.naturalWidth ? i : null; };
+  const imgPerro = id => { if (!(id in perroImgs)) perroImgs[id] = archivoDe(id) ? traer(id) : null; const i = perroImgs[id]; return i && i.complete && i.naturalWidth ? i : null; };
   // Un dibujo de sus cosas parado en (px, py): con su alto en px, o el emoji si todavía no está
   function dCosaPerro(id, emo, px, py, alto) {
     const img = imgPerro(id);
@@ -618,7 +620,7 @@ const OBRA = (() => {
     // Sin silla en el dibujo (Majo, v3.04; Christian, v3.09): primero la silla del juego y ella encima; de espaldas, el respaldo vuelve a ir encima de ella
     const vacia = { ...k, sentado: 0 }, atras = k.g >= 2, d = atras ? s.sinSilla.espalda : s.sinSilla.frente;
     dFoto(vacia);
-    if (!d.img) { d.img = new Image(); d.img.onload = pedir; d.img.src = archivoDe('cuerpo_' + d.id); }
+    if (!d.img) d.img = traer('cuerpo_' + d.id);
     if (!d.img.complete || !d.img.naturalWidth) return;
     const cu = k.u + k.du / 2, cv2 = k.v + k.dv / 2, [x, y] = P(cu, cv2), e = M / d.pxm, w = d.img.naturalWidth, h = d.img.naturalHeight;
     c.save(); c.translate(x, y); if (k.g === 1 || k.g === 3) c.scale(-1, 1);   // giros 1 y 3: el dibujo en espejo
@@ -820,7 +822,7 @@ const OBRA = (() => {
   const TEX_IMG = {}, TEX = new WeakMap();
   function textura(id) {
     let im = TEX_IMG[id];
-    if (!im) { im = TEX_IMG[id] = new Image(); im.onload = pedir; im.src = archivoDe(id); }
+    if (!im) im = TEX_IMG[id] = traer(id);
     if (!im.complete || !im.naturalWidth) return null;
     let m = TEX.get(c); if (!m) TEX.set(c, m = {});
     if (!m[id]) { m[id] = c.createPattern(im, 'repeat'); m[id].setTransform(new DOMMatrix([.5, 0, 0, .5, 0, 0])); }
@@ -1211,12 +1213,12 @@ const OBRA = (() => {
   }
   let cartelImg = null;   // el cartel 3D de los terrenos (v3.14)
   function imgCartel() {
-    if (!cartelImg) { cartelImg = new Image(); cartelImg.onload = pedir; cartelImg.src = archivoDe('icono_cartel'); }
+    if (!cartelImg) cartelImg = traer('icono_cartel');
     return cartelImg.complete && cartelImg.naturalWidth ? cartelImg : null;
   }
   let monImg = null;   // la moneda del juego para los letreros del canvas
   function imgMoneda() {
-    if (!monImg) { monImg = new Image(); monImg.onload = pedir; monImg.src = archivoDe('icono_moneda'); }
+    if (!monImg) monImg = traer('icono_moneda');
     return monImg.complete && monImg.naturalWidth ? monImg : null;
   }
   // pedir(): algo cambió (se vuelve a armar la capa del suelo); tic(): solo pasa el tiempo (el mar, la gente que aparece)
@@ -2008,6 +2010,7 @@ const OBRA = (() => {
     colocar: id => { colocando = id; pedir(); },   // la camita o el platito de la perrita (js/mascota.js)
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
     caja: () => { ponerCaja(); revisarSillas(); },   // el reloj de inicio.js las pone al día cada segundo (monedas y clientes)
+    listo: () => PEDIDAS.every(i => i.complete && i.naturalWidth),   // ya llegaron todos los dibujos que pidió el canvas
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),

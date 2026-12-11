@@ -27,7 +27,8 @@ self.addEventListener('fetch', e => {
     return res;
   });
   e.respondWith(caches.open(CACHE).then(k => k.match(clave)).catch(() => null).then(x => {
-    if (!x) return red();
+    // Sin copia guardada y la red falla: otro intento antes de darlo por perdido (v3.58: un fondo de css que falla no se vuelve a pedir)
+    if (!x) return red().then(res => res.ok ? res : Promise.reject()).catch(() => new Promise(f => setTimeout(f, 800)).then(red));
     if (!revisados.has(clave)) {
       revisados.add(clave);
       e.waitUntil(red().then(res => {

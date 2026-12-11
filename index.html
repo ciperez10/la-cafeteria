@@ -15,7 +15,8 @@
 <meta name="apple-mobile-web-app-title" content="La Cafetería">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- La letra no frena la página (media="print" hasta que llega): si Google tarda, la portada sale igual y cargarTodo() la espera con la barra (v3.58) -->
+<link id="letraG" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <!-- Cómo se ve, por temas (el orden importa: lo de después gana). Mapa en CLAUDE.md -->
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/tema.css">
@@ -48,6 +49,7 @@
     <div class="arteP"><picture><source media="(min-width: 700px), (min-aspect-ratio: 13/25)" srcset="imagenes/portada_ipad.webp"><img src="imagenes/portada.webp" alt="La Cafetería"></picture><div class="barraC"><i></i><b>0%</b></div></div>
   </div>
 </div>
+<script>try { if (window.sigueEn = +sessionStorage.getItem('cafeteria_sigue')) { sessionStorage.removeItem('cafeteria_sigue'); document.querySelector('#carga .estudio').remove(); document.querySelector('#carga .barraC i').style.width = sigueEn + '%'; } } catch (e) {}</script>
 <div id="app">
   <div id="escena">
     <div id="mostrador"></div>

@@ -14,14 +14,26 @@ let S;
 // Con un tema de evento puesto (js/tema.js), sus dibujos ganan a los de siempre
 let TEMA_PIEZAS = {};
 const archivoDe = id => TEMA_PIEZAS[id] ? 'imagenes/temas/' + TEMA_PIEZAS[id] : DIBUJOS[id] ? 'imagenes/' + DIBUJOS[id] : '';
+// v3.58 (el dueño: «no está cargando completo»): un dibujo que falla se vuelve a pedir solo, cada vez con más calma. Antes, si fallaba, se quedaba faltando
+// hasta cerrar el juego (en su iPhone a Tesoros le faltaba el marco). Con ?r=…: en Safari, pedirle otra vez la misma dirección a la misma imagen no hace nada
+const FALLAN = new Set();   // los que están esperando otro intento (la pantalla de carga no abre hasta que no quede ninguno)
+function insiste(im) {
+  if (!im._n) { im._n = 0; im.addEventListener('load', () => FALLAN.delete(im)); }
+  if (++im._n > 25) return FALLAN.delete(im);
+  FALLAN.add(im); setTimeout(() => { im.src = im.src.split('?')[0] + '?r=' + im._n; }, Math.min(3000, 400 * 2 ** im._n));
+}
+function picFalla(im) {
+  const p = im._p = im._p || im.parentNode; if (im.parentNode) { p.classList.remove('hasimg'); im.remove(); im.onload = () => { if (!p.querySelector('img')) { p.append(im); p.classList.add('hasimg'); } }; }
+  if (!im._n || p.isConnected) insiste(im); else FALLAN.delete(im);
+}
 function pic(id, emo, cls = '') {
   // La energía siempre se ve igual: el rayo con su número dentro de una burbuja dorada
   if (/^energia_\d$/.test(id) && ESPECIALES[id]) return `<span class="pic burbujaE ${cls}"><i>${pic('icono_energia', '⚡')}<b>${ESPECIALES[id].energia}</b></i></span>`;
   if (/^diamante_\d$/.test(id) && ESPECIALES[id]) return `<span class="pic burbujaE dia ${cls}"><i>${pic('icono_diamante', '💎')}<b>${ESPECIALES[id].diamantes}</b></i></span>`;
   const src = archivoDe(id);
   if (!src) return `<span class="pic ${cls}"><span class="emo">${emo}</span></span>`;
-  // Si el dibujo no llega (por ejemplo sin internet y sin copia), se ve el emoji
-  return `<span class="pic hasimg ${cls}"><span class="emo">${emo}</span><img src="${src}" draggable="false" onerror="this.parentNode.classList.remove('hasimg');this.remove()"></span>`;
+  // Si el dibujo no llega (por ejemplo sin internet y sin copia), se ve el emoji mientras se vuelve a pedir
+  return `<span class="pic hasimg ${cls}"><span class="emo">${emo}</span><img src="${src}" draggable="false" onerror="picFalla(this)"></span>`;
 }
 // La moneda dentro de un texto: el emoji 🪙 en iPhone se ve gris (parece una luna), así que va el dibujo del juego
 const monedaT = () => pic('icono_moneda', '🪙', 'enTexto');
