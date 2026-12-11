@@ -1473,6 +1473,11 @@ def p_retos(b, url):
     assert r[:3] == [10, 20, True], r
     assert r[3] <= 4, f'hay que deslizar los retos de la semana ({r[3]} px)'
     assert r[4] == 6 - r[5], r
+    # v3.55: arriba, Christian de anfitrión (cielo, rayos, montón de premios y su globo); si no cabe, la lista se desliza por dentro
+    r = pg.evaluate("""() => { abrirSemana(0); const a = $('panel').querySelector('.heroeV'), g = a && a.querySelector('.hGlobo');
+      return [!!a && a.offsetHeight >= 100, !!a.querySelector('.hAnf .hasimg, .hAnf img'), a.querySelectorAll('.hMonton').length, g && g.textContent,
+        $('panel').scrollHeight - $('panel').clientHeight]; }""")
+    assert r[0] and r[1] and r[2] == 11 and r[3] and r[4] <= 4, r
     pg.screenshot(path=str(CAPTURAS / 'retos_semana.png'))
     pg.evaluate("() => { S.semana.pts = 40; S.energia = 0; abrirSemana(0); }"); pg.wait_for_timeout(200)
     pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
@@ -1605,8 +1610,9 @@ def p_tema(b, url):
       const p = $('panel'), h = p.querySelector('h2'), a = p.querySelector('.arteV');
       const con = [h.className, getComputedStyle(h).backgroundImage.includes('ventana_estrella'), !!a && a.querySelector('img').src.includes('fondo_marina'), p.scrollHeight - p.clientHeight <= 2];
       delete DIBUJOS.cartel_semana; delete DIBUJOS.arte_semana; abrirSemana();
-      return [con, [p.querySelector('h2').className, !!p.querySelector('.arteV')]]; }""")
-    assert r == [['cartelV', True, True, True], ['', False]], r
+      return [con, [p.querySelector('h2').className, !!p.querySelector('.arteV.heroeV .hAnf'), heroeV('metas')]]; }""")
+    # v3.55: sin su dibujo, la semana lleva su anfitrión (HEROES); una ventana sin anfitrión sigue sin nada arriba
+    assert r == [['cartelV', True, True, True], ['', True, '']], r
     assert not pg.errores, pg.errores
     c.close()
 

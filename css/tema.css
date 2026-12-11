@@ -14,6 +14,8 @@
   --caja1:#37c3b4;--caja2:#1d8f84;
   /* Papel (fondos de tarjetas y filas dentro de las ventanas) y texto */
   --papel:#fff8ec;--papel2:#ffefcf;--papelApagado:#efe3d2;--hueco:#e7d3b3;--tinta2:#6b3a1f;
+  /* Cielo de la ventana con anfitrión (v3.55, heroeV): un tema lo cambia con sus colores o con el dibujo cielo_<x> */
+  --cielo1:#bfeeff;--cielo2:#f2fdff;--cielo3:#86d3f0;
   /* Degradados (los botones y barras los toman de aquí) */
   --g-verde:linear-gradient(var(--verde1),var(--verde2));
   --g-oro:linear-gradient(var(--oro1),var(--oro2));
@@ -21,6 +23,7 @@
   --g-coral:linear-gradient(var(--coral1),var(--coral));
   --g-morado:linear-gradient(var(--morado1),var(--morado2));
   --g-caja:linear-gradient(var(--caja1),var(--caja2));
+  --g-cielo:radial-gradient(ellipse at 64% 48%,var(--cielo2) 0%,var(--cielo1) 55%,var(--cielo3) 100%);
   /* Letras: tres tamaños (título de ventana, texto, letra chica) */
   --t-titulo:22px;--t-texto:15px;--t-chico:12px;
   /* Piezas dibujadas: --ui-<nombre del dibujo>. Un evento las cambia solas si trae ese dibujo */

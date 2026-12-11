@@ -31,6 +31,11 @@ function retosListos() {
   for (let d = 0; d <= hasta; d++) SEMANA_RETOS[d].forEach((_, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) n++; });
   return n + SEMANA_PREMIOS.filter((p, k) => W.pts >= p.pts && !W.cob.includes(k)).length;
 }
+// Lo que dice el anfitrión de la semana (v3.55): si hay retos para cobrar, lo avisa; si no, su frase de HEROES
+function listosSemana(W, hoy) {
+  let n = 0; for (let d = 0; d <= hoy; d++) SEMANA_RETOS[d].forEach((_, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) n++; });
+  return n === 1 ? '¡Tienes un reto listo para cobrar!' : n > 1 ? `¡Tienes ${n} retos listos para cobrar!` : '';
+}
 let diaVisto = -1;   // el día que se está mirando en la ventana (al abrir, hoy)
 function abrirSemana(d = diaSemana(), desdePts) {
   const W = semanaActual(), hoy = diaSemana(), fin = SEMANA_PREMIOS[SEMANA_PREMIOS.length - 1].pts; diaVisto = d;
@@ -46,10 +51,10 @@ function abrirSemana(d = diaSemana(), desdePts) {
         : `<span class="sPts">${d > hoy ? icono('candado') : ''}${icono('medalla')}<b>+${pts}</b></span>`}</div>`; }).join('');
   const dias = SEMANA_RETOS.map((_, k) => { const hay = k <= hoy && SEMANA_RETOS[k].some((x, j) => !retoHecho(W, k, j) && retoCumplido(W, k, j));
     return `<button class="sDia${k === d ? ' on' : ''}${k > hoy ? ' cerrado' : ''}" data-sd="${k}">Día<b>${k + 1}</b>${k > hoy ? icono('candado') : hay ? '<i>!</i>' : ''}</button>`; }).join('');
-  $('panel').innerHTML = `<div class="caja semanaV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('semana', 'Retos de la semana')}${arteV('semana')}
+  $('panel').innerHTML = `<div class="caja semanaV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('semana', 'Retos de la semana')}${heroeV('semana', listosSemana(W, hoy))}
     <div class="sReloj">${iconoT('cronometro')} ${tiempoCorto(periodo(7).fin - Date.now())}</div>
     <div class="sBarra"><span class="sPts0">${icono('medalla')}<b>${desdePts ?? W.pts}</b></span><div class="sTubo"><i style="width:${Math.min(100, (desdePts ?? W.pts) / fin * 100).toFixed(1)}%"></i>${premios}</div></div>
-    <div class="sRetos">${filas}</div><div class="sDias">${dias}</div></div>`;
+    <div class="sRetos deslizaH">${filas}</div><div class="sDias">${dias}</div></div>`;
   $('panel').classList.add('ver');
   // Desde los puntos de antes: la barra se llena despacito y el número cuenta hasta los de ahora
   if (desdePts != null && desdePts !== W.pts) {
