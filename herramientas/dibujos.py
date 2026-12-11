@@ -12,6 +12,11 @@ Temas de eventos (v3.47, línea gráfica):
   python herramientas/dibujos.py --tema carnaval ventana_cinta.png boton_cerrar.png ...
   -> cada uno va a imagenes/temas/carnaval/<mismo nombre>.webp, del MISMO tamaño que el dibujo de siempre con ese nombre
      (así cae justo en su sitio), y la lista DIBUJOS_TEMA de dibujos.js lo suma al tema.
+
+Kit completo de un evento (v3.56, el pedido kits.zip):
+  python herramientas/dibujos.py --kit navidad carpeta_con_las_imagenes
+  -> toma navidad_cinta.png, navidad_copete_marco.png, … (las que haya), les quita el aire, les da el tamaño y el nombre que usa
+     el juego (KIT) y las pone en imagenes/temas/navidad/. Avisa si una que va sin fondo no lo trae transparente.
 """
 import json
 import sys
@@ -56,6 +61,48 @@ def preparar_tema(tema, ruta):
     print(f'{Path(ruta).name} -> imagenes/temas/{tema}/{destino.name} ({w}×{h}, {destino.stat().st_size // 1024} KB)')
 
 
+# Las piezas de un kit: nombre en el pedido -> (nombre en el juego, ancho, alto, cómo entra).
+# llena = opaca, cubre todo el tamaño; cabe = entera y centrada; ancho = de lado a lado, pegada abajo
+KIT = {
+    'copete_marco': ('copete_marco', 900, 270, 'ancho'), 'base_marco': ('base_marco', 900, 190, 'ancho'),
+    'cinta': ('cinta', 900, 206, 'cabe'), 'esquina': ('esquina', 330, 330, 'cabe'),
+    'x_redonda': ('boton_cerrar', 112, 112, 'cabe'), 'boton_redondo': ('boton_redondo', 105, 105, 'cabe'),
+    'monton': ('monton', 1000, 350, 'ancho'), 'patron': ('patron', 256, 256, 'llena'),
+    'cielo': ('cielo_playa', 1200, 500, 'llena'), 'portada': ('portada', 850, 1850, 'llena'),
+}
+
+
+def preparar_kit(tema, origen):
+    from PIL import Image, ImageOps
+    carpeta = IMAGENES / 'temas' / tema
+    for f in sorted(Path(origen).rglob(f'{tema}_*')):
+        pieza = f.stem[len(tema) + 1:]
+        if pieza not in KIT:
+            print(f'  {f.name}: el juego todavía no usa esta pieza; se queda fuera')
+            continue
+        nombre, w, h, modo = KIT[pieza]
+        im = Image.open(f).convert('RGBA')
+        if modo == 'llena':
+            im = ImageOps.fit(im, (w, h), Image.LANCZOS)
+        else:
+            if im.getchannel('A').getextrema()[0] > 8:
+                print(f'  ojo: {f.name} no tiene el fondo transparente; se queda fuera')
+                continue
+            im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox())
+            k = min(w / im.width, h / im.height)
+            im = im.resize((w if modo == 'ancho' else round(im.width * k), min(h, round(im.height * (w / im.width if modo == 'ancho' else k)))), Image.LANCZOS)
+            lienzo = Image.new('RGBA', (w, h))
+            # La esquina se queda pegada arriba a la izquierda
+            x, y = (0, 0) if pieza == 'esquina' else ((w - im.width) // 2, h - im.height if modo == 'ancho' else (h - im.height) // 2)
+            lienzo.paste(im, (x, y))
+            im = lienzo
+        carpeta.mkdir(parents=True, exist_ok=True)
+        im.save(carpeta / (nombre + '.webp'), 'WEBP', quality=88, method=6)
+        if pieza == 'esquina':
+            ImageOps.mirror(im).save(carpeta / 'esquina_d.webp', 'WEBP', quality=88, method=6)
+        print(f'{f.name} -> imagenes/temas/{tema}/{nombre}.webp ({w}×{h})')
+
+
 def armar_lista():
     lista = {}
     for f in sorted(IMAGENES.iterdir()):
@@ -85,6 +132,8 @@ if __name__ == '__main__':
     if args[:1] == ['--tema']:
         for r in args[2:]:
             preparar_tema(args[1], r)
+    elif args[:1] == ['--kit']:
+        preparar_kit(args[1], args[2])
     else:
         for r in args:
             preparar(r)

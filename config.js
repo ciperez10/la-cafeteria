@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.55 · 11 dic 2026';
+const VERSION = '3.56 · 11 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -527,7 +527,9 @@ const BURBUJA = { prob: .05, desde: 3, nivel: 4, segundos: 60, por: .8 };
 // (año-mes-día; `hasta` ya no cuenta) el juego usa los dibujos de imagenes/temas/<id>/ en vez de los de siempre y los colores de
 // `colores` (nombres de css/tema.css). Lo que el tema no trae se queda igual. Para verlo antes: la dirección del juego con ?tema=<id>.
 // Ejemplo: { id: 'carnaval', nombre: 'Carnaval', desde: '2027-02-06', hasta: '2027-02-17', colores: { '--caja1': '#c86bff', '--caja2': '#7d2fc4' } },
+// v3.56: un evento no se enciende hasta que tiene dibujos en su carpeta (python herramientas/dibujos.py --kit navidad <carpeta>).
 const TEMAS = [
+  { id: 'navidad', nombre: 'Navidad caribeña', desde: '2026-12-01', hasta: '2027-01-07', colores: { '--caja1': '#d62b3a', '--caja2': '#a81c2b' } },
 ];
 // Paquetes de oferta (v3.50, como las ofertas del juego original pero sin dinero real: se pagan con diamantes o monedas).
 // Sale uno a la vez: cada `cada` horas cambia (el mismo para todos en esa franja) y se compra una vez por franja. Al salir uno nuevo

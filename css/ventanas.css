@@ -137,6 +137,13 @@
 /* Va con más fuerza que los títulos propios de algunas ventanas (concurso, regalo de nivel, Tesoros): el cartel los reemplaza.
    La tablita del medio del dibujo es de color, con el título en blanco encima */
 #panel .caja>h2.cartelV{display:grid;place-items:center;width:min(310px,88%);height:auto;min-width:0;aspect-ratio:900/260;margin:-66px auto 4px;padding:0;position:relative;border:0;border-image:none;border-radius:0;box-shadow:none;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#fff;line-height:1.05;font-size:17px;text-wrap:balance;text-shadow:0 2px 0 #0007,0 0 4px #0005;filter:drop-shadow(0 3px 2px #0003)}
+#panel .caja>h2.cintaV{aspect-ratio:900/206}
+/* v3.56 · adornos del marco que trae el kit de un evento (copete arriba, base abajo y, al subir de nivel, las esquinas). Van encima del
+   marco y detrás de todo lo demás; sin evento valen none (css/tema.css) y no se ve nada */
+#panel>.caja:not(.mini)::before,#panel>.caja:not(.mini)::after{content:'';position:absolute;z-index:-1;left:-34px;right:-34px;pointer-events:none}
+#panel>.caja:not(.mini)::before{bottom:calc(100% + 24px);aspect-ratio:900/270;background:var(--ui-copete_marco) center/100% 100% no-repeat}
+#panel>.caja:not(.mini)::after{bottom:-38px;aspect-ratio:900/190;background:var(--ui-base_marco) center/100% 100% no-repeat}
+#premio .caja::before{content:'';position:absolute;z-index:-1;inset:-66px -51px auto;height:110px;pointer-events:none;background:var(--ui-esquina) left top/110px no-repeat,var(--ui-esquina_d) right top/110px no-repeat}
 #panel h2.cartelV>span{position:absolute;display:grid;place-items:center;text-align:center;white-space:nowrap;overflow:hidden;padding-bottom:2px}
 #panel .arteV{position:relative;height:150px;margin:0 0 8px;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 0 #0002;background:var(--papel2)}
 #panel .arteV>img{display:block;width:100%;height:100%;object-fit:cover}

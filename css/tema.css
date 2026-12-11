@@ -28,6 +28,7 @@
   --t-titulo:22px;--t-texto:15px;--t-chico:12px;
   /* Piezas dibujadas: --ui-<nombre del dibujo>. Un evento las cambia solas si trae ese dibujo */
 
+  --ui-copete_marco:none;--ui-base_marco:none;--ui-esquina:none;--ui-esquina_d:none;   /* solo las trae el kit de un evento (v3.56) */
   --ui-baldosa:url(../imagenes/baldosa.webp);
   --ui-bandeja:url(../imagenes/bandeja.webp);
 

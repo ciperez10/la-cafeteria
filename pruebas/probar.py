@@ -1618,6 +1618,30 @@ def p_tema(b, url):
 
 
 
+def p_kit(b, url):
+    """v3.56: el kit de un evento (cinta, adornos del marco y patrón de las listas) viste las ventanas sin alargarlas; un evento sin
+    dibujos no se enciende aunque sea su fecha, y al quitarlo todo vuelve."""
+    for vista in (TELEFONO, IPAD):
+        c, pg = abrir(b, url, vista)
+        pg.evaluate(CERRAR); pg.evaluate('() => { guardar = () => {}; S.nivel = 10; ponerTema(""); }')
+        r = pg.evaluate("""async () => { const p = $('panel'), espera = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+          const mira = async () => { abrirSemana(); await espera(); const k = p.querySelector('.caja'), f = q => getComputedStyle(k, q).backgroundImage;
+            return { alto: p.scrollHeight - p.clientHeight, cinta: !!p.querySelector('h2.cintaV'), copete: f('::before') !== 'none', base: f('::after') !== 'none', lista: getComputedStyle(p.querySelector('.sRetos')).backgroundImage.includes('url('), h: k.offsetHeight }; };
+          const antes = await mira();
+          TEMAS.unshift({ id: 'pruebaKit', desde: '2000-01-01', hasta: '2999-01-01' }); const vacio = temaDeHoy() !== 'pruebaKit';
+          const x = '../ventana_estrella.webp'; DIBUJOS_TEMA.pruebaKit = { cinta: x, copete_marco: x, base_marco: x, esquina: x, esquina_d: x, patron: x };
+          const hoy = temaDeHoy(); ponerTema(hoy); const con = await mira(); ponerTema(''); return { antes, vacio, hoy, con, luego: await mira() }; }""")
+        assert r['vacio'] and r['hoy'] == 'pruebaKit', r
+        assert all(r['con'][k] for k in ('cinta', 'copete', 'base', 'lista')) and r['con']['alto'] <= 2 and r['con']['h'] <= r['antes']['h'] + 4, r
+        assert r['luego'] == r['antes'] and not any(r['antes'][k] for k in ('cinta', 'copete', 'base', 'lista')), r
+        # La portada del evento también cambia la de la pantalla de carga
+        r = pg.evaluate("""() => { const d = document.createElement('div'); d.id = 'carga'; d.innerHTML = '<div class="arteP"><picture><source media="(min-width:9999px)"><img></picture></div>'; document.body.append(d);
+          DIBUJOS_TEMA.pruebaKit.portada = '../ventana_estrella.webp'; const i = d.querySelector('img'); ponerTema('pruebaKit'); const con = i.src; ponerTema(''); const sin = i.src; d.remove(); return [con, sin]; }""")
+        assert 'ventana_estrella' in r[0] and r[1].endswith('imagenes/portada.webp'), r
+        assert not pg.errores, pg.errores
+        c.close()
+
+
 def p_pase(b, url):
     """v3.54: el pase en dos columnas (Gratis y VIP) con el número en el medio; cobrar la gratis da su premio y la VIP abre la
     ventana de los pases de paga (todavía «Pronto»), que vuelve al pase. Las dos ventanas caben sin deslizar."""
@@ -1677,6 +1701,7 @@ PRUEBAS = [
     ('Álbum de recuerdos: sobres, cromos y premio del grupo', p_album),
     ('Burbuja al unir: se revienta con diamantes o se va sola', p_pompa),
     ('Línea gráfica: paleta y dibujos en tema.css; un tema de evento cambia solo lo suyo', p_tema),
+    ('Kit de un evento: cinta, adornos del marco y patrón; sin dibujos no se enciende', p_kit),
     ('Paquetes de oferta: bienvenida, uno por franja, botón y anuncio en la tienda', p_paquetes),
     ('Pase en dos columnas: Gratis y VIP (VIP todavía «Pronto»)', p_pase),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
