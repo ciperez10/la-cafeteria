@@ -230,7 +230,8 @@ def p_ritmo(b, url):
 
 def p_mini(b, url):
     """Tesoros de la marea: multiplicador, reserva al pasar de fase, libro, conchas y gotas en los pedidos. v3.27: el piso no se mueve
-    (ni cambia con la pieza ni se sacude), lo soltado mal vuelve volando y la ventana cabe sin desplazarse."""
+    (ni cambia con la pieza ni se sacude), lo soltado mal vuelve volando y la ventana cabe sin desplazarse. v3.57: ventana por capas, el
+    generador es el botón grande, comprar gotas pide dos toques y la llave vuela a la almeja."""
     c, pg = abrir(b, url)
     a_unir(pg)
     pg.evaluate("() => $('tarjMini').click()"); pg.wait_for_timeout(500)
@@ -260,14 +261,37 @@ def p_mini(b, url):
     # Lo soltado fuera del tablero vuelve volando a su casilla (antes desaparecía de golpe)
     j = pg.evaluate("S.mini.b.findIndex(o => o && o.c === MINI_SERIE && !o.atr && !o.arena)")
     x, y = pg.evaluate(f"(() => {{ const r = mcEl({j}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
-    fx, fy = pg.evaluate("(() => { const r = $('panel').querySelector('.mObj').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+    fx, fy = pg.evaluate("(() => { const r = $('panel').querySelector('.mrTabla').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
     pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 15, y + 15, steps=3); pg.mouse.move(fx, fy, steps=6); pg.mouse.up()
     assert pg.evaluate("document.querySelectorAll('.mFantasma').length") == 1, 'lo soltado fuera desaparece de golpe'
     pg.wait_for_timeout(450)
     assert pg.evaluate(f"[document.querySelectorAll('.mFantasma').length, mcEl({j}).classList.contains('levantada'), !!S.mini.b[{j}]]") == [0, False, True], 'no volvió a su casilla'
-    # La ventana cabe sin desplazarse aunque la pantalla sea bajita (el tablerito se achica lo justo; antes nunca se achicaba)
-    pg.set_viewport_size({'width': 390, 'height': 640}); pg.wait_for_timeout(400)
-    assert pg.evaluate("$('panel').scrollHeight - $('panel').clientHeight") <= 0, 'la ventana de Tesoros no cabe: se desplaza al arrastrar'
+    # v3.57: la casilla del generador de antes queda libre (formato 14) y nada más cambia
+    r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 13; g.mini.b[20] = { gen: 1 }; const antes = g.mini.b.filter(Boolean).length;
+      const h = leerPartida(JSON.stringify(g)); return [h.formato === FORMATO_PARTIDA, h.mini.b[20], antes - h.mini.b.filter(Boolean).length, h.mini.b.length]; }""")
+    assert r == [True, None, 1, 42], f'la partida de antes no pasó bien: {r}'
+    # «¡Sacar!»: un toque saca UNA pieza y gasta lo que dice; la compra de gotas pide un segundo toque antes de gastar diamantes
+    pg.evaluate("() => { S.mini.reserva = []; S.mini.multi = 1; S.gotas = 9; S.diamantes = 10; abrirMini(); }"); pg.wait_for_timeout(500)
+    n = pg.evaluate("S.mini.b.filter(Boolean).length"); pg.click('#mGenB', force=True); pg.wait_for_timeout(150)
+    assert pg.evaluate("[S.gotas, S.mini.b.filter(Boolean).length]") == [8, n + 1], 'el botón de sacar no sacó una pieza por una gota'
+    pg.click('#panel .mrBase .mGotas', force=True); pg.wait_for_timeout(100); uno = pg.evaluate("[S.gotas, S.diamantes]")
+    pg.click('#panel .mrBase .mGotas', force=True); pg.wait_for_timeout(100); dos = pg.evaluate("[S.gotas - MINI_COMPRA.gotas, S.diamantes + MINI_COMPRA.diamantes]")
+    assert uno == dos == [8, 10], f'comprar gotas no pide dos toques: {uno} {dos}'
+    # Las boyas dicen la fase y la «i» explica cómo se juega
+    assert pg.evaluate("[...document.querySelectorAll('.mrBoyas>span')].map(b => b.className)") == ['ya', 'hoy', 'falta', 'falta'], 'las boyas no dicen la fase'
+    pg.click('#panel .mrAyuda', force=True); pg.wait_for_timeout(200); assert pg.evaluate("document.querySelectorAll('.ayudaM .mrCarta div').length") == 4
+    pg.click('#panel .mrBoton', force=True); pg.wait_for_timeout(300); assert pg.evaluate("!!$('mTab')"), '«¡A jugar!» no vuelve al tablero'
+    # La ventana cabe sin desplazarse en cualquier pantalla, y sus botones se tocan (nada los tapa)
+    for an, al in ((390, 640), (320, 568), (375, 667), (390, 797), (430, 932)):
+        pg.set_viewport_size({'width': an, 'height': al}); pg.wait_for_timeout(400)
+        r = pg.evaluate("""() => { const p = $('panel'), w = p.getBoundingClientRect(), mal = ['.cerrar', '.mrAyuda', '.mLibroB', '#mGenB', '.mMulti', '.mrBase .mGotas', '.mrAlmeja'].filter(s => {
+          const e = p.querySelector(s), r = e.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !q || q.closest(s) !== e || r.right > w.right + 1 || r.bottom > w.bottom + 1; });
+          return [p.scrollHeight - p.clientHeight <= 0, mal]; }""")
+        assert r == [True, []], f'Tesoros en {an}x{al}: {r}'
+    # Al sacar la llave, vuela a la almeja y sale el premio de la fase
+    pg.evaluate("() => { const l = S.mini.b.map((o, i) => o ? -1 : i).filter(i => i >= 0), n = faseMini().llave - 1; S.mini.b[l[0]] = { c: MINI_SERIE, l: n }; S.mini.b[l[1]] = { c: MINI_SERIE, l: n }; dibujarMini(); mSoltar(l[0], l[1]); }")
+    pg.wait_for_selector('.mrVuela', state='attached', timeout=3000); pg.wait_for_selector('.mrAlmeja.abierta', timeout=5000)
+    assert pg.evaluate("[S.mini.fase, document.querySelectorAll('.mrVuela').length]") == [3, 0], 'la llave no abrió la almeja'
     assert not pg.errores, pg.errores
     c.close()
 

@@ -109,7 +109,7 @@
 @keyframes masAbajo{to{translate:0 6px}}
 @media (prefers-reduced-motion:reduce){#masAbajo::after{animation:none}}
 /* v3.33: en pantallas bajitas (iPhone SE) la ventana tiene menos margen arriba y abajo: el Libro de tesoros y las Tareas caben enteros */
-@media (max-height:700px){#panel{padding-top:22px;padding-bottom:4px}#panel .caja.mini.libro{padding-bottom:4px}}
+@media (max-height:700px){#panel{padding-top:22px;padding-bottom:4px}}
 /* v3.33: la Tienda en el iPad es más ancha, con 4 tarjetas por fila y aire a los lados */
 #panel .caja.tiendaC .tiendaG{padding:0 4px}
 @media (min-width:700px) and (min-height:700px){#panel .caja.tiendaC{max-width:560px}#panel .caja.tiendaC .tiendaG{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;padding:0 10px}}
@@ -162,10 +162,6 @@
 @keyframes heroeGira{to{rotate:360deg}}
 @keyframes heroeRespira{0%,100%{scale:1 1}50%{scale:1.012 1.025}}
 @keyframes heroeGlobo{from{opacity:0;scale:.6;translate:-10px 6px}}
-/* Tesoros tiene su ventana celeste sin marco arriba: el cartel va dentro, no encima */
-#panel .caja.mini>h2.cartelV{margin-top:-4px}
-/* En el iPhone SE el tablerito ya va al mínimo: ahí Tesoros conserva su título de siempre */
-@media (max-height:600px){#panel .caja.mini>h2.cartelV{display:inline-block;width:auto;aspect-ratio:auto;padding:6px 20px;border:3px solid #fff;border-radius:14px;background:linear-gradient(#5fd0ff,#2a8ee0)!important;box-shadow:0 3px 0 #1b5a9e;filter:none;font-size:19px}}
 /* En teléfonos bajitos el cartel ocupa casi lo mismo que la cinta, para no alargar la ventana */
 @media (max-height:700px){#panel .caja>h2.cartelV{width:min(280px,84%);margin-top:-60px;font-size:15px}}
 @media (min-height:900px){#panel .caja>h2.cartelV{width:min(360px,86%);font-size:19px}#panel .arteV{height:190px}}
