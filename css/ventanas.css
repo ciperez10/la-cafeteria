@@ -147,21 +147,6 @@
 #panel h2.cartelV>span{position:absolute;display:grid;place-items:center;text-align:center;white-space:nowrap;overflow:hidden;padding-bottom:2px}
 #panel .arteV{position:relative;height:150px;margin:0 0 8px;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 0 #0002;background:var(--papel2)}
 #panel .arteV>img{display:block;width:100%;height:100%;object-fit:cover}
-/* v3.55 · ventana con anfitrión (heroeV en js/tema.js): cielo, rayos que giran, el anfitrión metido en un montón de premios y su globo */
-#panel .heroeV{background:var(--g-cielo);background-size:cover;background-position:center;isolation:isolate}
-#panel .heroeV .hRayos{position:absolute;left:64%;top:50%;width:440px;height:440px;margin:-220px 0 0 -220px;pointer-events:none;background:repeating-conic-gradient(#fffa 0 8deg,#fff0 8deg 20deg);
-  -webkit-mask:radial-gradient(circle,#000 12%,#0000 58%);mask:radial-gradient(circle,#000 12%,#0000 58%);animation:heroeGira 30s linear infinite}
-#panel .heroeV .hAnf{position:absolute;left:-1%;bottom:-16%;height:120%;aspect-ratio:480/600;transform-origin:50% 100%;animation:heroeRespira 3.6s ease-in-out infinite}
-#panel .heroeV .hAnf.propio{aspect-ratio:1;bottom:-6%;height:118%}   /* el dibujo anfitrion_* (1024×1024) termina en el 88 %, detrás del montón */
-#panel .heroeV .hMonton{position:absolute;aspect-ratio:1;translate:-50% 0;filter:drop-shadow(1px 3px 2px #0005)}
-#panel .heroeV .hGlobo{position:absolute;right:4%;top:9%;z-index:7;max-width:46%;padding:7px 11px;border-radius:16px;background:#fff;box-shadow:0 0 0 2px #bfe3f5,0 3px 0 2px #0001;
-  color:var(--tinta2);font-weight:700;font-size:14px;line-height:1.15;text-align:center;animation:heroeGlobo .45s .25s ease-out backwards}
-#panel .heroeV .hGlobo::after{content:'';position:absolute;left:-12px;top:calc(50% - 8px);border:8px solid transparent;border-left:0;border-right:13px solid #fff}
-/* Si no cabe, la lista de abajo (.deslizaH) se acorta y se desliza por dentro (encajarArte) */
-#panel .deslizaH{overflow-y:auto;overscroll-behavior:contain}
-@keyframes heroeGira{to{rotate:360deg}}
-@keyframes heroeRespira{0%,100%{scale:1 1}50%{scale:1.012 1.025}}
-@keyframes heroeGlobo{from{opacity:0;scale:.6;translate:-10px 6px}}
 /* En teléfonos bajitos el cartel ocupa casi lo mismo que la cinta, para no alargar la ventana */
 @media (max-height:700px){#panel .caja>h2.cartelV{width:min(280px,84%);margin-top:-60px;font-size:15px}}
 @media (min-height:900px){#panel .caja>h2.cartelV{width:min(360px,86%);font-size:19px}#panel .arteV{height:190px}}

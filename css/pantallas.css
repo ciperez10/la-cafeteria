@@ -23,4 +23,3 @@
 @media (prefers-reduced-motion:reduce){.logro{animation:none;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){#pedidosCafe .listo .globo,.cliente.senalado .bandeja,.celda.senala{animation:none}}
 @media (prefers-reduced-motion:reduce){#panel.abre,#panel.abre>.caja,#premio.ver,#premio .caja,#premio .estrella,#premio .rayosNv,#premio .nvEtq,#premio h2,#premio .sub,#premio .nvAviso,#premio .nvTit,#premio .nvPremio,#premio .recoger,#panel .regaloHoy .cajaR .pic,#panel .regaloHoy .cajaR b,#panel .rachaV.abierta .recogerR{animation:none}#premio .confetiNv{display:none}}
-@media (prefers-reduced-motion:reduce){#panel .heroeV .hRayos,#panel .heroeV .hAnf,#panel .heroeV .hGlobo{animation:none}}

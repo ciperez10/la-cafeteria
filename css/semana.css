@@ -1,0 +1,148 @@
+/* La Cafetería · la ventana de Retos de la semana por capas (v3.59, dibujos del dueño): el quiosco de Christian al atardecer. */
+/* Como Tesoros (css/marea.css): todo se mide en --u (1/100 del ancho; la pone ajustarSemana() en js/retos.js), así crece parejo y nunca hay que deslizar.
+   --E alto de la playa · --h alto de cada boleto · --P alto del estante · --c tamaño de Christian y del montón. Las piezas las corta taller/linea_grafica/armar_semana_recibida.py */
+#panel:has(>.semanaV){padding:calc(6px + env(safe-area-inset-top)) 4px calc(6px + env(safe-area-inset-bottom) / 2);background:#04172be6;overflow-x:hidden}
+#panel .caja.semanaV{--u:3.8px;--E:56;--h:13.5;--P:18;--F:18;--c:1;--ya:calc(17 + var(--E));width:calc(var(--u)*100);max-width:none;margin:auto;padding:0;border:0;background:none;filter:none;box-shadow:none;border-radius:0;display:flex;flex-direction:column;color:#fff}
+#panel .semanaV button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.semanaV :is(.smFondo,.smMarco,.smChris,.smMonton,.smGlobo,.smPlaca){position:absolute;pointer-events:none}
+/* Detrás de todo: la pizarra; a los lados, los postes con sus cantoneras */
+.semanaV .smFondo{left:calc(var(--u)*2);right:calc(var(--u)*2);top:calc(var(--u)*(var(--ya) + 8));bottom:calc(var(--u)*5);background:var(--g-patron,var(--ui-sem_pizarra) 50% 0/cover)}
+.semanaV .smMarco{--k:calc(var(--u)*5.4);--an:calc(var(--u)*4);z-index:2;left:calc(var(--u)*-.2);right:calc(var(--u)*-.2);top:calc(var(--u)*18);bottom:calc(var(--u)*6);
+  background:var(--ui-sem_cantonera) 0 calc(var(--u)*5)/var(--k) auto no-repeat,var(--ui-sem_cantonera) 100% calc(var(--u)*5)/var(--k) auto no-repeat,
+  var(--ui-sem_cantonera) 0 calc(var(--u)*(var(--E) + 22))/var(--k) auto no-repeat,var(--ui-sem_cantonera) 100% calc(var(--u)*(var(--E) + 22))/var(--k) auto no-repeat,
+  var(--ui-sem_poste) calc(var(--u)*.7) 0/var(--an) 100% no-repeat,var(--ui-sem_poste) calc(100% - var(--u)*.7) 0/var(--an) 100% no-repeat}
+/* La luz del farol que se mira: baja por la pizarra sobre los boletos y camina de un farol a otro (--xl, su centro) */
+.semanaV .smFondo{overflow:hidden}
+.semanaV .smLuz{position:absolute;top:calc(var(--u)*25);left:0;width:calc(var(--u)*70);height:calc(var(--u)*46);margin-left:calc(var(--u)*-34);translate:calc(var(--u)*.94*var(--xl)) 0;transition:translate .45s cubic-bezier(.3,.9,.4,1);--luz:#ffe6a0;background:conic-gradient(from 140deg at 50% 0,#0000,var(--luz) 40deg,#0000 80deg);-webkit-mask:linear-gradient(#000b,#0000);mask:linear-gradient(#000b,#0000)}
+.semanaV .smLuz.hoy{--luz:#ffb98a}.semanaV .smLuz.cerrado{--luz:#8fb4d0a0}
+/* La playa: el dibujo entero, centrado y apoyado abajo; encima, el sol que late, su camino en el agua, las olas, las palmas con la brisa y una gaviota */
+.semanaV .smEscena{position:relative;flex:0 0 auto;height:calc(var(--u)*var(--E));margin:calc(var(--u)*17) calc(var(--u)*3) 0;overflow:hidden;border-radius:calc(var(--u)*2) calc(var(--u)*2) 0 0}
+.semanaV .smPlaya{--w:max(calc(var(--u)*94),calc(var(--u)*var(--E)*1.776));position:absolute;left:50%;bottom:0;width:var(--w);aspect-ratio:1300/732;margin-left:calc(var(--w)/-2);background:var(--ui-sem_playa) center/100% 100%}
+.semanaV .smPlaya>*{position:absolute}
+.semanaV .smSol{left:51.6%;top:54%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff6c4d9 10%,#ffdf7a80 24%,#ffc46a38 45%,#ffc46a00 68%);animation:smLate 4.2s ease-in-out infinite alternate}
+@keyframes smLate{from{transform:scale(.86);opacity:.5}to{transform:scale(1.08);opacity:1}}
+.semanaV .smBrillo{left:47%;top:61%;width:9.4%;height:31%;background:repeating-linear-gradient(#fffbd0e0 0 2px,#fffbd000 3px 8px);-webkit-mask:radial-gradient(50% 60% at 50% 35%,#000 20%,#0000);mask:radial-gradient(50% 60% at 50% 35%,#000 20%,#0000);animation:smReluce 2.3s ease-in-out infinite alternate}
+@keyframes smReluce{from{transform:scaleX(.7);opacity:.25}to{transform:scaleX(1.25) translateY(3px);opacity:.85}}
+.semanaV .smOla{inset:0;background:var(--ui-sem_playa) center/100% 100%;-webkit-mask:linear-gradient(#0000 66%,#000 70%,#000 85%,#0000 89%);mask:linear-gradient(#0000 66%,#000 70%,#000 85%,#0000 89%);animation:smVaiven 5.6s ease-in-out infinite alternate}
+@keyframes smVaiven{from{transform:translateY(-.5%)}to{transform:translate(.5%,1.5%)}}
+.semanaV .smPalma{top:0;left:0;width:29.67%;height:46.76%;background:var(--ui-sem_palma_izq) center/100% 100%;transform-origin:-6% 104%;animation:smBrisa 4.8s ease-in-out infinite alternate}
+.semanaV .smPalma.der{left:71.17%;width:28.83%;height:70.35%;background-image:var(--ui-sem_palma_der);transform-origin:100% 96%;animation:smBrisa 5.7s -2.1s ease-in-out infinite alternate-reverse}
+@keyframes smBrisa{from{transform:rotate(-1.3deg)}to{transform:rotate(1.5deg)}}
+.semanaV .smGaviota{left:-10%;top:30%;width:6%;aspect-ratio:193/113;background:var(--ui-m3d_gaviota_planeo_g1) center/100% 100%;animation:smVuela 21s 2s linear infinite backwards}
+@keyframes smVuela{0%{transform:translate(0,40%) scale(.75)}20%{transform:translate(520%,-30%) scale(.8) rotate(-4deg)}38%{transform:translate(980%,30%) scale(.86) rotate(3deg)}58%,100%{transform:translate(1900%,-160%) scale(.95) rotate(-6deg)}}
+/* Christian detrás de la barra: el cuerpo respira, la mano que presenta sube y baja desde adentro de la manga, y parpadea */
+#panel .semanaV .smChris{z-index:5;left:calc(var(--u)*1.2);top:calc(var(--u)*(var(--ya) + .5 - 48.2*var(--c)));width:calc(var(--u)*62.8*var(--c));aspect-ratio:1402/1122}
+.smChris>span{position:absolute;inset:0;transform-origin:30% 97%;animation:smRespira 3.4s ease-in-out infinite alternate}
+@keyframes smRespira{from{transform:none}to{transform:scale(1.006,1.014)}}
+.smChris i{position:absolute}
+.smChris .mano{left:64.91%;top:53.3%;width:33.95%;height:36.27%;background:var(--ui-sem_mano) center/100% 100%;transform-origin:8% 88%;animation:smPresenta 2.9s ease-in-out infinite alternate}
+@keyframes smPresenta{from{transform:rotate(-2.4deg)}to{transform:rotate(2.8deg)}}
+.smChris .cuerpo{left:1.93%;top:.8%;width:69.4%;height:97.86%;background:var(--ui-sem_christian) center/100% 100%}
+.smChris .ojos{left:30.6%;top:24.15%;width:16.9%;height:9.8%;background:var(--ui-sem_ojos) center/100% 100%;opacity:0;animation:smParpadea 4.7s linear infinite}
+@keyframes smParpadea{0%,46%{opacity:0}46.6%,48.6%{opacity:1}49.2%,93%{opacity:0}93.6%,95.6%{opacity:1}96.2%,97.4%{opacity:0}97.9%,99.3%{opacity:1}99.8%,100%{opacity:0}}
+/* Los premios sobre la barra, con destellos */
+#panel .semanaV .smMonton{z-index:6;right:calc(var(--u)*2.2);top:calc(var(--u)*(var(--ya) + 2 - 27.2*var(--c)));width:calc(var(--u)*42*var(--c));aspect-ratio:620/402}
+.smMonton::before{content:'';position:absolute;inset:0;background:var(--ui-sem_monton) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.7) calc(var(--u)*.5) #4a200a80)}
+.smMonton i{position:absolute;width:15%;aspect-ratio:1;left:30%;top:2%;-webkit-mask:radial-gradient(ellipse 50% 8%,#000 40%,#0000),radial-gradient(ellipse 8% 50%,#000 40%,#0000);mask:radial-gradient(ellipse 50% 8%,#000 40%,#0000),radial-gradient(ellipse 8% 50%,#000 40%,#0000);background:#fffdf0;animation:smDestello 3.1s ease-in-out infinite backwards}
+.smMonton i:nth-child(2){left:8%;top:46%;animation-delay:-1.1s;animation-duration:2.7s}.smMonton i:nth-child(3){left:53%;top:60%;width:18%;animation-delay:-2s;animation-duration:3.6s}.smMonton i:nth-child(4){left:84%;top:8%;width:12%;animation-delay:-.5s;animation-duration:4s}
+@keyframes smDestello{0%,42%,100%{transform:scale(0) rotate(0)}20%{transform:scale(1) rotate(45deg)}}
+/* Arriba: la marquesina (con un brillo que la cruza), la tablita del tiempo, la ✕ y lo que dice Christian */
+#panel .semanaV .smTitulo{position:absolute;z-index:8;left:50%;top:0;translate:-50% 0;width:calc(var(--u)*102);height:auto;aspect-ratio:1240/288;min-width:0;margin:0;padding:0;border:0;border-image:none;border-radius:0;box-shadow:none;pointer-events:none;background:none}
+.semanaV .smTitulo::before{content:'';position:absolute;inset:0;background:var(--ui-sem_marquesina) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.9) calc(var(--u)*.7) #0007)}
+.semanaV .smTitulo::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#fff0 42%,#ffffff9c 50%,#fff0 58%) 160% 0/300% 100% no-repeat;-webkit-mask:var(--ui-sem_marquesina) center/100% 100%;mask:var(--ui-sem_marquesina) center/100% 100%;animation:mrBrillo 7s 1.5s ease-in-out infinite}
+#panel .semanaV .cerrar{z-index:10;right:calc(var(--u)*1);top:calc(var(--u)*9.2);width:calc(var(--u)*12);height:calc(var(--u)*12.3);background:var(--ui-sem_cerrar) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.4) #0006);transition:scale .12s}
+#panel .semanaV .cerrar:active{scale:.92}
+.semanaV .smPlaca{z-index:7;left:54%;top:calc(var(--u)*21.8);width:calc(var(--u)*34);aspect-ratio:460/147;margin-left:calc(var(--u)*-17);box-sizing:border-box;padding:calc(var(--u)*2.9) calc(var(--u)*2) 0 calc(var(--u)*8);display:grid;place-items:center;white-space:nowrap;background:var(--ui-sem_placa) center/100% 100%;font-weight:700;font-size:calc(var(--u)*4.6);color:#fff8e6;-webkit-text-stroke:calc(var(--u)*.9) #6b3410;paint-order:stroke fill;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.4) #0005);transform-origin:50% 0;animation:mrMece 4.6s ease-in-out infinite alternate}
+.semanaV .smPlaca .pic{position:absolute;left:calc(var(--u)*-1.6);top:calc(var(--u)*1.4);width:calc(var(--u)*10);height:calc(var(--u)*10);font-size:calc(var(--u)*8);-webkit-text-stroke:0}
+#panel .semanaV .smGlobo{z-index:7;left:calc(var(--u)*39);top:calc(var(--u)*34);width:calc(var(--u)*45);min-height:calc(var(--u)*11.4);box-sizing:border-box;padding:calc(var(--u)*1.4) calc(var(--u)*3);display:grid;place-content:center;border-radius:calc(var(--u)*6);background:linear-gradient(#fff,#fdf1ea);box-shadow:0 calc(var(--u)*.7) calc(var(--u)*1.2) #7a2f4a66;color:#6b3a1f;font-weight:700;font-size:calc(var(--u)*4.1);line-height:1.15;text-align:center;text-wrap:balance;transform-origin:6% 110%;animation:smHabla .45s .3s cubic-bezier(.3,1.5,.5,1) backwards}
+.semanaV .smGlobo small{display:block;font-size:calc(var(--u)*3.6)}.semanaV .smGlobo span{white-space:nowrap}
+.semanaV .smGlobo::after{content:'';position:absolute;left:calc(var(--u)*-.4);bottom:calc(var(--u)*-1.9);width:calc(var(--u)*7);height:calc(var(--u)*6);background:#fdf1ea;clip-path:polygon(0 100%,38% 0,100% 62%)}
+@keyframes smHabla{from{opacity:0;transform:scale(.5)}}
+/* La barra: la medalla con tus puntos, los 5 premios en sus platillos, el tubo que se llena de jugo y el premio grande en su campana */
+.semanaV .smBarra{position:relative;z-index:4;flex:0 0 auto;height:calc(var(--u)*23.8);margin:0 calc(var(--u)*-.4)}
+.semanaV .smBarra::before{content:'';position:absolute;inset:0;background:var(--ui-sem_barra) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.6) #0006)}
+.semanaV .smBarra:has(>.puede){z-index:7}
+#panel .semanaV .sPts0{position:absolute;left:calc(var(--u)*4.6);top:calc(var(--u)*5);width:calc(var(--u)*11.4);height:calc(var(--u)*16.6);background:var(--ui-sem_medalla) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.5) calc(var(--u)*.4) #4a200a90)}
+.semanaV :is(.sPts0,.sPts) b{position:absolute;left:50%;bottom:calc(var(--u)*-.8);translate:-50% 0;padding:0 calc(var(--u)*1.7);border-radius:calc(var(--u)*3);background:#fff6dc;color:#7a3d10;font-weight:700;font-size:calc(var(--u)*3.9);line-height:calc(var(--u)*5);box-shadow:0 0 0 calc(var(--u)*.45) #c98a35,0 calc(var(--u)*.6) calc(var(--u)*.5) #0004}
+.semanaV .smTubo{position:absolute;left:calc(var(--u)*17.6);top:calc(var(--u)*13.6);width:calc(var(--u)*59);height:calc(var(--u)*8.2)}
+.semanaV .smTubo::after{content:'';position:absolute;inset:0;background:var(--ui-sem_tubo) center/100% 100%}
+.semanaV .smVidrio{position:absolute;left:6.4%;right:6.4%;top:15%;bottom:14%;border-radius:calc(var(--u)*3);overflow:hidden;background:#4a200a59}
+.semanaV .smVidrio i{position:absolute;left:calc(var(--u)*-2);top:0;bottom:0;width:calc(var(--u)*2 + 100%*var(--pct));overflow:hidden;border-radius:0 calc(var(--u)*3) calc(var(--u)*3) 0;background:var(--ui-sem_jugo) 100% 12%/calc(var(--u)*56) 165%;transition:width .9s cubic-bezier(.3,1.15,.5,1)}
+.semanaV .smVidrio i::before,.semanaV .smVidrio i::after{content:'';position:absolute;border-radius:50%;bottom:8%;right:12%;width:calc(var(--u)*1.2);aspect-ratio:1;background:radial-gradient(circle at 35% 30%,#fffbe0,#ffe98a70 60%,#ffe98a00);animation:smBurbuja 2.4s linear infinite}
+.semanaV .smVidrio i::after{right:34%;width:calc(var(--u)*.8);animation-duration:3.1s;animation-delay:-1.4s}
+@keyframes smBurbuja{0%{transform:translate(0,40%);opacity:0}20%{opacity:1}80%{opacity:.9}100%{transform:translate(calc(var(--u)*1.6),calc(var(--u)*-4.4));opacity:0}}
+.semanaV .smNums b{position:absolute;z-index:1;top:calc(var(--u)*17.7);translate:-50% -50%;font-weight:700;font-size:calc(var(--u)*3.5);color:#fff;-webkit-text-stroke:calc(var(--u)*.85) #6b3410;paint-order:stroke fill}
+/* Cada platillo: el premio encima; si se puede cobrar, brilla y salta; cobrado, queda el platillo con su ✓ */
+#panel .semanaV .sPremio{position:absolute;top:calc(var(--u)*3.4);left:var(--x);translate:-50% 0;width:calc(var(--u)*11.6);height:calc(var(--u)*11);background:var(--ui-sem_platillo) 50% 100%/100% calc(var(--u)*3.4) no-repeat}
+#panel .semanaV .sPremio>.pic{position:absolute;left:50%;bottom:calc(var(--u)*1.3);translate:-50% 0;width:calc(var(--u)*9);height:calc(var(--u)*9);font-size:calc(var(--u)*7);filter:drop-shadow(0 calc(var(--u)*.35) calc(var(--u)*.3) #0005);transform-origin:50% 100%}
+#panel .semanaV .sPremio.puede{z-index:2}
+.semanaV .sPremio.puede::before{content:'';position:absolute;left:50%;top:42%;width:165%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fffbd0f2 12%,#ffe27a99 38%,#ffe27a00 68%);animation:mrFaro 1.1s ease-in-out infinite alternate}
+.semanaV .sPremio.puede>.pic{animation:smSalta 1.3s ease-in-out infinite}
+@keyframes smSalta{0%,42%,100%{transform:none}8%{transform:scale(1.1,.88)}22%{transform:translateY(-22%) scale(.96,1.06) rotate(-5deg)}34%{transform:scale(1.08,.92)}}
+.semanaV .sPremio.ya>.pic:first-child{filter:brightness(0) opacity(.2)}
+#panel .semanaV .sPremio.ya>.hecho{width:calc(var(--u)*6);height:calc(var(--u)*6);bottom:calc(var(--u)*2.4);font-size:calc(var(--u)*5)}
+/* La campana: el cofre va entre el platillo de latón y el vidrio */
+#panel .semanaV .sPremio.grande{left:auto;right:calc(var(--u)*1.6);top:calc(var(--u)*-3.2);translate:none;width:calc(var(--u)*21);height:calc(var(--u)*25.9);background:var(--ui-sem_campana) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.5) #4a200a90)}
+#panel .semanaV .sPremio.grande>.pic{bottom:calc(var(--u)*3.4);width:calc(var(--u)*15.4);height:calc(var(--u)*15.4);font-size:calc(var(--u)*12)}
+#panel .semanaV .sPremio.grande.ya>.hecho{width:calc(var(--u)*9);height:calc(var(--u)*9);bottom:calc(var(--u)*6)}
+.semanaV .sPremio.grande::after{content:'';position:absolute;inset:0;background:var(--ui-sem_campana) center/100% 100%;clip-path:inset(0 0 24% 0);pointer-events:none}
+.semanaV .sPremio.grande>b{position:absolute;left:50%;bottom:calc(var(--u)*.2);translate:-50% 0;padding:0 calc(var(--u)*1.7);border-radius:calc(var(--u)*3);background:#fff6dc;color:#7a3d10;font-size:calc(var(--u)*3.7);line-height:calc(var(--u)*4.6);box-shadow:0 0 0 calc(var(--u)*.4) #c98a35}
+/* Los 7 días: faroles que cuelgan de la cuerda y se mecen. Ya pasó: amarillo · hoy: coral encendido · falta: apagado. El que se mira alumbra los boletos */
+.semanaV .smFaroles{position:relative;z-index:3;flex:0 0 auto;height:calc(var(--u)*var(--F));margin:0 calc(var(--u)*3)}
+.semanaV .smFaroles::before{content:'';position:absolute;left:0;right:0;top:calc(var(--u)*.2);height:calc(var(--u)*3.16);background:var(--ui-sem_cuerda) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.2) #0007)}
+#panel .semanaV .sDia{--w:calc(var(--u)*10);position:absolute;left:var(--x);top:var(--y);width:var(--w);height:calc(var(--w)*1.3625);margin-left:calc(var(--w)/-2);transform-origin:50% 2%;transition:scale .25s cubic-bezier(.3,1.6,.5,1)}
+#panel .semanaV .sDia>span::after{content:'';position:absolute;z-index:-1;inset:0;background:var(--ui-sem_farol_ya) center/100% 100%}
+#panel .semanaV .sDia>span{position:absolute;inset:0;transform-origin:50% 2%;animation:smFarol 3.7s ease-in-out infinite alternate}
+@keyframes smFarol{from{transform:rotate(-3.2deg)}to{transform:rotate(3.2deg)}}
+.semanaV .sDia:nth-child(2)>span{animation-duration:4.3s;animation-delay:-1.4s}.semanaV .sDia:nth-child(3)>span{animation-duration:3.4s;animation-delay:-2.6s}.semanaV .sDia:nth-child(4)>span{animation-duration:4.6s;animation-delay:-.7s}
+.semanaV .sDia:nth-child(5)>span{animation-duration:3.9s;animation-delay:-3.1s}.semanaV .sDia:nth-child(6)>span{animation-duration:4.1s;animation-delay:-2s}.semanaV .sDia:nth-child(7)>span{animation-duration:3.6s;animation-delay:-1s}
+#panel .semanaV .sDia b{position:absolute;left:0;right:0;top:57%;translate:0 -50%;font-weight:700;font-size:calc(var(--w)*.54);line-height:1;color:#8a4708;-webkit-text-stroke:calc(var(--w)*.05) #fff3b8;paint-order:stroke fill}
+#panel .semanaV .sDia.hoy{--w:calc(var(--u)*10.5)}
+#panel .semanaV .sDia.hoy>span::after{background-image:var(--ui-sem_farol_hoy)}
+#panel .semanaV .sDia.hoy b{color:#fff;-webkit-text-stroke:calc(var(--w)*.09) #b02a1c}
+#panel .semanaV .sDia.cerrado>span::after{background-image:var(--ui-sem_farol_falta)}
+#panel .semanaV .sDia.cerrado b{color:#dbe8f2;-webkit-text-stroke:calc(var(--w)*.08) #34495c}
+.semanaV .sDia:not(.cerrado)>span::before{content:'';position:absolute;z-index:-2;left:50%;top:58%;width:190%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#ffe27a80 20%,#ffd04a33 45%,#ffd04a00 68%);animation:smLate 2.6s ease-in-out infinite alternate}
+.semanaV .sDia.hoy>span::before{width:215%;background:radial-gradient(circle,#ffb27ad9 20%,#ff7a4a66 44%,#ff7a4a00 68%);animation-duration:1.5s}
+#panel .semanaV .sDia.on{z-index:2;scale:1.2}
+#panel .semanaV .sDia>i{position:absolute;z-index:1;right:-12%;top:14%;width:calc(var(--u)*4);height:calc(var(--u)*4);border-radius:50%;background:var(--g-verde);color:#fff;font-style:normal;font-weight:700;font-size:calc(var(--u)*3.2);line-height:calc(var(--u)*4);box-shadow:0 0 0 calc(var(--u)*.45) #fff,0 calc(var(--u)*.5) calc(var(--u)*.6) #0006}
+/* Los retos: boletos que cuelgan de su pinza. Verde, listo para cobrar; gris y con su sello, cobrado */
+.semanaV .sRetos{position:relative;z-index:4;flex:0 0 auto;height:calc(var(--u)*var(--h)*5)}
+#panel .semanaV .sReto{position:relative;box-sizing:border-box;display:flex;align-items:center;gap:calc(var(--u)*1.6);width:calc(var(--u)*84);height:calc(var(--u)*(var(--h) - 1.7));margin:0 auto calc(var(--u)*1.7);padding:0 calc(var(--u)*3.2) 0 calc(var(--u)*2.6);text-align:left;transform-origin:50% -6%;animation:smCuelga 4.4s ease-in-out infinite alternate}
+.semanaV .sReto:nth-child(2){animation-duration:5.1s;animation-delay:-1.7s}.semanaV .sReto:nth-child(3){animation-duration:4.1s;animation-delay:-3s}.semanaV .sReto:nth-child(4){animation-duration:5.4s;animation-delay:-.9s}.semanaV .sReto:nth-child(5){animation-duration:4.7s;animation-delay:-2.4s}
+@keyframes smCuelga{from{transform:rotate(-.32deg)}to{transform:rotate(.32deg)}}
+.semanaV .sReto::after{content:'';position:absolute;z-index:-1;inset:0;background:var(--ui-sem_boleto) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.4) #0006)}
+.semanaV .sReto::before{content:'';position:absolute;left:50%;top:calc(var(--u)*-2.6);width:calc(var(--u)*4.5);height:calc(var(--u)*3.9);margin-left:calc(var(--u)*-2.25);background:var(--ui-sem_pinza) center/100% 100%}
+#panel .semanaV .sReto.listo::after{background-image:var(--ui-sem_boleto_listo)}
+#panel .semanaV .sReto.hecho::after{background-image:var(--ui-sem_boleto_hecho)}
+.semanaV .sReto.cerrado>*{opacity:.72}
+#panel .semanaV .sIco{position:relative;flex:0 0 auto;width:calc(var(--u)*13);height:calc(var(--u)*(var(--h) - 2.6));background:var(--ui-sem_platillo) 50% 100%/100% calc(var(--u)*3.7) no-repeat}
+#panel .semanaV .sIco .pic{position:absolute;left:50%;bottom:calc(var(--u)*1.4);translate:-50% 0;width:calc(var(--u)*(var(--h) - 3.7));height:calc(var(--u)*(var(--h) - 3.7));font-size:calc(var(--u)*8);filter:drop-shadow(0 calc(var(--u)*.35) calc(var(--u)*.3) #0005)}
+#panel .semanaV .sTxt{flex:1 1 auto;min-width:0;padding-top:calc(var(--u)*.7)}
+#panel .semanaV .sTxt>b{display:block;margin:0 0 calc(var(--u)*.7);font-weight:700;font-size:calc(var(--u)*4.3);line-height:1.05;color:#5e3416;white-space:nowrap}
+#panel .semanaV .sReto.hecho .sTxt>b{color:#7d716a}
+/* La barra de cada reto: riel azul y relleno turquesa, como en el boceto */
+#panel .semanaV .smRiel{position:relative;display:block;height:calc(var(--u)*4);border-radius:calc(var(--u)*2);background:#17375c;box-shadow:inset 0 calc(var(--u)*.45) calc(var(--u)*.4) #0006,0 0 0 calc(var(--u)*.3) #10283f;overflow:hidden}
+.semanaV .smRiel i{position:absolute;left:0;top:0;bottom:0;border-radius:calc(var(--u)*2);background:linear-gradient(#7ff5ea 0 18%,#1fd0c6 34%,#0fa8a6);box-shadow:inset 0 calc(var(--u)*-.4) 0 #0b8587}
+.semanaV .hecho .smRiel i{background:linear-gradient(#a9dcd5 0 18%,#7cbcb6 34%,#64a3a0);box-shadow:none}
+.semanaV .smRiel b{position:absolute;inset:0;text-align:center;font-weight:700;font-size:calc(var(--u)*3.1);line-height:calc(var(--u)*4);color:#fff;-webkit-text-stroke:calc(var(--u)*.7) #10283f;paint-order:stroke fill}
+/* A la derecha: la medalla con los puntos que da, el botón de cobrar o el sello */
+#panel .semanaV .sPts{position:relative;flex:0 0 auto;width:calc(var(--u)*8);height:calc(var(--u)*(var(--h) - 3));background:var(--ui-sem_medalla) 50% 0/auto 98% no-repeat;margin:0 calc(var(--u)*1.4)}
+.semanaV .sPts b{bottom:calc(var(--u)*-.5);font-size:calc(var(--u)*3.3);line-height:calc(var(--u)*4);padding:0 calc(var(--u)*1.2)}
+#panel .semanaV .sPts .pic{position:absolute;right:calc(var(--u)*-1.6);top:calc(var(--u)*-.8);width:calc(var(--u)*5);height:calc(var(--u)*5);font-size:calc(var(--u)*4)}
+#panel .semanaV .sReto .cobrar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.5);width:calc(var(--u)*21.5);height:calc(var(--u)*8.2);padding:0 0 calc(var(--u)*.7);background:var(--ui-sem_boton) center/100% 100%;color:#fff;font-weight:700;font-size:calc(var(--u)*5);-webkit-text-stroke:calc(var(--u)*.9) #1c6b12;paint-order:stroke fill;filter:drop-shadow(0 calc(var(--u)*.5) calc(var(--u)*.4) #0005);animation:late .7s infinite alternate}
+.semanaV .cobrar::before{content:'';width:calc(var(--u)*4.7);height:calc(var(--u)*6.8);background:var(--ui-sem_medalla) center/100% 100%}
+.semanaV .sReto.listo .sTxt>b{font-size:calc(var(--u)*4)}
+.semanaV .smSello{flex:0 0 auto;width:calc(var(--u)*(var(--h) - 3));height:calc(var(--u)*(var(--h) - 3));margin-right:calc(var(--u)*1);background:var(--ui-sem_sello) center/100% 100%;rotate:-12deg;opacity:.9}
+/* El estante: la cafetera humeando y la fruta, del tamaño que quepa */
+.semanaV .smEstante{--a:calc(var(--P) - 2);position:relative;z-index:5;flex:0 0 auto;height:calc(var(--u)*var(--P));margin:0 calc(var(--u)*-.6);background:var(--ui-sem_estante) 50% 100%/100% calc(var(--u)*14.4) no-repeat;pointer-events:none}
+.semanaV .smEstante>i{position:absolute;bottom:calc(var(--u)*2.7);filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.4) #4a200a90)}
+.semanaV .smEstante>.cafe{left:calc(var(--u)*3);width:calc(var(--u)*var(--a)*1.26);aspect-ratio:420/297;filter:none;z-index:0}
+.smEstante .cafe::before{content:'';position:absolute;inset:0;background:var(--ui-sem_cafetera) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.4) #4a200a90)}
+.semanaV .smEstante .fruta{right:calc(var(--u)*3);width:calc(var(--u)*var(--a)*1.06);aspect-ratio:420/414;background:var(--ui-sem_fruta) center/100% 100%}
+.semanaV .smEstante s{position:absolute;left:60%;bottom:50%;width:11%;height:34%;border-radius:50%;background:radial-gradient(closest-side,#ffffffa6,#fff0);opacity:0;animation:smVapor 3.2s ease-out infinite}
+.semanaV .smEstante s:nth-child(2){left:76%;bottom:38%;animation-delay:-1.5s;animation-duration:3.7s}.semanaV .smEstante s:nth-child(3){left:53%;bottom:84%;animation-delay:-2.4s;animation-duration:2.9s}
+@keyframes smVapor{0%{transform:translateY(20%) scale(.6,.4);opacity:0}30%{opacity:.85}100%{transform:translate(45%,-75%) scale(1.5,1.2) rotate(12deg);opacity:0}}
+/* La medalla que vuela a los puntos al cobrar (va fuera de la ventana) */
+.smMedallaV{display:block;width:100%;height:100%;background:var(--ui-sem_medalla) center/contain no-repeat}
+@media (prefers-reduced-motion:reduce){.semanaV *,.semanaV *::before,.semanaV *::after{animation:none!important;transition:none!important}.semanaV :is(.smGaviota,.smEstante s){display:none}}

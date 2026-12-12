@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.58 · 11 dic 2026';
+const VERSION = '3.59 · 11 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -501,15 +501,8 @@ const SEMANA_PREMIOS = [
   { pts: 40, premio: { energia: 10 } }, { pts: 100, premio: { monedas: 100, sobre: 1 } }, { pts: 180, premio: { id: 'cofre_1', energia: 10 } },
   { pts: 280, premio: { diamantes: 5, sobre: 1 } }, { pts: 380, premio: { id: 'tijeras', energia: 20 } }, { pts: 500, premio: { id: 'cofre_dorado', diamantes: 10, feliz: true } },
 ];
-// Ventana con anfitrión (v3.55, heroeV() en js/tema.js; idea del desglose que mandó el dueño, diseño propio): arriba de la ventana, un
-// cielo con rayos, el anfitrión (su busto de hoy; si existe el dibujo anfitrion_<quien>_<pose>, ese) metido en un montón de premios del
-// juego y un globo con lo que dice. quien = id del busto, monton = dibujos del montón (de izquierda a derecha, bajito a la izquierda
-// y alto a la derecha), cielo = el dibujo cielo_<cielo> si existe (si no, el cielo claro de css/tema.css). Si la ventana trae su
-// dibujo arte_<v> (o un tema se lo da), va ese en lugar del anfitrión.
-const HEROES = {
-  semana: { quien: 'christian', pose: 'invita', cielo: 'playa', dice: '¡Cada día te traigo retos nuevos!',
-    monton: ['moneda_4', 'icono_diamante', 'moneda_3', 'regalo_2', 'icono_energia', 'moneda_4', 'cofre_dorado', 'regalo_1', 'icono_diamante', 'moneda_3', 'icono_energia'] },
-};
+// Lo que dice Christian en la ventana cuando no hay nada para cobrar (si hay, avisa cuántos)
+const SEMANA_DICE = '¡Cada día te traigo retos nuevos!';
 // Concurso de cocina (v3.49, js/retos.js): el ranking de todas las cuentas de la nube por nivel, desde el nivel `desde`.
 // CONCURSO_VIEJO = los premios del concurso de antes (v3.45–3.48, por lugar), solo para cobrar uno que haya quedado pendiente.
 const CONCURSO = { desde: 5 };

@@ -31,43 +31,6 @@ html.tableta #filaNivel #albumBtn{width:38px;height:38px}
 #semanaBtn .cal b{display:block;font-size:14px;line-height:17px;color:#7a3b22}
 html.tableta .retoB{width:50px;height:50px}
 
-/* Retos de la semana: puntos y barra de premios arriba, los 5 retos del día y los 7 días abajo */
-#panel .semanaV .sReloj{display:inline-flex;align-items:center;gap:4px;margin:-2px auto 4px;padding:2px 12px;border-radius:12px;background:#fff;font-weight:700;color:#6b3a1f;font-size:14px}
-#panel .sBarra{display:flex;align-items:center;gap:8px;margin:18px 26px 22px 0}
-#panel .sPts0{flex:0 0 auto;position:relative;width:46px;height:46px;display:grid;place-items:center}
-#panel .sPts0>.pic{width:100%;height:100%}
-#panel .sPts0 b{position:absolute;left:50%;bottom:-12px;translate:-50% 0;padding:0 6px;border-radius:8px;background:#fff;color:#6b3a1f;font-size:13px;line-height:16px;box-shadow:0 1px 0 #0003}
-#panel .sTubo{position:relative;flex:1 1 auto;height:14px;border-radius:7px;background:#e7d3b3;box-shadow:inset 0 2px 0 #0001}
-#panel .sTubo>i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--g-verde);transition:width .4s}
-#panel .sPremio{position:absolute;top:50%;translate:-50% -50%;width:38px;height:38px;padding:0;border:2px solid #fff;border-radius:50%;background:#fff3e0;box-shadow:0 2px 0 #0003;cursor:default;font-family:inherit}
-#panel .sPremio .pic{position:absolute;inset:3px;width:auto;height:auto}
-#panel .sPremio b{position:absolute;left:50%;top:100%;translate:-50% 2px;font-size:11px;color:#6b3a1f}
-#panel .sPremio:last-child{width:46px;height:46px;background:#ffe9c2}
-#panel .sPremio.puede{cursor:pointer;background:#ffe36b;box-shadow:0 0 0 3px #fff,0 0 12px 3px #ffd24a;animation:late .7s infinite alternate}
-#panel .sPremio.ya{background:#cfe9c4}#panel .sPremio.ya .pic{opacity:.45}
-#panel .sPremio.ya::after{content:'✔';position:absolute;right:-4px;top:-6px;color:#3fae2b;font-size:16px;-webkit-text-stroke:2px #fff;paint-order:stroke}
-#panel .sRetos{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:var(--g-caja);box-shadow:inset 0 2px 0 #0002}
-#panel .sReto{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:12px;background:#fff8ec;text-align:left;box-shadow:0 2px 0 #0002}
-#panel .sReto .sIco{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center}
-#panel .sReto .sIco .pic{width:100%;height:100%}
-#panel .sReto .sTxt{flex:1 1 auto;min-width:0}
-#panel .sReto .sTxt>b{display:block;font-size:14px;color:#5a3a24;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#panel .sReto .barraR{display:block;--hR:18px}#panel .sReto .barraR b{line-height:18px;font-size:12px}
-#panel .sReto .cobrar{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:40px;padding:0 8px;border:3px solid #fff;border-radius:12px;background:var(--g-verde);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--verdeS);cursor:pointer;animation:late .7s infinite alternate}
-#panel .sReto .cobrar .pic,#panel .sReto .sPts .pic{width:22px;height:22px}
-#panel .sReto .sPts{flex:0 0 auto;display:flex;align-items:center;gap:1px;font-size:14px;color:#8a6a50}
-#panel .sReto .sOk .pic{width:30px;height:30px}
-#panel .sReto.hecho{opacity:.6}
-#panel .sReto.cerrado{background:#efe3d2}#panel .sReto.cerrado .sIco{filter:grayscale(.6)}
-#panel .sDias{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
-#panel .sDia{position:relative;padding:3px 0 4px;border:0;border-radius:10px 10px 14px 14px;background:var(--g-turq);color:#e3fffb;font:inherit;font-size:10px;font-weight:700;line-height:1.1;cursor:pointer;box-shadow:0 2px 0 var(--turqS)}
-#panel .sDia b{display:block;font-size:18px;color:#fff}
-#panel .sDia.on{background:var(--g-oro);color:#7a4a10;translate:0 -3px;box-shadow:0 3px 0 #9a5c0f}#panel .sDia.on b{color:#7a3b22}
-#panel .sDia.cerrado{filter:saturate(.5) brightness(.95)}
-#panel .sDia .pic{position:absolute;right:1px;bottom:1px;width:15px;height:15px}
-#panel .sDia>i{position:absolute;right:-3px;top:-6px;width:16px;height:16px;border-radius:50%;background:#3fae2b;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;line-height:12px}
-@media (min-height:740px){#panel .sReto{padding:7px 10px}#panel .sReto .sIco{width:46px;height:46px}#panel .sReto .sTxt>b{font-size:15px}#panel .sDia b{font-size:21px}}
-
 /* Concurso de cocina: la tabla con tu foto y la de los rivales, tu lugar resaltado y el premio de cada lugar */
 #panel .concursoV{border-image-source:var(--ui-ventana_marco_morado)}
 /* v3.52: el título va en la placa morada del dueño con la copa en el medallón (el texto, en la tabla de abajo) */
@@ -95,7 +58,3 @@ html.tableta .retoB{width:50px;height:50px}
 #panel .concursoV .nvPremio b{position:absolute;left:0;right:0;bottom:4px;font-size:16px;font-weight:700;color:#12474a}
 
 #panel .ajuste.gris{background:var(--g-verde);box-shadow:0 4px 0 var(--verdeS)}
-/* v3.46 (video del original): la fila que se cobra se pone verde un momento; la barra de puntos sube despacito */
-#panel .semanaV .sReto.cobrando{background:linear-gradient(#d8f7c2,#b6ea98);border-color:#6cc24a;transition:background .2s,border-color .2s}
-#panel .semanaV .sReto.cobrando .cobrar{scale:1.1;filter:brightness(1.15)}
-#panel .semanaV .sTubo>i{transition:width .65s cubic-bezier(.3,.8,.3,1)}

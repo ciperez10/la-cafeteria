@@ -31,38 +31,76 @@ function retosListos() {
   for (let d = 0; d <= hasta; d++) SEMANA_RETOS[d].forEach((_, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) n++; });
   return n + SEMANA_PREMIOS.filter((p, k) => W.pts >= p.pts && !W.cob.includes(k)).length;
 }
-// Lo que dice el anfitrión de la semana (v3.55): si hay retos para cobrar, lo avisa; si no, su frase de HEROES
+// Lo que dice Christian (v3.55): si hay retos para cobrar, lo avisa; si no, SEMANA_DICE
 function listosSemana(W, hoy) {
   let n = 0; for (let d = 0; d <= hoy; d++) SEMANA_RETOS[d].forEach((_, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) n++; });
   return n === 1 ? '¡Tienes un reto listo para cobrar!' : n > 1 ? `¡Tienes ${n} retos listos para cobrar!` : '';
 }
+// Cambia lo que dice en su globo (solo si es otra cosa), con un saltito
+function diceSemana(dice) {
+  const g = $('panel').querySelector('.smGlobo'); if (!g || g._dice === dice) return; g._dice = dice; g.innerHTML = dice;
+  animaP(g, [{ transform: 'scale(.7)' }, { transform: 'scale(1.06)', offset: .6 }, { transform: 'none' }], 320);
+}
 let diaVisto = -1;   // el día que se está mirando en la ventana (al abrir, hoy)
+// Dónde va cada premio sobre el tubo (0 a 1; el último, la campana, es el final): así el jugo llega justo debajo del platillo al alcanzar sus puntos
+const SITIO_PREMIO = [.1, .3, .5, .7, .9, 1];
+function jugoSemana(pts) {
+  let x0 = 0, p0 = 0;
+  for (const [k, p] of SEMANA_PREMIOS.entries()) { if (pts < p.pts) return x0 + (SITIO_PREMIO[k] - x0) * (pts - p0) / (p.pts - p0); x0 = SITIO_PREMIO[k]; p0 = p.pts; }
+  return 1;
+}
+// v3.59 (dibujos del dueño, css/semana.css): el quiosco de Christian por capas. La ventana se arma una sola vez y después solo cambia lo que cambió
+// (parchar), así al cobrar o mirar otro día Christian y los faroles siguen en lo suyo. desdePts = los puntos de antes: el jugo sube desde ahí
 function abrirSemana(d = diaSemana(), desdePts) {
-  const W = semanaActual(), hoy = diaSemana(), fin = SEMANA_PREMIOS[SEMANA_PREMIOS.length - 1].pts; diaVisto = d;
-  const premios = SEMANA_PREMIOS.map((p, k) => { const ya = W.cob.includes(k), puede = W.pts >= p.pts && !ya;
-    return `<button class="sPremio${ya ? ' ya' : ''}${puede ? ' puede' : ''}" data-sp="${k}" style="left:${(p.pts / fin * 100).toFixed(1)}%">${picsPremio(p.premio).slice(0, 1).map(([h]) => h).join('')}<b>${p.pts}</b></button>`; }).join('');
-  // v3.46 (video del original): las cobradas bajan al final
-  const orden = SEMANA_RETOS[d].map((_, k) => k).sort((a, b) => retoHecho(W, d, a) - retoHecho(W, d, b) || a - b);
-  const filas = orden.map(k => { const [t, m, pts] = SEMANA_RETOS[d][k];
-    const n = Math.min(m, W.c[t] || 0), hecho = retoHecho(W, d, k), listo = !hecho && n >= m && d <= hoy;
-    return `<div class="sReto${hecho ? ' hecho' : ''}${listo ? ' listo' : ''}${d > hoy ? ' cerrado' : ''}" data-rk="${k}"><span class="sIco">${picReto(t)}</span>
-      <div class="sTxt"><b>${SEMANA_TXT[t](m)}</b><span class="barraR"><i style="width:${Math.round(n / m * 100)}%"></i><b>${n}/${m}</b></span></div>
-      ${hecho ? `<span class="sOk">${icono('tarea_lista')}</span>` : listo ? `<button class="cobrar" data-sr="${k}">${icono('medalla')}+${pts}</button>`
-        : `<span class="sPts">${d > hoy ? icono('candado') : ''}${icono('medalla')}<b>+${pts}</b></span>`}</div>`; }).join('');
-  const dias = SEMANA_RETOS.map((_, k) => { const hay = k <= hoy && SEMANA_RETOS[k].some((x, j) => !retoHecho(W, k, j) && retoCumplido(W, k, j));
-    return `<button class="sDia${k === d ? ' on' : ''}${k > hoy ? ' cerrado' : ''}" data-sd="${k}">Día<b>${k + 1}</b>${k > hoy ? icono('candado') : hay ? '<i>!</i>' : ''}</button>`; }).join('');
-  $('panel').innerHTML = `<div class="caja semanaV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('semana', 'Retos de la semana')}${heroeV('semana', listosSemana(W, hoy))}
-    <div class="sReloj">${iconoT('cronometro')} ${tiempoCorto(periodo(7).fin - Date.now())}</div>
-    <div class="sBarra"><span class="sPts0">${icono('medalla')}<b>${desdePts ?? W.pts}</b></span><div class="sTubo"><i style="width:${Math.min(100, (desdePts ?? W.pts) / fin * 100).toFixed(1)}%"></i>${premios}</div></div>
-    <div class="sRetos deslizaH">${filas}</div><div class="sDias">${dias}</div></div>`;
-  $('panel').classList.add('ver');
-  // Desde los puntos de antes: la barra se llena despacito y el número cuenta hasta los de ahora
-  if (desdePts != null && desdePts !== W.pts) {
-    const tubo = $('panel').querySelector('.sTubo>i'), num = $('panel').querySelector('.sPts0 b'), t0 = performance.now();
-    requestAnimationFrame(() => { tubo.style.width = Math.min(100, W.pts / fin * 100).toFixed(1) + '%'; });
-    const paso = t => { const u = Math.min(1, (t - t0) / 650); num.textContent = Math.round(desdePts + (W.pts - desdePts) * u); if (u < 1 && num.isConnected) requestAnimationFrame(paso); };
-    requestAnimationFrame(paso);
+  const W = semanaActual(), hoy = diaSemana(), p = $('panel'), otro = d !== diaVisto; diaVisto = d;
+  const nueva = !p.classList.contains('ver') || !p.querySelector('.semanaV');
+  if (nueva) {
+    p.innerHTML = `<div class="caja mini semanaV"><span class="smFondo"><i class="smLuz"></i></span><span class="smMarco"></span>
+      <div class="smEscena"><div class="smPlaya"><span class="smSol"></span><span class="smBrillo"></span><span class="smOla"></span><span class="smGaviota"></span><span class="smPalma"></span><span class="smPalma der"></span></div></div>
+      <div class="smChris"><span><i class="mano"></i><i class="cuerpo"></i><i class="ojos"></i></span></div><div class="smMonton"><i></i><i></i><i></i><i></i></div>
+      <h2 class="smTitulo" aria-label="Retos de la semana"></h2><span class="smPlaca">${icono('cronometro')}<b>${tiempoCorto(periodo(7).fin - Date.now())}</b></span><div class="smGlobo"></div>
+      <button class="cerrar" title="Cerrar">✕</button>
+      <div class="smBarra"><span class="sPts0"><b>${desdePts ?? W.pts}</b></span><div class="smTubo"><span class="smVidrio"><i style="--pct:${jugoSemana(desdePts ?? W.pts).toFixed(3)}"></i></span></div>
+        <div class="smNums">${SEMANA_PREMIOS.slice(0, -1).map((x, k) => `<b style="left:${xPremio(k)}">${x.pts}</b>`).join('')}</div><div id="smPremios"></div></div>
+      <div class="smFaroles" id="smDias"></div><div class="sRetos" id="smRetos"></div>
+      <div class="smEstante"><i class="cafe"><s></s><s></s><s></s></i><i class="fruta"></i></div></div>`;
+    p.classList.add('ver');
   }
+  diceSemana(d > hoy ? `¡Estos retos se abren ${d - hoy === 1 ? 'mañana' : `en ${d - hoy} días`}!` : listosSemana(W, hoy) || SEMANA_DICE);
+  parchar($('smPremios'), SEMANA_PREMIOS.map((x, k) => { const ya = W.cob.includes(k), puede = W.pts >= x.pts && !ya, grande = k === SEMANA_PREMIOS.length - 1;
+    return `<button class="sPremio${grande ? ' grande' : ''}${ya ? ' ya' : ''}${puede ? ' puede' : ''}" data-sp="${k}" style="--x:${xPremio(k)}">${vistaPremio(x.premio)}${ya ? `<span class="pic hecho">${icono('tarea_lista')}</span>` : ''}${grande ? `<b>${x.pts}</b>` : ''}</button>`; }));
+  const luz = p.querySelector('.smLuz'); luz.className = `smLuz${d === hoy ? ' hoy' : d > hoy ? ' cerrado' : ''}`; luz.style.setProperty('--xl', xDia(d));
+  parchar($('smDias'), SEMANA_RETOS.map((_, k) => { const hay = k <= hoy && SEMANA_RETOS[k].some((x, j) => !retoHecho(W, k, j) && retoCumplido(W, k, j)), x = (k - 3) / 3;
+    return `<button class="sDia${k === hoy ? ' hoy' : ''}${k === d ? ' on' : ''}${k > hoy ? ' cerrado' : ''}" data-sd="${k}" aria-label="Día ${k + 1}" style="--x:${xDia(k)}%;--y:calc(var(--u)*${(1.5 - x * x * 1.5).toFixed(2)})"><span><b>${k + 1}</b></span>${hay ? '<i>!</i>' : ''}</button>`; }));
+  // v3.46 (video del original): los cobrados bajan al final
+  const orden = SEMANA_RETOS[d].map((_, k) => k).sort((a, b) => retoHecho(W, d, a) - retoHecho(W, d, b) || a - b);
+  parchar($('smRetos'), orden.map(k => { const [t, m, pts] = SEMANA_RETOS[d][k], n = Math.min(m, W.c[t] || 0), hecho = retoHecho(W, d, k), listo = !hecho && n >= m && d <= hoy;
+    return `<div class="sReto${hecho ? ' hecho' : ''}${listo ? ' listo' : ''}${d > hoy ? ' cerrado' : ''}" data-rk="${k}"><span class="sIco">${picReto(t)}</span>
+      <div class="sTxt"><b>${SEMANA_TXT[t](m)}</b><span class="smRiel"><i style="width:${Math.round(n / m * 100)}%"></i><b>${n}/${m}</b></span></div>
+      ${hecho ? '<span class="smSello"></span>' : listo ? `<button class="cobrar" data-sr="${k}" aria-label="Cobrar ${pts} puntos">+${pts}</button>`
+        : `<span class="sPts">${d > hoy ? icono('candado') : ''}<b>+${pts}</b></span>`}</div>`; }));
+  if (nueva) ajustarSemana();
+  // Los boletos del día caen de su pinza uno tras otro y se quedan meciendo
+  if (nueva || otro) [...$('smRetos').children].forEach((f, k) => animaP(f, [{ opacity: 0, translate: '0 -14px', rotate: '-2.2deg' }, { opacity: 1, translate: '0 3px', rotate: '1.4deg', offset: .5 }, { translate: '0 0', rotate: '-.7deg', offset: .78 }, { opacity: 1, translate: '0 0', rotate: '0deg' }], 520, { delay: (nueva ? 160 : 0) + k * 55, fill: 'backwards' }));
+  // Desde los puntos de antes: el jugo sube despacito y el número cuenta hasta los de ahora
+  const jugo = p.querySelector('.smVidrio>i'), num = p.querySelector('.sPts0 b'), t0 = performance.now(), de = desdePts ?? W.pts, pct = jugoSemana(W.pts).toFixed(3);
+  if (de !== W.pts && nueva) requestAnimationFrame(() => jugo.style.setProperty('--pct', pct)); else jugo.style.setProperty('--pct', pct);
+  const paso = t => { const u = Math.max(0, Math.min(1, (t - t0) / 650)); num.textContent = Math.round(de + (W.pts - de) * u); if (u < 1 && num.isConnected) requestAnimationFrame(paso); };
+  if (de !== W.pts) requestAnimationFrame(paso); else num.textContent = W.pts;
+}
+// En el platillo se ve lo más especial que trae (un objeto, un sobre, diamantes…); todo lo que trae lo dice Christian al tocarlo
+const vistaPremio = r => { const t = tiposPremio(r), k = ['regalo', 'diamantes', 'sobre', 'monedas', 'energia'].map(x => t.indexOf(x)).find(i => i >= 0); return picsPremio(r)[k][0]; };
+// Centro de cada farol, en % de la cuerda
+const xDia = k => (50 + (k - 3) / 3 * 42.5).toFixed(1);
+// Centro de cada platillo, en --u desde la izquierda de la barra (el tubo va de 17.6 a 76.6 y el vidrio empieza a 6.4 % de cada punta)
+const xPremio = k => `calc(var(--u)*${(21.4 + 51.4 * SITIO_PREMIO[k]).toFixed(1)})`;
+// Reparte el alto de la pantalla entre la playa (--E), los faroles (--F), los boletos (--h) y el estante (--P), así la ventana llena cualquier pantalla sin deslizarse
+function ajustarSemana() {
+  const p = $('panel'), c = p.querySelector('.semanaV'); if (!c) return;
+  const e = getComputedStyle(p), an = p.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight), al = p.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom);
+  const u = Math.min(an, al / (TABLETA ? 1.92 : 1.77)) / 100, lim = (a, x, b) => Math.max(a, Math.min(b, x));
+  const libre = al / u - 17 - 23.8, mas = libre - 136.2, F = lim(16.6, 16.6 + mas * .08, 19), h = lim(12.2, 12.2 + mas * .05, 15), P = lim(13.5, 13.5 + mas * .36, 30), E = Math.min(78, libre - F - h * 5 - P);
+  Object.entries({ u: u.toFixed(3) + 'px', E: E.toFixed(2), h: h.toFixed(2), P: P.toFixed(2), F: F.toFixed(2), c: lim(.7, (E - 7) / 47.5, 1).toFixed(3) }).forEach(([k, v]) => c.style.setProperty('--' + k, v));
 }
 // Dónde está cada fila (para moverlas suave al reordenar)
 const filasSemana = () => new Map([...$('panel').querySelectorAll('.sReto[data-rk]')].map(f => [f.dataset.rk, f.getBoundingClientRect().top]));
@@ -82,21 +120,26 @@ function cobrarReto(k, el) {
   const W = semanaActual(), d = diaVisto, [, , pts] = SEMANA_RETOS[d][k];
   if (retoHecho(W, d, k) || !retoCumplido(W, d, k) || d > diaSemana()) return;
   const antesPts = W.pts; W.hechos.push(d * 10 + k); W.pts += pts;
-  const r = el.getBoundingClientRect(), mon = pts * 2; S.monedas += mon;
-  chispas(-1, r); recursoVuela('monedas', mon, r); SON.une(); guardar(); pintarRetos();
-  // v3.46 (video del original): la fila se pone verde, la medalla vuela a los puntos y después la fila baja al final
-  el.disabled = true; el.closest('.sReto')?.classList.add('cobrando');
-  const meta = $('panel').querySelector('.sPts0');
-  if (meta) vuela(icono('medalla'), r, meta.getBoundingClientRect(), { dur: 480, arco: 50, tam: 30 });
+  const fila = el.closest('.sReto'), r = el.getBoundingClientRect(), mon = pts * 2; S.monedas += mon;
+  chispas(-1, r); recursoVuela('monedas', mon, fila.querySelector('.sIco').getBoundingClientRect());   // las monedas salen del platillo: así se ve caer el sello
+  SON.une(); guardar(); pintarRetos();
+  // v3.46 (video del original): la medalla vuela a los puntos y después el boleto baja al final. v3.59: antes, el sello cae y lo marca
+  const meta = $('panel').querySelector('.sPts0'), sello = document.createElement('span');
+  sello.className = 'smSello'; el.replaceWith(sello); fila.classList.remove('listo'); fila.classList.add('hecho', 'cobrando');
+  animaP(sello, [{ opacity: 0, scale: '2.8' }, { opacity: 1, scale: '.86', offset: .55 }, { opacity: 1, scale: '1.08', offset: .75 }, { scale: '1' }], 300);
+  animaP(fila, [{ translate: '0 0' }, { translate: '0 3px', offset: .45 }, { translate: '0 -1px', offset: .7 }, { translate: '0 0' }], 300, { delay: 120 });
+  animaP($('panel').querySelector('.smChris'), [{ translate: '0 0' }, { translate: '0 -2.2%', offset: .35 }, { translate: '0 .4%', offset: .7 }, { translate: '0 0' }], 460);
+  if (meta) vuela(`<span class="smMedallaV"></span>`, r, meta.getBoundingClientRect(), { dur: 480, arco: 50, tam: 30 });
   setTimeout(() => {
     if (!$('panel').classList.contains('ver') || !$('panel').querySelector('.semanaV') || diaVisto !== d) return;
     const antes = filasSemana(); abrirSemana(d, antesPts); moverFilas(antes, k);
-    $('panel').querySelector('.sPts0')?.animate([{ scale: '1' }, { scale: '1.3' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
-  }, 480);
+    animaP($('panel').querySelector('.sPts0'), [{ scale: '1' }, { scale: '1.3' }, { scale: '1' }], 320);
+  }, 640);
 }
 function cobrarPremioSemana(k, el) {
   const W = semanaActual(), p = SEMANA_PREMIOS[k];
-  if (!p || W.pts < p.pts || W.cob.includes(k)) return;
+  if (!p || W.cob.includes(k)) return;
+  if (W.pts < p.pts) return diceSemana(`Con ${p.pts} puntos:<small>${textoPremio(p.premio).split(' · ').map(x => `<span>${x}</span>`).join('<span>&nbsp;·</span> ')}</small>`);
   W.cob.push(k); darPremio(p.premio);
   const queda = premioVuela(p.premio, el.getBoundingClientRect());
   chispas(-1, el.getBoundingClientRect()); SON.nivel(); guardar(); dibujar(); abrirSemana(diaVisto); pintarRetos();

@@ -55,7 +55,7 @@ Lo que no tiene dibujo se ve con su emoji.
   3. En `config.js`, agrega en `TEMAS` el evento con sus fechas.
   - **Con un kit completo** (`taller/linea_grafica/kits.zip`): en vez de los pasos 1 y 2, pon las imágenes en una carpeta con su nombre (`navidad_cinta.png`…) y corre `python herramientas/dibujos.py --kit navidad carpeta`. Navidad ya está en `TEMAS`: se enciende sola al publicar sus dibujos.
   4. Para verlo antes de tiempo, abre el juego con `?tema=carnaval` al final de la dirección.
-- **Cartel y dibujo de cada ventana de evento:** agrega `cartel_semana.png` o `arte_concurso.png` como cualquier dibujo nuevo (`python herramientas/dibujos.py cartel_semana.png`). La ventana los toma sola. El pedido para ChatGPT con las 15 imágenes está en `taller/linea_grafica/ventanas.zip`.
+- **Cartel y dibujo de cada ventana de evento:** agrega `cartel_metas.png` o `arte_concurso.png` como cualquier dibujo nuevo (`python herramientas/dibujos.py cartel_metas.png`). La ventana los toma sola. El pedido para ChatGPT con las 15 imágenes está en `taller/linea_grafica/ventanas.zip`.
 
 ### Paquetes de oferta
 `PAQUETES` en `config.js`:

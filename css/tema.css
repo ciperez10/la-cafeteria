@@ -14,8 +14,6 @@
   --caja1:#37c3b4;--caja2:#1d8f84;
   /* Papel (fondos de tarjetas y filas dentro de las ventanas) y texto */
   --papel:#fff8ec;--papel2:#ffefcf;--papelApagado:#efe3d2;--hueco:#e7d3b3;--tinta2:#6b3a1f;
-  /* Cielo de la ventana con anfitrión (v3.55, heroeV): un tema lo cambia con sus colores o con el dibujo cielo_<x> */
-  --cielo1:#bfeeff;--cielo2:#f2fdff;--cielo3:#86d3f0;
   /* Degradados (los botones y barras los toman de aquí) */
   --g-verde:linear-gradient(var(--verde1),var(--verde2));
   --g-oro:linear-gradient(var(--oro1),var(--oro2));
@@ -23,7 +21,6 @@
   --g-coral:linear-gradient(var(--coral1),var(--coral));
   --g-morado:linear-gradient(var(--morado1),var(--morado2));
   --g-caja:linear-gradient(var(--caja1),var(--caja2));
-  --g-cielo:radial-gradient(ellipse at 64% 48%,var(--cielo2) 0%,var(--cielo1) 55%,var(--cielo3) 100%);
   /* Letras: tres tamaños (título de ventana, texto, letra chica) */
   --t-titulo:22px;--t-texto:15px;--t-chico:12px;
   /* Piezas dibujadas: --ui-<nombre del dibujo>. Un evento las cambia solas si trae ese dibujo */
@@ -110,6 +107,41 @@
   --ui-marea_boya_2:url(../imagenes/marea_boya_2.webp);
   --ui-marea_boya_3:url(../imagenes/marea_boya_3.webp);
   --ui-marea_boya_4:url(../imagenes/marea_boya_4.webp);
+
+  /* Retos de la semana (v3.59): las capas de su ventana, css/semana.css */
+  --ui-sem_barra:url(../imagenes/sem_barra.webp);
+  --ui-sem_boleto:url(../imagenes/sem_boleto.webp);
+  --ui-sem_boleto_hecho:url(../imagenes/sem_boleto_hecho.webp);
+  --ui-sem_boleto_listo:url(../imagenes/sem_boleto_listo.webp);
+  --ui-sem_boton:url(../imagenes/sem_boton.webp);
+  --ui-sem_cafetera:url(../imagenes/sem_cafetera.webp);
+  --ui-sem_campana:url(../imagenes/sem_campana.webp);
+  --ui-sem_cantonera:url(../imagenes/sem_cantonera.webp);
+  --ui-sem_cerrar:url(../imagenes/sem_cerrar.webp);
+  --ui-sem_christian:url(../imagenes/sem_christian.webp);
+  --ui-sem_cuerda:url(../imagenes/sem_cuerda.webp);
+  --ui-sem_estante:url(../imagenes/sem_estante.webp);
+  --ui-sem_farol_falta:url(../imagenes/sem_farol_falta.webp);
+  --ui-sem_farol_hoy:url(../imagenes/sem_farol_hoy.webp);
+  --ui-sem_farol_ya:url(../imagenes/sem_farol_ya.webp);
+  --ui-sem_fruta:url(../imagenes/sem_fruta.webp);
+  --ui-sem_jugo:url(../imagenes/sem_jugo.webp);
+  --ui-sem_mano:url(../imagenes/sem_mano.webp);
+  --ui-sem_marquesina:url(../imagenes/sem_marquesina.webp);
+  --ui-sem_medalla:url(../imagenes/sem_medalla.webp);
+  --ui-sem_monton:url(../imagenes/sem_monton.webp);
+  --ui-sem_ojos:url(../imagenes/sem_ojos.webp);
+  --ui-sem_palma_der:url(../imagenes/sem_palma_der.webp);
+  --ui-sem_palma_izq:url(../imagenes/sem_palma_izq.webp);
+  --ui-sem_pinza:url(../imagenes/sem_pinza.webp);
+  --ui-sem_pizarra:url(../imagenes/sem_pizarra.webp);
+  --ui-sem_placa:url(../imagenes/sem_placa.webp);
+  --ui-sem_platillo:url(../imagenes/sem_platillo.webp);
+  --ui-sem_playa:url(../imagenes/sem_playa.webp);
+  --ui-sem_poste:url(../imagenes/sem_poste.webp);
+  --ui-sem_sello:url(../imagenes/sem_sello.webp);
+  --ui-sem_tubo:url(../imagenes/sem_tubo.webp);
+  --ui-m3d_gaviota_planeo_g1:url(../imagenes/m3d_gaviota_planeo_g1.webp);
   --ui-mostrador_teca:url(../imagenes/mostrador_teca.webp);
 
   --ui-pestana_off:url(../imagenes/pestana_off.webp);

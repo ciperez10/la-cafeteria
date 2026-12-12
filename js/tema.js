@@ -14,15 +14,15 @@ function ponerTema(id) {
   const raiz = document.documentElement.style, antes = TEMAS.find(t => t.id === temaPuesto);
   // Quita lo del tema de antes
   for (const k of Object.keys(TEMA_PIEZAS)) raiz.removeProperty('--ui-' + k);
-  raiz.removeProperty('--g-caja');
+  raiz.removeProperty('--g-caja'); raiz.removeProperty('--g-patron');
   if (antes) for (const k of Object.keys(antes.colores || {})) raiz.removeProperty(k);
   TEMA_PIEZAS = { ...(DIBUJOS_TEMA[id] || {}) };
   temaPuesto = id;
   document.documentElement.dataset.tema = id;
   // Las piezas de los css (--ui-…) y lo que se dibuja con pic() (archivoDe ya mira TEMA_PIEZAS)
   for (const k of Object.keys(TEMA_PIEZAS)) raiz.setProperty('--ui-' + k, `url("${new URL(archivoDe(k), location.href).href}")`);
-  // v3.56: el patrón del kit va detrás de las listas
-  if (TEMA_PIEZAS.patron) raiz.setProperty('--g-caja', `url("${new URL(archivoDe('patron'), location.href).href}") 0 0/128px`);
+  // v3.56: el patrón del kit va detrás de las listas (v3.59: y en la pizarra de la semana)
+  if (TEMA_PIEZAS.patron) for (const k of ['--g-caja', '--g-patron']) raiz.setProperty(k, `url("${new URL(archivoDe('patron'), location.href).href}") 0 0/128px`);
   const t = TEMAS.find(x => x.id === id);
   if (t) for (const [k, v] of Object.entries(t.colores || {})) raiz.setProperty(k, v);
   // v3.56: la portada es un <img> de index.html (se cambia mientras se ve la dedicatoria)
@@ -46,32 +46,11 @@ function arteV(v) {
   requestAnimationFrame(encajarArte);   // ya en pantalla, antes de pintarla
   return `<div class="arteV"><img src="${f}" alt=""></div>`;
 }
-// v3.55: parte de arriba armada por capas (HEROES en config.js): cielo + rayos que giran + anfitrión + montón de premios + globo.
-// Si la ventana tiene su dibujo arte_<v>, va ese. dice = otra frase para este momento (si no, la de HEROES)
-const SITIOS_MONTON = [[6, -8, 30, 4], [17, -10, 34, 5], [28, -7, 30, 4], [39, -9, 36, 6], [50, -6, 34, 5], [61, -4, 46, 3], [73, -6, 58, 4],
-  [86, -5, 50, 5], [96, -9, 34, 6], [67, 22, 30, 2], [82, 34, 32, 2]];   // centro x %, abajo %, alto %, capa: bajito a la izquierda, alto a la derecha
-function heroeV(v, dice) {
-  const H = typeof HEROES !== 'undefined' && HEROES[v];
-  if (!H || archivoDe('arte_' + v)) return arteV(v);
-  const url = f => new URL(f, location.href).href, cielo = archivoDe('cielo_' + H.cielo), propio = 'anfitrion_' + H.quien + '_' + H.pose;
-  const monton = SITIOS_MONTON.map(([x, b, h, z], k) => `<span class="hMonton" style="left:${x}%;bottom:${b}%;height:${h}%;z-index:${z}">${pic(H.monton[k % H.monton.length], '')}</span>`).join('');
-  requestAnimationFrame(encajarArte);
-  return `<div class="arteV heroeV"${cielo ? ` style="background-image:url('${url(cielo)}')"` : ''}><span class="hRayos"></span>
-    <span class="hAnf${archivoDe(propio) ? ' propio' : ''}">${pic(archivoDe(propio) ? propio : H.quien, '🙂')}</span>${monton}
-    <span class="hGlobo">${dice || H.dice}</span></div>`;
-}
 // El dibujo grande se achica (o se esconde) lo justo para que la ventana quepa sin deslizar (iPhone SE)
-// v3.55: con anfitrión (como el desglose del dueño) no baja de 112 px: antes se acorta la lista que lleva .deslizaH (se desliza por
-// dentro, como en el original), hasta dejar unas 2 filas y media; solo entonces sigue achicándose
 function encajarArte() {
   const p = $('panel'), a = p.querySelector('.arteV'); if (!a) return;
-  const L = a.classList.contains('heroeV') && p.querySelector('.deslizaH');
-  a.style.height = ''; a.style.display = ''; if (L) L.style.maxHeight = '';
+  a.style.height = ''; a.style.display = '';
   let h = a.offsetHeight;
-  while (p.scrollHeight > p.clientHeight + 2 && h > (L ? 112 : 64)) { h -= 8; a.style.height = h + 'px'; }
-  if (L && p.scrollHeight > p.clientHeight + 2) L.style.maxHeight = Math.max(150, L.offsetHeight - (p.scrollHeight - p.clientHeight) - 4) + 'px';
-  const ir = L && L.style.maxHeight && L.querySelector('.listo');   // lo que se puede cobrar queda a la vista
-  if (ir) L.scrollTop += ir.getBoundingClientRect().top - L.getBoundingClientRect().top - 6;
   while (p.scrollHeight > p.clientHeight + 2 && h > 64) { h -= 8; a.style.height = h + 'px'; }
   if (p.scrollHeight > p.clientHeight + 2) a.style.display = 'none';
 }

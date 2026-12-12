@@ -1589,11 +1589,14 @@ def p_retos(b, url):
     assert r[:3] == [10, 20, True], r
     assert r[3] <= 4, f'hay que deslizar los retos de la semana ({r[3]} px)'
     assert r[4] == 6 - r[5], r
-    # v3.55: arriba, Christian de anfitrión (cielo, rayos, montón de premios y su globo); si no cabe, la lista se desliza por dentro
-    r = pg.evaluate("""() => { abrirSemana(0); const a = $('panel').querySelector('.heroeV'), g = a && a.querySelector('.hGlobo');
-      return [!!a && a.offsetHeight >= 100, !!a.querySelector('.hAnf .hasimg, .hAnf img'), a.querySelectorAll('.hMonton').length, g && g.textContent,
-        $('panel').scrollHeight - $('panel').clientHeight]; }""")
-    assert r[0] and r[1] and r[2] == 11 and r[3] and r[4] <= 4, r
+    # v3.59: al cobrar cae el sello, el boleto baja al final y la ventana no se arma de nuevo (Christian y los faroles siguen en lo suyo)
+    r = pg.evaluate("() => { window.chris = $('panel').querySelector('.smChris'); return !!$('panel').querySelector('.sReto.hecho .smSello'); }")
+    assert r, 'el reto cobrado no lleva su sello'
+    pg.wait_for_timeout(1100)
+    r = pg.evaluate("""() => { const p = $('panel'), f = [...p.querySelectorAll('.sReto')].map(x => x.dataset.rk); p.querySelector('.sDia[data-sd="6"]').click();
+      const cerrado = diaSemana() < 6 ? p.querySelector('.smGlobo').textContent.includes('se abren') : true; p.querySelector('.sDia[data-sd="0"]').click(); p.querySelector('[data-sp="5"]').click();
+      return [f[4], p.querySelector('.sPts0').textContent, window.chris === p.querySelector('.smChris'), p.querySelectorAll('.sDia').length, p.querySelectorAll('.sDia.hoy').length, cerrado, p.querySelector('.smGlobo').textContent.startsWith('Con 500 puntos')]; }""")
+    assert r == ['1', '10', True, 7, 1, True, True], r
     pg.screenshot(path=str(CAPTURAS / 'retos_semana.png'))
     pg.evaluate("() => { S.semana.pts = 40; S.energia = 0; abrirSemana(0); }"); pg.wait_for_timeout(200)
     pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
@@ -1631,6 +1634,27 @@ def p_retos(b, url):
         pg.evaluate("() => cambiarModo()"); pg.wait_for_timeout(1500)
     assert not pg.errores, pg.errores
     c.close()
+
+
+def p_semana(b, url):
+    """v3.59: la ventana de Retos de la semana por capas (quiosco de Christian) llena cualquier pantalla sin deslizarse, los textos caben en
+    su boleto, el jugo llega justo a cada platillo y con movimiento reducido todo queda quieto."""
+    chica = dict(viewport={'width': 375, 'height': 553}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    se, yo, pc = dict(chica, viewport={'width': 375, 'height': 667}), dict(chica, viewport={'width': 402, 'height': 812}), dict(viewport={'width': 1280, 'height': 800})
+    for n, vista in (('chica', chica), ('SE', se), ('yo', yo), ('iPad', IPAD), ('PC', pc)):
+        c, pg = abrir(b, url, dict(vista, reduced_motion='reduce'))
+        pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+        r = pg.evaluate("""() => { guardar = () => {}; S.nivel = 12; S.semana = null; abrirSemana(); const p = $('panel'), c = p.querySelector('.semanaV'), q = s => c.querySelector(s).getBoundingClientRect(), k = c.getBoundingClientRect(), larga = [];
+          for (let d = 0; d < 7; d++) { abrirSemana(d); c.querySelectorAll('.sTxt>b').forEach(b => { if (b.scrollWidth > b.clientWidth + 1) larga.push(d + ': ' + b.textContent); }); }
+          const jugo = SEMANA_PREMIOS.slice(0, -1).map((x, i) => { const v = q('.smVidrio'), s = c.querySelector(`[data-sp="${i}"]`).getBoundingClientRect(); return Math.abs(v.left + v.width * jugoSemana(x.pts) - (s.left + s.width / 2)) / k.width * 100; });
+          const bol = [...c.querySelectorAll('.sReto')].map(x => x.getBoundingClientRect()), g = q('.smGlobo');
+          return { desliza: p.scrollHeight - p.clientHeight, ancho: p.scrollWidth - p.clientWidth, larga, jugo: Math.max(...jugo), lleno: jugoSemana(500), alto: k.bottom <= innerHeight + 1 && k.top >= 0, boletos: bol.length, junto: bol[4].bottom <= q('.smEstante').top + 2 && bol[0].top >= q('.smFaroles').bottom - 2,
+            globo: g.right <= k.right && g.top >= q('.smPlaca').top, quieto: document.getAnimations().filter(a => a.playState === 'running' && a.effect.target && a.effect.target.closest('.semanaV')).length }; }""")
+        assert r['desliza'] <= 2 and r['ancho'] <= 2 and r['alto'], (n, r)
+        assert not r['larga'] and r['jugo'] < 1.2 and r['lleno'] == 1 and r['boletos'] == 5 and r['junto'] and r['globo'] and r['quieto'] == 0, (n, r)
+        pg.screenshot(path=str(CAPTURAS / f'semana_{n}.png'))
+        assert not pg.errores and not pg.malas, (pg.errores, pg.malas)
+        c.close()
 
 
 def p_album(b, url):
@@ -1722,14 +1746,13 @@ def p_tema(b, url):
     assert r[0] == ['prueba', 'imagenes/temas/../boton_verde.webp', True, '#ff00ff', 'imagenes/ventana_marco.webp'], r
     assert r[1] == ['imagenes/ventana_cinta.webp', True, '#37c3b4'], r
     # v3.48: con cartel_<v> y arte_<v> la ventana lleva su cartel y su dibujo grande, y sigue cabiendo sin deslizar; sin ellos, como siempre
-    r = pg.evaluate("""async () => { guardar = () => {}; S.nivel = 10; DIBUJOS.cartel_semana = 'ventana_estrella.webp'; DIBUJOS.arte_semana = 'fondo_marina.webp';
-      abrirSemana(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+    r = pg.evaluate("""async () => { guardar = () => {}; S.nivel = 10; const suyo = DIBUJOS.cartel_metas; DIBUJOS.cartel_metas = 'ventana_estrella.webp'; DIBUJOS.arte_metas = 'fondo_marina.webp';
+      abrirMetas(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
       const p = $('panel'), h = p.querySelector('h2'), a = p.querySelector('.arteV');
       const con = [h.className, getComputedStyle(h).backgroundImage.includes('ventana_estrella'), !!a && a.querySelector('img').src.includes('fondo_marina'), p.scrollHeight - p.clientHeight <= 2];
-      delete DIBUJOS.cartel_semana; delete DIBUJOS.arte_semana; abrirSemana();
-      return [con, [p.querySelector('h2').className, !!p.querySelector('.arteV.heroeV .hAnf'), heroeV('metas')]]; }""")
-    # v3.55: sin su dibujo, la semana lleva su anfitrión (HEROES); una ventana sin anfitrión sigue sin nada arriba
-    assert r == [['cartelV', True, True, True], ['', True, '']], r
+      delete DIBUJOS.cartel_metas; delete DIBUJOS.arte_metas; abrirMetas(); const sin = [p.querySelector('h2').className, !!p.querySelector('.arteV')]; DIBUJOS.cartel_metas = suyo;
+      return [con, sin]; }""")
+    assert r == [['cartelV', True, True, True], ['', False]], r
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1742,8 +1765,8 @@ def p_kit(b, url):
         c, pg = abrir(b, url, vista)
         pg.evaluate(CERRAR); pg.evaluate('() => { guardar = () => {}; S.nivel = 10; ponerTema(""); }')
         r = pg.evaluate("""async () => { const p = $('panel'), espera = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
-          const mira = async () => { abrirSemana(); await espera(); const k = p.querySelector('.caja'), f = q => getComputedStyle(k, q).backgroundImage;
-            return { alto: p.scrollHeight - p.clientHeight, cinta: !!p.querySelector('h2.cintaV'), copete: f('::before') !== 'none', base: f('::after') !== 'none', lista: getComputedStyle(p.querySelector('.sRetos')).backgroundImage.includes('url('), h: k.offsetHeight }; };
+          const mira = async () => { $('panel').classList.remove('ver'); abrirSemana(); await espera(); const lista = getComputedStyle(p.querySelector('.smFondo')).backgroundImage.includes('ventana_estrella'); abrirMetas(); await espera(); const k = p.querySelector('.caja'), f = q => getComputedStyle(k, q).backgroundImage;
+            return { alto: p.scrollHeight - p.clientHeight, cinta: !!p.querySelector('h2.cintaV'), copete: f('::before') !== 'none', base: f('::after') !== 'none', lista, h: k.offsetHeight }; };
           const antes = await mira();
           TEMAS.unshift({ id: 'pruebaKit', desde: '2000-01-01', hasta: '2999-01-01' }); const vacio = temaDeHoy() !== 'pruebaKit';
           const x = '../ventana_estrella.webp'; DIBUJOS_TEMA.pruebaKit = { cinta: x, copete_marco: x, base_marco: x, esquina: x, esquina_d: x, patron: x };
@@ -1815,6 +1838,7 @@ PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
     ('Retos de la semana, concurso (ranking por nivel) y botones de la cafetería', p_retos),
+    ('La ventana de Retos de la semana: cabe en todas las pantallas y movimiento reducido', p_semana),
     ('Álbum de recuerdos: sobres, cromos y premio del grupo', p_album),
     ('Burbuja al unir: se revienta con diamantes o se va sola', p_pompa),
     ('Línea gráfica: paleta y dibujos en tema.css; un tema de evento cambia solo lo suyo', p_tema),
