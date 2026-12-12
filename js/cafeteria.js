@@ -29,7 +29,9 @@ const OBRA = (() => {
     // Odilio (v3.64): sentado lo dibujaron un 10 % más cerca que en la plantilla; medido contra los demás
     { id: 'odilio', frente: { id: 'odilio_sentado', pxm: 460, x: 320, y: 655 }, espalda: { id: 'odilio_espalda', pxm: 470, x: 190, y: 726 } },
     // Heriberto (v3.64): dibujado a la misma distancia que Odilio; de espaldas (dibujo nuevo, v3.65: se le ve la cara), un poquito más cerca
-    { id: 'heriberto', frente: { id: 'heriberto_sentado', pxm: 460, x: 306, y: 669 }, espalda: { id: 'heriberto_espalda', pxm: 500, x: 170, y: 780 } }];
+    { id: 'heriberto', frente: { id: 'heriberto_sentado', pxm: 460, x: 306, y: 669 }, espalda: { id: 'heriberto_espalda', pxm: 500, x: 170, y: 780 } },
+    // Laura (v3.67): la dibujaron un 5 % más cerca que la plantilla
+    { id: 'laura', frente: { id: 'laura_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'laura_espalda', pxm: 472, x: 190, y: 716 } }];
   // De pie (v2.79): los clientes de la fila de unir que no encuentran silla esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [
     { id: 'christian', ojos: .1405, grande: 1.12 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo); v3.12: 12 % más grande, así su cara mide lo mismo que la de Majo (pedido del dueño)
@@ -37,7 +39,8 @@ const OBRA = (() => {
     { id: 'mary', ojos: .1661 },   // Mary (v3.18): ojos medidos en su dibujo de pie
     { id: 'mayer', ojos: .1640 },   // Mayer (v3.60)
     { id: 'odilio', ojos: .1497 },   // Odilio (v3.64)
-    { id: 'heriberto', ojos: .1197 }];   // Heriberto (v3.64)
+    { id: 'heriberto', ojos: .1197 },   // Heriberto (v3.64)
+    { id: 'laura', ojos: .1552 }];   // Laura (v3.67)
   const MAJO = { id: 'jugadora', ojos: .1673 }, OJOS = 1.44;
   // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil
   const atiende = () => { const id = encargado(); return id === 'jugadora' ? MAJO : DE_PIE.find(x => x.id === id); };
@@ -2030,6 +2033,7 @@ const OBRA = (() => {
       if (id) { opcion.cat = (CATS.find(x => x.ids.includes(id)) || {}).id || null; pintarPanel(); }
       else if (tipo) { opcion.cat = TIPOS_PIDE[tipo].cat; pintarPanel(); }
     }
+    if (!E.intro && S.consejos) { E.intro = 1; guardar(); }   // quien empezó con la guía lo aprende haciéndolo, con los consejos (js/guia.js)
     if (!E.intro) {   // la primera vez: cómo se construye (y, si venía de las tareas viejas, las monedas que se le devolvieron)
       E.intro = 1; guardar();
       $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>${iconoT('martillo')} ¡A construir!</h2>
@@ -2050,7 +2054,7 @@ const OBRA = (() => {
   }
   return {
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
-    centrar, cuanto, entrar, salir, comprarTerreno, deshacer, pedir,
+    centrar, cuanto, enMano: () => !!fant, entrar, salir, comprarTerreno, deshacer, pedir,
     colocar: id => { colocando = id; pedir(); },   // la camita o el platito de la perrita (js/mascota.js)
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
     caja: () => { ponerCaja(); revisarSillas(); },   // el reloj de inicio.js las pone al día cada segundo (monedas y clientes)
@@ -2121,7 +2125,7 @@ $('panel').addEventListener('pointerup', e => {
 $('clientes').addEventListener('click', e => {
   if (Date.now() - arrastreFila.fin < 250) return;  // fue un arrastre con el mouse, no un toque
   const b = e.target.closest('.servir'); if (b) return servir(+b.dataset.k);
-  const o = e.target.closest('.obj'); if (o) abrirCadena(o.dataset.c, +o.dataset.l);
+  const o = e.target.closest('.obj'); if (o) abrirCadena(o.dataset.c, +o.dataset.l, !o.classList.contains('ok'));
 });
 let esperaFila;
 // Al deslizar la fila, las tarjetas de eventos se van junto con los clientes (como si estuvieran en la misma fila)
@@ -2143,6 +2147,7 @@ addEventListener('pointermove', e => {
 const sueltaFila = () => { if (arrastreFila.x !== null && arrastreFila.movio) arrastreFila.fin = Date.now(); arrastreFila.x = null; };
 addEventListener('pointerup', sueltaFila); addEventListener('pointercancel', sueltaFila);
 $('info').addEventListener('click', e => {
+  const casi = e.target.closest('[data-casi]'); if (casi) return tocaYaCasi(casi.dataset.casi);
   if (e.target.closest('#vender')) return vender();
   if (e.target.closest('#reventar')) return reventarPompa(S.sel);
   const v = e.target.closest('.ver'); if (v) abrirFicha(S.b[+v.dataset.i]);

@@ -83,10 +83,13 @@ En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
 - Los generadores solo sueltan sus comidas: desde v2.83 ninguno da energía, cajas sorpresa ni monedas.
 - Los dibujos de los niveles son `imagenes/<generador>_<nivel>` (por ejemplo `colmado_5`): ver «Cambiar un dibujo».
 
-### Los personajes: quién está y quién falta
-En el juego están los de `ELENCO` (`config.js`): **Majo, Christian, Mary, Mayer, Odilio y Heriberto**. El de la foto del perfil atiende y los demás llegan como clientes.
+### La guía para quien juega por primera vez
+En `config.js` → `GUIA` (lo primero que enseña Majo, paso a paso) y `CONSEJOS` (los que salen después, una sola vez cada uno). Cambia el `txt` para decirlo de otra forma; corto, que quepa en 3 renglones. Para verla: abre el juego en una ventana privada del navegador. A quien ya estaba jugando no le sale.
 
-**Pendientes** (fuera del juego hasta tener sus dibujos en el formato nuevo): Mariela, Nico, Doña Inés, Sofi, Tía Rosa, Don Pedro, Capitán Beto, Yaneth, Fiorella, Laura Valeria, Gabriella y Sasha. A cada uno le faltan 5 cosas:
+### Los personajes: quién está y quién falta
+En el juego están los de `ELENCO` (`config.js`): **Majo, Christian, Mary, Mayer, Odilio, Heriberto y Laura**. El de la foto del perfil atiende y los demás llegan como clientes.
+
+**Pendientes** (fuera del juego hasta tener sus dibujos en el formato nuevo): Mariela, Nico, Doña Inés, Sofi, Tía Rosa, Don Pedro, Capitán Beto, Yaneth, Fiorella, Gabriella y Sasha. A cada uno le faltan 5 cosas:
 1. foto de perfil (plantilla de 2000 px, mirando a la derecha),
 2. video de esa foto (480×600, 6 segundos que empalman, delante de la misma playa),
 3. de pie,

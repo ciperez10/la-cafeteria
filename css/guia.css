@@ -1,0 +1,44 @@
+/* La Cafetería · la guía de la primera vez (Majo, la luz y la manita), los consejos y «¡Ya casi!» (v3.67, js/guia.js). */
+/* Majo asoma a la izquierda de su globito. Abajo, o arriba si lo que hay que tocar está abajo */
+#guia{position:absolute;left:8px;right:10px;bottom:calc(96px + env(safe-area-inset-bottom));display:none;align-items:flex-end;z-index:62;pointer-events:none}
+#guia.ver{display:flex}
+#guia.espera{display:none}
+#guia.arriba{bottom:auto;top:calc(78px + env(safe-area-inset-top))}
+#guia .gMajo{flex:0 0 auto;width:118px;height:148px;margin-right:-14px;position:relative;z-index:1}
+#guia .gMajo .pic{width:100%;height:100%;display:block}
+#guia .gMajo img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+#guia .gGlobo{position:relative;flex:1 1 auto;max-width:300px;margin-bottom:20px;padding:12px 14px 12px 22px;background:linear-gradient(#fffdf7,#fdefd8);border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 2.5px #e2b36c,0 6px 12px #0005;color:#6b4526;font-size:16.5px;font-weight:500;line-height:1.28;pointer-events:auto;transform-origin:0 70%}
+#guia .gGlobo::before{content:"";position:absolute;left:-11px;bottom:30px;border:9px solid transparent;border-right-color:#fff;border-left:0;filter:drop-shadow(-2.5px 0 0 #e2b36c)}
+#guia .gGlobo b{color:var(--mar);font-weight:700}
+#guia .ok{display:block;margin:9px auto 0;background:var(--g-verde);color:#fff;border:2px solid #fff;border-radius:14px;padding:7px 24px;font:inherit;font-weight:700;font-size:17px;box-shadow:0 3px 0 var(--verdeS);cursor:pointer}
+#guia .gSaltar{display:block;margin:8px auto 0;background:none;border:0;padding:4px 10px;font:inherit;font-size:13px;color:#a07a55;text-decoration:underline;cursor:pointer}
+/* La luz: un hueco claro sobre lo que hay que tocar; lo demás en sombra. No tapa los toques */
+#luzG{position:absolute;z-index:60;border-radius:18px;pointer-events:none;opacity:0;box-shadow:0 0 0 3px #fff,0 0 0 200vmax #06283a94;transition:opacity .25s,left .3s,top .3s,width .3s,height .3s}
+#luzG.ver{opacity:1}
+#luzG.suave{box-shadow:0 0 0 3px #fff,0 0 0 200vmax #06283a66}
+#luzG.clara{box-shadow:0 0 0 3px #fff,0 0 12px 4px #fff8}
+#manoG{position:absolute;z-index:63;width:66px;height:66px;margin:-9px 0 0 -19px;pointer-events:none;opacity:0;visibility:hidden;filter:drop-shadow(0 3px 3px #0005)}
+#manoG.ver{opacity:1;visibility:visible}
+#manoG svg{width:100%;height:100%;display:block}
+body.conGuia #eventos{visibility:hidden}
+body.conGuia #filaClientes{--anchoEv:6px!important}   /* el primer minuto, solo lo que se está aprendiendo */
+@media (max-height:640px){#guia{bottom:calc(74px + env(safe-area-inset-bottom))}#guia .gMajo{width:92px;height:116px}#guia .gGlobo{font-size:14.5px;padding:9px 12px 9px 18px}}
+/* ¡Ya casi!: lo que está por cumplirse, en la barra de abajo del tablero */
+#info .yaCasi{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;font:inherit;text-align:left;color:inherit;cursor:pointer}
+#info .yaCasi>.pic{flex:0 0 auto;width:40px;height:40px}
+#info .yaCasi .ycT{flex:1 1 auto;min-width:0;display:block;margin:0;-webkit-line-clamp:none;overflow:visible}
+#info .yaCasi .ycT>b{display:block;font-size:15px;font-weight:700;color:var(--mar);line-height:1.1}
+#info .yaCasi small{display:block;font-size:12.5px;line-height:1.15;color:#7a5a40;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#info .yaCasi small b{color:var(--mar)}
+#info .ycB{display:block;height:7px;margin-top:4px;border-radius:5px;background:#e3c7a1;overflow:hidden;box-shadow:inset 0 1px 2px #7a4a1e55}
+#info .ycB i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffc531,#ff9f1c);transform-origin:0 50%}
+/* «Tenerlo ya»: lo que le falta a un pedido, con diamantes, al lado de quien lo produce (js/cadena.js) */
+#panel .conYa{display:flex;justify-content:center;align-items:flex-end;gap:26px}
+#panel .yaB{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:68px;margin-top:6px;padding:0 16px 0 10px;border:2px solid #fff;border-radius:18px;background:var(--g-morado);color:#fff;font:inherit;font-weight:700;font-size:22px;box-shadow:0 3px 0 #4d2a86;cursor:pointer}
+#panel .yaB .pic{width:48px;height:48px;font-size:38px}
+#panel .yaB b+.pic{width:26px;height:26px;font-size:22px}
+#panel .yaB.segura{background:var(--g-verde);box-shadow:0 3px 0 var(--verdeS)}
+/* Falta energía: lo que se puede hacer mientras vuelve (js/dias.js) */
+#panel .mientras{display:flex;justify-content:center;gap:10px;margin-top:12px}
+#panel .mientras button{flex:1 1 0;max-width:118px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;border:2px solid #fff;border-radius:16px;background:var(--papel2);color:var(--tinta2);font:inherit;font-weight:600;font-size:13.5px;line-height:1.1;box-shadow:0 2px 5px #0003;cursor:pointer}
+#panel .mientras .pic{width:44px;height:44px;font-size:34px}

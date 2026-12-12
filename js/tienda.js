@@ -29,7 +29,7 @@ function ofertasDeHoy() {
   return S.compras.ofertas = lista;
 }
 let ofertasVistas = null;   // las que muestra la ventana: si cambió el día, no se compra otra cosa sin verla (v3.61)
-const precioOferta = x => Math.max(1, Math.round(1.6 ** (x.l - 1) * (x.rara ? 2 : 1)));
+const precioOferta = x => Math.max(1, Math.round(PRECIO_YA(x.l) * .8));
 function comprarOferta(k) {
   const l = ofertasDeHoy(), x = l[k]; if (!x || l !== ofertasVistas) return abrirTienda();   // cambió el día con la tienda abierta
   const p = precioOferta(x);

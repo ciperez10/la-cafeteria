@@ -296,7 +296,8 @@ function dibujar(animar = -1) {
   // Información
   const o = S.b[S.sel];
   if (!o) {
-    ponerInfo(`<div class="txt"><div class="tit"><b>Tu cafetería</b></div><span>Toca un objeto para ver qué es.</span></div>`);
+    const casi = yaCasi();   // js/guia.js
+    ponerInfo(casi ? htmlYaCasi(casi) : `<div class="txt"><div class="tit"><b>Tu cafetería</b></div><span>Toca un objeto para ver qué es.</span></div>`);
   } else if (o.bloq === 'caja') {
     ponerInfo(`<div class="txt"><div class="tit"><b>Arena</b></div><span>Se destapa al liberar lo de al lado.</span></div>`);
   } else {
@@ -337,17 +338,3 @@ function etqCofre(o) {
   return s <= 0 ? '¡Ya!' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-// ---------- Guía ----------
-function guia(ev) {
-  if (S.tuto < 0 || !GUIA[S.tuto] || GUIA[S.tuto].espera !== ev) return;
-  S.tuto = S.tuto + 1 < GUIA.length ? S.tuto + 1 : -1;
-  dibujarGuia(); guardar();
-}
-function dibujarGuia() {
-  const g = S.tuto >= 0 && GUIA[S.tuto];
-  $('guia').classList.toggle('ver', !!g);
-  document.querySelectorAll('.celda.marca').forEach(c => c.classList.remove('marca'));
-  if (!g) return;
-  $('guia').innerHTML = `<div class="cara">${pic(JUGADORA.id, JUGADORA.emo)}</div><div class="globo">${g.txt}${g.espera === 'ok' ? '<button class="ok">¡Entendido!</button>' : ''}</div>`;
-  if (g.marca) { const i = S.b.findIndex(o => o && o.id === g.marca); if (i >= 0) $('tablero').children[i].classList.add('marca'); }
-}

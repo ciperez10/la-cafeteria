@@ -128,7 +128,7 @@ setInterval(() => {
   pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV:not(.adopta)')) refrescarPerro();   // el perrito (js/mascota.js)
   document.querySelectorAll('[data-cofre]').forEach(el => { const o = S.b[+el.dataset.cofre]; if (esCofre(o)) el.textContent = etqCofre(o); });
 }, 1000);
-setInterval(pista, 250);  // la pista (js/toques.js)
+setInterval(() => { pista(); vidaGuia(); }, 250);  // la pista (js/toques.js) y la guía de la primera vez (js/guia.js)
 iniciarSentidos();  // vibración, música y ventanas que rebotan (js/sentidos.js)
 mostrarPremio();
 // Como app instalada: guarda una copia para jugar sin internet y pide que el teléfono no borre la partida
@@ -190,8 +190,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
     if (p >= 1) fin(); else setTimeout(paso, 33);
   })());
   await espera(250);
+  const nueva = S.tuto >= 0;   // la primera vez abre en el tablero, con la guía: se juega desde el primer momento (v3.67)
+  if (nueva) { $('app').classList.remove('cafe'); dibujar(); medir(); }
   c.classList.add('fuera');
-  if (!lento) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  if (!lento && !nueva) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
   setTimeout(() => c.remove(), 500);
   // Regalo del día (si es el primer rato de hoy)
   setTimeout(revisarRacha, 300); setTimeout(() => { logrosAtrasados(); pagarMetas(); }, 1200);

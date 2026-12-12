@@ -9,7 +9,8 @@ function resaltar(id) {
   SON.toc(); dibujar();
   clearTimeout(tResalto); tResalto = setTimeout(() => { resalto = null; dibujar(); }, 1500);
 }
-function abrirCadena(c, actual = 0) {
+// falta = se abrió tocando algo que le falta a un pedido: con «Tenerlo ya» se paga con diamantes y sale en el tablero (v3.67)
+function abrirCadena(c, actual = 0, falta = false) {
   const cad = CADENAS[c];
   const pasos = cad.niveles.map(([nombre, emo], k) => {
     const l = k + 1, id = `${c}_${l}`;
@@ -21,11 +22,23 @@ function abrirCadena(c, actual = 0) {
     .map(([id, g]) => `<span class="gen" title="${g.nombre}">${pic(id, g.emo)}</span>`).join(' ');
   const titulo = actual ? cad.niveles[actual - 1][0] : `Cadena de ${cad.nombre}`;
   $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>
-    <h2>${titulo}</h2><div class="sub">${actual ? `Nivel ${actual} de ${cad.niveles.length}` : `${cad.niveles.length} niveles`}</div>
+    <h2><span style="font-size:${Math.min(1, 18 / titulo.length).toFixed(2)}em;white-space:nowrap">${titulo}</span></h2><div class="sub">${actual ? `Nivel ${actual} de ${cad.niveles.length}` : `${cad.niveles.length} niveles`}</div>
     <div class="grilla">${pasos}</div>
-    <div class="origen">Producido por:<br>${gens}</div></div>`;
+    <div class="origen${falta ? ' conYa' : ''}"><div>Producido por:<br>${gens}</div>${falta ? `<div><span class="yaT">o tenerlo ya:</span><br><button class="yaB" data-ya="${c}_${actual}">${pic(`${c}_${actual}`, '🍽️')}<b>${PRECIO_YA(actual)}</b>${pic('icono_diamante', '💎')}</button></div>` : ''}</div></div>`;
   $('panel').classList.add('ver');
 }
+// Tenerlo ya: pide un segundo toque antes de gastar diamantes; la comida cae cerca del centro (o en la caja de regalos, si no cabe)
+function tenerloYa(b) {
+  const [c, l] = b.dataset.ya.split('_'), p = PRECIO_YA(+l);
+  if (S.diamantes < p) { $('panel').classList.remove('ver'); SON.error(); return abrirTienda('ayudas'); }
+  if (!b.classList.contains('segura')) { SON.toc(); b.classList.add('segura'); b.parentNode.querySelector('.yaT').textContent = '¡Toca otra vez!'; return; }
+  const r = b.querySelector('.pic').getBoundingClientRect(), o = { t: 'obj', c, l: +l }, i = vecinaLibre(rc(Math.floor(FILAS / 2), Math.floor(COLS / 2)));
+  S.diamantes -= p; $('panel').classList.remove('ver');
+  if (i < 0) { S.regalos.push(o); SON.une(); guardar(); dibujar(); return aviso('Está en tu caja de regalos<br>El tablero está lleno'); }
+  S.b[i] = o; enVuelo.add(i); guardar(); dibujar(); SON.sale();
+  vuela(picDe(o), r, celdaEl(i).getBoundingClientRect(), { tam: 48, arco: 60, dur: 520 }).then(() => { enVuelo.delete(i); SON.une(+l); dibujar(i); chispas(i); });
+}
+$('panel').addEventListener('click', e => { const b = e.target.closest('[data-ya]'); if (b) tenerloYa(b); });
 // Ficha de cualquier cosa del tablero: su cadena y lo que produce o trae
 const clave = x => x.id || x.gen || `${x.c}_${x.obj[0]}`;
 function fichaTabla(x) {

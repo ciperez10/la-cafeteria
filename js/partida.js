@@ -49,7 +49,7 @@ function nuevoEstado() {
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 14 }, null];  // q: quién lo pide (en CLIENTES)
-  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), logros: logrosNuevos(), diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS, mascota: null, regNv: 0, album: albumNuevo(), paq: paqNuevo() };
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, ...(GUIA_ACTIVA ? { consejos: [] } : {}), premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), logros: logrosNuevos(), diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS, mascota: null, regNv: 0, album: albumNuevo(), paq: paqNuevo() };
 }
 // La cafetería que se construye (v2.68): al empezar, un cuartico vacío de 5 × 4 m con piso de madera, 3 ventanas y la puerta, en el terreno '1,2'.
 // parcelas: terrenos de 8 × 8 m que son tuyos ('columna,fila'); compras: cuántos compraste; paredes: 'u,v,a' (a lo largo de u) o 'u,v,b' (a lo largo de v)
@@ -90,7 +90,7 @@ function cambiarTablero(g) {
   g.b = b; g.sel = -1;
 }
 function leerPartida(texto) {
-  try { const g = JSON.parse(texto); if (g && g.b && (g.b.length === 63 || g.b.length === 64)) { g.regalos = g.regalos || []; cambiarTablero(g); g.vistos = g.vistos || {}; g.tuto = GUIA_ACTIVA ? (g.tuto ?? -1) : -1; g.premios = g.premios || 0; g.regalos = g.regalos || []; g.tarea = g.tarea || 0; g.dia = g.dia || 1; g.diaProg = g.diaProg || 0; g.estilos = g.estilos || {}; g.diamantes = g.diamantes || 0; g.perfil = g.perfil || nuevoPerfil(); if (g.perfil.nombre === 'Jugadora') g.perfil.nombre = 'Majo';
+  try { const g = JSON.parse(texto); if (g && g.b && (g.b.length === 63 || g.b.length === 64)) { g.regalos = g.regalos || []; cambiarTablero(g); g.vistos = g.vistos || {}; g.tuto = GUIA_ACTIVA && g.tuto < GUIA.length ? g.tuto : -1; g.premios = g.premios || 0; g.regalos = g.regalos || []; g.tarea = g.tarea || 0; g.dia = g.dia || 1; g.diaProg = g.diaProg || 0; g.estilos = g.estilos || {}; g.diamantes = g.diamantes || 0; g.perfil = g.perfil || nuevoPerfil(); if (g.perfil.nombre === 'Jugadora') g.perfil.nombre = 'Majo';
     // Antes cada puesto de la fila tenía su cliente fijo (8 a la vez): ahora cada pedido dice quién lo pide y la fila crece con el nivel
     g.pedidos = Array.isArray(g.pedidos) ? g.pedidos : [];
     g.pedidos.forEach((p, k) => { if (p && p.q == null) p.q = k % CLIENTES.length; });

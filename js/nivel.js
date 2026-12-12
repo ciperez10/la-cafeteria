@@ -62,7 +62,6 @@ $('premio').addEventListener('click', e => {
     .then(() => destino.animate([{ scale: '1' }, { scale: '1.2' }, { scale: '1' }], { duration: 240, easing: 'ease-out' })));
   aviso(enCafe() ? 'Tus regalos te esperan en el tablero 🎁<br>Toca el batidor para ir' : 'Tus regalos están arriba a la izquierda 🎁<br>Tócalos para sacarlos');
 });
-$('guia').addEventListener('click', e => { if (e.target.closest('.ok')) guia('ok'); });
 // Cada toque a la caja de regalos pone uno en el tablero
 $('regalos').addEventListener('click', () => {
   if (!S.regalos.length) return;

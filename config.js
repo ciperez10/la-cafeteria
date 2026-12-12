@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.66 · 12 dic 2026';
+const VERSION = '3.67 · 12 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -591,7 +591,8 @@ const ALBUM = {
       { id: 'c_mariscos_10', obj: 'mariscos_10', est: 4 }, { id: 'c_flotador_10', obj: 'flotador_10', est: 4 }, { id: 'c_concha_12', obj: 'concha_12', est: 5 } ] },
     { id: 'familia', nombre: 'La familia', premio: { diamantes: 30, energia: 30, feliz: true }, cromos: [
       { id: 'c_majo', quien: 'jugadora', nombre: 'Majo', est: 4 }, { id: 'c_christian', quien: 'christian', est: 4 }, { id: 'c_mary', quien: 'mary', est: 4 },
-      { id: 'c_gabriella', quien: 'mayer', est: 3 }, { id: 'c_odilio', quien: 'odilio', est: 3 }, { id: 'c_heriberto', quien: 'heriberto', est: 3 }, { id: 'c_nani', perro: 1, est: 5 } ] }
+      { id: 'c_gabriella', quien: 'mayer', est: 3 }, { id: 'c_odilio', quien: 'odilio', est: 3 }, { id: 'c_heriberto', quien: 'heriberto', est: 3 },
+      { id: 'c_valeria', quien: 'laura', est: 3 }, { id: 'c_nani', perro: 1, est: 5 } ] }
   ]
 };
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
@@ -612,7 +613,7 @@ const TAREAS = [
   { quien: 'mary',      dice: 'Pon un mostrador y, encima, la caja registradora.', que: 'Mostrador y caja', pide: { mostrador: 1, caja: 1 }, cuesta: 80, xp: 8, premios: ['cofre_1'], abre: ['cafetera'] },
   { quien: 'christian', dice: '¡Sin cafetera no hay cafecito! Ponla en el mostrador.', que: 'Una cafetera', pide: { cafetera: 1 }, cuesta: 60, xp: 10, premios: ['energia_2'], abre: ['florero', 'puesta'] },
   { quien: 'mayer',     dice: 'La gente quiere sentarse: 2 mesas con sus sillas.', que: '2 mesas con sillas', pide: { mesas: 2, asientos: 2 }, cuesta: 90, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], abre: ['mesa_cuadrada', 'silla_cuero'] },
-  { quien: 'mary',      dice: 'Un rincón verde: pon 2 plantas, las que más te gusten.', que: '2 plantas', pide: { plantas: 2 }, cuesta: 50, xp: 15, premios: ['cofre_2'], abre: ['lampara', 'monstera'] },
+  { quien: 'laura',     dice: 'Un rincón verde: pon 2 plantas, las que más te gusten.', que: '2 plantas', pide: { plantas: 2 }, cuesta: 50, xp: 15, premios: ['cofre_2'], abre: ['lampara', 'monstera'] },
   { quien: 'christian', dice: '¡Esas paredes están muy simples! Píntalas de colores.', que: 'Pintar 8 m de pared', pide: { pintada: 8 }, cuesta: 30, xp: 18, premios: ['energia_3'], abre: ['estante', 'columna'] },
   { quien: 'odilio',    dice: 'Cada día viene más gente: hacen falta 4 asientos.', que: '4 asientos', pide: { asientos: 4 }, cuesta: 100, xp: 22, premios: ['cofre_2', 'moneda_3'], abre: ['sofa', 'banqueta'] },
   { quien: 'mary',      dice: '¡Que haya más luz! Pon 2 luces, las que tú quieras.', que: '2 luces', pide: { luces: 2 }, cuesta: 90, xp: 26, premios: ['cofre_3'], abre: ['alfombra'] },
@@ -621,7 +622,7 @@ const TAREAS = [
   { quien: 'mary',      dice: 'Con más espacio, haz el salón más grande.', que: '40 m² de piso', pide: { piso: 40 }, cuesta: 150, xp: 34, premios: ['energia_3'] },
   { quien: 'odilio',    dice: 'Más ventanas, para que entre la brisa del mar.', que: '5 ventanas', pide: { ventanas: 5 }, cuesta: 80, xp: 36, premios: ['cofre_3'] },
   { quien: 'heriberto', dice: 'Que quepan todos: llega a 8 asientos.', que: '8 asientos', pide: { asientos: 8 }, cuesta: 400, xp: 38, premios: ['cofre_2', 'moneda_3'] },
-  { quien: 'mary',      dice: 'Súbele el encanto a 30 ✨, que dé gusto venir.', que: '30 de encanto', pide: { encanto: 30 }, cuesta: 900, xp: 40, premios: ['cofre_3', 'energia_2'] },
+  { quien: 'laura',     dice: 'Súbele el encanto a 30 ✨, que dé gusto venir.', que: '30 de encanto', pide: { encanto: 30 }, cuesta: 900, xp: 40, premios: ['cofre_3', 'energia_2'] },
   { quien: 'heriberto', dice: '¡Más terreno para jugar! Compra otro.', que: 'Otro terreno', pide: { terrenos: 3 }, cuesta: 1500, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_3'] },
   { quien: 'mayer',     dice: 'Un salón tan grande necesita 12 asientos.', que: '12 asientos', pide: { asientos: 12 }, cuesta: 900, xp: 44, premios: ['cofre_3'], diamantes: 4 },
   { quien: 'odilio',    dice: 'Llega a 45 de encanto ✨: la más linda de la playa.', que: '45 de encanto', pide: { encanto: 45 }, cuesta: 1500, xp: 46, premios: ['cofre_3', 'moneda_4'] },
@@ -629,7 +630,7 @@ const TAREAS = [
   { quien: 'mayer',     dice: '¡60 de encanto ✨! Que se sienta el Caribe de verdad.', que: '60 de encanto', pide: { encanto: 60 }, cuesta: 2000, xp: 50, premios: ['cofre_3', 'energia_4'], diamantes: 5 },
   { quien: 'mary',      dice: 'Un terreno más y media playa es tuya.', que: 'El cuarto terreno', pide: { terrenos: 4 }, cuesta: 2200, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 6 },
   // v3.41: más deseos por tipo, al final (así no se corre el número de la tarea de nadie)
-  { quien: 'christian', dice: 'Las paredes se ven solas: pon 3 cosas bonitas en la pared.', que: '3 cosas en la pared', pide: { pared: 3 }, cuesta: 200, xp: 58, premios: ['cofre_3'], diamantes: 5 },
+  { quien: 'laura',     dice: 'Las paredes se ven solas: pon 3 cosas bonitas en la pared.', que: '3 cosas en la pared', pide: { pared: 3 }, cuesta: 200, xp: 58, premios: ['cofre_3'], diamantes: 5 },
   { quien: 'odilio',    dice: '¡Que de noche se vea como de día! Pon 6 luces donde quieras.', que: '6 luces', pide: { luces: 6 }, cuesta: 400, xp: 60, premios: ['cofre_3', 'energia_3'], diamantes: 5 },
   { quien: 'heriberto', dice: 'Un café lleno de verde: llega a 8 plantas.', que: '8 plantas', pide: { plantas: 8 }, cuesta: 450, xp: 62, premios: ['cofre_3', 'caja_sorpresa'], diamantes: 6 },
 ];
@@ -662,7 +663,7 @@ function regalosDeNivel(nv, dar = false) {
   if (nv % 6 === 0) r.push({ t: 'esp', id: 'caja_elige' });   // v3.60: la Caja tú eliges en los niveles 6, 12, 18…
   return r;
 }
-// Las personas del juego. Desde v3.63 (pedido del dueño) solo salen las del ELENCO (abajo): Majo, Christian, Mary, Mayer, Odilio y Heriberto. Las otras 12
+// Las personas del juego. Desde v3.63 (pedido del dueño) solo salen las del ELENCO (abajo): Majo, Christian, Mary, Mayer, Odilio, Heriberto y Laura. Las otras 11
 // están pendientes hasta tener sus dibujos en el formato nuevo (qué le falta a cada una: taller/personajes/PENDIENTES.md). Su renglón se
 // queda aquí guardándoles el lugar: los pedidos y las fotos del perfil se guardan con ese número, así que nunca se borra ni se reordena
 const CLIENTES = [
@@ -678,7 +679,7 @@ const CLIENTES = [
   // cara: achica el busto (1 = igual) cuando el dibujo viene más de cerca, así todas las caras se ven del mismo tamaño
   { id: 'yaneth',    nombre: 'Yaneth',        emo: '👩🏽‍🦱' },
   { id: 'fiorella',  nombre: 'Fiorella',      emo: '👩🏽' },
-  { id: 'laura',     nombre: 'Laura Valeria', emo: '👩🏻' },
+  { id: 'laura',     nombre: 'Laura Valeria', emo: '👩🏻' },   // en el juego desde v3.67, con sus 4 dibujos
   { id: 'gabriella', nombre: 'Gabriella',     emo: '👱🏽‍♀️' },
   { id: 'sasha',     nombre: 'Sasha',         emo: '👩🏽' },
   // Majo como clienta (v3.01): solo llega cuando la encargada es otra (la foto del perfil); en el perfil no sale (ya está de primera)
@@ -695,7 +696,7 @@ const CLIENTES = [
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
 // Quiénes están en el juego (v3.18; desde v3.63, los únicos): los que tienen todo (foto, foto con vida, de pie, sentados de frente y de
 // espaldas). Se eligen en el perfil en este orden; el elegido atiende y los demás llegan como clientes. Para sumar uno, agrega su id aquí
-const ELENCO = ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto'];
+const ELENCO = ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura'];
 // Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).
 // TABLETA se decide por el aparato (no por la ventana): así al girar el iPad nada se reacomoda
 const TABLETA = Math.min(screen.width, screen.height) >= 700;
@@ -715,17 +716,37 @@ const PEDIDO_PESA = 3;
 const maxNivel = c => CADENAS[c].niveles.length;
 // Casillas libres al empezar (el resto del tablero está tapado)
 const ZONA_INICIAL = [3, 4, 5].flatMap(r => [1, 2, 3, 4, 5].map(c => rc(r, c)));
-// Guía para la primera partida (false = apagada)
-const GUIA_ACTIVA = false;
+// Guía de la primera vez (v3.67, js/guia.js): Majo enseña jugando, con lo que hay que tocar iluminado y una manita que lo hace.
+// txt: lo que dice ({quien} = el primer cliente); senala: qué se ilumina (SENALA en js/guia.js); espera: qué la hace seguir (une, sirve, genera) y
+// cuántas veces; ok: el botón, si se sigue tocando; premio: lo que regala al terminar ese paso. claro = sin sombra alrededor. Las pruebas la apagan con SIN_GUIA
+const GUIA_ACTIVA = !window.SIN_GUIA;
 const GUIA = [
-  { txt: '¡Bienvenida a tu cafetería! ☕<br>Toca la <b>máquina de café</b> para sacar café.', espera: 'genera', marca: 'espresso_4' },
-  { txt: '¡Eso! Ahora <b>arrastra un grano encima del otro</b> para unirlos.', espera: 'une' },
-  { txt: 'Mary quiere un <b>puñado de granos</b>.<br>Toca <b>¡Servir!</b> arriba.', espera: 'sirve' },
-  { txt: 'Lo <b>envuelto</b> se saca poniendo uno igual encima. Las <b>cajas</b> se abren cuando liberas lo que tienen al lado.', espera: 'ok' },
+  { txt: '¡Hola! Soy <b>Majo</b> y esta es nuestra cafetería. ¿Me ayudas?', ok: '¡Vamos!' },
+  { txt: '<b>Arrastra</b> un vaso encima del otro y se vuelven algo mejor.', espera: 'une', senala: 'par' },
+  { txt: '¡Eso es lo que quiere <b>{quien}</b>! Toca <b>¡Servir!</b>', espera: 'sirve', senala: 'servir' },
+  { txt: 'La <b>cafetera</b> da más. Tócala unas veces: cada toque gasta un poquito de <b>energía</b>.', espera: 'genera', veces: 4, senala: 'cafetera' },
+  { txt: 'Arriba ves qué quieren. <b>Saca, une y sirve.</b> Toma estas monedas para empezar a construir.', ok: '¡Gracias!', senala: 'fila', premio: { monedas: 80 } },
+];
+// Consejos: salen una sola vez, cuando hacen falta (CUANDO en js/guia.js), solo a quien empezó con la guía. Se cierran haciéndolo o tocándolos
+const CONSEJOS = [
+  { id: 'tarea', txt: '¡Ya te alcanza para tu primer mueble! Toca la <b>libreta</b>.', senala: 'libreta' },
+  { id: 'mostrador', txt: 'Toca el <b>mostrador</b> para sacarlo.', senala: 'mostrador' },
+  { id: 'poner', txt: 'Llévalo con el dedo a donde te guste y toca <b>✓</b>', senala: 'poner', claro: 1 },
+  { id: 'caja', txt: 'Ahora la <b>caja</b>: va encima del mostrador.', senala: 'caja' },
+  { id: 'cobrar', txt: '¡Quedó precioso! Toca la tarea y <b>cobra tu premio</b>.', senala: 'hacer' },
+  { id: 'listo', txt: 'Toca <b>✓</b> cuando termines de construir.', senala: 'listo' },
+  { id: 'volver', txt: 'Falta la <b>cafetera</b>. ¡Vamos a ganar monedas! Toca el batidor.', senala: 'batidor' },
+  { id: 'envuelto', txt: 'Lo que tiene <b>telaraña</b> se suelta poniéndole uno igual encima.', senala: 'envuelto' },
+  { id: 'reto', txt: 'Este pedido cuesta más, pero paga <b>diamantes</b>.', senala: 'reto', ok: '¡A por él!' },
+  { id: 'lleno', txt: '¿Sin espacio? Guarda algo en el <b>armario</b> o véndelo.', senala: 'inventario', ok: '¡Entendido!' },
+  { id: 'energia', txt: 'Te queda poca <b>energía</b>. Vuelve sola; mientras, pasa a ver tu cafetería.', senala: 'energia', ok: '¡Entendido!' },
 ];
 // Tienda: lo que se compra con monedas o diamantes (lo que no es energía llega a la caja de regalos)
 // Ofertas del día en la tienda (v2.73): comida de las cadenas que dan tus generadores, de 1 a 3 niveles más alta que lo que dan, por diamantes.
-// cant: cuántas hay; quedan: cuántas se pueden comprar de cada una; rara: la última es rara (rara niveles más alta, el doble de precio y solo 1)
+// cant: cuántas hay; quedan: cuántas se pueden comprar de cada una; rara: la última es rara (rara niveles más alta y solo 1)
+// PRECIO_YA (v3.67): diamantes por tener ya una comida de ese nivel: lo que le falta a un pedido, en la ventana de su cadena («Tenerlo ya»).
+// Cuesta el doble que hacerla con energía comprada (10 ⚡ = 1 💎). Las ofertas, que salen al azar, un poco menos (precioOferta() en js/tienda.js)
+const PRECIO_YA = l => Math.ceil(Math.pow(2, l - 1) / 11);
 const OFERTAS = { cant: 6, quedan: 5, rara: 4 };
 const TIENDA = [
   // La energía sube de precio con cada compra del mismo día; al día siguiente vuelve al primero

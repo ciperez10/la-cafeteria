@@ -76,11 +76,12 @@ function pagarMetas() {
 
 // Regalo por entrar cada día seguido
 function revisarRacha() {
+  if (S.tuto >= 0) return;   // con la guía de la primera vez, el regalo llega al terminar (js/guia.js)
   const hoy = claveDia();
   if (S.logros && S.logros.dia !== hoy) { S.logros.dia = hoy; sumarLogro('dias'); }
   if (S.racha && S.racha.dia === hoy) return;
-  // Si tiene una ventana abierta (minijuego, tienda, premio…), el regalo espera a que la cierre
-  if ($('panel').classList.contains('ver') || $('premio').classList.contains('ver')) { clearTimeout(revisarRacha.t); revisarRacha.t = setTimeout(revisarRacha, 1500); return; }
+  // Si tiene una ventana abierta (minijuego, tienda, premio…), está construyendo o Majo le está enseñando algo, el regalo espera
+  if (consejo || enObra() || $('panel').classList.contains('ver') || $('premio').classList.contains('ver')) { clearTimeout(revisarRacha.t); revisarRacha.t = setTimeout(revisarRacha, 1500); return; }
   const dias = S.racha && S.racha.dia === claveAyer() ? S.racha.dias % RACHA.length + 1 : 1;
   S.racha = { dia: hoy, dias };
   darPremio(RACHA[dias - 1]);
@@ -224,6 +225,15 @@ $('turboBtn').addEventListener('click', () => {
   aviso(S.turbo === 1 ? 'Turbo apagado<br>Cada toque gasta 1 ⚡' : `Turbo x${S.turbo} ⚡<br>Cada toque gasta ${S.turbo} ⚡ y saca cosas<br>${S.turbo === 2 ? '1 nivel' : '2 niveles'} más alto${S.turbo === 2 && S.nivel < TURBO4_DESDE ? `<br>El x4 llega en el nivel ${TURBO4_DESDE}` : ''}`);
 });
 
+// Lo que se puede hacer sin energía mientras vuelve (v3.67): hasta 3 botones, con lo que de verdad hay para hacer ahora
+function mientrasVuelve() {
+  const l = [];
+  if (S.album.sobres && S.nivel >= ALBUM.desde) l.push(['sobre', icono('libro'), `Abrir ${S.album.sobres === 1 ? 'tu sobre' : 'tus sobres'}`]);
+  if (estadoTarea()) l.push(['tarea', pic('icono_tareas', '📋'), estadoTarea() === 'cobrar' ? 'Cobrar tu tarea' : 'Hacer una tarea']);
+  if (S.mascota) l.push(['perro', pic('perro_feliz', '🐶'), `Cuidar a ${S.mascota.nombre}`]);
+  l.push(['cafe', pic('boton_taladro', '🛠️'), 'Ver tu cafetería']);
+  return l.slice(0, 3).map(x => `<button data-mientras="${x[0]}">${x[1]}<span>${x[2]}</span></button>`).join('');
+}
 // Sin energía: cuánto falta para que se llene y la energía de la tienda a la mano
 function abrirSinEnergia(falta = 1) {
   actualizarEnergia();
@@ -238,7 +248,7 @@ function abrirSinEnergia(falta = 1) {
     <div class="sub">${falta > 1 ? `El turbo x${falta} gasta ${falta} ⚡ por toque y tienes ${S.energia}.<br>` : ''}${llena ? `+1 ⚡ en ${Math.floor(sg / 60)}:${String(sg % 60).padStart(2, '0')} · se llena en ${llena}` : 'Tu energía está llena'}</div>
     <div class="sinE">${arts}</div>
     ${falta > 1 ? '<button class="ajuste" data-sinturbo="1">Apagar el turbo</button>' : ''}
-    <div class="nota">También ganas energía con las metas del día, el regalo diario y la hora feliz ${iconoT('confeti')}</div></div>`;
+    <div class="nota">Mientras vuelve, puedes:</div><div class="mientras">${mientrasVuelve()}</div></div>`;
   $('panel').classList.add('ver');
 }
 
@@ -248,6 +258,8 @@ $('panel').addEventListener('click', e => {
   const q = e.target.closest('[data-cajad]');
   if (q) { const x = DIAS_TOTAL[+q.dataset.cajad]; SON.toc(); return diceRegalo(`Día ${q.querySelector('b').textContent}: ${textoPremio(x.premio)}`); }
   if (e.target.closest('.regaloV [data-racha]')) return recogerRacha();   // (la llamita de la perrita también es data-racha)
+  const mt = e.target.closest('[data-mientras]');
+  if (mt) { const q = mt.dataset.mientras; SON.toc(); $('panel').classList.remove('ver'); return q === 'sobre' ? abrirAlbum() : q === 'tarea' ? abrirTareas() : q === 'perro' ? abrirPerro() : enCafe() ? 0 : cambiarModo(); }
   if (e.target.closest('[data-sinturbo]')) { S.turbo = 1; $('panel').classList.remove('ver'); SON.toc(); dibujar(); return aviso('Turbo apagado<br>Cada toque gasta 1 ⚡'); }
 });
 

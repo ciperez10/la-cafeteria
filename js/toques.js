@@ -89,7 +89,7 @@ function ponerMano(i) {
   $('zona').append(el); mano = { i, el };
 }
 function pista() {
-  const ahora = Date.now();
+  const ahora = Date.now(); if (pasoGuia()) { quitarMano(); return; }   // con la guía, la manita es la suya
   const quieto = !arr && !document.hidden && !$('panel').classList.contains('ver') && !$('app').classList.contains('cafe') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!quieto) { quitarMano(); return; }
   if (ahora - ultimoToque < MANO_ESPERA) { quitarMano(); return; }
