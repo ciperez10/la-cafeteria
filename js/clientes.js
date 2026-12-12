@@ -7,15 +7,19 @@ const saliendo = {};
 // v3.29 (Majo: «feos esos carteles de más 25»): al irse, el servido lo dice en su globito, como al llegar (antes salía el aviso
 // «¡Gracias! +25»; las monedas, la experiencia y lo demás ya vuelan a su contador)
 const agradece = {}, GRACIAS = ['¡Gracias!', '¡Qué rico!', '¡Delicioso!', '¡Riquísimo!', '¡Volveré!'];
-// Quién llega: uno del elenco que no atienda (clientesPosibles) y que no esté ya en la fila ni se esté yendo. Con más puestos que personas
-// (v3.63: son 4) vuelve quien menos veces esté; ordenarFila() no los pone juntos
+// Quién llega: uno del elenco que no atienda (clientesPosibles) y que no esté ya en la fila; si se puede, tampoco el que se está yendo (v3.65:
+// contaba igual que los que esperan y con 5 puestos casi siempre llegaba un repetido). Con más puestos que personas vuelve quien menos veces esté
 function quienLlega() {
-  const estan = [...S.pedidos.filter(Boolean).map(p => p.q), ...Object.values(saliendo)], pueden = clientesPosibles();
-  const veces = k => estan.filter(q => q === k).length, menos = Math.min(...pueden.map(veces)), libres = pueden.filter(k => veces(k) === menos);
+  const estan = S.pedidos.filter(Boolean).map(p => p.q), seVan = Object.values(saliendo), pueden = clientesPosibles();
+  const veces = k => estan.filter(q => q === k).length * 10 + seVan.filter(q => q === k).length, menos = Math.min(...pueden.map(veces)), libres = pueden.filter(k => veces(k) === menos);
   return libres[azar(0, libres.length - 1)];
 }
-// Si en la fila espera alguien que ya no puede venir (se acaba de elegir su foto, o es de los pendientes), otro cliente se queda con su pedido
-function soltarEncargado() { const pueden = clientesPosibles(); S.pedidos.forEach(p => { if (p && !pueden.includes(p.q)) { p.q = -1; p.q = quienLlega(); } }); }
+// Si en la fila espera alguien que ya no puede venir (se acaba de elegir su foto, o es de los pendientes) o que ya está más adelante (v3.65: una
+// fila guardada cuando eran menos personas), otro cliente se queda con su pedido
+function soltarEncargado() {
+  const pueden = clientesPosibles(), ya = new Set();
+  S.pedidos.forEach(p => { if (!p) return; if (!pueden.includes(p.q) || ya.has(p.q)) { p.q = -1; p.q = quienLlega(); } ya.add(p.q); });
+}
 // La fila tiene los puestos que tocan: los que sobran (partidas de antes tenían 8) se van y los nuevos llegan saludando
 function ajustarFila(animar = false) {
   const n = clientesEnFila(), antes = S.pedidos.length;

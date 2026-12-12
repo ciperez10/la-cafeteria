@@ -28,8 +28,8 @@ const OBRA = (() => {
     { id: 'mayer', frente: { id: 'mayer_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mayer_espalda', pxm: 472, x: 190, y: 716 } },
     // Odilio (v3.64): sentado lo dibujaron un 10 % más cerca que en la plantilla; medido contra los demás
     { id: 'odilio', frente: { id: 'odilio_sentado', pxm: 460, x: 320, y: 655 }, espalda: { id: 'odilio_espalda', pxm: 470, x: 190, y: 726 } },
-    // Heriberto (v3.64): dibujado a la misma distancia que Odilio
-    { id: 'heriberto', frente: { id: 'heriberto_sentado', pxm: 460, x: 306, y: 669 }, espalda: { id: 'heriberto_espalda', pxm: 475, x: 188, y: 748 } }];
+    // Heriberto (v3.64): dibujado a la misma distancia que Odilio; de espaldas (dibujo nuevo, v3.65: se le ve la cara), un poquito más cerca
+    { id: 'heriberto', frente: { id: 'heriberto_sentado', pxm: 460, x: 306, y: 669 }, espalda: { id: 'heriberto_espalda', pxm: 500, x: 170, y: 780 } }];
   // De pie (v2.79): los clientes de la fila de unir que no encuentran silla esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [
     { id: 'christian', ojos: .1405, grande: 1.12 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo); v3.12: 12 % más grande, así su cara mide lo mismo que la de Majo (pedido del dueño)

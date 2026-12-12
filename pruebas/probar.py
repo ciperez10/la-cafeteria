@@ -598,6 +598,15 @@ def p_elenco(b, url):
         r.vivas = [...document.querySelectorAll('#clientes .cara img')].every(i => /(christian|mary|mayer|odilio|heriberto)_anim/.test(i.src)) && /majo_anim/.test($('avatar').querySelector('img').src);
         return r; }""")
     assert r == {'todos': True, 'cromos': True, 'antes': True, 'distintos': 5, 'juntos': 0, 'vivas': True}, r
+    # v3.65 (el dueño: «si ya hay más personajes, se repitieron los clientes»): una fila guardada con repetidos se arregla al abrir sin perder
+    # pedidos (con 4 y con 5 puestos), y al servir no llega nadie que ya esté esperando
+    r = pg.evaluate("""() => { const q = id => CLIENTES.findIndex(c => c.id === id), nv = S.nivel, r = { fila: [], servir: 0 };
+        for (const [nivel, ids] of [[8, ['mayer', 'mary', 'christian', 'mayer']], [20, ['mayer', 'mary', 'mayer', 'mary', 'christian']]]) {
+          S.nivel = nivel; S.pedidos = ids.map((id, k) => ({ items: [{ c: 'cafe', l: 14 }], monedas: 70 + k, xp: 1, q: q(id) })); llenarPedidos();
+          r.fila.push(new Set(S.pedidos.map(p => p.q)).size, S.pedidos.map(p => p.monedas - 70).join(''), S.pedidos[0].q === q('mayer')); }
+        for (let n = 0; n < 300; n++) { const k = azar(0, 4); saliendo[k] = S.pedidos[k].q; S.pedidos[k] = null; S.pedidos[k] = nuevoPedido(); delete saliendo[k]; if (new Set(S.pedidos.map(p => p.q)).size < 5) r.servir++; }
+        S.nivel = nv; llenarPedidos(); dibujar(); return r; }""")
+    assert r == {'fila': [4, '0123', True, 5, '01234', True], 'servir': 0}, f'se repite un cliente en la fila: {r}'
     # En la cafetería cada persona está una sola vez, aunque tenga dos pedidos, con un pedido encima de cada una
     r = pg.evaluate("() => { const E = obraNueva(); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 }, { n: 2, id: 'mostrador', u: 13, v: 19, g: 0, e: 0 }]; E.sig = 3; E.intro = 1; S.obra = E; const e = OBRA.prueba.quienEsta(), g = e.globos.map(x => CLIENTES[S.pedidos[x.k].q].id); return [g.length, new Set(g).size]; }")
     assert r == [5, 5], r
