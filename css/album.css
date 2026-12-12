@@ -18,9 +18,8 @@
 .cromo.falta .cNom{color:#a8916b}
 /* Brillo que cruza los cromos de 4 y 5 estrellas (y los recién sacados) */
 .cromo.e4 .cArte,.cromo.e5 .cArte,.cromo.brilla .cArte{position:relative}
-.cromo.e4:not(.falta) .cArte::after,.cromo.e5:not(.falta) .cArte::after,.cromo.brilla .cArte::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(105deg,transparent 35%,#ffffffb0 48%,transparent 60%) no-repeat;background-size:250% 100%;animation:cromoBrillo 3.2s ease-in-out infinite}
-@keyframes cromoBrillo{0%,55%{background-position:150% 0}85%,100%{background-position:-60% 0}}
+.cromo.e4:not(.falta) .cArte::after,.cromo.e5:not(.falta) .cArte::after,.cromo.brilla .cArte::after{content:"";position:absolute;inset:0 auto 0 0;width:32%;pointer-events:none;
+  background:linear-gradient(105deg,transparent 18%,#ffffffb0 50%,transparent 82%);animation:pasaBrillo 3.2s ease-in-out infinite}
 
 /* ---------- Ventana del álbum ---------- */
 #panel .albumV{text-align:center}
@@ -63,7 +62,7 @@
 #sobreCapa .sEst{position:absolute;width:30px;height:30px;background:#ffd23a;filter:drop-shadow(0 2px 0 #c48a0a);
   clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 #sobreCapa .sEst.a{left:33px;top:30px}#sobreCapa .sEst.b{left:16px;top:58px}#sobreCapa .sEst.c{left:50px;top:58px}
-#sobreCapa .sBrillo{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,#fff9 45%,transparent 58%) no-repeat;background-size:260% 100%;animation:cromoBrillo 2.2s ease-in-out infinite}
+#sobreCapa .sBrillo{position:absolute;inset:0 auto 0 0;width:32%;background:linear-gradient(105deg,transparent 18%,#fff9 50%,transparent 82%);animation:pasaBrillo 2.2s ease-in-out infinite}
 /* Los cromos que salen: dos arriba y uno en el medio, como cartas sobre la mesa */
 #sobreCapa .sCromos{position:absolute;left:0;right:0;top:calc(var(--bajoBarra,64px) + 20px);height:330px;pointer-events:none}
 #sobreCapa .sSitio{position:absolute;width:104px;perspective:600px}

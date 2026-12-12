@@ -67,8 +67,8 @@ function servir(k) {
   if (Math.random() < PROPINA_PROB) {
     const t = azar(1, 3); propina = true;
     if (t === 1) { S.monedas += p.monedas; recursoVuela('monedas', p.monedas, band); }
-    else if (t === 2) { S.regalos.push({ t: 'esp', id: 'energia_2' });
-      setTimeout(() => { const g = $('regalos'), rg = g.getBoundingClientRect(); if (band && rg.width) vuela(picDe({ t: 'esp', id: 'energia_2' }), band, rg, { tam: 34, arco: 60, dur: 620 })
+    else if (t === 2) { S.regalos.push({ t: 'esp', id: PROPINA_ENERGIA });
+      setTimeout(() => { const g = $('regalos'), rg = g.getBoundingClientRect(); if (band && rg.width) vuela(picDe({ t: 'esp', id: PROPINA_ENERGIA }), band, rg, { tam: 34, arco: 60, dur: 620 })
         .then(() => g.animate([{ scale: '1' }, { scale: '1.2' }, { scale: '1' }], { duration: 240, easing: 'ease-out' })); }, 450); }
     else { S.diamantes += 1; recursoVuela('diamantes', 1, band); }
     setTimeout(SON.sorpresa, 500);

@@ -90,11 +90,14 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 /* Burbujas de energía y diamantes: flotan despacito y un brillo les cruza */
 .celda .burbujaE>i{animation:flotaB 2.8s ease-in-out infinite;animation-delay:var(--fb,0s)}
 @keyframes flotaB{0%,100%{translate:0 0}50%{translate:0 -4%}}
-.celda .burbujaE>i::after{content:"";position:absolute;inset:6%;border-radius:50%;pointer-events:none;
-  background:linear-gradient(120deg,transparent 35%,#fff9 48%,transparent 60%) no-repeat;background-size:250% 100%;animation:cromoBrillo 3.6s ease-in-out infinite;animation-delay:var(--fb,0s)}
-/* Tarjetas de eventos: un brillo pasa cada tanto */
-.tarjeta::before{content:"";position:absolute;inset:4% 6% 6%;border-radius:14%;pointer-events:none;
-  background:linear-gradient(110deg,transparent 38%,#ffffff8c 49%,transparent 60%) no-repeat;background-size:260% 100%;animation:cromoBrillo 5.5s ease-in-out infinite;animation-delay:var(--tb,0s)}
+.celda .burbujaE>i::after{content:"";position:absolute;inset:6%;border-radius:50%;pointer-events:none;right:auto;width:30%;
+  background:radial-gradient(closest-side,#fffc,transparent);animation:pasaBrillo 3.6s ease-in-out infinite;animation-delay:var(--fb,0s)}
+/* Tarjetas de eventos: un brillo pasa cada tanto. El brillo es una franja angosta (--pb: hasta dónde llega, en anchos suyos) que se desliza y se
+   apaga en las orillas (v3.66): solo transform y opacity. Antes movía el fondo (background-position) y el teléfono repintaba en cada cuadro:
+   ese solo movimiento era casi todo el trabajo del tablero quieto. No animes fondos, sombras ni filtros de algo que nunca para */
+@keyframes pasaBrillo{0%,50%{transform:translateX(0);opacity:0}62%,76%{opacity:1}88%,100%{transform:translateX(var(--pb,210%));opacity:0}}
+.tarjeta::before{content:"";position:absolute;inset:5% auto 7% 6%;width:28%;pointer-events:none;
+  background:linear-gradient(105deg,transparent 18%,#ffffff8c 50%,transparent 82%);animation:pasaBrillo 5.5s ease-in-out infinite;animation-delay:var(--tb,0s)}
 #tarjMini::before{--tb:-1.8s}#tarjPase::before{--tb:-3.6s}#paqueteBtn::before{--tb:-.7s}
 .tarjeta.bloq::before{display:none}
 /* Botones redondos de arriba con «!»: saltan un poquito, como pidiendo que los toquen */

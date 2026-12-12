@@ -74,7 +74,7 @@
 #panel .vipOps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 -4px;text-align:center}
 #panel .vipOp{position:relative;display:flex;flex-direction:column;align-items:center;padding:22px 6px 12px;border-radius:18px;overflow:visible;isolation:isolate}
 #panel .vipOp::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(circle at 50% 30%,#fff5,#fff0 60%),radial-gradient(#fff3 1.5px,#0000 1.6px) 0 0/14px 14px}
-#panel .vipOp::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(105deg,#fff0 35%,#fff7 50%,#fff0 65%) -160% 0/250% 100% no-repeat;animation:vipBrillo 4.5s ease-in-out infinite}
+#panel .vipOp::after{content:'';position:absolute;inset:0;z-index:-1;right:auto;width:32%;background:linear-gradient(105deg,transparent 18%,#fff7 50%,transparent 82%);animation:pasaBrillo 4.5s ease-in-out infinite}
 #panel .vipOp.vip{background:linear-gradient(#ffbe54,#f08a2e);box-shadow:inset 0 0 0 3px #ffe7a6,0 0 0 2px #e07a1f,0 4px 0 #b3541a}
 #panel .vipOp.super{background:linear-gradient(#e65fd0,#a34fe0 45%,#6b36c4);box-shadow:inset 0 0 0 3px #f7c4ff,0 0 0 2px #8a3ad0,0 4px 0 #4b2390}
 #panel .vipOp.super::after{animation-delay:-2.2s}
@@ -107,14 +107,13 @@
 @keyframes vipFlota{0%,100%{translate:0 0}50%{translate:0 -6px}}
 #panel .vipCofre{animation-name:vipFlotaC}
 @keyframes vipFlotaC{0%,100%{translate:-50% 0}50%{translate:-50% -5px}}
-@keyframes vipBrillo{0%,55%{background-position:-160% 0}100%{background-position:260% 0}}
 @keyframes vipLate{from{scale:1}to{scale:1.08}}
 /* En el pase: la columna VIP también brilla de vez en cuando y la etiqueta VIP centellea */
 #panel .pCarta.vip{overflow:hidden}
-#panel .pCarta.vip::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,#fff0 35%,#fff9 50%,#fff0 65%) -160% 0/250% 100% no-repeat;animation:vipBrillo 5s ease-in-out infinite;pointer-events:none}
+#panel .pCarta.vip::after{content:'';position:absolute;inset:0 auto 0 0;width:32%;background:linear-gradient(105deg,transparent 18%,#fff9 50%,transparent 82%);animation:pasaBrillo 5s ease-in-out infinite;pointer-events:none}
 #panel .pFila:nth-child(2n) .pCarta.vip::after{animation-delay:-1.6s}#panel .pFila:nth-child(3n) .pCarta.vip::after{animation-delay:-3.1s}
 #panel .paseEtq.vip{overflow:hidden}
-#panel .paseEtq.vip::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#fffb 50%,#fff0 65%) -160% 0/250% 100% no-repeat;animation:vipBrillo 3.5s ease-in-out infinite;pointer-events:none}
+#panel .paseEtq.vip::after{content:'';position:absolute;inset:0 auto 0 0;width:32%;background:linear-gradient(105deg,transparent 18%,#fffb 50%,transparent 82%);animation:pasaBrillo 3.5s ease-in-out infinite;pointer-events:none}
 #panel .pFila.prox .pNum{animation:vipLate .9s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){#panel .vipRayos,#panel .vipCofre,#panel .vipVuela,#panel .vipOp::after,#panel .vipMarca,#panel .pCarta.vip::after,#panel .paseEtq.vip::after,#panel .pFila.prox .pNum{animation:none}}
 /* «¡Cobrar todo!» del pase, más bajito para dejarle sitio a la lista */

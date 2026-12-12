@@ -64,7 +64,7 @@ Lo que no tiene dibujo se ve con su emoji.
 - `bienvenida`: el primero, una sola vez;
 - `lista`: los demás.
 
-Cada paquete tiene `nombre`, su precio en `diamantes` o `monedas` (nunca dinero real), `valor` (lo que costaría suelto; de ahí sale el «-N %») y `trae` (energía, monedas, diamantes, `id` de un especial y `sobre` de cromos).
+Cada paquete tiene `nombre`, su precio en `diamantes` o `monedas` (nunca dinero real) y `trae` (energía, monedas, diamantes, `id` de un especial y `sobre` de cromos). El «-N %» sale solo de los precios de la tienda (`valorSuelto()`), así la rebaja siempre es de verdad.
 
 ### Los íconos de los botones y avisos
 Son `imagenes/icono_<nombre>` (martillo, mano, ladrillos, sofá, escoba, papelera, gota, llave, candado, nube, lápiz…). La lista con su emoji de respaldo está en `ICONOS`, en `js/base.js`. Para cambiar uno, reemplaza su dibujo (mismo nombre) y corre `python herramientas/dibujos.py`. Para uno nuevo: agrégalo a `ICONOS` y úsalo con `icono('nombre')` (en un texto, `iconoT('nombre')`).
@@ -97,7 +97,7 @@ La lista con caras y los pasos para sumar a uno están en `taller/personajes/PEN
 
 ### Muebles, precios y tareas de la cafetería
 La cafetería se construye (v2.68). Todo está en `config.js`:
-- `MUEBLES`: nombre, `precio`, `encanto` ✨, tamaño (`tam`) y alto de cada mueble. Todos llevan `foto`: se ven con su imagen 3D y sus 3 colores salen de esa pieza 3D (desde v2.75 ya no hay muebles dibujados con código).
+- `MUEBLES`: nombre, `precio`, `encanto` ✨, tamaño (`tam`) y alto de cada mueble. El precio que se ve en el juego sale de ese `precio` y de la regla que está debajo de `NIVEL_MUEBLE` (v3.66): lo básico queda igual, lo demás cuesta 2,5 veces y los que se abren por nivel, de 3 a 7. Todos llevan `foto`: se ven con su imagen 3D y sus 3 colores salen de esa pieza 3D (desde v2.75 ya no hay muebles dibujados con código).
 - Muebles 3D nuevos: se hacen en Blender en `taller/muebles_3d` (en la PC). Después corre `python herramientas/muebles3d.py` (pasa al juego solo las piezas que usa algún mueble y arma `muebles3d.js`): primero ponle al mueble `foto: '<pieza>'` en `MUEBLES` y después corre el script.
 - Mundo de playa (v2.88): palmas, gaviotas, mariposas, flores silvestres y cositas de playa también salen de Blender (`taller/muebles_3d/mundo_3d.py`, medidas en `salida/mundo.json`); el mismo `muebles3d.py` las pasa todas. El mar y la arena son texturas (`imagenes/mar.webp`, `arena.webp`, 512 px hechas a 2×, copiadas tal cual como la grama). Dónde va cada cosa: `PALMAS`, `FLORES`, `COSITAS`, `PARADAS`, `VUELAN` y `MARIPOSAS` en `js/cafeteria.js`.
 - `CATEGORIAS`: las tarjetas del catálogo de Muebles, en orden (nombre, el mueble que sale en la tarjeta (`muestra`) y la lista `ids`). **Un mueble nuevo va en la lista de su categoría**; si no está en ninguna, sale en Decoración. Para una categoría nueva, agrega una fila.
@@ -127,12 +127,15 @@ Cada comida de un pedido sale de una cadena distinta, así nunca se repite.
 
 ### Hacer el juego más fácil o más difícil
 En `config.js`:
-- `DIFICULTAD` dice cuánta energía cuesta un pedido **fácil**, **normal** o **reto** según el nivel. Súbelos para que sea más difícil y bájalos para que sea más fácil. El reto no debería pasar de la mitad de la barra llena.
+- `DIFICULTAD` dice cuánta energía cuesta un pedido **fácil**, **normal** o **reto** según el nivel. Súbelos para que sea más difícil y bájalos para que sea más fácil. `TOPE_PEDIDO` es lo máximo que puede costar uno (hasta tres cuartos de la barra en los niveles altos).
 - `MEZCLA` dice cuántos de cada tipo salen. Siempre hay al menos un pedido fácil en la fila.
 - `PROPINA_PROB` es qué tan seguido llega una propina sorpresa al servir (0.12 = 12 %).
 - `CARITAS_POR_NIVEL` dice cuántas caritas pide cada nivel. Hoy está pensado para llegar al nivel 40 en unos 3 meses jugando varias veces al día. Súbelo para que se avance más lento y bájalo para que vaya más rápido.
 
-Las pruebas avisan si un pedido llega a costar más de la mitad de la barra.
+- `MONEDAS_COMIDA` y `DIAMANTES_COMIDA` dicen cuánto paga cada comida según su nivel.
+- `PASE_COSTO` es cuánta experiencia pide cada premio del pase y `SEMANA_CRECE` por cuánto se multiplican los retos de la semana, según el nivel.
+
+**Antes de publicar un cambio de números, corre `node herramientas/simular.js`.** Saca una tabla por nivel: pedidos, energía regalada, monedas y diamantes al día, y cuántos días duran el pase, la semana y cada nivel. Si algo se sale de lo sano (`META`, en ese archivo) lo dice y termina en error; las pruebas también lo revisan. Con `--detalle` dice de dónde sale cada cosa.
 
 ### Cambiar precios de la tienda
 En `config.js` → `TIENDA`: `monedas` o `diamantes` es el precio y `porDia` es cuántas veces se puede comprar al día.
@@ -144,7 +147,7 @@ En `config.js`:
 - `SEGUNDOS_POR_ENERGIA` es cada cuánto se recarga.
 - `PRECIO_ENERGIA` es su precio.
 
-Las burbujas de energía del tablero dan 10, 25, 60 y 150: no se cambian.
+Las burbujas de energía del tablero dan 5, 12, 30 y 75.
 
 ### La perrita
 Todo lo de la perrita está en `MASCOTA`, en `config.js`:

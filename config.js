@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.65 · 12 dic 2026';
+const VERSION = '3.66 · 12 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -103,6 +103,10 @@ const PEDIDOS_POR_NIVEL = [
   { desde: 23, cant: [2, 3, 3],    min: 5, max: 8 },
   { desde: 28, cant: [2, 3, 3],    min: 5, max: 9 },
 ];
+// Monedas que paga cada comida según su nivel (v3.66: las altas pagaban tanto que en un día se compraba todo el catálogo)
+const MONEDAS_COMIDA = l => 1.8 * Math.pow(l, 1.75);
+// Diamantes que paga cada comida: solo las de nivel 8 en adelante (v3.66; antes desde la 6). El reto y la prisa dan además los suyos
+const DIAMANTES_COMIDA = l => l >= 8 ? l - 6 : 0;
 // Pedido especial: desde este nivel, 1 de cada 4 clientes pide algo más alto de lo normal y paga diamantes
 const ESPECIAL_DESDE = 6;
 // ---------- Dificultad: que no sea ni muy fácil ni imposible ----------
@@ -110,18 +114,24 @@ const ESPECIAL_DESDE = 6;
 //   fácil  = victoria rápida (siempre hay al menos uno en la fila)
 //   normal = lo de todos los días
 //   reto   = cuesta más, su bandeja brilla y paga 1 💎 y 25 % más monedas (desde ESPECIAL_DESDE)
-// Rangos de energía por pedido según el nivel de la jugadora. El reto nunca pasa de la mitad de la barra llena.
+// Rangos de energía por pedido según el nivel de la jugadora. Ningún pedido pasa de TOPE_PEDIDO (v3.66: crece hasta tres cuartos de la barra;
+// antes era siempre la mitad, todo era igual del 18 al 50 y las comidas de nivel 8 no las pedía nadie)
 const DIFICULTAD = [
   { desde: 1,  facil: [2, 5],  normal: [4, 10],  reto: [9, 16] },
   { desde: 5,  facil: [3, 8],  normal: [8, 18],  reto: [16, 28] },
   { desde: 10, facil: [5, 12], normal: [12, 26], reto: [24, 40] },
-  { desde: 18, facil: [6, 15], normal: [15, 32], reto: [30, 50] },
+  { desde: 14, facil: [6, 14], normal: [14, 30], reto: [28, 50] },
+  { desde: 18, facil: [7, 17], normal: [17, 36], reto: [34, 60] },
+  { desde: 25, facil: [8, 19], normal: [19, 40], reto: [40, 66] },
+  { desde: 32, facil: [9, 21], normal: [21, 44], reto: [45, 72] },
+  { desde: 40, facil: [10, 23], normal: [23, 48], reto: [50, 75] },
 ];
+const TOPE_PEDIDO = nv => nv < 18 ? 50 : nv < 32 ? 65 : 75;
 const MEZCLA = { facil: 30, normal: 55, reto: 15 };  // de cada 100 pedidos nuevos, cuántos de cada tipo
 // Cuánto rinde un toque al generador (en piezas de nivel 1): crece con el nivel porque los generadores crecen
 const RINDE_TOQUE = nv => Math.min(2.2, 1 + nv * 0.07);
-// Propina sorpresa: de vez en cuando, al servir, el cliente deja algo extra (monedas, energía o un diamante)
-const PROPINA_PROB = 0.08;
+// Propina sorpresa: de vez en cuando, al servir, el cliente deja algo extra (otra vez sus monedas, PROPINA_ENERGIA o un diamante)
+const PROPINA_PROB = 0.08, PROPINA_ENERGIA = 'energia_1';
 // Ritmo del juego: experiencia que pide cada nivel para pasar al siguiente (se gana sirviendo pedidos y con las tareas).
 // Pensado para que, jugando varias veces al día, se llegue al nivel 10 en 1 o 2 días, al 20 en ~11,
 // al 30 en ~5 semanas y al 40 en ~3 meses (como en el juego que le gusta a Majo). Súbelo para que sea más lento.
@@ -140,7 +150,7 @@ const TURBO_DESDE = 10, TURBO4_DESDE = 13, TURBOS = [1, 2, 4];
 const INVENTARIO_DESDE = 2, INV_GRATIS = 5, INV_MAX = 32;
 const INV_PRECIOS = [25, 28, 33, 40, 50, 65, 83, 113, 153, 210, 290, 403, 563, 790, 1108, 1563, 2200, 3105, 4385, 6175, 8755, 12375, 17495, 24735, 34975, 34975, 34975];
 // Hora feliz (se gana con el cofre de las metas del día y el 7.º día de la racha): cada pedido servido da energía extra
-const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 2;   // v3.42: antes 5 (el juego daba demasiada energía)
+const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 1;   // por cada cosa del pedido (v3.42: antes 5; hasta v3.65, 2)
 // Ronda de reseñas 😊 (desde RESENA_DESDE): algunos pedidos traen reseñas (la carita morada en sus premios). Se llenan en el botón de la carita.
 // Al llenar la ronda se cobra cuando quieras: trae cosas de lo que piden los clientes en ese momento (llegan a la caja de regalos).
 // Cada ronda pide 1 reseña más (de 6 a 12) y trae 1 cosa más (de 7 a 12). Cada 3.ª ronda es súper: si se llena a tiempo, trae 60 % más.
@@ -150,7 +160,7 @@ const RESENA_META = r => Math.min(12, 6 + r);
 const RESENA_PREMIO = r => Math.min(12, 7 + r);
 const RESENA_SUPER = { cada: 3, minutos: 120, extra: 1.6 };
 // Cliente con prisa ⏰ (desde PRISA_DESDE): a veces llega uno con reloj (uno a la vez). Paga más y trae 2 reseñas; si se acaba el tiempo, se va.
-const PRISA_DESDE = 11, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { monedas: 1.5, diamantes: 2, resenas: 2 };
+const PRISA_DESDE = 11, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { monedas: 1.5, diamantes: 1, resenas: 2 };
 // Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar. Una sola serie (los flotadores) en 4 fases:
 // cada fase pide un flotador más alto (llave); lo que sobra pasa a la reserva 🎒 de la fase siguiente.
 const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, MINI_COMPRA = { gotas: 10, diamantes: 3 };
@@ -161,23 +171,24 @@ const MINI_MULTI = [1, 2, 4, 8];
 const GOTAS_PEDIDO = { facil: 1, normal: 2, reto: 3 };
 // Cada fase: llave = nivel del flotador que la abre; en la arena salen sus cosas propias (extra); atrapadas = niveles de las piezas medio enterradas
 const MINI_FASES = [
-  { llave: 4, gen: 'acuatico_4', extra: [],                                   atrapadas: [1, 2, 2],    premio: { energia: 15, monedas: 40 } },
-  { llave: 5, gen: 'acuatico_5', extra: ['moneda_1', 'moneda_1', 'moneda_2'], atrapadas: [2, 3, 3],    premio: { diamantes: 3, gotas: 10, id: 'cofre_sencillo' } },
-  { llave: 6, gen: 'acuatico_6', extra: ['energia_1', 'energia_1', 'cofre_1'], atrapadas: [3, 3, 4],   premio: { energia: 30, diamantes: 3 } },
-  { llave: 8, gen: 'acuatico_7', extra: ['diamante_1', 'diamante_1', 'gema_arcoiris'], atrapadas: [4, 5, 5, 6], premio: { id: 'cofre_girasol', diamantes: 8, feliz: true } },
+  { llave: 4, gen: 'acuatico_4', extra: [],                                   atrapadas: [1, 2, 2],    premio: { energia: 10, monedas: 40 } },
+  { llave: 5, gen: 'acuatico_5', extra: ['moneda_1', 'moneda_1', 'moneda_2'], atrapadas: [2, 3, 3],    premio: { diamantes: 2, gotas: 10, id: 'cofre_sencillo' } },
+  { llave: 6, gen: 'acuatico_6', extra: ['energia_1', 'energia_1', 'cofre_1'], atrapadas: [3, 3, 4],   premio: { energia: 15, diamantes: 2 } },
+  { llave: 8, gen: 'acuatico_7', extra: ['diamante_1', 'diamante_1', 'gema_arcoiris'], atrapadas: [4, 5, 5, 6], premio: { id: 'cofre_lazo', diamantes: 6, feliz: true } },
 ];
 // Segunda colección: las conchas. Al unir un flotador de nivel 3 o más, a veces sale una concha; se unen hasta la Concha con perla.
 // MINI_CONCHAS = qué concha es cada paso (de las 12 de la cadena se usan 6)
-const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { diamantes: 10, id: 'cofre_dorado' };
+const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { diamantes: 5, id: 'cofre_dorado' };
 // Libro: cada cosa nueva que descubres se cobra una vez
-const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 10 * k } : { energia: Math.ceil((k + 1) / 2) };
-// Pase de temporada: dura PASE_DIAS; cada PASE_COSTO de experiencia abren el premio siguiente
-const PASE_DIAS = 14, PASE_COSTO = 25;
+const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 10 * k } : { energia: Math.ceil(k / 3) };
+// Pase de temporada: dura PASE_DIAS; cada tanta experiencia (PASE_COSTO según el nivel con que empieza la temporada) abre el premio siguiente.
+// v3.66: antes eran 25 siempre y en el nivel 17 se llenaba en 3 días; ahora dura casi toda la temporada. Una empezada antes sigue con 25 (PASE_ANTES)
+const PASE_DIAS = 14, PASE_COSTO = nv => Math.min(100, 30 + 5 * nv), PASE_ANTES = 25;
 const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
   if (n === 30) return { id: 'cofre_girasol', diamantes: 10, feliz: true };
-  if (n % 10 === 0) return { id: 'cofre_dorado', diamantes: 5, feliz: true };
-  if (n % 5 === 0) return { id: n < 15 ? 'cofre_sencillo' : 'cofre_lazo', diamantes: 3 };
-  return [{ energia: 5 + n }, { monedas: 20 + n * 5 }, { gotas: 5 + Math.floor(n / 4) * 2 }, { diamantes: 1 + Math.floor(n / 10) }][(n - 1) % 4];
+  if (n % 10 === 0) return { id: 'cofre_dorado', diamantes: 4, feliz: true };
+  if (n % 5 === 0) return { id: n < 15 ? 'cofre_sencillo' : 'cofre_lazo', diamantes: 2 };
+  return [{ energia: 4 + Math.ceil(n / 2) }, { monedas: 20 + n * 5 }, { gotas: 5 + Math.floor(n / 4) * 2 }, { diamantes: 1 + Math.floor(n / 20) }][(n - 1) % 4];
 });
 // Pase VIP (v3.54, pedido del dueño: «ir preparando todo para cuando tenga cosas de paga»): la segunda columna del pase, un premio
 // más grande en cada escalón. Todavía no se puede comprar (se ve con candado y «Desbloquear» avisa que llega pronto); cuando haya
@@ -191,17 +202,17 @@ const PASE_VIP = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
 // Metas del día: cada día salen 5 (servir y unir siempre, las otras 3 al azar); crecen con el nivel.
 // Cada meta cumplida se paga sola (v3.60: baja un letrerito y el premio vuela a su contador); con las 5 llegan el cofre y la hora feliz
 const METAS = {
-  servir:  { txt: n => `Sirve ${n} pedidos`,              pic: ['cafe_8', '☕'],          meta: nv => Math.min(12, 4 + Math.floor(nv / 3)),           premio: { energia: 5 } },
-  unir:    { txt: n => `Haz ${n} uniones`,                pic: ['boton_batidor', '🥄'],   meta: nv => Math.min(80, 20 + nv * 4),                      premio: { monedas: 25 } },
-  generar: { txt: n => `Genera ${n} cosas`,           pic: ['espresso_9', '☕'],       meta: nv => Math.min(120, 30 + nv * 3),                     premio: { energia: 5 } },
-  monedas: { txt: n => `Gana ${n} monedas en pedidos`, pic: ['icono_moneda', '🪙'],    meta: nv => Math.min(900, Math.round((40 + nv * 25) / 10) * 10), premio: { diamantes: 2 } },
-  caritas: { txt: n => `Gana ${n} de experiencia`,        pic: 'xp',    meta: nv => Math.min(150, 12 + nv * 4),                     premio: { energia: 5 } },
+  servir:  { txt: n => `Sirve ${n} pedidos`,              pic: ['cafe_8', '☕'],          meta: nv => Math.min(18, 4 + Math.floor(nv / 2)),           premio: { energia: 3 } },
+  unir:    { txt: n => `Haz ${n} uniones`,                pic: ['boton_batidor', '🥄'],   meta: nv => Math.min(150, 20 + nv * 5),                     premio: { monedas: 25 } },
+  generar: { txt: n => `Genera ${n} cosas`,           pic: ['espresso_9', '☕'],       meta: nv => Math.min(200, 30 + nv * 5),                     premio: { energia: 3 } },
+  monedas: { txt: n => `Gana ${n} monedas en pedidos`, pic: ['icono_moneda', '🪙'],    meta: nv => Math.min(1500, Math.round((40 + nv * 40) / 10) * 10), premio: { diamantes: 1 } },
+  caritas: { txt: n => `Gana ${n} de experiencia`,        pic: 'xp',    meta: nv => Math.min(220, 12 + nv * 6),                     premio: { energia: 3 } },
   cofres:  { txt: n => `Abre ${n} cofres`,                pic: ['cofre_sencillo', '🧰'],  meta: () => 2,                                              premio: { monedas: 30 } },
 };
 const METAS_FIJAS = ['servir', 'unir'];
 const COFRE_METAS = { id: 'cofre_dorado', feliz: true };
 // Regalo por entrar cada día seguido (después del 7.º vuelve a empezar; si falta un día, vuelve al 1.º)
-const RACHA = [{ energia: 10 }, { monedas: 50 }, { id: 'caja_elige' }, { diamantes: 3 }, { id: 'regalo_2' }, { energia: 30 }, { id: 'cofre_girasol', diamantes: 5, feliz: true }];
+const RACHA = [{ energia: 10 }, { monedas: 50 }, { id: 'caja_elige' }, { diamantes: 2 }, { id: 'regalo_2' }, { energia: 20 }, { id: 'cofre_girasol', diamantes: 3, feliz: true }];
 // Cajas por los días que ha entrado en total, aunque falte alguno (v3.60; S.logros.dias). Después de la última vuelve a empezar.
 // pic: el dibujo de la caja; cada una trae una sola cosa (al abrirse ocupa el sitio de la caja)
 const DIAS_TOTAL = [
@@ -241,15 +252,15 @@ const ESPECIALES = {
   diamante_2: { nombre: 'Par de diamantes',    emo: '💎', diamantes: 2, une: 'diamante_3' },
   diamante_3: { nombre: 'Puñado de diamantes', emo: '💎', diamantes: 5 },
   // Cofres que sueltan sus cosas toque a toque, sin gastar energía, hasta vaciarse (suelta.usos = cuántas cosas trae)
-  cofre_lazo:     { nombre: 'Cofre de lazo', emo: '🎀', suelta: { usos: 8, tabla: [{ id: 'diamante_1', p: 25 }, { id: 'diamante_2', p: 25 }, { id: 'energia_1', p: 25 }, { id: 'energia_2', p: 12.5 }, { id: 'energia_3', p: 12.5 }] } },
+  cofre_lazo:     { nombre: 'Cofre de lazo', emo: '🎀', suelta: { usos: 8, tabla: [{ id: 'diamante_1', p: 25 }, { id: 'diamante_2', p: 17 }, { id: 'energia_1', p: 40 }, { id: 'energia_2', p: 14 }, { id: 'energia_3', p: 4 }] } },
   regalo_1:       { nombre: 'Cofre regalo', emo: '🎁', une: 'regalo_2', suelta: { usos: 4, tabla: [{ id: 'energia_1', p: 50 }, { id: 'moneda_1', p: 50 }] } },
-  regalo_2:       { nombre: 'Cofre regalo', emo: '🎁', une: 'regalo_3', suelta: { usos: 10, tabla: [{ id: 'energia_1', p: 20 }, { id: 'energia_2', p: 20 }, { id: 'moneda_1', p: 30 }, { id: 'moneda_2', p: 10 }, { id: 'diamante_1', p: 10 }, { id: 'diamante_2', p: 10 }] } },
+  regalo_2:       { nombre: 'Cofre regalo', emo: '🎁', une: 'regalo_3', suelta: { usos: 10, tabla: [{ id: 'energia_1', p: 25 }, { id: 'energia_2', p: 12 }, { id: 'moneda_1', p: 28 }, { id: 'moneda_2', p: 20 }, { id: 'diamante_1', p: 10 }, { id: 'diamante_2', p: 5 }] } },
   regalo_3:       { nombre: 'Cofre regalo', emo: '🎁', suelta: { usos: 15, tabla: [{ id: 'energia_1', p: 20.3 }, { id: 'energia_2', p: 20 }, { id: 'energia_3', p: 6.6 }, { id: 'moneda_1', p: 20 }, { id: 'moneda_2', p: 13.3 }, { id: 'moneda_3', p: 6.6 }, { id: 'diamante_2', p: 6.6 }, { id: 'diamante_3', p: 6.6 }] } },
-  cofre_girasol:  { nombre: 'Cofre girasol', emo: '🌻', suelta: { usos: 12, tabla: [{ id: 'diamante_1', p: 16.6 }, { id: 'diamante_2', p: 21.1 }, { id: 'diamante_3', p: 4.1 }, { id: 'energia_1', p: 20.8 }, { id: 'energia_2', p: 20.8 }, { id: 'energia_3', p: 26.6 }] } },
+  cofre_girasol:  { nombre: 'Cofre girasol', emo: '🌻', suelta: { usos: 12, tabla: [{ id: 'diamante_1', p: 20 }, { id: 'diamante_2', p: 13 }, { id: 'diamante_3', p: 3 }, { id: 'energia_1', p: 42 }, { id: 'energia_2', p: 20 }, { id: 'energia_3', p: 2 }] } },
   cofre_sencillo: { nombre: 'Cofre sencillo', emo: '🧰', suelta: { usos: 4, tabla: [{ id: 'moneda_1', p: 37.5 }, { id: 'moneda_2', p: 12.5 }, { id: 'energia_1', p: 37.5 }, { id: 'energia_2', p: 12.5 }] } },
   cofre_energia:  { nombre: 'Cofre de energía', emo: '⚡', suelta: { usos: 5, tabla: [{ id: 'energia_1', p: 40 }, { id: 'energia_2', p: 30 }, { id: 'energia_3', p: 20 }, { id: 'energia_4', p: 10 }] } },
   // Cofre dorado: al tocarlo muestra lo que trae; al abrirlo da energía, monedas y diamantes de una vez
-  cofre_dorado: { nombre: 'Cofre dorado', emo: '🧰', trae: { energia: 20, monedas: 30, diamantes: 6 } },
+  cofre_dorado: { nombre: 'Cofre dorado', emo: '🧰', trae: { energia: 10, monedas: 40, diamantes: 3 } },
 };
 // Los 3 premios de la Caja tú eliges: lo más alto que pidan los clientes (hasta el nivel `tope`), un objeto de otra cadena de nivel `niveles`
 // [desde, hasta] y una de las `ayudas`
@@ -431,9 +442,9 @@ const MASCOTA = {
   mimo: { sube: 5, energiaCada: 2, frote: 70 }, // felicidad por mimo; 1 ⚡ cada 2 mimos; px de dedo por mimo al frotar
   banio: { energia: 5, frote: 1600, feliz: 8 }, // bañarla: energía, px de dedo para dejarla limpia y felicidad que sube
   regalo: { horas: 4, premios: [                // con la felicidad al tope deja uno (cada 4 h como mucho); sale uno al azar
-    { p: 40, premio: { monedas: 40 } }, { p: 30, premio: { energia: 8 } }, { p: 20, premio: { monedas: 80 } }, { p: 10, premio: { diamantes: 3 } }] },
+    { p: 40, premio: { monedas: 40 } }, { p: 30, premio: { energia: 5 } }, { p: 20, premio: { monedas: 80 } }, { p: 10, premio: { diamantes: 2 } }] },
   racha: { diaria: { monedas: 15 },             // cada día cuidado; y en los días de la lista, un premio más grande
-    metas: { 3: { diamantes: 5 }, 7: { diamantes: 10, energia: 15 }, 14: { diamantes: 20, monedas: 200 }, 30: { diamantes: 40, monedas: 500 } } },
+    metas: { 3: { diamantes: 3 }, 7: { diamantes: 6, energia: 10 }, 14: { diamantes: 12, monedas: 200 }, 30: { diamantes: 25, monedas: 500 } } },
   noche: [23, 6],                               // de 23:00 a 6:00 duerme (no se le hacen mimos ni se baña)
   juguete: { sube: 12, horas: 1 },              // jugar con un juguete sube la felicidad (cada juguete una vez por hora)
   tienda: {                                     // id: [nombre, emoji mientras no esté el dibujo, precio en monedas]; dibujos perro_ropa_<id>, perro_juguete_<id>, perro_<id>
@@ -486,10 +497,21 @@ const MUEBLES_NIVEL = {
   40: ['fuente', 'cuadro_grande', 'techito_tablas'],
 };
 const NIVEL_MUEBLE = Object.fromEntries(Object.entries(MUEBLES_NIVEL).flatMap(([nv, ids]) => ids.map(id => [id, +nv])));
+// Lo que cuesta cada mueble (v3.66: un día de pedidos pagaba el catálogo entero): su `precio` de arriba por esto. Lo básico (hasta 35, el mostrador y la cafetera) queda igual;
+// lo demás, el doble y medio, y los que se abren por nivel, de 3 a 7 veces (los últimos son los más caros).
+// `antes` = lo que costaba hasta v3.65: es lo que devuelve al venderlo quien ya lo tenía puesto (los comprados ahora guardan lo que costaron, `p`)
+for (const [id, m] of Object.entries(MUEBLES)) {
+  m.antes = m.precio;
+  m.precio = Math.round(m.precio * (NIVEL_MUEBLE[id] ? 3 + (NIVEL_MUEBLE[id] - 16) / 6 : m.precio <= 35 || id === 'mostrador' || id === 'cafetera' ? 1 : 2.5) / 5) * 5 || m.precio;
+}
 // Retos de la semana (v3.45, idea del juego original; diseño propio, js/retos.js): cada día de la semana (lunes = día 1) abre 5 retos.
 // Cada reto: [qué se cuenta, cuánto, puntos]. Lo que se cuenta es de toda la semana. Cada reto da sus puntos y el doble en monedas.
 // Qué se cuenta: 'dias' (días que entras), 'servir', 'unir', 'generar', 'monedas', 'caritas' (experiencia), 'cofres', 'resenas', 'tareas',
 // 'sobres' (sobres del álbum abiertos) y 'cromos' (cromos sacados, repetidos también)
+// v3.66: lo de jugar pide más según el nivel con que empezó la semana (S.semana.nv), para que la semana dure la semana: por cuánto se multiplica cada cosa.
+// Desde el 20 se sirven menos pedidos al día (cuestan más), por eso baja
+const SEMANA_CRECE = (t, nv) => t === 'unir' || t === 'generar' ? nv < 6 ? 1 : 3 : t === 'servir' || t === 'resenas' ? nv < 6 || nv >= 20 ? 1 : 1.4
+  : t === 'monedas' || t === 'caritas' ? Math.max(1, Math.min(5, nv / 4)) : 1;
 const SEMANA_DESDE = 3;
 const SEMANA_RETOS = [
   [['dias', 1, 10], ['servir', 8, 10], ['unir', 30, 10], ['generar', 50, 10], ['monedas', 200, 15]],
@@ -507,7 +529,7 @@ const SEMANA_TXT = { dias: n => n === 1 ? 'Entra al juego' : `Entra ${n} días`,
 // La barra de premios de la semana: con tantos puntos, este premio (el último es el grande)
 const SEMANA_PREMIOS = [
   { pts: 40, premio: { energia: 10 } }, { pts: 100, premio: { monedas: 100, sobre: 1 } }, { pts: 180, premio: { id: 'cofre_1', energia: 10 } },
-  { pts: 280, premio: { diamantes: 5, sobre: 1 } }, { pts: 380, premio: { id: 'tijeras', energia: 20 } }, { pts: 500, premio: { id: 'cofre_dorado', diamantes: 10, feliz: true } },
+  { pts: 280, premio: { diamantes: 3, sobre: 1 } }, { pts: 380, premio: { id: 'tijeras', energia: 15 } }, { pts: 500, premio: { id: 'cofre_dorado', diamantes: 8, feliz: true } },
 ];
 // Lo que dice Christian en la ventana cuando no hay nada para cobrar (si hay, avisa cuántos)
 const SEMANA_DICE = '¡Cada día te traigo retos nuevos!';
@@ -534,19 +556,20 @@ const TEMAS = [
 ];
 // Paquetes de oferta (v3.50, como las ofertas del juego original pero sin dinero real: se pagan con diamantes o monedas).
 // Sale uno a la vez: cada `cada` horas cambia (el mismo para todos en esa franja) y se compra una vez por franja. Al salir uno nuevo
-// se abre solo una vez. valor = lo que costaría suelto, en la misma moneda (de ahí sale la cinta «-N %»).
+// se abre solo una vez. valor = lo que costaría suelto, en la misma moneda (de ahí sale la cinta «-N %»): lo saca valorSuelto() de los precios de
+// la tienda (v3.66), así la rebaja siempre es de verdad.
 // bienvenida: uno grande una sola vez, desde su nivel, por `dura` horas. trae = un premio como los de siempre (energia, monedas,
 // diamantes, id de un especial, sobre de cromos)
 const PAQUETES = {
   desde: 4, cada: 8,
-  bienvenida: { nombre: 'Paquete de bienvenida', nivel: 4, dura: 48, diamantes: 15, valor: 60, trae: { energia: 60, monedas: 300, id: 'cofre_dorado', sobre: 2 } },
+  bienvenida: { nombre: 'Paquete de bienvenida', nivel: 4, dura: 48, diamantes: 12, trae: { energia: 60, monedas: 300, id: 'cofre_dorado', sobre: 2 } },
   lista: [
-    { nombre: 'Paquete de energía', diamantes: 12, valor: 30, trae: { energia: 100, id: 'tijeras' } },
-    { nombre: 'Bolsa de monedas', diamantes: 10, valor: 25, trae: { monedas: 600, energia: 20 } },
-    { nombre: 'Paquete de cofres', diamantes: 18, valor: 40, trae: { id: 'cofre_3', energia: 40, sobre: 1 } },
-    { nombre: 'Paquete del álbum', monedas: 900, valor: 2400, trae: { sobre: 3, energia: 15 } },
-    { nombre: 'Paquete de la merienda', monedas: 700, valor: 1800, trae: { energia: 50, id: 'cofre_2' } },
-    { nombre: 'Paquete de la suerte', diamantes: 14, valor: 35, trae: { id: 'gema_arcoiris', energia: 40, diamantes: 3 } },
+    { nombre: 'Paquete de energía', diamantes: 12, trae: { energia: 100, id: 'tijeras' } },
+    { nombre: 'Bolsa de monedas', diamantes: 8, trae: { monedas: 600, energia: 20 } },
+    { nombre: 'Paquete de cofres', diamantes: 16, trae: { id: 'cofre_3', energia: 40, sobre: 1 } },
+    { nombre: 'Paquete del álbum', monedas: 700, trae: { sobre: 3, energia: 15 } },
+    { nombre: 'Paquete de la merienda', monedas: 550, trae: { energia: 50, id: 'cofre_2' } },
+    { nombre: 'Paquete de la suerte', diamantes: 12, trae: { id: 'gema_arcoiris', energia: 40, diamantes: 3 } },
   ],
 };
 const ALBUM = {
@@ -684,7 +707,7 @@ const ENERGIA_MAX = 100;
 const SEGUNDOS_POR_ENERGIA = 120;
 // v3.42: la energía guardada de más (había quien tenía 700) se dejó una sola vez en este tope; después se puede pasar de 100 como siempre
 const ENERGIA_TOPE_V342 = 150;
-const PRECIO_ENERGIA = 20;         // la tienda vende 20 de energía (en monedas cuesta 40, y sube con cada compra del día)
+const PRECIO_ENERGIA = 20;         // la tienda vende 20 de energía (en monedas cuesta 50, y sube con cada compra del día)
 // Energía y diamantes que regala cada nivel nuevo (antes 50 y 3: sobraba mucho y el juego era muy fácil)
 const ENERGIA_POR_NIVEL = 8, DIAMANTES_POR_NIVEL = 2;   // v3.42: antes 15
 // Los generadores sueltan más de lo que piden los clientes en la fila: cada cadena pedida pesa esto (1 = parejo)
@@ -706,8 +729,8 @@ const GUIA = [
 const OFERTAS = { cant: 6, quedan: 5, rara: 4 };
 const TIENDA = [
   // La energía sube de precio con cada compra del mismo día; al día siguiente vuelve al primero
-  { energia: PRECIO_ENERGIA, monedas: PRECIO_ENERGIA, escalera: [40, 80, 150, 250, 400, 600] },
-  { energia: 120, diamantes: 5, escalera: [5, 10, 20, 40] },
+  { energia: PRECIO_ENERGIA, monedas: PRECIO_ENERGIA, escalera: [50, 100, 200, 400, 800, 1500] },
+  { energia: 100, diamantes: 10, escalera: [10, 20, 40, 80] },   // v3.66: antes 120 por 5 💎
   { id: 'caja_sorpresa', diamantes: 4 },
   { id: 'cofre_1', monedas: 300 },
   { id: 'cofre_2', diamantes: 8 },
@@ -718,8 +741,13 @@ const TIENDA = [
   // Uno gratis al día, el de energía una vez al día, y los dos grandes cuando quiera
   { id: 'cofre_sencillo', gratis: true, porDia: 1 },
   { id: 'cofre_energia', diamantes: 10, porDia: 1 },
-  { id: 'cofre_lazo', diamantes: 15 },
-  { id: 'cofre_girasol', diamantes: 25 },
+  { id: 'cofre_lazo', diamantes: 8 },
+  { id: 'cofre_girasol', diamantes: 14 },
   { id: 'caja_elige', diamantes: 6 },
 ];
+// Lo que vale suelto lo que trae un paquete, en diamantes: los precios de arriba (el primero del día), 60 monedas = 1 💎, un sobre = 5 💎
+const DORADO_VALE = 5, SOBRE_VALE = 5, MONEDAS_VALE = 60;
+const valorSuelto = t => (t.energia || 0) / 10 + (t.monedas || 0) / MONEDAS_VALE + (t.diamantes || 0) + (t.sobre || 0) * SOBRE_VALE
+  + (t.id === 'cofre_dorado' ? DORADO_VALE : t.id ? TIENDA.find(x => x.id === t.id && x.diamantes).diamantes : 0);
+for (const p of [PAQUETES.bienvenida, ...PAQUETES.lista]) p.valor = Math.round(valorSuelto(p.trae) * (p.monedas ? MONEDAS_VALE : 1));
 // ====================================================================================

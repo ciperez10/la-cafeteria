@@ -14,6 +14,7 @@ import math
 import random
 import re
 import socketserver
+import subprocess
 import sys
 import threading
 import time
@@ -58,6 +59,7 @@ def abrir(b, url, aparato=TELEFONO):
     try: pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=120000)   # el juego espera a tener todo (v3.58): con la PC ocupada puede tardar
     except SeAcabo: raise AssertionError(('el juego no abrió en 2 minutos', pg.evaluate("[document.querySelector('#carga .barraC b')?.textContent, typeof S, typeof FALTAN === 'undefined' ? '' : [...FALTAN].slice(0, 5)]"), 'no llegaron', sin_llegar[:8], pg.errores[:3], pg.malas[:5]))
     pg.evaluate('() => { cargarResto = async () => {}; }')   # v3.58: aquí no hace falta bajar los 670 dibujos del catálogo en cada prueba
+    pg.wait_for_function('() => !LUEGO.length && (pocoMovimiento.matches || VIVAS.size >= ELENCO.length)', timeout=60000)   # v3.66: las fotos vivas llegan con el juego ya abierto
     pg.evaluate('() => { PAQUETES.desde = 999; }')   # v3.50: que la oferta no se abra sola en medio de otra prueba (p_paquetes la prueba)
     pg.evaluate('() => OBRA.prueba.hora(12)')   # v3.40: la cafetería a mediodía (sin el tono de la tarde ni de la noche), salvo donde se prueba la noche
     pg.wait_for_timeout(300)
@@ -139,8 +141,15 @@ def p_carga(b, url):
         # Antes uno que fallaba se quedaba faltando hasta cerrar el juego (en el iPhone del dueño, el marco de Tesoros)
         c = b.new_context(service_workers='block', **TELEFONO); pg = c.new_page()
         pg.goto(dir_); pg.wait_for_function(abierto, timeout=60000)
-        faltan = [x for x in pg.evaluate("() => archivosDelJuego().map(u => decodeURI(new URL(u).pathname.slice(1)))") if x not in dados]
+        # v3.66: lo que en este nivel todavía no se usa (fotos vivas, la semana…) no se espera: llega enseguida, con el juego ya abierto
+        todos = "() => archivosDelJuego()FILTRO.map(u => decodeURI(new URL(u).pathname.slice(1)))"
+        faltan = [x for x in pg.evaluate(todos.replace('FILTRO', '.filter(u => !esLuego(u))')) if x not in dados]
         assert not faltan, f'abrió sin estos dibujos: {faltan[:8]}'
+        luego = pg.evaluate("() => archivosDelJuego().filter(esLuego).map(u => u.split('/').pop())")
+        assert 80 < len(luego) < 400 and 'mary_anim.webp' in luego and 'sem_cerrar.webp' in luego and not any(x.startswith(('cafe_', 'icono_', 'boton_', 'cuerpo_')) for x in luego), luego
+        pg.wait_for_function("() => !LUEGO.length && !FALTAN.size && VIVAS.size === ELENCO.length", timeout=60000)
+        faltan = [x for x in pg.evaluate(todos.replace('FILTRO', '')) if x not in dados]
+        assert not faltan and pg.evaluate("[...document.querySelectorAll('#clientes .cara img, #avatar img')].every(i => i.src.includes('_anim'))"), f'después de abrir no llegaron: {faltan[:8]}'
         assert pg.evaluate("[FALTAN.size, FALLAN.size, !!document.querySelector('#icoMoneda img')]") == [0, 0, True], 'abrió con dibujos que fallaron sin recuperar'
         assert pg.evaluate("OBRA.listo() && document.fonts.check('600 20px Fredoka')"), 'abrió con la cafetería a medio pintar'
         # Y si tuvo que abrir sin una pieza de los css, al llegar se pone sola en la ventana abierta
@@ -197,13 +206,13 @@ def p_pedidos(b, url):
       return { rep, vacios, max }; }""")
     assert r['rep'] == 0, f"{r['rep']} pedidos repiten comida"
     assert r['vacios'] == 0 and r['max'] <= 3, r
-    # Ni fácil ni imposible: ningún pedido cuesta más de la mitad de la barra de energía, y siempre hay uno fácil en la fila
+    # Ni fácil ni imposible: ningún pedido pasa de TOPE_PEDIDO (tres cuartos de la barra en los niveles altos, v3.66), y siempre hay uno fácil en la fila
     d = pg.evaluate("""() => { let caro = 0, sinFacil = 0;
-      for (let n = 1; n <= 30; n++) { S.nivel = n; S.pedidos = [null, null, null, null]; S.pedidos.forEach((_, k) => S.pedidos[k] = nuevoPedido());
+      for (let n = 1; n <= 50; n++) { S.nivel = n; S.pedidos = [null, null, null, null]; S.pedidos.forEach((_, k) => S.pedidos[k] = nuevoPedido());
         for (let i = 0; i < 200; i++) { const k = Math.floor(Math.random() * 4); S.pedidos[k] = null; S.pedidos[k] = nuevoPedido();  // uno se va y llega otro
-          caro = Math.max(caro, costoPedido(S.pedidos[k].items)); if (!S.pedidos.some(p => p.tipo === 'facil')) sinFacil++; } }
-      return { caro: Math.round(caro), sinFacil, mitad: ENERGIA_MAX / 2 }; }""")
-    assert d['caro'] <= d['mitad'] * 1.1, f"hay pedidos que cuestan {d['caro']} de energía (la barra llena es {d['mitad'] * 2})"
+          caro = Math.max(caro, costoPedido(S.pedidos[k].items) / TOPE_PEDIDO(n)); if (!S.pedidos.some(p => p.tipo === 'facil')) sinFacil++; } }
+      return { caro, sinFacil, tope: TOPE_PEDIDO(50) <= ENERGIA_MAX * .75 }; }""")
+    assert d['caro'] <= 1 and d['tope'], f"hay pedidos que cuestan más que su tope: {d}"
     assert d['sinFacil'] == 0, d
     # Ningún generador suelta energía, cajas sorpresa ni monedas (v2.83), solo comidas
     extras = pg.evaluate("() => Object.keys(GENERADORES).flatMap(id => tablaGenerador(id).filter(x => !x.c).map(x => id + ':' + x.id))")
@@ -400,7 +409,7 @@ def p_mini(b, url):
           return [p.scrollHeight - p.clientHeight <= 0, l.length, l.every(r => r.width > 30 && r.left > t.left && r.right < t.right), p.querySelectorAll('.mrBoyas .ya').length]; }""")
         assert r == [True, 3, True, 2], f'«Fase lista» en {an}x{al}: {r}'
     pg.click('.faseM .mrBoton', force=True); pg.wait_for_timeout(250)
-    assert pg.evaluate("[!!$('mTab'), document.querySelectorAll('.vuela.recurso').length, !!document.querySelector('.pill.asoma')]") == [True, 3, True], 'los premios de la fase no vuelan a su contador'
+    assert pg.evaluate("[!!$('mTab'), document.querySelectorAll('.vuela.recurso').length, !!document.querySelector('.pill.asoma')]") == [True, pg.evaluate('MINI_FASES[1].premio.diamantes'), True], 'los premios de la fase no vuelan a su contador'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1643,6 +1652,25 @@ def p_tipos(b, url):
 
 
 
+def p_economia(b, url):
+    """v3.66: los números del juego (herramientas/simular.js): energía, monedas y diamantes al día, y cuánto duran el pase y la semana.
+    Los muebles de antes devuelven lo que costaban y los de ahora lo que costaron; la semana pide según el nivel del lunes."""
+    r = subprocess.run(['node', 'herramientas/simular.js'], cwd=str(CARPETA), capture_output=True, text=True, encoding='utf-8')
+    assert r.returncode == 0, r.stderr or r.stdout
+    c, pg = abrir(b, url); pg.evaluate(CERRAR)
+    r = pg.evaluate("""() => { guardar = () => {}; const W = { c: {}, hechos: [] }, sube = [0, 1, 2, 3, 4, 5, 6].every(d => SEMANA_RETOS[d].every(([t, m], k) => retoDe(W, d, k)[1] === m && retoDe({ ...W, nv: 17 }, d, k)[1] >= m));
+      S.semana = null; S.nivel = 17; semanaActual(); return { sube, nv: S.semana.nv, pide: [retoDe(S.semana, 6, 3)[1], retoDe(S.semana, 6, 0)[1]],
+        rebajas: [PAQUETES.bienvenida, ...PAQUETES.lista].map(rebajaPaq), muebles: Object.values(MUEBLES).every(m => m.precio >= m.antes && m.antes > 0), basicos: ['silla', 'mesa', 'caja'].map(x => MUEBLES[x].precio - MUEBLES[x].antes) }; }""")
+    assert r['sube'] and r['nv'] == 17 and r['pide'] == [140, 7] and r['muebles'] and r['basicos'] == [0, 0, 0], r
+    assert all(20 <= x <= 55 for x in r['rebajas']), r
+    # Vender: el de antes (sin p) devuelve su precio viejo; el comprado ahora, lo que costó
+    r = pg.evaluate("""() => { const E = S.obra, o = MUEBLES.sofa; E.cosas.push({ n: 9001, id: 'sofa', u: 40, v: 40, g: 0, e: 0 }, { n: 9002, id: 'sofa', u: 44, v: 40, g: 0, e: 0, p: o.precio }); OBRA.prueba.rehacer();
+      const m = S.monedas; OBRA.prueba.vender(9001); const a = S.monedas - m; OBRA.prueba.vender(9002); return [a === o.antes, S.monedas - m - a === o.precio, o.precio > o.antes]; }""")
+    assert r == [True, True, True], r
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_dificultad(b, url):
     """v3.42: más reto. La energía se recarga 1 cada 2 minutos y las burbujas dan la mitad; quien tenía más de 150 guardada queda en 150
     una sola vez (formato 10). Y en Tesoros y la cocina el tablero no salta al levantar una pieza (antes la clase chocaba con Tareas)."""
@@ -1681,9 +1709,9 @@ def p_retos(b, url):
       return [h.regNv, h.formato === FORMATO_PARTIDA, FORMATO_PARTIDA >= 11]; }""")
     assert r == [0, True, True], r
     # Retos de la semana: lo que se cuenta en las metas cuenta también aquí; se cobra el reto y luego un premio de la barra
-    r = pg.evaluate("""() => { S.nivel = 10; S.semana = null; S.monedas = 0; contar('servir', 8); const W = semanaActual();
+    r = pg.evaluate("""() => { S.nivel = 10; S.semana = null; S.monedas = 0; contar('servir', 12); const W = semanaActual();
       const listos = retosListos(); abrirSemana(0); return [W.c.servir, W.c.dias, listos >= 2, !!$('panel').querySelector('[data-sr="1"]')]; }""")
-    assert r == [8, 1, True, True], r
+    assert r == [12, 1, True, True], r
     pg.click('#panel [data-sr="1"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.semana.pts, S.monedas, S.semana.hechos.includes(1), $('panel').scrollHeight - $('panel').clientHeight, document.querySelectorAll('#panel .sDia.cerrado').length, diaSemana()]")
     assert r[:3] == [10, 20, True], r
@@ -1950,7 +1978,7 @@ def p_pase(b, url):
     for vista in (TELEFONO, IPAD):
         c, pg = abrir(b, url, vista)
         pg.evaluate(CERRAR); pg.wait_for_timeout(300)
-        r = pg.evaluate("""async () => { guardar = () => {}; const P = paseActual(); P.pts = 3 * PASE_COSTO + 5; P.cob = [1];
+        r = pg.evaluate("""async () => { guardar = () => {}; const P = paseActual(); const nueva = [P.pts === P.costo, P.costo === PASE_COSTO(S.nivel), costoPase({ pts: 9 }) === 25]; P.pts = 3 * P.costo + 5; P.cob = [1];
           abrirPase(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
           const p = $('panel'), filas = p.querySelectorAll('.pFila');
           const a = [filas.length, p.querySelectorAll('.pCarta.vip').length, p.querySelectorAll('.pCarta.gratis.listo').length, p.querySelectorAll('.pFila.alc').length, p.scrollHeight - p.clientHeight <= 2];
@@ -1959,8 +1987,8 @@ def p_pase(b, url):
           p.querySelector('[data-pasevip]').click(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
           const c2 = [p.querySelectorAll('.vipOp').length, p.scrollHeight - p.clientHeight <= 2];
           p.querySelector('[data-pasevolver]').click();
-          return [a, b2, c2, !!p.querySelector('.paseLista')]; }""")
-        assert r == [[30, 30, 2, 3, True], ['1,2', 20 + 2 * 5], [2, True], True], r
+          return [a, b2, c2, !!p.querySelector('.paseLista'), nueva]; }""")
+        assert r == [[30, 30, 2, 3, True], ['1,2', 20 + 2 * 5], [2, True], True, [True, True, True]], r   # v3.66: el costo sale del nivel y el primer premio ya viene ganado
         c.close()
 
 
@@ -1979,13 +2007,13 @@ def p_paquetes(b, url):
     assert r == [True, 'bienvenida', False], r
     # Botón redondo con la rebaja y el reloj; anuncio en la tienda
     r = pg.evaluate("() => { pintarRetos(); abrirTienda('ofertas'); return [$('paqueteBtn').hidden, $('paqueteBtnR').textContent, !!$('panel').querySelector('.pqAnuncio')]; }")
-    assert r == [False, '-75%', True], r
+    assert r == [False, f"-{pg.evaluate('rebajaPaq(PAQUETES.bienvenida)')}%", True], r
     # Sin diamantes no se compra; con diamantes llega todo
     r = pg.evaluate("""() => { S.diamantes = 3; abrirPaquete(); $('panel').querySelector('[data-pq]').click(); const no = [S.diamantes, S.paq.bienvB];
       S.diamantes = 20; S.energia = 10; S.monedas = 0; S.regalos = []; S.album = albumNuevo(); abrirPaquete();
       const cabe = $('panel').scrollHeight - $('panel').clientHeight <= 2; $('panel').querySelector('[data-pq]').click();
       return [no, S.diamantes, S.energia, S.monedas, S.regalos.map(x => x.id).join(), S.album.sobres, S.paq.bienvB, cabe]; }""")
-    assert r == [[3, False], 5, 70, 300, 'cofre_dorado', 2, True, True], r
+    assert r == [[3, False], 8, 70, 300, 'cofre_dorado', 2, True, True], r
     # Después, el de la franja: uno por franja y el botón se va al comprarlo
     r = pg.evaluate("""() => { const A = paqueteAhora(); const p = A.p; S.diamantes = 99; S.monedas = 9999; abrirPaquete(); $('panel').querySelector('[data-pq]').click();
       pintarRetos(); return [A.clave.startsWith('f'), paqueteAhora().comprado, $('paqueteBtn').hidden]; }""")
@@ -2053,10 +2081,10 @@ def p_revision(b, url):
     assert all(r.values()), r
     # Lo ganado sin cobrar se paga al terminar el pase y la semana (y lo cobrado no se paga otra vez)
     r = pg.evaluate("""async () => { S.monedas = 0; S.diamantes = 0; S.energia = 0; S.gotas = 0; window.letreros = []; letreroLogro = (t, p, ti) => letreros.push([ti, p]);
-        S.pase = { t: 'viejo', pts: PASE_COSTO * 4, cob: [1] }; paseActual(); const pase = [S.monedas, S.energia, S.diamantes, S.gotas];
+        S.pase = { t: 'viejo', pts: PASE_ANTES * 4, cob: [1] }; paseActual(); const pase = [S.monedas, S.energia, S.diamantes, S.gotas];
         const [t, m, pts] = SEMANA_RETOS[0][0]; S.monedas = 0; S.energia = 0;
         S.semana = { id: 'vieja', c: { [t]: m }, hechos: [], pts: 40 - pts, cob: [], hoy: '' }; semanaActual(); const sem = [S.monedas, S.energia];
-        await new Promise(r => setTimeout(r, 1700)); return { pase, sem, pts, n: letreros.length, paseNuevo: S.pase.pts, semNueva: S.semana.pts }; }""")
+        await new Promise(r => setTimeout(r, 1700)); return { pase, sem, pts, n: letreros.length, paseNuevo: S.pase.pts - S.pase.costo, semNueva: S.semana.pts }; }""")
     otros = [k for k in (r['sem'][0] - r['pts'] * 2,) if k < 0]
     assert r['pase'] == [pg.evaluate('PASE[1].monedas'), 0, pg.evaluate('PASE[3].diamantes'), pg.evaluate('PASE[2].gotas')] and not otros and r['sem'][1] >= 10 and r['n'] == 2 and r['paseNuevo'] == r['semNueva'] == 0, r
     # Los números de los premios van debajo del dibujo, nunca encima (el dueño), y el dibujo no se sale de su cuadrito
@@ -2081,6 +2109,7 @@ def p_revision(b, url):
 
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
+    ('Los números del juego: cuánto da al día y cuánto dura cada cosa', p_economia),
     ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
     ('Retos de la semana, concurso (ranking por nivel) y botones de la cafetería', p_retos),
     ('La ventana de Retos de la semana: cabe en todas las pantallas y movimiento reducido', p_semana),

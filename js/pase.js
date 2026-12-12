@@ -1,14 +1,16 @@
 // La Cafetería · pase de temporada.
-// ---------- Pase de temporada: cada PASE_COSTO de experiencia abren un premio ----------
+// ---------- Pase de temporada: cada tanta experiencia (costoPase()) abre un premio ----------
+// El costo se fija al empezar la temporada (S.pase.costo, PASE_COSTO en config.js) y trae el primer premio ya ganado, para arrancar con ventaja
+const costoPase = (P = paseActual()) => P.costo || PASE_ANTES;
 function paseActual() {
   const p = periodo(PASE_DIAS);
   if (!S.pase || S.pase.t !== p.id) {
-    const antes = S.pase; S.pase = { t: p.id, pts: 0, cob: [] };
-    if (antes) pagarOlvidados(PASE.filter((_, k) => k < Math.floor(antes.pts / PASE_COSTO) && !antes.cob.includes(k + 1)), '¡Terminó el pase!', icono('ticket'));
+    const antes = S.pase; const costo = PASE_COSTO(S.nivel); S.pase = { t: p.id, pts: costo, cob: [], costo };
+    if (antes) pagarOlvidados(PASE.filter((_, k) => k < Math.floor(antes.pts / costoPase(antes)) && !antes.cob.includes(k + 1)), '¡Terminó el pase!', icono('ticket'));
   }
   return S.pase;
 }
-const escalonPase = () => Math.min(PASE.length, Math.floor(paseActual().pts / PASE_COSTO));
+const escalonPase = () => Math.min(PASE.length, Math.floor(paseActual().pts / costoPase()));
 const porCobrarPase = () => { const P = paseActual(), e = escalonPase(); return Array.from({ length: e }, (_, k) => k + 1).filter(k => !P.cob.includes(k)); };
 function sumarPase(x) {
   const antes = escalonPase(); paseActual().pts += x;
@@ -19,7 +21,7 @@ function sumarPase(x) {
 // reloj y las dos etiquetas; abajo, cuánto falta para el próximo. La lista se desliza y se mide para que la ventana quepa (encajarPase)
 function abrirPase() {
   const P = paseActual(), e = escalonPase(), p = periodo(PASE_DIAS), cob = porCobrarPase();
-  const en = P.pts - e * PASE_COSTO, pct = e >= PASE.length ? 100 : Math.round(100 * en / PASE_COSTO);
+  const c = costoPase(), en = P.pts - e * c, pct = e >= PASE.length ? 100 : Math.round(100 * en / c);
   const regsDe = r => { const l = picsPremio(r); return `<div class="pRegs${l.length > 2 ? ' muchos' : ''}">${l.map(([h, q]) => `<span>${h}${q ? `<small>${q}</small>` : ''}</span>`).join('')}</div>`; };
   const filas = PASE.map((r, k) => {
     const n = k + 1, listo = n <= e, hecho = P.cob.includes(n);
@@ -30,14 +32,14 @@ function abrirPase() {
     return `<div class="pFila${listo ? ' alc' : ''}${n === e + 1 ? ' prox' : ''}${n % 10 === 0 ? ' grande' : ''}" data-n="${n}">${gratis}<span class="pNum">${estrellaSVG}<b>${n}</b></span>${vip}</div>`;
   }).join('');
   const arte = archivoDe('arte_pase');
-  const prox = e >= PASE.length ? '¡Completaste el pase!' : `<span class="barraR"><i style="width:${pct}%"></i><b>${en}/${PASE_COSTO}</b></span><span class="pNum chico">${estrellaSVG}<b>${e + 1}</b></span>`;
+  const prox = e >= PASE.length ? '¡Completaste el pase!' : `<span class="barraR"><i style="width:${pct}%"></i><b>${en}/${c}</b></span><span class="pNum chico">${estrellaSVG}<b>${e + 1}</b></span>`;
   $('panel').innerHTML = `<div class="caja paseV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('pase', 'Pase de temporada')}
     <div class="paseCab">${arte ? `<img src="${arte}" alt="">` : ''}<span class="paseReloj">${icono('cronometro')}${tiempoCorto(p.fin - Date.now())}</span>
       <span class="paseEtq gratis">Gratis</span><span class="paseEtq vip">VIP<button data-pasevip="0">Desbloquear</button></span></div>
     ${cob.length > 1 ? `<button class="ajuste" data-pasetodo="1">¡Cobrar todo! (${cob.length})</button>` : ''}
     <div class="paseLista">${filas}</div>
     <div class="paseProx">${xpIco()}${prox}</div>
-    <div class="nota">Cada ${PASE_COSTO} ${xpT()} de experiencia abre un premio</div></div>`;
+    <div class="nota">Cada ${c} ${xpT()} de experiencia abre un premio</div></div>`;
   $('panel').classList.add('ver');
   encajarPase();
   requestAnimationFrame(encajarPase);   // otra vez cuando el cartel ya tomó su medida (encajarTitulo)

@@ -15,24 +15,47 @@ function archivosDelJuego() {
   ids.push(...Object.keys(TEMA_PIEZAS).map(archivoDe));
   return [...new Set([...ids.map(abs), ...css, ...[...document.images].map(i => i.currentSrc || i.src).filter(Boolean)])];
 }
-// Baja todos los archivos (6 a la vez) y avisa cuántos van. Quedan guardados: después el juego no espera a ningún dibujo y sirve sin internet.
+// Baja los archivos (12 a la vez) y avisa cuántos van. Quedan guardados: después el juego no espera a ningún dibujo y sirve sin internet.
 // v3.58 (el dueño: «que el juego no se abra hasta que esté cargado»): ya no hay un máximo de tiempo y un dibujo que falla vuelve a la cola hasta que
 // llega. Solo si en 20 s no llega NADA (se cayó internet) sigue con lo que hay, para no dejarla afuera; lo que falte queda en FALTAN y lo trae completar()
 const FALTAN = new Set();
-function cargarTodo(alAvanzar) {
-  const cola = archivosDelJuego(), total = cola.length + 1, fallo = new Set();  // +1: la letra
+// Carga más ligera (v3.66): la primera vez no se espera por lo que en este nivel todavía no se usa. esLuego(u) dice cuáles son y LUEGO los guarda;
+// cargarLuego() los baja apenas abre el juego. Lo que ya está guardado en el aparato nunca se deja para luego: sale al instante
+const LUEGO = [];
+function esLuego(u) {
+  const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
+  return /_anim$/.test(id) && !/^perro_/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
+    || !S.mascota && /^(perro|croquetas)_|^fondo_cuarto/.test(id) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^(cartel|arte)_/.test(id) && nv <= 3;
+}
+// Los que ya tiene guardados este aparato (la copia de sw.js)
+const guardados = async () => { try { return navigator.serviceWorker?.controller ? new Set((await (await caches.open('cafeteria2')).keys()).map(r => r.url.split('?')[0])) : new Set(); } catch (e) { return new Set(); } };
+// Llegó una foto viva: con el juego ya abierto, quien la espera toma vida en el momento
+const yaViva = u => {
+  const m = /\/(\w+_anim)\.\w+$/.exec(u); if (!m || m[1].startsWith('perro_')) return;
+  VIVAS.add(m[1]); if (!$('carga') || $('carga').classList.contains('fuera')) { pintarAvatar(); dibujar(); }
+};
+async function cargarLuego() {
+  // Primero las fotos vivas de los que están en pantalla, después lo demás
+  const aqui = new Set([encargado(), ...S.pedidos.filter(Boolean).map(p => CLIENTES[p.q].id)].map(fotoViva)), peso = u => aqui.has(u.split('/').pop().replace(/\.\w+$/, '')) ? 0 : /_anim/.test(u) ? 1 : 2;
+  LUEGO.sort((a, b) => peso(a) - peso(b));
+  const sig = async () => { for (let u; (u = LUEGO.shift());) { if (await llega(u)) yaViva(u); else FALTAN.add(u); } };
+  await Promise.all([sig(), sig(), sig()]); completar();
+}
+async function cargarTodo(alAvanzar) {
+  const hay = await guardados(), todo = archivosDelJuego(), cola = todo.filter(u => hay.has(u) || !esLuego(u)), total = cola.length + 1, fallo = new Set();  // +1: la letra
+  LUEGO.push(...todo.filter(u => !cola.includes(u)));
   let listos = 0, ultimo = Date.now(), ya = false; cola.forEach(u => FALTAN.add(u));
   return new Promise(fin => {
     const acaba = () => { ya = true; clearInterval(vigila); fin(); }, vigila = setInterval(() => { if (Date.now() - ultimo > 20000) acaba(); }, 1000);
     const uno = () => { listos++; ultimo = Date.now(); alAvanzar(listos / total); if (listos >= total) acaba(); };
     const sig = async () => {
       for (let u; !ya && (u = cola.shift());) {
-        if (await llega(u)) { FALTAN.delete(u); if (fallo.delete(u)) refrescaDibujo(u); uno(); }
+        if (await llega(u)) { FALTAN.delete(u); yaViva(u); if (fallo.delete(u)) refrescaDibujo(u); uno(); }
         else if (!navigator.onLine) uno();   // sin internet no tiene caso esperar: sale de la copia guardada o después
         else { fallo.add(u); cola.push(u); if (cola.every(x => fallo.has(x))) await espera(700); }   // primero los demás; después, con calma, los que fallaron
       }
     };
-    for (let n = 0; n < 6; n++) sig();
+    for (let n = 0; n < 12; n++) sig();
     Promise.race([letraLista(), espera(12000)]).then(uno, uno);
   });
 }
@@ -46,7 +69,7 @@ function refrescaDibujo(u) {
 }
 // Si el juego tuvo que abrir sin algún dibujo, se sigue pidiendo hasta que esté todo
 async function completar() {
-  if (navigator.onLine) for (const u of [...FALTAN]) if (await llega(u)) { FALTAN.delete(u); refrescaDibujo(u); }
+  if (navigator.onLine) for (const u of [...FALTAN]) if (await llega(u)) { FALTAN.delete(u); yaViva(u); refrescaDibujo(u); }
   if (FALTAN.size) setTimeout(completar, 5000);
 }
 // La letra (viene de Google): primero su hoja y después sus tres gruesos. Si Google no contesta, a los 12 s se abre con la del teléfono
@@ -172,7 +195,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   setTimeout(() => c.remove(), 500);
   // Regalo del día (si es el primer rato de hoy)
   setTimeout(revisarRacha, 300); setTimeout(() => { logrosAtrasados(); pagarMetas(); }, 1200);
-  completar(); setTimeout(() => cargarResto(), 10000);
+  completar(); cargarLuego().then(() => espera(8000)).then(() => cargarResto());
   { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => letreroPartida(m), 900); }
 })();
 // Al volver a la app (otro día o después de un rato): regalo del día, metas nuevas y la energía al día

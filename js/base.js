@@ -39,7 +39,9 @@ function pic(id, emo, cls = '') {
 // taller/personajes/animar_perfiles.py). Con movimiento reducido, o si no la tiene, va su foto de siempre. Lleva la clase conVida
 const pocoMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
 const fotoViva = id => { const a = (id === 'jugadora' ? 'majo' : id) + '_anim'; return DIBUJOS[a] && !pocoMovimiento.matches ? a : ''; };
-const picViva = (id, emo) => { const a = fotoViva(id); return a ? pic(a, emo, 'conVida') : pic(id, emo); };
+// VIVAS: las que ya bajaron. Mientras una no llega (la primera vez, pesan 4 MB entre todas) va la foto quieta y al llegar toma vida (v3.66, cargarLuego())
+const VIVAS = new Set();
+const picViva = (id, emo) => { const a = fotoViva(id); return a && VIVAS.has(a) ? pic(a, emo, 'conVida') : pic(id, emo); };
 // La moneda dentro de un texto: el emoji 🪙 en iPhone se ve gris (parece una luna), así que va el dibujo del juego
 const monedaT = () => pic('icono_moneda', '🪙', 'enTexto');
 // Experiencia (sube el nivel): la estrella azul del nivel. Reseñas: la carita (llenan la ronda del botón de la carita)

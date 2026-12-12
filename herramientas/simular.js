@@ -1,0 +1,56 @@
+// Juega los números del juego: cuánta energía, monedas y diamantes salen al día y cuánto duran el pase, la semana y cada nivel (v3.66).
+// Uso: node herramientas/simular.js        (la tabla)  ·  sale con error si algo se pasa de los límites de META (lo revisa p_economia)
+// Es una cuenta de promedios de alguien que entra 4 veces al día y hace todo; no es una jugadora de verdad.
+const fs = require('fs'), vm = require('vm'), path = require('path'), raiz = path.join(__dirname, '..'), lee = f => fs.readFileSync(path.join(raiz, f), 'utf8');
+const c = { console, screen: { width: 390, height: 844 }, document: { documentElement: { classList: { toggle() {} } } }, navigator: {}, localStorage: { getItem() {} }, location: { search: '' } };
+c.window = c; vm.createContext(c);
+const P = lee('js/partida.js'), a = P.indexOf('const azar = '), z = P.indexOf('\n}', P.indexOf('return { items, monedas, xp, diamantes, especial, tipo')) + 2;
+vm.runInContext(lee('config.js') + `
+  var S, OBRA = { propina: () => 35 }, quienLlega = () => 0; ${P.slice(a, z)}
+  // Lo que vale un premio en promedio: energía, diamantes y monedas (abre los cofres)
+  function vale(p, v = 1, r = { e: 0, d: 0, m: 0 }) {
+    r.e += (p.energia || 0) * v; r.d += (p.diamantes || 0) * v; r.m += (p.monedas || 0) * v;
+    const x = ESPECIALES[p.id]; if (!x) return r;
+    if (x.energia || x.diamantes || x.monedas) vale(x, v, r); if (x.trae) vale(x.trae, v, r);
+    if (x.suelta) { const t = x.suelta.tabla.reduce((s, q) => s + q.p, 0); for (const q of x.suelta.tabla) vale(q, v * x.suelta.usos * q.p / t, r); }
+    return r;
+  }
+  var suma = (l, dias) => { const r = { e: 0, d: 0, m: 0 }; for (const p of l) if (p) vale(p, 1 / dias, r); return r; };
+  function simular(nivel) {
+    const gens = Object.entries(GEN_DESDE).filter(([, n]) => n <= nivel).map(([g]) => ({ t: 'gen', id: g + '_' + Math.min(nivel > 12 ? 7 : 5, GEN_UNE[g].niveles.length) }));
+    S = { nivel, pedidos: [], regalos: [], inv: [], invEsp: 5, b: gens }; const fila = FILA_POR_NIVEL.filter(x => nivel >= x.desde).pop().n;
+    for (let k = 0; k < fila; k++) S.pedidos.push(null); for (let k = 0; k < fila; k++) S.pedidos[k] = nuevoPedido();
+    const N = 3000, o = { e: 0, d: 0, m: 0, xp: 0, g: 0, res: 0, it: 0, alto: 0 };
+    for (let t = 0; t < N; t++) { const k = azar(0, fila - 1), p = S.pedidos[k]; o.e += costoPedido(p.items); o.d += p.diamantes; o.m += p.monedas; o.xp += p.xp; o.g += p.gotas; o.res += p.resenas || 0; o.it += p.items.length; o.alto = Math.max(o.alto, ...p.items.map(i => i.l)); S.pedidos[k] = null; S.pedidos[k] = nuevoPedido(); }
+    for (const k of ['e', 'd', 'm', 'xp', 'g', 'res', 'it']) o[k] /= N;
+    // Lo que llega al día sin contar los pedidos. Metas: salen 2 fijas y 3 de las otras 4
+    const otras = Object.entries(METAS).filter(([k]) => !METAS_FIJAS.includes(k)), metas = METAS_FIJAS.map(k => vale(METAS[k].premio)).concat(otras.map(([, x]) => vale(x.premio, 3 / otras.length)));
+    const regaloNani = MASCOTA.regalo.premios.map(x => vale(x.premio, 3 * x.p / 100)), mt = MASCOTA.racha.metas;
+    const fuentes = { metas: metas.concat(vale(COFRE_METAS)), racha: [suma(RACHA, 7), suma(DIAS_TOTAL.map(x => x.premio), 30)], semana: [suma(SEMANA_PREMIOS.map(x => x.premio), 7)], nani: regaloNani.concat(vale(MASCOTA.racha.diaria), suma(Object.values(mt), 30)),
+      cofreGratis: [vale({ id: 'cofre_sencillo' })], felices: [vale({ energia: FELIZ_ENERGIA * o.it * 4 })] };
+    const gratis = { e: 0, d: 0, m: 0 }, detalle = {}; const junta = (n, l) => { const r = { e: 0, d: 0, m: 0 }; for (const x of l) for (const k in r) r[k] += x[k]; for (const k in r) gratis[k] += r[k]; detalle[n] = r; };
+    for (const n in fuentes) junta(n, fuentes[n]);
+    // Pase y Tesoros dependen de cuántos pedidos salen, y los pedidos de la energía que dan: se repite hasta que cuadra
+    let recarga = 4 * ENERGIA_MAX, ped = recarga / o.e, pase, dPase, dTes; const base = { ...gratis }, gotasTodo = MINI_FASES.reduce((s, f) => s + Math.pow(2, f.llave - 1), 0) / (1 + MINI_NIVEL2) - MINI_GOTAS_INICIO - MINI_FASES.reduce((s, f) => s + (f.premio.gotas || 0), 0);
+    for (let v = 0; v < 25; v++) {
+      Object.assign(gratis, base);
+      dPase = 29 * (PASE_COSTO(nivel)) / (ped * o.xp); junta('pase', [suma(PASE.slice(0, Math.min(30, 1 + Math.floor(PASE_DIAS / dPase * 29))), PASE_DIAS)]);
+      dTes = gotasTodo / (ped * o.g); const hechas = dTes <= MINI_DIAS ? 4 : 3;
+      junta('tesoros', [suma([...MINI_FASES.slice(0, hechas).flatMap(f => [f.premio, ...f.extra.map(id => ({ id }))]), hechas === 4 && MINI_PERLA, ...[...Array(8)].map((_, k) => MINI_LIBRO('flotador', k + 1))], MINI_DIAS)]);
+      junta('propinas', [vale({ id: PROPINA_ENERGIA }, ped * PROPINA_PROB / 3), vale({ diamantes: 1, monedas: o.m }, ped * PROPINA_PROB / 3)]);
+      ped = (recarga + gratis.e) / o.e;
+    }
+    const dSem = Math.max(...SEMANA_RETOS.flat().map(([t, m]) => m * SEMANA_CRECE(t, nivel) / ({ servir: ped, monedas: ped * o.m, caritas: ped * o.xp, resenas: ped * o.res || 1e9, generar: ped * o.e, unir: ped * o.e * .8 }[t] || 1e9)));
+    return { nivel, gastoPedido: o.e, pedidos: ped, energiaGratis: gratis.e, monedas: ped * o.m + gratis.m + CAJA_CAFE.base * 3 + CAJA_CAFE.porAsiento * 3 * 12, diamantes: ped * o.d + gratis.d, dPedidos: ped * o.d, diasPase: dPase, diasSemana: dSem, diasTesoros: dTes, diasNivel: CARITAS_POR_NIVEL(nivel) / (ped * o.xp), masAlta: o.alto, detalle };
+  }
+  globalThis.X = { simular, MUEBLES };`, c);
+// Entre qué valores tiene que quedar cada cosa, desde el nivel 10 (antes todo va más rápido a propósito: es para engancharse)
+const META = { energiaGratis: [70, 130], pedidos: [14, 35], diamantes: [12, 30], monedas: [1200, 4200], diasPase: [6, 14], diasSemana: [3, 7] };
+const filas = [3, 6, 10, 14, 17, 20, 25, 32, 40, 50].map(c.X.simular), mal = [];
+const cols = ['nivel', 'gastoPedido', 'pedidos', 'energiaGratis', 'monedas', 'diamantes', 'diasPase', 'diasSemana', 'diasTesoros', 'diasNivel', 'masAlta'];
+console.log(cols.map(x => x.padStart(13)).join('')); for (const r of filas) { console.log(cols.map(k => (Number.isInteger(r[k]) ? r[k] : r[k].toFixed(1)).toString().padStart(13)).join(''));
+  if (r.nivel >= 10) for (const k in META) if (r[k] < META[k][0] || r[k] > META[k][1]) mal.push(`nivel ${r.nivel}: ${k} = ${r[k].toFixed(1)} (entre ${META[k].join(' y ')})`); }
+if (process.argv.includes('--detalle')) for (const r of filas.filter(x => [10, 17, 32].includes(x.nivel))) { console.log('\nnivel', r.nivel, '· diamantes de pedidos', r.dPedidos.toFixed(1)); for (const [k, v] of Object.entries(r.detalle)) console.log('  ', k.padEnd(12), '⚡', v.e.toFixed(1).padStart(6), ' 💎', v.d.toFixed(1).padStart(5), ' monedas', v.m.toFixed(0).padStart(5)); }
+const M = Object.values(c.X.MUEBLES); console.log('\nUno de cada mueble:', M.reduce((s, m) => s + m.precio, 0), 'monedas (hasta v3.65 eran', M.reduce((s, m) => s + m.antes, 0) + ')');
+console.log('Nivel 17 a 50:', Math.round([...Array(33)].map((_, k) => c.X.simular(17 + k).diasNivel).reduce((s, x) => s + x, 0)), 'días');
+if (mal.length) { console.error('\nFUERA DE RANGO\n' + mal.join('\n')); process.exit(1); }

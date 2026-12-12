@@ -291,18 +291,17 @@ function nuevoPedido() {
     const e = costoPedido(prueba), d = e < lo ? lo - e : e > hi ? e - hi : 0;
     if (d < dist) { dist = d; items = prueba; }
   }
-  // Tope firme: nunca más de media barra de energía (se baja la comida más cara hasta que quepa)
-  while (costoPedido(items) > ENERGIA_MAX / 2) { const m = items.reduce((a, i) => i.l > a.l ? i : a); if (m.l <= 1) break; m.l--; }
+  // Tope firme (TOPE_PEDIDO): nunca más de media barra, o tres cuartos en los niveles altos (se baja la comida más cara hasta que quepa)
+  while (costoPedido(items) > TOPE_PEDIDO(S.nivel)) { const m = items.reduce((a, i) => i.l > a.l ? i : a); if (m.l <= 1) break; m.l--; }
   const cant = items.length, especial = tipo === 'reto' && S.nivel >= ESPECIAL_DESDE;
   // Cliente con prisa: uno a la vez, nunca el fácil. Tiene reloj, paga más y trae reseñas
   const prisa = S.nivel >= PRISA_DESDE && tipo !== 'facil' && !(S.pedidos || []).some(p => p && p.prisa) && Math.random() < PRISA_PROB
     ? Date.now() + azar(...PRISA_MIN) * 60000 : 0;
   // Pedidos de varias cosas pagan un 20 % extra; el reto, un 25 % más
   // Propina por el encanto ✨ de la cafetería: 1 % más por cada punto (hasta ENCANTO_MAX %)
-  const monedas = Math.round(items.reduce((s, i) => s + i.l * i.l * 1.5, 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1) * (prisa ? PRISA_PAGA.monedas : 1) * (1 + OBRA.propina() / 100));
+  const monedas = Math.round(items.reduce((s, i) => s + MONEDAS_COMIDA(i.l), 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1) * (prisa ? PRISA_PAGA.monedas : 1) * (1 + OBRA.propina() / 100));
   const xp = items.reduce((s, i) => s + i.l, 0);
-  // Lo de nivel 6 en adelante paga diamantes (más mientras más alto)
-  const diamantes = items.reduce((s, i) => s + Math.max(0, i.l - 5), 0) + (especial ? 1 : 0) + (prisa ? PRISA_PAGA.diamantes : 0);
+  const diamantes = items.reduce((s, i) => s + DIAMANTES_COMIDA(i.l), 0) + (especial ? 1 : 0) + (prisa ? PRISA_PAGA.diamantes : 0);
   // Reseñas 😊: solo algunos pedidos (el reto siempre, y trae 2)
   const resenas = S.nivel < RESENA_DESDE ? 0 : prisa ? PRISA_PAGA.resenas : Math.random() < RESENA_PROB[tipo] ? RESENA_CANT[tipo] : 0;
   return { items, monedas, xp, diamantes, especial, tipo, gotas: GOTAS_PEDIDO[tipo] || 1, q: quienLlega(), ...(resenas ? { resenas } : {}), ...(prisa ? { prisa } : {}) };

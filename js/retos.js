@@ -6,7 +6,7 @@
 function semanaActual() {
   const P = periodo(7);
   if (!S.semana || S.semana.id !== P.id) {
-    const antes = S.semana; S.semana = { id: P.id, c: {}, hechos: [], pts: 0, cob: [], hoy: '' };
+    const antes = S.semana; S.semana = { id: P.id, c: {}, hechos: [], pts: 0, cob: [], hoy: '', nv: S.nivel };
     if (antes && antes.pts != null) semanaOlvidada(antes);
   }
   const W = S.semana, hoy = claveDia();
@@ -27,8 +27,10 @@ function contarSemana(t, n = 1) {
   const W = semanaActual(), antes = retosListos(); W.c[t] = (W.c[t] || 0) + n;
   if (retosListos() > antes) pintarRetos();
 }
+// El reto k del día d: [qué, cuánto, puntos]. Lo de jugar pide más según el nivel con que empezó la semana (W.nv, v3.66); una semana de antes no lo trae
+const retoDe = (W, d, k) => { const [t, m, pts] = SEMANA_RETOS[d][k], v = SEMANA_CRECE(t, W.nv || 1), n = m * v, r = n < 30 ? 1 : n < 200 ? 5 : 50; return [t, v > 1 ? Math.round(n / r) * r : m, pts]; };
 const retoHecho = (W, d, k) => W.hechos.includes(d * 10 + k);
-const retoCumplido = (W, d, k) => { const [t, m] = SEMANA_RETOS[d][k]; return (W.c[t] || 0) >= m; };
+const retoCumplido = (W, d, k) => { const [t, m] = retoDe(W, d, k); return (W.c[t] || 0) >= m; };
 // Cuántos retos abiertos se pueden cobrar ya, y cuántos premios de la barra
 function retosListos() {
   if (S.nivel < SEMANA_DESDE) return 0;
@@ -79,7 +81,7 @@ function abrirSemana(d = diaSemana(), desdePts) {
     return `<button class="sDia${k === hoy ? ' hoy' : ''}${k === d ? ' on' : ''}${k > hoy ? ' cerrado' : ''}" data-sd="${k}" aria-label="Día ${k + 1}" style="--x:${xDia(k)}%;--y:calc(var(--u)*${(1.5 - x * x * 1.5).toFixed(2)})"><span><b>${k + 1}</b></span>${hay ? '<i>!</i>' : ''}</button>`; }));
   // v3.46 (video del original): los cobrados bajan al final
   const orden = SEMANA_RETOS[d].map((_, k) => k).sort((a, b) => retoHecho(W, d, a) - retoHecho(W, d, b) || a - b);
-  parchar($('smRetos'), orden.map(k => { const [t, m, pts] = SEMANA_RETOS[d][k], n = Math.min(m, W.c[t] || 0), hecho = retoHecho(W, d, k), listo = !hecho && n >= m && d <= hoy;
+  parchar($('smRetos'), orden.map(k => { const [t, m, pts] = retoDe(W, d, k), n = Math.min(m, W.c[t] || 0), hecho = retoHecho(W, d, k), listo = !hecho && n >= m && d <= hoy;
     return `<div class="sReto${hecho ? ' hecho' : ''}${listo ? ' listo' : ''}${d > hoy ? ' cerrado' : ''}" data-rk="${k}"><span class="sIco">${picReto(t)}</span>
       <div class="sTxt"><b>${SEMANA_TXT[t](m)}</b><span class="smRiel"><i style="width:${Math.round(n / m * 100)}%"></i><b>${n}/${m}</b></span></div>
       ${hecho ? '<span class="smSello"></span>' : listo ? `<button class="cobrar" data-sr="${k}" aria-label="Cobrar ${pts} puntos">+${pts}</button>`
