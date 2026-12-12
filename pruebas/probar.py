@@ -111,6 +111,19 @@ def p_lento(b, url):
         srv.shutdown()
 
 
+def p_archivo_falla(b, url):
+    """v3.67: si un archivo del juego no llega (mala señal), la página se vuelve a pedir sola y el juego abre; antes se quedaba en 0 %."""
+    for archivo in ('js/guia.js', 'css/base.css'):
+        c = b.new_context(service_workers='block', **TELEFONO); pg = c.new_page(); veces = []
+        def ruta(r):
+            veces.append(1)
+            r.abort() if len(veces) < 3 else r.continue_()
+        pg.route('**/' + archivo, ruta); pg.goto(url, wait_until='commit')
+        pg.wait_for_function('() => typeof S !== "undefined" && typeof yaCasi === "function" && !document.getElementById("carga")', timeout=60000)
+        assert len(veces) == 3 and pg.evaluate("sessionStorage.getItem('cafeteria_falla')") is None, (archivo, len(veces))
+        c.close()
+
+
 def p_carga(b, url):
     """v3.58 (el dueño: «que el juego no se abra hasta que esté cargado»): abre con todo listo, aunque algún dibujo falle la primera vez;
     y si hay versión nueva o una partida más nueva en la nube, se cambia con la portada puesta, nunca con el juego ya abierto."""
@@ -2203,6 +2216,7 @@ PRUEBAS = [
     ('Pase en dos columnas: Gratis y VIP (VIP todavía «Pronto»)', p_pase),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
+    ('Si un archivo del juego no llega, lo vuelve a pedir y abre', p_archivo_falla),
     ('el juego abre solo cuando todo está cargado', p_carga),
     ('500 jugadas al azar sin errores', p_azar),
     ('Revisión a fondo (v3.61): lo corregido sigue corregido', p_revision),
