@@ -29,6 +29,7 @@ function miniActual() {
     if (S.mini && S.mini.b) cobrarExtrasMini([...S.mini.b.filter(o => o && !o.arena), ...(S.mini.reserva || [])]);
     S.mini = { v: 2, ev: p.id, fase: 1 };
     S.gotas = (S.gotas || 0) + MINI_GOTAS_INICIO;
+    if (ventanaAbierta('.mareaV')) setTimeout(abrirMini);   // cambió la marea con la ventana abierta: sale la nueva (v3.61)
   }
   const M = S.mini;
   if (!M.b || (!M.b.length && M.fase <= MINI_FASES.length)) M.b = M.fase <= MINI_FASES.length ? tableroMini(M.fase) : [];
@@ -112,7 +113,7 @@ function abrirMini() {
     <span class="mrMarco"></span><span class="mrRed izq"></span><span class="mrRed der"></span>
     <span class="mrReloj">${tiempoCorto(p.fin - Date.now())}</span><h2 class="mrCartel" aria-label="Tesoros de la marea"></h2>
     <button class="mrAyuda" data-mayuda="1" title="Cómo se juega"></button><button class="cerrar" title="Cerrar">✕</button>${libroB}
-    <div class="mrTabla"><div class="mCadena" id="mCadena">${cadenaMini(serie, '')}</div><div class="mrRiel"><i id="mBarra"></i></div>
+    <div class="mrTabla"><i class="fondoT"></i><div class="mCadena" id="mCadena">${cadenaMini(serie, '')}</div><div class="mrRiel"><i id="mBarra"></i></div>
       <div class="mCadena conchas" id="mConchas">${M.perla ? '<span class="perlaYa">🐚 ¡Concha con perla lista!</span>' : cadenaMini(conchas, `<span class="llave">${pic('cofre_dorado', '🧰')}</span>`)}</div><span class="mrLlave"></span></div>
     <div class="mrMesa"><div id="mTab"></div></div>
     <div class="mInfo" id="mInfo"><span>${M.reserva.length ? `Primero salen tus ${M.reserva.length} piezas de la reserva ${iconoT('bolso')}` : `Fase ${M.fase} de ${MINI_FASES.length}: une hasta «${nombreMini({ c: MINI_SERIE, l: F.llave }).replace(/ /g, '\u00a0')}» y saca la llave`}</span></div>
@@ -122,6 +123,7 @@ function abrirMini() {
   $('panel').classList.add('ver');
   dibujarMini(); ajustarMini();
   if (M.b.some(esLlaveMini)) setTimeout(llaveAlmeja, 500);
+  if (M.b.some(esPerla)) setTimeout(perlaLista, 700);
 }
 function dibujarMini() {
   const t = $('mTab'); if (!t || !S.mini) return;
@@ -196,7 +198,7 @@ function brotaDe(gen, cel) {
 function aterrizaEn(cel, r) {
   const p = cel && cel.querySelector('.pic'); if (!p || !r) return;
   const q = p.getBoundingClientRect(); if (!q.width) return;
-  const dx = (r.left + r.width / 2 - q.left - q.width / 2).toFixed(1), dy = (r.top + r.height / 2 - q.top - q.height / 2).toFixed(1);
+  const dx = ((r.left + r.width / 2 - q.left - q.width / 2) / ESC).toFixed(1), dy = ((r.top + r.height / 2 - q.top - q.height / 2) / ESC).toFixed(1);
   if (p.animate && !quietaP.matches) p.animate([{ transform: `translate(${dx}px,${dy}px) scale(${(r.width / q.width).toFixed(2)})` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.3,1.35,.5,1)' });
 }
 // La arena no se mueve al tocarla: suelta unos granitos
@@ -275,7 +277,7 @@ function mSoltar(a, b, g) {
       : o.c === 'concha' && o.l >= MINI_CONCHAS.length ? `¡${nombreMini(o)}! 🐚 ¡Completaste las conchas!`
       : (libero ? '¡La sacaste de la arena! ' : '') + (nuevo ? `¡Nuevo! ${nombreMini(o)} ✨${paso} ${verLibro()}` : `${nombreMini(o)}${paso}`) + (concha ? ' · ¡salió una concha! 🐚' : ''));
     if (o.c === MINI_SERIE && o.l >= F.llave) setTimeout(llaveAlmeja, 450);
-    if (o.c === 'concha' && o.l >= MINI_CONCHAS.length) setTimeout(() => perlaLista(b), 700);
+    if (o.c === 'concha' && o.l >= MINI_CONCHAS.length) setTimeout(perlaLista, 700);
   } else if (B && B.atr) { SON.error(); mMarca(b, 'sacude'); mInfo('Está medio enterrada: tráele una igual para sacarla'); return false; }
   else {
     const rb = B && mcEl(b)?.querySelector('.pic')?.getBoundingClientRect();
@@ -294,12 +296,14 @@ function recogerMini(i) {
   premioVuela(r, rc);
 }
 // La segunda colección completa: la Concha con perla se cambia por su premio
-function perlaLista(i) {
-  const M = S.mini, o = M.b[i]; if (!o || o.c !== 'concha' || o.l < MINI_CONCHAS.length) return;
+// (v3.61: se busca dónde está y también se mira al abrir la ventana: si se movía o se cerraba el juego antes de tiempo, el premio se perdía)
+const esPerla = o => o && o.c === 'concha' && !o.arena && !o.atr && o.l >= MINI_CONCHAS.length;
+function perlaLista() {
+  const M = S.mini, i = M.b.findIndex(esPerla); if (i < 0) return;
   const rc = mcEl(i)?.getBoundingClientRect();   // v3.29: los diamantes vuelan desde la concha; en el aviso queda el cofre
   M.b[i] = null; M.perla = true; darPremio(MINI_PERLA); SON.cofre(); guardar(); dibujar();
   aviso(`¡Concha con perla! 🐚<br>${premioVuela(MINI_PERLA, rc)}`);
-  abrirMini();
+  if (ventanaAbierta('.juegoM')) abrirMini();
 }
 const esLlaveMini = o => o && o.c === MINI_SERIE && !o.arena && !o.atr && o.l >= faseMini().llave;
 // Sacaste la llave: vuela de su casilla a la almeja, que tiembla, se llena de luz y da el premio. Si la ventana se cerró a la mitad, pasa al volver a abrirla
@@ -335,7 +339,7 @@ function faseLista() {
   const ps = picsPremio(P), tipos = tiposPremio(P);
   $('panel').innerHTML = `<div class="caja mini mareaV avisoM faseM"><span class="mrFondo"></span>${tituloV('tesoros', ultima ? '¡Tesoros completos!' : `¡Fase ${M.fase - 1} lista!`)}
     ${caletaMini(boyasMini() + almejaAbierta)}<span class="mrMarco"></span>
-    <div class="mrTabla"><div class="premioFase" style="--n:${ps.length}">${ps.map(([h, n], q) => `<span data-t="${tipos[q]}" data-c="${P[tipos[q]] || 0}" style="--k:${q}">${h}<b>${n || '×1'}</b></span>`).join('')}</div></div>
+    <div class="mrTabla"><i class="fondoT"></i><div class="premioFase" style="--n:${ps.length}">${ps.map(([h, n], q) => `<span data-t="${tipos[q]}" data-c="${P[tipos[q]] || 0}" style="--k:${q}">${h}<b>${n || '×1'}</b></span>`).join('')}</div></div>
     <div class="mInfo"><span>${notas.join('<br>') || '¡La marea te trajo un regalo!'}</span></div>
     <div class="mrBase"><button class="mrBoton" data-mseguir="1">${ultima ? '¡Genial!' : `¡A la fase ${M.fase}!`}</button></div></div>`;
   $('panel').querySelectorAll('.mrBoyas>span')[M.fase - 2].classList.add('recien');

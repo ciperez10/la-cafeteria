@@ -82,12 +82,12 @@ $('panel').addEventListener('click', e => {
   if (a === 'vibrar') { sinVibrar = !sinVibrar; localStorage.setItem('cafeteria_vibrar', sinVibrar ? '0' : '1'); vibrar(30); SON.toc(); aviso(sinVibrar ? 'Vibración apagada' : 'Vibración encendida'); return abrirPerfil(); }
   if (a === 'sesion') { SON.toc(); return abrirSesion(); }
   if (a === 'nubeCrear' || a === 'nubeEntrar') return entrarNube(a === 'nubeCrear');
-  if (a === 'nubeSalir') { if (Date.now() > salirHasta) { salirHasta = Date.now() + 3000; abrirSesion(); return setTimeout(() => { if ($('panel').querySelector('.sesionV')) abrirSesion(); }, 3100); }
+  if (a === 'nubeSalir') { if (Date.now() > salirHasta) { salirHasta = Date.now() + 3000; abrirSesion(); return setTimeout(() => { if (ventanaAbierta('.sesionV')) abrirSesion(); }, 3100); }
     salirHasta = 0; nube = null; guardarNube(); abrirPerfil(); return aviso('Cerraste la sesión<br>Tu partida sigue guardada en la nube'); }
   if (a === 'borrar') {
     if (Date.now() < borrarHasta) { try { localStorage.removeItem(GUARDADO + '_respaldo'); localStorage.removeItem(GUARDADO + '_rescate'); } catch (er) {} borrarHasta = 0; nube = null; guardarNube(); borrador = null; $('panel').classList.remove('ver'); S = nuevoEstado(); llenarPedidos(); dibujarDeco(); pintarAvatar(); dibujar(); return aviso('Partida nueva'); }
     borrarHasta = Date.now() + 3000; abrirPerfil();
-    return setTimeout(() => { if ($('panel').querySelector('.perfil')) abrirPerfil(); }, 3100);
+    return setTimeout(() => { if (ventanaAbierta('.perfil')) abrirPerfil(); }, 3100);
   }
   if (a === 'guardar') {
     S.perfil.nombre = borrador.nombre.trim() || S.perfil.nombre; S.perfil.avatar = borrador.avatar; S.perfil.marco = borrador.marco;

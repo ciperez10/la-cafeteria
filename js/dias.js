@@ -193,6 +193,14 @@ function siguienteLogro() {
   }, 900);
   setTimeout(() => { el.remove(); filaLogros.shift(); siguienteLogro(); }, 3300);
 }
+// Lo que quedó ganado y sin cobrar al terminar un pase o una semana se paga solo, con su letrero (v3.61; antes se perdía).
+// Espera a que se vea el juego: quien pregunta por el pase puede estar todavía en la portada
+function pagarOlvidados(premios, titulo, ico) {
+  const r = {}; let cosas = 0;
+  for (const p of premios) { darPremio(p); if (p.id || p.sobre || p.gotas) cosas++; for (const k of Object.keys(RECURSO)) if (p[k]) r[k] = (r[k] || 0) + p[k]; }
+  const espera = () => $('carga') ? setTimeout(espera, 1000) : (letreroLogro(cosas ? 'Lo que faltaba cobrar está en tu caja 🎁' : 'Te di lo que faltaba por cobrar', r, titulo, ico), dibujar(), guardar());
+  if (premios.length) setTimeout(espera, 1500);
+}
 // Al abrir: los logros que ya se habían cumplido antes de que existieran (se dieron al leer la partida), en un solo letrero
 function logrosAtrasados() {
   const a = S.logros && S.logros.atrasados; if (!a) return;
@@ -233,7 +241,7 @@ $('panel').addEventListener('click', e => {
   if (e.target.closest('[data-puerta]')) return tocarPuerta(e.target.closest('[data-puerta]'));
   const q = e.target.closest('[data-cajad]');
   if (q) { const x = DIAS_TOTAL[+q.dataset.cajad]; SON.toc(); return diceRegalo(`Día ${q.querySelector('b').textContent}: ${textoPremio(x.premio)}`); }
-  if (e.target.closest('[data-racha]')) return recogerRacha();
+  if (e.target.closest('.regaloV [data-racha]')) return recogerRacha();   // (la llamita de la perrita también es data-racha)
   if (e.target.closest('[data-sinturbo]')) { S.turbo = 1; $('panel').classList.remove('ver'); SON.toc(); dibujar(); return aviso('Turbo apagado<br>Cada toque gasta 1 ⚡'); }
 });
 

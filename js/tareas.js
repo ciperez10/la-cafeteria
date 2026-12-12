@@ -56,5 +56,4 @@ function hacerTarea() {
   $('panel').classList.remove('ver');
   chispas(-1, r); xpVuela(r); SON.nivel(); sumarXP(t.xp); guardar(); dibujar(); dibujarCafe();
   aviso(`¡${t.que}: listo! ✨${extra}${abre ? `<br>${iconoT('abierto')} Nuevo en Muebles: ${abre}` : ''}<br>Tus premios están en la caja 🎁`);
-  setTimeout(mostrarPremio, 900);
 }

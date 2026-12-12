@@ -69,13 +69,12 @@ $('regalos').addEventListener('click', () => {
   const k = vecinaLibre(rc(Math.floor(FILAS / 2), Math.floor(COLS / 2)));
   if (k < 0) { SON.error(); return aviso('El tablero está lleno.<br>Une o vende algo'); }
   const r0 = $('regalos').getBoundingClientRect();
-  S.b[k] = S.regalos.shift(); S.manoVista = true;
+  S.b[k] = S.regalos.shift(); enVuelo.add(k);
   SON.sale(); dibujar();
   $('regalos').animate([{ scale: '1' }, { scale: '.8' }, { scale: '1.1' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
   // Sale volando de la caja hasta su casilla y aterriza
-  celdaEl(k).classList.add('llega');
   vuela(picDe(S.b[k]), r0, celdaEl(k).getBoundingClientRect(), { dur: 520, arco: 60 }).then(() => {
-    const c = celdaEl(k); if (!c) return;
+    enVuelo.delete(k); const c = celdaEl(k); if (!c) return;
     c.classList.remove('llega'); c.classList.add('aterriza'); chispas(k);
   });
 });

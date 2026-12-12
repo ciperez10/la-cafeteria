@@ -98,7 +98,7 @@ setInterval(() => {
   const antes = S.energia; dibujarBarra(); if (S.energia !== antes) guardar();
   revisarPrisa();
   if (enCafe()) OBRA.caja();   // las monedas que va juntando la cafetería y los clientes que van y vienen
-  pintarRetos();   // sus relojitos (js/retos.js)
+  if (!$('carga') && !arr && !cambiando && !$('app').classList.contains('obra') && S.racha && S.racha.dia !== claveDia()) revisarRacha();   // pasó la medianoche jugando (v3.61)
   ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
   vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
   vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)
@@ -147,7 +147,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
     lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
   c.querySelector('.verC').textContent = 'v' + VERSION.split(' ')[0];
   // La cafetería se arma detrás de la portada, así sus dibujos ya se van cargando
-  $('app').classList.add('cafe'); dibujarCafe(); camara(true);
+  $('app').classList.add('cafe'); dibujarCafe(); OBRA.centrar();
   // v3.58: lo que puede recargar la página (versión nueva, partida más nueva en la nube) se pregunta PRIMERO y con la portada puesta.
   // Antes se preguntaba con el juego ya abierto y se recargaba en la cara. Si en 8 s no contestan, se sigue
   const alDia = Promise.race([Promise.all([revisarVersion(), bajarNube()]), espera(8000)]);

@@ -133,7 +133,6 @@ html.tableta #obraPanel .pista.corta{flex-basis:170px;font-size:13px}
 @keyframes brinca{to{transform:translateY(-5px)}}
 /* Brillo suave (destellos de la estrella de nivel). Antes se llamaba igual que el titilar de css/arriba.css y lo pisaba (v2.59) */
 @keyframes brilloSuave{to{opacity:.75}}
-@keyframes columpio{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 /* Abajo en la cafetería: libreta de tareas y batidor para volver */
 #cafe .abajoC{position:absolute;left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));bottom:max(10px, env(safe-area-inset-bottom));height:68px;display:flex;justify-content:space-between;align-items:stretch;z-index:400}
 /* iPhone: sobre el césped de la cafetería, Safari dejaba el botón de tareas sin su cuadro y la libreta parpadeando (solo el «!», que tiene capa propia por su animación, se veía siempre). Con capa propia se pintan siempre completos */

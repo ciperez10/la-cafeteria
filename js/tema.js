@@ -6,7 +6,7 @@ let temaPuesto = '';
 function temaDeHoy() {
   const pedido = new URLSearchParams(location.search).get('tema');
   if (pedido != null) return TEMAS.some(t => t.id === pedido) || DIBUJOS_TEMA[pedido] ? pedido : '';
-  const hoy = new Date().toISOString().slice(0, 10);
+  const d = new Date(), hoy = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');   // la fecha de aquí (toISOString da la de Londres: el evento acababa 4 horas antes)
   return (TEMAS.find(t => DIBUJOS_TEMA[t.id] && t.desde <= hoy && hoy < t.hasta) || {}).id || '';
 }
 function ponerTema(id) {

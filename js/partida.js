@@ -238,6 +238,7 @@ function cargar() {
 // ---------- Energía ----------
 function actualizarEnergia() {
   const ms = SEGUNDOS_POR_ENERGIA * 1000, ahora = Date.now();
+  if (S.recarga > ahora) S.recarga = ahora;   // si atrasaron la hora del aparato, no se queda esperando (v3.61)
   if (S.energia >= ENERGIA_MAX) { S.recarga = ahora; return; }
   const n = Math.floor((ahora - S.recarga) / ms);
   if (n > 0) { S.energia = Math.min(ENERGIA_MAX, S.energia + n); S.recarga += n * ms; if (S.energia >= ENERGIA_MAX) S.recarga = ahora; }

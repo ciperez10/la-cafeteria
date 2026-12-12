@@ -21,8 +21,10 @@ const precioPaq = p => p.monedas ? [p.monedas, pic('icono_moneda', '🪙')] : [p
 const rebajaPaq = p => Math.round((1 - (p.monedas || p.diamantes) / p.valor) * 100);
 
 // La ventana del paquete: rayos, el dibujo grande, la cinta con la rebaja, lo que trae, el reloj y el botón con el precio
+let paqMostrado = '';   // el de la ventana: si ya salió otro, primero se enseña (v3.61)
 function abrirPaquete() {
   const A = paqueteAhora(); if (!A) return;
+  paqMostrado = A.clave;
   const { p } = A, [n, ico] = precioPaq(p), alcanza = p.monedas ? S.monedas >= p.monedas : S.diamantes >= p.diamantes;
   const trae = picsPremio(p.trae).map(([h, q], k) => `<div class="pqCosa" style="--k:${k}">${h}<b>${q || '×1'}</b></div>`).join('');
   $('panel').innerHTML = `<div class="caja paqV${A.clave === 'bienvenida' ? ' bienv' : ''}"><button class="cerrar" title="Cerrar">✕</button>${tituloV('paquete', p.nombre)}
@@ -39,7 +41,7 @@ const fondoPaq = () => { const f = archivoDe('arte_paquete'); return f ? ` style
 const artePaq = p => `<span class="pqArte">${p.trae.id ? picDe({ t: 'esp', id: p.trae.id }) : p.trae.sobre ? sobreP() : p.trae.energia ? pic('icono_energia', '⚡') : pic('icono_moneda', '🪙')}</span>`;
 
 function comprarPaquete(el) {
-  const A = paqueteAhora(); if (!A || A.comprado) return abrirPaquete();
+  const A = paqueteAhora(); if (!A || A.comprado || A.clave !== paqMostrado) return abrirPaquete();
   const { p } = A;
   if (p.monedas ? S.monedas < p.monedas : S.diamantes < p.diamantes) {
     SON.error(); return aviso(p.monedas ? 'Te faltan monedas<br>Las ganas sirviendo pedidos' : 'Te faltan diamantes<br>Sirve pedidos de nivel alto 💎');

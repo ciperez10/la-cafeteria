@@ -221,7 +221,7 @@ function limpiarPopo(k) {
   k = Math.max(0, Math.min(k, m.popos.length - 1));
   const cu = cuartoP(), el = cu && cu.querySelector(`.popoP[data-popo="${clavesPopo()[k]}"]`);
   if (el) { const r = el.getBoundingClientRect(), rc = cu.getBoundingClientRect(), e = document.createElement('i'); e.className = 'escobaP';
-    e.innerHTML = pic('icono_escoba', '🧹'); e.style.left = (r.left - rc.left) + 'px'; e.style.top = (r.top - rc.top - r.height * .4) + 'px'; cu.appendChild(e); setTimeout(() => e.remove(), 700);
+    e.innerHTML = pic('icono_escoba', '🧹'); e.style.left = (r.left - rc.left) / ESC + 'px'; e.style.top = (r.top - rc.top - r.height * .4) / ESC + 'px'; cu.appendChild(e); setTimeout(() => e.remove(), 700);
     // La popó se achica y se va con brillitos (es una copia: la de verdad ya se quitó)
     const va = document.createElement('i'), cx = r.left + r.width / 2, cy = r.top + r.height / 2; va.className = 'chispaP popoVa';
     va.style.cssText = `left:${cx}px;top:${cy}px;width:${r.width}px;height:${r.height}px`; va.innerHTML = el.querySelector('.pic').outerHTML;
@@ -247,6 +247,7 @@ function frotarBanio(d, x, y) {
   const b = cu.querySelector('.espuma'); if (b) b.style.opacity = Math.min(1, .25 + m.banio / MASCOTA.banio.frote).toFixed(2);
   pintarBarras(cu.closest('.perroV'));
   if (m.banio < MASCOTA.banio.frote) return;
+  if (frote) { frote.para = true; frote.n = 1; }   // el mismo dedo ya no sigue con mimos (gastaban energía sin querer, v3.61)
   delete m.banio; m.higiene = 100; m.feliz = Math.min(100, m.feliz + MASCOTA.banio.feliz);
   cuidado(); revisarRegalo(); guardar();
   // Se sacude el agua (gotitas) y después queda brillante
@@ -261,7 +262,7 @@ function frotarBanio(d, x, y) {
 }
 function burbujaPerro(cu, x, y) {
   const r = cu.getBoundingClientRect(), b = document.createElement('i'); b.className = 'burbujaP';
-  b.innerHTML = pic('perro_burbuja', '🫧'); b.style.left = (x - r.left) + 'px'; b.style.top = (y - r.top) + 'px'; b.style.setProperty('--s', (.6 + Math.random() * .7).toFixed(2));
+  b.innerHTML = pic('perro_burbuja', '🫧'); b.style.left = (x - r.left) / ESC + 'px'; b.style.top = (y - r.top) / ESC + 'px'; b.style.setProperty('--s', (.6 + Math.random() * .7).toFixed(2));
   cu.appendChild(b); setTimeout(() => b.remove(), 1100);
 }
 // Jugar con un juguete (se toca en su cuarto): sube la felicidad (cada juguete una vez por hora)
@@ -357,9 +358,10 @@ function refrescarPerro(anim) {
   const rc = v.querySelector('.rachaC'), n = rachaPerro();   // solo se cambia si cambió (y entonces salta)
   if (rc._n !== n) { if (rc._n != null) { rc.classList.remove('sube'); void rc.offsetWidth; rc.classList.add('sube'); } rc._n = n; rc.innerHTML = `${iconoT('llamita')}<b>${n}</b>`; }
   const en = pic('icono_energia', '⚡', 'enTexto');
-  v.querySelector('.pista').innerHTML = duerme ? `Está durmiendo ${iconoT('dormir')} Despierta a las ${MASCOTA.noche[1]}:00`
+  const pista = duerme ? `Está durmiendo ${iconoT('dormir')} Despierta a las ${MASCOTA.noche[1]}:00`
     : m.banio != null ? 'Frótala con el dedo para bañarla 🫧'
-    : `Frótala con el dedo para darle cariño · 1 ${en} cada ${MASCOTA.mimo.energiaCada} mimos`;
+    : `Frótala con el dedo para darle cariño · 1 ${en} cada ${MASCOTA.mimo.energiaCada} mimos`, pe = v.querySelector('.pista');
+  if (pe._h !== pista) pe.innerHTML = pe._h = pista;   // solo si cambió (esto corre cada segundo)
   pintarBarras(v);
   v.querySelectorAll('[data-hud]').forEach(b => b.classList.toggle('on', b.dataset.hud === pestanaP));
   v.querySelector('[data-hud="higiene"]').classList.toggle('alerta', m.popos.length > 0 || m.higiene < MASCOTA.sucia);

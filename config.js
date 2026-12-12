@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.60 · 12 dic 2026';
+const VERSION = '3.61 · 12 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -88,11 +88,7 @@ Object.entries(GEN_UNE).forEach(([k, g]) => g.niveles.forEach(([nombre, emo], i)
   });
   GENERADORES[`${k}_${n}`] = { nombre, emo, une: n < g.niveles.length ? `${k}_${n + 1}` : undefined, produce: tabla.length ? tabla : undefined };
 }));
-// Generadores que suben de nivel con el uso: toques para pasar del nivel n al n+1
-const GEN_TOQUES = [0, 20, 40, 70, 110];
-const GEN_NIVEL_MAX = 5;
-// % de que suelte un objeto de nivel 1 / 2 / 3 / 4, según el nivel del generador
-const GEN_SUELTA = { 1: [90, 10, 0, 0], 2: [75, 22, 3, 0], 3: [60, 31, 9, 0], 4: [48, 37, 14, 1], 5: [38, 40, 19, 3] };
+const GEN_NIVEL_MAX = 5;   // solo para pasar las partidas muy viejas (leerPartida() en js/partida.js)
 // Cómo crecen los pedidos con el nivel de la jugadora: cuántas cosas piden y de qué niveles
 const PEDIDOS_POR_NIVEL = [
   // Desde el principio un cliente puede pedir hasta 3 cosas (cada una de una cadena distinta)

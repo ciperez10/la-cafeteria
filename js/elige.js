@@ -24,7 +24,8 @@ function abrirElige(i) {
   animaP(cubo, [{ translate: '0 -260%', rotate: '-30deg' }, { translate: '0 0', rotate: '0deg', scale: '1.16 .8', offset: .3, easing: 'ease-out' }, { translate: '0 -14%', scale: '.94 1.08', offset: .42, easing: 'ease-in' }, { translate: '0 0', scale: '1.05 .95', offset: .52 },
     { rotate: '-7deg', scale: '1.06', offset: .6 }, { rotate: '7deg', scale: '1.1', offset: .68 }, { rotate: '-6deg', scale: '1.14', offset: .76 }, { translate: '0 -26%', rotate: '0deg', scale: '1.2', offset: .88, easing: 'ease-in' }, { translate: '0 0', rotate: '0deg', scale: '1' }], 1050);
   p.querySelectorAll('.elCarta').forEach((c, k) => { const [x, y] = centro(c.getBoundingClientRect());
-    animaP(c, [{ translate: `${cx - x}px ${cy - y}px`, scale: '.08', rotate: `${(k - 1) * 40 - 180}deg`, opacity: 0 }, { translate: `${(cx - x) * .3}px ${(cy - y) * .3 - 60}px`, scale: '1.08', rotate: `${(k - 1) * -8}deg`, opacity: 1, offset: .62 }, { translate: '0 0', scale: '1', rotate: '0deg', opacity: 1 }], 560, { delay: 860 + k * 130, fill: 'backwards', easing: 'cubic-bezier(.3,.7,.4,1)' }); });
+    const dx = (cx - x) / ESC, dy = (cy - y) / ESC;
+    animaP(c, [{ translate: `${dx}px ${dy}px`, scale: '.08', rotate: `${(k - 1) * 40 - 180}deg`, opacity: 0 }, { translate: `${dx * .3}px ${dy * .3 - 60}px`, scale: '1.08', rotate: `${(k - 1) * -8}deg`, opacity: 1, offset: .62 }, { translate: '0 0', scale: '1', rotate: '0deg', opacity: 1 }], 560, { delay: 860 + k * 130, fill: 'backwards', easing: 'cubic-bezier(.3,.7,.4,1)' }); });
   if (!quietaP.matches) setTimeout(() => { if (cubo.isConnected) { chispas(-1, cubo.getBoundingClientRect()); SON.cofre(); } }, 900);
 }
 // Tocar una carta la levanta y apaga las otras; «¡Quiero este!» la deja en la casilla donde estaba la caja

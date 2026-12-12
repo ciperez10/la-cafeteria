@@ -1,6 +1,5 @@
 // La Cafetería · Álbum de recuerdos (v3.47): cromos que salen en sobres, la ventana del álbum y la animación de abrir un sobre.
 // Los datos (grupos, cromos, estrellas, premios) están en ALBUM de config.js; lo que tiene la jugadora, en S.album
-const cromoDe = id => { for (const g of ALBUM.grupos) for (const c of g.cromos) if (c.id === id) return { ...c, grupo: g }; return null; };
 const todosCromos = () => ALBUM.grupos.flatMap(g => g.cromos);
 const tengoCromo = id => (S.album.c[id] || 0) > 0;
 const cuantosDe = g => g.cromos.filter(c => tengoCromo(c.id)).length;
@@ -102,7 +101,7 @@ function abrirSobre(alTerminar) {
     const r0 = sobre.getBoundingClientRect();
     sitios.forEach((s, i) => {
       const cr = s.querySelector('.cromo'), r1 = s.getBoundingClientRect();
-      const dx = r0.left + r0.width / 2 - (r1.left + r1.width / 2), dy = r0.top + r0.height * .3 - (r1.top + r1.height / 2);
+      const dx = (r0.left + r0.width / 2 - (r1.left + r1.width / 2)) / ESC, dy = (r0.top + r0.height * .3 - (r1.top + r1.height / 2)) / ESC;
       // Vuela desde el sobre girando, se voltea (de atrás a la cara) y rebota en su sitio
       s.animate([{ transform: `translate(${dx}px,${dy}px) scale(.3) rotate(${i % 2 ? 25 : -25}deg)`, opacity: 0 },
         { opacity: 1, offset: .2 }, { transform: 'translate(0,0) scale(1.08) rotate(0)', offset: .8 }, { transform: 'none', opacity: 1 }],
@@ -121,7 +120,7 @@ function abrirSobre(alTerminar) {
     const btn = $('albumBtn'), rb = btn && !btn.hidden && btn.getBoundingClientRect();
     sitios.forEach((s, i) => {
       const r = s.getBoundingClientRect();
-      const dx = rb && rb.width ? rb.left + rb.width / 2 - (r.left + r.width / 2) : 0, dy = rb && rb.width ? rb.top + rb.height / 2 - (r.top + r.height / 2) : 300;
+      const dx = rb && rb.width ? (rb.left + rb.width / 2 - (r.left + r.width / 2)) / ESC : 0, dy = rb && rb.width ? (rb.top + rb.height / 2 - (r.top + r.height / 2)) / ESC : 300;
       s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .15}px,${dy * .15 - 30}px) scale(1.05)`, offset: .25 },
         { transform: `translate(${dx}px,${dy}px) scale(.15)`, opacity: .6 }], { duration: 560, delay: i * 110, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'both' });
     });

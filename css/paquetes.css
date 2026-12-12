@@ -14,11 +14,12 @@
   box-shadow:0 2px 0 #b62a36,0 0 0 3px #fff;rotate:12deg;animation:pqCinta 2.4s ease-in-out infinite}
 @keyframes pqCinta{0%,80%,100%{scale:1}88%{scale:1.15}}
 #panel .paqV .pqTrae{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 12px}
-#panel .paqV .pqCosa{position:relative;width:60px;height:60px;border-radius:14px;background:#fff;border:2px solid #f0d49a;box-shadow:0 2px 0 #e0b866;
+/* El dibujo centrado y su número debajo, nunca encima (v3.61, el dueño) */
+#panel .paqV .pqCosa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:74px;border-radius:14px;background:#fff;border:2px solid #f0d49a;box-shadow:0 2px 0 #e0b866;
   animation:pqEntra .4s calc(.15s + var(--k) * .08s) cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes pqEntra{from{scale:.3;opacity:0}}
-#panel .paqV .pqCosa .pic{position:absolute;inset:6px 6px 14px}
-#panel .paqV .pqCosa b{position:absolute;left:0;right:0;bottom:1px;font-size:13px;color:#fff;-webkit-text-stroke:3px #6b3f17;paint-order:stroke fill}
+#panel .paqV .pqCosa .pic{width:44px;height:44px}
+#panel .paqV .pqCosa b{font-size:15px;line-height:1;color:#6b3f17}
 #panel .paqV .pqComprar{min-width:150px;font-size:20px;background:var(--g-verde);box-shadow:0 4px 0 var(--verdeS)}   /* comprar = verde (línea gráfica) */
 #panel .paqV .pqComprar .pic{width:22px;height:22px;display:inline-block;vertical-align:-4px}
 #panel .paqV .pqComprar.no{filter:saturate(.5)}
@@ -38,4 +39,4 @@
 @media (max-height:600px){#panel .pqAnuncio{display:none}}
 /* El nombre del paquete en un solo renglón (en el SE se partía y el segundo quedaba fuera de la cinta) y lo que trae en una fila */
 #panel .paqV>h2:not(.cartelV){white-space:nowrap;font-size:clamp(16px,4.9vw,20px)}
-@media (max-width:340px){#panel .paqV .pqCosa{width:52px;height:52px}#panel .paqV .pqTrae{gap:6px}}
+@media (max-width:340px){#panel .paqV .pqCosa{width:54px;height:68px}#panel .paqV .pqTrae{gap:6px}}

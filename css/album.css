@@ -36,9 +36,9 @@
 #panel .albumV .aBarra i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#8ee06a,#4cb43a);border-radius:8px;transition:width .5s}
 #panel .albumV .aBarra span{position:relative;display:block;text-align:center;font-size:11px;font-weight:700;color:#fff;-webkit-text-stroke:2px #0006;paint-order:stroke fill;line-height:16px}
 #panel .albumV .aPremio{grid-column:2;grid-row:1/3;display:flex;gap:3px;padding:4px 6px;border-radius:10px;background:#fff;border:2px solid #e2c48d}
-#panel .albumV .aPremio .aP{position:relative;width:30px;height:30px}
-#panel .albumV .aPremio .aP .pic{width:100%;height:100%}
-#panel .albumV .aPremio .aP b{position:absolute;right:-3px;bottom:-4px;font-size:10px;color:#fff;-webkit-text-stroke:2px #6b3f17;paint-order:stroke fill}
+#panel .albumV .aPremio .aP{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:28px}   /* el número debajo, nunca encima (v3.61) */
+#panel .albumV .aPremio .aP .pic{width:25px;height:25px}
+#panel .albumV .aPremio .aP b{font-size:12px;line-height:1;color:#6b3f17}
 #panel .albumV .aPremio.hecho .pic{width:30px;height:30px}
 #panel .albumV .aCromos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:6px 6px 0;margin-bottom:10px}
 #panel .albumV .aCromos.n5{grid-template-columns:repeat(3,1fr);justify-items:center}

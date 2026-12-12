@@ -138,6 +138,8 @@ function vuela(html, r0, r1, op = {}) {
 const celdaEl = i => $('tablero').children[i];
 // Casillas cuya cosa todavía viene volando (se ven vacías hasta que aterriza, aunque el tablero se redibuje)
 const enVuelo = new Set();
+// La ventana que se ve ahora mismo, si es esa (cerrada, su contenido sigue ahí: mirar solo el contenido la volvía a abrir, v3.61)
+const ventanaAbierta = sel => $('panel').classList.contains('ver') && $('panel').querySelector(sel);
 // iPad y pantallas grandes: el juego se arma a tamaño de celular (900 de alto, 960 en tableta; hasta 600 de ancho) y se agranda parejo
 // hasta llenar la pantalla, así todo conserva sus proporciones. ESC = cuánto se agrandó.
 let ESC = 1;
@@ -155,9 +157,9 @@ function escalar() {
 function salirVolando(de, a) {
   const g = celdaEl(de), d = celdaEl(a); if (!g || !d) return;
   g.classList.remove('aprieta'); void g.offsetWidth; g.classList.add('aprieta');
-  d.classList.add('llega');
+  enVuelo.add(a); d.classList.add('llega');   // enVuelo: si se vuelve a dibujar mientras vuela, la casilla sigue vacía (v3.61: se veía doble)
   vuela(picDe(S.b[a]), g.getBoundingClientRect(), d.getBoundingClientRect(), { dur: 420 }).then(() => {
-    const c = celdaEl(a); if (!c) return;
+    enVuelo.delete(a); const c = celdaEl(a); if (!c) return;
     c.classList.remove('llega'); c.classList.add('aterriza');
   });
 }
@@ -279,6 +281,7 @@ function dibujar(animar = -1) {
     if (i === S.sel) cls += ' sel';
     if (senalaCelda(i)) cls += ' senala';
     if (enVuelo.has(i)) cls += ' llega';
+    if (arr && arr.movido && arr.i === i) cls += ' arrastre';   // la que se lleva el dedo sigue apagada aunque se vuelva a dibujar
     if (i === animar) cls += ' pop';
     if (resalto && Date.now() < resalto.hasta && (o.t === 'obj' ? `${o.c}_${o.l}` : o.id) === resalto.id) cls += ' resalta';
     const extra = (i === S.sel ? '<span class="marco"></span>' : '') + (o.t === 'gen' && produce(o.id) && !o.bloq
@@ -298,8 +301,7 @@ function dibujar(animar = -1) {
     else if (o.t === 'obj') txt = o.l < maxNivel(o.c) ? '<em>Une 2 iguales</em> para subir de nivel.' : '¡Nivel máximo!';
     else if (esCofre(o)) txt = !o.listo ? `Toca otra vez para abrirlo (${duracion(ESPECIALES[o.id].segundos)}).` : Date.now() < o.listo ? 'Se está abriendo · ábrelo ya con 💎' : '¡Listo! Tócalo para abrirlo.';
     else if (o.t === 'gen' && !produce(o.id)) txt = 'Une 2 para que crezca · produce desde el Nv. 4';
-    else if (o.t === 'gen' && GENERADORES[o.id].produce) txt = `Tócalo para sacar cosas (${turboActual()} ⚡)` + (GENERADORES[o.id].une ? ' · une 2 para que dé más' : '');   // v3.38: más corto (el dueño lo vio apretado)
-    else if (o.t === 'gen') { const n = o.n || 1; txt = `Saca ${CADENAS[GENERADORES[o.id].cadena].nombre} (1 ⚡) · ` + (n < GEN_NIVEL_MAX ? `sube en ${GEN_TOQUES[n] - (o.p || 0)} toques` : '¡nivel máximo!'); }
+    else if (o.t === 'gen') txt = `Tócalo para sacar cosas (${turboActual()} ⚡)` + (GENERADORES[o.id].une ? ' · une 2 para que dé más' : '');   // v3.38: más corto (el dueño lo vio apretado)
     else if (ESPECIALES[o.id].adivino) txt = `Saca algo de los pedidos, sin ⚡ · quedan ${o.usos ?? ESPECIALES[o.id].adivino.usos}`;
     else if (ESPECIALES[o.id].suelta) txt = `Saca sus cosas, sin ⚡ · quedan ${o.usos ?? ESPECIALES[o.id].suelta.usos}` + (ESPECIALES[o.id].une ? ' · une 2 para uno mejor' : '');
     else if (o.id === 'gema_arcoiris') txt = 'Arrástrala sobre un objeto: sube un nivel.';
@@ -308,7 +310,7 @@ function dibujar(animar = -1) {
     else if (ESPECIALES[o.id].trae) txt = 'Toca otra vez para abrirlo.';
     else { const e = ESPECIALES[o.id]; txt = (e.energia ? `Toca otra vez: +${e.energia} ⚡.` : e.monedas ? `Toca otra vez: +${e.monedas} ${monedaT()}.` : e.diamantes ? `Toca otra vez: +${e.diamantes} 💎.` : 'Tócalo otra vez para abrirla.') + (e.une ? ' Une 2 para más.' : ''); }
     // Título «Nombre (Nv. N)» con el botón i al lado; abajo, qué hacer; a la derecha, vender
-    const nv = o.t === 'obj' ? o.l : o.t === 'gen' && GENERADORES[o.id].cadena ? o.n || 1 : o.t === 'gen' && familia(o.id, GENERADORES).length > 1 ? familia(o.id, GENERADORES).indexOf(o.id) + 1 : 0;
+    const nv = o.t === 'obj' ? o.l : o.t === 'gen' && familia(o.id, GENERADORES).length > 1 ? familia(o.id, GENERADORES).indexOf(o.id) + 1 : 0;
     ponerInfo(`<div class="txt"><div class="tit"><b>${d.nombre}</b>${nv ? `<i class="nv">(Nv. ${nv})</i>` : ''}<button class="ver" data-i="${S.sel}" title="Ver qué da">i</button></div><span>${o.bloq === 'envuelto' ? 'Envuelto · ' : o.bloq === 'pompa' ? 'En una burbuja · ' : ''}${txt}</span></div>
       ${o.bloq === 'pompa' ? `<div class="venta"><small>Reventar</small><button id="reventar" title="Reventar por ${precioPompa(o)} diamantes">${pic('icono_diamante', '💎')}<b>${precioPompa(o)}</b></button></div>` : ''}${seVende(o) ? `<div class="venta"><small>Vender</small><button id="vender" title="Vender por ${precioVenta(o)} monedas">${pic('icono_moneda', '🪙')}<b>+${precioVenta(o)}</b></button></div>` : ''}`);
   }

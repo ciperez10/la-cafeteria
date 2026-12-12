@@ -62,7 +62,7 @@ function comprarEspacio() {
   const p = precioEspacio(); if (!p) return;
   if (S.diamantes < p) { SON.error(); return aviso(`Te faltan ${p - S.diamantes} 💎`); }
   // Dos toques: el primero pregunta (así no se gastan diamantes sin querer)
-  if (Date.now() > confirmaEspacio) { confirmaEspacio = Date.now() + 3000; SON.toc(); abrirInventario(); return setTimeout(() => { if ($('panel').querySelector('.compraEsp.seguro')) abrirInventario(); }, 3050); }
+  if (Date.now() > confirmaEspacio) { confirmaEspacio = Date.now() + 3000; SON.toc(); abrirInventario(); return setTimeout(() => { if (ventanaAbierta('.compraEsp.seguro')) abrirInventario(); }, 3050); }
   confirmaEspacio = 0; S.diamantes -= p; S.invEsp++;
   SON.cofre(); dibujar(); abrirInventario();
   const nueva = $('panel').querySelectorAll('.invC')[S.invEsp - 1]; if (nueva) chispas(-1, nueva.getBoundingClientRect());

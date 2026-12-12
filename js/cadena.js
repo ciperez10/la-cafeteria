@@ -16,7 +16,7 @@ function abrirCadena(c, actual = 0) {
     if (!S.vistos[id]) return `<div class="paso oculto"><span class="pic">?</span><div class="n">Nivel ${l}</div></div>`;
     return `<div class="paso ${l === actual ? 'actual' : ''}">${pic(id, emo)}<div class="n">${nombre}</div>${burbuja(id)}</div>`;
   }).join('');
-  const da = id => GENERADORES[id].cadena === c || (GENERADORES[id].produce || []).some(x => x.c === c);
+  const da = id => (GENERADORES[id].produce || []).some(x => x.c === c);
   const gens = Object.entries(GENERADORES).filter(([id]) => da(id) && !Object.keys(GENERADORES).some(k => GENERADORES[k].une === id && da(k)))
     .map(([id, g]) => `<span class="gen" title="${g.nombre}">${pic(id, g.emo)}</span>`).join(' ');
   const titulo = actual ? cad.niveles[actual - 1][0] : `Cadena de ${cad.nombre}`;
@@ -55,7 +55,7 @@ function abrirFicha(o) {
   if (o.t === 'obj') return abrirCadena(o.c, o.l);
   let titulo, sub = '', cuerpo = '';
   if (o.t === 'gen') {
-    const g = GENERADORES[o.id], n = o.n || 1, fam = familia(o.id, GENERADORES);
+    const g = GENERADORES[o.id], fam = familia(o.id, GENERADORES);
     titulo = g.nombre;
     if (fam.length > 1) { sub = `Nivel ${fam.indexOf(o.id) + 1} de ${fam.length}`; cuerpo = grillaFamilia(fam, o.id, GENERADORES); }
     if (!produce(o.id)) {
@@ -63,17 +63,9 @@ function abrirFicha(o) {
       cuerpo += `<div class="nota">Une 2 iguales para que crezca.</div>`;
       if (primero) cuerpo += seccion(`Desde el nivel ${fam.indexOf(primero) + 1} produce:`, tablaGenerador(primero).map(x => ({ ...x, nuevo: true })).map(fichaTabla).join(''));
     } else {
-      const tabla = tablaGenerador(o.id, n);
+      const tabla = tablaGenerador(o.id);
       cuerpo += seccion('Produce:', tabla.map(fichaTabla).join(''));
-      if (g.cadena) {
-        sub = `Nivel ${n} de ${GEN_NIVEL_MAX}`;
-        if (n < GEN_NIVEL_MAX) {
-          const sig = tablaGenerador(o.id, n + 1), ya = new Set(tabla.map(clave));
-          const nuevos = sig.filter(x => !ya.has(clave(x))).map(x => ({ ...x, nuevo: true }));
-          cuerpo += seccion(`En el nivel ${n + 1} produce:`, (nuevos.length ? nuevos : sig).map(fichaTabla).join(''));
-          cuerpo += `<div class="nota">Sube de nivel en ${GEN_TOQUES[n] - (o.p || 0)} toques</div>`;
-        } else cuerpo += '<div class="nota">¡Nivel máximo!</div>';
-      } else if (g.une) {
+      if (g.une) {
         const ya = new Set(tabla.map(clave));
         const nuevos = tablaGenerador(g.une).filter(x => !ya.has(clave(x))).map(x => ({ ...x, nuevo: true }));
         if (nuevos.length) cuerpo += seccion('En el siguiente nivel produce:', nuevos.map(fichaTabla).join(''));

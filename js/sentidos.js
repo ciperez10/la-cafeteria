@@ -25,7 +25,7 @@ function vibrar(patron) {
   if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) try { navigator.vibrate(p); } catch (e) {}
 }
 // Cada sonido vibra a su medida. Los que se repiten mucho (el toc de los botones, el «tin» de cada moneda) no vibran
-const VIBRA = { sale: 10, une: 18, sirve: [18, 60, 28], cofre: [25, 50, 25, 50, 45], nivel: [40, 70, 40, 70, 90], error: [12, 60, 12], sorpresa: 22, subeGen: [25, 50, 35] };
+const VIBRA = { sale: 10, une: 18, sirve: [18, 60, 28], cofre: [25, 50, 25, 50, 45], nivel: [40, 70, 40, 70, 90], error: [12, 60, 12], sorpresa: 22 };
 for (const [k, v] of Object.entries(VIBRA)) { const f = SON[k]; SON[k] = (...a) => { vibrar(v); return f(...a); }; }
 // Sonidos nuevos: un «zum» que sube (entra la ventana de nivel) y un pop que sube un poquito con cada premio que sale
 SON.zum = () => { nota(240, { f2: 900, d: .32, vol: .05 }); nota(480, { f2: 1500, d: .26, tipo: 'triangle', vol: .025, ret: .05 }); };

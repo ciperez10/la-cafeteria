@@ -9,10 +9,19 @@
 // Cada reto da sus puntos (llenan la barra de premios, SEMANA_PREMIOS) y unas monedas.
 function semanaActual() {
   const P = periodo(7);
-  if (!S.semana || S.semana.id !== P.id) S.semana = { id: P.id, c: {}, hechos: [], pts: 0, cob: [], hoy: '' };
+  if (!S.semana || S.semana.id !== P.id) {
+    const antes = S.semana; S.semana = { id: P.id, c: {}, hechos: [], pts: 0, cob: [], hoy: '' };
+    if (antes && antes.pts != null) semanaOlvidada(antes);
+  }
   const W = S.semana, hoy = claveDia();
   if (W.hoy !== hoy) { W.hoy = hoy; W.c.dias = (W.c.dias || 0) + 1; }   // «Entra N días»: cuenta una vez por día
   return W;
+}
+// Al terminar la semana: los retos cumplidos que no se cobraron suman sus puntos y sus monedas, y se pagan los premios a los que llegó (v3.61)
+function semanaOlvidada(W) {
+  let pts = 0;
+  SEMANA_RETOS.forEach((dia, d) => dia.forEach((x, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) pts += x[2]; }));
+  pagarOlvidados([...(pts ? [{ monedas: pts * 2 }] : []), ...SEMANA_PREMIOS.filter((p, k) => W.pts + pts >= p.pts && !W.cob.includes(k)).map(p => p.premio)], '¡Terminó la semana!', icono('copa'));
 }
 // Qué día de la semana es (0 = lunes … 6 = domingo): hasta ahí están abiertos
 const diaSemana = () => 6 - Math.floor((periodo(7).fin - Date.now()) / 864e5);
@@ -109,7 +118,7 @@ function moverFilas(antes, cobrada) {
   $('panel').querySelectorAll('.sReto[data-rk]').forEach(f => {
     if (f.dataset.rk === String(cobrada)) return f.animate([{ opacity: 0, scale: '.9 .3' }, { opacity: 1, scale: '1.03 1.05', offset: .7 }, { opacity: 1, scale: '1 1' }], { duration: 380, delay: 260, easing: 'ease-out', fill: 'backwards' });
     const t0 = antes.get(f.dataset.rk); if (t0 == null) return;
-    const dy = t0 - f.getBoundingClientRect().top;
+    const dy = (t0 - f.getBoundingClientRect().top) / ESC;
     if (Math.abs(dy) > 1) f.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], { duration: 460, easing: 'cubic-bezier(.3,.8,.3,1)' });
   });
 }
@@ -131,7 +140,7 @@ function cobrarReto(k, el) {
   animaP($('panel').querySelector('.smChris'), [{ translate: '0 0' }, { translate: '0 -2.2%', offset: .35 }, { translate: '0 .4%', offset: .7 }, { translate: '0 0' }], 460);
   if (meta) vuela(`<span class="smMedallaV"></span>`, r, meta.getBoundingClientRect(), { dur: 480, arco: 50, tam: 30 });
   setTimeout(() => {
-    if (!$('panel').classList.contains('ver') || !$('panel').querySelector('.semanaV') || diaVisto !== d) return;
+    if (!ventanaAbierta('.semanaV') || diaVisto !== d) return;
     const antes = filasSemana(); abrirSemana(d, antesPts); moverFilas(antes, k);
     animaP($('panel').querySelector('.sPts0'), [{ scale: '1' }, { scale: '1.3' }, { scale: '1' }], 320);
   }, 640);
@@ -150,12 +159,12 @@ function cobrarPremioSemana(k, el) {
 // Pedido del dueño: «básicamente será un ranking … según cada cuenta que tengamos registro, los lugares se medirán por el nivel».
 // La lista sale de la nube (GET /ranking: nombre, foto y nivel del perfil de cada cuenta, nunca el correo). Tu fila va con tu nivel
 // de este aparato (la nube puede ir atrás); sin cuenta o sin internet sales tú solita con un aviso.
-let rankingNube = null, pidiendoRanking = false;   // { t, filas: [{ id, nom, foto, nv }] }
+let rankingNube = null, pidiendoRanking = false, rankingT = 0;   // { filas: [{ id, nom, foto, nv }] }; rankingT: cuándo se pidió
 function pedirRanking(luego) {
-  if (!NUBE_URL || pidiendoRanking || (rankingNube && Date.now() - rankingNube.t < 120000)) return;
-  pidiendoRanking = true;
+  if (!NUBE_URL || pidiendoRanking || Date.now() - rankingT < 120000) return;   // (v3.61: cuenta el intento aunque falle; sin internet lo pedía cada segundo)
+  pidiendoRanking = true; rankingT = Date.now();
   fetch(NUBE_URL + '/ranking', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => { rankingNube = { t: Date.now(), filas: Array.isArray(d.filas) ? d.filas : [] }; pintarRetos(); if (luego) luego(); })
+    .then(d => { rankingNube = { filas: Array.isArray(d.filas) ? d.filas : [] }; pintarRetos(); if (luego) luego(); })
     .catch(() => {}).finally(() => { pidiendoRanking = false; });
 }
 const conCuenta = () => !!(nube && nube.token);
@@ -214,12 +223,12 @@ function pintarRetos() {
   cb.hidden = !cOk;
   if (cOk) { const cobra = !!(S.concurso && S.concurso.fin && !S.concurso.cob); cb.classList.toggle('alerta', cobra);
     poner('concursoBtnT', cobra ? '¡Cobra!' : lugarTxt(tablaConcurso().lugar));
-    pedirRanking(); }
+    if (enCafe()) pedirRanking(); }   // (en el tablero ese botón no se ve)
 }
 $('retosFila').addEventListener('click', e => {
   const b = e.target.closest('.retoB'); if (!b) return;
   SON.toc();
-  if (b.id === 'concursoBtn') { abrirConcurso(); rankingNube && (rankingNube.t = 0); pedirRanking(() => $('panel').querySelector('.concursoV') && abrirConcurso()); }
+  if (b.id === 'concursoBtn') { abrirConcurso(); rankingT = 0; pedirRanking(() => ventanaAbierta('.concursoV') && abrirConcurso()); }
   else if (b.id === 'paqueteBtn') abrirPaquete();
 });
 $('tarjSemana').addEventListener('click', () => {

@@ -59,7 +59,7 @@ const picDe = o => { const d = datos(o); return pic(d.id, d.emo); };
 // ---------- Sonidos ----------
 let AC;
 function audio() {
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; } catch (e) { return null; }
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); return AC; } catch (e) { return null; }
 }
 // Una nota con subida y caída suaves; f2 hace que el tono se deslice (para el "pop")
 // Sonido encendido o apagado (se guarda aparte: «Empezar de cero» no lo cambia)
@@ -105,7 +105,6 @@ const SON = {
   telonSube: () => { nota(180, { f2: 700, d: .45, vol: .06 }); campana(1568, .3, .05); },
   // Cada moneda (o diamante) que llega al contador: un «tin» que sube un poquito
   tin: (k = 0) => nota(1900 + Math.min(k, 9) * 70, { d: .06, tipo: 'triangle', vol: .05 }),
-  subeGen: () => { [659, 880, 1175].forEach((f, k) => nota(f, { d: .18, tipo: 'triangle', vol: .1, ret: k * .08 })); campana(1760, .26, .08); },
   // La perrita (v3.26): su ladridito (n seguidos), ñam ñam al comer, burbujas del baño, mimos que suben de tono (k: cuántos van seguidos),
   // sacudirse el agua y rebote de juguete
   guau: (n = 1) => { for (let k = 0; k < n; k++) { const r = k * .2, s = 1 - k * .06;

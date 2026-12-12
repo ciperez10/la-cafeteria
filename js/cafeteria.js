@@ -1,5 +1,5 @@
 // La Cafetería · la cafetería grande: se construye (paredes, puertas y ventanas, pintura, piso, muebles y terrenos) y el cambio de modo.
-// ---------- La cafetería que se construye (v2.68; empezó como la prueba prueba/construir.html) ----------
+// ---------- La cafetería que se construye (v2.68) ----------
 // Todo se dibuja en el canvas #lienzo. Lo construido vive en S.obra (obraNueva() en partida.js) y se paga con las monedas.
 // Precios, muebles, colores, pisos y tareas: config.js. Medidas: 1 casilla = 1 m, con la misma perspectiva del juego (2 de ancho por 1 de alto):
 // u corre hacia abajo a la derecha, v hacia abajo a la izquierda y h es el alto en metros.
@@ -472,10 +472,11 @@ const OBRA = (() => {
   let perro = null;   // { u, v, de: [u, v] (de dónde viene), t0 (cuándo salió), dur (lo que tarda), sig (próximo paso), mira (1 a la derecha, -1 a la izquierda) }
   // Caminar (v3.19, del video del dueño): hoja `perro_camina` con los cuadros de caminar a la derecha, a la izquierda y de voltearse y
   // sentarse (viene de caminar a la izquierda; a la derecha va en espejo). Sus cuadros van a la mitad: `escala` los pasa a px de los dibujos
-  const CAMINA = { id: 'perro_camina', w: 0, h: 0, cols: 8, der: [0, 8], izq: [8, 16], sienta: [16, 39], fps: 12, escala: 1.932, paso: 900 };
+  const CAMINA = { id: 'perro_camina', cols: 8, der: [0, 8], izq: [8, 16], sienta: [16, 39], fps: 12, escala: 1.932, paso: 900 };
   const perroImgs = {};
   const libreP = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !(majo && majo[0] === u && majo[1] === v);
   // v3.38 (el dueño: «donde se ponga la cama ahí dormirá»): despierta no se sube a su camita; la camita es solo para dormir
+  const cosaPerroEn = (u, v) => Object.entries((S.mascota && S.mascota.cosas) || {}).filter(([, c]) => c && c[0] === u && c[1] === v).map(x => x[0])[0];   // 'camita' o 'platito' (v3.61: no se les pone un mueble encima)
   const enCamita = (u, v) => { const c = (S.mascota.cosas || {}).camita; return !!c && c[0] === u && c[1] === v; };
   function lugarPerro() {
     // Mejor dentro de la cafetería (con piso), al lado de Majo; si no se puede, al lado de ella en la grama
@@ -601,14 +602,15 @@ const OBRA = (() => {
   function colocarAqui(x, y) {
     const [u, v] = casillaEntera(x, y), id = colocando;
     if (!mia(u, v) || (ocup[u + ',' + v] || {}).normal) { SON.error(); return aviso('Ahí no cabe<br>Toca una casilla libre de tu cafetería'); }
-    if (id === 'platito' && enCamita(u, v)) { SON.error(); return aviso('Ahí está su camita<br>Toca otra casilla'); }
+    const ya = cosaPerroEn(u, v);
+    if (ya && ya !== id) { SON.error(); return aviso(`Ahí está su ${ya}<br>Toca otra casilla`); }
     S.mascota.cosas[id] = [u, v]; colocando = null; guardar(); SON.une(); pedir(); if (herr) pintarPanel();
     if (perro && id === 'camita' && perro.u === u && perro.v === v && !durmiendo()) perro.sig = 0;   // si estaba ahí parada, se baja
     aviso(id === 'camita' ? `¡Su camita quedó lista! 🛏️<br>De noche ${S.mascota.nombre} duerme ahí` : `¡Su platito quedó listo! 🥣<br>Después de comer, ${S.mascota.nombre} va ahí`);
   }
   // Elegir su camita o su platito construyendo (v3.38): si no lo tiene se compra (como en su tienda) y el próximo toque dice dónde va
   function elegirCosaPerro(id) {
-    const m = S.mascota, [nom, , precio] = MASCOTA.tienda.cosas[id];
+    const m = S.mascota, precio = MASCOTA.tienda.cosas[id][2];
     if (!m.tiene.includes(id)) {
       if (S.monedas < precio) { SON.error(); return aviso(`Te faltan ${precio - S.monedas} ${monedaT()}`); }
       S.monedas -= precio; m.tiene.push(id); guardar(); dibujarBarra(); SON.monedas(); if (typeof pintarPerroBtn === 'function') pintarPerroBtn();
@@ -792,7 +794,7 @@ const OBRA = (() => {
     const camara = [cam.x, cam.y, cam.z].join(), obra = verObra !== obraAntes && camara === camAntes;
     camAntes = camara; obraAntes = verObra;
     if (cajaLuz) {
-      const kd = [t.base, t.on.toFixed(3), verCuartos, ff, es].join(), firma = [kd, gente, herr ? verObra : ''].join('|');
+      const kd = [t.base, t.on.toFixed(3), verCuartos, ff, es].join(), firma = kd + '|' + gente;
       if (kd !== claveAdentro) { hacerAdentro(t, fuentes, es); claveAdentro = kd; }
       if (firma !== firmaMascara || obra || ahora - tMascara > 1000) { hacerMascara(lista, es); firmaMascara = firma; tMascara = ahora; cambio = true; }
     }
@@ -1100,7 +1102,8 @@ const OBRA = (() => {
           if (bajita(paredDe(a, b, k.g))) return;   // v3.08: en una pared bajita, lo colgado no se ve (quedaría flotando)
           const izq = P(a + .5, b + .5)[0] < xj;
           const f = cs.length < 2 ? () => dibujarCosa(k) : () => { c.save(); c.beginPath(); c.rect(izq ? xj - 1e4 : xj - .5, -1e5, 1e4 + .5, 2e5); c.clip(); dibujarCosa(k); c.restore(); };
-          lista.push({ k: ordenPared(paredDe(a, b, k.g)) + .01, o: 0, dentro: interior.has(a + ',' + b), f, g: i ? null : { tipo: 'cosa', ref: k.n, pol } });
+          lista.push({ k: ordenPared(paredDe(a, b, k.g)) + .01, o: 0, dentro: interior.has(a + ',' + b), f,
+            g: { tipo: 'cosa', ref: k.n, pol: cs.length < 2 ? pol : pol.map(([x, y]) => [izq ? Math.min(x, xj) : Math.max(x, xj), y]) } });   // cada mitad se toca en su pedazo (v3.61: la derecha quedaba debajo de su pared)
         });
         continue;
       }
@@ -1211,8 +1214,9 @@ const OBRA = (() => {
       c.fillStyle = '#4a3426'; c.textAlign = 'left'; c.fillText(mon ? txt : txt + ' 🪙', x - w / 2 + 9, y + 1); c.textAlign = 'center';
       if (mon) c.drawImage(mon, x - w / 2 + 9 + tw + 3, y - 9, 18, 18);
     }
-    tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora); if (funde) tic();
-    else if (!quieto()) setTimeout(tic, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
+    tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora);
+    clearTimeout(reloj);   // un solo reloj (v3.61: cada cuadro de un arrastre dejaba el suyo y después se seguía pintando a toda velocidad)
+    if (funde) tic(); else if (!quieto()) reloj = setTimeout(tic, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
   }
   let cartelImg = null;   // el cartel 3D de los terrenos (v3.14)
   function imgCartel() {
@@ -1225,6 +1229,7 @@ const OBRA = (() => {
     return monImg.complete && monImg.naturalWidth ? monImg : null;
   }
   // pedir(): algo cambió (se vuelve a armar la capa del suelo); tic(): solo pasa el tiempo (el mar, la gente que aparece)
+  let reloj = 0;
   function tic() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
   function pedir() { sueloVale = false; verObra++; tic(); }
   const capaSuelo = document.createElement('canvas');
@@ -1279,10 +1284,11 @@ const OBRA = (() => {
     cambiarModo().then(() => senalarPedido(k));
   });
   function ponerCaja() {
-    const ver = !!(S && S.obra && enCafe() && !herr && majo && ancho);
+    const ver = !!(S && S.obra && enCafe() && !herr && ancho);
     burbuja.classList.toggle('ver', ver); if (!ver) return;
     al();
-    const n = enCaja(), t = topeCaja(), [x, y] = aPantalla(majo[0] + .5, majo[1] + .5, 2.05), txt = `${n}/${t}`;
+    const b = E.cosas.find(k => k.id === 'mostrador') || E.cosas[0] || { u: CUARTO.u0, v: CUARTO.v0 }, [mu, mv] = majo || [b.u, b.v];   // v3.61: si Majo no tiene dónde pararse, sobre el mostrador
+    const n = enCaja(), t = topeCaja(), [x, y] = aPantalla(mu + .5, mv + .5, 2.05), txt = `${n}/${t}`;
     burbuja.style.left = x + 'px'; burbuja.style.top = y + 'px';
     if (burbuja.dataset.t !== txt) { burbuja.dataset.t = txt; burbuja.querySelector('b').textContent = txt; }
     burbuja.classList.toggle('llena', n >= t);
@@ -1332,6 +1338,7 @@ const OBRA = (() => {
         if (!o.normal || !MUEBLES[o.normal.id].sup) return 'Va encima de un mostrador o una mesa';
         if (o.encima && o.encima.n !== sin) return 'Ya hay algo encima';
       } else if (o.normal && o.normal.n !== sin) return 'Ahí no cabe';
+      else if (cosaPerroEn(a, b)) return cosaPerroEn(a, b) === 'camita' ? 'Ahí está su camita' : 'Ahí está su platito';
     }
     const [du, dv] = huella(id, g);
     for (let i = 0; i < du; i++) for (let j = 0; j < dv; j++)
@@ -1340,7 +1347,9 @@ const OBRA = (() => {
     return '';
   }
   // (v3.28: lo de encima no se cuenta a sí mismo; antes la caja registradora, una vez puesta, decía «Tiene algo encima» y nunca se movía ni giraba)
-  const tieneEncima = k => !MUEBLES[k.id].encima && E.cosas.some(x => x !== k && MUEBLES[x.id].encima && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => a === x.u && b === x.v));
+  // (v3.61: solo lo tienen los muebles con `sup`; un cuadro, una lámpara o una alfombra de esa casilla se llevaban lo de la mesa)
+  const loDeEncima = k => MUEBLES[k.id].sup ? E.cosas.filter(x => MUEBLES[x.id].encima && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => a === x.u && b === x.v)) : [];
+  const tieneEncima = k => loDeEncima(k).length > 0;
   const paredPermitida = clave => ladosPared(clave).some(([a, b]) => mia(a, b));
   function paredCruzaMueble(clave) {   // no se levanta una pared por en medio de un mueble
     const [[a, b], [a2, b2]] = ladosPared(clave), o = ocup[a + ',' + b], o2 = ocup[a2 + ',' + b2];
@@ -1515,7 +1524,12 @@ const OBRA = (() => {
     if (!mejor) { aviso(`Primero levanta una pared ${iconoT('ladrillos')}`); return; }
     abre = { a, e: 0, clave: mejor, de: null }; pedir();
   }
-  function quita(clave) { const w = E.paredes[clave]; if (!w) return; if (colgado(clave)) { aviso('Primero quita lo que está colgado en esa pared'); return; } delete E.paredes[clave]; cobrar(PRECIO_OBRA.pared + (w.a ? PRECIO_OBRA[w.a] : 0)); rehacer(); pedir(); }
+  function quita(clave) { const w = E.paredes[clave]; if (!w) return; if (colgado(clave)) { aviso('Primero quita lo que está colgado en esa pared'); return; }
+    const antes = E.paredes, adentro = k => interior.has(k.u + ',' + k.v), techo = E.cosas.filter(k => MUEBLES[k.id].techo && adentro(k));
+    E.paredes = { ...antes }; delete E.paredes[clave]; rehacer();
+    if (!techo.every(adentro)) { E.paredes = antes; rehacer(); aviso('Primero quita lo que cuelga del techo'); return; }   // v3.61: sin cuarto no hay techo
+    cobrar(PRECIO_OBRA.pared + (w.a ? PRECIO_OBRA[w.a] : 0)); pedir();
+  }
 
   // Con un mueble en la mano (v2.85): agarrado desde encima, se mueve con el dedo sin saltar (agarre = de dónde lo agarró a su centro);
   // arrastrar en otro lado mueve el mapa, y un toque en otro lado lo trae ahí
@@ -1626,7 +1640,7 @@ const OBRA = (() => {
   function vender(n, sinFoto) {
     const k = porN[n]; if (!k) return;
     if (!sinFoto) empezar();
-    const quitar = [k, ...E.cosas.filter(x => x !== k && MUEBLES[x.id].encima && !MUEBLES[k.id].encima && celdas(k.id, k.u, k.v, k.g).some(([a, b]) => a === x.u && b === x.v))];
+    const quitar = [k, ...loDeEncima(k)];
     let n2 = 0; for (const x of quitar) { n2 += MUEBLES[x.id].precio; E.cosas.splice(E.cosas.indexOf(x), 1); }
     cobrar(n2); sel = null;
     if (!sinFoto) terminar(); else rehacer();
@@ -1642,7 +1656,6 @@ const OBRA = (() => {
   const deObra = h => h === 'obra' || PARTES_OBRA.some(x => x[0] === h);
   const PISTAS = {
     mirar: `Toca un mueble para moverlo o un ${iconoT('cartel')} para comprar terreno`,   // v3.37: más corto (pasear y acercar se descubren solos)
-    pared: `Arrastra por las rayas · ${PRECIO_OBRA.pared} ${monedaT()} el metro`,
     quitar: 'Toca para quitar · arrastra para quitar varios',
   };
   const mo = n => `${n} ${monedaT()}`;
@@ -1724,7 +1737,7 @@ const OBRA = (() => {
       p.innerHTML = volver + PISOS.map(x => carta(`data-pi="${x.id}"`, opcion.piso === x.id, 'pi:' + x.id, x.nombre, mo(PRECIO_OBRA.piso) + '<small>/m²</small>')).join('') +
         carta('data-pi="quitar"', opcion.piso === 'quitar', 'pi:quitar', 'Quitar piso', 'Gratis') + '<span class="pista corta">Arrastra sobre tu terreno para cubrirlo</span>';
     } else if (herr === 'pared') {
-      p.innerHTML = volver + carta('data-h2="pared"', true, 'ac:crema', 'Pared', mo(PRECIO_OBRA.pared) + '<small>/m</small>') + '<span class="pista corta">Arrastra por las rayas para levantar paredes</span>';
+      p.innerHTML = volver + carta('', true, 'ac:crema', 'Pared', mo(PRECIO_OBRA.pared) + '<small>/m</small>') + '<span class="pista corta">Arrastra por las rayas para levantar paredes</span>';
     } else if (herr === 'muebles' && opcion.cat === 'nani' && S.mascota) {
       // v3.38: la camita y el platito de la perrita, como muebles (se compran aquí si no los tiene; después se toca dónde van)
       const m = S.mascota;
@@ -1793,7 +1806,7 @@ const OBRA = (() => {
       fant = { id, g: 0, e: 0, u: 0, v: 0 };
       const dedo = conDedo; conDedo = false; ponerFantasma(ancho / 2, (alto - $('obraAbajo').offsetHeight) / 2 + 20); conDedo = dedo; buscarSitio(fant);
       pintarPanel();   // (el panel de abajo dice que se arrastra; un aviso encima taparía los botones del anillo)
-    } else if (b.dataset.a) accion(b.dataset.a);
+    }
   });
   {   // El panel de abajo se desliza arrastrando: con el mouse en la PC y, desde v3.31, también con el dedo.
     // (En el iPhone el deslizar propio del navegador casi no se movía: el dedo en arco o empezando sobre una tarjeta avanzaba
@@ -1852,11 +1865,6 @@ const OBRA = (() => {
     if (b && MUEBLES[f.id].giros === 4 && MUEBLES[b.id].giros === 4) { f.g = b.g; f.base = b.n; }
     pedir();
   }
-  function siguienteGiro(id, u, v, g, n) {
-    const d = MUEBLES[id];
-    for (let i = 1; i <= 4; i++) { const ng = (g + i) % 4; if (d.giros === 4 || ng % 2 === g % 2) { if (n == null || !cabe(id, u, v, ng, n)) return ng; } }
-    return null;
-  }
   const coloresAbre = a => VENTANAS[a] ? FOTOS[a].colores.length : 1;
   function accionAbre(a) {
     if (a === 'color') abre.e = (abre.e + 1) % coloresAbre(abre.a);
@@ -1878,7 +1886,7 @@ const OBRA = (() => {
   function accion(a) {
     if (abre) { accionAbre(a); pintarPanel(); pedir(); return; }
     if (!fant && (a === 'girar' || a === 'color' || a === 'poner')) return;   // ya no hay mueble en la mano
-    if (a === 'girar') { fant.g = siguienteGiro(fant.id, fant.u, fant.v, fant.g, null); }
+    if (a === 'girar') fant.g = (fant.g + 1) % 4;
     else if (a === 'color') fant.e = (fant.e + 1) % nColores(fant.id);
     else if (a === 'vender' && fant && fant.n) { const n = fant.n; fant = null; vender(n); }
     else if (a === 'poner') {
@@ -1900,7 +1908,7 @@ const OBRA = (() => {
   }
   // ---------- Anillo de botones alrededor del mueble que se pone o se mueve (v2.81) ----------
   // Arriba ✓ ponerlo; a los lados ✕ no ponerlo y 🎨 color; abajo a la izquierda 🗑️ quitarlo (si ya estaba puesto);
-  // abajo ↻ girar con 4 flechas que lo corren una casilla (van por las rayas del piso). Si tiene algo encima: solo ✕, 🎨 y 🗑️
+  // abajo ↻ girar. Si tiene algo encima: solo ✕, 🎨 y 🗑️
   const nColores = id => { const d = MUEBLES[id]; return (d.tonos || FOTOS[d.foto].colores).length; };
   let anilloClave = '';
   function ponerAnillo() {
@@ -1947,7 +1955,9 @@ const OBRA = (() => {
   function deshacer() {
     const x = pila.pop(); if (!x) return;
     if (S.monedas + x.gasto < 0) { pila.push(x); SON.error(); return aviso('No te alcanzan las monedas para deshacer eso'); }
-    SON.toc(); S.obra = JSON.parse(x.obra); S.monedas += x.gasto; guardar(); sel = null; fant = null; abre = null; rehacer(); dibujarBarra(); pintarArriba(); pintarPanel(); pedir();
+    const t = E.cajaT; SON.toc(); S.obra = JSON.parse(x.obra); S.monedas += x.gasto;
+    if (t) S.obra.cajaT = t;   // las monedas de la caja que ya se recogieron no vuelven (v3.61)
+    guardar(); sel = null; fant = null; abre = null; rehacer(); dibujarBarra(); pintarArriba(); pintarPanel(); pedir();
   }
   $('bDeshacer').addEventListener('click', deshacer);
   $('bListo').addEventListener('click', () => { SON.toc(); salir(); });
@@ -2004,7 +2014,7 @@ const OBRA = (() => {
     }
   }
   function salir() {
-    herr = null; sel = null; fant = null; abre = null; arrastre = null; mostrarCosto();
+    herr = null; sel = null; fant = null; abre = null; arrastre = null; colocando = null; mostrarCosto();
     $('app').classList.remove('obra'); pedir(); revisarTarea();
   }
   return {
@@ -2017,14 +2027,13 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { hora: h => { horaFija = h; pedir(); }, tono: () => tonoMundo(), luzVisible: () => luzVisible,
+    prueba: { hora: h => { horaFija = h; pedir(); }, luzVisible: () => luzVisible,
       luz: (u, v, h = 0) => { const [x, y] = P(u, v, h), d = cvLuz.getContext('2d').getImageData(Math.floor((x * cam.z + cam.x) / LUZ_PX), Math.floor((y * cam.z + cam.y) / LUZ_PX), 1, 1).data; return [d[0], d[1], d[2]]; }, porQueNoAbre: m => { al(); return porQueNoAbre(m); }, altoBase: n => { al(); return altoBase(porN[n]); }, acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
-      perro: () => perro && { u: perro.u, v: perro.v }, colocando: () => colocando, sitio: k => sitios[k] || null, casillaEn: (u, v) => { const [px, py] = P(u + .5, v + .5); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, tipoEn: (x, y) => { const g = golpe(x, y, ['perro', 'cosa', 'pared']); return g && g.tipo; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, zoomEn, fantasma: () => fant, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
+      perro: () => perro && { u: perro.u, v: perro.v }, colocando: () => colocando, casillaEn: (u, v) => { const [px, py] = P(u + .5, v + .5); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };
 })();
 // Nombres de antes (los usan otros archivos y las pruebas)
 function dibujarCafe() { OBRA.pintar(); }
-function camara(centrar) { if (centrar) OBRA.centrar(); else OBRA.pintar(); }
 const enCafe = () => $('app').classList.contains('cafe');
 // Telón propio (v3.36: el dibujo `telon` trae el toldo, las cosas colgando y la playa); encima, burbujas que suben
 $('telon').innerHTML = Array.from({ length: 14 }, (_, k) => `<i class="burbuja" style="left:${(k * 37) % 100}%;--s:${1.4 + k % 4 * .8}cqw;--v:${3 + k % 5 * .7}s;--r:-${k * .53}s"></i>`).join('');
@@ -2043,7 +2052,7 @@ function cambiarModo() {
       if (!aCafe) OBRA.salir();
       $('app').classList.toggle('cafe', aCafe);
       ubicarTesoros();   // v3.49: Tesoros va a la izquierda en la cafetería y con las tarjetas en el tablero (js/retos.js)
-      if (aCafe) { dibujarCafe(); camara(true); }
+      if (aCafe) { dibujarCafe(); OBRA.centrar(); }
       // La primera vez que se ve el tablero, los clientes llegan saludando
       else if (!yaLlegaron) { yaLlegaron = true; S.pedidos.forEach((_, k) => llegada(k, 450 + k * 300)); dibujar(); }
       if (!aCafe) medirEventos();

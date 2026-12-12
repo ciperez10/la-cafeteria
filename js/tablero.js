@@ -10,14 +10,9 @@ function vecinaLibre(desde) {
   });
   return mejor;
 }
-// Lo que suelta un generador de nivel n, con su probabilidad (%). Solo sus comidas: desde v2.83 ningún generador suelta energía, cajas sorpresa ni monedas
-const produce = id => { const g = GENERADORES[id]; return !!(g.cadena || g.produce); };
-function tablaGenerador(id, n = 1) {
-  const g = GENERADORES[id];
-  if (!produce(id)) return [];
-  const base = g.produce || (GEN_SUELTA[n] || GEN_SUELTA[1]).map((p, k) => ({ c: g.cadena, obj: [k + 1, k + 1], p }));
-  return base.filter(x => x.p > 0);
-}
+// Lo que suelta un generador, con su probabilidad (%). Solo sus comidas: desde v2.83 ningún generador suelta energía, cajas sorpresa ni monedas
+const produce = id => !!GENERADORES[id].produce;
+const tablaGenerador = id => (GENERADORES[id].produce || []).filter(x => x.p > 0);
 function sortear(tabla) {
   let r = Math.random() * tabla.reduce((s, x) => s + x.p, 0);
   for (const x of tabla) { if (r < x.p) return x; r -= x.p; }
@@ -35,7 +30,7 @@ function crear(x) {
 }
 const esCofre = o => !!o && o.t === 'esp' && !!COFRE_TRAE[o.id];
 function usarGenerador(i) {
-  const gen = S.b[i], g = GENERADORES[gen.id], n = gen.n || 1;
+  const gen = S.b[i];
   if (!produce(gen.id)) { S.sel = i; dibujar(); return aviso('Todavía no produce.<br>Une 2 iguales para que crezca'); }
   const t = turboActual();
   if (S.energia < t) { SON.error(); sacudir(i); return abrirSinEnergia(t); }
@@ -44,18 +39,10 @@ function usarGenerador(i) {
   S.energia -= t;
   // Lo que piden los clientes de la fila sale más seguido (PEDIDO_PESA): así no se llena de cosas que nadie pide
   const pedidas = new Set(S.pedidos.filter(Boolean).flatMap(p => p.items.map(it => it.c)));
-  const x = crear(sortear(tablaGenerador(gen.id, n).map(y => y.c && pedidas.has(y.c) ? { ...y, p: y.p * PEDIDO_PESA } : y)));
+  const x = crear(sortear(tablaGenerador(gen.id).map(y => y.c && pedidas.has(y.c) ? { ...y, p: y.p * PEDIDO_PESA } : y)));
   // Turbo: lo que sale sube 1 nivel (x2) o 2 niveles (x4)
   if (t > 1 && x.t === 'obj') x.l = Math.min(maxNivel(x.c), x.l + (t === 4 ? 2 : 1));
   S.b[libre] = x; contar('generar');
-  // Cada toque cuenta para que el generador suba de nivel
-  gen.p = (gen.p || 0) + 1;
-  if (g.cadena && n < GEN_NIVEL_MAX && gen.p >= GEN_TOQUES[n]) {
-    gen.n = n + 1; gen.p = 0;
-    SON.subeGen(); dibujar(); salirVolando(i, libre); chispas(i);
-    aviso(`¡${g.nombre} subió a nivel ${gen.n}!<br>Ahora suelta cosas mejores`);
-    return guia('genera');
-  }
   SON.sale(); dibujar(); salirVolando(i, libre); guia('genera');
 }
 function usarEspecial(i) {
@@ -117,10 +104,9 @@ function usarEspecial(i) {
   else if (e.trae) {
     S.energia += e.trae.energia; S.monedas += e.trae.monedas; S.diamantes += e.trae.diamantes;
     S.b[i] = null; S.sel = -1; contar('cofres'); SON.cofre(); dibujar(); chispas(i);
-    // Sale todo del cofre y sube a la barra: primero la energía, luego las monedas y los diamantes
-    recursoVuela('energia', e.trae.energia, r0);
-    setTimeout(() => recursoVuela('monedas', e.trae.monedas, r0), 350);
-    return setTimeout(() => recursoVuela('diamantes', e.trae.diamantes, r0), 700);
+    // Sale todo del cofre y sube a la barra (v3.61: los tres a la vez; con espera, los contadores subían, bajaban y volvían a subir)
+    for (const t of ['energia', 'monedas', 'diamantes']) recursoVuela(t, e.trae[t], r0);
+    return;
   }
   S.b[i] = null; S.sel = -1; dibujar();
 }
@@ -175,10 +161,10 @@ function vencerPompas() {
   let hubo = false;
   S.b.forEach((o, i) => {
     if (!o || o.bloq !== 'pompa' || Date.now() < o.hasta) return;
-    const el = celdaEl(i); if (el) chispas(i);
+    if (!enCafe() && celdaEl(i)) chispas(i);   // en la cafetería no se ve: ahí ni brilla ni suena (v3.61)
     S.b[i] = null; hubo = true; if (S.sel === i) S.sel = -1;
   });
-  if (hubo) { SON.burbuja(); guardar(); dibujar(); }
+  if (hubo) { if (!enCafe()) SON.burbuja(); guardar(); dibujar(); }
   const o = S.b[S.sel]; if (o && o.bloq === 'pompa') poner('pompaT', Math.max(0, Math.ceil((o.hasta - Date.now()) / 1000)));
 }
 function soltar(de, a) {

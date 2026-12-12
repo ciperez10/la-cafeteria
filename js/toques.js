@@ -65,7 +65,7 @@ const MANO_SVG = '<svg viewBox="0 0 100 100"><g transform="rotate(-30 50 50)" fi
 function quitarMano() { if (mano) { mano.el.remove(); mano = null; } }
 window.addEventListener('pointerdown', quitarMano, { passive: true });
 window.addEventListener('resize', quitarMano);
-const daCadena = (id, c) => { const g = GENERADORES[id]; return g.cadena === c || (g.produce || []).some(x => x.c === c); };
+const daCadena = (id, c) => (GENERADORES[id].produce || []).some(x => x.c === c);
 // El generador para lo primero que falte en la fila (de adelante hacia atrás)
 function generadorQueFalta() {
   for (const p of S.pedidos) {

@@ -6,6 +6,8 @@
 #panel.ver{display:flex}
 /* Ventanas con el mismo marco turquesa de la ventana de nivel (imagenes/ventana_marco.webp) y la cinta azul marino del título (kit Casa de Campo) */
 #panel .caja{position:relative;width:100%;max-width:400px;margin:auto 0;box-sizing:border-box;background:none;border:solid transparent;border-width:46px 26px 38px;border-image:var(--ui-ventana_marco) 120 64 100 fill / 46px 26px 38px stretch;padding:0 2px 4px;text-align:center;filter:drop-shadow(0 12px 22px #0007)}
+/* Donde algo brilla o gira todo el tiempo, sin sombra (v3.61): el teléfono la volvía a calcular en cada cuadro y sobre el fondo oscuro casi no se ve */
+#panel .caja:is(.paseV,.paqV,.resenas,.albumV){filter:none}
 #panel h2{margin:-34px auto 16px;display:inline-block;box-sizing:border-box;height:42px;min-width:170px;background:none;border:solid transparent;border-width:0 40px;border-image:var(--ui-ventana_cinta) 0 116 fill / 0 40px / 0 0 10px stretch;color:#fff;font-size:20px;font-weight:700;line-height:40px;padding:0 8px;text-shadow:0 2px 0 #071d4d;filter:drop-shadow(0 3px 2px #0003)}
 #panel .sub{color:var(--madera);font-weight:600;font-size:14px;margin-bottom:10px}
 #panel .cerrar{position:absolute;right:-18px;top:-36px;z-index:3;background:var(--ui-boton_cerrar) center/100% 100%;color:transparent;border:0;border-radius:50%;width:36px;height:36px;font-size:0;cursor:pointer;padding:0;filter:drop-shadow(0 2px 2px #0004)}

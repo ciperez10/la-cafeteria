@@ -21,7 +21,7 @@ Se puede instalar como app desde el navegador del teléfono (Compartir → «Agr
 | `pruebas/probar.py` | Pruebas automáticas | antes de publicar |
 | `sw.js` | Copia para jugar sin internet | casi nunca |
 | `CLAUDE.md` | Reglas, detalles y **el mapa de qué hay en cada archivo de `js/` y `css/`** | — |
-| `taller/` | Cosas de trabajo que no usa el juego (dibujos viejos, plantillas). Solo en la PC | no se publica |
+| `taller/` | Los dibujos originales, los pedidos a ChatGPT y las referencias. Su mapa: `taller/LEEME.md`. Solo en la PC | no se publica |
 
 No hay nada que compilar: se cambia el archivo, se guarda y listo. Cada archivo de `js/` y `css/` dice en su primera línea qué tiene.
 
@@ -50,12 +50,12 @@ Lo que no tiene dibujo se ve con su emoji.
 ### Colores del juego y vestirlo para un evento (línea gráfica)
 - **Colores:** están en `css/tema.css`, cada uno con su uso (verde = acción, oro = premio, turquesa = ver, coral = cuidado, morado = diamantes). Si cambias uno ahí, cambia en todo el juego.
 - **Un evento** (Carnaval, verano…) cambia solo unas piezas del juego. La guía completa está en `taller/linea_grafica/LINEA_GRAFICA.md`:
-  1. Haz las piezas en ChatGPT con `taller/linea_grafica/evento.zip`.
+  1. Haz las piezas en ChatGPT con la carpeta `taller/pedidos/evento/`.
   2. Corre `python herramientas/dibujos.py --tema carnaval ventana_cinta.png toldo.png …`.
   3. En `config.js`, agrega en `TEMAS` el evento con sus fechas.
-  - **Con un kit completo** (`taller/linea_grafica/kits.zip`): en vez de los pasos 1 y 2, pon las imágenes en una carpeta con su nombre (`navidad_cinta.png`…) y corre `python herramientas/dibujos.py --kit navidad carpeta`. Navidad ya está en `TEMAS`: se enciende sola al publicar sus dibujos.
+  - **Con un kit completo** (el pedido está en `taller/pedidos/kits/`): en vez de los pasos 1 y 2, pon las imágenes en una carpeta con su nombre (`navidad_cinta.png`…) y corre `python herramientas/dibujos.py --kit navidad carpeta`. Navidad ya está en `TEMAS`: se enciende sola al publicar sus dibujos.
   4. Para verlo antes de tiempo, abre el juego con `?tema=carnaval` al final de la dirección.
-- **Cartel y dibujo de cada ventana de evento:** agrega `cartel_tienda.png` o `arte_concurso.png` como cualquier dibujo nuevo (`python herramientas/dibujos.py cartel_tienda.png`). La ventana los toma sola. El pedido para ChatGPT con las 15 imágenes está en `taller/linea_grafica/ventanas.zip`.
+- **Cartel y dibujo de cada ventana de evento:** agrega `cartel_tienda.png` o `arte_concurso.png` como cualquier dibujo nuevo (`python herramientas/dibujos.py cartel_tienda.png`). La ventana los toma sola.
 
 ### Paquetes de oferta
 `PAQUETES` en `config.js`:
@@ -86,7 +86,7 @@ En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
 ### Agregar un cliente
 1. En `config.js` → `CLIENTES`, agrega `{ id: 'luis', nombre: 'Luis', emo: '👨🏽' }`.
    - Siempre al **final** de la lista (los pedidos guardados apuntan a su lugar).
-   - Su busto va de 480×600 con el mismo encuadre que los demás: los ojos a 300 px de arriba y 160 px de los ojos a la barbilla (v3.11). La herramienta `taller/personajes/encuadre_bustos.py` lo recorta así (en la PC).
+   - Su busto va de 480×600 con el mismo encuadre que los demás: los ojos a 300 px de arriba y 160 px de los ojos a la barbilla (v3.11). La herramienta `taller/personajes/encuadre_bustos.py` lo recorta así (en la PC); para alguien del elenco, `bustos_elenco.py`.
    - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
 2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
    - Para que se pueda elegir de foto en el perfil (y atienda la cafetería) necesita todas sus poses como Majo, Christian, Mary y Mayer: busto, de pie (`DE_PIE`), sentado de frente y de espaldas (`SENTADOS` con `sinSilla`). Después agrega su id en `config.js` → `ELENCO` (el orden de esa lista es el orden en el perfil). Los que no están en `ELENCO` salen en gris.

@@ -15,7 +15,9 @@
 .mareaV .mrRed.izq{left:0;background:var(--ui-marea_red_izq) 0 0/100% 100%}
 .mareaV .mrRed.der{right:0;width:calc(var(--u)*12.55);background:var(--ui-marea_red_der) 0 0/100% 100%}
 /* Arriba: el cartel (con un brillo que lo cruza), la «i», la ✕ y el reloj */
-#panel .mareaV .mrCartel{position:absolute;z-index:6;left:50%;top:0;translate:-50% 0;width:calc(var(--u)*var(--ct));height:auto;aspect-ratio:1043/353;min-width:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;pointer-events:none;background:var(--ui-marea_cartel) center/100% 100% no-repeat;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.6) #0006)}
+#panel .mareaV .mrCartel{position:absolute;z-index:6;left:50%;top:0;translate:-50% 0;width:calc(var(--u)*var(--ct));height:auto;aspect-ratio:1043/353;min-width:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;pointer-events:none;background:none}
+/* La sombra va en una capa quieta (v3.61): con el brillo o la llave moviéndose dentro, el teléfono la volvía a calcular en cada cuadro */
+.mareaV .mrCartel::before{content:'';position:absolute;inset:0;background:var(--ui-marea_cartel) center/100% 100% no-repeat;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.6) #0006)}
 .mareaV .mrCartel::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#fff0 42%,#ffffffb0 50%,#fff0 58%) 160% 0/300% 100% no-repeat;-webkit-mask:var(--ui-marea_cartel) center/100% 100%;mask:var(--ui-marea_cartel) center/100% 100%;animation:mrBrillo 6s 1.2s ease-in-out infinite}
 @keyframes mrBrillo{0%,60%{background-position:160% 0}90%,100%{background-position:-60% 0}}
 #panel .mareaV .cerrar,#panel .mareaV .mrAyuda{position:absolute;z-index:7;top:calc(var(--u)*(var(--bar) - 3.4));width:calc(var(--u)*13);height:calc(var(--u)*13);filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.4) #0006)}
@@ -67,7 +69,9 @@
 /* La almeja del tesoro */
 #panel .mareaV .mrAlmeja{position:absolute;left:50%;bottom:calc(var(--u)*.6);margin-left:calc(var(--u)*var(--al)/-2);width:calc(var(--u)*var(--al));aspect-ratio:392/260;transform-origin:50% 90%}
 .mareaV .mrAlmeja i{position:absolute;inset:0;background:var(--ui-marea_almeja) center/100% 100%;transform-origin:50% 100%;animation:mrRespira 3.2s ease-in-out infinite alternate}
-@keyframes mrRespira{from{transform:scale(1);filter:drop-shadow(0 0 calc(var(--u)*.6) #ffe27a66)}to{transform:scale(1.025,1.04);filter:drop-shadow(0 0 calc(var(--u)*1.8) #ffe27ad0)}}
+@keyframes mrRespira{from{transform:scale(1)}to{transform:scale(1.025,1.04)}}
+.mareaV button.mrAlmeja::before{content:'';position:absolute;inset:-14% -10%;border-radius:50%;background:radial-gradient(closest-side,#ffe27ae0 55%,#ffe27a00);animation:mrBrilla 3.2s ease-in-out infinite alternate}
+@keyframes mrBrilla{from{opacity:.25}to{opacity:.85}}
 .mareaV .mrLuz{position:absolute;left:50%;top:56%;width:190%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:0;pointer-events:none;background:repeating-conic-gradient(#fff4b0c0 0 9deg,#fff4b000 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 14%,#0000 66%);mask:radial-gradient(circle,#000 14%,#0000 66%);transition:opacity .35s}
 .mareaV .abre .mrLuz,.mareaV .abierta .mrLuz{opacity:1;animation:gira 18s linear infinite}
 /* Abierta (v3.58): el cuenco lleno de tesoro y la tapa, que se levanta con la luz que sale de adentro */
@@ -83,7 +87,8 @@
 .mareaV .mLibroB b{position:absolute;left:50%;bottom:0;translate:-50% 0;padding:0 calc(var(--u)*1.4);border-radius:calc(var(--u)*2);background:#fff6dc;color:#7a4a1c;font-size:calc(var(--u)*3);line-height:calc(var(--u)*4);box-shadow:0 0 0 calc(var(--u)*.4) #c08440}
 #panel .mareaV .mLibroB i{right:calc(var(--u)*-1);top:calc(var(--u)*-1);width:calc(var(--u)*4.8);height:calc(var(--u)*4.8);font-size:calc(var(--u)*3.2);line-height:calc(var(--u)*4);box-sizing:border-box}
 /* La tabla de la cadena: flotadores, barra de oro, conchas y la llave en su pompa; a los lados, los aros de cuerda */
-.mareaV .mrTabla{position:relative;z-index:4;flex:0 0 auto;margin:calc(var(--u)*-1.5) calc(var(--u)*1.2) 0;padding:calc(var(--u)*1.5) calc(var(--u)*17.5) calc(var(--u)*1.3) calc(var(--u)*2.6);height:calc(var(--u)*23.2);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;background:var(--ui-marea_tabla) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.7) calc(var(--u)*.4) #0005)}
+.mareaV .mrTabla{position:relative;z-index:4;flex:0 0 auto;margin:calc(var(--u)*-1.5) calc(var(--u)*1.2) 0;padding:calc(var(--u)*1.5) calc(var(--u)*17.5) calc(var(--u)*1.3) calc(var(--u)*2.6);height:calc(var(--u)*23.2);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+.mareaV .mrTabla>.fondoT{position:absolute;inset:0;z-index:-2;background:var(--ui-marea_tabla) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.7) calc(var(--u)*.4) #0005)}
 .mareaV .mrTabla::before,.mareaV .mrTabla::after{content:'';position:absolute;z-index:-1;bottom:calc(var(--u)*-3.2);left:calc(var(--u)*-1.2);width:calc(var(--u)*6.5);height:calc(var(--u)*4.7);background:var(--ui-marea_cuerda) center/100% 100%}
 .mareaV .mrTabla::after{left:auto;right:calc(var(--u)*-1.2)}
 #panel .mareaV .mCadena{position:relative;margin:0;gap:0;justify-content:space-around}

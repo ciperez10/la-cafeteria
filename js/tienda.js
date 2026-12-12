@@ -18,15 +18,20 @@ function ofertasDeHoy() {
     for (const x of GENERADORES[o.id].produce) tope[x.c] = Math.max(tope[x.c] || 0, x.obj[1]);
   const cad = Object.keys(tope).filter(c => CADENAS[c] && !MASCOTA.comida.includes(c) && tope[c] < CADENAS[c].niveles.length).sort(() => Math.random() - .5), lista = [];
   for (let k = 0; k < OFERTAS.cant && cad.length; k++) {
-    const c = cad[k % cad.length], rara = k === OFERTAS.cant - 1;
-    const l = Math.min(CADENAS[c].niveles.length, tope[c] + (rara ? OFERTAS.rara : 1 + Math.floor(Math.random() * 3)));
-    if (l > tope[c] && !lista.some(x => x.c === c && x.l === l)) lista.push({ c, l, quedan: rara ? 1 : OFERTAS.quedan, rara: rara ? 1 : 0 });
+    const rara = k === OFERTAS.cant - 1;
+    // Si de esa cadena ya salió todo, sigue con la próxima (v3.61: antes una repetida dejaba el lugar vacío y salían 5)
+    for (let j = 0; j < cad.length; j++) {
+      const c = cad[(k + j) % cad.length];
+      const ls = (rara ? [OFERTAS.rara] : [1, 2, 3]).map(n => Math.min(CADENAS[c].niveles.length, tope[c] + n)).filter(l => !lista.some(x => x.c === c && x.l === l));
+      if (ls.length) { lista.push({ c, l: ls[Math.floor(Math.random() * ls.length)], quedan: rara ? 1 : OFERTAS.quedan, rara: rara ? 1 : 0 }); break; }
+    }
   }
   return S.compras.ofertas = lista;
 }
+let ofertasVistas = null;   // las que muestra la ventana: si cambió el día, no se compra otra cosa sin verla (v3.61)
 const precioOferta = x => Math.max(1, Math.round(1.6 ** (x.l - 1) * (x.rara ? 2 : 1)));
 function comprarOferta(k) {
-  const x = ofertasDeHoy()[k]; if (!x) return abrirTienda();   // cambió el día con la tienda abierta
+  const l = ofertasDeHoy(), x = l[k]; if (!x || l !== ofertasVistas) return abrirTienda();   // cambió el día con la tienda abierta
   const p = precioOferta(x);
   if (!x.quedan) { SON.error(); return aviso('Esa oferta se acabó<br>Mañana hay nuevas'); }
   if (S.diamantes < p) { SON.error(); return aviso('Te faltan diamantes<br>Sirve pedidos de nivel alto 💎'); }
@@ -46,7 +51,7 @@ function abrirTienda(t) {
     const nombre = a.energia ? `+${a.energia} de energía` : ESPECIALES[a.id].nombre;
     arts[grupoTienda(a)] += `<div class="art">${dibujo}<small>${nombre}</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`;
   });
-  const ofs = ofertasDeHoy(), fin = new Date(); fin.setHours(24, 0, 0, 0);
+  const ofs = ofertasVistas = ofertasDeHoy(), fin = new Date(); fin.setHours(24, 0, 0, 0);
   const falta = Math.max(0, fin - Date.now()), hh = Math.floor(falta / 3600e3), mm = Math.floor(falta / 60000) % 60;
   const ofertas = ofs.map((x, k) => { const o = { t: 'obj', c: x.c, l: x.l }, p = precioOferta(x), alcanza = x.quedan > 0 && S.diamantes >= p;
     return `<div class="art${x.rara ? ' rara' : ''}">${x.rara ? '<i class="etqRara">¡Rara!</i>' : ''}${picDe(o)}<small>${datos(o).nombre}</small>` +

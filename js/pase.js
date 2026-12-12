@@ -2,7 +2,10 @@
 // ---------- Pase de temporada: cada PASE_COSTO de experiencia abren un premio ----------
 function paseActual() {
   const p = periodo(PASE_DIAS);
-  if (!S.pase || S.pase.t !== p.id) S.pase = { t: p.id, pts: 0, cob: [] };
+  if (!S.pase || S.pase.t !== p.id) {
+    const antes = S.pase; S.pase = { t: p.id, pts: 0, cob: [] };
+    if (antes) pagarOlvidados(PASE.filter((_, k) => k < Math.floor(antes.pts / PASE_COSTO) && !antes.cob.includes(k + 1)), '¡Terminó el pase!', icono('ticket'));
+  }
   return S.pase;
 }
 const escalonPase = () => Math.min(PASE.length, Math.floor(paseActual().pts / PASE_COSTO));

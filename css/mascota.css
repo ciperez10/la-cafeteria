@@ -17,9 +17,10 @@ html.tableta #perroBtn{width:64px;height:80px;top:calc(var(--bajoBarra,64px) + 5
   font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px #0003}
 #perroBtn .cuenta{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--coral);color:#fff;border:2px solid #fff;font-size:11px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 /* Con el dibujo: el huevito es la imagen (480×585) y la pantallita cae justo en la suya (medida: 22,9 % / 23,1 %, 54,1 % × 39,4 %) */
-#perroBtn.dibujado{width:60px;height:73px;border:0;border-radius:0;background:none;box-shadow:none;display:block;filter:drop-shadow(0 3px 3px #0005)}
+#perroBtn.dibujado{width:60px;height:73px;border:0;border-radius:0;background:none;box-shadow:none;display:block}
 html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .tamaImg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#perroBtn .tamaImg{filter:drop-shadow(0 3px 3px #0005)}   /* la sombra, en el huevito quieto (v3.61: en el botón se volvía a calcular con cada movimiento de la pantallita) */
 #perroBtn.dibujado .tamaPant,.perroV .tama.dibujado .tamaPant{position:absolute;margin:0;left:22.9%;top:23.1%;width:54.1%;height:39.4%;aspect-ratio:auto;border:0;background:none;border-radius:16%;box-shadow:none}
 #perroBtn.dibujado .tamaPant .pic{width:96%;height:96%}
 #perroBtn.dibujado .tamaBotones,.perroV .tama.dibujado .tamaBotones{display:none}
@@ -81,7 +82,6 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .barraP.higiene .tubo i{background:linear-gradient(#a6e6ff,#3ab3e8)}
 .barraP.feliz .tubo i{background:linear-gradient(#ff9fb3,#ff5d7a)}
 .barraP.bajo{color:#c0392b}.barraP.bajo .tubo{animation:late .7s infinite alternate}
-.barraP small{font-size:11px;text-align:right;opacity:.8}
 .perroV.adopta p{margin:8px 12px;font-size:14px}
 .perroV .adoptar{display:inline-flex;align-items:center;gap:6px;margin:14px auto 2px;background:var(--g-verde);color:#fff;border:3px solid #fff;border-radius:16px;padding:9px 28px;font-size:20px;font-weight:700;box-shadow:0 4px 0 var(--verdeS);cursor:pointer}
 .perroV.adopta .adoptar{margin:10px auto 4px}
@@ -125,7 +125,6 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .cosaC.platito{right:3%;bottom:3%;width:15%;aspect-ratio:1}.cosaC.platito .pic{font-size:30px}
 .cosaC.jug{width:12%;aspect-ratio:1;z-index:3}.cosaC.jug .pic{font-size:26px}
 .cosaC .cuenta{position:absolute;right:0;top:0;min-width:16px;height:16px;border-radius:8px;background:var(--coral);color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:12px}
-.nuevo{animation:pop .5s ease-out}
 .percheroC{position:absolute;right:5%;top:9%;display:flex;gap:2px;padding:12px 4px 3px;border-top:4px solid #b97a47;border-radius:6px 6px 0 0;pointer-events:none}
 .ropaC{position:relative;width:34px;height:34px;pointer-events:auto}.ropaC .pic{font-size:24px}
 .ropaC.on{filter:drop-shadow(0 0 4px #ffd84a)}
