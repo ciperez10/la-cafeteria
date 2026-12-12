@@ -94,7 +94,7 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 /* Tarjetas de eventos: un brillo pasa cada tanto */
 .tarjeta::before{content:"";position:absolute;inset:4% 6% 6%;border-radius:14%;pointer-events:none;
   background:linear-gradient(110deg,transparent 38%,#ffffff8c 49%,transparent 60%) no-repeat;background-size:260% 100%;animation:cromoBrillo 5.5s ease-in-out infinite;animation-delay:var(--tb,0s)}
-#tarjMini::before{--tb:-1.8s}#tarjPase::before{--tb:-3.6s}
+#tarjMini::before{--tb:-1.8s}#tarjPase::before{--tb:-3.6s}#paqueteBtn::before{--tb:-.7s}
 .tarjeta.bloq::before{display:none}
 /* Botones redondos de arriba con «!»: saltan un poquito, como pidiendo que los toquen */
 .retoB.alerta{animation:pideToque 2.4s ease-in-out infinite}

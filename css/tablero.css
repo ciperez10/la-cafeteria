@@ -1,9 +1,22 @@
 /* La Cafetería · el tablero: casillas, generadores, especiales, chispas, barra de información, vender, avisos, deshacer, casillas por descubrir y telaraña. */
 /* Tablero: bandeja de madera */
 #zona{position:relative;flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:0;padding:16px 6px 6px;overflow:hidden}
+/* La mesa detrás del tablero (v3.62, el dueño: «de donde se ponen los alimentos para abajo es parte de la mesa» y «más simple, ahí el objetivo son
+   las fichas y el tablero, pero que esté ambientado»): solo tablones tranquilos y en sombra, para que el tablero resalte. La vida la pone la luz:
+   dos manchas de sol que respiran y la sombra de una palma que se mece. Nada de adornos aquí. Piezas: taller/linea_grafica/armar_mesa.py */
+#mesa{position:absolute;left:0;right:0;bottom:0;z-index:-1;overflow:hidden;pointer-events:none}
+#mesa i{position:absolute;inset:0}
+#mesa .meFrente{background:linear-gradient(#2a1003a8,#2a100300 38px),linear-gradient(#2a100300 70%,#2a100340),var(--ui-mesa_tablas) 50% 0/264px 100% repeat-x}
+#mesa .meSol{background:radial-gradient(46% 34% at 4% 20%,#ffd98a80,#ffd98a00),radial-gradient(40% 30% at 98% 64%,#ffd98a66,#ffd98a00);animation:meSol 8s ease-in-out infinite}
+#mesa .meSombra{inset:-4px auto auto -16px;width:330px;aspect-ratio:426/382;background:var(--ui-mesa_sombra) 0 0/100% 100%;transform-origin:0 0;animation:meMece 7s ease-in-out infinite}
+#mesa .meSombra.otra{inset:38% -16px auto auto;scale:-1 1;animation-duration:8.6s;animation-delay:-3s}
+#app.cafe #mesa i{animation-play-state:paused}
+@keyframes meSol{50%{opacity:.5}}
+@keyframes meMece{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.4deg) translate(3px,2px)}}
+@media (prefers-reduced-motion:reduce){#mesa i{animation:none!important}}
 /* Tablero de una sola pieza: casillas pegadas con líneas finitas (el color de fondo se ve por el hueco de 1 px) y un marco blanco delgado.
    Si cambias gap o padding, cambia también medir() en js/nivel.js. */
-#tablero{display:grid;grid-template-columns:repeat(var(--cols,7),var(--cell));gap:1px;padding:3px;background:#62bfe2;border-radius:14px;box-shadow:0 0 0 3px #ffffffd9,0 4px 0 3px #2a7fa866,0 10px 18px #0004}
+#tablero{display:grid;grid-template-columns:repeat(var(--cols,7),var(--cell));gap:1px;padding:3px;background:#62bfe2;border-radius:14px;box-shadow:0 0 0 3px #ffffffd9,0 4px 0 3px #8a4a1a99,0 10px 18px #3a160480}
 /* Casillas de playa: agua libre; las tapadas son arena; las envueltas, poca arena con telaraña */
 .celda{position:relative;width:var(--cell);height:var(--cell);background:#9ee0f6;box-shadow:inset 0 1px 0 #ffffff40;font-size:calc(var(--cell)*.64);cursor:pointer}
 .celda:nth-child(2n){background:#8bd6f1}
@@ -32,7 +45,7 @@
 .chispa{position:fixed;z-index:55;pointer-events:none;color:#fff6a8;font-size:16px;text-shadow:0 0 6px #ffd24a;animation:chispa .6s ease-out forwards}
 @keyframes chispa{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 /* Barra de información */
-#info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;border:3px solid transparent;border-image:var(--ui-barra_info) 50% 20% fill/100px 149px;padding:10px 16px 10px 18px;height:84px;box-sizing:border-box}  /* v3.36: barra dibujada; v3.38: con aire dentro del borde dorado (el dueño vio el texto apretado) */
+#info{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;margin:0;border:3px solid transparent;border-image:var(--ui-barra_info) 50% 20% fill/100px 149px;background:linear-gradient(#fcebd5,#fcebd5) 50%/calc(100% - 18px) calc(100% - 18px) no-repeat border-box;padding:10px 16px 10px 18px;height:84px;box-sizing:border-box}  /* v3.36: barra dibujada; v3.38: con aire dentro del borde dorado (el dueño vio el texto apretado) */
 #info .txt{flex:1 1 auto;min-width:0}
 #info .tit{display:flex;align-items:center;gap:5px;min-width:0;font-size:16px}
 #info .tit .nv{flex:0 0 auto;font-style:normal;font-size:.92em;font-weight:600;color:var(--mar)}
@@ -46,12 +59,36 @@
 #vender .pic,#reventar .pic{width:20px;height:20px;font-size:18px;flex:0 0 auto}
 #vender b,#reventar b{font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 0 #1d65a8}
 
-/* Avisos (v3.29, Majo: «se ven feos»; antes, cuadro verde azulado con borde blanco): tarjeta crema con borde dorado, como el letrero
-   de los logros. Título en café y lo demás más chiquito. Entra con un saltito (al irse se achica sin rebotar) */
-#aviso{position:absolute;left:50%;top:42%;translate:-50% -50%;z-index:60;width:max-content;max-width:85%;box-sizing:border-box;padding:9px 18px 10px;border-radius:18px;background:linear-gradient(#fffaf0,#ffefcf);border:3px solid #f2b632;box-shadow:0 4px 0 #c98a1b,0 10px 22px #0005;color:var(--tinta);text-align:center;line-height:1.2;pointer-events:none;opacity:0;scale:.85;transition:opacity .2s,scale .2s ease-in}
+/* Avisos (v3.62, el dueño: «hay que ambientar ese cartel, está muy feo y simple»): letrero de madera con papel crema y dos cayenas que se mecen.
+   #aviso solo lo pone en su sitio; lo que se ve es .avT (aviso() cambia solo lo de adentro, así las flores no saltan). Al salir, cae, se balancea
+   y un brillo cruza el papel (el crema de fondo, aquí y en #info, tapa las rayitas de las uniones del marco al agrandarse en el iPad).
+   Todo está en pausa mientras no se ve. Las piezas las hace taller/linea_grafica/armar_aviso.py */
+#aviso{position:absolute;left:50%;top:42%;translate:-50% -50%;z-index:60;width:max-content;max-width:84%;color:var(--tinta);text-align:center;line-height:1.2;pointer-events:none;opacity:0;scale:.85;transform-origin:50% -60px;transition:opacity .2s,scale .2s ease-in}
 #aviso.ver{opacity:1;scale:1;transition:opacity .15s,scale .32s cubic-bezier(.3,1.6,.5,1)}
-#aviso b{display:block;font-size:17px;font-weight:700}
-#aviso small{display:block;margin-top:3px;font-size:14px;font-weight:600;color:#8a5a2e}
+#aviso .avT{position:relative;overflow:hidden;box-sizing:border-box;border:22px solid transparent;border-image:var(--ui-aviso_marco) 66 fill/22px stretch;background:linear-gradient(#fff4dc,#fff4dc) 50%/calc(100% - 28px) calc(100% - 28px) no-repeat border-box;border-radius:22px;padding:1px 14px 2px;box-shadow:0 8px 18px #0006}
+#aviso .avT::after{content:"";position:absolute;inset:-10px -22px;background:linear-gradient(105deg,#fff0 42%,#fffc 50%,#fff0 58%);translate:-100%}
+#aviso.ver .avT::after{animation:avBrillo .9s .4s ease-in-out both}
+#aviso b{display:block;font-size:21px;font-weight:700}
+#aviso small{display:block;margin-top:3px;font-size:15px;font-weight:600;color:#8a5a2e}
+#aviso .avFlor{position:absolute;left:-20px;top:-24px;width:56px;aspect-ratio:210/226;background:var(--ui-aviso_flor) center/100% 100%;transform-origin:62% 66%;animation:avMece 2.8s ease-in-out infinite paused}
+#aviso .avFlor.otra{left:auto;top:auto;right:-18px;bottom:-21px;width:48px;scale:-1 1;animation-duration:3.4s;animation-delay:-1.2s}
+#aviso.ver .avFlor,#aviso.ver .avRayos{animation-play-state:running}
+/* El de un premio: rayos detrás, lo ganado cae uno por uno y saltan pétalos */
+#aviso :is(.avRayos,.avPetalos){display:none;position:absolute;left:50%;top:50%}
+#aviso.premio :is(.avRayos,.avPetalos){display:block}
+#aviso .avRayos{width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:repeating-conic-gradient(#ffe27ad0 0 8deg,#ffe27a00 13deg 22deg);-webkit-mask:radial-gradient(circle,#000 38%,#0000 70%);mask:radial-gradient(circle,#000 38%,#0000 70%);animation:avGira 16s linear infinite paused}
+#aviso .avCosas{display:flex;justify-content:center;gap:8px;margin:5px 0 1px}
+#aviso .avCosas>span{display:flex;flex-direction:column;align-items:center;min-width:76px;animation:avCae .5s calc(.2s + var(--k)*.14s) cubic-bezier(.3,1.5,.5,1) both}
+#aviso .avCosas>span>.pic{width:64px;height:64px;font-size:50px;animation:avFlota 1.7s calc(.7s + var(--k)*.2s) ease-in-out infinite}
+#aviso .avCosas small{margin-top:2px;font-size:15px;font-weight:700;color:var(--tinta)}
+#aviso .avPetalos i{position:absolute;width:11px;height:8px;margin:-4px -5px;border-radius:80% 10% 80% 30%;background:var(--c);opacity:0;animation:avPetalo 1.5s .1s cubic-bezier(.15,.7,.5,1) both}
+@keyframes avMece{0%,100%{rotate:-5deg}50%{rotate:6deg}}
+@keyframes avBrillo{to{translate:100%}}
+@keyframes avGira{to{rotate:360deg}}
+@keyframes avCae{from{translate:0 -26px;scale:.4;opacity:0}}
+@keyframes avFlota{50%{translate:0 -4px;rotate:3deg}}
+@keyframes avPetalo{0%{transform:rotate(var(--a)) translateX(40px) rotate(0deg);opacity:0}15%{opacity:1}65%{opacity:1}100%{transform:translateY(46px) rotate(var(--a)) translateX(var(--l)) rotate(var(--g));opacity:0}}
+@media (prefers-reduced-motion:reduce){#aviso *,#aviso .avT::after{animation:none!important}#aviso .avPetalos{display:none!important}}
 /* Deshacer la venta: aparece encima de la barra de abajo unos segundos */
 #deshacer{position:absolute;left:50%;bottom:calc(92px + max(0px, env(safe-area-inset-bottom) - 10px));transform:translate(-50%,12px);display:flex;align-items:center;gap:10px;background:#0e5866ee;border:3px solid #fff;border-radius:16px;padding:6px 6px 6px 14px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px #0005;z-index:45;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #deshacer.ver{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
@@ -69,9 +106,6 @@
 .celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
 @keyframes resalta{from{transform:scale(1);box-shadow:0 0 0 3px #fff,0 0 0 6px #5cbf4a}to{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 0 7px #5cbf4a,0 0 16px 6px #5cbf4acc}}
 @keyframes marca{from{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--coral)}to{box-shadow:0 0 0 3px #fff,0 0 0 9px var(--coral),0 0 18px 8px #ff6b5788}}
-/* v3.43: el aviso como la maqueta M25: más grande y con más aire */
-#aviso{padding:13px 26px 14px;border-radius:22px;border-width:4px}
-#aviso b{font-size:22px}#aviso small{font-size:15px;margin-top:4px}
 /* Burbuja (v3.46, js/tablero.js): una copia de lo que uniste dentro de una pompa de jabón que se revienta con diamantes */
 .celda.pompa .pic{scale:.74}
 .celda .pompaB{position:absolute;inset:3%;border-radius:50%;pointer-events:none;z-index:2;

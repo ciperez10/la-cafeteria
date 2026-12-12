@@ -302,7 +302,7 @@ function perlaLista() {
   const M = S.mini, i = M.b.findIndex(esPerla); if (i < 0) return;
   const rc = mcEl(i)?.getBoundingClientRect();   // v3.29: los diamantes vuelan desde la concha; en el aviso queda el cofre
   M.b[i] = null; M.perla = true; darPremio(MINI_PERLA); SON.cofre(); guardar(); dibujar();
-  aviso(`¡Concha con perla! 🐚<br>${premioVuela(MINI_PERLA, rc)}`);
+  premioVuela(MINI_PERLA, rc); avisoPremio('¡Concha con perla!', MINI_PERLA, rc);
   if (ventanaAbierta('.juegoM')) abrirMini();
 }
 const esLlaveMini = o => o && o.c === MINI_SERIE && !o.arena && !o.atr && o.l >= faseMini().llave;
@@ -387,7 +387,7 @@ function cobrarLibroMini(ids, rect) {
   SON.monedas(); guardar(); dibujar(); abrirLibroMini(); if (rect) chispas(-1, rect);
   // v3.29: el premio vuela a su contador; el aviso solo si queda algo que no vuela (o no se sabe desde dónde)
   const resto = Object.keys(r).length ? premioVuela(r, rect) : '';
-  if (resto) aviso(`¡Premio del libro! ${iconoT('libro')}<br>${resto}`);
+  if (resto) avisoPremio('¡Premio del libro!', r, rect);
 }
 $('panel').addEventListener('click', e => {
   const c = e.target.closest('[data-mcob]'); if (c) return cobrarLibroMini([c.dataset.mcob], c.getBoundingClientRect());

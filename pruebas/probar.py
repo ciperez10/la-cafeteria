@@ -250,6 +250,21 @@ def p_tarjetas(b, url):
     c.close()
 
 
+def p_mesa(b, url):
+    """v3.62: la mesa detrás del tablero, simple (el dueño: «ahí el objetivo son las fichas y el tablero»): solo madera, luz y la sombra de una
+    palma; empieza debajo del mostrador, llega hasta abajo, no recibe toques y en la cafetería no se ve."""
+    for nom, aparato in [('teléfono', TELEFONO), ('SE', dict(TELEFONO, viewport={'width': 375, 'height': 667})), ('ipad', IPAD)]:
+        c, pg = abrir(b, url, aparato)
+        a_unir(pg)
+        r = pg.evaluate("""() => { const m = $('mesa'), R = e => e.getBoundingClientRect(), e = R($('app')).width / $('app').clientWidth;
+          return [[...m.children].map(x => x.classList[0]), Math.abs(R(m).bottom - R($('app')).bottom) < 2, Math.abs(R(m).top - R($('zona')).top) < 12 * e, getComputedStyle(m).pointerEvents]; }""")
+        assert r == [['meFrente', 'meSol', 'meSombra', 'meSombra'], True, True, 'none'], (nom, r)
+        pg.evaluate("() => $('app').classList.add('cafe')")
+        assert pg.evaluate("getComputedStyle($('mesa')).visibility") == 'hidden', nom
+        assert not pg.errores, pg.errores
+        c.close()
+
+
 def p_bandejas(b, url):
     """Con 1, 2 o 3 comidas, cada comida mide lo mismo (teléfono y iPad)."""
     for nom, aparato in [('telefono', TELEFONO), ('ipad', IPAD)]:
@@ -559,17 +574,23 @@ def p_logros(b, url):
 
 
 def p_avisos(b, url):
-    """Avisos (v3.29, Majo: «feos esos carteles de más 25»): tarjeta crema con título y renglones chiquitos; los premios de las metas
+    """Avisos (v3.29, Majo: «feos esos carteles de más 25»): letrero de madera con título y renglones chiquitos; los premios de las metas
     y la tienda vuelan a su contador en vez del aviso «+25»; el servido da las gracias en su globito; al abrir con la partida traída
     de la nube ya no sale nada (v3.29: el letrerito de arriba; antes, un aviso con la nube ☁️ que parecía el clima). Al entrar a la
     cuenta sí baja el letrerito con la foto."""
     c, pg = abrir(b, url, TELEFONO)
     a_unir(pg)
     r = pg.evaluate("""() => { aviso('Hola<br>uno<br>dos'); const a = $('aviso');
-        return [a.querySelector('b').textContent, a.querySelector('small').innerHTML, getComputedStyle(a).borderTopColor, a.classList.contains('ver')]; }""")
-    assert r == ['Hola', 'uno<br>dos', 'rgb(242, 182, 50)', True], r
+        return [a.querySelector('b').textContent, a.querySelector('small').innerHTML, getComputedStyle(a.querySelector('.avT')).borderImageSource.includes('aviso_marco'), a.classList.contains('ver')]; }""")
+    assert r == ['Hola', 'uno<br>dos', True, True], r
     pg.wait_for_timeout(1900)
     assert not pg.evaluate("$('aviso').classList.contains('ver')"), 'el aviso no se va'
+    # v3.62: un premio sale dibujado, cada cosa con su nombre debajo (nunca encima); lo que ya voló a su contador no se repite. Las flores no se rehacen
+    r = pg.evaluate("""() => { const a = $('aviso'), f = a.querySelector('.avFlor'); avisoPremio('¡Premio!', { monedas: 5, id: 'cofre_dorado', sobre: 2 }, true);
+        const c = [...a.querySelectorAll('.avCosas>span')]; return [a.classList.contains('premio'), c.map(x => x.lastElementChild.textContent), c.every(x => x.children[1].offsetTop >= x.children[0].offsetTop + x.children[0].offsetHeight), f === a.querySelector('.avFlor')]; }""")
+    assert r == [True, ['Cofre dorado', '2 sobres'], True, True], r
+    pg.wait_for_timeout(3000)
+    assert not pg.evaluate("$('aviso').classList.contains('ver')"), 'el cartel del premio no se va'
     # Metas del día (v3.60): ya no tienen tarjeta; al cumplir una se paga sola una vez, con su letrerito y sin aviso; con las 5, cofre y hora feliz
     r = pg.evaluate("""() => { S.feliz = 0; const m = metasDeHoy(), i = m.lista.findIndex(x => METAS[x.t].premio.energia), x = m.lista[i], p = METAS[x.t].premio; x.n = x.meta - 1; x.cobrada = false;
         const e = S.energia; contar(x.t); const una = S.energia - e === p.energia; contar(x.t, 5); const otra = S.energia - e === p.energia, n = S.regalos.length;
@@ -1623,19 +1644,19 @@ def p_retos(b, url):
     pg.click('#panel [data-cc]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.diamantes, S.regalos.some(x => x.id === 'cofre_dorado'), S.concurso.cob, typeof abrirRegaloNv, !!$('regaloNvBtn')]")
     assert r == [15, True, True, 'undefined', False], r
-    # Los botones (v3.49): solo en la cafetería; a la izquierda la perrita, el concurso (v3.60: con el trofeo, justo debajo de ella) y Tesoros sin chocar; a la derecha
-    # el Pase (la semana solo se ve en el tablero); el álbum y las paredes junto a la carita. En el tablero no se ve ninguno (Tesoros vuelve a las tarjetas)
-    pg.evaluate("() => { S.nivel = 12; dibujar(); }"); pg.wait_for_timeout(200)
+    # Los botones (v3.62, pedido del dueño): en la cafetería, a la izquierda solo la perrita y el concurso; a la derecha, de arriba abajo, el Pase, Tesoros y la
+    # oferta, sin chocar (la semana solo se ve en el tablero); el álbum y las paredes junto a la carita. En el tablero no sale la oferta ni los de la izquierda
+    pg.evaluate("() => { S.nivel = 12; PAQUETES.desde = 4; S.paq.visto = paqueteAhora().clave; dibujar(); pintarRetos(); }"); pg.wait_for_timeout(200)
     for _ in range(2):
         r = pg.evaluate("""() => { const vis = x => !!x.getBoundingClientRect().width;
-          const izq = ['perroBtn', 'concursoBtn', 'tarjMini'].map(id => $(id).getBoundingClientRect()), baja = izq.every((a, i) => !i || a.top > izq[i - 1].top);
-          const choca = izq.some((a, i) => izq.some((o, k) => k > i && a.left < o.right && a.right > o.left && a.top < o.bottom && a.bottom + 8 > o.top));
+          const col = l => { const r = l.map(id => $(id).getBoundingClientRect()); return r.every((a, i) => !i || a.top >= r[i - 1].bottom + 4) && r[r.length - 1].bottom < innerHeight; };
+          const izq = [...$('retosFila').children].filter(vis).map(x => x.id), der = $('tarjMini').getBoundingClientRect().left > innerWidth / 2;
           const ev = [...$('eventos').querySelectorAll('.tarjeta')].filter(vis).map(x => x.id);
           if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), vis($('paredesBtn')), ev];
           const al = $('albumBtn').getBoundingClientRect(), pa = $('paredesBtn').getBoundingClientRect(), ca = $('nivelBtn').getBoundingClientRect();
-          return ['cafe', choca || !baja, $('tarjMini').parentNode.id, ev, pa.right <= al.left + 1 && al.right <= ca.left + 1 && Math.abs(al.top - ca.top) < 12]; }""")
+          return ['cafe', izq, der && col(['perroBtn', 'concursoBtn']) && col(['tarjPase', 'tarjMini', 'paqueteBtn']), ev, pa.right <= al.left + 1 && al.right <= ca.left + 1 && Math.abs(al.top - ca.top) < 12]; }""")
         if r[0] == 'tablero': assert r == ['tablero', False, False, False, ['tarjSemana', 'tarjMini', 'tarjPase']], r
-        else: assert r == ['cafe', False, 'retosFila', ['tarjPase'], True], r
+        else: assert r == ['cafe', ['concursoBtn'], True, ['tarjMini', 'tarjPase', 'paqueteBtn'], True], r
         pg.screenshot(path=str(CAPTURAS / f'retos_{r[0]}.png'))
         pg.evaluate("() => cambiarModo()"); pg.wait_for_timeout(1500)
     assert not pg.errores, pg.errores
@@ -1868,7 +1889,7 @@ def p_pase(b, url):
 
 def p_paquetes(b, url):
     """v3.50: paquetes de oferta (formato 13) con reloj, pagados con diamantes o monedas: el de bienvenida una vez y después uno por franja.
-    Se abre solo una vez por paquete al entrar al juego; su botón redondo y su anuncio en la tienda."""
+    Se abre solo una vez por paquete al entrar al juego; su tarjeta y su anuncio en la tienda."""
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR); pg.wait_for_timeout(300)
     r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 12; delete g.paq; const h = leerPartida(JSON.stringify(g));
@@ -2003,6 +2024,7 @@ PRUEBAS = [
     ('Partida vieja de 8 × 8 pasa a 7 × 9 sin perder nada', p_tablero_viejo),
     ('La partida se guarda y se recupera', p_guardar),
     ('Las tarjetas de eventos abren su ventana', p_tarjetas),
+    ('La mesa detrás del tablero: simple, en su sitio y sin estorbar', p_mesa),
     ('Bandejas parejas en teléfono y iPad', p_bandejas),
     ('Las tarjetas se deslizan junto con los clientes', p_deslizar),
     ('Ritmo: nivel 40 en unos 3 meses', p_ritmo),

@@ -67,7 +67,7 @@ function cobrarAlbum(g, el) {
   S.album.hechos.push(G.id);
   darPremio(G.premio); guardar(); SON.nivel();
   const resto = premioVuela(G.premio, el.getBoundingClientRect());
-  if (resto) aviso(`¡Álbum completo!<br>${resto}`);
+  if (resto) avisoPremio('¡Álbum completo!', G.premio, true);
   chispas(-1, el.getBoundingClientRect());
   abrirAlbum(g); dibujar();
 }

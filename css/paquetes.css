@@ -1,4 +1,4 @@
-/* La Cafetería · paquetes de oferta (v3.50, js/paquetes.js): su ventana, el anuncio en la tienda y su botón redondo */
+/* La Cafetería · paquetes de oferta (v3.50, js/paquetes.js): su ventana y el anuncio en la tienda (su tarjeta va en css/arriba.css) */
 #panel .paqV{text-align:center;border-image-source:var(--ui-ventana_marco_coral)}
 #panel .paqV .pqReloj{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:10px;background:#fff3d9;color:#a8551a;font-size:13px;font-weight:700}
 #panel .paqV .pqReloj .pic{width:15px;height:15px;display:inline-block;vertical-align:-3px}
@@ -30,12 +30,8 @@
 #panel .pqAnuncio .pqArte .pic{width:100%;height:100%}
 #panel .pqAnuncio b{flex:1;font-size:14px}
 #panel .pqAnuncio small{font-weight:700;font-size:12px;white-space:nowrap}
-/* Botón redondo: el regalito y la rebaja */
-#paqueteBtn .ico{position:absolute;inset:4px}
-#paqueteBtn .ico .pqArte,#paqueteBtn .ico .pic{display:block;width:100%;height:100%}
-#paqueteBtn .pqR{position:absolute;right:-8px;top:-6px;padding:1px 4px;border-radius:8px;background:var(--coral);color:#fff;font-size:10px;font-style:normal;font-weight:700;border:2px solid #fff}
 @media (prefers-reduced-motion:reduce){#panel .paqV .pqRayos,#panel .paqV .pqArte,#panel .paqV .pqRebaja{animation:none}}
-/* En el iPhone SE la tienda ya no cabe entera: ahí la oferta queda solo en su botón redondo, sin alargarla más */
+/* En el iPhone SE la tienda ya no cabe entera: ahí la oferta queda solo en su tarjeta, sin alargarla más */
 @media (max-height:600px){#panel .pqAnuncio{display:none}}
 /* El nombre del paquete en un solo renglón (en el SE se partía y el segundo quedaba fuera de la cinta) y lo que trae en una fila */
 #panel .paqV>h2:not(.cartelV){white-space:nowrap;font-size:clamp(16px,4.9vw,20px)}

@@ -1,13 +1,18 @@
 // La Cafetería · dibujar la pantalla del tablero (dibujar(), barra, casillas, clientes) y la guía.
 // ---------- Dibujo ----------
 let tAviso, avisoHasta = 0;
-// v3.29 (Majo: «se ven feos esos carteles»): tarjeta crema con borde dorado, como el letrero de los logros (css/tablero.css).
-// El primer renglón es el título y lo demás va más chiquito debajo. Entra con un saltito; si llega otro mientras se ve, solo late
-function aviso(t) {
-  const a = $('aviso'), [tit, ...mas] = String(t).replace(/🪙/g, monedaT).split('<br>'), yaSeVe = a.classList.contains('ver');
-  a.innerHTML = `<b>${tit}</b>${mas.length ? `<small>${mas.join('<br>')}</small>` : ''}`; a.classList.add('ver');
-  if (yaSeVe) a.animate([{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], { duration: 240, easing: 'ease-out' });
-  clearTimeout(tAviso); avisoHasta = Date.now() + 1600; tAviso = setTimeout(() => a.classList.remove('ver'), 1600);
+// v3.62 (el dueño: «hay que ambientar ese cartel»): letrero de madera con cayenas que se mecen (css/tablero.css). El primer renglón es el
+// título y lo demás va más chiquito debajo. Cae y se balancea; si llega otro mientras se ve, solo late (las flores siguen igual: solo cambia .avT).
+// Con cosas (avisoPremio(), js/dias.js) lo ganado va dibujado en grande, con rayos y pétalos, y se queda un poco más
+function aviso(t, cosas = '') {
+  const a = $('aviso'), yaSeVe = a.classList.contains('ver'), ms = cosas ? 2800 : 1600,
+    [tit, ...mas] = String(t).replace(/🪙/g, monedaT).replace(/💎/g, () => pic('icono_diamante', '💎', 'enTexto')).replace(/⚡/g, () => pic('icono_energia', '⚡', 'enTexto')).split('<br>');
+  a.querySelector('.avT').innerHTML = `<b>${tit}</b>${cosas && `<div class="avCosas">${cosas}</div>`}${mas.length ? `<small>${mas.join('<br>')}</small>` : ''}`;
+  a.querySelector('.avPetalos').innerHTML = cosas && Array.from({ length: 14 }, (_, k) => `<i style="--a:${k * 26 + 8}deg;--l:${150 + k * 37 % 70}px;--g:${k * 97 % 360}deg;--c:${['#ff6b57', '#ffc93c', '#35c4b5', '#ff9db0'][k % 4]}"></i>`).join('');
+  a.classList.toggle('premio', !!cosas); a.classList.add('ver');
+  if (yaSeVe) animaP(a, [{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], 240);
+  else animaP(a, [{ rotate: '-5deg' }, { rotate: '3deg', offset: .35 }, { rotate: '-1.4deg', offset: .62 }, { rotate: '.6deg', offset: .82 }, { rotate: '0deg' }], 900, { easing: 'ease-in-out' });
+  clearTimeout(tAviso); avisoHasta = Date.now() + ms; tAviso = setTimeout(() => a.classList.remove('ver'), ms);
 }
 // Fase de una animación infinita según el reloj, para que no salte al redibujar
 const fase = (dur, desfase = 0) => ((Date.now() / 1000 + desfase) % dur).toFixed(2);
@@ -246,7 +251,7 @@ function dibujar(animar = -1) {
   parchar($('clientes'), S.pedidos.map((p, k) => {
     const q = p ? p.q : saliendo[k], cl = CLIENTES[q];
     if (!cl) return `<div class="cliente vacio"><div class="cara">${pic('christian', '👤')}</div><div class="bandeja"><div class="espera">Ya viene alguien</div></div></div>`;
-    const cara = `<div class="cara${cl.voltear ? ' voltear' : ''}" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${pic(cl.id, cl.emo)}</div>`;
+    const cara = `<div class="cara" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${pic(cl.id, cl.emo)}</div>`;
     if (!p) return `<div class="cliente sale">${cara}${agradece[k] ? `<div class="dice">${agradece[k]}</div>` : ''}<div class="bandeja"></div></div>`;
     const lg = llegadas[k] && Date.now() - llegadas[k].desde < 2600 ? llegadas[k] : null;
     const llega = lg ? ` llega" style="--t:${((lg.desde - Date.now()) / 1000).toFixed(2)}s` : '';

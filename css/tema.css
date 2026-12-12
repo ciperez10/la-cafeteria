@@ -26,6 +26,8 @@
   /* Piezas dibujadas: --ui-<nombre del dibujo>. Un evento las cambia solas si trae ese dibujo */
 
   --ui-copete_marco:none;--ui-base_marco:none;--ui-esquina:none;--ui-esquina_d:none;   /* solo las trae el kit de un evento (v3.56) */
+  --ui-aviso_flor:url(../imagenes/aviso_flor.webp);
+  --ui-aviso_marco:url(../imagenes/aviso_marco.webp);
   --ui-bandeja:url(../imagenes/bandeja.webp);
 
   --ui-barra_capsula:url(../imagenes/barra_capsula.webp);
@@ -156,6 +158,8 @@
   --ui-icono_nube:url(../imagenes/icono_nube.webp);
   --ui-arena:url(../imagenes/arena.webp);
   --ui-mar:url(../imagenes/mar.webp);
+  --ui-mesa_sombra:url(../imagenes/mesa_sombra.webp);
+  --ui-mesa_tablas:url(../imagenes/mesa_tablas.webp);
   --ui-mostrador_teca:url(../imagenes/mostrador_teca.webp);
 
   --ui-pestana_off:url(../imagenes/pestana_off.webp);
@@ -174,6 +178,7 @@
 
   --ui-tarjeta_metas:url(../imagenes/tarjeta_metas.webp);
 
+  --ui-tarjeta_paquete:url(../imagenes/tarjeta_paquete.webp);
   --ui-tarjeta_pase:url(../imagenes/tarjeta_pase.webp);
 
   --ui-tarjeta_producto:url(../imagenes/tarjeta_producto.webp);

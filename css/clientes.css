@@ -34,7 +34,6 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .cara .emo{margin-bottom:0}
 /* La foto se ve de cara y pecho; lo de abajo queda tras el mostrador */
 .cliente .cara .pic img{inset:auto;left:50%;transform:translateX(-50%);bottom:0;width:auto;height:calc((100% - 4px) * var(--k,1));max-width:none;filter:drop-shadow(0 3px 3px #0003)}
-.cliente .cara.voltear .pic img{transform:translateX(-50%) scaleX(-1)}
 .cliente .premios{position:absolute;right:-16px;bottom:56px;display:flex;flex-direction:column;align-items:stretch;gap:3px;z-index:4}  /* encima de la orilla de ¡Servir! */
 .cliente .chip{display:flex;align-items:center;gap:3px;min-width:54px;height:22px;padding:0 8px 0 3px;overflow:hidden;border-radius:11px;background:#1d2b37a6;border:1.5px solid #ffffff59;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-size:15px;font-weight:700;color:#fff;-webkit-text-stroke:3px #1d2b37;paint-order:stroke fill;white-space:nowrap;box-shadow:0 2px 4px #0003}
 /* la ficha que resalta: las caritas felices (reseñas) */

@@ -29,8 +29,14 @@ function premioVuela(r, rect) {
   for (const t in RECURSO) recursoVuela(t, r[t], rect);
   return textoPremio({ ...r, energia: 0, monedas: 0, diamantes: 0 });
 }
-// Un aviso que espera a que se vaya el que está en pantalla
-const avisoLuego = (t, son) => setTimeout(() => { aviso(t); son && son(); }, Math.max(0, avisoHasta - Date.now()) + 150);
+// v3.62: el cartel de un premio: cada cosa dibujada en grande con su nombre debajo. Si volo (lo que tiene contador ya salió volando), solo lo demás
+function avisoPremio(titulo, r, volo, nota = '') {
+  const q = volo ? { ...r, energia: 0, monedas: 0, diamantes: 0 } : r, tipos = tiposPremio(q);
+  const dice = { regalo: () => ESPECIALES[q.id].nombre, sobre: () => `${q.sobre} ${q.sobre > 1 ? 'sobres' : 'sobre'}`, gotas: () => `${q.gotas} ${q.gotas > 1 ? 'gotas' : 'gota'}`, feliz: () => 'Hora feliz' };
+  aviso(titulo + (nota && '<br>' + nota), picsPremio(q).map(([h, n], k) => `<span style="--k:${k}">${h}<small>${dice[tipos[k]] ? dice[tipos[k]]() : n}</small></span>`).join(''));
+}
+// Un aviso que espera a que se vaya el que está en pantalla (t: el texto, o una función que lo saca)
+const avisoLuego = (t, son) => setTimeout(() => { typeof t === 'function' ? t() : aviso(t); son && son(); }, Math.max(0, avisoHasta - Date.now()) + 150);
 
 // Hora feliz: mientras dura, cada pedido da energía extra
 const felizActiva = () => (S.feliz || 0) > Date.now();

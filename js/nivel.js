@@ -83,4 +83,5 @@ function medir() {
   const z = $('zona'), w = z.clientWidth - 12, h = z.clientHeight - 22;  // quita el relleno de #zona (16 arriba, 6 abajo)
   const cell = Math.floor(Math.min((w - 6 - (COLS - 1)) / COLS, (h - 6 - (FILAS - 1)) / FILAS));  // 3 de relleno por lado y 1 de línea
   document.documentElement.style.setProperty('--cell', Math.max(24, cell) + 'px');
+  $('mesa').style.top = z.offsetTop - 8 + 'px';   // la mesa de detrás (v3.62) empieza donde termina el mostrador
 }

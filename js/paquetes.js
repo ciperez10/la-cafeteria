@@ -58,7 +58,7 @@ function comprarPaquete(el) {
   chispas(-1, el.getBoundingClientRect()); SON.nivel(); vibrar(30);
   $('panel').classList.remove('ver'); guardar(); dibujar();
   const resto = textoPremio({ ...p.trae, energia: 0, monedas: 0, diamantes: 0 });
-  if (resto) avisoLuego(`¡Comprado!<br>${resto}`);
+  if (resto) avisoLuego(() => avisoPremio('¡Comprado!', p.trae, true));
 }
 
 // Sale sola una vez por paquete nuevo, solo al entrar o al volver al juego (entre 6 s y 90 s después, nunca a mitad de una jugada)
@@ -73,15 +73,15 @@ function ofrecerPaquete() {
   S.paq.visto = A.clave; guardar(); abrirPaquete();
 }
 
-// El botón redondo (el último de #retosFila, solo en la cafetería): el regalito con la rebaja y el reloj debajo
+// Su tarjeta (v3.62, pedido del dueño: a la derecha con las del Pase y Tesoros, solo en la cafetería): la rebaja en la esquina y el reloj abajo
 function pintarPaquete() {
   const b = $('paqueteBtn'); if (!b) return;
   const A = paqueteAhora();
   b.hidden = !A || A.comprado;
   if (b.hidden) return;
-  if (!b.dataset.p || b.dataset.p !== A.clave) { b.dataset.p = A.clave; b.querySelector('.ico').innerHTML = artePaq(A.p); poner('paqueteBtnR', `-${rebajaPaq(A.p)}%`); }
-  poner('paqueteBtnT', tiempoCorto(A.fin - Date.now()));
+  poner('paqueteBtnR', `-${rebajaPaq(A.p)}%`); poner('paqueteBtnT', tiempoCorto(A.fin - Date.now()));
 }
+$('paqueteBtn').addEventListener('click', () => { SON.toc(); abrirPaquete(); });
 
 $('panel').addEventListener('click', e => {
   const t = e.target.closest('[data-pq],[data-verpq]'); if (!t) return;

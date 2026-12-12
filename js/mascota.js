@@ -151,7 +151,7 @@ function abrirRegaloPerro(rect) {   // rect: dónde se tocó en la cafetería (v
     va.style.cssText = `left:${cx}px;top:${cy}px;width:${r.width}px;height:${r.height}px`; va.innerHTML = g.querySelector('.pic').outerHTML;
     document.body.appendChild(va); setTimeout(() => va.remove(), 600); chispasP(cx, cy, 10, 'brillo', '✨', 50); }
   const resto = premioVuela(p, rect);   // v3.29: el premio vuela a su contador (antes: «¡Regalo de Nani! +40»)
-  aviso(`¡Regalo de ${m.nombre}! 🎁${resto ? `<br>${resto}` : ''}`); refrescarPerro(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir();
+  resto ? avisoPremio(`¡Regalo de ${m.nombre}!`, p, rect) : aviso(`¡Regalo de ${m.nombre}! 🎁`); refrescarPerro(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir();
 }
 
 

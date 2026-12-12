@@ -77,7 +77,7 @@ function cobrarPase(ns, rect) {
   SON.monedas(); dibujar(); abrirPase(); if (rect) chispas(-1, rect);
   // v3.29: energía, monedas y diamantes vuelan a su contador; el aviso solo con lo demás (gotas, cofres, hora feliz)
   const resto = premioVuela(r, rect);
-  if (resto) aviso(`¡Premio del pase! ${iconoT('ticket')}<br>${resto}${r.id ? '<br>Los cofres están en tu caja de regalos 🎁' : ''}`);
+  if (resto) avisoPremio('¡Premio del pase!', r, rect, r.id ? 'Está en tu caja de regalos' : '');
 }
 $('panel').addEventListener('click', e => {
   const a = e.target.closest('[data-pase]'); if (a) return cobrarPase([+a.dataset.pase], a.getBoundingClientRect());

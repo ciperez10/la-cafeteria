@@ -1,8 +1,4 @@
 // La Cafetería · retos de la semana y concurso de cocina (v3.45; v3.49: el concurso es el ranking de las cuentas por nivel y ya no hay regalo de nivel).
-// ---------- Botones redondos de estos tres eventos (#retosFila) ----------
-// En el tablero van arriba a la izquierda, sobre las tarjetas de eventos; en la cafetería, debajo de la perrita.
-// Cada uno lleva su relojito o su cuenta debajo y un «!» cuando hay algo para cobrar.
-
 // ---------- Retos de la semana ----------
 // La semana empieza el lunes (periodo(7)). Cada día se abre un grupo de 5 retos (SEMANA_RETOS); lo que se cuenta es de
 // toda la semana (S.semana.c), así que un reto de un día que todavía no se abre puede estar ya cumplido: se cobra al abrirse.
@@ -152,7 +148,7 @@ function cobrarPremioSemana(k, el) {
   W.cob.push(k); darPremio(p.premio);
   const queda = premioVuela(p.premio, el.getBoundingClientRect());
   chispas(-1, el.getBoundingClientRect()); SON.nivel(); guardar(); dibujar(); abrirSemana(diaVisto); pintarRetos();
-  if (queda) aviso(`¡Premio de la semana!<br>${queda}`);
+  if (queda) avisoPremio('¡Premio de la semana!', p.premio, true);
 }
 
 // ---------- Concurso de cocina (v3.49: ranking de las cuentas por nivel) ----------
@@ -202,21 +198,15 @@ function cobrarConcurso(el) {
   const p = CONCURSO_VIEJO[C.fin - 1] || CONCURSO_VIEJO[4]; C.cob = true; darPremio(p);
   const queda = premioVuela(p, el.getBoundingClientRect());
   $('panel').classList.remove('ver'); SON.nivel(); guardar(); dibujar(); pintarRetos();
-  if (queda) aviso(`¡Premio del concurso!<br>${queda}`);
+  if (queda) avisoPremio('¡Premio del concurso!', p, true);
 }
 
-// ---------- Los botones de la izquierda (solo en la cafetería, v3.49) ----------
-// En la cafetería, a la izquierda: la perrita, el concurso (v3.60: la copa con tu lugar), Tesoros de la marea y la oferta; a la derecha, el Pase.
-// Los retos de la semana van en su tarjeta, solo al unir (#tarjSemana, la pinta dibujarFilaNivel()).
-// La tarjeta de Tesoros se muda entre las tarjetas del tablero (#eventos) y esta columna según la vista.
-function ubicarTesoros() {
-  const t = $('tarjMini'), cafe = enCafe();
-  if (cafe && t.parentNode !== $('retosFila')) $('retosFila').insertBefore(t, $('paqueteBtn'));
-  else if (!cafe && t.parentNode !== $('eventos')) $('eventos').insertBefore(t, $('tarjPase'));
-}
+// ---------- Los botones de la cafetería ----------
+// A la izquierda (v3.62, pedido del dueño): solo la perrita y el concurso (la copa con tu lugar). A la derecha, las tarjetas de #eventos:
+// el Pase, Tesoros de la marea y la oferta. Los retos de la semana van en su tarjeta, solo al unir (#tarjSemana, la pinta dibujarFilaNivel()).
 function pintarRetos() {
   const f = $('retosFila'); if (!f) return;
-  pintarAlbum(); ubicarTesoros(); pintarPaquete();
+  pintarAlbum(); pintarPaquete();
   if (!f.dataset.listo) { f.dataset.listo = 1; $('concursoBtn').querySelector('.ico').innerHTML = icono('copa'); }
   // Concurso: tu lugar en el ranking
   const cb = $('concursoBtn'), cOk = S.nivel >= CONCURSO.desde;
@@ -225,11 +215,8 @@ function pintarRetos() {
     poner('concursoBtnT', cobra ? '¡Cobra!' : lugarTxt(tablaConcurso().lugar));
     if (enCafe()) pedirRanking(); }   // (en el tablero ese botón no se ve)
 }
-$('retosFila').addEventListener('click', e => {
-  const b = e.target.closest('.retoB'); if (!b) return;
-  SON.toc();
-  if (b.id === 'concursoBtn') { abrirConcurso(); rankingT = 0; pedirRanking(() => ventanaAbierta('.concursoV') && abrirConcurso()); }
-  else if (b.id === 'paqueteBtn') abrirPaquete();
+$('concursoBtn').addEventListener('click', () => {
+  SON.toc(); abrirConcurso(); rankingT = 0; pedirRanking(() => ventanaAbierta('.concursoV') && abrirConcurso());
 });
 $('tarjSemana').addEventListener('click', () => {
   if (S.nivel < SEMANA_DESDE) { SON.error(); return aviso(`Retos de la semana<br>Se abren en el nivel ${SEMANA_DESDE}`); }

@@ -73,10 +73,13 @@
     <div id="filaClientes">
       <div id="eventos"><div id="colIzq"><button id="libretaBtn" title="Tareas: ya puedes hacer una"></button><button id="regalos" title="Regalos: toca para sacarlos al tablero"></button></div><button id="tarjSemana" class="tarjeta" title="Retos de la semana"><b class="tiempo" id="tarjSemanaT"></b><i class="cuenta" id="tarjSemanaN"></i></button>
         <button id="tarjMini" class="tarjeta" title="Tesoros de la marea"><b class="tiempo" id="tarjMiniT"></b><i class="cuenta" id="tarjMiniN"></i></button>
-        <button id="tarjPase" class="tarjeta" title="Pase de temporada"><b class="tiempo" id="tarjPaseT"></b><i class="cuenta" id="tarjPaseN"></i></button></div>
+        <button id="tarjPase" class="tarjeta" title="Pase de temporada"><b class="tiempo" id="tarjPaseT"></b><i class="cuenta" id="tarjPaseN"></i></button>
+        <button id="paqueteBtn" class="tarjeta" title="Oferta" hidden><b class="tiempo" id="paqueteBtnT"></b><i class="cuenta" id="paqueteBtnR"></i></button></div>
       <div id="clientes"></div>
     </div>
   </div>
+  <!-- La mesa detrás del tablero (v3.62, css/tablero.css); medir() (js/nivel.js) le dice dónde empieza y cuánto hueco queda a los lados -->
+  <div id="mesa"><i class="meFrente"></i><i class="meSol"></i><i class="meSombra"></i><i class="meSombra otra"></i></div>
   <div id="zona"><div id="tablero"></div></div>
   <div id="abajo"><button id="inventario" title="Inventario"></button><div id="info"></div><button id="modoBtn" title="Ir a la cafetería"></button></div>
   <div id="cafe"><div id="cafeVista"><canvas id="lienzo"></canvas></div>
@@ -95,9 +98,9 @@
     <div id="costo"></div></div>
   <div id="telon"></div>
   <div id="fantasma"></div>
-  <!-- Retos de la semana y concurso de cocina (v3.45, js/retos.js) y la oferta (v3.50, js/paquetes.js); solo en la cafetería, con Tesoros en medio (v3.49) -->
-  <div id="retosFila"><button id="concursoBtn" class="retoB" title="Concurso de cocina" hidden><span class="ico"></span><small id="concursoBtnT"></small></button><button id="paqueteBtn" class="retoB" title="Oferta" hidden><span class="ico"></span><i class="pqR" id="paqueteBtnR"></i><small id="paqueteBtnT"></small></button></div>
-  <div id="aviso"></div>
+  <!-- El concurso de cocina (v3.45, js/retos.js), debajo de la perrita; solo en la cafetería -->
+  <div id="retosFila"><button id="concursoBtn" class="retoB" title="Concurso de cocina" hidden><span class="ico"></span><small id="concursoBtnT"></small></button></div>
+  <div id="aviso"><i class="avRayos"></i><div class="avT"></div><i class="avFlor"></i><i class="avFlor otra"></i><i class="avPetalos"></i></div>
   <div id="globoCofre"></div>
   <div id="deshacer"></div>
   <div id="panel"></div>
