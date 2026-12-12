@@ -474,11 +474,13 @@ def p_perfil(b, url):
         assert not pg.evaluate("!!document.getElementById('deco')"), 'quedan adornos viejos en el tablero'
         pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(300)
         r = pg.evaluate("""() => { const p = $('panel'), alto = () => p.querySelector('.caja').offsetHeight, foto = alto(); borrador.tab = 'marco'; abrirPerfil(); const marco = alto(); borrador.tab = 'avatar'; abrirPerfil();
-          return { sobra: p.scrollHeight - p.clientHeight, igual: foto === marco,
+          const fila = [...p.querySelectorAll('.avs button')];   // offset…: la ventana todavía entra con rebote
+          return { sobra: p.scrollHeight - p.clientHeight, igual: foto === marco, fila: fila.length === ELENCO.length && new Set(fila.map(x => x.offsetTop)).size === 2 && fila.every(x => x.offsetWidth >= 44 && Math.abs(x.offsetWidth - x.offsetHeight) <= 1),
             viejos: !!p.querySelector('[data-p=copiarP],[data-p=pegarP],.falta'), sesion: !!p.querySelector('[data-p=sesion]') } }""")
         pg.screenshot(path=str(CAPTURAS / f'perfil_{aparato["viewport"]["width"]}.png'))
         assert r['sobra'] <= 4, f'hay que deslizar el perfil ({r["sobra"]} px de más)'
         assert r['igual'], 'la ventana cambia de alto entre Foto y Marco'
+        assert r['fila'], 'las fotos no van en dos filas, cuadradas y cómodas de tocar (v3.64)'
         assert not r['viejos'], 'quedan copiar/pegar partida o el texto de «te faltan»'
         assert r['sesion'], 'falta el botón de iniciar sesión'
         pg.click('[data-p=sesion]'); pg.wait_for_timeout(200)
@@ -501,12 +503,12 @@ def p_encargado(b, url):
     llegan = "() => { const r = new Set(); for (let i = 0; i < 400; i++) r.add(quienLlega()); return [...r]; }"
     assert pg.evaluate("() => OBRA.prueba.atiende()") == 'jugadora'
     assert majo not in pg.evaluate(llegan), 'Majo llega como clienta siendo la encargada'
-    # v3.63: en las fotos solo están Majo, Christian, Mary y Mayer
+    # v3.63: en las fotos solo están los del elenco (Majo, Christian, Mary, Mayer, Odilio y Heriberto de v3.64)
     mary, av_mary = pg.evaluate("[CLIENTES.findIndex(c => c.id === 'mary'), AVATARES.findIndex(a => a.id === 'mary')]")
     pg.evaluate("q => { S.pedidos[0].q = q; dibujar(); }", mary)
     pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(200)
     orden = pg.evaluate("[...document.querySelectorAll('#panel .avs button')].map(b => AVATARES[+b.dataset.av].id)")
-    assert orden == ['jugadora', 'christian', 'mary', 'mayer'], orden
+    assert orden == ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto'], orden
     # Mary está en la fila y se elige su foto: atiende ella, su pedido se lo queda otro y ya no llega
     pg.click(f'#panel [data-av="{av_mary}"]'); pg.click('#panel [data-p=guardar]'); pg.wait_for_timeout(300)
     r = pg.evaluate("q => ({ av: S.perfil.avatar, enFila: S.pedidos.some(p => p && p.q === q), atiende: OBRA.prueba.atiende() })", mary)
@@ -533,8 +535,8 @@ def p_encargado(b, url):
         S.perfil.avatar = AVATARES.findIndex(a => a.id === 'christian'); r.atiende = OBRA.prueba.atiende();
         r.dibujos = ['christian', 'cuerpo_christian', 'cuerpo_christian_sentado', 'cuerpo_christian_espalda'].every(id => DIBUJOS[id]); return r; }""")
     assert r == {'silla': True, 'pie': True, 'atiende': 'christian', 'dibujos': True}, r
-    # v3.18: Mary igual que Christian (sus 4 dibujos, sin silla); v3.60: y Mayer, que además puede atender
-    for quien in ('mary', 'mayer'):
+    # v3.18: Mary igual que Christian (sus 4 dibujos, sin silla); v3.60: y Mayer, que además puede atender; v3.64: y Odilio y Heriberto
+    for quien in ('mary', 'mayer', 'odilio', 'heriberto'):
       r = pg.evaluate("""quien => { const q = CLIENTES.findIndex(c => c.id === quien), r = {};
         S.perfil.avatar = 0; S.pedidos[0].q = q;
         const E = JSON.parse(JSON.stringify(S.obra)); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 },
@@ -542,7 +544,7 @@ def p_encargado(b, url):
         r.silla = OBRA.prueba.quienEsta().sillas.get(3) > 0;
         E.cosas = E.cosas.slice(0, 1); S.obra = JSON.parse(JSON.stringify(E)); r.pie = OBRA.prueba.quienEsta().pie.map(([s]) => s.id).includes(quien);
         S.pedidos[0].q = 0; S.perfil.avatar = AVATARES.findIndex(a => a.id === quien); r.atiende = OBRA.prueba.atiende();
-        r.dibujos = [quien, 'cuerpo_' + quien, `cuerpo_${quien}_sentada`, `cuerpo_${quien}_espalda`].every(id => DIBUJOS[id]); return r; }""", quien)
+        r.dibujos = [quien, 'cuerpo_' + quien, `cuerpo_${quien}_sentad${quien.endsWith('o') ? 'o' : 'a'}`, `cuerpo_${quien}_espalda`].every(id => DIBUJOS[id]); return r; }""", quien)
       assert r == {'silla': True, 'pie': True, 'atiende': quien, 'dibujos': True}, r
     pg.wait_for_timeout(600)
     assert not pg.errores, pg.errores
@@ -550,28 +552,60 @@ def p_encargado(b, url):
     c.close()
 
 
+def p_caras(b, url):
+    """v3.64 (el dueño: «que se vean los rostros»): con cuatro en una mesa o la fila frente al mostrador, de lejos y de cerca, ninguna burbuja
+    tapa una cara ni se monta sobre otra; y los clientes se sientan primero donde se les ve la cara."""
+    mesa = [['mesa', 12, 19, 0], ['silla', 12, 20, 2], ['silla', 13, 19, 3], ['silla', 12, 18, 0], ['silla', 11, 19, 1]]
+    barra = [['mostrador', 11, 18, 0], ['mostrador', 13, 18, 0]]
+    for aparato in (TELEFONO, IPAD):
+        c, pg = abrir(b, url, aparato); pg.evaluate(CERRAR)
+        for cosas, n in ((mesa, 4), (mesa, 2), (barra, 5)):
+            pg.evaluate("""([cosas, n]) => { guardar = () => {}; const E = obraNueva(); E.intro = 1; for (const [id, u, v, g] of cosas) E.cosas.push({ n: E.sig++, id, u, v, g, e: 0 });
+                S.obra = E; S.perfil.avatar = 0; S.pedidos = ['heriberto', 'christian', 'mary', 'mayer', 'odilio'].slice(0, n).map((id, k) => ({ items: [{ c: 'cafe', l: 5 }, { c: 'pan', l: 5 }, { c: 'cafe', l: 7 }].slice(0, 2 + k % 2), monedas: 5, xp: 1, q: CLIENTES.findIndex(x => x.id === id) }));
+                $('app').classList.add('cafe'); dibujar(); OBRA.centrar(); }""", [cosas, n])
+            pg.wait_for_function("n => document.querySelectorAll('#pedidosCafe .pedidoCafe').length === n", arg=n, timeout=10000)
+            for zoom in (0, 3, -6):
+                pg.evaluate("z => { const t = document.querySelector('#cafe canvas'), [x, y] = OBRA.prueba.casillaEn(12, 19); for (let i = 0; i < Math.abs(z); i++) t.dispatchEvent(new WheelEvent('wheel', { deltaY: z < 0 ? 200 : -200, clientX: x, clientY: y, bubbles: true, cancelable: true })); }", zoom)
+                pg.wait_for_timeout(700)
+                r = pg.evaluate("""() => { const { aPantalla, quienEsta } = OBRA.prueba, zb = +$('pedidosCafe').style.getPropertyValue('--zb');
+                    const g = [...document.querySelectorAll('#pedidosCafe .pedidoCafe')].map(b => { const x = parseFloat(b.style.left), y = parseFloat(b.style.top), w = b.offsetWidth * zb, h = b.offsetHeight * zb; return [x - w / 2, y - h, x + w / 2, y]; });
+                    const caras = quienEsta(Date.now()).caras.filter(c => c.ve).map(c => { const [x, y0] = aPantalla(c.u, c.v, c.h), y1 = aPantalla(c.u, c.v, c.cuello)[1], m = (y1 - y0) * .45; return [x - m, y0, x + m, y1]; });
+                    const toca = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])) / Math.min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]));
+                    return { ven: caras.length, cara: Math.max(...g.flatMap(x => caras.map(y => toca(x, y)))), entre: Math.max(0, ...g.flatMap((x, i) => g.slice(i + 1).map(y => toca(x, y)))) }; }""")
+                assert r['cara'] < .2 and r['entre'] < .15, f'{aparato["viewport"]["width"]} px, {n} clientes, zoom {zoom}: una burbuja tapa una cara o a otra burbuja {r}'
+                if n == 2: assert r['ven'] >= 2, f'se sentaron de espaldas habiendo sillas de frente: {r}'
+            if n == 4: pg.screenshot(path=str(CAPTURAS / f'caras_{aparato["viewport"]["width"]}.png'))
+        assert not pg.errores, pg.errores
+        c.close()
+
+
 def p_elenco(b, url):
-    """Solo Majo, Christian, Mary y Mayer (v3.63, pedido del dueño): en la fila están los que no atienden, con su foto viva, y la misma persona nunca
+    """Solo Majo, Christian, Mary, Mayer, Odilio y Heriberto (v3.63 y v3.64, pedido del dueño): en la fila están los que no atienden, con su foto viva, y la misma persona nunca
     queda al lado de sí misma. Una partida de antes con los que salieron cambia sola de cliente sin perder pedidos ni cromos."""
     c, pg = abrir(b, url, TELEFONO)
     a_unir(pg, 20)
     r = pg.evaluate("""() => {
-        const elenco = new Set(['majo', 'christian', 'mary', 'mayer']), id = q => CLIENTES[q].id, r = {};
+        const elenco = new Set(['majo', 'christian', 'mary', 'mayer', 'odilio', 'heriberto']), id = q => CLIENTES[q].id, r = {};
         r.todos = ELENCO.every(x => DIBUJOS[x] && fotoViva(x)) && TAREAS.every(t => elenco.has(t.quien));
         r.cromos = ALBUM.grupos.flatMap(g => g.cromos).every(x => x.perro || (x.quien ? ELENCO.includes(x.quien) : DIBUJOS[x.obj]));
         // una partida de antes: 5 pedidos de gente que ya no está
         S.pedidos = [0, 1, 2, 5, 12].map(q => ({ items: [{ c: 'cafe', l: 14 }], monedas: 77, xp: 1, q })); llenarPedidos(); dibujar();
         r.antes = S.pedidos.length === 5 && S.pedidos.every(p => p.monedas === 77 && elenco.has(id(p.q)) && id(p.q) !== 'majo');
-        r.tres = new Set(S.pedidos.map(p => p.q)).size;
+        r.distintos = new Set(S.pedidos.map(p => p.q)).size;
         const fila = () => [...document.querySelectorAll('#clientes .cliente')].sort((a, b) => a.style.order - b.style.order).map(e => e.querySelector('.cara').title);
         r.juntos = 0; for (let n = 0; n < 300; n++) { const k = azar(0, 4); S.pedidos[k] = null; S.pedidos[k] = nuevoPedido(); if (n % 3) S.b[20 + n % 9] = { t: 'obj', ...S.pedidos[azar(0, 4)].items[0] };
           dibujar(); const f = fila(); if (f.some((x, i) => i && x === f[i - 1])) r.juntos++; }
-        r.vivas = [...document.querySelectorAll('#clientes .cara img')].every(i => /(christian|mary|mayer)_anim/.test(i.src)) && /majo_anim/.test($('avatar').querySelector('img').src);
+        r.vivas = [...document.querySelectorAll('#clientes .cara img')].every(i => /(christian|mary|mayer|odilio|heriberto)_anim/.test(i.src)) && /majo_anim/.test($('avatar').querySelector('img').src);
         return r; }""")
-    assert r == {'todos': True, 'cromos': True, 'antes': True, 'tres': 3, 'juntos': 0, 'vivas': True}, r
+    assert r == {'todos': True, 'cromos': True, 'antes': True, 'distintos': 5, 'juntos': 0, 'vivas': True}, r
     # En la cafetería cada persona está una sola vez, aunque tenga dos pedidos, con un pedido encima de cada una
     r = pg.evaluate("() => { const E = obraNueva(); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 }, { n: 2, id: 'mostrador', u: 13, v: 19, g: 0, e: 0 }]; E.sig = 3; E.intro = 1; S.obra = E; const e = OBRA.prueba.quienEsta(), g = e.globos.map(x => CLIENTES[S.pedidos[x.k].q].id); return [g.length, new Set(g).size]; }")
-    assert r == [3, 3], r
+    assert r == [5, 5], r
+    # «La familia» del álbum crece con el elenco (v3.64): a quien ya la tenía llena sin cobrar le llegan los cromos nuevos, una sola vez
+    r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)), f = ALBUM.grupos.find(x => x.id === 'familia').cromos.map(x => x.id), nuevos = ['c_odilio', 'c_heriberto'], antes = f.filter(x => !nuevos.includes(x));
+        const con = (ids, hechos, fam) => { g.album = { c: Object.fromEntries(ids.map(x => [x, 1])), sobres: 0, hechos, fam }; const a = leerPartida(JSON.stringify(g)).album; return nuevos.filter(x => a.c[x]).length + (a.fam === f.length ? 0 : 100); };
+        return [antes.length, con(antes, []), con(antes.slice(1), []), con(antes, ['familia']), con([...antes, 'c_odilio'], [], 6), con(antes, [], f.length)]; }""")
+    assert r == [5, 2, 0, 0, 2, 0], r
     c.close()
     # Con movimiento reducido van las fotos quietas
     c, pg = abrir(b, url, {**TELEFONO, 'reduced_motion': 'reduce'})
@@ -2067,7 +2101,8 @@ PRUEBAS = [
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('La encargada es la de la foto; Majo llega como clienta', p_encargado),
-    ('Solo los cuatro del elenco, con su foto viva y sin repetirse al lado', p_elenco),
+    ('Solo los del elenco, con su foto viva y sin repetirse al lado', p_elenco),
+    ('Burbujas de los pedidos que no tapan ninguna cara', p_caras),
     ('La perrita: su ventana, su burbujita, su cocina, comer arrastrando (también desde la cocina), cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),
     ('La camita de la perrita: se pone construyendo, duerme ahí (o en el piso) y despierta no se sube', p_camita),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),

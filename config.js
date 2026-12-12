@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.63 · 12 dic 2026';
+const VERSION = '3.64 · 12 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -568,7 +568,7 @@ const ALBUM = {
       { id: 'c_mariscos_10', obj: 'mariscos_10', est: 4 }, { id: 'c_flotador_10', obj: 'flotador_10', est: 4 }, { id: 'c_concha_12', obj: 'concha_12', est: 5 } ] },
     { id: 'familia', nombre: 'La familia', premio: { diamantes: 30, energia: 30, feliz: true }, cromos: [
       { id: 'c_majo', quien: 'jugadora', nombre: 'Majo', est: 4 }, { id: 'c_christian', quien: 'christian', est: 4 }, { id: 'c_mary', quien: 'mary', est: 4 },
-      { id: 'c_gabriella', quien: 'mayer', est: 3 }, { id: 'c_nani', perro: 1, est: 5 } ] }
+      { id: 'c_gabriella', quien: 'mayer', est: 3 }, { id: 'c_odilio', quien: 'odilio', est: 3 }, { id: 'c_heriberto', quien: 'heriberto', est: 3 }, { id: 'c_nani', perro: 1, est: 5 } ] }
   ]
 };
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
@@ -591,24 +591,24 @@ const TAREAS = [
   { quien: 'mayer',     dice: 'La gente quiere sentarse: 2 mesas con sus sillas.', que: '2 mesas con sillas', pide: { mesas: 2, asientos: 2 }, cuesta: 90, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], abre: ['mesa_cuadrada', 'silla_cuero'] },
   { quien: 'mary',      dice: 'Un rincón verde: pon 2 plantas, las que más te gusten.', que: '2 plantas', pide: { plantas: 2 }, cuesta: 50, xp: 15, premios: ['cofre_2'], abre: ['lampara', 'monstera'] },
   { quien: 'christian', dice: '¡Esas paredes están muy simples! Píntalas de colores.', que: 'Pintar 8 m de pared', pide: { pintada: 8 }, cuesta: 30, xp: 18, premios: ['energia_3'], abre: ['estante', 'columna'] },
-  { quien: 'mayer',     dice: 'Cada día viene más gente: hacen falta 4 asientos.', que: '4 asientos', pide: { asientos: 4 }, cuesta: 100, xp: 22, premios: ['cofre_2', 'moneda_3'], abre: ['sofa', 'banqueta'] },
+  { quien: 'odilio',    dice: 'Cada día viene más gente: hacen falta 4 asientos.', que: '4 asientos', pide: { asientos: 4 }, cuesta: 100, xp: 22, premios: ['cofre_2', 'moneda_3'], abre: ['sofa', 'banqueta'] },
   { quien: 'mary',      dice: '¡Que haya más luz! Pon 2 luces, las que tú quieras.', que: '2 luces', pide: { luces: 2 }, cuesta: 90, xp: 26, premios: ['cofre_3'], abre: ['alfombra'] },
   { quien: 'christian', dice: 'Que se sienta acogedor: llega a 15 de encanto ✨.', que: '15 de encanto', pide: { encanto: 15 }, cuesta: 300, xp: 30, premios: ['cofre_3', 'energia_3'], abre: ['palma', 'estante_botellas'] },
   { quien: 'mayer',     dice: '¡Ya no cabemos! Compra el terreno de al lado.', que: 'Comprar un terreno', pide: { terrenos: 2 }, cuesta: 800, xp: 32, premios: ['cofre_2', 'caja_sorpresa'] },
   { quien: 'mary',      dice: 'Con más espacio, haz el salón más grande.', que: '40 m² de piso', pide: { piso: 40 }, cuesta: 150, xp: 34, premios: ['energia_3'] },
-  { quien: 'christian', dice: 'Más ventanas, para que entre la brisa del mar.', que: '5 ventanas', pide: { ventanas: 5 }, cuesta: 80, xp: 36, premios: ['cofre_3'] },
-  { quien: 'mayer',     dice: 'Que quepan todos: llega a 8 asientos.', que: '8 asientos', pide: { asientos: 8 }, cuesta: 400, xp: 38, premios: ['cofre_2', 'moneda_3'] },
+  { quien: 'odilio',    dice: 'Más ventanas, para que entre la brisa del mar.', que: '5 ventanas', pide: { ventanas: 5 }, cuesta: 80, xp: 36, premios: ['cofre_3'] },
+  { quien: 'heriberto', dice: 'Que quepan todos: llega a 8 asientos.', que: '8 asientos', pide: { asientos: 8 }, cuesta: 400, xp: 38, premios: ['cofre_2', 'moneda_3'] },
   { quien: 'mary',      dice: 'Súbele el encanto a 30 ✨, que dé gusto venir.', que: '30 de encanto', pide: { encanto: 30 }, cuesta: 900, xp: 40, premios: ['cofre_3', 'energia_2'] },
-  { quien: 'christian', dice: '¡Más terreno para jugar! Compra otro.', que: 'Otro terreno', pide: { terrenos: 3 }, cuesta: 1500, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_3'] },
+  { quien: 'heriberto', dice: '¡Más terreno para jugar! Compra otro.', que: 'Otro terreno', pide: { terrenos: 3 }, cuesta: 1500, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_3'] },
   { quien: 'mayer',     dice: 'Un salón tan grande necesita 12 asientos.', que: '12 asientos', pide: { asientos: 12 }, cuesta: 900, xp: 44, premios: ['cofre_3'], diamantes: 4 },
-  { quien: 'mary',      dice: 'Llega a 45 de encanto ✨: la más linda de la playa.', que: '45 de encanto', pide: { encanto: 45 }, cuesta: 1500, xp: 46, premios: ['cofre_3', 'moneda_4'] },
+  { quien: 'odilio',    dice: 'Llega a 45 de encanto ✨: la más linda de la playa.', que: '45 de encanto', pide: { encanto: 45 }, cuesta: 1500, xp: 46, premios: ['cofre_3', 'moneda_4'] },
   { quien: 'christian', dice: '¡Con 16 asientos no cabe nadie más!', que: '16 asientos', pide: { asientos: 16 }, cuesta: 1200, xp: 48, premios: ['cofre_3', 'energia_3'], diamantes: 4 },
   { quien: 'mayer',     dice: '¡60 de encanto ✨! Que se sienta el Caribe de verdad.', que: '60 de encanto', pide: { encanto: 60 }, cuesta: 2000, xp: 50, premios: ['cofre_3', 'energia_4'], diamantes: 5 },
   { quien: 'mary',      dice: 'Un terreno más y media playa es tuya.', que: 'El cuarto terreno', pide: { terrenos: 4 }, cuesta: 2200, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 6 },
   // v3.41: más deseos por tipo, al final (así no se corre el número de la tarea de nadie)
   { quien: 'christian', dice: 'Las paredes se ven solas: pon 3 cosas bonitas en la pared.', que: '3 cosas en la pared', pide: { pared: 3 }, cuesta: 200, xp: 58, premios: ['cofre_3'], diamantes: 5 },
-  { quien: 'mayer',     dice: '¡Que de noche se vea como de día! Pon 6 luces donde quieras.', que: '6 luces', pide: { luces: 6 }, cuesta: 400, xp: 60, premios: ['cofre_3', 'energia_3'], diamantes: 5 },
-  { quien: 'mary',      dice: 'Un café lleno de verde: llega a 8 plantas.', que: '8 plantas', pide: { plantas: 8 }, cuesta: 450, xp: 62, premios: ['cofre_3', 'caja_sorpresa'], diamantes: 6 },
+  { quien: 'odilio',    dice: '¡Que de noche se vea como de día! Pon 6 luces donde quieras.', que: '6 luces', pide: { luces: 6 }, cuesta: 400, xp: 60, premios: ['cofre_3', 'energia_3'], diamantes: 5 },
+  { quien: 'heriberto', dice: 'Un café lleno de verde: llega a 8 plantas.', que: '8 plantas', pide: { plantas: 8 }, cuesta: 450, xp: 62, premios: ['cofre_3', 'caja_sorpresa'], diamantes: 6 },
 ];
 const tareaActual = () => TAREAS[S.tarea] || null;
 // Número de la tarea que abre un mueble (-1: se compra desde el principio)
@@ -639,7 +639,7 @@ function regalosDeNivel(nv, dar = false) {
   if (nv % 6 === 0) r.push({ t: 'esp', id: 'caja_elige' });   // v3.60: la Caja tú eliges en los niveles 6, 12, 18…
   return r;
 }
-// Las personas del juego. Desde v3.63 (pedido del dueño) solo salen las del ELENCO (abajo): Majo, Christian, Mary y Mayer. Las otras 12
+// Las personas del juego. Desde v3.63 (pedido del dueño) solo salen las del ELENCO (abajo): Majo, Christian, Mary, Mayer, Odilio y Heriberto. Las otras 12
 // están pendientes hasta tener sus dibujos en el formato nuevo (qué le falta a cada una: taller/personajes/PENDIENTES.md). Su renglón se
 // queda aquí guardándoles el lugar: los pedidos y las fotos del perfil se guardan con ese número, así que nunca se borra ni se reordena
 const CLIENTES = [
@@ -664,11 +664,15 @@ const CLIENTES = [
   { id: 'mary',      nombre: 'Mary',          emo: '👩🏽' },
   // Mayer (v3.60): la cuarta del elenco, con sus 4 dibujos hechos con la misma base
   { id: 'mayer',     nombre: 'Mayer',         emo: '👱🏽‍♀️' },
+  // Odilio (v3.64): el quinto, con sus 3 dibujos y su video
+  { id: 'odilio',    nombre: 'Odilio',        emo: '👨🏽‍🦱' },
+  // Heriberto (v3.64): el papá de Christian, con sus 3 dibujos y su video
+  { id: 'heriberto', nombre: 'Heriberto',     emo: '👨🏽‍🦳' },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
 // Quiénes están en el juego (v3.18; desde v3.63, los únicos): los que tienen todo (foto, foto con vida, de pie, sentados de frente y de
 // espaldas). Se eligen en el perfil en este orden; el elegido atiende y los demás llegan como clientes. Para sumar uno, agrega su id aquí
-const ELENCO = ['jugadora', 'christian', 'mary', 'mayer'];
+const ELENCO = ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto'];
 // Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).
 // TABLETA se decide por el aparato (no por la ventana): así al girar el iPad nada se reacomoda
 const TABLETA = Math.min(screen.width, screen.height) >= 700;

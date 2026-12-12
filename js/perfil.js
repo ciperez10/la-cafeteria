@@ -40,7 +40,7 @@ function abrirPerfil() {
       <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}<i class="info">!</i></button>
       ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}<button class="verCamino" data-p="camino">Ver camino de niveles ›</button></div>` : ''}</div>
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
-    <div class="avs">${opciones}</div>
+    <div class="avs${b.tab === 'avatar' ? '' : ' marcos'}" style="--n:${b.tab === 'avatar' ? Math.ceil(ELENCO.length / 2) : MARCOS.length}">${opciones}</div>
     <div class="seccion">Ajustes</div>
     <div class="filaAj">${interruptor('sonido', 'Sonido', !mudo, icono(mudo ? 'mudo' : 'sonido'))}${interruptor('musica', 'Música', MUSICA.quiere(), icono('musica'))}${interruptor('vibrar', 'Vibración', !sinVibrar, icono('vibrar'))}${botonSesion()}</div>
     <button class="guardar" data-p="guardar">Guardar</button>

@@ -84,7 +84,7 @@ En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
 - Los dibujos de los niveles son `imagenes/<generador>_<nivel>` (por ejemplo `colmado_5`): ver «Cambiar un dibujo».
 
 ### Los personajes: quién está y quién falta
-En el juego están los de `ELENCO` (`config.js`): **Majo, Christian, Mary y Mayer**. El de la foto del perfil atiende y los demás llegan como clientes.
+En el juego están los de `ELENCO` (`config.js`): **Majo, Christian, Mary, Mayer, Odilio y Heriberto**. El de la foto del perfil atiende y los demás llegan como clientes.
 
 **Pendientes** (fuera del juego hasta tener sus dibujos en el formato nuevo): Mariela, Nico, Doña Inés, Sofi, Tía Rosa, Don Pedro, Capitán Beto, Yaneth, Fiorella, Laura Valeria, Gabriella y Sasha. A cada uno le faltan 5 cosas:
 1. foto de perfil (plantilla de 2000 px, mirando a la derecha),
@@ -93,7 +93,7 @@ En el juego están los de `ELENCO` (`config.js`): **Majo, Christian, Mary y Maye
 4. sentado de frente, sin silla,
 5. sentado de espaldas, sin silla.
 
-La lista con caras y los pasos para sumar a uno están en `taller/personajes/PENDIENTES.md` (en la PC); el pedido para ChatGPT, en `taller/pedidos/personaje_nuevo/`. En resumen: sus dibujos a `imagenes/` (`luis`, `luis_anim`, `cuerpo_luis`, `cuerpo_luis_sentado`, `cuerpo_luis_espalda`), sus medidas en `SENTADOS` y `DE_PIE` (`js/cafeteria.js`), su id en `ELENCO` y `python herramientas/dibujos.py`. Alguien totalmente nuevo va además al **final** de `CLIENTES` (los pedidos guardados apuntan a su lugar: esa lista nunca se reordena ni se le borra nadie).
+La lista con caras y los pasos para sumar a uno están en `taller/personajes/PENDIENTES.md` (en la PC); el pedido para ChatGPT, en `taller/pedidos/personajes/`. En resumen: sus dibujos a `imagenes/` (`luis`, `luis_anim`, `cuerpo_luis`, `cuerpo_luis_sentado`, `cuerpo_luis_espalda`), si no hay foto aparte, `animar_perfiles.py` la saca del video; sus medidas en `SENTADOS` y `DE_PIE` (`js/cafeteria.js`), su id en `ELENCO` y `python herramientas/dibujos.py`. Alguien totalmente nuevo va además al **final** de `CLIENTES` (los pedidos guardados apuntan a su lugar: esa lista nunca se reordena ni se le borra nadie).
 
 ### Muebles, precios y tareas de la cafetería
 La cafetería se construye (v2.68). Todo está en `config.js`:

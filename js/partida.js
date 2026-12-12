@@ -216,6 +216,13 @@ function leerPartida(texto) {
     if (g.formato < 13) g.paq = paqNuevo();
     // Formato 14 (v3.57): en Tesoros de la marea el generador es el botón grande de abajo; su casilla queda libre
     if (g.formato < 14 && g.mini && Array.isArray(g.mini.b)) g.mini.b = g.mini.b.map(o => o && o.gen ? null : o);
+    // «La familia» crece cada vez que entra alguien al elenco (Odilio y Heriberto, v3.64): a quien ya la tenía llena sin cobrar no se le va el
+    // premio, los cromos nuevos le llegan de regalo, una sola vez (album.fam = cuántos había la última vez; antes de Odilio, 5)
+    const fam = ALBUM.grupos.find(x => x.id === 'familia').cromos;
+    if (g.album && g.album.fam !== fam.length) {
+      if (!g.album.hechos.includes('familia') && fam.filter(x => g.album.c[x.id]).length >= (g.album.fam || 5)) for (const x of fam) g.album.c[x.id] = g.album.c[x.id] || 1;
+      g.album.fam = fam.length;
+    }
     // if (g.formato < 15) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}

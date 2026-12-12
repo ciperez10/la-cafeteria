@@ -25,13 +25,19 @@ const OBRA = (() => {
     { id: 'majo', frente: { id: 'majo_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'majo_espalda', pxm: 456, x: 182.7, y: 678.6 } },
     { id: 'mary', frente: { id: 'mary_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mary_espalda', pxm: 456, x: 182.7, y: 678.6 } },
     // Mayer (v3.60): de frente, las medidas de todos; de espaldas la dibujaron un poquito más grande y más abajo
-    { id: 'mayer', frente: { id: 'mayer_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mayer_espalda', pxm: 472, x: 190, y: 716 } }];
+    { id: 'mayer', frente: { id: 'mayer_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mayer_espalda', pxm: 472, x: 190, y: 716 } },
+    // Odilio (v3.64): sentado lo dibujaron un 10 % más cerca que en la plantilla; medido contra los demás
+    { id: 'odilio', frente: { id: 'odilio_sentado', pxm: 460, x: 320, y: 655 }, espalda: { id: 'odilio_espalda', pxm: 470, x: 190, y: 726 } },
+    // Heriberto (v3.64): dibujado a la misma distancia que Odilio
+    { id: 'heriberto', frente: { id: 'heriberto_sentado', pxm: 460, x: 306, y: 669 }, espalda: { id: 'heriberto_espalda', pxm: 475, x: 188, y: 748 } }];
   // De pie (v2.79): los clientes de la fila de unir que no encuentran silla esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [
     { id: 'christian', ojos: .1405, grande: 1.12 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo); v3.12: 12 % más grande, así su cara mide lo mismo que la de Majo (pedido del dueño)
     { id: 'majo', cuerpo: 'jugadora', ojos: .1673 },   // Majo clienta (v3.01): su mismo dibujo de pie (v3.04: el nuevo)
     { id: 'mary', ojos: .1661 },   // Mary (v3.18): ojos medidos en su dibujo de pie
-    { id: 'mayer', ojos: .1640 }];   // Mayer (v3.60)
+    { id: 'mayer', ojos: .1640 },   // Mayer (v3.60)
+    { id: 'odilio', ojos: .1497 },   // Odilio (v3.64)
+    { id: 'heriberto', ojos: .1197 }];   // Heriberto (v3.64)
   const MAJO = { id: 'jugadora', ojos: .1673 }, OJOS = 1.44;
   // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil
   const atiende = () => { const id = encargado(); return id === 'jugadora' ? MAJO : DE_PIE.find(x => x.id === id); };
@@ -404,10 +410,10 @@ const OBRA = (() => {
     const fila = S.pedidos.map((p, k) => p && { k, id: (CLIENTES[p.q] || {}).id, f: falta(p) }).filter(Boolean)
       .filter((x, n, a) => !a.some((y, m) => y.id === x.id && (y.f < x.f || (y.f === x.f && m < n)))), ids = fila.map(x => x.id);
     const sillas = new Map(), pie = [], globos = [];
-    const libres = asientos.slice().sort((a, b) => a.n - b.n);
+    const libres = asientos.slice().sort((a, b) => (a.g > 1) - (b.g > 1) || a.n - b.n);   // v3.64: primero las sillas donde se les ve la cara
     for (const { k, id } of fila) {
       const i = SENTADOS.findIndex(x => x.id === id), s = i < 0 ? null : libres.shift();
-      if (s) { const [au, av] = acercaSilla(s); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5 + au, v: s.v + .55 + av, h: 1.4 }); continue; }   // (la silla se dibuja más cerca de su mesa)
+      if (s) { const [au, av] = acercaSilla(s); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5 + au, v: s.v + .55 + av, h: 1.5, cuello: 1 }); continue; }   // (la silla se dibuja más cerca de su mesa)
       const x = DE_PIE.find(x => x.id === id); if (x) pie.push([x, k]);
     }
     const enc = encargado(), usados = new Set(ids);   // la encargada tampoco se sienta (si es Majo, tampoco llega Majo clienta); nadie en dos sillas
@@ -417,8 +423,11 @@ const OBRA = (() => {
       sillas.set(k.n, va ? q : 0); if (va) usados.add(id);
     }
     const sitios = frenteMostrador(pie.length);
-    sitios.forEach(([u, v], i) => globos.push({ k: pie[i][1], u: u + .5, v: v + .5, h: 1.8 * (pie[i][0].grande || 1) }));   // el globo sube con el que es más grande (v3.12)
-    return { sillas, pie: sitios.map((p, i) => [pie[i][0], ...p]), globos };
+    sitios.forEach(([u, v], i) => globos.push({ k: pie[i][1], u: u + .5, v: v + .5, h: 1.82 * (pie[i][0].grande || 1), cuello: 1.22 }));   // el globo sube con el que es más grande (v3.12)
+    // caras: la cabeza de cada persona, para que las burbujas no las tapen (ve: si mira para acá)
+    const caras = asientos.filter(s => sillas.get(s.n)).map(s => { const [au, av] = acercaSilla(s); return { u: s.u + .5 + au, v: s.v + .55 + av, h: 1.46, cuello: 1, ve: s.g < 2 }; });
+    for (const [u, v] of majo ? [...sitios, majo] : sitios) caras.push({ u: u + .5, v: v + .5, h: 1.75, cuello: 1.22, ve: true });
+    return { sillas, pie: sitios.map((p, i) => [pie[i][0], ...p]), globos, caras };
   }
   // Casillas libres frente a los mostradores (del lado de los clientes; si no caben, una fila más atrás)
   function frenteMostrador(n) {
@@ -1208,7 +1217,7 @@ const OBRA = (() => {
       c.fillStyle = '#4a3426'; c.textAlign = 'left'; c.fillText(mon ? txt : txt + ' 🪙', x - w / 2 + 9, y + 1); c.textAlign = 'center';
       if (mon) c.drawImage(mon, x - w / 2 + 9 + tw + 3, y - 9, 18, 18);
     }
-    tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos); firmaSillas = firmaDe(ahora);
+    tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos, esta.caras); firmaSillas = firmaDe(ahora);
     clearTimeout(reloj);   // un solo reloj (v3.61: cada cuadro de un arrastre dejaba el suyo y después se seguía pintando a toda velocidad)
     if (funde) tic(); else if (!quieto()) reloj = setTimeout(tic, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
   }
@@ -1254,11 +1263,31 @@ const OBRA = (() => {
   const globos = document.createElement('div');
   globos.id = 'pedidosCafe';
   $('cafe').insertBefore(globos, $('cafeVista').nextSibling);
-  function ponerPedidos(lista) {
+  // Dónde va cada burbuja (v3.64, el dueño: «que se vean los rostros»): encima de su cabeza o, si ahí le tapa la cara a otro, debajo de la suya
+  // (en la espalda o el pecho, con el piquito para arriba); si choca con otra, se corre a un lado. Se queda con el sitio que menos tape
+  const SITIOS_G = [0, 1].flatMap(abajo => [0, -.5, .5, -1, 1].map(lado => ({ abajo, lado })));
+  function acomodarGlobos(lista, caras) {   // lista: [{ b, x, y (su coronilla), yc (su cuello) }]; a cada una le pone s (su sitio) y r (su caja)
+    const zb = +zbAntes, choque = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)) / Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0));
+    const cajaDe = (g, s) => { const w = g.b._w * zb, h = g.b._h * zb, x = g.x + s.lado * (w / 2 - 10 * zb), y = s.abajo ? g.yc + 4 * zb : g.y - h; return { x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h }; };
+    const rostros = caras.map(c => { const [x, y0] = aPantalla(c.u, c.v, c.h), y1 = aPantalla(c.u, c.v, c.cuello)[1], m = (y1 - y0) * .45; return { x0: x - m, x1: x + m, y0, y1, peso: c.ve ? 20 : 3 }; });
+    for (const g of lista) { g.antes = g.b._s; g.s = g.antes || SITIOS_G[0]; g.r = cajaDe(g, g.s); }
+    for (let n = 0; n < 3; n++) for (const g of lista) {
+      let mejor = 1e9;
+      for (const s of SITIOS_G) {
+        const r = cajaDe(g, s); let c = s.abajo * .8 + Math.abs(s.lado) * .2 - (s === g.antes ? .3 : 0);   // el de antes lleva ventaja: no baila al acercar o alejar
+        for (const o of rostros) c += choque(r, o) * o.peso;
+        for (const o of lista) if (o !== g) c += choque(r, o.r) * 6;
+        if (c < mejor) { mejor = c; g.mejor = s; }
+      }
+      g.s = g.mejor; g.r = cajaDe(g, g.s);
+    }
+    for (const g of lista) if (g.antes && g.s !== g.antes) { const a = cajaDe(g, g.antes); g.de = [a.x0 - g.r.x0, a.y0 - g.r.y0]; }   // cambió de sitio: se desliza
+  }
+  function ponerPedidos(lista, caras) {
     const ver = !!(S && S.obra && enCafe() && !herr && ancho);
     globos.classList.toggle('ver', ver); if (!ver) return;
-    const hay = new Set();
-    for (const { k, u, v, h } of lista) {
+    const hay = new Set(), puestas = [];
+    for (const { k, u, v, h, cuello } of lista) {
       const p = S.pedidos[k]; if (!p) continue;
       hay.add(String(k));
       let b = globos.querySelector(`[data-k="${k}"]`);
@@ -1267,8 +1296,16 @@ const OBRA = (() => {
       if (b.dataset.f !== firma) {
         b.dataset.f = firma; b.classList.toggle('listo', listo);
         b.innerHTML = `<span class="globo">${p.items.map((it, n) => `<span class="obj${idx[n] >= 0 ? ' ok' : ''}">${picDe({ t: 'obj', ...it })}</span>`).join('')}</span>`;
+        b._w = 0;
       }
-      const [x, y] = aPantalla(u, v, h); b.style.left = x + 'px'; b.style.top = y + 'px';
+      if (!b._w) { b._w = b.offsetWidth; b._h = b.offsetHeight; }
+      const [x, y] = aPantalla(u, v, h); puestas.push({ b, x, y, yc: aPantalla(u, v, cuello)[1] });
+    }
+    acomodarGlobos(puestas, caras);
+    for (const { b, x, s, r, de } of puestas) {
+      const cx = (r.x0 + r.x1) / 2; b._s = s; b.style.left = cx + 'px'; b.style.top = r.y1 + 'px';
+      b.classList.toggle('abajo', !!s.abajo); b.style.setProperty('--cola', (x - cx) / zbAntes + 'px');
+      if (de && !quieto()) b.animate([{ translate: `${de[0]}px ${de[1]}px` }, { translate: '0 0' }], { duration: 350, easing: 'ease-out' });
     }
     for (const b of [...globos.children]) if (!hay.has(b.dataset.k)) b.remove();
   }
@@ -2021,7 +2058,7 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).map(k => nombreFoto(k.id, k.e, k.g)[0])
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { hora: h => { horaFija = h; pedir(); }, luzVisible: () => luzVisible,
+    prueba: { aPantalla, hora: h => { horaFija = h; pedir(); }, luzVisible: () => luzVisible,
       luz: (u, v, h = 0) => { const [x, y] = P(u, v, h), d = cvLuz.getContext('2d').getImageData(Math.floor((x * cam.z + cam.x) / LUZ_PX), Math.floor((y * cam.z + cam.y) / LUZ_PX), 1, 1).data; return [d[0], d[1], d[2]]; }, porQueNoAbre: m => { al(); return porQueNoAbre(m); }, altoBase: n => { al(); return altoBase(porN[n]); }, acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
       perro: () => perro && { u: perro.u, v: perro.v }, colocando: () => colocando, casillaEn: (u, v) => { const [px, py] = P(u + .5, v + .5); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };

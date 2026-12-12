@@ -37,8 +37,10 @@
 #panel .tabs{margin-bottom:6px}
 #panel .tabs button{flex:1;height:40px;box-sizing:border-box;background:none;border:solid transparent;border-width:12px;border-image:var(--ui-pestana_off) 36 fill / 12px stretch;padding:0;font-weight:700;font-size:16px;line-height:16px;color:#8a6a45;cursor:pointer}
 #panel .tabs button.on{border-image-source:var(--ui-pestana_on);color:#fff;text-shadow:0 2px 0 #071d4d}
-#panel .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#ffe7c8;border:3px solid #ffd86b;border-radius:14px;padding:10px}
-#panel .avs button{position:relative;aspect-ratio:1;padding:4px;border-radius:14px;border:0;background:var(--m,#8fb8ff);font-size:34px;cursor:pointer;box-shadow:0 3px 0 #0002}
+/* Las fotos, en dos filas (v3.64; --n: cuántas por fila, --c: cuánto mide cada una); los marcos, en una y más grandes: la caja mide lo mismo */
+#panel .avs{--g:8px;--c:62px;display:grid;grid-template-columns:repeat(var(--n),min(var(--w,var(--c)),calc((100% - (var(--n) - 1)*var(--g))/var(--n))));place-content:center;gap:var(--g);height:calc(2*var(--c) + var(--g) + 18px);background:#ffe7c8;border:3px solid #ffd86b;border-radius:14px;padding:10px}
+#panel .avs.marcos{--w:74px}
+#panel .avs button{position:relative;box-sizing:border-box;aspect-ratio:1;padding:4px;border-radius:14px;border:0;background:var(--m,#8fb8ff);font-size:34px;cursor:pointer;box-shadow:0 3px 0 #0002}
 #panel .avs button .pic{width:100%;height:100%}
 #panel .avs button>.pic{display:flex}  /* sin el espacio de la línea de texto: casillas cuadradas, iguales en Foto y Marco */
 #panel .avs button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #ffd84a}
@@ -46,7 +48,7 @@
 #panel .avs button.mc{background:#fff6e8;padding:2px}
 /* Perfil sin deslizar la ventana: todo más junto */
 #panel:has(.perfilV){padding-top:18px;padding-bottom:6px}
-#panel .perfilV .avs{position:relative;box-sizing:border-box;gap:6px;padding:6px}
+#panel .perfilV .avs{position:relative;box-sizing:border-box;padding:6px}
 #panel .perfilV .perfil{padding:4px 8px}
 #panel .perfilV .perfil .datos{gap:4px}
 #panel .perfilV .perfil .foto{width:66px;height:66px}
@@ -58,9 +60,19 @@
 #panel .perfilV h2{margin-bottom:12px}
 #panel .perfilV .guardar{margin-top:6px;padding:6px 40px;font-size:19px}
 #panel .perfilV .pieP{margin-top:4px}
+@media (max-height:700px){
+  #panel .avs{--c:46px}
+  #panel .perfilV .seccion{font-size:0;margin:8px 0 2px;padding-top:4px}   /* sin el título «Ajustes»: los botones ya dicen qué son */
+}
 @media (max-height:620px){
   #panel .perfilV .perfil .foto{width:54px;height:54px}
   #panel .perfilV .filaAj .ajuste{font-size:13px;padding:6px 4px}
+  #panel .avs{--c:44px;--g:6px}
+  #panel .perfilV h2{margin-bottom:7px}
+  #panel .perfilV .nivelP{margin-top:2px}
+  #panel .perfilV .tabs{margin:3px 0}
+  #panel .perfilV .seccion{margin:5px 0 0}
+  #panel .perfilV .guardar{margin:4px auto 3px;padding:4px 40px;font-size:17px}
 }
 #panel .filaAj{display:flex;gap:8px}
 #panel .filaAj .ajuste{flex:1;width:auto;font-size:15px;padding:8px 4px}

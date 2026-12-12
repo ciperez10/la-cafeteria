@@ -41,6 +41,7 @@
 #panel .albumV .aPremio .aP b{font-size:12px;line-height:1;color:#6b3f17}
 #panel .albumV .aPremio.hecho .pic{width:30px;height:30px}
 #panel .albumV .aCromos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:6px 6px 0;margin-bottom:10px}
+#panel .albumV .aCromos>.cromo:last-child:nth-child(3n+1){grid-column:2}   /* si el último queda solo en su fila (Nani, v3.64), va al medio */
 #panel .albumV .aCromos.n5{grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center}
 #panel .albumV .aCromos.n5 .cromo{width:100%}
 @media (max-height:700px){#panel .albumV .aCromos{gap:9px 8px;padding:4px 16px 0}#panel .albumV .aTab .pic{width:28px;height:28px}}
