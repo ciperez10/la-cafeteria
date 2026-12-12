@@ -83,15 +83,17 @@ En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
 - Los generadores solo sueltan sus comidas: desde v2.83 ninguno da energía, cajas sorpresa ni monedas.
 - Los dibujos de los niveles son `imagenes/<generador>_<nivel>` (por ejemplo `colmado_5`): ver «Cambiar un dibujo».
 
-### Agregar un cliente
-1. En `config.js` → `CLIENTES`, agrega `{ id: 'luis', nombre: 'Luis', emo: '👨🏽' }`.
-   - Siempre al **final** de la lista (los pedidos guardados apuntan a su lugar).
-   - Su busto va de 480×600 con el mismo encuadre que los demás: los ojos a 300 px de arriba y 160 px de los ojos a la barbilla (v3.11). La herramienta `taller/personajes/encuadre_bustos.py` lo recorta así (en la PC); para alguien del elenco, `bustos_elenco.py`.
-   - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
-2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
-   - Para que se pueda elegir de foto en el perfil (y atienda la cafetería) necesita todas sus poses como Majo, Christian, Mary y Mayer: busto (mirando a la derecha, como todos), de pie (`DE_PIE`), sentado de frente y de espaldas (`SENTADOS` con `sinSilla`). Después agrega su id en `config.js` → `ELENCO` (el orden de esa lista es el orden en el perfil). Los que no están en `ELENCO` salen en gris.
-   - Para que se siente en las sillas de la cafetería (su dibujo trae su propia silla), agrégalo en `js/cafeteria.js` → `SENTADOS` con sus `ojos` (de arriba del dibujo recortado a las pupilas, dividido entre el alto del dibujo) y hacia dónde mira (`mira: 1` a la derecha, `-1` a la izquierda). Con eso el juego le pone los ojos a la misma altura que a los demás.
-3. Corre `python herramientas/dibujos.py`.
+### Los personajes: quién está y quién falta
+En el juego están los de `ELENCO` (`config.js`): **Majo, Christian, Mary y Mayer**. El de la foto del perfil atiende y los demás llegan como clientes.
+
+**Pendientes** (fuera del juego hasta tener sus dibujos en el formato nuevo): Mariela, Nico, Doña Inés, Sofi, Tía Rosa, Don Pedro, Capitán Beto, Yaneth, Fiorella, Laura Valeria, Gabriella y Sasha. A cada uno le faltan 5 cosas:
+1. foto de perfil (plantilla de 2000 px, mirando a la derecha),
+2. video de esa foto (480×600, 6 segundos que empalman, delante de la misma playa),
+3. de pie,
+4. sentado de frente, sin silla,
+5. sentado de espaldas, sin silla.
+
+La lista con caras y los pasos para sumar a uno están en `taller/personajes/PENDIENTES.md` (en la PC); el pedido para ChatGPT, en `taller/pedidos/personaje_nuevo/`. En resumen: sus dibujos a `imagenes/` (`luis`, `luis_anim`, `cuerpo_luis`, `cuerpo_luis_sentado`, `cuerpo_luis_espalda`), sus medidas en `SENTADOS` y `DE_PIE` (`js/cafeteria.js`), su id en `ELENCO` y `python herramientas/dibujos.py`. Alguien totalmente nuevo va además al **final** de `CLIENTES` (los pedidos guardados apuntan a su lugar: esa lista nunca se reordena ni se le borra nadie).
 
 ### Muebles, precios y tareas de la cafetería
 La cafetería se construye (v2.68). Todo está en `config.js`:
@@ -108,8 +110,8 @@ La cafetería se construye (v2.68). Todo está en `config.js`:
 - `REGALO_NIVEL` (v3.45): los regalos con candado, en orden: en qué nivel se abren y qué traen. Agrega al final para que duren más.
 - `MUEBLES_NIVEL` (v3.42): qué muebles se compran desde qué nivel (un grupo cada 3 niveles, del 16 al 40). Para cambiar uno de grupo, muévelo de lista; antes de ese nivel sale con candado. No pongas ahí uno que pida o abra una tarea.
 - Cosas de pared (bocina, cuadros, lámpara de pared): llevan `pared: 1` y `cuelga` (a qué alto queda su centro, en metros). Se cuelgan solas en la pared que se señala; no llevan `giros`.
-- Lo que cuelga del techo (lámparas colgantes): llevan `techo: 1` y `cuelga`; van encima de una mesa o del mostrador (una por casilla). Lo de pared con `sobrePuerta: 1` (aleros, techito) solo va en una pared con puerta. `propia: 1`: silla donde solo se sientan los clientes que no traen silla en su dibujo.
-- Personas de la cafetería: el dibujo de un cliente de pie se agrega en `DE_PIE` y sentado en `SENTADOS` (al principio de `js/cafeteria.js`), con `ojos` = dónde quedan sus ojos ÷ alto del dibujo (así todos se ven del mismo alto).
+- Lo que cuelga del techo (lámparas colgantes): llevan `techo: 1` y `cuelga`; van encima de una mesa o del mostrador (una por casilla). Lo de pared con `sobrePuerta: 1` (aleros, techito) solo va en una pared con puerta.
+- Personas de la cafetería: de pie van en `DE_PIE` y sentadas en `SENTADOS` (al principio de `js/cafeteria.js`); `ojos` = dónde quedan sus ojos ÷ alto del dibujo (así todos se ven del mismo alto).
 - `PRECIO_OBRA`: pared, pintura, piso, puerta, ventana y ventanal (las puertas y ventanas se ponen como los muebles: salen en una pared, se arrastran y se ponen con ✓). `TERRENO_PRECIO` y `TERRENO_SUBE`: lo que cuesta cada terreno.
 - `ACABADOS` (colores de pared) y `PISOS`.
 - `ENCANTO_MAX`: hasta cuánto % de propina da el encanto.

@@ -7,14 +7,15 @@ const saliendo = {};
 // v3.29 (Majo: «feos esos carteles de más 25»): al irse, el servido lo dice en su globito, como al llegar (antes salía el aviso
 // «¡Gracias! +25»; las monedas, la experiencia y lo demás ya vuelan a su contador)
 const agradece = {}, GRACIAS = ['¡Gracias!', '¡Qué rico!', '¡Delicioso!', '¡Riquísimo!', '¡Volveré!'];
-// Quién llega: alguien que no esté ya en la fila ni se esté yendo (nunca la encargada, v3.01)
+// Quién llega: uno del elenco que no atienda (clientesPosibles) y que no esté ya en la fila ni se esté yendo. Con más puestos que personas
+// (v3.63: son 4) vuelve quien menos veces esté; ordenarFila() no los pone juntos
 function quienLlega() {
-  const fuera = fueraDeLaFila(), estan = new Set([...S.pedidos.filter(Boolean).map(p => p.q), ...Object.values(saliendo)]);
-  const pueden = CLIENTES.map((_, k) => k).filter(k => !fuera.has(k)), libres = pueden.filter(k => !estan.has(k));
-  return libres.length ? libres[azar(0, libres.length - 1)] : pueden[azar(0, pueden.length - 1)];
+  const estan = [...S.pedidos.filter(Boolean).map(p => p.q), ...Object.values(saliendo)], pueden = clientesPosibles();
+  const veces = k => estan.filter(q => q === k).length, menos = Math.min(...pueden.map(veces)), libres = pueden.filter(k => veces(k) === menos);
+  return libres[azar(0, libres.length - 1)];
 }
-// Si la encargada estaba esperando en la fila (se acaba de elegir su foto), otro cliente se queda con su pedido
-function soltarEncargado() { const fuera = fueraDeLaFila(); S.pedidos.forEach(p => { if (p && fuera.has(p.q)) p.q = quienLlega(); }); }
+// Si en la fila espera alguien que ya no puede venir (se acaba de elegir su foto, o es de los pendientes), otro cliente se queda con su pedido
+function soltarEncargado() { const pueden = clientesPosibles(); S.pedidos.forEach(p => { if (p && !pueden.includes(p.q)) { p.q = -1; p.q = quienLlega(); } }); }
 // La fila tiene los puestos que tocan: los que sobran (partidas de antes tenían 8) se van y los nuevos llegan saludando
 function ajustarFila(animar = false) {
   const n = clientesEnFila(), antes = S.pedidos.length;
@@ -104,6 +105,14 @@ function ordenarFila(antesX) {
     const na = nota[a] ?? ordenFila[a] ?? a, nb = nota[b] ?? ordenFila[b] ?? b;
     return na - nb || a - b;
   });
+  // La misma persona nunca queda al lado de sí misma (v3.63: hay más puestos que personas): se adelanta el siguiente que sea otro o, si ya no
+  // queda ninguno, se mete más adelante entre otros dos
+  const quien = k => S.pedidos[k] ? S.pedidos[k].q : saliendo[k];
+  for (let i = 1; i < orden.length; i++) {
+    const q = quien(orden[i]); if (q == null || q !== quien(orden[i - 1])) continue;
+    const j = orden.findIndex((k, n) => n > i && quien(k) !== q), h = orden.findLastIndex((k, n) => n < i && quien(k) !== q && (!n || quien(orden[n - 1]) !== q));
+    if (j > 0) orden.splice(i, 0, ...orden.splice(j, 1)); else if (h >= 0) orden.splice(h, 0, ...orden.splice(i, 1));
+  }
   const nuevo = []; orden.forEach((k, pos) => nuevo[k] = pos);
   // Los que se van o esperan a alguien se quedan donde estaban
   S.pedidos.forEach((p, k) => { if (!p && ordenFila[k] != null) nuevo[k] = ordenFila[k]; });

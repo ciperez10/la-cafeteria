@@ -13,30 +13,27 @@ const OBRA = (() => {
   const P = (u, v, h = 0) => [(u - v) * W, (u + v) * H - h * M];
   const FRENTE = [[0, 1], [1, 0], [0, -1], [-1, 0]];   // hacia dónde mira algo: 0 abajo-izquierda, 1 abajo-derecha, 2 y 3 hacia atrás
   const ACAB = Object.fromEntries(ACABADOS.map(a => [a.id, a])), PIS = Object.fromEntries(PISOS.map(p => [p.id, p]));
-  // Las personas son los dibujos cuerpo_* del juego. Clientes sentados (traen su propia silla; mira: 1 = a la derecha, -1 = a la izquierda) y Majo.
+  // Las personas son los dibujos cuerpo_* del juego: solo las del ELENCO (v3.63).
   // Regla de tamaño: los ojos de todos quedan a la misma altura del piso (OJOS, en metros); ojos = dónde están en el dibujo (de arriba, entre el alto)
   // Los dibujos del canvas: al llegar uno se vuelve a pintar; si falla, se pide otra vez (insiste(), js/base.js)
   const PEDIDAS = [], traer = id => { const i = new Image(), u = archivoDe(id); if (u) { i.onload = pedir; i.onerror = () => insiste(i); i.src = u; PEDIDAS.push(i); } return i; };
-  const SENTADOS = [{ id: 'cliente_2', ojos: 128 / 520, mira: 1 },
-    // Christian (v3.09): dibujos nuevos sin silla, hechos con la misma plantilla que los de Majo (mismas medidas de la silla)
-    { id: 'christian', sinSilla: { frente: { id: 'christian_sentado', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'christian_espalda', pxm: 456, x: 182.7, y: 678.6 } } },
-    { id: 'dona_ines', ojos: 150 / 520, mira: -1 }, { id: 'laura', ojos: 117 / 751, mira: -1 },
-    // Majo clienta (v3.04): sus dibujos NO traen silla; se sienta en la silla del juego, de frente (giros 0 y 1) o de espaldas (2 y 3).
-    // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad)
-    { id: 'majo', sinSilla: { frente: { id: 'majo_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'majo_espalda', pxm: 456, x: 182.7, y: 678.6 } } },
-    // Mary (v3.18): misma plantilla que Majo y Christian, mismas medidas de la silla
-    { id: 'mary', sinSilla: { frente: { id: 'mary_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mary_espalda', pxm: 456, x: 182.7, y: 678.6 } } },
+  // Sentados: sus dibujos NO traen silla; se sientan en la silla del juego, de frente (giros 0 y 1) o de espaldas (2 y 3).
+  // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad).
+  // Todos salen de la misma plantilla, por eso llevan las mismas medidas
+  const SENTADOS = [
+    { id: 'christian', frente: { id: 'christian_sentado', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'christian_espalda', pxm: 456, x: 182.7, y: 678.6 } },
+    { id: 'majo', frente: { id: 'majo_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'majo_espalda', pxm: 456, x: 182.7, y: 678.6 } },
+    { id: 'mary', frente: { id: 'mary_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mary_espalda', pxm: 456, x: 182.7, y: 678.6 } },
     // Mayer (v3.60): de frente, las medidas de todos; de espaldas la dibujaron un poquito más grande y más abajo
-    { id: 'mayer', sinSilla: { frente: { id: 'mayer_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mayer_espalda', pxm: 472, x: 190, y: 716 } } }];
-  // De pie (v2.79): los clientes de la fila de unir que no tienen dibujo sentado esperan de pie frente al mostrador (ojos medidos en cada dibujo)
-  const DE_PIE = [{ id: 'capitan', ojos: 100 / 520 }, { id: 'cliente_1', ojos: 108 / 520 }, { id: 'fiorella', ojos: 66 / 520 }, { id: 'gabriella', ojos: 78 / 520 },
-    { id: 'mariela', ojos: 118 / 520 }, { id: 'nico', ojos: 107 / 520 }, { id: 'sasha', ojos: 66 / 520 }, { id: 'yaneth', ojos: 76 / 520 },
+    { id: 'mayer', frente: { id: 'mayer_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mayer_espalda', pxm: 472, x: 190, y: 716 } }];
+  // De pie (v2.79): los clientes de la fila de unir que no encuentran silla esperan de pie frente al mostrador (ojos medidos en cada dibujo)
+  const DE_PIE = [
     { id: 'christian', ojos: .1405, grande: 1.12 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo); v3.12: 12 % más grande, así su cara mide lo mismo que la de Majo (pedido del dueño)
     { id: 'majo', cuerpo: 'jugadora', ojos: .1673 },   // Majo clienta (v3.01): su mismo dibujo de pie (v3.04: el nuevo)
     { id: 'mary', ojos: .1661 },   // Mary (v3.18): ojos medidos en su dibujo de pie
     { id: 'mayer', ojos: .1640 }];   // Mayer (v3.60)
-  const MAJO = { id: 'jugadora', ojos: .1673 }, OJOS = { pie: 1.44, silla: 1.03 };
-  // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil, si tiene dibujo de pie; si no, el mostrador queda vacío
+  const MAJO = { id: 'jugadora', ojos: .1673 }, OJOS = 1.44;
+  // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil
   const atiende = () => { const id = encargado(); return id === 'jugadora' ? MAJO : DE_PIE.find(x => x.id === id); };
 
   // ---------- Lo construido (E = S.obra) y lo que se calcula de ahí ----------
@@ -212,13 +209,12 @@ const OBRA = (() => {
       return Math.hypot(x - ax - t * dx, y - ay - t * dy) < r;
     });
   }
-  function persona(s, uc, vc, pose, voltear) {
+  function persona(s, uc, vc) {
     if (!s.img) s.img = traer('cuerpo_' + (s.cuerpo || s.id));
     if (!s.img.complete || !s.img.naturalWidth) return;
-    const alt = OJOS[pose] * M / (1 - s.ojos) * (s.grande || 1), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
+    const alt = OJOS * M / (1 - s.ojos) * (s.grande || 1), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
     c.beginPath(); c.ellipse(x, y, anch * .42, anch * .17, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(60,40,20,.18)'; c.fill();
-    c.save(); c.translate(x, y); if (voltear) c.scale(-1, 1);
-    c.drawImage(s.img, -anch / 2, -alt, anch, alt); c.restore();
+    c.drawImage(s.img, x - anch / 2, y - alt, anch, alt);
   }
 
   // ---------- Paredes ----------
@@ -403,20 +399,21 @@ const OBRA = (() => {
   // si no, de pie frente al mostrador); en las sillas que sobran, los que van y vienen (nunca uno que ya está en la fila)
   // globos: dónde está cada cliente de la fila (k = su puesto en S.pedidos), para ponerle encima la burbuja con su pedido
   function quienEsta(t) {
-    const fila = S.pedidos.map((p, k) => p && { k, id: (CLIENTES[p.q] || {}).id }).filter(Boolean), ids = fila.map(x => x.id);
+    // Quien tiene dos pedidos (v3.63: hay más puestos que personas) está una sola vez, con el que le falte menos
+    const falta = p => { const i = asignar(p); return i.filter(x => x < 0).length / i.length; };
+    const fila = S.pedidos.map((p, k) => p && { k, id: (CLIENTES[p.q] || {}).id, f: falta(p) }).filter(Boolean)
+      .filter((x, n, a) => !a.some((y, m) => y.id === x.id && (y.f < x.f || (y.f === x.f && m < n)))), ids = fila.map(x => x.id);
     const sillas = new Map(), pie = [], globos = [];
-    // En las sillas de espaldas (giros 2 y 3) solo se sienta quien tiene dibujo de espaldas (Majo, v3.04; Christian, v3.09; Mary, v3.18)
-    // v3.31: en las sillas nuevas (propia: su dibujo no lo trae nadie) solo se sienta quien no trae silla en su dibujo (Majo, Christian, Mary)
-    const libres = asientos.slice().sort((a, b) => a.n - b.n), cabe = (k, q) => (k.g < 2 && !MUEBLES[k.id].propia) || !!SENTADOS[q - 1].sinSilla;
+    const libres = asientos.slice().sort((a, b) => a.n - b.n);
     for (const { k, id } of fila) {
-      const i = SENTADOS.findIndex(x => x.id === id), j = i < 0 ? -1 : libres.findIndex(x => cabe(x, i + 1));
-      if (j >= 0) { const s = libres.splice(j, 1)[0], [au, av] = acercaSilla(s); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5 + au, v: s.v + .55 + av, h: 1.4 }); continue; }   // (la silla se dibuja más cerca de su mesa)
+      const i = SENTADOS.findIndex(x => x.id === id), s = i < 0 ? null : libres.shift();
+      if (s) { const [au, av] = acercaSilla(s); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5 + au, v: s.v + .55 + av, h: 1.4 }); continue; }   // (la silla se dibuja más cerca de su mesa)
       const x = DE_PIE.find(x => x.id === id); if (x) pie.push([x, k]);
     }
     const enc = encargado(), usados = new Set(ids);   // la encargada tampoco se sienta (si es Majo, tampoco llega Majo clienta); nadie en dos sillas
     if (enc === 'jugadora') usados.add('majo');
     for (const k of libres) {
-      const q = quienSienta(k, t), id = q && SENTADOS[q - 1].id, va = q && cabe(k, q) && !usados.has(id) && id !== enc;
+      const q = quienSienta(k, t), id = q && SENTADOS[q - 1].id, va = q && !usados.has(id) && id !== enc;
       sillas.set(k.n, va ? q : 0); if (va) usados.add(id);
     }
     const sitios = frenteMostrador(pie.length);
@@ -618,12 +615,9 @@ const OBRA = (() => {
     sel = null; fant = null; abre = null; colocando = id; pintarPanel(); pedir();
     aviso(`Toca dónde va ${id === 'camita' ? 'su camita' : 'su platito'}`);
   }
-  // Un cliente sentado: su dibujo ya trae la silla
+  // Un cliente sentado: primero la silla del juego y encima la persona; de espaldas, el respaldo vuelve a ir encima de ella
   function sentar(k) {
-    const s = SENTADOS[k.sentado - 1];
-    if (!s.sinSilla) { persona(s, k.u + .5, k.v + .55, 'silla', (k.g === 0 ? -1 : 1) !== s.mira); return; }
-    // Sin silla en el dibujo (Majo, v3.04; Christian, v3.09): primero la silla del juego y ella encima; de espaldas, el respaldo vuelve a ir encima de ella
-    const vacia = { ...k, sentado: 0 }, atras = k.g >= 2, d = atras ? s.sinSilla.espalda : s.sinSilla.frente;
+    const s = SENTADOS[k.sentado - 1], vacia = { ...k, sentado: 0 }, atras = k.g >= 2, d = atras ? s.espalda : s.frente;
     dFoto(vacia);
     if (!d.img) d.img = traer('cuerpo_' + d.id);
     if (!d.img.complete || !d.img.naturalWidth) return;
@@ -1136,11 +1130,11 @@ const OBRA = (() => {
     }
     const yo = atiende();
     if (majo && yo && ag > 0) hayGente.push([majo[0] + .5, majo[1] + .5, 1]);
-    if (majo && yo && ag > 0) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, dentro: interior.has(majo[0] + ',' + majo[1]), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(yo, majo[0] + .5, majo[1] + .5, 'pie', false); c.globalAlpha = g0; } });
+    if (majo && yo && ag > 0) lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, dentro: interior.has(majo[0] + ',' + majo[1]), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(yo, majo[0] + .5, majo[1] + .5); c.globalAlpha = g0; } });
     for (const x of dePie(esta.pie, ahora)) {   // los clientes de la fila que esperan de pie
       if (x.al < 1) funde = true;
       if (ag > 0) hayGente.push([x.u + .5, x.v + .5, x.al]);
-      if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u + .5, x.v + .5, 'pie', false); c.globalAlpha = g0; } });
+      if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u + .5, x.v + .5); c.globalAlpha = g0; } });
     }
     if (S.mascota && ag > 0) {   // la perrita y sus cosas
       horasPerro();

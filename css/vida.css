@@ -1,7 +1,8 @@
 /* La Cafetería · movimientos y brillos: respirar, seleccionar, generar, volar, unir, llegar. */
 /* ---------- Vida: movimientos y brillos ---------- */
 /* Clientes: respiran y se mecen; saltan de alegría al recibir su pedido */
-.cliente .cara .pic{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+.cliente .cara .pic{transform-origin:50% 100%}
+.cliente .cara .pic:where(:not(.conVida)){animation:respira 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}  /* los de foto con vida ya respiran en su dibujo (v3.63) */
 @keyframes respira{0%,100%{transform:rotate(-1.3deg) scaleY(1)}50%{transform:rotate(1.3deg) scaleY(1.02)}}
 .cliente.feliz .cara .pic{animation:feliz .7s ease-out}
 /* El salto se hace estirando desde abajo (origen en los hombros): la base nunca se despega de la bandeja, así no se ve el corte */

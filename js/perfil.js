@@ -1,11 +1,9 @@
 // La Cafetería · perfil de jugador y ventana de la sesión.
 // ---------- Perfil de jugadora (al tocar la foto): nombre, ID, nivel, foto, marco y ajustes ----------
 let borrarHasta = 0, borrador = null;  // borrador: lo elegido que aún no se guarda
-const fotoDe = k => { const a = AVATARES[k] || AVATARES[0]; return a.id ? pic(a.id, a.emo) : `<span class="pic"><span class="emo">${a.emo}</span></span>`; };
-// Fotos para elegir (v3.18): primero el ELENCO (config.js) en su orden; los demás van después en gris porque les faltan sus poses.
-// data-av sigue siendo su lugar en AVATARES (así se guarda en la partida), aunque se vean en otro orden
-const sePuede = k => ELENCO.includes((AVATARES[k] || {}).id);
-const ordenFotos = () => { const e = ELENCO.map(id => AVATARES.findIndex(a => a.id === id)).filter(k => k >= 0); return [...e, ...AVATARES.map((_, k) => k).filter(k => !e.includes(k))]; };
+const fotoDe = (k, viva) => { const a = personaDe(k); return (viva ? picViva : pic)(a.id, a.emo); };
+// Fotos para elegir: el ELENCO (config.js) en su orden. data-av sigue siendo su lugar en AVATARES (así se guarda en la partida)
+const ordenFotos = () => ELENCO.map(id => AVATARES.findIndex(a => a.id === id));
 // Carita que se ríe a carcajadas (ronda de reseñas llena): ojitos cerrados y boca abierta
 const caritaRieSVG = `<svg viewBox="0 0 100 100"><defs><radialGradient id="rieG" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#fff27a"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#f39a00"/></radialGradient></defs>
 <circle cx="50" cy="50" r="46" fill="url(#rieG)" stroke="#e08a00" stroke-width="2"/><ellipse cx="36" cy="22" rx="17" ry="9" fill="#fff" opacity=".55" transform="rotate(-20 36 22)"/>
@@ -15,12 +13,12 @@ const caritaRieSVG = `<svg viewBox="0 0 100 100"><defs><radialGradient id="rieG"
 const caritaRie = () => `<span class="pic rie">${caritaRieSVG}</span>`;
 const estrellaSVG = `<svg viewBox="0 0 50 50"><polygon points="25.0,3.0 32.6,15.5 46.9,18.9 37.4,30.0 38.5,44.6 25.0,39.0 11.5,44.6 12.6,30.0 3.1,18.9 17.4,15.5" fill="url(#azulNivel)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
 function pintarAvatar() {
-  $('avatar').innerHTML = fotoDe(S.perfil.avatar) + `<span id="estrellaNivel"><svg viewBox="0 0 50 50"><defs><linearGradient id="azulNivel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb3ff"/><stop offset="1" stop-color="#2468d6"/></linearGradient></defs><polygon points="25.0,3.0 32.6,15.5 46.9,18.9 37.4,30.0 38.5,44.6 25.0,39.0 11.5,44.6 12.6,30.0 3.1,18.9 17.4,15.5" fill="url(#azulNivel)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><b id="nivel">${S.nivel}</b></span>`;
+  $('avatar').innerHTML = fotoDe(S.perfil.avatar, true) + `<span id="estrellaNivel"><svg viewBox="0 0 50 50"><defs><linearGradient id="azulNivel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb3ff"/><stop offset="1" stop-color="#2468d6"/></linearGradient></defs><polygon points="25.0,3.0 32.6,15.5 46.9,18.9 37.4,30.0 38.5,44.6 25.0,39.0 11.5,44.6 12.6,30.0 3.1,18.9 17.4,15.5" fill="url(#azulNivel)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><b id="nivel">${S.nivel}</b></span>`;
   const mc = MARCOS[S.perfil.marco] || MARCOS[0];
   $('avatar').style.setProperty('--marco', mc.fondo); $('avatar').style.setProperty('--marcoF', mc.filtro);
 }
 // Foto redonda con el aro dibujado, igual que la de arriba (cada marco es el aro en otro color)
-const fotoConMarco = (av, mc) => { const m = MARCOS[mc] || MARCOS[0]; return `<span class="fotoM" style="--marco:${m.fondo};--marcoF:${m.filtro}">${fotoDe(av)}</span>`; };
+const fotoConMarco = (av, mc, viva) => { const m = MARCOS[mc] || MARCOS[0]; return `<span class="fotoM" style="--marco:${m.fondo};--marcoF:${m.filtro}">${fotoDe(av, viva)}</span>`; };
 // Ajustes (v3.22): sonido, música y vibración son botones cuadrados con su dibujo; apagados se ven grises (música y vibración, tachados)
 const interruptor = (p, nombre, si, ico) => `<button class="ajuste interr${si ? '' : ' apagado'}" data-p="${p}" title="${nombre}" aria-label="${nombre}" aria-pressed="${si}">${ico}</button>`;
 // Botón de la sesión en Ajustes: «Iniciar sesión» o «Sesión iniciada» (la sesión queda guardada en el aparato)
@@ -28,15 +26,13 @@ const botonSesion = () => !NUBE_URL ? '' : nube && nube.token
   ? `<button class="ajuste verde" data-p="sesion">${iconoT('tarea_lista')} Sesión iniciada</button>` : `<button class="ajuste" data-p="sesion">${iconoT('nube')} Iniciar sesión</button>`;
 function abrirPerfil() {
   const b = borrador = borrador || { ...S.perfil, tab: 'avatar', globo: false };
-  // Si se vuelve a dibujar la misma pestaña, la lista de fotos/marcos se queda donde estaba
-  const antes = $('panel').querySelector('.perfilV .avs'), scrollAntes = antes && antes.dataset.tab === b.tab ? antes.scrollTop : null;
   const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
   const premios = [pic('icono_energia', '⚡'), pic('icono_diamante', '💎'), ...regalosDeNivel(S.nivel + 1).map(picDe)].join('');
   const opciones = b.tab === 'avatar'
-    ? ordenFotos().map(k => `<button class="${k === b.avatar ? 'on' : ''}${sePuede(k) ? '' : ' gris'}" data-${sePuede(k) ? 'av' : 'gris'}="${k}">${fotoDe(k)}</button>`).join('')
+    ? ordenFotos().map(k => `<button class="${personaDe(b.avatar) === AVATARES[k] ? 'on' : ''}" data-av="${k}">${fotoDe(k)}</button>`).join('')
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
   $('panel').innerHTML = `<div class="caja grandeV perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugador</h2>
-    <div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco)}</div>
+    <div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco, true)}</div>
       <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">${icono('lapiz')}</button></label>
       <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">${icono('copiar')}</button></div></div></div>
     <div class="nivelP"><span class="est">${estrellaSVG}<b>${S.nivel}</b></span>
@@ -44,18 +40,12 @@ function abrirPerfil() {
       <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}<i class="info">!</i></button>
       ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}<button class="verCamino" data-p="camino">Ver camino de niveles ›</button></div>` : ''}</div>
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
-    <div class="avs" data-tab="${b.tab}">${opciones}</div>
+    <div class="avs">${opciones}</div>
     <div class="seccion">Ajustes</div>
     <div class="filaAj">${interruptor('sonido', 'Sonido', !mudo, icono(mudo ? 'mudo' : 'sonido'))}${interruptor('musica', 'Música', MUSICA.quiere(), icono('musica'))}${interruptor('vibrar', 'Vibración', !sinVibrar, icono('vibrar'))}${botonSesion()}</div>
     <button class="guardar" data-p="guardar">Guardar</button>
     <div class="pieP"><button class="borrarP" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button><span class="version">Versión ${VERSION}</span></div></div>`;
   $('panel').classList.add('ver');
-  // La lista mide siempre 2 filas (8 fotos), también en Marco (4): la ventana no cambia de alto al cambiar de pestaña.
-  // Las demás fotos se ven deslizando solo esa parte, no toda la ventana
-  const avs = $('panel').querySelector('.avs'), cs = getComputedStyle(avs), px = k => parseFloat(cs[k]) || 0;
-  avs.style.height = 2 * parseFloat(cs.gridTemplateRows) + px('rowGap') + px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') + 'px';
-  const on = avs.querySelector('.on');
-  avs.scrollTop = scrollAntes ?? (on ? Math.max(0, on.offsetTop - avs.firstElementChild.offsetTop) : 0);
 }
 // Ventana de la sesión (desde Ajustes): entrar o crear cuenta, o ver que ya está iniciada y cerrarla
 function abrirSesion() {
@@ -70,7 +60,6 @@ $('panel').addEventListener('click', e => {
   if (e.target.closest('.sesionV .cerrar')) return abrirPerfil();  // la ✕ de la sesión vuelve al perfil
   const av = e.target.closest('[data-av]'), mc = e.target.closest('[data-mc]'), a = e.target.closest('[data-p]')?.dataset.p;
   if (av) { borrador.avatar = +av.dataset.av; SON.toc(); return abrirPerfil(); }
-  const gris = e.target.closest('[data-gris]'); if (gris) return aviso(`A ${AVATARES[+gris.dataset.gris].nombre} le faltan sus poses: muy pronto`);
   if (mc) { borrador.marco = +mc.dataset.mc; SON.toc(); return abrirPerfil(); }
   if (a === 'avatar' || a === 'marco') { borrador.tab = a; return abrirPerfil(); }
   if (a === 'globo') { borrador.globo = !borrador.globo; return abrirPerfil(); }

@@ -22,8 +22,8 @@ function abrirTareas() {
   let cuerpo;
   if (!t) cuerpo = `<div class="nota">¡Hiciste todas las tareas! ${iconoT('confeti')}<br>Sigue construyendo tu cafetería a tu gusto.</div>`;
   else {
-    const cl = CLIENTES.find(c => c.id === t.quien), p = progresoTarea(t), abre = (t.abre || []).map(id => MUEBLES[id].nombre).join(', ');
-    cuerpo = `<div class="pide"><div class="retrato">${pic(cl.id, cl.emo)}</div><div class="globo">${t.dice}</div></div>
+    const cl = t.quien === encargado() ? JUGADORA : CLIENTES.find(c => c.id === t.quien), p = progresoTarea(t), abre = (t.abre || []).map(id => MUEBLES[id].nombre).join(', ');
+    cuerpo = `<div class="pide"><div class="retrato">${picViva(cl.id, cl.emo)}</div><div class="globo">${t.dice}</div></div>
       <div class="lleva">${p.partes.map(([n, hay, falta]) => `<div class="${hay >= falta ? 'ok' : ''}"><i class="caja">${hay >= falta ? icono('tarea_lista') : ''}</i><span>${n}</span><b>${hay}/${falta}</b></div>`).join('')}</div>
       <div class="seccion">Premios</div>
       <div class="grilla"><div class="paso prod">${xpIco()}<b class="pct">+${t.xp}</b></div><div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+${t.diamantes || 2}</b></div>${t.premios.map(id => `<div class="paso prod">${pic(id, ESPECIALES[id].emo)}</div>`).join('')}</div>

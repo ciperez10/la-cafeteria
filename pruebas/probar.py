@@ -21,7 +21,7 @@ import traceback
 from functools import partial
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as SeAcabo, sync_playwright
 
 CARPETA = Path(__file__).resolve().parent.parent
 CAPTURAS = Path(__file__).resolve().parent / 'capturas'
@@ -53,8 +53,10 @@ def abrir(b, url, aparato=TELEFONO):
     pg.errores, pg.malas = [], []
     pg.on('pageerror', lambda e: pg.errores.append(str(e)))
     pg.on('response', lambda r: r.status >= 400 and pg.malas.append(r.url))
+    sin_llegar = []; pg.on('requestfailed', lambda r: sin_llegar.append(f'{r.url} {r.failure}'))
     pg.goto(url)
-    pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=120000)   # el juego espera a tener todo (v3.58): con la PC ocupada puede tardar
+    try: pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=120000)   # el juego espera a tener todo (v3.58): con la PC ocupada puede tardar
+    except SeAcabo: raise AssertionError(('el juego no abrió en 2 minutos', pg.evaluate("[document.querySelector('#carga .barraC b')?.textContent, typeof S, typeof FALTAN === 'undefined' ? '' : [...FALTAN].slice(0, 5)]"), 'no llegaron', sin_llegar[:8], pg.errores[:3], pg.malas[:5]))
     pg.evaluate('() => { cargarResto = async () => {}; }')   # v3.58: aquí no hace falta bajar los 670 dibujos del catálogo en cada prueba
     pg.evaluate('() => { PAQUETES.desde = 999; }')   # v3.50: que la oferta no se abra sola en medio de otra prueba (p_paquetes la prueba)
     pg.evaluate('() => OBRA.prueba.hora(12)')   # v3.40: la cafetería a mediodía (sin el tono de la tarde ni de la noche), salvo donde se prueba la noche
@@ -460,7 +462,7 @@ def p_inventario(b, url):
 
 
 def p_perfil(b, url):
-    """Perfil sin deslizar la ventana (8 fotos a la vista; la lista se desliza sola), sin copiar/pegar, con su ventana de sesión.
+    """Perfil sin deslizar la ventana y del mismo alto en Foto y en Marco, sin copiar/pegar, con su ventana de sesión.
     En el tablero: las tarjetas de eventos no tapan al primer cliente (con y sin regalos) y no quedan adornos viejos."""
     for aparato in (dict(TELEFONO, viewport={'width': 390, 'height': 664}), IPAD):
         c, pg = abrir(b, url, aparato)
@@ -471,12 +473,12 @@ def p_perfil(b, url):
             assert r[0] <= r[1], f'las tarjetas tapan al primer cliente (tarjetas hasta {r[0]}, cliente desde {r[1]})'
         assert not pg.evaluate("!!document.getElementById('deco')"), 'quedan adornos viejos en el tablero'
         pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(300)
-        r = pg.evaluate("""() => { const p = $('panel'), avs = p.querySelector('.avs'), f = avs.children[8];
-          return { sobra: p.scrollHeight - p.clientHeight, fila3oculta: !f || f.offsetTop >= avs.clientHeight - 4,
+        r = pg.evaluate("""() => { const p = $('panel'), alto = () => p.querySelector('.caja').offsetHeight, foto = alto(); borrador.tab = 'marco'; abrirPerfil(); const marco = alto(); borrador.tab = 'avatar'; abrirPerfil();
+          return { sobra: p.scrollHeight - p.clientHeight, igual: foto === marco,
             viejos: !!p.querySelector('[data-p=copiarP],[data-p=pegarP],.falta'), sesion: !!p.querySelector('[data-p=sesion]') } }""")
         pg.screenshot(path=str(CAPTURAS / f'perfil_{aparato["viewport"]["width"]}.png'))
         assert r['sobra'] <= 4, f'hay que deslizar el perfil ({r["sobra"]} px de más)'
-        assert r['fila3oculta'], 'la lista de fotos muestra más de 2 filas'
+        assert r['igual'], 'la ventana cambia de alto entre Foto y Marco'
         assert not r['viejos'], 'quedan copiar/pegar partida o el texto de «te faltan»'
         assert r['sesion'], 'falta el botón de iniciar sesión'
         pg.click('[data-p=sesion]'); pg.wait_for_timeout(200)
@@ -489,7 +491,7 @@ def p_perfil(b, url):
 
 def p_encargado(b, url):
     """La encargada (v3.01): la de la foto del perfil atiende el mostrador y no llega como cliente; si no es Majo, Majo llega como clienta.
-    Si la elegida no tiene dibujo de pie, el mostrador queda vacío. Majo clienta no sale en la lista de fotos."""
+    Majo clienta no sale en la lista de fotos."""
     c, pg = abrir(b, url, TELEFONO)
     cosas = [{'n': 1, 'id': 'mostrador', 'u': 11, 'v': 19, 'g': 0, 'e': 0}]
     pg.evaluate("o => { const E = obraNueva(); E.cosas = o; E.sig = 9; E.intro = 1; S.obra = E; guardar(); }", cosas)
@@ -499,15 +501,12 @@ def p_encargado(b, url):
     llegan = "() => { const r = new Set(); for (let i = 0; i < 400; i++) r.add(quienLlega()); return [...r]; }"
     assert pg.evaluate("() => OBRA.prueba.atiende()") == 'jugadora'
     assert majo not in pg.evaluate(llegan), 'Majo llega como clienta siendo la encargada'
-    # v3.18: en las fotos van primero Majo, Christian, Mary y Mayer (los que tienen todas sus poses); los demás en gris y no se eligen
+    # v3.63: en las fotos solo están Majo, Christian, Mary y Mayer
     mary, av_mary = pg.evaluate("[CLIENTES.findIndex(c => c.id === 'mary'), AVATARES.findIndex(a => a.id === 'mary')]")
     pg.evaluate("q => { S.pedidos[0].q = q; dibujar(); }", mary)
     pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(200)
-    orden = pg.evaluate("[...document.querySelectorAll('#panel .avs button')].map(b => [AVATARES[+(b.dataset.av ?? b.dataset.gris)].id, !!b.dataset.av, b.classList.contains('gris')])")
-    assert [x[0] for x in orden[:4]] == ['jugadora', 'christian', 'mary', 'mayer'] and all(x[1] and not x[2] for x in orden[:4]), orden
-    assert len(orden) == pg.evaluate('AVATARES.length') and all(not x[1] and x[2] for x in orden[4:]), orden
-    pg.click(f'#panel [data-gris="{mariela + 1}"]'); pg.wait_for_timeout(100)
-    assert pg.evaluate("borrador.avatar") == 0, 'se pudo elegir una foto en gris'
+    orden = pg.evaluate("[...document.querySelectorAll('#panel .avs button')].map(b => AVATARES[+b.dataset.av].id)")
+    assert orden == ['jugadora', 'christian', 'mary', 'mayer'], orden
     # Mary está en la fila y se elige su foto: atiende ella, su pedido se lo queda otro y ya no llega
     pg.click(f'#panel [data-av="{av_mary}"]'); pg.click('#panel [data-p=guardar]'); pg.wait_for_timeout(300)
     r = pg.evaluate("q => ({ av: S.perfil.avatar, enFila: S.pedidos.some(p => p && p.q === q), atiende: OBRA.prueba.atiende() })", mary)
@@ -515,16 +514,14 @@ def p_encargado(b, url):
     llega, fila = pg.evaluate(llegan), pg.evaluate("S.pedidos.filter(Boolean).map(p => p.q)")
     # el pedido de Mary pasa a otro al azar: si le tocó a Majo, ella ya está en la fila (y por eso no «llega»)
     assert mary not in llega and (majo in llega or majo in fila), f'llegan {llega}, fila {fila}'
-    # Una partida de antes con una foto que ahora va en gris (Mariela) sigue igual: atiende ella
+    # Una partida de antes con la foto de alguien que ya no está (Mariela, v3.63): se ve y atiende Majo
     pg.evaluate("q => { S.perfil.avatar = q; soltarEncargado(); }", mariela + 1)
-    assert pg.evaluate("() => OBRA.prueba.atiende()") == 'mariela'
-    # Majo clienta espera de pie frente al mostrador
+    assert pg.evaluate("() => OBRA.prueba.atiende()") == 'jugadora'
+    # Majo clienta espera de pie frente al mostrador (atiende Christian)
+    pg.evaluate("() => { S.perfil.avatar = AVATARES.findIndex(a => a.id === 'christian'); soltarEncargado(); }")
     pg.evaluate("q => { S.pedidos[0].q = q; $('app').classList.add('cafe'); OBRA.centrar(); }", majo); pg.wait_for_timeout(800)
     assert 'majo' in pg.evaluate("() => OBRA.prueba.quienEsta().pie.map(([s]) => s.id)"), 'Majo clienta no está frente al mostrador'
     pg.screenshot(path=str(CAPTURAS / 'encargado.png'))
-    # Don Pedro no tiene dibujo de pie: el mostrador queda vacío
-    pg.evaluate("() => { S.perfil.avatar = AVATARES.findIndex(a => a.id === 'cliente_2'); soltarEncargado(); }")
-    assert pg.evaluate("() => OBRA.prueba.atiende()") is None
     # v3.09: Christian con sus dibujos nuevos (sin silla, como Majo): se sienta también de espaldas, sin silla espera de pie
     # y, si es la foto del perfil, atiende. Sus dibujos cargan
     r = pg.evaluate("""() => { const q = CLIENTES.findIndex(c => c.id === 'christian'), r = {};
@@ -533,7 +530,7 @@ def p_encargado(b, url):
           { n: 2, id: 'mesa_cuadrada', u: 12, v: 20, g: 0, e: 0 }, { n: 3, id: 'silla', u: 12, v: 21, g: 2, e: 0 }]; E.sig = 4; S.obra = E;
         const e = OBRA.prueba.quienEsta(); r.silla = e.sillas.get(3) > 0;
         E.cosas = E.cosas.slice(0, 1); S.obra = JSON.parse(JSON.stringify(E)); r.pie = OBRA.prueba.quienEsta().pie.map(([s]) => s.id).includes('christian');
-        S.pedidos[0].q = CLIENTES.findIndex(c => c.id === 'mariela'); S.perfil.avatar = AVATARES.findIndex(a => a.id === 'christian'); r.atiende = OBRA.prueba.atiende();
+        S.perfil.avatar = AVATARES.findIndex(a => a.id === 'christian'); r.atiende = OBRA.prueba.atiende();
         r.dibujos = ['christian', 'cuerpo_christian', 'cuerpo_christian_sentado', 'cuerpo_christian_espalda'].every(id => DIBUJOS[id]); return r; }""")
     assert r == {'silla': True, 'pie': True, 'atiende': 'christian', 'dibujos': True}, r
     # v3.18: Mary igual que Christian (sus 4 dibujos, sin silla); v3.60: y Mayer, que además puede atender
@@ -550,6 +547,37 @@ def p_encargado(b, url):
     pg.wait_for_timeout(600)
     assert not pg.errores, pg.errores
     assert not pg.malas, pg.malas
+    c.close()
+
+
+def p_elenco(b, url):
+    """Solo Majo, Christian, Mary y Mayer (v3.63, pedido del dueño): en la fila están los que no atienden, con su foto viva, y la misma persona nunca
+    queda al lado de sí misma. Una partida de antes con los que salieron cambia sola de cliente sin perder pedidos ni cromos."""
+    c, pg = abrir(b, url, TELEFONO)
+    a_unir(pg, 20)
+    r = pg.evaluate("""() => {
+        const elenco = new Set(['majo', 'christian', 'mary', 'mayer']), id = q => CLIENTES[q].id, r = {};
+        r.todos = ELENCO.every(x => DIBUJOS[x] && fotoViva(x)) && TAREAS.every(t => elenco.has(t.quien));
+        r.cromos = ALBUM.grupos.flatMap(g => g.cromos).every(x => x.perro || (x.quien ? ELENCO.includes(x.quien) : DIBUJOS[x.obj]));
+        // una partida de antes: 5 pedidos de gente que ya no está
+        S.pedidos = [0, 1, 2, 5, 12].map(q => ({ items: [{ c: 'cafe', l: 14 }], monedas: 77, xp: 1, q })); llenarPedidos(); dibujar();
+        r.antes = S.pedidos.length === 5 && S.pedidos.every(p => p.monedas === 77 && elenco.has(id(p.q)) && id(p.q) !== 'majo');
+        r.tres = new Set(S.pedidos.map(p => p.q)).size;
+        const fila = () => [...document.querySelectorAll('#clientes .cliente')].sort((a, b) => a.style.order - b.style.order).map(e => e.querySelector('.cara').title);
+        r.juntos = 0; for (let n = 0; n < 300; n++) { const k = azar(0, 4); S.pedidos[k] = null; S.pedidos[k] = nuevoPedido(); if (n % 3) S.b[20 + n % 9] = { t: 'obj', ...S.pedidos[azar(0, 4)].items[0] };
+          dibujar(); const f = fila(); if (f.some((x, i) => i && x === f[i - 1])) r.juntos++; }
+        r.vivas = [...document.querySelectorAll('#clientes .cara img')].every(i => /(christian|mary|mayer)_anim/.test(i.src)) && /majo_anim/.test($('avatar').querySelector('img').src);
+        return r; }""")
+    assert r == {'todos': True, 'cromos': True, 'antes': True, 'tres': 3, 'juntos': 0, 'vivas': True}, r
+    # En la cafetería cada persona está una sola vez, aunque tenga dos pedidos, con un pedido encima de cada una
+    r = pg.evaluate("() => { const E = obraNueva(); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 }, { n: 2, id: 'mostrador', u: 13, v: 19, g: 0, e: 0 }]; E.sig = 3; E.intro = 1; S.obra = E; const e = OBRA.prueba.quienEsta(), g = e.globos.map(x => CLIENTES[S.pedidos[x.k].q].id); return [g.length, new Set(g).size]; }")
+    assert r == [3, 3], r
+    c.close()
+    # Con movimiento reducido van las fotos quietas
+    c, pg = abrir(b, url, {**TELEFONO, 'reduced_motion': 'reduce'})
+    a_unir(pg)
+    assert pg.evaluate("() => [...document.querySelectorAll('#clientes .cara img, #avatar img')].every(i => !i.src.includes('_anim'))"), 'con movimiento reducido se ve la foto viva'
+    assert not pg.errores, pg.errores
     c.close()
 
 
@@ -682,14 +710,14 @@ def p_pared(b, url):
     r = pg.evaluate("""([u, v]) => { S.obra.cosas.push({ n: 50, id: 'bocina', u, v, g: 0, e: 0 }); S.obra = JSON.parse(JSON.stringify(S.obra));
         return [OBRA.prueba.cabe('cuadro', u, v, 0), OBRA.prueba.cabe('bocina', u, v, 0, 50), OBRA.prueba.cabe('cuadro', u, v + 3, 0)]; }""", [u, v])
     assert r[0] == 'Ya hay algo colgado ahí' and r[1] == '' and r[2] != '', r
-    # Clientes de la fila: Don Pedro (tiene dibujo sentado) en la silla; el Capitán de pie frente al mostrador
+    # Clientes de la fila: Christian en la única silla; Mary de pie frente al mostrador
     r = pg.evaluate("""() => { const q = id => CLIENTES.findIndex(c => c.id === id);
-        S.pedidos = [{ items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q('cliente_2') }, { items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q('capitan') }];
+        S.pedidos = [{ items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q('christian') }, { items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q('mary') }];
         S.obra.cosas.push({ n: 60, id: 'mostrador', u: 12, v: 18, g: 0, e: 0 }, { n: 61, id: 'mesa_cuadrada', u: 13, v: 20, g: 0, e: 0 }, { n: 62, id: 'silla', u: 13, v: 19, g: 0, e: 0 });
         S.obra = JSON.parse(JSON.stringify(S.obra)); const e = OBRA.prueba.quienEsta();
         return { silla: [...e.sillas], pie: e.pie.map(([s, u, v]) => [s.id, u, v]) }; }""")
     assert len(r['silla']) == 1 and r['silla'][0][1] > 0, r
-    assert len(r['pie']) == 1 and r['pie'][0][0] == 'capitan', r
+    assert len(r['pie']) == 1 and r['pie'][0][0] == 'mary', r
     pg.evaluate("() => { $('app').classList.add('cafe'); OBRA.centrar(); }"); pg.wait_for_timeout(600)
     # Encima de cada uno, su pedido; al tocarlo se va al tablero con ese cliente señalado
     pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe').length === 2", timeout=10000)
@@ -970,7 +998,7 @@ def p_gestos(b, url):
             return antes, pg.evaluate(zoom)
         pg.evaluate(CERRAR)
         pg.evaluate("""() => { const q = id => CLIENTES.findIndex(c => c.id === id); guardar = () => {};
-            S.pedidos = [{ items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q('capitan') }];
+            S.pedidos = [{ items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q('christian') }];
             S.obra.cosas.push({ n: 60, id: 'mostrador', u: 12, v: 18, g: 0, e: 0 }); S.obra.sig = 61; S.obra = JSON.parse(JSON.stringify(S.obra));
             $('app').classList.add('cafe'); OBRA.centrar(); }""")
         w, h = pg.evaluate("[innerWidth, innerHeight]")
@@ -1024,12 +1052,14 @@ def p_obra_hud(b, url):
     # v3.31 (video de Majo: en el iPhone la lista casi no se movía): con el dedo, en arco y empezando sobre una tarjeta, la lista sigue al dedo
     # y al soltar sigue un poquito (impulso); un toque sin moverse sí escoge la tarjeta
     cdp = c.new_cdp_session(pg)
-    def toque(tipo, x, y): cdp.send('Input.dispatchTouchEvent', {'type': tipo, 'touchPoints': [] if tipo == 'touchEnd' else [{'x': x, 'y': y, 'id': 1}]})
+    # Cada paso lleva su hora (uno cada 16 ms): si entre el último y soltar pasan más de 60 ms, el juego entiende que el dedo se detuvo
+    # y no da impulso, y con la PC ocupada la prueba fallaba por eso
+    hora = [time.time()]
+    def toque(tipo, x, y):
+        hora[0] += .016; cdp.send('Input.dispatchTouchEvent', {'type': tipo, 'timestamp': hora[0], 'touchPoints': [] if tipo == 'touchEnd' else [{'x': x, 'y': y, 'id': 1}]})
     bb = pg.locator('#obraPanel .carta').nth(2).bounding_box(); x, y = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
     toque('touchStart', x, y)
     for k in range(1, 11): toque('touchMove', x - 15 * k, y - 14 * k + k * k * 1.2); pg.wait_for_timeout(16)
-    # (se suelta enseguida, como en un teléfono: si entre el último paso y soltar pasan más de 60 ms, el juego entiende que el dedo
-    # se detuvo y no da impulso; con la PC ocupada, preguntar scrollLeft antes de soltar tardaba más que eso)
     toque('touchEnd', 0, 0); pg.wait_for_timeout(800)
     r = pg.evaluate("[$('obraPanel').scrollLeft, OBRA.prueba.herramienta()]")
     assert r[0] >= 175 and r[1] == 'pintar', ('el dedo no desliza la lista (150 del arrastre + impulso)', r)
@@ -1765,6 +1795,10 @@ def p_album(b, url):
       return [$('panel').scrollHeight - $('panel').clientHeight, !!$('panel').querySelector('[data-acob="0"]')]; }""")
     assert r[0] <= 4, f'hay que deslizar el álbum ({r[0]} px)'
     assert r[1], r
+    # v3.63: todos los grupos caben y ninguna tarjeta se sale (los nombres del concurso, `.cNom`, les cambiaban la letra y las estiraban)
+    r = pg.evaluate("""() => { const c = { ...S.album.c }, P = $('panel'), r = ALBUM.grupos.map((g, i) => { g.cromos.forEach(x => S.album.c[x.id] = 1); abrirAlbum(i); const w = P.querySelector('.aCromos').getBoundingClientRect();
+      return P.scrollHeight - P.clientHeight <= 4 && [...P.querySelectorAll('.cromo')].every(x => x.getBoundingClientRect().right <= w.right + 1); }); S.album.c = c; abrirAlbum(0); return r; }""")
+    assert all(r), f'un grupo del álbum no cabe: {r}'
     pg.screenshot(path=str(CAPTURAS / 'album.png'))
     pg.click('#panel [data-acob="0"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.diamantes, S.energia, S.album.hechos, !!$('panel').querySelector('[data-acob]')]")
@@ -2033,6 +2067,7 @@ PRUEBAS = [
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('La encargada es la de la foto; Majo llega como clienta', p_encargado),
+    ('Solo los cuatro del elenco, con su foto viva y sin repetirse al lado', p_elenco),
     ('La perrita: su ventana, su burbujita, su cocina, comer arrastrando (también desde la cocina), cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),
     ('La camita de la perrita: se pone construyendo, duerme ahí (o en el piso) y despierta no se sube', p_camita),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),

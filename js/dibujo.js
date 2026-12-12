@@ -251,7 +251,7 @@ function dibujar(animar = -1) {
   parchar($('clientes'), S.pedidos.map((p, k) => {
     const q = p ? p.q : saliendo[k], cl = CLIENTES[q];
     if (!cl) return `<div class="cliente vacio"><div class="cara">${pic('christian', '👤')}</div><div class="bandeja"><div class="espera">Ya viene alguien</div></div></div>`;
-    const cara = `<div class="cara" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${pic(cl.id, cl.emo)}</div>`;
+    const cara = `<div class="cara" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${picViva(cl.id, cl.emo)}</div>`;
     if (!p) return `<div class="cliente sale">${cara}${agradece[k] ? `<div class="dice">${agradece[k]}</div>` : ''}<div class="bandeja"></div></div>`;
     const lg = llegadas[k] && Date.now() - llegadas[k].desde < 2600 ? llegadas[k] : null;
     const llega = lg ? ` llega" style="--t:${((lg.desde - Date.now()) / 1000).toFixed(2)}s` : '';

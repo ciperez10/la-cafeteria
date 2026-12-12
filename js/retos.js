@@ -172,7 +172,7 @@ function tablaConcurso() {
   return { filas, lugar: filas.indexOf(yo) + 1 };
 }
 const lugarTxt = n => `${n}.º`;
-const fotoRanking = f => pic((AVATARES[f.foto] || JUGADORA).id, '🙂');
+const fotoRanking = f => pic(personaDe(f.foto).id, '🙂');
 function abrirConcurso() {
   if (S.concurso && S.concurso.fin && !S.concurso.cob) return resultadoConcurso();   // un premio del concurso de antes sin cobrar
   const tb = tablaConcurso(), filas = tb.filas.map((f, k) => `<div class="cFila${f.yo ? ' yo' : ''}"><span class="cLugar l${Math.min(k + 1, 4)}">${k + 1}</span>

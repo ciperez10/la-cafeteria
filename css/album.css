@@ -9,7 +9,7 @@
 .cromo .cArte{flex:1;width:100%;border-radius:7px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff 0,#cdeef0 70%);display:flex;align-items:flex-end;justify-content:center}
 .cromo .cArte .pic{width:100%;height:100%}
 .cromo .cArte .pic img{object-fit:contain;object-position:50% 100%}
-.cromo .cNom{display:block;width:100%;padding:3px 0 4px;font-size:10px;line-height:1.1;text-align:center;color:#6b3f17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cromo .cNom{display:block;width:100%;padding:3px 0 4px;font-size:11px;line-height:1.05;text-align:center;color:#6b3f17;text-wrap:balance}
 .cromo[data-rep]::after{content:attr(data-rep);position:absolute;right:-6px;top:-6px;min-width:18px;padding:0 4px;height:18px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-weight:700;line-height:14px;text-align:center}
 .cromo.falta{border-style:dashed;border-color:#c9b48e;box-shadow:none;background:#efe3cc}
 .cromo.falta .cArte{background:#e3d4b8}
@@ -40,8 +40,8 @@
 #panel .albumV .aPremio .aP .pic{width:25px;height:25px}
 #panel .albumV .aPremio .aP b{font-size:12px;line-height:1;color:#6b3f17}
 #panel .albumV .aPremio.hecho .pic{width:30px;height:30px}
-#panel .albumV .aCromos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:6px 6px 0;margin-bottom:10px}
-#panel .albumV .aCromos.n5{grid-template-columns:repeat(3,1fr);justify-items:center}
+#panel .albumV .aCromos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:6px 6px 0;margin-bottom:10px}
+#panel .albumV .aCromos.n5{grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center}
 #panel .albumV .aCromos.n5 .cromo{width:100%}
 @media (max-height:700px){#panel .albumV .aCromos{gap:9px 8px;padding:4px 16px 0}#panel .albumV .aTab .pic{width:28px;height:28px}}
 

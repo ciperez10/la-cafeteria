@@ -37,15 +37,14 @@
 #panel .tabs{margin-bottom:6px}
 #panel .tabs button{flex:1;height:40px;box-sizing:border-box;background:none;border:solid transparent;border-width:12px;border-image:var(--ui-pestana_off) 36 fill / 12px stretch;padding:0;font-weight:700;font-size:16px;line-height:16px;color:#8a6a45;cursor:pointer}
 #panel .tabs button.on{border-image-source:var(--ui-pestana_on);color:#fff;text-shadow:0 2px 0 #071d4d}
-#panel .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#ffe7c8;border:3px solid #ffd86b;border-radius:14px;padding:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}  /* el juego deja ver 2 filas; lo demás se desliza aquí */
+#panel .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:#ffe7c8;border:3px solid #ffd86b;border-radius:14px;padding:10px}
 #panel .avs button{position:relative;aspect-ratio:1;padding:4px;border-radius:14px;border:0;background:var(--m,#8fb8ff);font-size:34px;cursor:pointer;box-shadow:0 3px 0 #0002}
 #panel .avs button .pic{width:100%;height:100%}
 #panel .avs button>.pic{display:flex}  /* sin el espacio de la línea de texto: casillas cuadradas, iguales en Foto y Marco */
 #panel .avs button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #ffd84a}
 #panel .avs button.on::after{content:"✔";position:absolute;right:-4px;bottom:-6px;color:#3fae2b;font-size:22px;-webkit-text-stroke:2px #fff;paint-order:stroke}
 #panel .avs button.mc{background:#fff6e8;padding:2px}
-#panel .avs button.gris{filter:grayscale(1);opacity:.5;cursor:default}  /* v3.18: le faltan sus poses, no se puede elegir */
-/* Perfil sin deslizar la ventana: todo más junto (solo la lista de fotos se desliza) */
+/* Perfil sin deslizar la ventana: todo más junto */
 #panel:has(.perfilV){padding-top:18px;padding-bottom:6px}
 #panel .perfilV .avs{position:relative;box-sizing:border-box;gap:6px;padding:6px}
 #panel .perfilV .perfil{padding:4px 8px}
@@ -61,7 +60,6 @@
 #panel .perfilV .pieP{margin-top:4px}
 @media (max-height:620px){
   #panel .perfilV .perfil .foto{width:54px;height:54px}
-  #panel .perfilV .avs{grid-template-columns:repeat(4,minmax(0,46px));justify-content:space-evenly}
   #panel .perfilV .filaAj .ajuste{font-size:13px;padding:6px 4px}
 }
 #panel .filaAj{display:flex;gap:8px}

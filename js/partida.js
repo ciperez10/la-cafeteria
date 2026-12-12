@@ -19,10 +19,12 @@ function abrirAlrededor(b, i) {
 const nuevoPerfil = () => ({ nombre: 'Majo', id: Array.from({ length: 7 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[azar(0, 31)]).join(''), avatar: 0, marco: 0 });
 // Fotos para elegir: la protagonista y los mismos clientes del mostrador (con sus dibujos). Majo clienta no: Majo ya es la primera
 const AVATARES = [JUGADORA, ...CLIENTES.filter(c => c.id !== 'majo')];
+// Solo salen los del ELENCO (v3.63): una foto guardada de alguien que está pendiente se ve como Majo (y vuelve sola cuando entre al elenco)
+const personaDe = k => { const a = AVATARES[k]; return a && ELENCO.includes(a.id) ? a : JUGADORA; };
 // La encargada (v3.01): quien está en la foto del perfil atiende la cafetería y no llega como cliente.
 // Si la encargada es otra persona, Majo llega como clienta (id 'majo' en CLIENTES)
-const encargado = () => (AVATARES[(S.perfil || {}).avatar] || JUGADORA).id;
-const fueraDeLaFila = () => { const id = encargado(); return new Set([CLIENTES.findIndex(c => c.id === (id === 'jugadora' ? 'majo' : id))]); };
+const encargado = () => personaDe((S.perfil || {}).avatar).id;
+const clientesPosibles = () => { const e = encargado(); return ELENCO.filter(id => id !== e).map(id => CLIENTES.findIndex(c => c.id === (id === 'jugadora' ? 'majo' : id))); };
 // Marcos de la foto: el mismo aro dibujado (imagenes/marco_foto) en 4 colores, con el fondo de la foto a juego
 const MARCOS = [
   { fondo: '#8fb8ff', filtro: 'none' },                                // dorado
@@ -46,7 +48,7 @@ function nuevoEstado() {
   b[rc(3, 2)] = { t: 'obj', c: 'cafe', l: 1 };
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
-  const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 4 }, null];  // q: quién lo pide (en CLIENTES)
+  const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 14 }, null];  // q: quién lo pide (en CLIENTES)
   return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), logros: logrosNuevos(), diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS, mascota: null, regNv: 0, album: albumNuevo(), paq: paqNuevo() };
 }
 // La cafetería que se construye (v2.68): al empezar, un cuartico vacío de 5 × 4 m con piso de madera, 3 ventanas y la puerta, en el terreno '1,2'.

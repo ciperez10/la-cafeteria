@@ -35,6 +35,11 @@ function pic(id, emo, cls = '') {
   // Si el dibujo no llega (por ejemplo sin internet y sin copia), se ve el emoji mientras se vuelve a pedir
   return `<span class="pic hasimg ${cls}"><span class="emo">${emo}</span><img src="${src}" draggable="false" onerror="picFalla(this)"></span>`;
 }
+// Foto con vida (v3.63): los del elenco respiran, parpadean y se mecen (imagenes/<id>_anim, un WebP animado que sale de un video del dueño:
+// taller/personajes/animar_perfiles.py). Con movimiento reducido, o si no la tiene, va su foto de siempre. Lleva la clase conVida
+const pocoMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+const fotoViva = id => { const a = (id === 'jugadora' ? 'majo' : id) + '_anim'; return DIBUJOS[a] && !pocoMovimiento.matches ? a : ''; };
+const picViva = (id, emo) => { const a = fotoViva(id); return a ? pic(a, emo, 'conVida') : pic(id, emo); };
 // La moneda dentro de un texto: el emoji 🪙 en iPhone se ve gris (parece una luna), así que va el dibujo del juego
 const monedaT = () => pic('icono_moneda', '🪙', 'enTexto');
 // Experiencia (sube el nivel): la estrella azul del nivel. Reseñas: la carita (llenan la ronda del botón de la carita)
