@@ -68,10 +68,10 @@ function obraNueva() {
 // Nube (NUBE_URL en config.js): la partida también se guarda en internet con correo y clave, para seguir en cualquier aparato.
 // localStorage 'cafeteria_nube' = { correo, token, rev (última versión de la nube que tiene este aparato), sucio (hay cambios sin subir) }
 const NUBE = 'cafeteria_nube';
-let nube = (() => { try { return NUBE_URL && JSON.parse(localStorage.getItem(NUBE)) || null; } catch (e) { return null; } })();
+let nube = (() => { try { return NUBE_URL && !DIA_PRUEBA && JSON.parse(localStorage.getItem(NUBE)) || null; } catch (e) { return null; } })();
 let recargando = false, tSubir = 0;  // recargando: se está cambiando a la partida de la nube; no se guarda encima
 function guardar() {
-  if (recargando) return;
+  if (recargando || DIA_PRUEBA) return;   // con ?dia= solo se mira
   try { S.formato = FORMATO_PARTIDA; localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {}
   // Con cuenta: se sube a los 15 s (así se juntan muchos cambios en una sola subida) y también al salir de la app
   if (nube && nube.token) { if (!nube.sucio) { nube.sucio = true; guardarNube(); } if (!tSubir) tSubir = setTimeout(() => { tSubir = 0; subirNube(); }, 15000); }
@@ -265,11 +265,10 @@ function tipoNuevo() {
   let x = Math.random() * (MEZCLA.facil + MEZCLA.normal + reto);
   return (x -= MEZCLA.facil) < 0 ? 'facil' : (x -= MEZCLA.normal) < 0 ? 'normal' : 'reto';
 }
-function nuevoPedido() {
-  const r = PEDIDOS_POR_NIVEL.filter(x => S.nivel >= x.desde).pop(), tipo = tipoNuevo();
+// Las comidas de un pedido de ese tipo, sin repetir lo que ya se pide (yaPedido). La usan los clientes y las cajas de los eventos (v3.69)
+function armarComidas(tipo, yaPedido) {
+  const r = PEDIDOS_POR_NIVEL.filter(x => S.nivel >= x.desde).pop();
   const [lo, hi] = DIFICULTAD.filter(x => S.nivel >= x.desde).pop()[tipo];
-  // Evita que dos clientes pidan exactamente lo mismo
-  const yaPedido = new Set((S.pedidos || []).filter(Boolean).flatMap(p => p.items.map(i => `${i.c}_${i.l}`)));
   // Niveles que se pueden pedir: el fácil puede bajar 2, el reto puede subir 2 (4 desde el nivel 10)
   const desde = Math.max(1, r.min - (tipo === 'facil' ? 2 : 0)), hasta = r.max + (tipo === 'reto' ? (S.nivel < 10 ? 2 : 4) : 0);
   // Se arman varios pedidos al azar y se queda el que cuesta lo justo para su tipo
@@ -293,13 +292,18 @@ function nuevoPedido() {
   }
   // Tope firme (TOPE_PEDIDO): nunca más de media barra, o tres cuartos en los niveles altos (se baja la comida más cara hasta que quepa)
   while (costoPedido(items) > TOPE_PEDIDO(S.nivel)) { const m = items.reduce((a, i) => i.l > a.l ? i : a); if (m.l <= 1) break; m.l--; }
-  const cant = items.length, especial = tipo === 'reto' && S.nivel >= ESPECIAL_DESDE;
+  return items;
+}
+// Lo que pagan unas comidas: varias juntas, un 20 % extra; y la propina por el encanto ✨ de la cafetería, 1 % más por cada punto (hasta ENCANTO_MAX %)
+const monedasDe = items => items.reduce((s, i) => s + MONEDAS_COMIDA(i.l), 0) * (items.length > 1 ? 1.2 : 1) * (1 + OBRA.propina() / 100);
+function nuevoPedido() {
+  const tipo = tipoNuevo(), yaPedido = new Set((S.pedidos || []).filter(Boolean).flatMap(p => p.items.map(i => `${i.c}_${i.l}`)));   // dos clientes nunca piden lo mismo
+  const items = armarComidas(tipo, yaPedido), especial = tipo === 'reto' && S.nivel >= ESPECIAL_DESDE;
   // Cliente con prisa: uno a la vez, nunca el fácil. Tiene reloj, paga más y trae reseñas
   const prisa = S.nivel >= PRISA_DESDE && tipo !== 'facil' && !(S.pedidos || []).some(p => p && p.prisa) && Math.random() < PRISA_PROB
     ? Date.now() + azar(...PRISA_MIN) * 60000 : 0;
-  // Pedidos de varias cosas pagan un 20 % extra; el reto, un 25 % más
-  // Propina por el encanto ✨ de la cafetería: 1 % más por cada punto (hasta ENCANTO_MAX %)
-  const monedas = Math.round(items.reduce((s, i) => s + MONEDAS_COMIDA(i.l), 0) * (cant > 1 ? 1.2 : 1) * (especial ? 1.25 : 1) * (prisa ? PRISA_PAGA.monedas : 1) * (1 + OBRA.propina() / 100));
+  // El reto paga un 25 % más, y en algunos eventos todos pagan más (efecto.propina)
+  const monedas = Math.round(monedasDe(items) * (especial ? 1.25 : 1) * (prisa ? PRISA_PAGA.monedas : 1) * efectoEvento('propina'));
   const xp = items.reduce((s, i) => s + i.l, 0);
   const diamantes = items.reduce((s, i) => s + DIAMANTES_COMIDA(i.l), 0) + (especial ? 1 : 0) + (prisa ? PRISA_PAGA.diamantes : 0);
   // Reseñas 😊: solo algunos pedidos (el reto siempre, y trae 2)

@@ -11,6 +11,7 @@ function avisosDeNivel(nv) {
   if (nv === MINI_DESDE) t.push({ etq: 'Minijuego', tit: 'Tesoros de la marea', txt: 'Gana gotas al servir y úsalas para unir piezas.', ico: pic('aviso_minijuego', '🐚'), linea: `¡Minijuego: Tesoros de la marea! 🐚 Une con las gotas ${iconoT('gota')} que ganas sirviendo` });
   if (nv === RESENA_DESDE) t.push({ etq: 'Novedad', tit: 'Reseñas', txt: 'Algunos clientes dejan reseñas. Llena la carita y gana cosas.', ico: pic('icono_carita', '😊'), linea: 'Reseñas 😊: llena la carita y gana cosas' });
   if (nv === TURBO_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo x2', txt: 'Los generadores sacan cosas 1 nivel más alto.', ico: pic('icono_energia', '⚡'), linea: 'Turbo x2 para los generadores ⚡' });
+  if (nv === EVENTO.desde) t.push({ etq: 'Novedad', tit: 'Eventos', txt: 'Llegan visitas con premios y un recuerdo para tu cafetería.', ico: pic('ev_guagua', '🚌'), linea: 'Eventos: cada semana llegan visitas con premios 🎈' });
   if (nv === PRISA_DESDE) t.push({ etq: 'Novedad', tit: 'Clientes con prisa', txt: 'Pagan más, pero si tardas se van.', ico: icono('prisa'), linea: `Clientes con prisa ${iconoT('prisa')}: pagan más, pero si tardas se van` });
   if (MUEBLES_NIVEL[nv]) { const n = MUEBLES_NIVEL[nv].map(id => MUEBLES[id].nombre), que = n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1];   // v3.42
     t.push({ etq: 'Muebles nuevos', tit: '¡Muebles nuevos!', txt: `Ya puedes comprar ${que}.`, ico: icono('sofa'), linea: `¡Muebles nuevos! ${que}` }); }
@@ -33,6 +34,7 @@ function dibujarFilaNivel() {
   if (bloq) { poner('tarjMiniT', `Nv ${MINI_DESDE}`); poner('tarjMiniN', ''); }
   else { const M = miniActual(), g = S.gotas || 0; poner('tarjMiniT', tiempoCorto(periodo(MINI_DIAS).fin - Date.now()));
     poner('tarjMiniN', M.fase > MINI_FASES.length || !g ? '' : g > 99 ? '99+' : g); }
+  pintarEvento();   // el evento de ahora (js/eventos.js)
   // Pase de temporada: reloj y «!» si hay premios por cobrar
   const cobrarPase = porCobrarPase().length > 0;
   poner('tarjPaseT', tiempoCorto(periodo(PASE_DIAS).fin - Date.now()));

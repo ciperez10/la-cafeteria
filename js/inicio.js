@@ -3,7 +3,7 @@
 // los fondos de css/ y lo que ya está en pantalla
 function archivosDelJuego() {
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|cartel_|arte_|tamagotchi$|icono_|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|letrero_e\d)_)/.test(id)), ...OBRA.fotosPuestas(),
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|cartel_|arte_|tamagotchi$|ev_|tarjeta_ev_|recuerdo_|icono_|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|farolito|letrero_e\d)_)/.test(id)), ...OBRA.fotosPuestas(),
     'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
   const css = [];
   for (const h of document.styleSheets) {
@@ -124,7 +124,7 @@ setInterval(() => {
   vidaCafe();   // los imprevistos y las estrellas (js/vivo.js)
   if (enCafe()) OBRA.caja();   // las monedas que va juntando la cafetería y los clientes que van y vienen
   if (!$('carga') && !arr && !cambiando && !$('app').classList.contains('obra') && S.racha && S.racha.dia !== claveDia()) revisarRacha();   // pasó la medianoche jugando (v3.61)
-  ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
+  ofrecerEvento(); ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
   vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
   vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)
   pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV:not(.adopta)')) refrescarPerro();   // el perrito (js/mascota.js)

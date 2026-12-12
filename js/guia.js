@@ -104,6 +104,7 @@ function yaCasi() {
   const l = [], pon = (hay, total, ico, txt, abre) => { if (total > 0 && hay < total) l.push({ p: hay / total, falta: total - hay, ico, txt: txt(total - hay), abre }); };
   pon(S.xp, xpNecesaria(), xpIco(), n => `Te ${falta(n)} para el nivel ${S.nivel + 1}`, 'nivel');
   const P = paseActual(), c = costoPase(P), e = escalonPase(); if (e < PASE.length) pon(P.pts - e * c, c, pic('tarjeta_pase', '🎟️'), n => `Te ${falta(n)} para otro premio del pase`, 'pase');
+  const V = miEvento(); if (V && V.ev.molde === 'carrera') { const P = pasosEvento(V.ev, V.E), k = P.findIndex(x => V.E.n < x), de = k > 0 ? P[k - 1] : 0; if (k >= 0) pon(V.E.n - de, P[k] - de, pic(V.ev.ficha, '🎈'), n => `Te ${falta(n)} para otro premio del evento`, 'evento'); }
   const t = tareaActual(); if (t && !progresoTarea(t).lista) pon(S.monedas, t.cuesta, pic('icono_tareas', '📋'), n => `Te ${falta(n)} ${monedaT()} para la tarea de ${t.quien === 'jugadora' ? 'Majo' : CLIENTES.find(q => q.id === t.quien).nombre.split(' ')[0]}`, 'tarea');
   if (S.nivel >= RESENA_DESDE) pon(S.res.n, RESENA_META(S.res.r), pic('icono_carita', '😊'), n => `Te ${falta(n)} ${n === 1 ? 'reseña' : 'reseñas'} para tu regalo`, 'resenas');
   for (const m of metasDeHoy().lista) if (METAS[m.t].premio.energia || METAS[m.t].premio.diamantes) pon(m.n, m.meta, pic(METAS[m.t].pic === 'xp' ? 'icono_energia' : METAS[m.t].pic[0], '🎯'), n => `Meta de hoy: ${deUno(METAS[m.t].txt(n)).toLowerCase()}`, '');
@@ -114,4 +115,4 @@ function yaCasi() {
   return l.filter(x => x.p >= .5).sort((a, b) => b.p - a.p)[0];
 }
 const htmlYaCasi = x => `<button class="yaCasi" data-casi="${x.abre}">${x.ico}<span class="ycT"><b>¡Ya casi!</b><small>${x.txt}</small><i class="ycB"><i style="transform:scaleX(${x.p.toFixed(3)})"></i></i></span></button>`;
-function tocaYaCasi(a) { SON.toc(); if (a === 'nivel') abrirPerfil(); else if (a === 'pase') abrirPase(); else if (a === 'tarea') abrirTareas(); else if (a === 'resenas') abrirResenas(); else if (a) { const [c, l] = a.split('_'); abrirCadena(c, +l, true); } }
+function tocaYaCasi(a) { SON.toc(); if (a === 'nivel') abrirPerfil(); else if (a === 'pase') abrirPase(); else if (a === 'evento') abrirEvento(); else if (a === 'tarea') abrirTareas(); else if (a === 'resenas') abrirResenas(); else if (a) { const [c, l] = a.split('_'); abrirCadena(c, +l, true); } }

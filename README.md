@@ -128,6 +128,13 @@ Todo está en `config.js`:
 - `ESTRELLAS`: qué pide cada estrella del letrero, sus diamantes y cuánto agranda la caja.
 - `ABRIR_YA`: cuántos diamantes cuesta abrir un mueble antes de su nivel.
 
+### Los eventos de cada semana (la fábrica de eventos)
+- **El calendario corre solo:** uno de miércoles a viernes y otro el fin de semana. Para ver los próximos: `node herramientas/eventos.js` (el número de semanas va al final: `… 20`).
+- **Mirar uno antes de tiempo:** abre el juego con `?dia=2026-12-16` al final de la dirección. Es solo para mirar: no guarda nada.
+- **Crear uno nuevo:** en `config.js`, en `EVENTO` › `lista`, copia el renglón de uno que se parezca y cambia su `id`, nombre, textos y dibujos. Hay dos moldes: `entrega` (llevar cajas de comida) y `carrera` (juntar puntos sirviendo o uniendo). Su tarjeta se llama `imagenes/tarjeta_ev_<id>` y su recuerdo es un mueble de `MUEBLES` con `recuerdo: '<id>'`. `node herramientas/eventos.js` dice qué le falta.
+- **Que salga en una fecha fija** (un cumpleaños, por ejemplo): en vez de `hueco` ponle `desde: '2027-05-30', hasta: '2027-06-01'`.
+- **Qué cambia en la cafetería:** `efecto` (`caja`, `propina` o `sucesos`). **Premios y cuánto cuesta:** `EVENTO.entrega` y `EVENTO.carrera`. Después corre `node herramientas/simular.js`.
+
 ### Cambiar qué piden los clientes
 En `config.js` → `PEDIDOS_POR_NIVEL`:
 - `cant` dice cuántas comidas puede pedir (máximo 3).

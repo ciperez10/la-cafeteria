@@ -61,6 +61,7 @@ def abrir(b, url, aparato=TELEFONO, guia=False):
     except SeAcabo: raise AssertionError(('el juego no abrió en 2 minutos', pg.evaluate("[document.querySelector('#carga .barraC b')?.textContent, typeof S, typeof FALTAN === 'undefined' ? '' : [...FALTAN].slice(0, 5)]"), 'no llegaron', sin_llegar[:8], pg.errores[:3], pg.malas[:5]))
     pg.evaluate('() => { cargarResto = async () => {}; }')   # v3.58: aquí no hace falta bajar los 670 dibujos del catálogo en cada prueba
     pg.wait_for_function('() => !LUEGO.length && (pocoMovimiento.matches || VIVAS.size >= ELENCO.length)', timeout=60000)   # v3.66: las fotos vivas llegan con el juego ya abierto
+    pg.evaluate('() => { EVENTO.desde = 999; S.evento = null; dibujar(); }')   # v3.69: sin el evento de la semana, que cambia lo que pagan y lo que se ve (p_eventos los prueba)
     pg.evaluate('() => { SUCESOS.desde = 999; }')   # v3.68: ni un imprevisto (p_cafe_viva los prueba)
     pg.evaluate('() => { PAQUETES.desde = 999; }')   # v3.50: que la oferta no se abra sola en medio de otra prueba (p_paquetes la prueba)
     pg.evaluate('() => OBRA.prueba.hora(12)')   # v3.40: la cafetería a mediodía (sin el tono de la tarde ni de la noche), salvo donde se prueba la noche
@@ -885,7 +886,7 @@ def p_restaurante(b, url):
     pg.evaluate(CERRAR)
     # Todas en una categoría, con su imagen 3D en cada color y giro
     r = pg.evaluate("""() => { const en = new Set(CATEGORIAS.flatMap(x => x.ids)), sin = [], faltan = [];
-        for (const [id, d] of Object.entries(MUEBLES)) { if (!en.has(id)) sin.push(id); const f = FOTOS[d.foto];
+        for (const [id, d] of Object.entries(MUEBLES)) { if (!en.has(id)) sin.push(id); if (d.kit) continue; const f = FOTOS[d.foto];
           if (!f) { faltan.push(d.foto); continue; } (d.tonos || f.colores).forEach(col => f.giros.forEach((x, g) => DIBUJOS[`m3d_${d.foto}_${col}_g${g}`] || faltan.push(`${d.foto}_${col}_g${g}`))); }
         return { sin, faltan: faltan.slice(0, 5), n: Object.keys(MUEBLES).length }; }""")
     assert not r['sin'] and not r['faltan'] and r['n'] >= 79, r
@@ -1205,6 +1206,53 @@ def p_cafe_viva(b, url):
     r = pg.evaluate("""() => { $('panel').classList.remove('ver'); S.nivel = 17; const id = Object.keys(NIVEL_MUEBLE).find(x => NIVEL_MUEBLE[x] > 17), n = ABRIR_YA(NIVEL_MUEBLE[id] - 17), d = S.diamantes, cat = CATEGORIAS.find(x => x.ids && x.ids.includes(id)); OBRA.entrar('muebles');
         const atras = document.querySelector('#obraPanel .volver'); if (atras) atras.click(); document.querySelector(`#obraPanel [data-cat="${cat.id}"]`).click(); const t = () => document.querySelector(`#obraPanel [data-mu="${id}"]`).click(); t(); const a = d - S.diamantes; t(); return [a, d - S.diamantes === n, S.abiertos, id]; }""")
     assert r[0] == 0 and r[1] and r[2] == [r[3]], r
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+PON_EVENTO = """([ev, nivel]) => { EVENTO.desde = 5; EVENTO.lista.forEach(e => { delete e.desde; delete e.hasta; }); const d = new Date(), dos = n => String(n).padStart(2, '0'), z = n => { const x = new Date(d); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${dos(x.getMonth() + 1)}-${dos(x.getDate())}`; };
+  const e = EVENTO.lista.find(x => x.id === ev); e.desde = z(0); e.hasta = z(1); S.nivel = nivel; S.evento = null; ofrecerEvento = () => {}; dibujar(); }"""
+
+
+def p_eventos(b, url):
+    """La fábrica de eventos (v3.69): el calendario se turna solo y a nada le falta un dibujo; cada evento cambia algo de la cafetería, se ve afuera,
+    cabe en las tres pantallas, paga cada premio una sola vez y deja un recuerdo que se pone, se guarda y no se vende."""
+    r = subprocess.run(['node', 'herramientas/eventos.js'], cwd=str(CARPETA), capture_output=True, text=True, encoding='utf-8'); assert r.returncode == 0, r.stderr
+    lineas = [x for x in r.stdout.splitlines() if x]; assert len(lineas) >= 15 and len({x[17:40] for x in lineas}) == 4, r.stdout
+    for aparato in (TELEFONO, IPAD, {**TELEFONO, 'viewport': {'width': 320, 'height': 568}, 'screen': {'width': 320, 'height': 568}}):
+        c, pg = abrir(b, url, aparato); pg.evaluate(CERRAR); nom = f"{aparato['viewport']['width']}"
+        for ev in ('guagua', 'cumple', 'cometas', 'faroles'):
+            pg.evaluate(CERRAR); pg.evaluate(PON_EVENTO, [ev, 17]); pg.evaluate('abrirEvento()'); pg.wait_for_timeout(900); pg.screenshot(path=str(CAPTURAS / f'evento_{ev}_{nom}.png'))
+            r = pg.evaluate("""() => { const p = $('panel'), k = p.querySelector('.caja').getBoundingClientRect(), h = p.querySelector('h2'), q = s => [...p.querySelectorAll(s)];
+              return { sobra: p.scrollHeight - p.clientHeight, dentro: k.top >= 0 && k.bottom <= innerHeight && k.left >= 0 && k.right <= innerWidth, titulo: h.scrollHeight <= h.clientHeight + 4,
+                fotos: q('.pic:not(.sobreP)').filter(x => !x.querySelector('img')).map(x => x.outerHTML.slice(0, 80)), tarjeta: !$('tarjEvento').hidden, mundo: mundoEvento().length + cielosEvento().length }; }""")
+            assert r['sobra'] <= 0 and r['dentro'] and r['titulo'] and not r['fotos'] and r['tarjeta'] and r['mundo'], (nom, ev, r)
+        assert not pg.errores and not pg.malas, (pg.errores, pg.malas); c.close()
+    c, pg = abrir(b, url); pg.evaluate(CERRAR)
+    # Antes de su nivel no hay nada
+    pg.evaluate(PON_EVENTO, ['guagua', 4]); assert pg.evaluate("[miEvento(), $('tarjEvento').hidden, efectoEvento('caja')]") == [None, True, 1]
+    # Entrega: lo que piden se puede hacer, las cajas son distintas, se marca en el tablero y cada ronda paga una vez
+    pg.evaluate(PON_EVENTO, ['guagua', 17]); assert pg.evaluate("efectoEvento('caja')") == 1.5 and pg.evaluate('efectoEvento("propina")') == 1
+    for ronda in range(4):
+        r = pg.evaluate("""() => { const q = S.evento.cajas, it = q.flatMap(x => x.items), dos = new Set(it.map(i => i.c + i.l)).size === it.length;
+          S.b.forEach((o, i) => { if (o && o.t !== 'gen') S.b[i] = null; }); let k = 0; S.b.forEach((o, i) => { if (!o && k < it.length) S.b[i] = { t: 'obj', ...it[k++] }; }); dibujar(); abrirEvento();
+          return { n: q.length, dos, pedidos: it.every(i => pedidosVisibles().has(i.c + '_' + i.l)), m: S.monedas, d: S.diamantes, s: S.album.sobres, paga: q.reduce((s, x) => s + x.monedas, 0) }; }""")
+        assert r['n'] == 3 and r['dos'] and r['pedidos'] and r['paga'] > 0, r
+        for k in range(3): pg.evaluate('k => entregarCaja(k)', k)
+        x = pg.evaluate("[S.monedas, S.diamantes, S.album.sobres, (S.recuerdos || {}).maletas || 0, S.evento.n]"); p = pg.evaluate('k => EVENTO.entrega.premios[k]', ronda)
+        assert x == [r['m'] + r['paga'] + p.get('monedas', 0), r['d'] + p.get('diamantes', 0), r['s'] + p.get('sobre', 0), int(ronda == 3), ronda + 1], (ronda, r, x, p)
+        pg.wait_for_timeout(1500)
+    assert pg.evaluate("[acaboEvento(miEvento()), $('tarjEvento').hidden, !!document.querySelector('.evFin')]") == [True, True, True]
+    # Carrera: servir y unir suman; cada premio se cobra una vez y lo que quede sin cobrar llega solo
+    pg.evaluate(CERRAR); pg.evaluate(PON_EVENTO, ['faroles', 17]); r = pg.evaluate("() => { sumarEvento('servir', 3); const a = S.evento.n; sumarEvento('unir', 1); return [a, S.evento.n]; }"); assert r == [0, 1], r
+    r = pg.evaluate("() => { const P = pasosEvento(miEvento().ev, S.evento); S.evento.n = P[2]; abrirEvento(); const m = S.monedas; cobrarEvento(0); cobrarEvento(0); cobrarEvento(4); return [P.length, S.monedas - m, S.evento.cob]; }")
+    assert r == [6, pg.evaluate('EVENTO.carrera.premios[0].monedas'), [0]], r
+    pg.evaluate(CERRAR); r = pg.evaluate("() => { const d = S.diamantes, s = S.album.sobres; EVENTO.desde = 999; miEvento(); return [S.evento, S.diamantes - d, S.album.sobres - s]; }"); assert r == [None, 2, 1], r
+    # El recuerdo se pone gratis, se gasta, vuelve al quitarlo y no da monedas
+    r = pg.evaluate("""() => { S.recuerdos = { maletas: 1 }; const E = S.obra, m = S.monedas; E.cosas.push({ n: 9001, id: 'maletas', u: 40, v: 40, g: 0, e: 0, p: 0 }); OBRA.prueba.rehacer(); const a = MUEBLES.maletas.precio;
+      OBRA.prueba.vender(9001); return [a, S.monedas - m, S.recuerdos.maletas, E.cosas.some(k => k.n === 9001)]; }"""); assert r == [0, 0, 1, False], r
+    # Para mirar otro día: el juego cree que es ese día y no guarda
+    c.close(); c, pg = abrir(b, url + '?dia=2026-12-16'); r = pg.evaluate("[new Date().getDate(), eventoDel(Date.now()).ev.id, nube]"); assert r == [16, 'cumple', None], r
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1815,9 +1863,9 @@ def p_tipos(b, url):
     pg.evaluate(CERRAR)
     r = pg.evaluate("""() => { guardar = () => {}; const E = obraNueva(); E.intro = 1; let n = 1; const pon = (id, u, v, g = 0) => E.cosas.push({ n: n++, id, u, v, g, e: 0 });
       pon('vela_mesa', 12, 20); pon('farol', 13, 23); pon('topiario_mesa', 11, 20); pon('arbusto', 9, 23); pon('cuadro', 12, 18, 0); E.sig = n; S.obra = E;
-      const r = { luces: OBRA.cuanto('luces'), plantas: OBRA.cuanto('plantas'), pared: OBRA.cuanto('pared'), total: TAREAS.length, finales: TAREAS.slice(19).map(t => Object.keys(t.pide)[0]) };
+      const r = { luces: OBRA.cuanto('luces'), plantas: OBRA.cuanto('plantas'), pared: OBRA.cuanto('pared'), total: TAREAS.length, finales: TAREAS.slice(19, 22).map(t => Object.keys(t.pide)[0]) };
       S.tarea = 6; r.t6 = progresoTarea(tareaActual()).lista; S.tarea = 3; r.t3 = progresoTarea(tareaActual()).lista; return r; }""")
-    assert r == {'luces': 2, 'plantas': 2, 'pared': 1, 'total': 22, 'finales': ['pared', 'luces', 'plantas'], 't6': True, 't3': True}, r
+    assert r == {'luces': 2, 'plantas': 2, 'pared': 1, 'total': 30, 'finales': ['pared', 'luces', 'plantas'], 't6': True, 't3': True}, r
     pg.evaluate("() => { S.tarea = 6; S.monedas = 500; OBRA.entrar('muebles'); $('panel').classList.remove('ver'); }")
     pg.wait_for_timeout(300)
     assert pg.evaluate("() => TIPOS_PIDE.luces.ids.includes(document.querySelector('#obraPanel [data-mu]').dataset.mu)"), 'con la tarea de las luces, el catálogo no abre en Luces'
@@ -1834,7 +1882,7 @@ def p_economia(b, url):
     c, pg = abrir(b, url); pg.evaluate(CERRAR)
     r = pg.evaluate("""() => { guardar = () => {}; const W = { c: {}, hechos: [] }, sube = [0, 1, 2, 3, 4, 5, 6].every(d => SEMANA_RETOS[d].every(([t, m], k) => retoDe(W, d, k)[1] === m && retoDe({ ...W, nv: 17 }, d, k)[1] >= m));
       S.semana = null; S.nivel = 17; semanaActual(); return { sube, nv: S.semana.nv, pide: [retoDe(S.semana, 6, 3)[1], retoDe(S.semana, 6, 0)[1]],
-        rebajas: [PAQUETES.bienvenida, ...PAQUETES.lista].map(rebajaPaq), muebles: Object.values(MUEBLES).every(m => m.precio >= m.antes && m.antes > 0), basicos: ['silla', 'mesa', 'caja'].map(x => MUEBLES[x].precio - MUEBLES[x].antes) }; }""")
+        rebajas: [PAQUETES.bienvenida, ...PAQUETES.lista].map(rebajaPaq), muebles: Object.values(MUEBLES).filter(m => !m.recuerdo).every(m => m.precio >= m.antes && m.antes > 0), basicos: ['silla', 'mesa', 'caja'].map(x => MUEBLES[x].precio - MUEBLES[x].antes) }; }""")
     assert r['sube'] and r['nv'] == 17 and r['pide'] == [140, 7] and r['muebles'] and r['basicos'] == [0, 0, 0], r
     assert all(20 <= x <= 55 for x in r['rebajas']), r
     # Vender: el de antes (sin p) devuelve su precio viejo; el comprado ahora, lo que costó
@@ -2330,6 +2378,7 @@ PRUEBAS = [
     ('La guía de la primera vez: Majo enseña a unir, servir y poner el primer mueble', p_guia),
     ('Los baños: poner, usar, ensuciar, limpiar frotando y ayudante', p_bano),
     ('La cafetería viva: imprevistos, estrellas y abrir ya un mueble', p_cafe_viva),
+    ('La fábrica de eventos: calendario, los cuatro eventos y sus recuerdos', p_eventos),
     ('¡Ya casi!, «Tenerlo ya» con diamantes y qué hacer sin energía', p_ya_casi),
     ('Avisos bonitos: los premios vuelan, el cliente da las gracias y la nube no avisa al abrir', p_avisos),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),

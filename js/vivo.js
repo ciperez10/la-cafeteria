@@ -19,15 +19,16 @@ function vidaCafe() {
   const V = vivo(), e = proximaEstrella(); estrellaLista = !!e && progresoTarea(e).lista;
   if (!V.suc && Date.now() > V.sigue && S.nivel >= SUCESOS.desde && S.tuto < 0 && !OBRA.construyendo() && OBRA.cuanto('asientos') >= SUCESOS.asientos) nuevoSuceso();
 }
+const calleOcupada = () => mundoEvento().some(x => x[3] > 25);   // la guagua o la fiesta están donde llega la camioneta
 function nuevoSuceso(t) {
-  const V = vivo(), tipos = Object.keys(SUCESOS.tipos).filter(x => x !== V.ult && (x !== 'bolso' || S.pedidos.filter(Boolean).length >= 3));
+  const V = vivo(), tipos = Object.keys(SUCESOS.tipos).filter(x => x !== V.ult && (x !== 'bolso' || S.pedidos.filter(Boolean).length >= 3) && (x !== 'camioneta' || !calleOcupada()));
   t = t || tipos[azar(0, tipos.length - 1)];
-  const [u, v] = OBRA.casillaVacia() || []; if (u == null && (t === 'derrame' || t === 'bolso')) t = 'camioneta';
+  const [u, v] = OBRA.casillaVacia() || []; if (u == null && (t === 'derrame' || t === 'bolso')) t = calleOcupada() ? 'foto' : 'camioneta';
   V.suc = { t, u, v, n: 0 }; V.ult = t; camion = null; guardar(); dibujarBarra(); OBRA.pedir();
 }
 function finSuceso(rect) {
   const V = vivo(), x = SUCESOS.tipos[V.suc.t];
-  V.suc = null; V.sucesos++; V.sigue = Date.now() + (SUCESOS.horas[0] + Math.random() * (SUCESOS.horas[1] - SUCESOS.horas[0])) * HORA;
+  V.suc = null; V.sucesos++; V.sigue = Date.now() + (SUCESOS.horas[0] + Math.random() * (SUCESOS.horas[1] - SUCESOS.horas[0])) * HORA / efectoEvento('sucesos');
   darPremio(x.premio); premioVuela(x.premio, rect); if (x.resenas) sumarResenas(x.resenas, rect);
   vidaCafe(); guardar(); dibujar(); OBRA.pedir();
 }
@@ -37,6 +38,7 @@ const frena = x => 1 - Math.pow(1 - x, 3);
 function cosasVivas(ahora, construye) {
   const V = vivo(), r = [], s = V.suc;
   if (S.nivel >= ESTRELLAS.desde) r.push({ pieza: 'letrero', color: 'e' + V.estrellas, u: LETRERO[0], v: LETRERO[1], mundo: 1, toca: 'letrero' });
+  for (const [pieza, color, u, v, toca] of mundoEvento()) r.push({ pieza, color, u: u + (v > 25 && s && s.t === 'camioneta' ? 6.5 : 0), v, mundo: 1, toca: toca ? 'evento' : '' });   // v3.69 (si ya estaba la camioneta, le deja su sitio)
   const b = estadoBano() === 'sucio' && OBRA.bano(); if (b) r.push({ pieza: 'suceso', color: 'charco', u: b.libre[0] + .5, v: b.libre[1] + .5, k: -.9, toca: 'bano' });
   if (s && !construye && (s.t === 'derrame' || s.t === 'bolso')) r.push({ pieza: 'suceso', color: s.t, u: s.u + .5, v: s.v + .5, k: s.t === 'derrame' ? -.9 : 0, esc: s.t === 'derrame' ? 1 - s.n * .27 : 1, toca: 'suceso' });
   if (s && s.t === 'camioneta' && !construye && !camion) camion = { t0: ahora };
@@ -54,12 +56,14 @@ function globosVivos(esta) {
   if (s && s.t === 'camioneta' && camion && !camion.sale && Date.now() - camion.t0 >= CALLE.dur) r.push({ k: 'suceso', u: CALLE.u, v: CALLE.v, h: 2.15, cuello: 0, ...hay(icono('entrega')) });
   if (s && (s.t === 'derrame' || s.t === 'bolso')) r.push({ k: 'suceso', u: s.u + .5, v: s.v + .5, h: s.t === 'bolso' ? .7 : .25, cuello: -.2, ...hay(icono(s.t === 'bolso' ? 'bolso' : 'trapeador')) });
   if (s && s.t === 'foto') { const q = quienFoto(esta.caras); if (q) r.push({ k: 'suceso', quien: q.id, u: q.u, v: q.v, h: q.h, cuello: q.cuello, ...hay(icono('camara')) }); }
+  const ev = mundoEvento().find(x => x[4]), M = ev && miEvento(); if (M && avisaEvento(M)) r.push({ k: 'evento', u: ev[2], v: ev[3], h: 2.2, cuello: 0, ...hay(pic('icono_tareas', '📋')) });
   if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 1.75, cuello: 0, ...hay(icono('estrella')) });
   return r;
 }
 const quienFoto = caras => { const l = caras.filter(x => x.ve && x.id && x.id !== encargado()); return l.find(x => x.id === vivo().suc.id) || l[0]; };
 // Se tocó algo (en el mundo o su burbuja). rect: dónde, en la pantalla
 function tocaVivo(que, rect) {
+  if (que === 'evento') { SON.toc(); return abrirEvento(); }
   if (que === 'letrero' || que === 'estrella') { SON.toc(); return abrirEstrellas(); }
   if (que === 'bano') return estadoBano() === 'cobrar' ? cobrarBano(rect) : (SON.toc(), abrirBano());
   const s = vivo().suc; if (!s) return;
@@ -156,7 +160,7 @@ function cobrarBano(rect) {
   vidaCafe(); guardar(); dibujar(); OBRA.pedir();
 }
 // ---------- Estrellas de la cafetería ----------
-const bonoCaja = () => 1 + ESTRELLAS.caja * vivo().estrellas;
+const bonoCaja = () => (1 + ESTRELLAS.caja * vivo().estrellas) * efectoEvento('caja');
 function abrirEstrellas() {
   const V = vivo(), e = proximaEstrella(), p = e && progresoTarea(e), pct = Math.round(ESTRELLAS.caja * 100);
   $('panel').innerHTML = `<div class="caja grandeV tareasV estrellasV"><button class="cerrar" title="Cerrar">✕</button><h2>Estrellas</h2>

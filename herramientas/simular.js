@@ -6,7 +6,7 @@ const c = { console, screen: { width: 390, height: 844 }, document: { documentEl
 c.window = c; vm.createContext(c);
 const P = lee('js/partida.js'), a = P.indexOf('const azar = '), z = P.indexOf('\n}', P.indexOf('return { items, monedas, xp, diamantes, especial, tipo')) + 2;
 vm.runInContext(lee('config.js') + `
-  var S, OBRA = { propina: () => 35 }, quienLlega = () => 0; ${P.slice(a, z)}
+  var S, OBRA = { propina: () => 35 }, quienLlega = () => 0, efectoEvento = () => 1; ${P.slice(a, z)}
   // Lo que vale un premio en promedio: energía, diamantes y monedas (abre los cofres)
   function vale(p, v = 1, r = { e: 0, d: 0, m: 0 }) {
     r.e += (p.energia || 0) * v; r.d += (p.diamantes || 0) * v; r.m += (p.monedas || 0) * v;
@@ -29,7 +29,9 @@ vm.runInContext(lee('config.js') + `
     const fuentes = { metas: metas.concat(vale(COFRE_METAS)), racha: [suma(RACHA, 7), suma(DIAS_TOTAL.map(x => x.premio), 30)], semana: [suma(SEMANA_PREMIOS.map(x => x.premio), 7)], nani: regaloNani.concat(vale(MASCOTA.racha.diaria), suma(Object.values(mt), 30)),
       cofreGratis: [vale({ id: 'cofre_sencillo' })], felices: [vale({ energia: FELIZ_ENERGIA * o.it * 4 })],
       // v3.68: el baño (3 limpiezas al día, desde que la tarea lo pide, por el nivel 15) y los imprevistos (entra 4 veces al día: atiende 4)
-      vivo: [...Object.values(SUCESOS.tipos).map(x => vale(x.premio, nivel >= SUCESOS.desde ? 1 : 0)), vale(BANO.premio, nivel >= 15 ? 3 : 0)] };
+      vivo: [...Object.values(SUCESOS.tipos).map(x => vale(x.premio, nivel >= SUCESOS.desde ? 1 : 0)), vale(BANO.premio, nivel >= 15 ? 3 : 0)],
+      // v3.69: cada semana un evento de cada hueco (uno de cada molde), hechos completos
+      eventos: nivel < EVENTO.desde ? [] : [suma(EVENTO.entrega.premios, 7), suma(EVENTO.carrera.premios, 7)] };
     const gratis = { e: 0, d: 0, m: 0 }, detalle = {}; const junta = (n, l) => { const r = { e: 0, d: 0, m: 0 }; for (const x of l) for (const k in r) r[k] += x[k]; for (const k in r) gratis[k] += r[k]; detalle[n] = r; };
     for (const n in fuentes) junta(n, fuentes[n]);
     // Pase y Tesoros dependen de cuántos pedidos salen, y los pedidos de la energía que dan: se repite hasta que cuadra
@@ -43,7 +45,9 @@ vm.runInContext(lee('config.js') + `
       ped = (recarga + gratis.e) / o.e;
     }
     const dSem = Math.max(...SEMANA_RETOS.flat().map(([t, m]) => m * SEMANA_CRECE(t, nivel) / ({ servir: ped, monedas: ped * o.m, caritas: ped * o.xp, resenas: ped * o.res || 1e9, generar: ped * o.e, unir: ped * o.e * .8 }[t] || 1e9)));
-    return { nivel, gastoPedido: o.e, pedidos: ped, energiaGratis: gratis.e, monedas: ped * o.m + gratis.m + CAJA_CAFE.base * 3 + CAJA_CAFE.porAsiento * 3 * 12, diamantes: ped * o.d + gratis.d, dPedidos: ped * o.d, diasPase: dPase, diasSemana: dSem, diasTesoros: dTes, diasNivel: CARITAS_POR_NIVEL(nivel) / (ped * o.xp), masAlta: o.alto, detalle };
+    // Lo que los eventos suben la caja y los pedidos, en promedio de los días que duran
+    const sube = k => { const H = EVENTO.huecos; return nivel < EVENTO.desde ? 1 : 1 + Object.keys(H).reduce((s, h) => { const l = EVENTO.lista.filter(e => e.hueco === h); return s + l.reduce((t, e) => t + ((e.efecto[k] || 1) - 1), 0) / l.length * (H[h][1] - H[h][0]) / 7; }, 0); };
+    return { nivel, gastoPedido: o.e, pedidos: ped, energiaGratis: gratis.e, monedas: ped * o.m * sube('propina') + gratis.m + (CAJA_CAFE.base * 3 + CAJA_CAFE.porAsiento * 3 * 12) * sube('caja'), diamantes: ped * o.d + gratis.d, dPedidos: ped * o.d, diasPase: dPase, diasSemana: dSem, diasTesoros: dTes, diasNivel: CARITAS_POR_NIVEL(nivel) / (ped * o.xp), masAlta: o.alto, detalle };
   }
   globalThis.X = { simular, MUEBLES };`, c);
 // Entre qué valores tiene que quedar cada cosa, desde el nivel 10 (antes todo va más rápido a propósito: es para engancharse)

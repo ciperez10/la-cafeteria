@@ -95,6 +95,7 @@ const DICE_PUESTO = [
   f => `¡${f.ese} ${f.n} ${f.pl ? 'están' : 'está'} ${f.o('precios')}!`,
 ];
 function fraseLlegada() {
+  const A = eventoAhora(); if (A && Math.random() < .4) return A.ev.frases[azar(0, A.ev.frases.length - 1)];   // v3.69: hablan de lo que pasa afuera
   const puestos = S.obra ? S.obra.cosas.map(k => k.id).filter(id => MUEBLES[id]) : [];
   while (novedades.length) { const id = novedades.pop(); if (puestos.includes(id)) return DICE_NUEVO[azar(0, DICE_NUEVO.length - 1)](formasMueble(id)); }
   const lindos = puestos.filter(id => MUEBLES[id].encanto >= 2);
@@ -228,6 +229,7 @@ function pedidosVisibles() {
     const r = el.getBoundingClientRect(), centro = (r.left + r.right) / 2;
     if (S.pedidos[k] && centro > izq && centro < z.right) S.pedidos[k].items.forEach(it => set.add(`${it.c}_${it.l}`));
   });
+  pideEvento().forEach(it => set.add(`${it.c}_${it.l}`));   // v3.69: lo que piden las cajas del evento también se marca
   return set;
 }
 function marcarPedidos() {

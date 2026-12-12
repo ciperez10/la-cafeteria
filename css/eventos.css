@@ -1,0 +1,91 @@
+/* La Cafetería · la ventana de los eventos (v3.69, js/eventos.js). Un solo css para los dos moldes; lo propio de un evento va en su `clase` (EVENTO en config.js) */
+#app.conEvento:not(.cafe) #tarjPase{display:none}   /* en el tablero, el evento ocupa el sitio del Pase mientras dura */
+#app.cafe #tarjEvento{order:-2}
+#tarjEvento::before{--tb:-2.7s}
+#panel .eventoV{--H:clamp(176px,calc(100dvh - 432px),300px);text-align:center}
+#panel .eventoV.m_carrera{--H:clamp(300px,calc(100dvh - 292px),470px)}
+html.tableta #panel .eventoV{--H:330px;max-width:560px}
+html.tableta #panel .eventoV.m_carrera{--H:560px}
+.evEsc{position:relative;height:var(--H);border-radius:18px;overflow:hidden;background:#8fd3ee center/cover;box-shadow:0 0 0 3px #fff,0 0 0 5px #e7c793}
+.evReloj{position:absolute;left:8px;top:8px;z-index:3;padding:3px 10px 3px 7px;border-radius:999px;background:#fffffff0;color:var(--tinta);font-size:13px;font-weight:700;box-shadow:0 2px 0 #0002}
+.evReloj .pic{width:17px;height:17px;display:inline-block;vertical-align:-3px;margin-right:3px}
+/* Entrega: la figura grande en la calle. La sombra va quieta debajo; lo que se mueve es solo el dibujo */
+.evFig{position:absolute;z-index:2;left:50%;bottom:7%;height:60%;aspect-ratio:760/453;margin-left:calc(var(--H) * -.503)}
+.evFig .pic{width:100%;height:100%;font-size:90px;transform-origin:50% 100%;animation:evRonca .42s ease-in-out infinite alternate}
+.evFig .pic img{width:100%;height:100%;object-fit:contain}
+@keyframes evRonca{0%{transform:none}100%{transform:translateY(-.7%) scale(1.002,.997)}}
+.evSombra{position:absolute;z-index:1;left:50%;bottom:5%;width:calc(var(--H) * 1);height:9%;margin-left:calc(var(--H) * -.5);border-radius:50%;background:radial-gradient(closest-side,#1c22306e,#1c223000)}
+.ev_fiesta .evFig{height:86%;aspect-ratio:640/675;margin-left:calc(var(--H) * -.408);bottom:4%}
+.ev_fiesta .evFig .pic{animation:evFiesta 2.6s ease-in-out infinite alternate}
+@keyframes evFiesta{0%{transform:skewX(-.8deg)}100%{transform:skewX(.9deg)}}
+.ev_fiesta .evSombra{bottom:2%;width:calc(var(--H) * .72);margin-left:calc(var(--H) * -.36)}
+/* Lo que el evento cambia en la cafetería */
+.evEfecto{display:flex;align-items:center;justify-content:center;gap:6px;width:fit-content;max-width:100%;margin:-13px auto 8px;position:relative;z-index:3;padding:5px 14px 5px 9px;border-radius:999px;background:var(--g-oro);color:#5a2d0c;font-size:14px;font-weight:700;line-height:1.15;box-shadow:0 0 0 2px #fff,0 3px 0 2px #d99a2f66}
+.evEfecto .pic{flex:0 0 auto;width:22px;height:22px;font-size:17px}
+/* Las rondas: el premio de cada una con su cuenta al lado; la de ahora, encendida */
+.evRondas{display:flex;align-items:center;justify-content:center;margin:0 0 9px}
+.evRondas>i{flex:0 1 16px;height:5px;background:#ecd9ba}
+.evRonda{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;min-width:54px;height:40px;padding:0 7px;border-radius:13px;background:#fff6e4;box-shadow:inset 0 0 0 2px #ecd9ba}
+.evRonda .pic{width:27px;height:27px;font-size:21px}.evRonda .pic img{object-fit:contain}
+.evRonda b{font-size:13px;color:#6b3f17}.evRonda b:empty{display:none}
+.evRonda:last-child{min-width:64px;height:46px;background:#fff1cf}.evRonda:last-child>.pic{width:40px;height:40px}
+.evRonda.hoy{background:#fff;box-shadow:inset 0 0 0 3px var(--oro2),0 2px 0 #e0b866}
+.evRonda.ya>.pic,.evRonda.ya>b{opacity:.35}
+.evYa{position:absolute;right:-9px;top:-9px;width:21px;height:21px}#panel .evYa .pic{width:21px;height:21px;font-size:15px}
+.evCajas{display:flex;justify-content:center;gap:7px}
+.evCaja{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:8px 5px;border-radius:17px;background:#fffaf2;box-shadow:inset 0 0 0 2px #f0dcbd,0 3px 0 #ecd6b8}
+.evCaja.lista{background:#eefbe6;box-shadow:inset 0 0 0 3px #6cc957,0 3px 0 #a6d896}
+.evCaja.ya{background:#f5ecdd;box-shadow:inset 0 0 0 2px #e7d7bd}
+.evPide{width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:2px;min-height:86px}
+#panel .evCom{position:relative;width:calc(50% - 2px);max-width:48px;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer}
+#panel .evPide.n1 .evCom{width:72%;max-width:72px}html.tableta #panel .evCom{max-width:66px}html.tableta #panel .evPide.n1 .evCom{max-width:92px}
+.evCom .pic{width:100%;height:100%;font-size:32px}
+.evCom.ok::after{content:'';position:absolute;right:-1px;bottom:-1px;width:15px;height:15px;border-radius:50%;background:#4fb83f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.4 5.2l1.8 1.8 3.4-3.8' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;box-shadow:0 0 0 1.5px #fff}
+.evCaja.ya .evPide{opacity:.4}.evCaja.ya .evCom::after{display:none}
+#panel .evDar{width:100%;margin:0;padding:7px 2px;border-radius:13px;font-size:15px;font-weight:700;background:var(--g-verde);color:#fff;box-shadow:0 3px 0 var(--verdeS)}
+#panel .evDar:disabled{background:#f3e3c6;color:#7a5530;box-shadow:none;opacity:1}
+#panel .evDar .pic{display:inline-block;width:18px;height:18px;vertical-align:-3px}
+.evCaja.lista .evDar{animation:late .8s infinite alternate}
+.evHecha{display:flex;align-items:center;gap:4px;height:34px;font-size:14px;font-weight:700;color:#4b8f3c}.evHecha .pic{width:19px;height:19px;font-size:14px}
+.evDice{margin:9px 0 0;font-size:15px;font-weight:600;color:#7a4a28}.evDice:empty{display:none}
+.evPie p{margin:7px 0 0;font-size:15px;font-weight:600;color:#7a4a28}
+#panel .evPie .barraR{width:100%;margin:0;--hR:28px}
+.evFin{display:flex;flex-direction:column;gap:5px;padding:12px 8px 4px;font-size:16px;color:#7a4a28}.evFin>b{font-size:21px;color:#5a2e17}
+.eventoV.fin .evCajas{display:none}
+/* Carrera: dos filas de tres. Lo que falta espera abajo y apagado; lo ganado sube, se mece y se puede tocar */
+.evCielo{position:absolute;inset:0}
+#panel .evCosa{--x:17;position:absolute;left:calc(var(--x) * 1%);top:0;width:31%;height:46%;margin:0 0 0 -15.5%;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-family:inherit;cursor:pointer;transition:translate .9s cubic-bezier(.3,1.3,.5,1)}
+#panel .evCosa.c2,#panel .evCosa.c5{--x:50}#panel .evCosa.c3,#panel .evCosa.c6{--x:83}
+#panel .evCosa.c1{top:48%}#panel .evCosa.c2{top:45%}#panel .evCosa.c3{top:48%}#panel .evCosa.c4{top:6%}#panel .evCosa.c5{top:1%}#panel .evCosa.c6{top:3%}
+.evCol{flex:1 1 auto;min-height:0;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 10%}
+.evCol .pic{height:100%;width:auto;aspect-ratio:190/479;font-size:50px}.evCol .pic img{width:100%;height:100%;object-fit:contain}.ev_faroles .evCol .pic{aspect-ratio:170/182;width:76%;height:auto}
+.evPremio{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:3px;min-width:56px;height:42px;margin-top:3px;padding:0 8px;border-radius:14px;background:#fffdf6;box-shadow:0 0 0 2px #fff,0 3px 0 1px #0003;color:#5a2e17}
+.evPremio .pic{width:34px;height:34px;font-size:26px}.evPremio .pic img{object-fit:contain}
+.evPremio b{font-size:15px}.evPremio b:empty{display:none}
+.c6 .evPremio .pic{width:40px;height:42px}
+html.tableta .evPremio{height:56px;min-width:76px}html.tableta .evPremio .pic{width:46px;height:46px}html.tableta .evPremio b{font-size:19px}
+.evCosa.lista .evPremio{background:#eefbe6;box-shadow:0 0 0 3px #6cc957,0 4px 0 2px #0003;animation:late .7s infinite alternate}
+.evCosa.ya .evPremio>.pic,.evCosa.ya .evPremio>b{opacity:.35}
+.ev_cometas .evCol{width:100%}.ev_cometas .evCosa.falta .evCol{opacity:.62;filter:saturate(.45)}
+.ev_cometas .evCosa.falta{translate:0 2%}
+.ev_cometas .evCosa:not(.falta) .evCol .pic{animation:evVuela 3.4s calc(var(--k) * -.9s) ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes evVuela{0%{transform:rotate(-7deg) translateY(2%)}100%{transform:rotate(8deg) translateY(-3%)}}
+.ev_faroles .evCol{position:relative;padding:0 0 12%;width:100%;box-sizing:border-box}
+.ev_faroles .evCol::after{content:'';position:absolute;left:50%;bottom:-3px;width:2px;height:15%;margin-left:-1px;background:#ffe9b8b0}
+.ev_faroles .evCosa.falta .evCol .pic{filter:brightness(.5) saturate(.55)}
+.ev_faroles .evCosa:not(.falta) .evCol::before{content:'';position:absolute;left:50%;bottom:12%;width:150%;aspect-ratio:1;margin:0 0 -34% -75%;border-radius:50%;background:radial-gradient(closest-side,#ffdf8fd0,#ffb95a55 45%,#ffb95a00);animation:evLuz 2.8s calc(var(--k) * -.7s) ease-in-out infinite alternate}
+@keyframes evLuz{0%{opacity:.7}100%{opacity:1}}
+.ev_faroles .evCol .pic{position:relative}
+.ev_faroles .evCosa:not(.falta) .evCol .pic{animation:evFlota 3.8s calc(var(--k) * -1.1s) ease-in-out infinite alternate}
+@keyframes evFlota{0%{transform:translateY(4%) rotate(-2deg)}100%{transform:translateY(-6%) rotate(2.5deg)}}
+@media (prefers-reduced-motion:reduce){.evFig .pic,.evCosa .evCol .pic,.ev_faroles .evCol::before{animation:none!important}}
+/* Teléfonos bajitos (iPhone SE): todo en un renglón y la escena más corta, para que nada se deslice */
+@media (max-height:620px){
+  #panel .eventoV{--H:clamp(128px,calc(100dvh - 412px),176px)}
+  #panel .eventoV.m_carrera{--H:clamp(280px,calc(100dvh - 252px),330px)}
+  #panel .eventoV h2{font-size:18px;white-space:nowrap}
+  .evEfecto{font-size:12px;padding:4px 10px 4px 6px;gap:4px;white-space:nowrap}.evEfecto .pic{width:18px;height:18px;font-size:14px}
+  .evReloj{font-size:11px;left:5px;top:5px}.evRondas{margin-bottom:6px}.evPide{min-height:70px}.evCaja{padding:5px 4px}
+  .m_entrega .evDice{display:none}.evPie p{font-size:13px;margin-top:5px}
+  .evPremio{min-width:50px;height:36px;padding:0 6px}.evPremio .pic{width:28px;height:28px;font-size:22px}.evPremio b{font-size:13px}
+}

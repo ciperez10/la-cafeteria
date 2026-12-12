@@ -13,15 +13,17 @@ function darPremio(r) {
   if (r.gotas) S.gotas = (S.gotas || 0) + r.gotas;
   if (r.id) S.regalos.push({ t: 'esp', id: r.id });
   if (r.sobre) S.album.sobres += r.sobre;
+  if (r.mueble) { const c = S.recuerdos = S.recuerdos || {}; c[r.mueble] = (c[r.mueble] || 0) + 1; }   // un recuerdo de un evento (v3.69)
   if (r.feliz) empezarFeliz();
 }
 // Los dibujitos de un premio con su cantidad: [[html, cantidad], …]
 const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.energia], r.monedas && [pic('icono_moneda', '🪙'), '+' + r.monedas],
-  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [icono('gota'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.sobre && [sobreP(), '+' + r.sobre], r.feliz && [icono('confeti'), '']].filter(Boolean);
+  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [icono('gota'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.sobre && [sobreP(), '+' + r.sobre], r.feliz && [icono('confeti'), ''], r.mueble && [picMueble(r.mueble), '']].filter(Boolean);
+const picMueble = id => pic('recuerdo_' + id, '🎈');   // un recuerdo de un evento: su dibujo sin sombra
 // Qué es cada uno de picsPremio (mismo orden): adónde vuela al recogerlo
-const tiposPremio = r => [r.energia && 'energia', r.monedas && 'monedas', r.diamantes && 'diamantes', r.gotas && 'gotas', r.id && 'regalo', r.sobre && 'sobre', r.feliz && 'feliz'].filter(Boolean);
+const tiposPremio = r => [r.energia && 'energia', r.monedas && 'monedas', r.diamantes && 'diamantes', r.gotas && 'gotas', r.id && 'regalo', r.sobre && 'sobre', r.feliz && 'feliz', r.mueble && 'mueble'].filter(Boolean);
 const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} ${monedaT()}`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} ${iconoT('gota')}`,
-  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.sobre && `${r.sobre} ${r.sobre > 1 ? 'sobres' : 'sobre'} de cromos`, r.feliz && `hora feliz ${iconoT('confeti')}`].filter(Boolean).join(' · ');
+  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.sobre && `${r.sobre} ${r.sobre > 1 ? 'sobres' : 'sobre'} de cromos`, r.feliz && `hora feliz ${iconoT('confeti')}`, r.mueble && MUEBLES[r.mueble].nombre.toLowerCase()].filter(Boolean).join(' · ');
 // v3.29 (Majo: «feos esos carteles de más 25»): lo que tiene contador arriba (energía, monedas, diamantes) vuela desde rect con su «+N»
 // (recursoVuela). Devuelve el texto de lo demás (gotas, cofres, hora feliz) para el aviso, '' si no queda nada. Sin rect, todo en texto
 function premioVuela(r, rect) {
@@ -32,7 +34,7 @@ function premioVuela(r, rect) {
 // v3.62: el cartel de un premio: cada cosa dibujada en grande con su nombre debajo. Si volo (lo que tiene contador ya salió volando), solo lo demás
 function avisoPremio(titulo, r, volo, nota = '') {
   const q = volo ? { ...r, energia: 0, monedas: 0, diamantes: 0 } : r, tipos = tiposPremio(q);
-  const dice = { regalo: () => ESPECIALES[q.id].nombre, sobre: () => `${q.sobre} ${q.sobre > 1 ? 'sobres' : 'sobre'}`, gotas: () => `${q.gotas} ${q.gotas > 1 ? 'gotas' : 'gota'}`, feliz: () => 'Hora feliz' };
+  const dice = { regalo: () => ESPECIALES[q.id].nombre, sobre: () => `${q.sobre} ${q.sobre > 1 ? 'sobres' : 'sobre'}`, gotas: () => `${q.gotas} ${q.gotas > 1 ? 'gotas' : 'gota'}`, feliz: () => 'Hora feliz', mueble: () => MUEBLES[q.mueble].nombre };
   aviso(titulo + (nota && '<br>' + nota), picsPremio(q).map(([h, n], k) => `<span style="--k:${k}">${h}<small>${dice[tipos[k]] ? dice[tipos[k]]() : n}</small></span>`).join(''));
 }
 // Un aviso que espera a que se vaya el que está en pantalla (t: el texto, o una función que lo saca)
@@ -266,7 +268,7 @@ $('panel').addEventListener('click', e => {
 // ¡Combo! Unir una vez tras otra sin parar (cada 5 seguidas, +2 de energía)
 const combo = { n: 0, hasta: 0 };
 function unio(i) {
-  contar('unir');
+  contar('unir'); sumarEvento('unir', 1);
   const ahora = Date.now();
   combo.n = ahora < combo.hasta ? combo.n + 1 : 1; combo.hasta = ahora + 2500;
   if (combo.n < 3) return;

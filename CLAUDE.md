@@ -115,6 +115,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `album.js` | Álbum de recuerdos (v3.46): cromos, sobres (`abrirSobre()`, la animación), ventana (`abrirAlbum()`) y `sobreP()` |
 | `mascota.js` | La perrita: su ventana (`abrirPerro()`, cuarto y pestañas), su burbujita (`pideAhora()`), su cocina (`abrirCocina()`), comer arrastrando, cariño, popó, baño, regalo, racha, pistas (`pistaYa()`) y su tienda (`MASCOTA` en `config.js`) |
 | `vivo.js` | La cafetería viva (v3.68): el baño que se limpia, los imprevistos, las estrellas del letrero y lo que de eso se ve en el mundo (`cosasVivas()`, `globosVivos()`) |
+| `eventos.js` | La fábrica de eventos (v3.69): qué evento toca hoy (`eventoDel()`), su ventana (los dos moldes), su tarjeta y lo que cambia en la cafetería (`efectoEvento()`, `mundoEvento()`) |
 | `guia.js` | La guía de la primera vez, los consejos de una sola vez y «¡Ya casi!» (`yaCasi()`) |
 | `inicio.js` | Precarga (`archivosDelJuego`, `cargarTodo`), arranque, `revisarVersion()`, pantalla de carga |
 
@@ -146,6 +147,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `cafeteria.css` | Cafetería: canvas, botón Construir, herramientas de construir, botones de abajo, telón (v3.36: el dibujo `telon` con burbujas encima) |
 | `mascota.css` | La perrita: botón del Tamagotchi, su ventana (cuarto, barras, pestañas) y su cocina |
 | `vivo.css` | Burbujas del baño y los imprevistos, y sus ventanas (baño, bolso, foto, estrellas) |
+| `eventos.css` | La ventana de los eventos: un solo css para los dos moldes |
 | `guia.css` | La guía (Majo, la luz y la manita), «¡Ya casi!», «Tenerlo ya» y lo que se puede hacer sin energía |
 | `inicio.css` | Dedicatoria, portada y barra de carga |
 | `pantallas.css` | Teléfonos bajitos y movimiento reducido (va último a propósito) |
@@ -180,6 +182,13 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
   - **Estrellas** (1 a 5, letrero de la entrada): lo que pide cada una se cuenta como en las tareas (`cuanto()`), dan diamantes una vez y la caja guarda 10 % más por estrella (`bonoCaja()`).
   - **Abrir ya** (`abrirYa()`, `ABRIR_YA`): un mueble con candado de nivel se abre con diamantes al segundo toque; queda en `S.abiertos`.
   - Las burbujas nuevas entran en `acomodarGlobos()` con las de los pedidos, así nunca tapan una cara. Pruebas `p_bano` y `p_cafe_viva` (`abrir()` apaga los imprevistos con `SUCESOS.desde = 999`).
+- **La fábrica de eventos (v3.69, pedido del dueño: «que sea fácil hacer evento» y «los eventos que afecten en algo la tienda»; `js/eventos.js`, `css/eventos.css`, `EVENTO` en `config.js`).** Cada semana llega uno de miércoles a viernes (`media`) y otro sábado y domingo (`finde`); los de cada hueco se turnan solos. Un evento nuevo es un renglón en `EVENTO.lista` y sus dibujos: nada de código.
+  - Dos moldes: **entrega** (4 rondas de 3 cajas, cada una pide comidas como un cliente, `armarComidas()`; la guagua y la fiesta sorpresa) y **carrera** (6 premios que cuelgan del cielo; se avanza sirviendo o uniendo, `cuenta`; las cometas y los faroles).
+  - Cada evento cambia la cafetería mientras dura: `efecto` (la caja junta más, los pedidos pagan más o hay el doble de imprevistos), `mundo` y `vuelan` (lo que se ve afuera: la guagua parada, la mesa de la fiesta, los farolitos que alumbran de noche, las cometas) y `frases` (los clientes hablan de eso).
+  - El último premio es un **recuerdo**: un mueble que solo se gana ahí (`recuerdo: '<evento>'` en `MUEBLES`, precio 0, categoría Recuerdos). `S.recuerdos` = cuántos ganó; los que quedan son esos menos los puestos. Quitar uno lo guarda.
+  - No dan energía (ya está al tope de `META`) y lo ganado sin cobrar llega solo al terminar. `S.evento` se arma solo (no cambia el formato).
+  - En el tablero su tarjeta ocupa el sitio del Pase mientras dura; en la cafetería va primera. Se abre sola una vez, como la oferta.
+  - `node herramientas/eventos.js` enseña el calendario y dice si a un evento le falta algo. Para mirar uno antes de tiempo: `?dia=2026-12-16` en la dirección (no guarda ni toca la nube, `DIA_PRUEBA`). Las pruebas los apagan con `EVENTO.desde = 999` en `abrir()`. Prueba `p_eventos`.
 - Logros (v2.78, formato 6, `LOGROS` y `LOGRO_DIAMANTES` en `config.js`, estado `S.logros`, código al final de `dias.js`): días que entró, pedidos servidos, muebles comprados y tareas. Al cumplir uno baja un letrerito desde arriba (`letreroLogro`, uno detrás de otro) y los diamantes vuelan al contador. Las partidas de antes reciben de una vez lo que ya habían hecho (`S.logros.atrasados`, un solo letrero al abrir). Prueba `p_logros`.
 - Tijeras (v3.28, pedido de Majo; la idea viene de otro juego de unir, el nombre, el texto y cómo se usan son propios): `tijeras` en `ESPECIALES`. Se arrastran encima de un objeto de nivel 2 o más y lo parten en dos del nivel de abajo (`soltar()` en `js/tablero.js`; el otro sale volando a la casilla libre más cercana, que siempre existe: la que dejan las tijeras). Con nivel 1, generadores o algo envuelto avisan y no se gastan. En la tienda (8 💎) y de regalo en los niveles 3, 9, 15… (`regalosDeNivel()`). Sin dibujo todavía: ✂️. Prueba `p_tijeras`.
 - Monedas en textos: usa `monedaT()` (el dibujo del juego), nunca el emoji 🪙 (en iPhone sale gris). En el canvas de la cafetería, `imgMoneda()`.

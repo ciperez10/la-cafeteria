@@ -801,6 +801,7 @@ const OBRA = (() => {
       if (d.pared) { if (k.g % 2) u = k.u + .1; else v = k.v + .1; }   // pegada a su pared
       r.push({ u, v, h: (d.encima ? altoBase(k) : 0) + L[0], R: L[1], s: L[2], col: L[3] || '255,232,200', cuarto: cuartos.get(k.u + ',' + k.v) });
     }
+    for (const [pieza, , u, v] of mundoEvento()) { const L = LUCES[pieza]; if (L) r.push({ u, v, h: L[0], R: L[1], s: L[2], col: L[3] || '255,232,200' }); }   // v3.69: los faroles de un evento
     return r;
   }
   function charco(x, f, a, soloPiso) {   // la luz de una lámpara: en el piso (un círculo) y en el aire (paredes, muebles y gente cerca)
@@ -968,6 +969,11 @@ const OBRA = (() => {
       const tt = quedo ? b.fase : t + b.fase, largo = 120, u = -40 + (((b.vel * tt) % largo) + largo) % largo;
       const ciclo = tt % 5, pose = ciclo < 3.5 ? ALETEO[Math.floor(tt * 8) % 4] : 'planeo', ola = Math.sin(tt * 1.3) * .3;   // 8 poses por segundo; 1,5 s planeando
       sombraVuela(u + .5, b.v + .5, 13); dMundo('gaviota', pose, b.vel > 0 ? 1 : 3, u + .5, b.v + .5, b.h - .3 + ola);
+    }
+    for (const [col, u, v, h, fase] of cielosEvento()) {   // v3.69: las cometas de la feria, con su hilo que se pierde a lo lejos
+      const tt = quedo ? fase : t + fase, du = Math.sin(tt * .5) * .7 + Math.sin(tt * 1.3) * .2, hh = h + Math.sin(tt * .8) * .25, [x, y] = P(u + du, v, hh), [xa, ya] = P(u - 5, v - 2, 0);
+      const hilo = c.createLinearGradient(x, y - 62, xa, ya); hilo.addColorStop(0, 'rgba(255,255,255,.75)'); hilo.addColorStop(1, 'rgba(255,255,255,0)'); c.strokeStyle = hilo; c.lineWidth = 1.1; c.beginPath(); c.moveTo(x, y - 62); c.quadraticCurveTo(xa + (x - xa) * .35, y + (ya - y) * .75, xa, ya); c.stroke();
+      c.save(); c.translate(x, y); c.rotate(Math.sin(tt * .9) * .12); c.translate(-x, -y); dMundo('evento', 'cometa_' + col, 0, u + du, v, hh); c.restore();
     }
     for (const m of MARIPOSAS) {
       if (!m.flor) continue;
@@ -1769,7 +1775,7 @@ const OBRA = (() => {
     let n2 = 0; for (const x of quitar) { n2 += x.p ?? MUEBLES[x.id].antes; E.cosas.splice(E.cosas.indexOf(x), 1); }
     cobrar(n2); sel = null;
     if (!sinFoto) terminar(); else rehacer();
-    aviso(`Quitado: te devuelve ${n2} ${monedaT()}`); pintarPanel();
+    aviso(n2 || !MUEBLES[k.id].recuerdo ? `Quitado: te devuelve ${n2} ${monedaT()}` : 'Guardado en Recuerdos'); pintarPanel();
   }
 
   // ---------- Pantalla: herramientas, panel de abajo, lo de arriba ----------
@@ -1786,8 +1792,10 @@ const OBRA = (() => {
   const mo = n => `${n} ${monedaT()}`;
   // ¿Ya se puede comprar? (los que abre una tarea, desde que se cobra; v3.42: los de MUEBLES_NIVEL, desde su nivel)
   const porNivel = id => S.nivel < (NIVEL_MUEBLE[id] || 0) && !(S.abiertos || []).includes(id);   // abiertos: los que abrió con diamantes (v3.68)
-  const abierto = id => { const k = tareaQueAbre(id); return (k < 0 || S.tarea > k) && !porNivel(id); };
-  const candadoDe = id => porNivel(id) ? `Nivel ${NIVEL_MUEBLE[id]}` : `Tarea ${tareaQueAbre(id) + 1}`;
+  // v3.69: los recuerdos se ganan en su evento; quedan = los ganados que no están puestos
+  const quedan = id => ((S.recuerdos || {})[id] || 0) - E.cosas.filter(k => k.id === id).length;
+  const abierto = id => { if (MUEBLES[id].recuerdo) return quedan(id) > 0; const k = tareaQueAbre(id); return (k < 0 || S.tarea > k) && !porNivel(id); };
+  const candadoDe = id => MUEBLES[id].recuerdo ? ((S.recuerdos || {})[id] ? 'Ya puesto' : 'Evento') : porNivel(id) ? `Nivel ${NIVEL_MUEBLE[id]}` : `Tarea ${tareaQueAbre(id) + 1}`;
   // Categorías del catálogo (CATEGORIAS en config.js); un mueble que no está en ninguna sale en Decoración
   const CATS = CATEGORIAS.map(x => ({ ...x, ids: x.ids.filter(id => MUEBLES[id]) }));
   { const hay = new Set(CATS.flatMap(x => x.ids)), resto = Object.keys(MUEBLES).filter(id => !hay.has(id)); if (resto.length) (CATS.find(x => x.id === 'deco') || CATS[0]).ids.push(...resto); }
@@ -1838,7 +1846,7 @@ const OBRA = (() => {
     }
     if (fant || (sel != null && porN[sel])) {   // los botones van en el anillo, alrededor del mueble; abajo, su nombre y qué hacer
       const k = fant || porN[sel], d = MUEBLES[k.id];
-      p.innerHTML = `<span class="nombre">${d.nombre}</span>` + (fant && !fant.n ? `<span class="precio">${mo(d.precio)}</span>` : '') +
+      p.innerHTML = `<span class="nombre">${d.nombre}</span>` + (fant && !fant.n ? `<span class="precio">${d.recuerdo ? 'Recuerdo' : mo(d.precio)}</span>` : '') +
         (d.encanto ? `<span class="encanto">${iconoT('encanto')} ${d.encanto}</span>` : '') +
         `<span class="pista">${fant ? 'Arrastra para moverlo · <b>✓</b> para dejarlo ahí' : 'Tiene algo encima: quítalo para moverlo'}</span>`;
       return;
@@ -1878,7 +1886,7 @@ const OBRA = (() => {
       else p.innerHTML = `<button class="volver" data-cat="" title="Volver a las categorías"><b>‹</b><span>${cat.nombre}</span></button>` +
         cat.ids.slice().sort((a, b) => abierto(b) - abierto(a)).map(id => { const d = MUEBLES[id], si = abierto(id);
           return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas>` +
-            (d.encanto ? `<i class="enc">${iconoT('encanto')}${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${si ? mo(d.precio) : `${iconoT('candado')} ${candadoDe(id)}`}</span></button>`; }).join('');
+            (d.encanto ? `<i class="enc">${iconoT('encanto')}${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${!si ? `${d.recuerdo && (S.recuerdos || {})[id] ? '' : iconoT('candado')} ${candadoDe(id)}` : d.recuerdo ? `Tienes ${quedan(id)}` : mo(d.precio)}</span></button>`; }).join('');
     } else p.innerHTML = `<span class="pista">${PISTAS[herr] || ''}</span>`;
     p.querySelectorAll('canvas').forEach(miniatura);
   }
@@ -1938,6 +1946,7 @@ const OBRA = (() => {
     else if (b.dataset.np) elegirCosaPerro(b.dataset.np);
     else if (b.dataset.mu) {   // elegir un mueble: aparece en el sitio libre más cercano al medio de la pantalla, para arrastrarlo
       const id = b.dataset.mu;
+      if (!abierto(id) && MUEBLES[id].recuerdo) { SON.toc(); return aviso((S.recuerdos || {})[id] ? 'Ya lo pusiste<br>Ganas otro la próxima vez' : `Es un recuerdo<br>Se gana en «${EVENTO.lista.find(e => e.id === MUEBLES[id].recuerdo).nombre.replace(/[¡!]/g, '')}»`); }
       if (!abierto(id)) { const k = tareaQueAbre(id);
         if (porNivel(id)) abrirYa(id); else aviso(`${iconoT('candado')} Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
       opcion.mueble = id; sel = null;

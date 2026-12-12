@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.68 · 12 dic 2026';
+const VERSION = '3.69 · 12 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -174,7 +174,7 @@ const MINI_FASES = [
   { llave: 4, gen: 'acuatico_4', extra: [],                                   atrapadas: [1, 2, 2],    premio: { energia: 10, monedas: 40 } },
   { llave: 5, gen: 'acuatico_5', extra: ['moneda_1', 'moneda_1', 'moneda_2'], atrapadas: [2, 3, 3],    premio: { diamantes: 2, gotas: 10, id: 'cofre_sencillo' } },
   { llave: 6, gen: 'acuatico_6', extra: ['energia_1', 'energia_1', 'cofre_1'], atrapadas: [3, 3, 4],   premio: { energia: 15, diamantes: 2 } },
-  { llave: 8, gen: 'acuatico_7', extra: ['diamante_1', 'diamante_1', 'gema_arcoiris'], atrapadas: [4, 5, 5, 6], premio: { id: 'cofre_lazo', diamantes: 6, feliz: true } },
+  { llave: 8, gen: 'acuatico_7', extra: ['diamante_1', 'diamante_1', 'gema_arcoiris'], atrapadas: [4, 5, 5, 6], premio: { id: 'cofre_lazo', diamantes: 3, feliz: true } },
 ];
 // Segunda colección: las conchas. Al unir un flotador de nivel 3 o más, a veces sale una concha; se unen hasta la Concha con perla.
 // MINI_CONCHAS = qué concha es cada paso (de las 12 de la cadena se usan 6)
@@ -344,6 +344,11 @@ const MUEBLES = {
   banco: { nombre: 'Banco', precio: 50, tam: [2, 1], giros: 4, encanto: 1, alto: .9, foto: 'banco' },
   piedras: { nombre: 'Piedras de camino', precio: 8, tam: [1, 1], giros: 1, piso: 1, encanto: 0, alto: .02, foto: 'piedras' },
   fuente: { nombre: 'Fuente', precio: 250, tam: [2, 2], giros: 1, encanto: 5, alto: 1.26, foto: 'fuente' },
+  // Recuerdos (v3.69): no se compran, se ganan en su evento (recuerdo: cuál). Cada vez que se gana hay uno más para poner; al quitarlo vuelve a su caja
+  maletas: { nombre: 'Maletas de viaje', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: .9, foto: 'maletas', recuerdo: 'guagua' },
+  globos: { nombre: 'Globos de fiesta', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.9, foto: 'globos', recuerdo: 'cumple' },
+  cometa_poste: { nombre: 'Cometa de la feria', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.9, foto: 'cometa_poste', recuerdo: 'cometas' },
+  farolito: { nombre: 'Farolito de papel', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.75, foto: 'farolito', recuerdo: 'faroles' },
   // De pared (v2.79): van colgadas en una pared alta (sin puerta ni ventana), una cosa por pared. pared: 1; cuelga = a qué alto queda su centro (m).
   // El giro lo da la pared: 0 = la del fondo que se ve a la derecha (paredes 'a'), 1 = la que se ve a la izquierda (paredes 'b')
   bocina: { nombre: 'Bocina', precio: 40, tam: [1, 1], giros: 1, pared: 1, cuelga: 2, encanto: 1, alto: .3, foto: 'bocina' },
@@ -431,7 +436,7 @@ const CAJA_CAFE = { base: 10, porAsiento: 4, horas: 6 };
 // Baño: un cuarto cerrado de hasta `max` casillas con inodoro, lavamanos y una puerta. Los clientes lo usan (uno cada `cada` segundos, se demora `dura`)
 // y cada `horas` se ensucia: se limpia frotando con el dedo y da `premio` y `resenas`. Sucio no quita nada, solo deja de dar.
 // ayuda: alguien lo limpia por ti esos días (el premio se cobra igual, con un toque). tonos: [pared, piso, color del inodoro, color del lavamanos]
-const BANO = { max: 12, horas: 6, premio: { monedas: 40 }, resenas: 1, cada: 70, dura: 16, ayuda: { dias: 3, diamantes: 5 },
+const BANO = { max: 12, horas: 6, premio: { monedas: 30 }, resenas: 1, cada: 70, dura: 16, ayuda: { dias: 3, diamantes: 5 },
   tonos: [['azulejo', 'celeste', 0, 0], ['rayas_menta', 'damero', 1, 1], ['rayas_coral', 'terrazo', 2, 2]] };
 // Imprevistos: cosas chiquitas que pasan en la cafetería, una a la vez, cada `horas` (al azar entre las dos) desde que se atendió la anterior.
 // No gastan energía ni se vencen. Salen desde el nivel `desde` y con `asientos` puestos
@@ -490,7 +495,7 @@ const LUCES = {
   lampara: [1.45, 2.8, .9], globo_piso: [.3, 2.2, .65], vela_mesa: [.12, 1.6, .5, '255,196,120'],
   aplique: [1.7, 2.4, .75], aplique_barra: [1.7, 2.4, .75], aplique_cilindro: [1.75, 2.4, .75], aplique_flexo: [1.65, 2.4, .75],
   guirnalda: [2.15, 2.6, .8, '255,214,150'], letrero_neon: [1.75, 2, .6, '255,140,205'], letras_luz: [1.65, 2, .6], liston_luz: [1.15, 1.8, .5],
-  farol: [1.75, 2.8, .9], losa_luz: [.05, 1.4, .45], arbol_navidad: [1, 2.2, .6, '255,210,150'], guirnalda_navidad: [2.1, 2.2, .55, '255,210,150'],
+  farol: [1.75, 2.8, .9], losa_luz: [.05, 1.4, .45], arbol_navidad: [1, 2.2, .6, '255,210,150'], guirnalda_navidad: [2.1, 2.2, .55, '255,210,150'], farolito: [1.2, 2.6, .85, '255,205,130'],
 };
 // Categorías del catálogo de Muebles (v2.81), en este orden. muestra: el mueble que sale en su tarjeta; ids: sus muebles.
 // Un mueble nuevo va en la lista de su categoría (si no está en ninguna, sale en Decoración)
@@ -512,6 +517,7 @@ const CATEGORIAS = [
   // v3.31: la entrada (los aleros y el techito van sobre una puerta); v3.34: junto con el jardín
   { id: 'afuera', nombre: 'Entrada y jardín', muestra: 'fuente', ids: ['alero_paja', 'techito_tablas', 'alero_curvo', 'tapete', 'losa_luz', 'poste_tallado',
     'atril', 'escultura', 'gavion', 'baranda_metal', 'arbusto', 'cantero', 'farol', 'banco', 'piedras', 'fuente'] },
+  { id: 'recuerdos', nombre: 'Recuerdos', muestra: 'globos', ids: ['maletas', 'globos', 'cometa_poste', 'farolito'] },   // v3.69: los de los eventos
   { id: 'especiales', nombre: 'Navidad', muestra: 'arbol_navidad', ids: ['arbol_navidad', 'regalos_navidad', 'nochebuena', 'corona_navidad', 'guirnalda_navidad'] },   // v3.33
 ];
 // v3.42 (pedido del dueño: «después del nivel 15 no se abre nada nuevo»): muebles que se compran desde cierto nivel, un grupo cada 3 niveles.
@@ -602,6 +608,43 @@ const PAQUETES = {
     { nombre: 'Paquete del álbum', monedas: 700, trae: { sobre: 3, energia: 15 } },
     { nombre: 'Paquete de la merienda', monedas: 550, trae: { energia: 50, id: 'cofre_2' } },
     { nombre: 'Paquete de la suerte', diamantes: 12, trae: { id: 'gema_arcoiris', energia: 40, diamantes: 3 } },
+  ],
+};
+// ---------- La fábrica de eventos (v3.69, js/eventos.js) ----------
+// El calendario corre solo: cada semana hay uno de miércoles a viernes (hueco 'media') y otro sábado y domingo ('finde'), y los de cada hueco se turnan.
+// Uno con fecha fija lleva desde y hasta ('2027-05-30') en vez de hueco, y gana ese día. Para verlo: node herramientas/eventos.js, y en el juego ?dia=2026-12-16
+// Para sumar un evento basta un renglón en `lista`:
+//   molde   'entrega' (se llevan 3 cajas por ronda, 4 rondas) o 'carrera' (puntos por `cuenta`: 'servir' o 'unir'; 6 premios que cuelgan del cielo)
+//   ficha   el dibujito que lo representa · fondo y figuras: los de su ventana · su tarjeta es tarjeta_ev_<id>
+//   mundo   lo que aparece afuera de la cafetería: [pieza, color, u, v, 1 si se toca] · vuelan: [color, u, v, alto, fase]
+//   efecto  qué cambia mientras dura: caja, propina (monedas de los pedidos) o sucesos (imprevistos más seguidos), por cuánto se multiplica
+//   recuerdo  el mueble que solo se gana aquí (en MUEBLES, con recuerdo: '<id>') · frases: lo que dicen los clientes
+const EVENTO = {
+  desde: 5, huecos: { media: [2, 5], finde: [5, 7] },   // días de la semana: lunes = 0
+  entrega: {
+    rondas: [['facil', 'facil', 'normal'], ['facil', 'normal', 'normal'], ['normal', 'normal', 'normal'], ['normal', 'normal', 'reto']],
+    premios: [{ monedas: 60 }, { sobre: 1 }, { diamantes: 2 }, { diamantes: 3 }],   // uno por ronda; con el último va el recuerdo
+  },
+  carrera: {
+    pasos: [.08, .2, .36, .55, .76, 1],   // en qué parte de la meta está cada premio
+    meta: { servir: nv => nv < 20 ? 64 : nv < 30 ? 46 : 38, unir: nv => nv < 10 ? 200 : 300 },
+    premios: [{ monedas: 40 }, { sobre: 1 }, { diamantes: 2 }, { monedas: 100 }, { sobre: 1 }, { diamantes: 3 }],
+  },
+  lista: [
+    { id: 'guagua', hueco: 'media', molde: 'entrega', nombre: '¡Llegó la guagua!', dice: 'Prepárales la merienda a los viajeros', gracias: '¡Todos comieron rico!', entra: 'rodando',
+      ficha: 'ev_guagua', fondo: 'ev_calle', figuras: ['ev_guagua'], mundo: [['evento', 'guagua', 19.6, 26.7, 1]], recuerdo: 'maletas',
+      efecto: { caja: 1.5, ico: ['icono_moneda', '🪙'], dice: 'Hay viajeros: la caja junta 50 % más' }, frases: ['¡Vine en la guagua!', '¡Qué viaje más lindo!', '¡Tremenda parada!'] },
+    { id: 'cumple', hueco: 'media', molde: 'entrega', nombre: 'Fiesta sorpresa', dice: 'Sirve la mesa antes de que llegue', gracias: '¡Qué fiesta más linda!', clase: 'ev_fiesta',
+      ficha: 'ev_fiesta', fondo: 'ev_calle', figuras: ['ev_fiesta'], mundo: [['evento', 'fiesta', 19.4, 25.1, 1]], recuerdo: 'globos',
+      efecto: { propina: 1.15, ico: ['icono_moneda', '🪙'], dice: 'De fiesta: los pedidos pagan 15 % más' }, frases: ['¡Shhh, es sorpresa!', '¿Ya llegó el pastel?', '¡Que viva la fiesta!'] },
+    { id: 'cometas', hueco: 'finde', molde: 'carrera', cuenta: 'servir', nombre: 'Feria de cometas', como: 'Sirve pedidos: cada uno suma de 1 a 3', gracias: '¡Todas las cometas volaron!',
+      ficha: 'ev_cometa_1', fondo: 'ev_dia', figuras: ['ev_cometa_1', 'ev_cometa_2', 'ev_cometa_3'], clase: 'ev_cometas', recuerdo: 'cometa_poste',
+      vuelan: [['sol', 10.2, 21.3, 3.2, 0], ['mar', 10.3, 18.3, 4.2, 2.1], ['flor', 12.9, 17.7, 3.4, 4], ['mar', 22, 8, 4.6, 1.2], ['sol', 27, 12, 4.4, 3.3], ['flor', 3, 24, 4.2, 5.2]],
+      efecto: { sucesos: 2, ico: ['icono_confeti', '🎉'], dice: 'Día de feria: el doble de sorpresas' }, frases: ['¡Mira esa cometa!', '¡Qué viento más rico!', '¡Yo quiero volar una!'] },
+    { id: 'faroles', hueco: 'finde', molde: 'carrera', cuenta: 'unir', nombre: 'Noche de faroles', como: 'Une en el tablero: cada unión suma 1', gracias: '¡Encendiste todos los faroles!',
+      ficha: 'ev_farol', fondo: 'ev_noche', figuras: ['ev_farol'], clase: 'ev_faroles', recuerdo: 'farolito',
+      mundo: [4, 8, 17.5, 21.5, 25.5, 29.5].map((u, k) => ['farolito', ['coral', 'sol', 'mar'][k % 3], u, 24.6]),
+      efecto: { caja: 1.5, ico: ['icono_moneda', '🪙'], dice: 'De paseo: la caja junta 50 % más' }, frases: ['¡Qué lindos los faroles!', '¡Parece un cuento!', '¡La calle está preciosa!'] },
   ],
 };
 const ALBUM = {

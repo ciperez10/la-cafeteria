@@ -8,6 +8,10 @@ const GUARDADO = 'cafeteria_v2';
 // Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
 const FORMATO_PARTIDA = 14;
 let S;
+// ?dia=2026-12-16 en la dirección: el juego cree que es ese día, solo para mirar un evento antes de tiempo (v3.69). No guarda ni toca la nube
+const DIA_PRUEBA = new URLSearchParams(location.search).get('dia');
+if (DIA_PRUEBA) { const D = Date, corre = new D(DIA_PRUEBA + 'T12:00') - D.now();
+  window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + corre); } static now() { return D.now() + corre; } }; }
 
 // ---------- Imágenes con emoji de respaldo ----------
 // Qué dibujos hay lo dice DIBUJOS (dibujos.js): así no se prueba si existen y no parpadea el emoji

@@ -53,6 +53,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <link rel="stylesheet" href="css/cafeteria.css">
 <link rel="stylesheet" href="css/mascota.css">
 <link rel="stylesheet" href="css/vivo.css">
+<link rel="stylesheet" href="css/eventos.css">
 <link rel="stylesheet" href="css/guia.css">
 <link rel="stylesheet" href="css/inicio.css">
 <link rel="stylesheet" href="css/pantallas.css">
@@ -85,6 +86,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
     <div id="filaClientes">
       <div id="eventos"><div id="colIzq"><button id="libretaBtn" title="Tareas: ya puedes hacer una"></button><button id="regalos" title="Regalos: toca para sacarlos al tablero"></button></div><button id="tarjSemana" class="tarjeta" title="Retos de la semana"><b class="tiempo" id="tarjSemanaT"></b><i class="cuenta" id="tarjSemanaN"></i></button>
         <button id="tarjMini" class="tarjeta" title="Tesoros de la marea"><b class="tiempo" id="tarjMiniT"></b><i class="cuenta" id="tarjMiniN"></i></button>
+        <button id="tarjEvento" class="tarjeta" hidden><b class="tiempo" id="tarjEventoT"></b><i class="cuenta" id="tarjEventoN"></i></button>
         <button id="tarjPase" class="tarjeta" title="Pase de temporada"><b class="tiempo" id="tarjPaseT"></b><i class="cuenta" id="tarjPaseN"></i></button>
         <button id="paqueteBtn" class="tarjeta" title="Oferta" hidden><b class="tiempo" id="paqueteBtnT"></b><i class="cuenta" id="paqueteBtnR"></i></button></div>
       <div id="clientes"></div>
@@ -154,6 +156,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
   <script src="js/paquetes.js"></script>
 <script src="js/mascota.js"></script>
 <script src="js/vivo.js"></script>
+<script src="js/eventos.js"></script>
 <script src="js/guia.js"></script>
 <script src="js/inicio.js"></script>
 </body>
