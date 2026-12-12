@@ -197,34 +197,34 @@ function cobrarConcurso(el) {
 }
 
 // ---------- Los botones de la izquierda (solo en la cafetería, v3.49) ----------
-// En la cafetería, a la izquierda: la perrita, retos de la semana, Tesoros de la marea y el concurso; a la derecha Metas y Pase.
+// En la cafetería, a la izquierda: la perrita, el concurso (v3.60: la copa con tu lugar), Tesoros de la marea y la oferta; a la derecha, el Pase.
+// Los retos de la semana van en su tarjeta, solo al unir (#tarjSemana, la pinta dibujarFilaNivel()).
 // La tarjeta de Tesoros se muda entre las tarjetas del tablero (#eventos) y esta columna según la vista.
 function ubicarTesoros() {
   const t = $('tarjMini'), cafe = enCafe();
-  if (cafe && t.parentNode !== $('retosFila')) $('retosFila').insertBefore(t, $('concursoBtn'));
+  if (cafe && t.parentNode !== $('retosFila')) $('retosFila').insertBefore(t, $('paqueteBtn'));
   else if (!cafe && t.parentNode !== $('eventos')) $('eventos').insertBefore(t, $('tarjPase'));
 }
 function pintarRetos() {
   const f = $('retosFila'); if (!f) return;
   pintarAlbum(); ubicarTesoros(); pintarPaquete();
   if (!f.dataset.listo) { f.dataset.listo = 1; $('concursoBtn').querySelector('.ico').innerHTML = icono('copa'); }
-  // Retos de la semana
-  const sb = $('semanaBtn'), sOk = S.nivel >= SEMANA_DESDE;
-  sb.hidden = !sOk;
-  if (sOk) { const n = retosListos(); sb.classList.toggle('alerta', n > 0);
-    poner('semanaBtnT', n ? '¡Cobra!' : tiempoCorto(periodo(7).fin - Date.now())); poner('semanaBtnD', String(diaSemana() + 1)); }
   // Concurso: tu lugar en el ranking
   const cb = $('concursoBtn'), cOk = S.nivel >= CONCURSO.desde;
   cb.hidden = !cOk;
   if (cOk) { const cobra = !!(S.concurso && S.concurso.fin && !S.concurso.cob); cb.classList.toggle('alerta', cobra);
-    poner('concursoBtnT', cobra ? '¡Cobra!' : lugarTxt(tablaConcurso().lugar)); poner('concursoBtnN', '');
+    poner('concursoBtnT', cobra ? '¡Cobra!' : lugarTxt(tablaConcurso().lugar));
     pedirRanking(); }
 }
 $('retosFila').addEventListener('click', e => {
   const b = e.target.closest('.retoB'); if (!b) return;
   SON.toc();
-  if (b.id === 'semanaBtn') abrirSemana(); else if (b.id === 'concursoBtn') { abrirConcurso(); rankingNube && (rankingNube.t = 0); pedirRanking(() => $('panel').querySelector('.concursoV') && abrirConcurso()); }
+  if (b.id === 'concursoBtn') { abrirConcurso(); rankingNube && (rankingNube.t = 0); pedirRanking(() => $('panel').querySelector('.concursoV') && abrirConcurso()); }
   else if (b.id === 'paqueteBtn') abrirPaquete();
+});
+$('tarjSemana').addEventListener('click', () => {
+  if (S.nivel < SEMANA_DESDE) { SON.error(); return aviso(`Retos de la semana<br>Se abren en el nivel ${SEMANA_DESDE}`); }
+  SON.toc(); abrirSemana();
 });
 $('albumBtn').addEventListener('click', () => { SON.toc(); if (S.album.sobres) abrirSobre(() => abrirAlbum()); else abrirAlbum(); });
 $('panel').addEventListener('click', e => {

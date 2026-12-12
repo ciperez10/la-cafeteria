@@ -21,10 +21,10 @@ const novedadesDeNivel = nv => avisosDeNivel(nv).map(a => a.linea);
 function dibujarFilaNivel() {
   pintarRetos();   // los botones de la semana y el concurso (js/retos.js)
   // Botón de la carita: la ronda de reseñas (el nivel se ve en el perfil)
-  // Tarjeta de metas: tiempo hasta medianoche y estrellas
-  poner('tarjMetasT', tiempoCorto(periodo(1).fin - Date.now()));
-  poner('tarjMetasN', metasPorCobrar() ? '!' : `${estrellasMetas()}/5`);
-  $('tarjMetas').classList.toggle('alerta', metasPorCobrar());
+  // Retos de la semana (v3.60, solo al unir): cuánto le queda a la semana y «!» si hay algo por cobrar
+  const sem = $('tarjSemana'), sinSem = S.nivel < SEMANA_DESDE, hay = !sinSem && retosListos() > 0;
+  sem.classList.toggle('bloq', sinSem); sem.classList.toggle('alerta', hay);
+  poner('tarjSemanaT', sinSem ? `Nv ${SEMANA_DESDE}` : tiempoCorto(periodo(7).fin - Date.now())); poner('tarjSemanaN', hay ? '!' : '');
   const tb = $('turboBtn'), t = turboActual();
   tb.classList.toggle('bloq', S.nivel < TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
   poner('turboBtn', `x${t}`);  // apagado o bloqueado dice x1

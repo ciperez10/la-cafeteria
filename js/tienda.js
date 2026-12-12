@@ -36,7 +36,7 @@ function comprarOferta(k) {
 // v3.37 (el dueño: «la tienda no puede ser tan larga»): tres pestañas (Ofertas, Ayudas, Cofres) para que quepa sin bajar.
 // Las tres van en la ventana y solo se ve la elegida, así comprar algo y volver a abrir deja la misma pestaña
 let pestT = '';
-const grupoTienda = a => a.energia || !/^cofre_/.test(a.id) || /^cofre_adivino/.test(a.id) ? 'ayudas' : 'cofres';
+const grupoTienda = a => a.energia || !/^(cofre_|caja_elige)/.test(a.id) || /^cofre_adivino/.test(a.id) ? 'ayudas' : 'cofres';
 function abrirTienda(t) {
   if (typeof t === 'string') pestT = t;
   const arts = { ayudas: '', cofres: '' };

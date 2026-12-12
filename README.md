@@ -55,7 +55,7 @@ Lo que no tiene dibujo se ve con su emoji.
   3. En `config.js`, agrega en `TEMAS` el evento con sus fechas.
   - **Con un kit completo** (`taller/linea_grafica/kits.zip`): en vez de los pasos 1 y 2, pon las imágenes en una carpeta con su nombre (`navidad_cinta.png`…) y corre `python herramientas/dibujos.py --kit navidad carpeta`. Navidad ya está en `TEMAS`: se enciende sola al publicar sus dibujos.
   4. Para verlo antes de tiempo, abre el juego con `?tema=carnaval` al final de la dirección.
-- **Cartel y dibujo de cada ventana de evento:** agrega `cartel_metas.png` o `arte_concurso.png` como cualquier dibujo nuevo (`python herramientas/dibujos.py cartel_metas.png`). La ventana los toma sola. El pedido para ChatGPT con las 15 imágenes está en `taller/linea_grafica/ventanas.zip`.
+- **Cartel y dibujo de cada ventana de evento:** agrega `cartel_tienda.png` o `arte_concurso.png` como cualquier dibujo nuevo (`python herramientas/dibujos.py cartel_tienda.png`). La ventana los toma sola. El pedido para ChatGPT con las 15 imágenes está en `taller/linea_grafica/ventanas.zip`.
 
 ### Paquetes de oferta
 `PAQUETES` en `config.js`:
@@ -89,7 +89,7 @@ En `config.js` → `GEN_UNE` (los generadores que crecen uniendo 2 iguales):
    - Su busto va de 480×600 con el mismo encuadre que los demás: los ojos a 300 px de arriba y 160 px de los ojos a la barbilla (v3.11). La herramienta `taller/personajes/encuadre_bustos.py` lo recorta así (en la PC).
    - Si su cara se ve más grande que la de los demás (el dibujo viene más de cerca), agrega `cara: .9` (o .85, más chica) para igualarla.
 2. Dibujos: `imagenes/luis.png` (la cara, en la fila de clientes) y `imagenes/cuerpo_luis.png` (de cuerpo entero, en la cafetería).
-   - Para que se pueda elegir de foto en el perfil (y atienda la cafetería) necesita todas sus poses como Majo, Christian y Mary: busto, de pie (`DE_PIE`), sentado de frente y de espaldas (`SENTADOS` con `sinSilla`). Después agrega su id en `config.js` → `ELENCO` (el orden de esa lista es el orden en el perfil). Los que no están en `ELENCO` salen en gris.
+   - Para que se pueda elegir de foto en el perfil (y atienda la cafetería) necesita todas sus poses como Majo, Christian, Mary y Mayer: busto, de pie (`DE_PIE`), sentado de frente y de espaldas (`SENTADOS` con `sinSilla`). Después agrega su id en `config.js` → `ELENCO` (el orden de esa lista es el orden en el perfil). Los que no están en `ELENCO` salen en gris.
    - Para que se siente en las sillas de la cafetería (su dibujo trae su propia silla), agrégalo en `js/cafeteria.js` → `SENTADOS` con sus `ojos` (de arriba del dibujo recortado a las pupilas, dividido entre el alto del dibujo) y hacia dónde mira (`mira: 1` a la derecha, `-1` a la izquierda). Con eso el juego le pone los ojos a la misma altura que a los demás.
 3. Corre `python herramientas/dibujos.py`.
 
@@ -99,6 +99,8 @@ La cafetería se construye (v2.68). Todo está en `config.js`:
 - Muebles 3D nuevos: se hacen en Blender en `taller/muebles_3d` (en la PC). Después corre `python herramientas/muebles3d.py` (pasa al juego solo las piezas que usa algún mueble y arma `muebles3d.js`): primero ponle al mueble `foto: '<pieza>'` en `MUEBLES` y después corre el script.
 - Mundo de playa (v2.88): palmas, gaviotas, mariposas, flores silvestres y cositas de playa también salen de Blender (`taller/muebles_3d/mundo_3d.py`, medidas en `salida/mundo.json`); el mismo `muebles3d.py` las pasa todas. El mar y la arena son texturas (`imagenes/mar.webp`, `arena.webp`, 512 px hechas a 2×, copiadas tal cual como la grama). Dónde va cada cosa: `PALMAS`, `FLORES`, `COSITAS`, `PARADAS`, `VUELAN` y `MARIPOSAS` en `js/cafeteria.js`.
 - `CATEGORIAS`: las tarjetas del catálogo de Muebles, en orden (nombre, el mueble que sale en la tarjeta (`muestra`) y la lista `ids`). **Un mueble nuevo va en la lista de su categoría**; si no está en ninguna, sale en Decoración. Para una categoría nueva, agrega una fila.
+- `RACHA` (los 7 premios del Regalo del día) y `DIAS_TOTAL` (la caja a los 7, 15, 22 y 30 días de entrar; una sola cosa en cada una).
+- `ELIGE` (v3.60): qué sale en la Caja tú eliges (`tope` y `niveles` de los objetos, y la lista de `ayudas`).
 - `SEMANA_RETOS` (v3.45): los 5 retos de cada día de la semana, `[qué se cuenta, cuánto, puntos]`; `SEMANA_PREMIOS`: los premios de la barra (puntos que piden y qué dan). Para que sea más fácil, baja los «cuánto»; para dar más, sube los premios.
 - `CONCURSO` (v3.45): cada cuántos días hay concurso y cuántos dura, los 4 rivales (`meta` = sus puntos al final, más o menos) y el premio de cada lugar (`premios`, del 1.º al 5.º).
 - `BURBUJA` (v3.46): la copia en burbuja que sale a veces al unir. `prob` = qué tan seguido (0,05 = 5 de cada 100), `desde` = nivel mínimo del objeto, `nivel` = nivel de la jugadora, `segundos` = cuánto dura, `por` = diamantes por nivel del objeto para reventarla.

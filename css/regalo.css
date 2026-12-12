@@ -1,0 +1,111 @@
+/* La Cafetería · la ventana del Regalo del día (v3.60, como la foto del dueño): un mueble de casilleros en la playa con una puerta por día. */
+/* Todo se mide en --u (1/100 del ancho del mueble, que mide 160 de alto; la pone ajustarRegalo() en js/dias.js), así crece parejo y nunca hay que
+   deslizar. El mueble y las puertas los hace taller/linea_grafica/casilleros_3d.py (Blender) y los pinta armar_casilleros.py: los huecos de
+   aquí abajo (--x, --y) son las mismas medidas. --aire: lo que sobra de alto, que se reparte entre el cielo y la arena */
+#panel:has(>.regaloV){padding:0;overflow:hidden;background:#7fd3ee}
+#panel .caja.regaloV{--u:3.8px;--aire:0px;--suelo:calc(env(safe-area-inset-bottom) + 14px + var(--aire)*.34);width:100%;max-width:none;height:100%;margin:0;padding:calc(6px + env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom));border:0;background:none;filter:none;box-shadow:none;border-radius:0;overflow:hidden}
+#panel .regaloV button{font-family:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#panel.abre>.caja.regaloV{animation:none}
+.regaloV i{font-style:normal}
+/* La playa de la mañana: cielo, sol con sus rayos, nubes que pasan, una gaviota, el mar que brilla y la arena donde se para el mueble */
+.rgPlaya{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#4fb9ea,#a9e6f5 46%,#eafaf0 58%)}
+.rgPlaya>i{position:absolute}
+.rgPlaya .sol{left:calc(50% - var(--u)*2);top:calc(var(--u)*1 + env(safe-area-inset-top));width:calc(var(--u)*24);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fffdf0 24%,#ffe88a 40%,#ffe88a00 70%)}
+.rgPlaya .sol::before{content:'';position:absolute;inset:-160%;border-radius:50%;background:repeating-conic-gradient(#fff6b84d 0 8deg,#fff6b800 14deg 24deg);-webkit-mask:radial-gradient(circle,#000 12%,#0000 64%);mask:radial-gradient(circle,#000 12%,#0000 64%);animation:rgGira 60s linear infinite}
+@keyframes rgGira{to{transform:rotate(360deg)}}
+.rgPlaya .nube{left:0;top:calc(env(safe-area-inset-top) + var(--u)*1);width:calc(var(--u)*30);aspect-ratio:192/124;background:var(--ui-icono_nube) center/100% auto no-repeat;opacity:.92;animation:rgNube 70s -46s linear infinite}
+.rgPlaya .nube.dos{top:calc(env(safe-area-inset-top) + var(--u)*14);width:calc(var(--u)*19);opacity:.75;animation-duration:96s;animation-delay:-13s}
+@keyframes rgNube{from{transform:translateX(-110%)}to{transform:translateX(700px)}}
+.rgPlaya .gaviota{left:-12%;top:calc(env(safe-area-inset-top) + var(--u)*9);width:calc(var(--u)*13);aspect-ratio:193/113;background:var(--ui-m3d_gaviota_planeo_g1) center/100% 100%;animation:rgVuela 17s 2.5s ease-in-out infinite backwards}
+@keyframes rgVuela{0%{transform:translate(0,60%) scale(.8)}28%{transform:translate(240%,-30%) scale(.9) rotate(-5deg)}52%{transform:translate(500%,30%) scale(1) rotate(4deg)}82%,100%{transform:translate(1100%,-130%) scale(1.1) rotate(-8deg)}}
+.rgPlaya .mar{left:0;right:0;top:56%;bottom:0;overflow:hidden;background:linear-gradient(#1c8fc4,#37c6dc 60%)}
+.rgPlaya .mar::before{content:'';position:absolute;inset:0 -60px 0 0;background:var(--ui-mar) 0 0/300px;opacity:.6;animation:rgMar 7s ease-in-out infinite alternate}
+@keyframes rgMar{to{transform:translateX(-50px)}}
+.rgPlaya .arena{left:-4%;right:-4%;bottom:0;height:calc(var(--suelo) + var(--u)*9);border-radius:50% 50% 0 0/calc(var(--u)*5) calc(var(--u)*5) 0 0;background:var(--ui-arena) 0 0/260px;box-shadow:0 calc(var(--u)*-1.2) 0 #ffffffb0,0 calc(var(--u)*-2.2) calc(var(--u)*1.4) #bff4f2}
+.rgPlaya .arena::after{content:'';position:absolute;left:50%;bottom:calc(var(--suelo) - var(--u)*2.6);width:calc(var(--u)*96);height:calc(var(--u)*7);margin-left:calc(var(--u)*-48);border-radius:50%;background:radial-gradient(closest-side,#5a3a1a94,#5a3a1a00)}
+/* Las palmas, detrás del mueble y colgando de las esquinas de arriba (ahí se corta su dibujo): se mecen con la brisa, cada una a su ritmo */
+.rgPalma{position:absolute;pointer-events:none;left:-2%;top:calc(var(--u)*-2);width:calc(var(--u)*50);aspect-ratio:386/342;background:var(--ui-sem_palma_izq) center/100% 100%;transform-origin:0 100%;animation:rgBrisa 4.6s ease-in-out infinite alternate}
+.rgPalma.der{left:auto;right:-2%;width:calc(var(--u)*40);aspect-ratio:375/515;background-image:var(--ui-sem_palma_der);transform-origin:100% 100%;animation:rgBrisa 5.5s -2s ease-in-out infinite alternate-reverse}
+@keyframes rgBrisa{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
+/* El mueble, con su cartel y la ✕ */
+.rgMueble{position:absolute;left:50%;bottom:var(--suelo);width:calc(var(--u)*100);height:calc(var(--u)*160);margin-left:calc(var(--u)*-50);transform-origin:50% 100%;background:var(--ui-casillero_mueble) center/100% 100%}
+#panel .regaloV .rgTitulo{position:absolute;z-index:3;left:50%;top:calc(var(--u)*-1.6);translate:-50% 0;width:calc(var(--u)*84);height:auto;aspect-ratio:680/196;min-width:0;margin:0;padding:0;border:0;border-image:none;border-radius:0;box-shadow:none;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.6) #0005);background:var(--ui-cartel_metas) center/100% 100%}
+.rgTitulo span{position:absolute;left:17.2%;right:17.4%;top:19.6%;bottom:19%;display:grid;place-items:center;white-space:nowrap;font-size:calc(var(--u)*7.4);line-height:1;color:#fff;-webkit-text-stroke:calc(var(--u)*1.1) #1f6b1c;paint-order:stroke fill}
+#panel .regaloV .cerrar{z-index:6;right:calc(var(--u)*-.6);top:calc(var(--u)*-.2);width:calc(var(--u)*12);height:calc(var(--u)*12);background:var(--ui-boton_cerrar) center/100% 100%;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.4) #0005)}
+/* El papel: el calendario de los días en total y su barra con las cajas */
+.rgHojas{position:absolute;left:calc(var(--u)*13.4);top:calc(var(--u)*25.6);width:calc(var(--u)*17);height:calc(var(--u)*15.6);rotate:-2deg;border-radius:calc(var(--u)*1.6);background:linear-gradient(#e94f46 34%,#fff 0);box-shadow:0 calc(var(--u)*.9) 0 #d9c19a,0 calc(var(--u)*1.4) calc(var(--u)*1.2) #6b3a1f4d;text-align:center;color:#6b3a1f}
+.rgHojas .vieja{position:absolute;inset:0;border-radius:inherit;background:inherit;transform-origin:0 0;box-shadow:0 1px 3px #6b3a1f55}
+.rgHojas small{display:block;font-size:calc(var(--u)*3.6);font-weight:700;line-height:calc(var(--u)*5.3);color:#fff}
+.rgHojas b{display:block;font-size:calc(var(--u)*8.6);line-height:calc(var(--u)*10);font-weight:700}
+.rgHojas::before,.rgHojas::after{content:'';position:absolute;z-index:2;top:calc(var(--u)*-1.5);left:26%;width:calc(var(--u)*1.5);height:calc(var(--u)*3.4);border-radius:calc(var(--u)*1);background:linear-gradient(90deg,#fff,#aab4bb)}
+.rgHojas::after{left:auto;right:26%}
+.rgTotal{position:absolute;left:calc(var(--u)*33.5);width:calc(var(--u)*49);top:calc(var(--u)*24);height:calc(var(--u)*18)}
+#panel .rgTotal .barraR{position:absolute;left:0;right:calc(var(--u)*-3);top:calc(var(--u)*9.4);--hR:calc(var(--u)*4.4)}
+#panel .rgTotal .barraR i{transition:width .7s cubic-bezier(.3,.8,.4,1)}
+#panel .regaloV .rgCaja{position:absolute;top:0;width:calc(var(--u)*11.4);height:calc(var(--u)*18);margin-left:calc(var(--u)*-5.7)}
+.rgCaja>.pic:first-child{width:100%;height:calc(var(--u)*11.4);font-size:calc(var(--u)*9);filter:drop-shadow(0 calc(var(--u)*.5) calc(var(--u)*.3) #5a2f0a66)}
+.rgCaja>b{position:absolute;left:0;right:0;bottom:0;font-size:calc(var(--u)*4.2);line-height:calc(var(--u)*4.2);color:#7a3b22}
+.rgCaja.ya>.pic:first-child{visibility:hidden}   /* la que ya se llevó: en su sitio queda el ✓ */
+.rgCaja .rgListo{position:absolute;left:50%;top:calc(var(--u)*1.8);translate:-50% 0;width:calc(var(--u)*8.6);height:calc(var(--u)*8.6);font-size:calc(var(--u)*6)}
+.rgCaja.hoy>.pic:first-child{animation:rgSalta 1.1s ease-in-out infinite}
+@keyframes rgSalta{0%,44%,100%{transform:none}14%{transform:translateY(-12%) rotate(-5deg)}28%{transform:translateY(0) scale(1.08,.92)}36%{transform:translateY(-5%) rotate(3deg)}}
+/* Abierta: el premio ocupa el sitio de la caja y su cantidad, el del número */
+#panel .regaloV .rgCaja .rgPremio{display:none;padding:0}
+.rgCaja.hoy.abierta>.pic:first-child,.rgCaja.hoy.abierta>b{visibility:hidden}
+#panel .regaloV .rgCaja.hoy.abierta .rgPremio{display:flex}
+.rgCaja .gp{height:100%}
+#panel .rgCaja .gp .pic{width:calc(var(--u)*11.4);height:calc(var(--u)*11.4);font-size:calc(var(--u)*9)}
+#panel .rgCaja .gp b{position:absolute;bottom:calc(var(--u)*-.8);margin:0;font-size:calc(var(--u)*4.6)}
+/* Los huecos: el premio en su repisa, la luz que se escapa y la puerta con su bisagra */
+.rgHueco{position:absolute;z-index:1;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*24.67);height:calc(var(--u)*27);perspective:calc(var(--u)*170);perspective-origin:62% 50%}
+.rgHueco.d1{--x:10;--y:47}.rgHueco.d2{--x:37.67;--y:47}.rgHueco.d3{--x:65.33;--y:47}.rgHueco.d4{--x:10;--y:77}.rgHueco.d5{--x:37.67;--y:77}.rgHueco.d6{--x:65.33;--y:77}
+.rgHueco.d7{--x:10;--y:107;width:calc(var(--u)*80);perspective:calc(var(--u)*230);perspective-origin:50% 50%}
+#panel .regaloV .rgPuerta{position:absolute;inset:0;width:100%;display:flex;transform-style:preserve-3d}
+.rgPuerta>i{position:relative;flex:1 1 0;background:var(--im) center/100% 100%;transform-origin:0 50%;backface-visibility:visible;transition:transform .62s cubic-bezier(.3,1.35,.5,1)}
+.rgPuerta>i.der{transform-origin:100% 50%}
+.rgPuerta>i::after{content:'';position:absolute;inset:0;background:#4a1f08;opacity:0;transition:opacity .4s}
+.d1{--im:var(--ui-casillero_1)}.d2{--im:var(--ui-casillero_2)}.d3{--im:var(--ui-casillero_3)}.d4{--im:var(--ui-casillero_4)}.d5{--im:var(--ui-casillero_5)}.d6{--im:var(--ui-casillero_6)}.d7{--im:var(--ui-casillero_7i)}.d7 .der{--im:var(--ui-casillero_7d)}
+.rgPuerta b{position:absolute;left:0;width:100%;bottom:calc(var(--u)*6.3);font-size:calc(var(--u)*5.1);line-height:1;font-weight:700;color:#fff;-webkit-text-stroke:calc(var(--u)*.95) #0000005c;paint-order:stroke fill}
+.d7 .rgPuerta b{bottom:calc(var(--u)*6);left:auto;right:calc(var(--u)*1);width:auto}.d7 .rgPuerta .der b{right:auto;left:calc(var(--u)*1)}
+.rgHueco:is(.ya,.abierta) .rgPuerta{pointer-events:none}
+.rgHueco:is(.ya,.abierta) .rgPuerta>i{transform:rotateY(-80deg)}.rgHueco:is(.ya,.abierta) .rgPuerta>i.der{transform:rotateY(80deg)}
+.rgHueco:is(.ya,.abierta) .rgPuerta>i::after{opacity:.3}
+/* El número va siempre debajo del dibujo, y el ✓ en su esquina: nada encima de nada (el dueño) */
+.rgPremio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3);padding-left:calc(var(--u)*1.6)}
+.rgPremio .gp{position:relative;display:flex;flex-direction:column;align-items:center}
+.rgPremio .gp .pic{width:calc(var(--u)*13.4);height:calc(var(--u)*13.4);font-size:calc(var(--u)*10);filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.5) #4a1f0880)}
+.rgPremio .gp b{margin-top:calc(var(--u)*.9);font-size:calc(var(--u)*5.4);line-height:1;font-weight:700;color:#fff;-webkit-text-stroke:calc(var(--u)*1.1) #7a3b22;paint-order:stroke fill}
+.rgHueco.ya .rgPremio{opacity:.72}
+.d7 .gp{height:calc(var(--u)*21.5)}
+.rgHueco.ya .rgPremio{padding-right:calc(var(--u)*4)}.rgHueco.ya .gp .pic{width:calc(var(--u)*12);height:calc(var(--u)*12)}
+.rgHueco>.rgListo{position:absolute;right:calc(var(--u)*.4);top:calc(var(--u)*.6);width:calc(var(--u)*7.2);height:calc(var(--u)*7.2);font-size:calc(var(--u)*5.5);filter:drop-shadow(0 1px 1px #0005)}
+/* La de hoy: la luz se sale por las rendijas, la puerta tiembla como si algo quisiera salir y, al abrirla, el premio salta afuera */
+.rgHueco.hoy{z-index:0}   /* su luz cae sobre la madera, no sobre las puertas de al lado */
+.rgHueco.hoy::before{content:'';position:absolute;inset:calc(var(--u)*-1);border-radius:calc(var(--u)*2);background:#fff3a6;box-shadow:0 0 calc(var(--u)*1.6) calc(var(--u)*1.6) #fff2a0,0 0 calc(var(--u)*7) calc(var(--u)*4.5) #ffd84ae6;animation:rgLuz 1.1s ease-in-out infinite alternate}
+@keyframes rgLuz{from{opacity:.5}to{opacity:1}}
+.rgHueco.hoy.abierta::before{inset:0;background:radial-gradient(closest-side,#fff9d6,#ffe9855e 55%,#ffd84a00);box-shadow:none}
+.rgHueco.hoy:not(.abierta) .rgPuerta{animation:rgTiembla 1.9s .9s ease-in-out infinite}
+@keyframes rgTiembla{0%,46%,100%{transform:none}6%{transform:rotate(-1.5deg) scale(1.02)}12%{transform:rotate(1.4deg) scale(1.03)}18%{transform:rotate(-1.3deg) scale(1.03)}24%{transform:rotate(1.1deg) scale(1.02)}30%{transform:rotate(-.6deg)}36%{transform:rotate(.3deg)}}
+.rgHueco.hoy:not(.abierta) .rgPremio{visibility:hidden}
+.rgHueco.hoy .rgPremio{z-index:2}
+.regaloV .abierta .gp{animation:rgBrota .6s calc(.14s + var(--k)*.13s) cubic-bezier(.3,1.7,.5,1) both}
+@keyframes rgBrota{from{transform:scale(.2) translateY(60%);opacity:0}to{transform:none;opacity:1}}
+.rgHueco.abierta .gp .pic{width:calc(var(--u)*15.6);height:calc(var(--u)*15.6);animation:rgFlota 1.5s .9s ease-in-out infinite alternate}
+@keyframes rgFlota{to{transform:translateY(-7%) rotate(3deg)}}
+/* Abajo, entre las patas: lo que dice el mueble y, al final, «¡Recoger!» */
+.rgAbajo{position:absolute;left:calc(var(--u)*17);right:calc(var(--u)*17);top:calc(var(--u)*144.6);height:calc(var(--u)*12.6);display:grid;place-items:center}
+.rgAbajo>*{grid-area:1/1}
+.rgDice{font-size:calc(var(--u)*4.5);line-height:1.16;font-weight:700;text-align:center;color:#ffefc4;text-shadow:0 1px 2px #3a1505}
+.rgDice .pic{filter:drop-shadow(0 1px 1px #0005)}
+#panel .regaloV .recogerR{visibility:hidden;width:calc(var(--u)*56);height:calc(var(--u)*14);margin-top:calc(var(--u)*-1);background:var(--ui-boton_verde) center/100% 100%;font-size:calc(var(--u)*7);font-weight:700;color:#fff;-webkit-text-stroke:calc(var(--u)*.9) #1f6b1c;paint-order:stroke fill;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.5) #0006)}
+.regaloV.lista .rgDice{visibility:hidden}
+#panel .regaloV.lista .recogerR{visibility:visible;animation:botonSale .4s cubic-bezier(.3,1.5,.5,1) both,late .7s .4s infinite alternate}
+/* Delante, en la arena: un flotador recostado y una concha */
+.rgFlotador,.rgConcha{position:absolute;pointer-events:none;bottom:calc(var(--suelo) - var(--u)*4.5);left:calc(50% + var(--u)*31);width:calc(var(--u)*19);aspect-ratio:1;background:var(--ui-flotador_3) center/100% 100%;rotate:-8deg;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*.7) #5a3a1a80)}
+.rgConcha{left:calc(50% - var(--u)*47);width:calc(var(--u)*11);bottom:calc(var(--suelo) - var(--u)*5);background-image:var(--ui-concha_5);rotate:6deg}
+.rgConfeti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.rgConfeti i{position:absolute;top:-14px;width:9px;height:13px;border-radius:2px;background:var(--c);opacity:0;animation:rgCae var(--d) var(--t) ease-in forwards}
+@keyframes rgCae{0%{opacity:1;transform:translateY(0) rotate(var(--r))}85%{opacity:1}100%{opacity:0;transform:translateY(720px) rotate(calc(var(--r) + 540deg))}}
+.estallido{position:fixed;z-index:56;pointer-events:none;border-radius:50%;width:260px;height:260px;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(circle,#fff 0 30%,#fffbe0cc 48%,#ffe27a44 60%,transparent 70%);animation:estalla .55s ease-out forwards}
+@keyframes estalla{to{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.regaloV *,.regaloV *::before,.regaloV *::after{animation:none!important;transition:none!important}.rgPlaya .gaviota,.rgConfeti{display:none}}

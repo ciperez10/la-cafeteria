@@ -1,6 +1,6 @@
 /* La Cafetería · retos de la semana y concurso de cocina (v3.45, js/retos.js; v3.49 el concurso es un ranking por nivel). */
-/* v3.49 (pedido del dueño): solo en la cafetería, debajo de la perrita: retos de la semana, Tesoros de la marea (la tarjeta se muda
-   aquí, ubicarTesoros()) y el concurso. En el tablero no se ve ninguno */
+/* v3.49 (pedido del dueño): solo en la cafetería, debajo de la perrita: el concurso (v3.60: justo debajo, la copa con tu lugar), Tesoros de la
+   marea (la tarjeta se muda aquí, ubicarTesoros()) y la oferta. En el tablero no se ve ninguno */
 #retosFila{position:absolute;z-index:4;left:max(4px, env(safe-area-inset-left));top:calc(var(--bajoBarra,64px) + 152px);width:66px;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none;--h:77.5px}
 html.tableta #retosFila{top:calc(var(--bajoBarra,64px) + 164px)}
 #app:not(.cafe) #retosFila{display:none}
@@ -23,13 +23,12 @@ html.tableta #filaNivel #albumBtn{width:38px;height:38px}
 .retoB.alerta::after{content:'!';position:absolute;right:-6px;top:-6px;width:17px;height:17px;border-radius:50%;background:var(--ui-globito) center/100% 100%;color:#fff;border:0;font-size:11px;font-weight:700;line-height:17px}
 .retoB.alerta small{background:var(--coral)}
 .retoB.sube{animation:pillSalta .35s ease-out}
-#concursoBtn{background:radial-gradient(circle at 50% 35%,#f5ecff,#c9a6ff);box-shadow:0 3px 0 #7d4bc9,0 5px 8px #0004}
-#concursoBtn.pronto .ico{filter:saturate(.6)}
-/* El calendario de la semana, dibujado: cinta roja arriba y el número del día */
-#semanaBtn .cal{position:absolute;left:50%;top:50%;translate:-50% -50%;width:26px;height:26px;border-radius:6px;background:#fff;box-shadow:0 1px 0 #0003;overflow:hidden}
-#semanaBtn .cal i{display:block;height:8px;background:#e9504a}
-#semanaBtn .cal b{display:block;font-size:14px;line-height:17px;color:#7a3b22}
+/* v3.60 (pedido del dueño): la copa sola, sin el círculo, con tu lugar en grande en su base */
+#concursoBtn{width:58px;height:58px;border:0;border-radius:0;background:none;box-shadow:none}
+#concursoBtn .ico{inset:0;filter:drop-shadow(0 3px 2px #0005)}
+#concursoBtn small{bottom:-9px;padding:1px 9px;border:2px solid #fff;border-radius:11px;background:var(--g-morado);font-size:15px;line-height:17px;box-shadow:0 2px 0 #0004}
 html.tableta .retoB{width:50px;height:50px}
+html.tableta #concursoBtn{width:64px;height:64px}
 
 /* Concurso de cocina: la tabla con tu foto y la de los rivales, tu lugar resaltado y el premio de cada lugar */
 #panel .concursoV{border-image-source:var(--ui-ventana_marco_morado)}

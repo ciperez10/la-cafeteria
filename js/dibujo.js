@@ -303,6 +303,7 @@ function dibujar(animar = -1) {
     else if (ESPECIALES[o.id].adivino) txt = `Saca algo de los pedidos, sin ⚡ · quedan ${o.usos ?? ESPECIALES[o.id].adivino.usos}`;
     else if (ESPECIALES[o.id].suelta) txt = `Saca sus cosas, sin ⚡ · quedan ${o.usos ?? ESPECIALES[o.id].suelta.usos}` + (ESPECIALES[o.id].une ? ' · une 2 para uno mejor' : '');
     else if (o.id === 'gema_arcoiris') txt = 'Arrástrala sobre un objeto: sube un nivel.';
+    else if (o.id === 'caja_elige') txt = 'Tócala otra vez y elige 1 de 3 premios.';
     else if (o.id === 'tijeras') txt = 'Arrástralas sobre un objeto: lo parten en dos.';
     else if (ESPECIALES[o.id].trae) txt = 'Toca otra vez para abrirlo.';
     else { const e = ESPECIALES[o.id]; txt = (e.energia ? `Toca otra vez: +${e.energia} ⚡.` : e.monedas ? `Toca otra vez: +${e.monedas} ${monedaT()}.` : e.diamantes ? `Toca otra vez: +${e.diamantes} 💎.` : 'Tócalo otra vez para abrirla.') + (e.une ? ' Une 2 para más.' : ''); }

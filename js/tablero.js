@@ -91,6 +91,7 @@ function usarEspecial(i) {
     S.b[i] = crear({ obj: [2, 4] });
     SON.sorpresa(); return dibujar(i);
   }
+  else if (o.id === 'caja_elige') return abrirElige(i);
   else if (e.adivino) {
     const j = vecinaLibre(i);
     if (j < 0) { SON.error(); sacudir(i); return aviso('El tablero está lleno.<br>Une o vende algo'); }

@@ -89,6 +89,7 @@ function abrirFicha(o) {
       cuerpo += seccion(`Trae ${t.cant} regalos (tarda ${duracion(e.segundos)}):`, t.tabla.map(fichaTabla).join(''));
       if (e.une) { const t2 = COFRE_TRAE[e.une]; cuerpo += seccion(`Si unes dos, el ${ESPECIALES[e.une].nombre.toLowerCase()} trae ${t2.cant}:`, t2.tabla.map(fichaTabla).join('')); }
     } else if (o.id === 'caja_sorpresa') cuerpo += seccion('Trae:', fichaTabla({ obj: [2, 4] }));
+    else if (o.id === 'caja_elige') cuerpo += '<div class="nota">Ábrela y elige 1 de 3 premios: algo que te piden los clientes, algo crecido de lo tuyo o una ayuda. Si la cierras sin elegir, no se gasta.</div>';
     else if (e.adivino) {
       cuerpo += `<div class="nota">Saca cosas de lo que te piden ahora los clientes, sin gastar energía. Le quedan ${o.usos ?? e.adivino.usos} usos.${e.une ? ' Une 2 para el plateado, que saca cosas mejores.' : ''}</div>`;
       cuerpo += seccion('Produce ahora:', tablaAdivino(o.id).map(fichaTabla).join(''));

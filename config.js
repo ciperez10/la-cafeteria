@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.59 · 11 dic 2026';
+const VERSION = '3.60 · 12 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -193,7 +193,7 @@ const PASE_VIP = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
   return [{ diamantes: 3 + Math.floor(n / 10) }, { energia: 15 + n * 2 }, { sobre: 1 }, { monedas: 80 + n * 10 }][(n - 1) % 4];
 });
 // Metas del día: cada día salen 5 (servir y unir siempre, las otras 3 al azar); crecen con el nivel.
-// Cada meta cumplida se cobra (premio chiquito + una estrella); con las 5 estrellas se abre el cofre del día
+// Cada meta cumplida se paga sola (v3.60: baja un letrerito y el premio vuela a su contador); con las 5 llegan el cofre y la hora feliz
 const METAS = {
   servir:  { txt: n => `Sirve ${n} pedidos`,              pic: ['cafe_8', '☕'],          meta: nv => Math.min(12, 4 + Math.floor(nv / 3)),           premio: { energia: 5 } },
   unir:    { txt: n => `Haz ${n} uniones`,                pic: ['boton_batidor', '🥄'],   meta: nv => Math.min(80, 20 + nv * 4),                      premio: { monedas: 25 } },
@@ -205,7 +205,15 @@ const METAS = {
 const METAS_FIJAS = ['servir', 'unir'];
 const COFRE_METAS = { id: 'cofre_dorado', feliz: true };
 // Regalo por entrar cada día seguido (después del 7.º vuelve a empezar; si falta un día, vuelve al 1.º)
-const RACHA = [{ energia: 10 }, { monedas: 50 }, { id: 'cofre_1' }, { diamantes: 3 }, { id: 'regalo_2' }, { energia: 30 }, { id: 'cofre_girasol', diamantes: 5, feliz: true }];
+const RACHA = [{ energia: 10 }, { monedas: 50 }, { id: 'caja_elige' }, { diamantes: 3 }, { id: 'regalo_2' }, { energia: 30 }, { id: 'cofre_girasol', diamantes: 5, feliz: true }];
+// Cajas por los días que ha entrado en total, aunque falte alguno (v3.60; S.logros.dias). Después de la última vuelve a empezar.
+// pic: el dibujo de la caja; cada una trae una sola cosa (al abrirse ocupa el sitio de la caja)
+const DIAS_TOTAL = [
+  { dia: 7,  pic: 'regalo_1',     premio: { id: 'caja_elige' } },
+  { dia: 15, pic: 'regalo_2',     premio: { diamantes: 10 } },
+  { dia: 22, pic: 'regalo_3',     premio: { id: 'gema_arcoiris' } },
+  { dia: 30, pic: 'cofre_dorado', premio: { id: 'cofre_girasol' } },
+];
 const ESPECIALES = {
   // Energía y monedas: se tocan para recoger, o se unen dos iguales para que den más.
   // La energía se dibuja siempre como burbuja dorada con el rayo y su número (ver pic). v3.42: la mitad que antes (10, 25, 60, 150)
@@ -218,6 +226,8 @@ const ESPECIALES = {
   moneda_3:  { nombre: 'Bolsita de monedas', emo: '💰', monedas: 20, etq: '+20', une: 'moneda_4' },
   moneda_4:  { nombre: 'Saco de monedas',    emo: '💰', monedas: 50, etq: '+50' },
   caja_sorpresa: { nombre: 'Caja sorpresa', emo: '🎁' },
+  // Caja tú eliges (v3.60, pedido del dueño con su cubo rojo): al abrirla se escoge 1 de 3 premios (ELIGE, js/elige.js)
+  caja_elige: { nombre: 'Caja tú eliges', emo: '🎁' },
   // Cofres: se tocan para empezar a abrirlos y al terminar el tiempo dan regalos. Dos iguales se unen.
   cofre_1: { nombre: 'Cofre pequeño', emo: '🧰', segundos: 15,  une: 'cofre_2' },
   cofre_2: { nombre: 'Cofre mediano', emo: '🧰', segundos: 120, une: 'cofre_3' },
@@ -245,6 +255,9 @@ const ESPECIALES = {
   // Cofre dorado: al tocarlo muestra lo que trae; al abrirlo da energía, monedas y diamantes de una vez
   cofre_dorado: { nombre: 'Cofre dorado', emo: '🧰', trae: { energia: 20, monedas: 30, diamantes: 6 } },
 };
+// Los 3 premios de la Caja tú eliges: lo más alto que pidan los clientes (hasta el nivel `tope`), un objeto de otra cadena de nivel `niveles`
+// [desde, hasta] y una de las `ayudas`
+const ELIGE = { tope: 8, niveles: [4, 6], ayudas: ['energia_3', 'diamante_3', 'moneda_4', 'gema_arcoiris', 'tijeras', 'cofre_adivino_2'] };
 // Qué trae cada cofre: cuántos regalos y la probabilidad (%) de cada uno.
 // { obj: [desde, hasta] } = un objeto de cualquier cadena entre esos niveles
 const COFRE_TRAE = {
@@ -331,7 +344,7 @@ const MUEBLES = {
   cuadro_grande: { nombre: 'Cuadro grande', precio: 90, tam: [2, 1], giros: 1, pared: 1, cuelga: 1.5, encanto: 4, alto: .8, foto: 'cuadro_grande' },
   aplique: { nombre: 'Lámpara de pared', precio: 45, tam: [1, 1], giros: 1, pared: 1, cuelga: 1.85, encanto: 2, alto: .3, foto: 'aplique' },
   // Restaurantes (v3.31): las 48 piezas de Creador del Mundo (taller/muebles_3d/RESTAURANTES.md), ideas de 9 fotos de restaurantes del dueño.
-  // propia: 1 = silla que ningún dibujo de cliente sentado trae (ahí solo se sientan Majo, Christian y Mary).
+  // propia: 1 = silla que ningún dibujo de cliente sentado trae (ahí solo se sienta el ELENCO).
   // techo: 1 = cuelga del techo (lámparas y la matera): va en su propia capa, así se pone encima de una mesa o del mostrador; cuelga = su centro (m).
   // sobrePuerta: 1 = de pared, pero va en una pared CON puerta (aleros y techito)
   colgante_mimbre: { nombre: 'Lámpara de mimbre', precio: 70, tam: [1, 1], giros: 1, techo: 1, luz: 1.83, cuelga: 2.1, encanto: 3, alto: 1, foto: 'colgante_mimbre' },
@@ -617,7 +630,7 @@ const cadenasDe = k => [...new Set(GEN_UNE[k].da.map(s => s.split('_')[0]))];
 const cadenasAbiertas = () => [...new Set(tiposAbiertos().flatMap(cadenasDe))].filter(c => CADENAS[c]);
 // Regalos de cada nivel nuevo (van a la caja de regalos; la energía se suma directo)
 function regalosDeNivel(nv, dar = false) {
-  // Más reto (v2.39): un cofre y una pieza por nivel; el cofre regalo cada 2 niveles, el adivino cada 4, la gema cada 5 y las tijeras cada 6
+  // Más reto (v2.39): un cofre y una pieza por nivel; el cofre regalo cada 2 niveles, el adivino cada 4, la gema cada 5, las tijeras cada 6 y la Caja tú eliges cada 6
   const r = [{ t: 'esp', id: nv < 4 ? 'cofre_1' : nv < 8 ? 'cofre_2' : 'cofre_3' }];
   if (nv % 2 === 0) r.unshift({ t: 'esp', id: 'regalo_1' });
   // Generador nuevo en los niveles de GEN_DESDE; si no, una pieza de uno de los que ya tiene (más grande mientras más nivel)
@@ -627,6 +640,7 @@ function regalosDeNivel(nv, dar = false) {
   if (nv % 4 === 0) r.push({ t: 'esp', id: nv < 8 ? 'cofre_adivino_1' : 'cofre_adivino_2' });
   if (nv % 5 === 0) r.push({ t: 'esp', id: 'gema_arcoiris' });
   if (nv % 6 === 3) r.push({ t: 'esp', id: 'tijeras' });   // v3.28: las tijeras en los niveles 3, 9, 15…
+  if (nv % 6 === 0) r.push({ t: 'esp', id: 'caja_elige' });   // v3.60: la Caja tú eliges en los niveles 6, 12, 18…
   return r;
 }
 const CLIENTES = [
@@ -649,11 +663,13 @@ const CLIENTES = [
   { id: 'majo',      nombre: 'Majo',          emo: '👩🏽' },
   // Mary (v3.18): hecha con la base de Majo y Christian (sus 4 dibujos: busto, de pie, sentada de frente y de espaldas)
   { id: 'mary',      nombre: 'Mary',          emo: '👩🏽' },
+  // Mayer (v3.60): la cuarta del elenco, con sus 4 dibujos hechos con la misma base
+  { id: 'mayer',     nombre: 'Mayer',         emo: '👱🏽‍♀️' },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
 // Quiénes se pueden elegir de foto en el perfil (v3.18): los que tienen todas sus poses (busto, de pie, sentados de frente y de espaldas).
 // Salen primero y en este orden; los demás se ven en gris hasta que tengan sus dibujos. Para sumar uno, agrega su id aquí
-const ELENCO = ['jugadora', 'christian', 'mary'];
+const ELENCO = ['jugadora', 'christian', 'mary', 'mayer'];
 // Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).
 // TABLETA se decide por el aparato (no por la ventana): así al girar el iPad nada se reacomoda
 const TABLETA = Math.min(screen.width, screen.height) >= 700;
@@ -701,5 +717,6 @@ const TIENDA = [
   { id: 'cofre_energia', diamantes: 10, porDia: 1 },
   { id: 'cofre_lazo', diamantes: 15 },
   { id: 'cofre_girasol', diamantes: 25 },
+  { id: 'caja_elige', diamantes: 6 },
 ];
 // ====================================================================================

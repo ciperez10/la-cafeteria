@@ -85,12 +85,12 @@ $('felizChip').querySelector('.ico').innerHTML = icono('confeti');   // v3.14: �
 $('construirBtn').innerHTML = icono('martillo') + 'Construir';
 $('bDeshacer').innerHTML = icono('deshacer'); $('bListo').innerHTML = icono('poner');
 dibujar(); medir(); pintarPerroBtn();
-$('tareasBtn').innerHTML = pic('icono_tareas', '📋') + '<small>Tareas</small>';
+$('tareasBtn').innerHTML = pic('icono_tareas', '📋');   // v3.60: solo el dibujo
 $('modoBtn').innerHTML = pic('boton_taladro', '🛠️');
 $('batidorBtn').innerHTML = pic('boton_batidor', '🥄');
 document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue al dedo en coordenadas de pantalla
 document.documentElement.style.setProperty('--cols', COLS);
-escalar(); addEventListener('resize', () => { escalar(); ajustarMini(); ajustarSemana(); });   // ajustarMini: Tesoros y la cocina de la perrita caben sin desplazarse
+escalar(); addEventListener('resize', () => { escalar(); ajustarMini(); ajustarSemana(); ajustarRegalo(); });   // ajustarMini: Tesoros y la cocina de la perrita caben sin desplazarse
 new ResizeObserver(medir).observe($('zona'));
 new ResizeObserver(medirEventos).observe($('eventos'));  // los clientes empiezan donde terminan las tarjetas (js/clientes.js)
 if (document.fonts) document.fonts.ready.then(medir);
@@ -171,7 +171,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   if (!lento) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
   setTimeout(() => c.remove(), 500);
   // Regalo del día (si es el primer rato de hoy)
-  setTimeout(revisarRacha, 300); setTimeout(logrosAtrasados, 1200);
+  setTimeout(revisarRacha, 300); setTimeout(() => { logrosAtrasados(); pagarMetas(); }, 1200);
   completar(); setTimeout(() => cargarResto(), 10000);
   { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => letreroPartida(m), 900); }
 })();
@@ -180,7 +180,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !$
 // v3.33: la sombrita con flecha de «hay más abajo» en las ventanas largas
 (function () {
   const p = $('panel'), f = $('masAbajo');
-  const mira = () => f.classList.toggle('ver', p.classList.contains('ver') && p.scrollHeight - p.clientHeight - p.scrollTop > 24);
+  const mira = () => f.classList.toggle('ver', p.classList.contains('ver') && p.scrollHeight - p.clientHeight - p.scrollTop > 24 && getComputedStyle(p).overflowY !== 'hidden');   // (las que no se deslizan tienen rayos que se salen)
   const luego = () => { requestAnimationFrame(mira); setTimeout(mira, 400); };
   p.addEventListener('scroll', mira, { passive: true });
   new MutationObserver(luego).observe(p, { attributes: true, attributeFilter: ['class'], childList: true });

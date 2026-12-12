@@ -25,13 +25,16 @@ const OBRA = (() => {
     // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad)
     { id: 'majo', sinSilla: { frente: { id: 'majo_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'majo_espalda', pxm: 456, x: 182.7, y: 678.6 } } },
     // Mary (v3.18): misma plantilla que Majo y Christian, mismas medidas de la silla
-    { id: 'mary', sinSilla: { frente: { id: 'mary_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mary_espalda', pxm: 456, x: 182.7, y: 678.6 } } }];
+    { id: 'mary', sinSilla: { frente: { id: 'mary_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mary_espalda', pxm: 456, x: 182.7, y: 678.6 } } },
+    // Mayer (v3.60): de frente, las medidas de todos; de espaldas la dibujaron un poquito más grande y más abajo
+    { id: 'mayer', sinSilla: { frente: { id: 'mayer_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mayer_espalda', pxm: 472, x: 190, y: 716 } } }];
   // De pie (v2.79): los clientes de la fila de unir que no tienen dibujo sentado esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [{ id: 'capitan', ojos: 100 / 520 }, { id: 'cliente_1', ojos: 108 / 520 }, { id: 'fiorella', ojos: 66 / 520 }, { id: 'gabriella', ojos: 78 / 520 },
     { id: 'mariela', ojos: 118 / 520 }, { id: 'nico', ojos: 107 / 520 }, { id: 'sasha', ojos: 66 / 520 }, { id: 'yaneth', ojos: 76 / 520 },
     { id: 'christian', ojos: .1405, grande: 1.12 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo); v3.12: 12 % más grande, así su cara mide lo mismo que la de Majo (pedido del dueño)
     { id: 'majo', cuerpo: 'jugadora', ojos: .1673 },   // Majo clienta (v3.01): su mismo dibujo de pie (v3.04: el nuevo)
-    { id: 'mary', ojos: .1661 }];   // Mary (v3.18): ojos medidos en su dibujo de pie
+    { id: 'mary', ojos: .1661 },   // Mary (v3.18): ojos medidos en su dibujo de pie
+    { id: 'mayer', ojos: .1640 }];   // Mayer (v3.60)
   const MAJO = { id: 'jugadora', ojos: .1673 }, OJOS = { pie: 1.44, silla: 1.03 };
   // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil, si tiene dibujo de pie; si no, el mostrador queda vacío
   const atiende = () => { const id = encargado(); return id === 'jugadora' ? MAJO : DE_PIE.find(x => x.id === id); };

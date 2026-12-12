@@ -5,8 +5,6 @@ const claveAyer = () => { const d = new Date(); d.setDate(d.getDate() - 1); retu
 // Cada cuánto se recarga sola la energía, dicho fácil (v3.42: «1 cada 2 minutos»)
 const textoRecarga = () => SEGUNDOS_POR_ENERGIA === 60 ? '1 por minuto' : `1 cada ${SEGUNDOS_POR_ENERGIA / 60} minutos`;
 const textoDuracion = min => min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
-// Cuánto falta para la medianoche (ahí se renuevan las metas)
-const faltaManana = () => { const d = new Date(), m = new Date(d); m.setHours(24, 0, 0, 0); return textoDuracion(Math.ceil((m - d) / 60000)); };
 // Un premio { energia, monedas, diamantes, id, feliz }: los contadores se suman al momento; los objetos van a la caja de regalos
 function darPremio(r) {
   if (r.energia) S.energia += r.energia;
@@ -47,32 +45,28 @@ function metasDeHoy() {
   }
   return S.metas;
 }
-const estrellasMetas = () => metasDeHoy().lista.filter(x => x.cobrada).length;
-const metasPorCobrar = () => { const m = metasDeHoy(); return m.lista.some(x => x.n >= x.meta && !x.cobrada) || (!m.cofre && m.lista.every(x => x.cobrada)); };
 // Suma a una meta (servir, unir, generar, monedas, caritas, cofres)
 function contar(t, n = 1) {
   contarSemana(t, n);   // los retos de la semana cuentan lo mismo (js/retos.js)
   const x = metasDeHoy().lista.find(y => y.t === t);
   if (!x || x.n >= x.meta || !(n > 0)) return;
   x.n = Math.min(x.meta, x.n + n);
-  if (x.n >= x.meta) avisoLuego(`¡Meta cumplida! ⭐<br>${METAS[t].txt(x.meta)}<br><small>Cóbrala en Metas del día, arriba</small>`, () => SON.nivel());
+  if (x.n >= x.meta) pagarMetas();
 }
-function abrirMetas() {
-  const m = metasDeHoy(), est = estrellasMetas(), todas = m.lista.every(x => x.cobrada);
-  const filas = m.lista.map((x, k) => {
-    const d = METAS[x.t], pct = Math.round(100 * x.n / x.meta);
-    const fin = x.cobrada ? '<span class="hecho">✔</span>' : x.n >= x.meta ? `<button class="cobrar" data-meta="${k}">¡Cobrar!</button>`
-      : `<span class="premioM">${picsPremio(d.premio).map(([h, n]) => h + n).join('')}</span>`;
-    return `<div class="meta${x.cobrada ? ' cobrada' : ''}">${d.pic === 'xp' ? xpIco() : pic(...d.pic)}<div class="t">${d.txt(x.meta)}<div class="barraR"><i style="width:${pct}%"></i><b>${x.n}/${x.meta}</b></div></div>${fin}</div>`;
-  }).join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>${tituloV('metas', 'Metas del día')}${arteV('metas')}
-    <div class="sub">Metas nuevas en ${faltaManana()}</div>
-    <div class="estrellas5">${[0, 1, 2, 3, 4].map(k => `<span class="${k < est ? 'on' : ''}">${pic('ventana_estrella', '★')}</span>`).join('')}</div>${filas}
-    <div class="cofreMetas${todas && !m.cofre ? '' : ' no'}">${pic(COFRE_METAS.id, '🧰')}<div><b>${m.cofre ? '¡Ya abriste el cofre de hoy!' : 'Cofre del día'}</b>${m.cofre ? 'Mañana hay metas nuevas.'
-      : `Con las 5 estrellas: ${textoPremio(ESPECIALES[COFRE_METAS.id].trae)} y ${FELIZ_MINUTOS} min de hora feliz ${iconoT('confeti')}`}</div><button class="cobrar" data-cofre="1">¡Abrir!</button></div></div>`;
-  $('panel').classList.add('ver');
+// v3.60 (pedido del dueño): las metas ya no tienen tarjeta ni ventana. Cada una se paga sola al cumplirse: baja su letrerito y el premio
+// vuela a su contador; con las 5 llegan el cofre (a la caja de regalos) y la hora feliz
+function pagarMetas() {
+  const m = metasDeHoy(); let hubo = false;
+  for (const x of m.lista) if (x.n >= x.meta && !x.cobrada) {
+    const d = METAS[x.t]; x.cobrada = hubo = true; darPremio(d.premio);
+    letreroLogro(d.txt(x.meta), d.premio, '¡Meta del día!', d.pic === 'xp' ? xpIco() : pic(...d.pic));
+  }
+  if (!m.cofre && m.lista.every(x => x.cobrada)) {
+    m.cofre = hubo = true; darPremio(COFRE_METAS);
+    letreroLogro(`${ESPECIALES[COFRE_METAS.id].nombre} en tus regalos y ${FELIZ_MINUTOS} min de hora feliz`, 0, '¡Las 5 metas del día!', pic(COFRE_METAS.id, '🧰'));
+  }
+  if (hubo) setTimeout(dibujar);   // quien contó puede estar a mitad de una jugada: los contadores se ponen al día después
 }
-$('tarjMetas').addEventListener('click', () => { SON.toc(); abrirMetas(); });
 
 // Regalo por entrar cada día seguido
 function revisarRacha() {
@@ -83,42 +77,71 @@ function revisarRacha() {
   if ($('panel').classList.contains('ver') || $('premio').classList.contains('ver')) { clearTimeout(revisarRacha.t); revisarRacha.t = setTimeout(revisarRacha, 1500); return; }
   const dias = S.racha && S.racha.dia === claveAyer() ? S.racha.dias % RACHA.length + 1 : 1;
   S.racha = { dia: hoy, dias };
-  darPremio(RACHA[dias - 1]); dibujar();
-  abrirRacha();
+  darPremio(RACHA[dias - 1]);
+  const caja = cajaTotal(S.logros.dias); if (caja) darPremio(caja.premio);
+  dibujar(); abrirRacha();
 }
+// La caja de los días en total que toca hoy (DIAS_TOTAL), si toca: la cuenta no se pierde por faltar un día y vuelve a empezar después de la última
+const VUELTA_DIAS = DIAS_TOTAL[DIAS_TOTAL.length - 1].dia, cajaTotal = n => DIAS_TOTAL.find(x => x.dia === (n - 1) % VUELTA_DIAS + 1);
+const gpsPremio = r => { const t = tiposPremio(r); return picsPremio(r).map(([h, n], k) => `<span class="gp" data-t="${t[k]}" style="--k:${k}">${h}${n ? `<b>${n}</b>` : ''}</span>`).join(''); };
+// La ventana del regalo diario (v3.60, como la foto del dueño; css/regalo.css): un mueble de casilleros en la playa con una puerta por día.
+// Los días pasados ya están abiertos, la puerta de hoy brilla y se abre tocándola, y las demás dicen qué traen. Arriba, el calendario
+// de los días en total con sus cajas. Sale sola una vez al día; todo ya está sumado desde que se abre: cerrar antes no pierde nada
 function abrirRacha() {
-  const d = S.racha.dias, r = RACHA[d - 1];
-  const cajas = RACHA.map((x, k) => `<div class="dRacha${k === RACHA.length - 1 ? ' d7' : ''}${k + 1 < d ? ' ya' : ''}${k + 1 === d ? ' hoy' : ''}"><span class="dN">Día ${k + 1}</span>
-    <div class="ps">${picsPremio(x).map(([h, n]) => `<span>${h}${n ? `<b>${n}</b>` : ''}</span>`).join('')}</div></div>`).join('');
-  // v2.77: el regalo de hoy, grande, con rayos de luz que giran y confeti; al recogerlo sale volando (ver [data-racha] abajo).
-  // v3.22: llega cerrado y se abre con 3 toques (tocarRegalo)
-  const tipos = tiposPremio(r), grandes = picsPremio(r).map(([h, n], k) => `<span class="gp" data-t="${tipos[k]}" style="--k:${k}">${h}${n ? `<b>${n}</b>` : ''}</span>`).join('');
-  const confeti = Array.from({ length: 22 }, (_, k) => `<i style="left:${(k * 37 + 7) % 100}%;--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--t:${(k % 7) * .09}s;--d:${1.3 + (k % 5) * .18}s"></i>`).join('');
-  $('panel').innerHTML = `<div class="caja grandeV rachaV cerrada"><div class="confeti">${confeti}</div><h2>¡Regalo del día ${d}!</h2>
-    <div class="sub">${d > 1 ? `¡Llevas ${d} días seguidos! ${iconoT('llamita')} Vuelve mañana por el siguiente` : 'Entra cada día seguido: los regalos crecen hasta el día 7'}</div>
-    <div class="regaloHoy"><div class="rayos"></div><button class="cajaR" data-abrir="1" aria-label="Abrir el regalo">${pic('caja_sorpresa', '🎁')}<b>¡Tócalo!</b></button><div class="gps">${grandes}</div></div>
-    <div class="racha">${cajas}</div>
-    ${r.id ? '<div class="nota">Lo que no es energía, monedas o diamantes va a tu caja de regalos 🎁</div>' : ''}
-    <button class="ajuste recogerR" data-racha="1">¡Recoger!</button></div>`;
-  $('panel').classList.add('ver'); SON.nivel();
+  const d = S.racha.dias, n = Math.max(1, S.logros.dias || d), base = Math.floor((n - 1) / VUELTA_DIAS) * VUELTA_DIAS, pos = n - base, pct = k => Math.round(1000 * k / VUELTA_DIAS) / 10;
+  const listo = `<span class="pic rgListo">${icono('tarea_lista')}</span>`;
+  const huecos = RACHA.map((r, k) => `<div class="rgHueco d${k + 1}${k + 1 < d ? ' ya' : ''}${k + 1 === d ? ' hoy' : ''}">${k + 1 <= d ? `<div class="rgPremio">${gpsPremio(r)}</div>${k + 1 < d ? listo : ''}` : ''}
+    <button class="rgPuerta" data-puerta="${k + 1}" aria-label="Día ${k + 1}">${k + 1 < 7 ? `<i><b>Día ${k + 1}</b></i>` : '<i><b>Día</b></i><i class="der"><b>7</b></i>'}</button></div>`).join('');
+  const cajas = DIAS_TOTAL.map((x, k) => `<button class="rgCaja${x.dia < pos ? ' ya' : ''}${x.dia === pos ? ' hoy' : ''}" data-cajad="${k}" style="left:${pct(x.dia)}%">${pic(x.pic, '🎁')}${x.dia < pos ? listo : ''}<b>${base + x.dia}</b>
+    ${x.dia === pos ? `<span class="rgPremio">${gpsPremio(x.premio)}</span>` : ''}</button>`).join('');
+  $('panel').innerHTML = `<div class="caja mini regaloV">
+    <div class="rgPlaya"><i class="sol"></i><i class="nube"></i><i class="nube dos"></i><i class="gaviota"></i><i class="mar"></i><i class="arena"></i></div>
+    <i class="rgPalma"></i><i class="rgPalma der"></i>
+    <div class="rgMueble"><h2 class="rgTitulo"><span>Regalo del día</span></h2><button class="cerrar" title="Cerrar">✕</button>
+      <div class="rgHojas"><small>Días</small><b>${n}</b>${n > 1 ? `<span class="vieja"><small>Días</small><b>${n - 1}</b></span>` : ''}</div>
+      <div class="rgTotal"><div class="barraR"><i style="width:${pct(pos - 1)}%"></i></div>${cajas}</div>
+      ${huecos}
+      <div class="rgAbajo"><span class="rgDice">${d > 1 ? `¡${d} días seguidos! ${iconoT('llamita')}<br>` : ''}Toca la puerta que brilla</span><button class="recogerR" data-racha="1">¡Recoger!</button></div></div>
+    <i class="rgFlotador"></i><i class="rgConcha"></i></div>`;
+  $('panel').classList.add('ver'); ajustarRegalo(); SON.nivel();
+  // El mueble cae en la arena, las puertas de los días pasados se abren una tras otra y el calendario suelta la hoja de ayer
+  const p = $('panel'), hoja = p.querySelector('.vieja');
+  animaP(p.querySelector('.rgMueble'), [{ translate: '0 -108%', scale: '1 1' }, { translate: '0 0', scale: '1.03 .965', offset: .58, easing: 'ease-out' }, { translate: '0 -1.6%', scale: '.99 1.012', offset: .78, easing: 'ease-in' }, { translate: '0 0', scale: '1 1' }], 620, { easing: 'cubic-bezier(.5,0,.9,.6)' });
+  p.querySelectorAll('.rgHueco.ya i').forEach((i, k) => animaP(i, [0, 92, 80].map(g => ({ transform: `rotateY(${i.className ? g : -g}deg)` })), 520, { delay: 620 + k * 90, fill: 'backwards' }));
+  if (hoja) { const a = animaP(hoja, [{ transform: 'none' }, { transform: 'rotate(-7deg) translate(-4%,3%)', offset: .25 }, { transform: 'rotate(34deg) translate(70%,210%)', opacity: 0 }], 760, { delay: 900, easing: 'ease-in', fill: 'backwards' }); if (a) a.finished.then(() => hoja.remove(), () => {}); else hoja.remove(); }
+  setTimeout(() => { const b = p.querySelector('.rgTotal .barraR i'); if (b) b.style.width = pct(pos) + '%'; }, 1150);
 }
-// v3.22: el regalo de hoy llega cerrado y se abre con 3 toques. Cada toque lo agranda, lo sacude y suelta chispas; al tercero
-// revienta en luz y salen los premios, el confeti y «¡Recoger!» (los premios ya estaban sumados: cerrar antes no pierde nada)
-function tocarRegalo(b) {
-  const v = b.closest('.rachaV'); if (!v || !v.classList.contains('cerrada')) return;
-  const n = (+b.dataset.n || 0) + 1, r = b.querySelector('.pic').getBoundingClientRect();
-  b.dataset.n = n; b.style.setProperty('--n', n);
-  b.classList.remove('golpe'); void b.offsetWidth; b.classList.add('golpe');
-  chispas(-1, r);
-  if (n < 3) { b.querySelector('b').textContent = n === 1 ? '¡Otra vez!' : '¡Una más!'; return SON.une(2 + n * 2); }
-  const [x, y] = centro(r), e = document.createElement('div');
-  e.className = 'estallido'; e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 650);
-  v.classList.replace('cerrada', 'abierta'); SON.cofre();
+// El mueble llena la pantalla sin deslizarse: --u es 1/100 de su ancho (mide 160 de alto, y el cartel y la arena piden un poco más)
+function ajustarRegalo() {
+  const p = $('panel'), c = p.querySelector('.regaloV'); if (!c) return;
+  const e = getComputedStyle(c), al = c.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom);
+  const u = Math.min((c.clientWidth - 8) / 100, al / 164);
+  c.style.setProperty('--u', u.toFixed(3) + 'px'); c.style.setProperty('--aire', Math.max(0, al - u * 164).toFixed(1) + 'px');
+}
+// Lo que dice la tabla de abajo, con un saltito
+function diceRegalo(t) {
+  const s = $('panel').querySelector('.rgDice'); if (!s) return;
+  s.innerHTML = t; animaP(s, [{ scale: '.8', opacity: .3 }, { scale: '1.05', opacity: 1, offset: .6 }, { scale: '1' }], 260);
+}
+// Tocar una puerta: la de hoy se abre de par en par y el premio salta con confeti; las que faltan se sacuden (están con llave) y dicen qué traen
+function tocarPuerta(b) {
+  const v = b.closest('.regaloV'), h = b.closest('.rgHueco'), k = +b.dataset.puerta, d = S.racha.dias;
+  if (k !== d || h.classList.contains('abierta')) {
+    SON.toc(); if (v.classList.contains('lista')) return;
+    if (k > d) animaP(b, [{ rotate: '0deg' }, { rotate: '-1.6deg' }, { rotate: '1.6deg' }, { rotate: '-1deg' }, { rotate: '0deg' }], 260);
+    return diceRegalo(k < d ? 'Este ya lo recogiste' : `Día ${k}: ${textoPremio(RACHA[k - 1])}`);
+  }
+  const r = b.getBoundingClientRect(), [x, y] = centro(r), caja = v.querySelector('.rgCaja.hoy');
+  h.classList.add('abierta'); SON.cofre(); chispas(-1, r);
+  const e = document.createElement('div'); e.className = 'estallido'; e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 650);
+  v.insertAdjacentHTML('beforeend', `<div class="rgConfeti">${Array.from({ length: 26 }, (_, k) => `<i style="left:${(k * 37 + 7) % 100}%;--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--t:${(k % 7) * .09}s;--d:${1.5 + (k % 5) * .2}s"></i>`).join('')}</div>`);
+  if (caja) setTimeout(() => { caja.classList.add('abierta'); SON.nivel(); chispas(-1, caja.getBoundingClientRect()); }, 650);
+  setTimeout(() => v.classList.add('lista'), caja ? 1150 : 550);
 }
 // Al recoger, cada cosa del regalo de hoy vuela adonde va: energía, monedas y diamantes a su contador (ya están sumados desde que se abrió
 // la ventana: aquí solo se ven llegar), lo demás a la caja de regalos (o al batidor, en la cafetería)
 function recogerRacha() {
-  const gps = [...$('panel').querySelectorAll('.regaloHoy .gp')].map(x => ({ t: x.dataset.t, r: x.getBoundingClientRect(), html: x.querySelector('.pic')?.outerHTML || '' }));
+  const gps = [...$('panel').querySelectorAll('.hoy .gp')].map(x => ({ t: x.dataset.t, r: x.getBoundingClientRect(), html: x.querySelector('.pic')?.outerHTML || '' }));
   $('panel').classList.remove('ver'); SON.cofre();
   const destino = [$('regalos'), $('batidorBtn')].find(el => el.getBoundingClientRect().width);
   gps.forEach((x, k) => {
@@ -152,20 +175,21 @@ function revisarLogros(g, callado) {
 }
 function sumarLogro(cuenta) { if (!S.logros) return; S.logros[cuenta] = (S.logros[cuenta] || 0) + 1; revisarLogros(S); }
 // El letrerito baja desde arriba, se queda un rato y sube; los diamantes vuelan a su contador (ya están sumados). Uno detrás de otro.
-// v3.29: también lo usa la partida que se puso al día al abrir (letreroPartida, sin diamantes): ico es lo que va en el círculo
+// v3.29: también lo usa la partida que se puso al día al abrir (letreroPartida, sin diamantes): ico es lo que va en el círculo.
+// v3.60: y las metas del día: en vez de diamantes puede llevar un premio ({ energia, monedas, diamantes }) y cada cosa vuela a su contador
 const filaLogros = [];
-function letreroLogro(texto, diamantes, titulo = '¡Logro cumplido!', ico = icono('copa')) {
-  filaLogros.push({ texto, diamantes, titulo, ico });
+function letreroLogro(texto, premio, titulo = '¡Logro cumplido!', ico = icono('copa')) {
+  filaLogros.push({ texto, premio: typeof premio === 'object' ? premio : { diamantes: premio }, titulo, ico });
   if (filaLogros.length === 1) siguienteLogro();
 }
 function siguienteLogro() {
   const x = filaLogros[0]; if (!x) return;
   const el = document.createElement('div'); el.className = 'logro';
-  el.innerHTML = `<span class="copa">${x.ico}</span><span class="tx"><small>${x.titulo}</small>${x.texto}</span>${x.diamantes ? `<span class="dm">+${x.diamantes}${pic('icono_diamante', '💎')}</span>` : ''}`;
+  el.innerHTML = `<span class="copa">${x.ico}</span><span class="tx"><small>${x.titulo}</small>${x.texto}</span>${Object.keys(RECURSO).filter(t => x.premio[t]).map(t => `<span class="dm ${t}" data-t="${t}">+${x.premio[t]}${pic(...RECURSO[t])}</span>`).join('')}`;
   $('app').appendChild(el); SON.une();
   setTimeout(() => {
-    const ico = $('icoDiamante'), dm = el.querySelector('.dm .pic');
-    if (dm && ico.getBoundingClientRect().width) vuela(dm.outerHTML, dm.getBoundingClientRect(), ico.getBoundingClientRect(), { dur: 600, arco: 60, tam: 30 }).then(() => saltaPill(ico));
+    el.querySelectorAll('.dm').forEach(x => { const ico = $(RECURSO[x.dataset.t][2]), dm = x.querySelector('.pic');
+      if (ico.getBoundingClientRect().width) vuela(dm.outerHTML, dm.getBoundingClientRect(), ico.getBoundingClientRect(), { dur: 600, arco: 60, tam: 30 }).then(() => saltaPill(ico)); });
   }, 900);
   setTimeout(() => { el.remove(); filaLogros.shift(); siguienteLogro(); }, 3300);
 }
@@ -200,33 +224,15 @@ function abrirSinEnergia(falta = 1) {
     <div class="sub">${falta > 1 ? `El turbo x${falta} gasta ${falta} ⚡ por toque y tienes ${S.energia}.<br>` : ''}${llena ? `+1 ⚡ en ${Math.floor(sg / 60)}:${String(sg % 60).padStart(2, '0')} · se llena en ${llena}` : 'Tu energía está llena'}</div>
     <div class="sinE">${arts}</div>
     ${falta > 1 ? '<button class="ajuste" data-sinturbo="1">Apagar el turbo</button>' : ''}
-    <div class="nota">También ganas energía con las metas del día ★, el regalo diario y la hora feliz ${iconoT('confeti')}</div></div>`;
+    <div class="nota">También ganas energía con las metas del día, el regalo diario y la hora feliz ${iconoT('confeti')}</div></div>`;
   $('panel').classList.add('ver');
 }
 
 // Botones de las ventanas nuevas
 $('panel').addEventListener('click', e => {
-  const c = e.target.closest('[data-meta]');
-  if (c) {
-    const x = metasDeHoy().lista[+c.dataset.meta]; if (!x || x.cobrada || x.n < x.meta) return;
-    const r = c.getBoundingClientRect(), pr = METAS[x.t].premio;
-    x.cobrada = true; darPremio(pr); SON.monedas(); dibujar(); abrirMetas(); chispas(-1, r);
-    // v3.29 (Majo: «feos esos carteles de más 25»): el premio vuela a su contador y la estrella nueva se prende en la fila
-    // con un giro (antes salía el aviso «⭐ 3/5 +25»)
-    premioVuela(pr, r);
-    const on = $('panel').querySelectorAll('.estrellas5 .on'), nueva = on[on.length - 1];
-    if (nueva) { nueva.animate([{ scale: '0', rotate: '-140deg' }, { scale: '1.45', rotate: '12deg', offset: .65 }, { scale: '1', rotate: '0deg' }], { duration: 560, easing: 'ease-out' });
-      chispas(-1, nueva.getBoundingClientRect()); }
-    return;
-  }
-  const f = e.target.closest('[data-cofre]');
-  if (f) {
-    const m = metasDeHoy(); if (m.cofre || !m.lista.every(x => x.cobrada)) return;
-    const r = f.getBoundingClientRect();
-    m.cofre = true; darPremio(COFRE_METAS); SON.cofre(); $('panel').classList.remove('ver'); dibujar(); chispas(-1, r);
-    return aviso(`¡Cofre del día! 🎁 Está en tu caja de regalos<br>¡Empezó la hora feliz! ${iconoT('confeti')}<br>Cada pedido te da energía`);
-  }
-  if (e.target.closest('[data-abrir]')) return tocarRegalo(e.target.closest('[data-abrir]'));
+  if (e.target.closest('[data-puerta]')) return tocarPuerta(e.target.closest('[data-puerta]'));
+  const q = e.target.closest('[data-cajad]');
+  if (q) { const x = DIAS_TOTAL[+q.dataset.cajad]; SON.toc(); return diceRegalo(`Día ${q.querySelector('b').textContent}: ${textoPremio(x.premio)}`); }
   if (e.target.closest('[data-racha]')) return recogerRacha();
   if (e.target.closest('[data-sinturbo]')) { S.turbo = 1; $('panel').classList.remove('ver'); SON.toc(); dibujar(); return aviso('Turbo apagado<br>Cada toque gasta 1 ⚡'); }
 });

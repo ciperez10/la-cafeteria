@@ -180,7 +180,7 @@ def p_azar(b, url):
         if random.random() < .8:
             pg.evaluate("() => { const cs = [...document.querySelectorAll('.celda')]; const a = cs[Math.floor(Math.random() * cs.length)]; a && a.dispatchEvent(new MouseEvent('click', { bubbles: true })); }")
         else:
-            pg.evaluate(f"() => $('{random.choice(['tarjMetas', 'tarjMini', 'tarjPase', 'nivelBtn', 'turboBtn'])}').click()")
+            pg.evaluate(f"() => $('{random.choice(['tarjSemana', 'tarjMini', 'tarjPase', 'nivelBtn', 'turboBtn'])}').click()")
         pg.wait_for_timeout(10)
     pg.wait_for_timeout(1000)
     assert not pg.errores, pg.errores[:5]
@@ -241,8 +241,8 @@ def p_guardar(b, url):
 
 def p_tarjetas(b, url):
     c, pg = abrir(b, url)
-    a_unir(pg)
-    for t in ['tarjMetas', 'tarjMini', 'tarjPase']:
+    a_unir(pg, 5)
+    for t in ['tarjSemana', 'tarjMini', 'tarjPase']:
         pg.evaluate(f"() => $('{t}').click()"); pg.wait_for_timeout(500)
         assert pg.evaluate("$('panel').classList.contains('ver')"), f'{t} no abre su ventana'
         pg.evaluate(CERRAR); pg.wait_for_timeout(200)
@@ -271,12 +271,12 @@ def p_deslizar(b, url):
     c, pg = abrir(b, url)
     a_unir(pg, 15)
     pg.evaluate("() => { while (S.pedidos.length < 5) S.pedidos.push(nuevoPedido()); dibujar(); }"); pg.wait_for_timeout(800)
-    x0 = pg.evaluate("() => $('tarjMetas').getBoundingClientRect().left")
+    x0 = pg.evaluate("() => $('tarjPase').getBoundingClientRect().left")
     pg.evaluate("() => { $('clientes').scrollLeft = 150; }"); pg.wait_for_timeout(500)
-    x1 = pg.evaluate("() => $('tarjMetas').getBoundingClientRect().left")
+    x1 = pg.evaluate("() => $('tarjPase').getBoundingClientRect().left")
     assert x1 < x0 - 50, f'las tarjetas no se movieron al deslizar ({x0} -> {x1})'
     pg.evaluate("() => { $('app').classList.add('cafe'); dibujarCafe(); }"); pg.wait_for_timeout(300)
-    assert pg.evaluate("() => $('tarjMetas').getBoundingClientRect().left") > 0, 'en la cafetería las tarjetas quedaron corridas'
+    assert pg.evaluate("() => $('tarjPase').getBoundingClientRect().left") > 0, 'en la cafetería las tarjetas quedaron corridas'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -484,13 +484,13 @@ def p_encargado(b, url):
     llegan = "() => { const r = new Set(); for (let i = 0; i < 400; i++) r.add(quienLlega()); return [...r]; }"
     assert pg.evaluate("() => OBRA.prueba.atiende()") == 'jugadora'
     assert majo not in pg.evaluate(llegan), 'Majo llega como clienta siendo la encargada'
-    # v3.18: en las fotos van primero Majo, Christian y Mary (los que tienen todas sus poses); los demás en gris y no se eligen
+    # v3.18: en las fotos van primero Majo, Christian, Mary y Mayer (los que tienen todas sus poses); los demás en gris y no se eligen
     mary, av_mary = pg.evaluate("[CLIENTES.findIndex(c => c.id === 'mary'), AVATARES.findIndex(a => a.id === 'mary')]")
     pg.evaluate("q => { S.pedidos[0].q = q; dibujar(); }", mary)
     pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(200)
     orden = pg.evaluate("[...document.querySelectorAll('#panel .avs button')].map(b => [AVATARES[+(b.dataset.av ?? b.dataset.gris)].id, !!b.dataset.av, b.classList.contains('gris')])")
-    assert [x[0] for x in orden[:3]] == ['jugadora', 'christian', 'mary'] and all(x[1] and not x[2] for x in orden[:3]), orden
-    assert len(orden) == pg.evaluate('AVATARES.length') and all(not x[1] and x[2] for x in orden[3:]), orden
+    assert [x[0] for x in orden[:4]] == ['jugadora', 'christian', 'mary', 'mayer'] and all(x[1] and not x[2] for x in orden[:4]), orden
+    assert len(orden) == pg.evaluate('AVATARES.length') and all(not x[1] and x[2] for x in orden[4:]), orden
     pg.click(f'#panel [data-gris="{mariela + 1}"]'); pg.wait_for_timeout(100)
     assert pg.evaluate("borrador.avatar") == 0, 'se pudo elegir una foto en gris'
     # Mary está en la fila y se elige su foto: atiende ella, su pedido se lo queda otro y ya no llega
@@ -521,15 +521,17 @@ def p_encargado(b, url):
         S.pedidos[0].q = CLIENTES.findIndex(c => c.id === 'mariela'); S.perfil.avatar = AVATARES.findIndex(a => a.id === 'christian'); r.atiende = OBRA.prueba.atiende();
         r.dibujos = ['christian', 'cuerpo_christian', 'cuerpo_christian_sentado', 'cuerpo_christian_espalda'].every(id => DIBUJOS[id]); return r; }""")
     assert r == {'silla': True, 'pie': True, 'atiende': 'christian', 'dibujos': True}, r
-    # v3.18: Mary igual que Christian (sus 4 dibujos, sin silla)
-    r = pg.evaluate("""() => { const q = CLIENTES.findIndex(c => c.id === 'mary'), r = {};
+    # v3.18: Mary igual que Christian (sus 4 dibujos, sin silla); v3.60: y Mayer, que además puede atender
+    for quien in ('mary', 'mayer'):
+      r = pg.evaluate("""quien => { const q = CLIENTES.findIndex(c => c.id === quien), r = {};
         S.perfil.avatar = 0; S.pedidos[0].q = q;
         const E = JSON.parse(JSON.stringify(S.obra)); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 },
           { n: 2, id: 'mesa_cuadrada', u: 12, v: 20, g: 0, e: 0 }, { n: 3, id: 'silla', u: 12, v: 21, g: 2, e: 0 }]; E.sig = 4; S.obra = E;
         r.silla = OBRA.prueba.quienEsta().sillas.get(3) > 0;
-        E.cosas = E.cosas.slice(0, 1); S.obra = JSON.parse(JSON.stringify(E)); r.pie = OBRA.prueba.quienEsta().pie.map(([s]) => s.id).includes('mary');
-        r.dibujos = ['mary', 'cuerpo_mary', 'cuerpo_mary_sentada', 'cuerpo_mary_espalda'].every(id => DIBUJOS[id]); return r; }""")
-    assert r == {'silla': True, 'pie': True, 'dibujos': True}, r
+        E.cosas = E.cosas.slice(0, 1); S.obra = JSON.parse(JSON.stringify(E)); r.pie = OBRA.prueba.quienEsta().pie.map(([s]) => s.id).includes(quien);
+        S.pedidos[0].q = 0; S.perfil.avatar = AVATARES.findIndex(a => a.id === quien); r.atiende = OBRA.prueba.atiende();
+        r.dibujos = [quien, 'cuerpo_' + quien, `cuerpo_${quien}_sentada`, `cuerpo_${quien}_espalda`].every(id => DIBUJOS[id]); return r; }""", quien)
+      assert r == {'silla': True, 'pie': True, 'atiende': quien, 'dibujos': True}, r
     pg.wait_for_timeout(600)
     assert not pg.errores, pg.errores
     assert not pg.malas, pg.malas
@@ -568,19 +570,21 @@ def p_avisos(b, url):
     assert r == ['Hola', 'uno<br>dos', 'rgb(242, 182, 50)', True], r
     pg.wait_for_timeout(1900)
     assert not pg.evaluate("$('aviso').classList.contains('ver')"), 'el aviso no se va'
-    # Metas: el premio vuela con su «+N», la estrella nueva se prende y no sale aviso
-    r = pg.evaluate("""() => { const x = metasDeHoy().lista[0]; x.n = x.meta; x.cobrada = false; abrirMetas(); const est = estrellasMetas();
-        $('panel').querySelector('[data-meta="0"]').click();
-        return [document.querySelectorAll('.vuela.recurso').length > 0, (document.querySelector('.masN') || {}).textContent || '', estrellasMetas() - est,
-          $('panel').querySelectorAll('.estrellas5 .on').length === estrellasMetas(), $('aviso').classList.contains('ver')]; }""")
-    assert r[0] and r[1].startswith('+') and r[2:] == [1, True, False], r
+    # Metas del día (v3.60): ya no tienen tarjeta; al cumplir una se paga sola una vez, con su letrerito y sin aviso; con las 5, cofre y hora feliz
+    r = pg.evaluate("""() => { S.feliz = 0; const m = metasDeHoy(), i = m.lista.findIndex(x => METAS[x.t].premio.energia), x = m.lista[i], p = METAS[x.t].premio; x.n = x.meta - 1; x.cobrada = false;
+        const e = S.energia; contar(x.t); const una = S.energia - e === p.energia; contar(x.t, 5); const otra = S.energia - e === p.energia, n = S.regalos.length;
+        for (const y of m.lista) contar(y.t, y.meta);
+        return [una, otra, m.lista.every(y => y.cobrada), m.cofre, S.regalos.length > n, felizActiva(), $('aviso').classList.contains('ver'), !!$('tarjMetas'), typeof abrirMetas]; }""")
+    assert r == [True, True, True, True, True, True, False, False, 'undefined'], r
+    pg.wait_for_function("() => !!document.querySelector('.logro .dm.energia')", timeout=4000)
+    pg.evaluate("() => { document.querySelectorAll('.logro').forEach(x => x.remove()); S.metas.lista.forEach(y => { y.cobrada = true; }); }")
     # Tienda: la energía comprada vuela desde su botón
     r = pg.evaluate("""() => { S.diamantes = 999; S.monedas = 9999; abrirTienda(); const b = $('panel').querySelector('.compra[data-i="0"]'), e = S.energia,
         n = document.querySelectorAll('.vuela.recurso').length; b.click();
         return [S.energia > e, document.querySelectorAll('.vuela.recurso').length > n, $('aviso').classList.contains('ver')]; }""")
     assert r == [True, True, False], r
     # Lo que no tiene contador arriba (gotas, cofres) queda para el aviso; sin desde dónde volar, todo en texto
-    r = pg.evaluate("""() => { const rc = $('tarjMetas').getBoundingClientRect(); return [premioVuela({ diamantes: 1, gotas: 3 }, rc), premioVuela({ monedas: 5 }, rc), premioVuela({ monedas: 5 })]; }""")
+    r = pg.evaluate("""() => { const rc = $('tarjPase').getBoundingClientRect(); return [premioVuela({ diamantes: 1, gotas: 3 }, rc), premioVuela({ monedas: 5 }, rc), premioVuela({ monedas: 5 })]; }""")
     assert r[0].startswith('+3 ') and r[1] == '' and r[2].startswith('+5 '), r
     # Servir: sin aviso; el cliente da las gracias en su globito mientras se va
     r = pg.evaluate("""() => { $('panel').classList.remove('ver'); S.pedidos = S.pedidos.map(() => nuevoPedido()); dibujar(); const p = S.pedidos[0];
@@ -1451,13 +1455,11 @@ def p_sentidos(b, url):
     assert pg.evaluate(vis, '#premio .recoger') == 'visible', 'Recoger no aparece'
     pg.click('#premio .recoger'); pg.wait_for_timeout(200)
     assert not pg.evaluate("$('premio').classList.contains('ver')"), 'Recoger no cierra la ventana de nivel'
-    # Regalo del día: cerrado, 3 toques y se abre
-    pg.evaluate("S.racha = { dia: claveDia(), dias: 2 }; abrirRacha()"); pg.wait_for_timeout(300)
-    assert pg.evaluate(vis, '#panel .recogerR') == 'hidden', '¡Recoger! se ve con el regalo cerrado'
-    for k in range(3):
-        pg.click('#panel .cajaR', force=True); pg.wait_for_timeout(150)
-    pg.wait_for_timeout(900)
-    assert pg.evaluate("$('panel').querySelector('.rachaV').classList.contains('abierta')") and pg.evaluate(vis, '#panel .recogerR') == 'visible', 'el regalo no se abre con 3 toques'
+    # Regalo del día (v3.60): la puerta de hoy está cerrada; se toca y se abre
+    pg.evaluate("S.racha = { dia: claveDia(), dias: 2 }; abrirRacha()"); pg.wait_for_timeout(1300)
+    assert pg.evaluate(vis, '#panel .recogerR') == 'hidden', '¡Recoger! se ve con la puerta cerrada'
+    pg.click('#panel .rgHueco.hoy .rgPuerta', force=True); pg.wait_for_timeout(1500)
+    assert pg.evaluate("$('panel').querySelector('.rgHueco.hoy').classList.contains('abierta')") and pg.evaluate(vis, '#panel .recogerR') == 'visible', 'la puerta de hoy no se abre'
     pg.click('#panel .recogerR', force=True); pg.wait_for_timeout(200)
     assert not pg.evaluate("$('panel').classList.contains('ver')"), '¡Recoger! no cierra el regalo'
     # Cofre del tablero: lo que trae sale volando y aterriza
@@ -1617,23 +1619,81 @@ def p_retos(b, url):
     pg.click('#panel [data-cc]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.diamantes, S.regalos.some(x => x.id === 'cofre_dorado'), S.concurso.cob, typeof abrirRegaloNv, !!$('regaloNvBtn')]")
     assert r == [15, True, True, 'undefined', False], r
-    # Los botones (v3.49): solo en la cafetería; a la izquierda la perrita, la semana, Tesoros y el concurso sin chocar; a la derecha Metas
-    # y Pase; el álbum y las paredes junto a la carita. En el tablero no se ve ninguno (Tesoros vuelve a las tarjetas)
+    # Los botones (v3.49): solo en la cafetería; a la izquierda la perrita, el concurso (v3.60: con el trofeo, justo debajo de ella) y Tesoros sin chocar; a la derecha
+    # el Pase (la semana solo se ve en el tablero); el álbum y las paredes junto a la carita. En el tablero no se ve ninguno (Tesoros vuelve a las tarjetas)
     pg.evaluate("() => { S.nivel = 12; dibujar(); }"); pg.wait_for_timeout(200)
     for _ in range(2):
         r = pg.evaluate("""() => { const vis = x => !!x.getBoundingClientRect().width;
-          const izq = ['perroBtn', 'semanaBtn', 'tarjMini', 'concursoBtn'].map(id => $(id).getBoundingClientRect());
+          const izq = ['perroBtn', 'concursoBtn', 'tarjMini'].map(id => $(id).getBoundingClientRect()), baja = izq.every((a, i) => !i || a.top > izq[i - 1].top);
           const choca = izq.some((a, i) => izq.some((o, k) => k > i && a.left < o.right && a.right > o.left && a.top < o.bottom && a.bottom + 8 > o.top));
-          const ev = [...$('eventos').querySelectorAll('.tarjeta')].map(x => x.id);
+          const ev = [...$('eventos').querySelectorAll('.tarjeta')].filter(vis).map(x => x.id);
           if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), vis($('paredesBtn')), ev];
           const al = $('albumBtn').getBoundingClientRect(), pa = $('paredesBtn').getBoundingClientRect(), ca = $('nivelBtn').getBoundingClientRect();
-          return ['cafe', choca, $('tarjMini').parentNode.id, ev, pa.right <= al.left + 1 && al.right <= ca.left + 1 && Math.abs(al.top - ca.top) < 12]; }""")
-        if r[0] == 'tablero': assert r == ['tablero', False, False, False, ['tarjMetas', 'tarjMini', 'tarjPase']], r
-        else: assert r == ['cafe', False, 'retosFila', ['tarjMetas', 'tarjPase'], True], r
+          return ['cafe', choca || !baja, $('tarjMini').parentNode.id, ev, pa.right <= al.left + 1 && al.right <= ca.left + 1 && Math.abs(al.top - ca.top) < 12]; }""")
+        if r[0] == 'tablero': assert r == ['tablero', False, False, False, ['tarjSemana', 'tarjMini', 'tarjPase']], r
+        else: assert r == ['cafe', False, 'retosFila', ['tarjPase'], True], r
         pg.screenshot(path=str(CAPTURAS / f'retos_{r[0]}.png'))
         pg.evaluate("() => cambiarModo()"); pg.wait_for_timeout(1500)
     assert not pg.errores, pg.errores
     c.close()
+
+
+def p_regalo(b, url):
+    """v3.60: el regalo del día es un mueble de casilleros que llena cualquier pantalla sin deslizarse; nada se monta sobre nada (el dueño: los
+    números y los ✓ «que no estén arriba de nada»); la puerta de otro día no se abre y dice qué trae; la caja de los días en total se da sola."""
+    for vista in (TELEFONO, {**TELEFONO, 'viewport': {'width': 375, 'height': 553}}, IPAD):
+        c, pg = abrir(b, url, vista)
+        pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+        # Día 5 seguido y 15 en total: da el premio del día y, además, la caja de los 15 días
+        r = pg.evaluate("""() => { guardar = () => {}; const p5 = RACHA[4], d = S.diamantes, n = S.regalos.length; S.logros.dia = 'ayer'; S.logros.dias = 14; S.racha = { dia: claveAyer(), dias: 4 };
+          const t = cajaTotal(15), esp = (p5.diamantes || 0) + (t.premio.diamantes || 0); revisarRacha(); const otra = S.diamantes; revisarRacha();
+          return [S.racha.dias, S.logros.dias, t.dia, S.diamantes === otra && S.diamantes - d >= esp, S.regalos.length - n, $('panel').classList.contains('ver'), cajaTotal(8) === undefined, cajaTotal(37).dia]; }""")
+        assert r == [5, 15, 15, True, 1, True, True, 7], r
+        pg.wait_for_timeout(1900)
+        mide = """() => { const p = $('panel'), m = p.querySelector('.regaloV').getBoundingClientRect(), R = x => x.getBoundingClientRect(), choca = (a, b, g = 1) => a.left < b.right - g && b.left < a.right - g && a.top < b.bottom - g && b.top < a.bottom - g;
+          const mal = []; for (const h of p.querySelectorAll('.rgHueco, .rgCaja')) { const v = [...h.querySelectorAll('.gp b, .rgListo, .gp .pic')].filter(x => R(x).width && getComputedStyle(x).visibility === 'visible' && getComputedStyle(x).display !== 'none');
+            v.forEach((a, i) => v.slice(i + 1).forEach(b => { if (!a.contains(b) && !b.contains(a) && choca(R(a), R(b), 2.5)) mal.push(h.className + ': ' + (a.className || a.textContent) + ' / ' + (b.className || b.textContent)); })); }
+          const fuera = ['.rgTitulo', '.rgMueble', '.cerrar', '.rgAbajo'].filter(s => { const r = R(p.querySelector(s)); return r.left < m.left - 2 || r.right > m.right + 2 || r.top < m.top - 2 || r.bottom > m.bottom + 2; });
+          return [p.scrollHeight - p.clientHeight <= 2, mal, fuera]; }"""
+        r = pg.evaluate(mide); assert r == [True, [], []], r
+        # Una puerta que falta: no se abre y la tabla dice qué trae. La de hoy: se abre, la caja también, y sale ¡Recoger!
+        r = pg.evaluate("""() => { const p = $('panel'); p.querySelector('.d7 .rgPuerta').click(); return [p.querySelector('.d7').classList.contains('abierta'), p.querySelector('.rgDice').textContent.startsWith('Día 7:'), p.querySelectorAll('.rgHueco.ya').length]; }""")
+        assert r == [False, True, 4], r
+        pg.click('#panel .rgHueco.hoy .rgPuerta', force=True); pg.wait_for_timeout(2300)
+        r = pg.evaluate("() => [!!$('panel').querySelector('.rgCaja.hoy.abierta'), getComputedStyle($('panel').querySelector('.recogerR')).visibility]")
+        assert r == [True, 'visible'], r
+        r = pg.evaluate(mide); assert r == [True, [], []], r
+        pg.screenshot(path=str(CAPTURAS / f'regalo_{vista["viewport"]["width"]}x{vista["viewport"]["height"]}.png'))
+        pg.click('#panel .recogerR', force=True); pg.wait_for_timeout(1200)
+        assert not pg.evaluate("$('panel').classList.contains('ver')") and not pg.errores, pg.errores
+        c.close()
+
+
+def p_elige(b, url):
+    """v3.60: la Caja tú eliges. Se abre con el segundo toque en el tablero; trae 3 premios que no cambian al cerrarla; se queda el que se
+    escoge en su misma casilla y la caja se gasta. Cabe sin deslizarse; sale en la tienda, en la racha y en los niveles 6, 12, 18…"""
+    for vista in (TELEFONO, {**TELEFONO, 'viewport': {'width': 375, 'height': 667}}, IPAD):
+        c, pg = abrir(b, url, vista)
+        a_unir(pg, 10); pg.evaluate(CERRAR); pg.wait_for_timeout(300)
+        i = pg.evaluate("() => { guardar = () => {}; const i = S.b.findIndex(o => !o); S.b[i] = { t: 'esp', id: 'caja_elige' }; S.sel = -1; dibujar(); return i; }")
+        pg.evaluate("i => tocar(i)", i); pg.wait_for_timeout(100)
+        assert not pg.evaluate("$('panel').classList.contains('ver')"), 'la caja se abre con un solo toque'
+        pg.evaluate("i => tocar(i)", i); pg.wait_for_timeout(2000)
+        r = pg.evaluate("""i => { const p = $('panel'), o = S.b[i], antes = JSON.stringify(o.op), bien = o.op.length === 3 && o.op.every(x => x.t === 'esp' ? ESPECIALES[x.id] : CADENAS[x.c] && x.l >= 1 && x.l <= maxNivel(x.c)) && o.op[0].c !== o.op[1].c;
+          const cabe = [...p.querySelectorAll('.elCarta, h2, .elPie')].every(x => { const r = x.getBoundingClientRect(), m = p.getBoundingClientRect(); return r.top >= m.top && r.bottom <= m.bottom && r.left >= m.left - 1 && r.right <= m.right + 1; });
+          const flecha = $('masAbajo').classList.contains('ver');
+          p.classList.remove('ver'); abrirElige(i); return [bien, cabe, flecha, p.querySelectorAll('.elCarta').length, JSON.stringify(S.b[i].op) === antes, getComputedStyle(p.querySelector('.elQuiero')).visibility]; }""", i)
+        assert r == [True, True, False, 3, True, 'hidden'], r
+        pg.wait_for_timeout(1900); pg.evaluate("() => $('panel').querySelector('[data-elige=\"1\"]').click()"); pg.wait_for_timeout(700)
+        pg.screenshot(path=str(CAPTURAS / f'elige_{vista["viewport"]["width"]}.png'))
+        r = pg.evaluate("i => { const q = JSON.stringify(S.b[i].op[1]); $('panel').querySelector('.elQuiero').click(); return [JSON.stringify(S.b[i]) === q, $('panel').classList.contains('ver')]; }", i)
+        assert r == [True, False], r
+        pg.wait_for_timeout(1000)
+        assert pg.evaluate("i => !enVuelo.has(i)", i), 'el premio elegido se quedó volando'
+        r = pg.evaluate("() => [RACHA.some(r => r.id === 'caja_elige'), DIAS_TOTAL.some(x => x.premio.id === 'caja_elige'), TIENDA.findIndex(x => x.id === 'caja_elige') === TIENDA.length - 1, regalosDeNivel(12).some(x => x.id === 'caja_elige'), regalosDeNivel(13).some(x => x.id === 'caja_elige')]")
+        assert r == [True, True, True, True, False], r
+        assert not pg.errores, pg.errores
+        c.close()
 
 
 def p_semana(b, url):
@@ -1746,11 +1806,11 @@ def p_tema(b, url):
     assert r[0] == ['prueba', 'imagenes/temas/../boton_verde.webp', True, '#ff00ff', 'imagenes/ventana_marco.webp'], r
     assert r[1] == ['imagenes/ventana_cinta.webp', True, '#37c3b4'], r
     # v3.48: con cartel_<v> y arte_<v> la ventana lleva su cartel y su dibujo grande, y sigue cabiendo sin deslizar; sin ellos, como siempre
-    r = pg.evaluate("""async () => { guardar = () => {}; S.nivel = 10; const suyo = DIBUJOS.cartel_metas; DIBUJOS.cartel_metas = 'ventana_estrella.webp'; DIBUJOS.arte_metas = 'fondo_marina.webp';
-      abrirMetas(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+    r = pg.evaluate("""async () => { guardar = () => {}; S.nivel = 10; const suyo = DIBUJOS.cartel_tienda; DIBUJOS.cartel_tienda = 'ventana_estrella.webp'; DIBUJOS.arte_tienda = 'fondo_marina.webp';
+      abrirTienda(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
       const p = $('panel'), h = p.querySelector('h2'), a = p.querySelector('.arteV');
       const con = [h.className, getComputedStyle(h).backgroundImage.includes('ventana_estrella'), !!a && a.querySelector('img').src.includes('fondo_marina'), p.scrollHeight - p.clientHeight <= 2];
-      delete DIBUJOS.cartel_metas; delete DIBUJOS.arte_metas; abrirMetas(); const sin = [p.querySelector('h2').className, !!p.querySelector('.arteV')]; DIBUJOS.cartel_metas = suyo;
+      delete DIBUJOS.cartel_tienda; delete DIBUJOS.arte_tienda; abrirTienda(); const sin = [p.querySelector('h2').className, !!p.querySelector('.arteV')]; DIBUJOS.cartel_tienda = suyo;
       return [con, sin]; }""")
     assert r == [['cartelV', True, True, True], ['', False]], r
     assert not pg.errores, pg.errores
@@ -1765,7 +1825,7 @@ def p_kit(b, url):
         c, pg = abrir(b, url, vista)
         pg.evaluate(CERRAR); pg.evaluate('() => { guardar = () => {}; S.nivel = 10; ponerTema(""); }')
         r = pg.evaluate("""async () => { const p = $('panel'), espera = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
-          const mira = async () => { $('panel').classList.remove('ver'); abrirSemana(); await espera(); const lista = getComputedStyle(p.querySelector('.smFondo')).backgroundImage.includes('ventana_estrella'); abrirMetas(); await espera(); const k = p.querySelector('.caja'), f = q => getComputedStyle(k, q).backgroundImage;
+          const mira = async () => { $('panel').classList.remove('ver'); abrirSemana(); await espera(); const lista = getComputedStyle(p.querySelector('.smFondo')).backgroundImage.includes('ventana_estrella'); abrirTienda(); await espera(); const k = p.querySelector('.caja'), f = q => getComputedStyle(k, q).backgroundImage;
             return { alto: p.scrollHeight - p.clientHeight, cinta: !!p.querySelector('h2.cintaV'), copete: f('::before') !== 'none', base: f('::after') !== 'none', lista, h: k.offsetHeight }; };
           const antes = await mira();
           TEMAS.unshift({ id: 'pruebaKit', desde: '2000-01-01', hasta: '2999-01-01' }); const vacio = temaDeHoy() !== 'pruebaKit';
@@ -1839,6 +1899,8 @@ PRUEBAS = [
     ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
     ('Retos de la semana, concurso (ranking por nivel) y botones de la cafetería', p_retos),
     ('La ventana de Retos de la semana: cabe en todas las pantallas y movimiento reducido', p_semana),
+    ('Regalo del día: casilleros en la playa, nada montado sobre nada y la caja de los días en total', p_regalo),
+    ('Caja tú eliges: 1 de 3 premios con el segundo toque', p_elige),
     ('Álbum de recuerdos: sobres, cromos y premio del grupo', p_album),
     ('Burbuja al unir: se revienta con diamantes o se va sola', p_pompa),
     ('Línea gráfica: paleta y dibujos en tema.css; un tema de evento cambia solo lo suyo', p_tema),
@@ -1876,7 +1938,7 @@ PRUEBAS = [
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
     ('Restaurantes: lámparas en el techo sobre las mesas, puerta de vidrio con techito, pisos y pinturas nuevas', p_restaurante),
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
-    ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, regalo con 3 toques y cofres', p_sentidos),
+    ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, la puerta del regalo y cofres', p_sentidos),
     ('La ✕ de las ventanas: toque al borde, sin click (iPhone) y la de la sesión', p_equis),
     ('Mundo de playa: palmas, gaviotas, mariposas, flores, mar y arena', p_playa),
     ('Noche: las lámparas alumbran su cuarto, afuera oscuro y por el vidrio se ve la noche', p_noche),
