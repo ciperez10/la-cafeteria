@@ -214,7 +214,7 @@ function dibujarBarra() {
   // «!» en la libreta y el taladro: la tarea ya se puede cobrar o ya alcanzan las monedas. Si no, la flecha manda a ganar monedas
   const et = estadoTarea();
   $('tareasBtn').classList.toggle('alerta', !!et);
-  $('modoBtn').classList.toggle('alerta', !!et);
+  $('modoBtn').classList.toggle('alerta', !!et || hayVivo());   // v3.68: también si hay algo que atender
   $('cafe').classList.toggle('sinMonedas', !et && !!tareaActual());
   poner('diamantes', S.diamantes - enCamino.diamantes);
   poner('nivel', S.nivel);

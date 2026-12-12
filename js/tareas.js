@@ -1,7 +1,7 @@
 // La Cafetería · tareas: lo que piden los clientes para la cafetería que se construye (v2.68). Se cumplen solas y se cobran aquí.
 // ---------- Tareas ----------
 const NOMBRE_PIDE = { mesas: 'Mesas', asientos: 'Asientos', encanto: 'Encanto ✨', pintada: 'Pared pintada (m)', ventanas: 'Ventanas', piso: 'Piso (m²)', terrenos: 'Terrenos',
-  luces: 'Luces', plantas: 'Plantas', pared: 'Cosas en la pared' };   // v3.41: deseos por tipo
+  luces: 'Luces', plantas: 'Plantas', pared: 'Cosas en la pared', banos: 'Baños', limpiezas: 'Baño limpiado', sucesos: 'Imprevistos atendidos', estrellas: 'Estrellas' };   // v3.41: deseos por tipo
 // Cuánto lleva de cada cosa que pide la tarea: partes [[nombre, hay, falta]], hay/total (para «1/2») y si ya está lista
 function progresoTarea(t) {
   const partes = Object.entries(t.pide).map(([k, n]) => [MUEBLES[k] ? MUEBLES[k].nombre : NOMBRE_PIDE[k], Math.min(n, OBRA.cuanto(k)), n]);
@@ -10,7 +10,7 @@ function progresoTarea(t) {
 // 'cobrar': ya está lista; 'alcanza': tiene las monedas para hacerla (se avisa con el «!»); '': nada
 function estadoTarea() {
   const t = tareaActual(); if (!t) return '';
-  return progresoTarea(t).lista ? 'cobrar' : S.monedas >= t.cuesta ? 'alcanza' : '';
+  return progresoTarea(t).lista ? 'cobrar' : t.cuesta && S.monedas >= t.cuesta ? 'alcanza' : '';
 }
 // Con qué herramienta se empieza a construir lo que pide la tarea
 function herrDeTarea(t) {
@@ -28,8 +28,8 @@ function abrirTareas() {
       <div class="seccion">Premios</div>
       <div class="grilla"><div class="paso prod">${xpIco()}<b class="pct">+${t.xp}</b></div><div class="paso prod">${pic('icono_diamante', '💎')}<b class="pct">+${t.diamantes || 2}</b></div>${t.premios.map(id => `<div class="paso prod">${pic(id, ESPECIALES[id].emo)}</div>`).join('')}</div>
       ${abre ? `<div class="abreT">${icono('abierto')}<span>Se abre en Muebles: <b>${abre}</b></span></div>` : ''}
-      ${p.lista ? '<button class="hacer">¡Listo! Cobrar</button>' : `<button class="hacer construir">${iconoT('martillo')} Construir</button>
-        ${monedasTarea(t.cuesta)}`}`;
+      ${p.lista ? '<button class="hacer">¡Listo! Cobrar</button>' : `<button class="hacer construir">${t.cuesta ? iconoT('martillo') + ' Construir' : 'Ir a la cafetería'}</button>
+        ${t.cuesta ? monedasTarea(t.cuesta) : ''}`}`;
   }
   const barra = Array.from({ length: TAREAS_POR_DIA }, (_, k) => `<i class="${k < S.diaProg ? 'lleno' : ''}"></i>`).join('');
   $('panel').innerHTML = `<div class="caja tareasV"><button class="cerrar" title="Cerrar">✕</button>
@@ -44,6 +44,7 @@ function hacerTarea() {
   const t = tareaActual(); if (!t) return;
   if (!progresoTarea(t).lista) {
     $('panel').classList.remove('ver');
+    if (!t.cuesta) { const abre = () => t.pide.estrellas ? abrirEstrellas() : t.pide.limpiezas ? OBRA.bano() ? abrirBano() : aviso('Primero pon un baño') : vivo().suc || aviso('Todo tranquilo por ahora<br>Cada pocas horas pasa algo'); return enCafe() ? abre() : cambiarModo().then(abre); }   // v3.68
     if (!enCafe()) { if (!cambiando) { cambiarModo(); setTimeout(() => OBRA.entrar(herrDeTarea(t)), 1150); } return; }
     return OBRA.entrar(herrDeTarea(t));
   }

@@ -1,0 +1,192 @@
+// La Cafetería · la cafetería viva (v3.68): el baño que se limpia frotando, los imprevistos y las estrellas del letrero. Números en BANO, SUCESOS y ESTRELLAS (config.js).
+// ---------- La cafetería viva ----------
+// S.vivo (se arma solo): limpio = desde cuándo está limpio el baño; limpiezas, sucesos y estrellas = cuántas lleva; ayuda = hasta cuándo le ayudan a
+// limpiar; suc = el imprevisto de ahora ({ t, u, v, n: toques, id: quién }); ult = cuál fue el anterior; sigue = desde cuándo puede salir otro
+const LETRERO = [13.4, 24.55], CALLE = { u: 17.4, v: 26.7, entra: 22, dur: 2800 };
+const vivo = () => S.vivo || (S.vivo = { limpio: 0, limpiezas: 0, ayuda: 0, sucesos: 0, estrellas: 0, suc: null, ult: '', sigue: Date.now() + 120e3 });
+// '' = no tiene baño; 'limpio'; 'sucio'; 'cobrar' = lo limpió su ayudante y el premio espera
+function estadoBano() {
+  if (!OBRA.bano()) return '';
+  const V = vivo(); if (!V.limpio) V.limpio = Date.now() - (BANO.horas - .15) * HORA;   // recién puesto: se ensucia a los 9 minutos, para que se aprenda
+  return Date.now() - V.limpio < BANO.horas * HORA ? 'limpio' : V.ayuda > Date.now() ? 'cobrar' : 'sucio';
+}
+const proximaEstrella = () => S.nivel >= ESTRELLAS.desde && ESTRELLAS.niveles[vivo().estrellas] || null;
+let estrellaLista = false;
+// ¿Hay algo que atender en la cafetería? (el «!» del taladro)
+const hayVivo = () => !!vivo().suc || /sucio|cobrar/.test(estadoBano()) || estrellaLista;
+// Desde el reloj de inicio.js, cada segundo
+function vidaCafe() {
+  const V = vivo(), e = proximaEstrella(); estrellaLista = !!e && progresoTarea(e).lista;
+  if (!V.suc && Date.now() > V.sigue && S.nivel >= SUCESOS.desde && S.tuto < 0 && !OBRA.construyendo() && OBRA.cuanto('asientos') >= SUCESOS.asientos) nuevoSuceso();
+}
+function nuevoSuceso(t) {
+  const V = vivo(), tipos = Object.keys(SUCESOS.tipos).filter(x => x !== V.ult && (x !== 'bolso' || S.pedidos.filter(Boolean).length >= 3));
+  t = t || tipos[azar(0, tipos.length - 1)];
+  const [u, v] = OBRA.casillaVacia() || []; if (u == null && (t === 'derrame' || t === 'bolso')) t = 'camioneta';
+  V.suc = { t, u, v, n: 0 }; V.ult = t; camion = null; guardar(); dibujarBarra(); OBRA.pedir();
+}
+function finSuceso(rect) {
+  const V = vivo(), x = SUCESOS.tipos[V.suc.t];
+  V.suc = null; V.sucesos++; V.sigue = Date.now() + (SUCESOS.horas[0] + Math.random() * (SUCESOS.horas[1] - SUCESOS.horas[0])) * HORA;
+  darPremio(x.premio); premioVuela(x.premio, rect); if (x.resenas) sumarResenas(x.resenas, rect);
+  vidaCafe(); guardar(); dibujar(); OBRA.pedir();
+}
+// ---------- Lo que se ve en el mundo ----------
+let camion = null;   // { t0: cuándo entró (o salió), sale }
+const frena = x => 1 - Math.pow(1 - x, 3);
+function cosasVivas(ahora, construye) {
+  const V = vivo(), r = [], s = V.suc;
+  if (S.nivel >= ESTRELLAS.desde) r.push({ pieza: 'letrero', color: 'e' + V.estrellas, u: LETRERO[0], v: LETRERO[1], mundo: 1, toca: 'letrero' });
+  const b = estadoBano() === 'sucio' && OBRA.bano(); if (b) r.push({ pieza: 'suceso', color: 'charco', u: b.libre[0] + .5, v: b.libre[1] + .5, k: -.9, toca: 'bano' });
+  if (s && !construye && (s.t === 'derrame' || s.t === 'bolso')) r.push({ pieza: 'suceso', color: s.t, u: s.u + .5, v: s.v + .5, k: s.t === 'derrame' ? -.9 : 0, esc: s.t === 'derrame' ? 1 - s.n * .27 : 1, toca: 'suceso' });
+  if (s && s.t === 'camioneta' && !construye && !camion) camion = { t0: ahora };
+  if (camion && !construye) {
+    const x = pocoMovimiento.matches ? 1 : Math.min(1, (ahora - camion.t0) / CALLE.dur);
+    if (camion.sale && x >= 1) camion = null;
+    else r.push({ pieza: 'camioneta', color: 'menta', u: CALLE.u + (camion.sale ? x * x * CALLE.entra : (frena(x) - 1) * CALLE.entra), v: CALLE.v, mundo: 1, toca: camion.sale ? '' : 'suceso', mueve: x < 1 });
+  }
+  return r;
+}
+// Las burbujas: pasan por acomodarGlobos() con las de los pedidos, así nunca tapan una cara. h: arriba de qué va; cuello: si va debajo, desde dónde
+function globosVivos(esta) {
+  const V = vivo(), r = [], e = estadoBano(), b = OBRA.bano(), s = V.suc, hay = (ico, cls = '') => ({ html: `<span class="globo">${ico}<i class="excl">!</i></span>`, cls: 'avisa ' + cls });
+  if (b && (e !== 'limpio' || esta.ocupado)) r.push({ k: 'bano', u: b.u, v: b.v, h: 1.25, cuello: .2, ...(e === 'limpio' ? { html: '<span class="globo"><b>Ocupado</b></span>', cls: 'ocupado' } : hay(e === 'cobrar' ? pic('icono_moneda', '🪙') : icono('esponja'))) });
+  if (s && s.t === 'camioneta' && camion && !camion.sale && Date.now() - camion.t0 >= CALLE.dur) r.push({ k: 'suceso', u: CALLE.u, v: CALLE.v, h: 2.15, cuello: 0, ...hay(icono('entrega')) });
+  if (s && (s.t === 'derrame' || s.t === 'bolso')) r.push({ k: 'suceso', u: s.u + .5, v: s.v + .5, h: s.t === 'bolso' ? .7 : .25, cuello: -.2, ...hay(icono(s.t === 'bolso' ? 'bolso' : 'trapeador')) });
+  if (s && s.t === 'foto') { const q = quienFoto(esta.caras); if (q) r.push({ k: 'suceso', quien: q.id, u: q.u, v: q.v, h: q.h, cuello: q.cuello, ...hay(icono('camara')) }); }
+  if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 1.75, cuello: 0, ...hay(icono('estrella')) });
+  return r;
+}
+const quienFoto = caras => { const l = caras.filter(x => x.ve && x.id && x.id !== encargado()); return l.find(x => x.id === vivo().suc.id) || l[0]; };
+// Se tocó algo (en el mundo o su burbuja). rect: dónde, en la pantalla
+function tocaVivo(que, rect) {
+  if (que === 'letrero' || que === 'estrella') { SON.toc(); return abrirEstrellas(); }
+  if (que === 'bano') return estadoBano() === 'cobrar' ? cobrarBano(rect) : (SON.toc(), abrirBano());
+  const s = vivo().suc; if (!s) return;
+  if (s.t === 'derrame') return trapear(s, rect);
+  if (s.t === 'camioneta') return recibirEntrega(rect);
+  if (s.t === 'foto') return tomarFoto();
+  SON.toc(); abrirBolso();
+}
+// El derrame: cada toque es una pasada del trapeador; la mancha se achica y a la tercera brilla
+function trapear(s, rect) {
+  const [x, y] = centro(rect), el = document.createElement('div'); el.className = 'trapeo'; el.innerHTML = icono('trapeador'); el.style.left = x + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el); SON.sacude();
+  const a = animaP(el.firstChild, [{ translate: '-70% -60%', rotate: '24deg', opacity: 0 }, { translate: '-20% -74%', rotate: '-14deg', opacity: 1, offset: .2 }, { translate: '-76% -70%', rotate: '20deg', offset: .5 }, { translate: '-18% -74%', rotate: '-16deg', offset: .78 }, { translate: '-50% -90%', rotate: '0deg', opacity: 0 }], 620, { easing: 'ease-in-out' });
+  (a ? a.finished : espera(0)).then(() => el.remove(), () => el.remove());
+  chispasP(x, y, 6, 'gota', '', 46); s.n++; OBRA.pedir();
+  if (s.n < 3) return guardar();
+  setTimeout(() => { if (vivo().suc !== s) return; SON.nivel(); chispasP(x, y, 8, 'brillo', '✨', 60); finSuceso(rect); }, 420);
+}
+// La camioneta: la caja vuela a los regalos (o al batidor) con una comida de las que piden, y se va
+function recibirEntrega(rect) {
+  const [cosa] = cosasParaPedidos(1), dest = [$('regalos'), $('batidorBtn')].find(x => x.getBoundingClientRect().width);
+  S.regalos.push(cosa); camion = { t0: Date.now(), sale: true }; SON.cofre(); chispas(-1, rect);
+  vuela(picDe(cosa), rect, dest.getBoundingClientRect(), { dur: 760, arco: 90, tam: 64, cls: 'conLuz' }).then(() => { SON.sale(); animaP(dest, [{ scale: '1' }, { scale: '1.2' }, { scale: '1' }], 260); });
+  avisoPremioComida(cosa); finSuceso(rect);
+}
+const avisoPremioComida = o => aviso('¡Entrega especial!', `<span style="--k:0">${picDe(o)}<small>${datos(o).nombre}</small></span>`);
+// La foto: destello y sale la foto de verdad, recortada del salón, con su nombre
+function tomarFoto() {
+  const q = quienFoto(OBRA.caras()); if (!q) return;
+  const im = OBRA.retrato(q), d = document.createElement('div'), nom = (CLIENTES.find(c => c.id === q.id) || JUGADORA).nombre;
+  d.className = 'fotoCafe'; d.innerHTML = `<i class="flash"></i><div class="polaroid"><span></span><b>${nom}</b><small>${new Date().toLocaleDateString('es-DO', { day: 'numeric', month: 'short' })} · La Cafetería</small></div>`;
+  d.querySelector('span').appendChild(im); document.body.appendChild(d); SON.foto();
+  const p = d.querySelector('.polaroid'), fin = () => { if (!d.isConnected || d._fin) return; d._fin = 1; const r = p.getBoundingClientRect(); finSuceso(r); const a = animaP(p, [{ scale: '1', opacity: 1 }, { scale: '1.04', offset: .25 }, { scale: '.5', translate: '0 60%', opacity: 0 }], 380, { fill: 'forwards' }); (a ? a.finished : espera(0)).then(() => d.remove(), () => d.remove()); };
+  animaP(d.querySelector('.flash'), [{ opacity: .95 }, { opacity: 0 }], 520, { fill: 'forwards' }); animaP(p, [{ translate: '0 40%', scale: '.5', rotate: '-14deg', opacity: 0 }, { translate: '0 -4%', scale: '1.05', rotate: '5deg', opacity: 1, offset: .6 }, { translate: '0 0', scale: '1', rotate: '3deg' }], 560, { delay: 260, fill: 'backwards' });
+  setTimeout(() => d.addEventListener('click', fin), 700); setTimeout(fin, 3400);
+}
+// El bolso: una nota con lo que su dueño pidió; hay que mirar los pedidos y dárselo
+function abrirBolso() {
+  const s = vivo().suc, ps = S.pedidos.filter(Boolean), veces = it => ps.filter(p => p.items.some(i => i.c === it.c && i.l === it.l)).length;
+  if (!s.id || !ps.some(p => CLIENTES[p.q].id === s.id)) { const p = ps[azar(0, ps.length - 1)]; s.id = CLIENTES[p.q].id; }
+  const due = ps.find(p => CLIENTES[p.q].id === s.id), pista = due.items.find(i => veces(i) === 1) || due.items[0], otros = ps.filter(p => p !== due).slice(0, 2);
+  const cartas = [due, ...otros].sort((a, b) => a.q - b.q).map(p => `<button class="bsCarta" data-bolso="${CLIENTES[p.q].id}"><span class="bsCara">${picViva(CLIENTES[p.q].id, CLIENTES[p.q].emo)}</span><b>${CLIENTES[p.q].nombre.split(' ')[0]}</b><span class="bsPide">${p.items.map(i => picDe({ t: 'obj', ...i })).join('')}</span></button>`).join('');
+  $('panel').innerHTML = `<div class="caja grandeV bolsoV"><button class="cerrar" title="Cerrar">✕</button><h2>¿De quién es?</h2>
+    <div class="bsNota"><span class="bsBolso">${icono('bolso')}</span><p>Adentro hay una nota:<br><b>«Pedí: ${datos({ t: 'obj', ...pista }).nombre.toLowerCase()}»</b></p></div>
+    <div class="bsCartas">${cartas}</div><div class="nota">Mira lo que pidió cada quien</div></div>`;
+  $('panel').classList.add('ver');
+}
+// ---------- El baño: limpiarlo frotando ----------
+let mugre = null;   // { x (su lienzo), queda (cuadritos sucios), total, p (último punto del dedo) }
+const pieBano = e => { const V = vivo(), min = Math.ceil((V.limpio + BANO.horas * HORA - Date.now()) / 60e3), dias = Math.ceil((V.ayuda - Date.now()) / (24 * HORA));
+  return e === 'sucio' ? `<div class="barraR"><i style="width:0%"></i><b>0 %</b></div><p>Frota con el dedo hasta que brille</p>`
+    : `<p><b>¡Limpiecito!</b> Se ensucia en ${min > 59 ? Math.round(min / 60) + ' h' : min + ' min'}</p>${dias > 0 ? `<p class="bnAyuda">${icono('escoba')} Tu ayudante lo limpia ${dias > 1 ? `${dias} días más` : 'hasta mañana'}</p>`
+      : `<button class="bnAyudante" data-ayudante="1"><span>${icono('escoba')}Que lo limpien por mí<br><small>${BANO.ayuda.dias} días</small></span><b>${BANO.ayuda.diamantes}${pic('icono_diamante', '💎')}</b></button>`}`; };
+function abrirBano() {
+  const e = estadoBano(); if (!e) return; const sucio = e === 'sucio';
+  $('panel').innerHTML = `<div class="caja grandeV banoV${sucio ? ' sucio' : ''}"><button class="cerrar" title="Cerrar">✕</button><h2>El baño</h2>
+    <div class="bnEsc">${pic('bano_limpio', '🚽')}${sucio ? '<canvas width="450" height="500"></canvas>' : ''}<i class="bnBrillo"></i><span class="bnEsponja">${icono('esponja')}</span></div>
+    <div class="bnPie">${pieBano(e)}</div></div>`;
+  $('panel').classList.add('ver'); mugre = null; if (sucio) ensuciar();
+}
+// La suciedad es otro dibujo encima del baño limpio: el dedo la borra. Se lleva la cuenta en cuadritos (los que tenían mugre)
+function ensuciar() {
+  const cv = $('panel').querySelector('.bnEsc canvas'), x = cv.getContext('2d', { willReadFrequently: true }), im = new Image();
+  im.onload = () => {
+    if (!cv.isConnected) return; x.drawImage(im, 0, 0, 450, 500); const d = x.getImageData(0, 0, 450, 500).data, queda = new Set();
+    for (let j = 5; j < 500; j += 10) for (let i = 5; i < 450; i += 10) if (d[(j * 450 + i) * 4 + 3] > 60) queda.add(i + ',' + j);
+    x.globalCompositeOperation = 'destination-out'; mugre = { cv, x, queda, total: queda.size, p: null };
+  };
+  im.onerror = () => insiste(im); im.src = archivoDe('bano_sucio');
+}
+function frotarMugre(e) {
+  const m = mugre; if (!m || !m.cv.isConnected) return;
+  const r = m.cv.getBoundingClientRect(), p = [(e.clientX - r.left) / r.width * 450, (e.clientY - r.top) / r.height * 500], R = 40, de = m.p || p; m.p = p;
+  const largo = Math.hypot(p[0] - de[0], p[1] - de[1]), pasos = Math.max(1, Math.ceil(largo / 10));
+  for (let k = 1; k <= pasos; k++) {
+    const x = de[0] + (p[0] - de[0]) * k / pasos, y = de[1] + (p[1] - de[1]) * k / pasos, g = m.x.createRadialGradient(x, y, R * .55, x, y, R);
+    g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); m.x.fillStyle = g; m.x.fillRect(x - R, y - R, 2 * R, 2 * R);
+    for (const q of m.queda) { const [a, b] = q.split(','); if (Math.hypot(a - x, b - y) < R * .85) m.queda.delete(q); }
+  }
+  const esc = m.cv.parentElement, es = esc.querySelector('.bnEsponja'); es.classList.add('ver'); es.style.left = p[0] / 4.5 + '%'; es.style.top = p[1] / 5 + '%';
+  if (largo > 2 && Date.now() - (m.b || 0) > 70) { m.b = Date.now(); SON.burbuja(); burbujaPerro(esc, e.clientX, e.clientY); }
+  const hecho = 1 - m.queda.size / m.total, b = esc.parentElement.querySelector('.barraR'), pct = Math.min(100, Math.round(hecho / .94 * 100));
+  b.firstElementChild.style.width = pct + '%'; b.lastElementChild.textContent = pct + ' %';
+  if (hecho >= .94) banoLimpio(esc);
+}
+function banoLimpio(esc) {
+  const cv = mugre.cv, v = esc.closest('.banoV'); mugre = null; esc.querySelector('.bnEsponja').classList.remove('ver');
+  const a = animaP(cv, [{ opacity: 1 }, { opacity: 0 }], 350, { fill: 'forwards' }); (a ? a.finished : espera(0)).then(() => cv.remove(), () => cv.remove());
+  const r = esc.getBoundingClientRect(), [x, y] = centro(r); v.classList.remove('sucio'); v.classList.add('brilla'); SON.nivel(); chispasP(x, y, 14, 'brillo', '✨', r.width * .42);
+  cobrarBano(new DOMRect(x - 24, y - 24, 48, 48)); const pie = v.querySelector('.bnPie'); pie.innerHTML = pieBano('limpio'); animaP(pie, [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], 320);
+}
+function cobrarBano(rect) {
+  const V = vivo(); V.limpio = Date.now(); V.limpiezas++; darPremio(BANO.premio); premioVuela(BANO.premio, rect); SON.monedas(); sumarResenas(BANO.resenas, rect);
+  vidaCafe(); guardar(); dibujar(); OBRA.pedir();
+}
+// ---------- Estrellas de la cafetería ----------
+const bonoCaja = () => 1 + ESTRELLAS.caja * vivo().estrellas;
+function abrirEstrellas() {
+  const V = vivo(), e = proximaEstrella(), p = e && progresoTarea(e), pct = Math.round(ESTRELLAS.caja * 100);
+  $('panel').innerHTML = `<div class="caja grandeV tareasV estrellasV"><button class="cerrar" title="Cerrar">✕</button><h2>Estrellas</h2>
+    <div class="esFila">${ESTRELLAS.niveles.map((_, k) => `<span class="${k < V.estrellas ? 'si' : ''}${k === V.estrellas ? ' sigue' : ''}" style="--k:${k}">${icono('estrella')}</span>`).join('')}</div>
+    <div class="sub">${V.estrellas ? `Tu caja guarda ${V.estrellas * pct} % más` : `Cada estrella: tu caja guarda ${pct} % más`}</div>
+    ${e ? `<div class="lleva">${p.partes.map(([n, hay, falta]) => `<div class="${hay >= falta ? 'ok' : ''}"><i class="caja">${hay >= falta ? icono('tarea_lista') : ''}</i><span>${n}</span><b>${hay}/${falta}</b></div>`).join('')}</div>
+      ${p.lista ? `<button class="hacer" data-estrella="1">¡Quiero mi estrella! ${e.diamantes}${pic('icono_diamante', '💎')}</button>` : `<div class="esPremio">Premio: <b>${e.diamantes}</b>${pic('icono_diamante', '💎')}</div>`}`
+      : `<div class="nota">¡Cinco estrellas! La mejor cafetería de la playa ${iconoT('confeti')}</div>`}</div>`;
+  $('panel').classList.add('ver');
+}
+function ganarEstrella(b) {
+  const V = vivo(), e = proximaEstrella(); if (!e || !progresoTarea(e).lista) return;
+  const r = b.getBoundingClientRect(), q = $('panel').querySelector('.esFila .sigue'); V.estrellas++; estrellaLista = false; S.diamantes += e.diamantes; recursoVuela('diamantes', e.diamantes, r);
+  SON.nivel(); vuela(icono('estrella'), r, q.getBoundingClientRect(), { dur: 620, arco: 60, cls: 'conLuz' }).then(() => { if (!q.isConnected) return; SON.une(6); chispas(-1, q.getBoundingClientRect()); vidaCafe(); abrirEstrellas(); });
+  guardar(); dibujar(); OBRA.pedir();
+}
+// ---------- Toques de estas ventanas ----------
+$('panel').addEventListener('click', e => {
+  const c = e.target.closest('[data-bolso]'), a = e.target.closest('[data-ayudante]'), s = e.target.closest('[data-estrella]');
+  if (s) { if (!s.disabled) { s.disabled = true; ganarEstrella(s); } return; }
+  if (c && vivo().suc) {
+    if (c.dataset.bolso !== vivo().suc.id) { SON.error(); c.classList.add('no'); c.disabled = true; c.querySelector('b').textContent = 'No es mío'; animaP(c, [0, -6, 6, -4, 0].map(x => ({ translate: x + 'px 0' })), 280); return; }
+    const r = c.getBoundingClientRect(); SON.nivel(); c.querySelector('b').textContent = '¡Gracias!'; c.classList.add('si'); chispas(-1, r); setTimeout(() => { $('panel').classList.remove('ver'); finSuceso(r); }, 800); delete vivo().suc.id; c.disabled = true;
+  }
+  if (a) {   // pide un segundo toque antes de gastar diamantes
+    if (S.diamantes < BANO.ayuda.diamantes) { SON.error(); return aviso(`Te faltan ${BANO.ayuda.diamantes - S.diamantes} 💎`); }
+    if (!a.classList.contains('seguro')) { SON.toc(); a.classList.add('seguro'); a.querySelector('small').textContent = '¡Toca otra vez!'; return; }
+    S.diamantes -= BANO.ayuda.diamantes; vivo().ayuda = Date.now() + BANO.ayuda.dias * 24 * HORA; SON.une(5); guardar(); dibujar(); $('panel').querySelector('.bnPie').innerHTML = pieBano('limpio');
+  }
+});
+$('panel').addEventListener('pointerdown', e => { if (mugre && e.target.closest('.banoV') && !e.target.closest('.cerrar')) { e.preventDefault(); mugre.p = null; mugre.dedo = e.pointerId; frotarMugre(e); } });   // también si empieza en la orilla
+addEventListener('pointermove', e => { if (mugre && mugre.dedo === e.pointerId) frotarMugre(e); });
+['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { if (mugre && mugre.dedo === e.pointerId) { mugre.dedo = null; mugre.p = null; mugre.cv.parentElement.querySelector('.bnEsponja').classList.remove('ver'); } }));

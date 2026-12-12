@@ -10,13 +10,14 @@ En config.js, el mueble que usa una pieza 3D lleva foto: '<pieza>' (ver MUEBLES)
 Lo del mundo (palmas, gaviotas, mariposas, flores, cositas de playa) está en mundo.json y pasa siempre (v2.87). Ahí cada
 «color» es otra forma (palma recta, inclinada…): si la pieza trae «porColor», cada color lleva sus propias medidas.
 
-Uso (en la carpeta del juego, necesita Pillow):  python herramientas/muebles3d.py
+Uso (en la carpeta del juego, necesita Pillow):  python herramientas/muebles3d.py   (solo pasa las imágenes nuevas o cambiadas; con --todo, todas)
 """
 import json
 import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
@@ -37,10 +38,7 @@ def main():
     faltan = usadas - set(datos)
     if faltan:
         sys.exit(f'config.js usa piezas que no están en muebles.json: {", ".join(sorted(faltan))}')
-    for viejo in os.listdir(IMAGENES):   # las de antes se borran (por si una pieza cambió de nombre o se quitó)
-        if viejo.startswith('m3d_'):
-            os.remove(os.path.join(IMAGENES, viejo))
-    fotos, n = {}, 0
+    fotos, n, puestas, nuevas = {}, 0, set(), []
     for pieza, d in datos.items():
         if pieza not in usadas:
             continue
@@ -48,17 +46,26 @@ def main():
         medida = lambda x: [x['ancho'], x['alto'], x['apoyo'][0], x['apoyo'][1]]
         for color in d['colores']:
             for g in range(len(giros)):
-                im = Image.open(os.path.join(SALIDA, f'{pieza}_{color}_g{g}.png')).convert('RGBA')
+                de, a = os.path.join(SALIDA, f'{pieza}_{color}_g{g}.png'), os.path.join(IMAGENES, f'm3d_{pieza}_{color}_g{g}.webp')
+                im = Image.open(de)
                 if 'porColor' in d:   # comprueba que las medidas son de esta imagen
                     x = d['porColor'][color][str(g)]
                     if im.size != (x['ancho'], x['alto']):
                         sys.exit(f'{pieza}_{color}_g{g}.png mide {im.size}, pero mundo.json dice {x["ancho"]}×{x["alto"]}')
-                im.save(os.path.join(IMAGENES, f'm3d_{pieza}_{color}_g{g}.webp'), 'WEBP', quality=82, method=6)
-                n += 1
+                puestas.add(os.path.basename(a)); n += 1
+                if '--todo' in sys.argv or not os.path.exists(a) or os.path.getmtime(a) < os.path.getmtime(de):
+                    nuevas.append((de, a))
         fotos[pieza] = {'colores': d['colores'], 'giros': [medida(x) for x in giros]}
         if 'porColor' in d:
             fotos[pieza]['por'] = {cl: [medida(d['porColor'][cl][str(g)]) for g in range(len(giros))] for cl in d['colores']}
         escala = d['escala']
+    def pasa(x):
+        Image.open(x[0]).convert('RGBA').save(x[1], 'WEBP', quality=82, method=6)
+    with ThreadPoolExecutor(8) as varios:
+        list(varios.map(pasa, nuevas))
+    for viejo in os.listdir(IMAGENES):   # las que ya no usa nadie se borran (por si una pieza cambió de nombre o se quitó)
+        if viejo.startswith('m3d_') and viejo not in puestas:
+            os.remove(os.path.join(IMAGENES, viejo))
     lineas = ['// Muebles 3D de la cafetería: medidas de cada imagen (la arma herramientas/muebles3d.py; no se edita a mano).',
               f'// Las imágenes (imagenes/m3d_<pieza>_<color>_g<giro>.webp) están {escala} veces más grandes que la cafetería.',
               '// giros: [ancho, alto, x, y] en px de la imagen; x, y = dónde cae el centro de la huella del mueble en el piso.',
@@ -68,7 +75,7 @@ def main():
         lineas.append(f'  {pieza}: {json.dumps(f, ensure_ascii=False)},')
     lineas.append('};')
     open(os.path.join(RAIZ, 'muebles3d.js'), 'w', encoding='utf-8', newline='\n').write('\n'.join(lineas) + '\n')
-    print(f'{n} imágenes y muebles3d.js listos')
+    print(f'{n} imágenes ({len(nuevas)} nuevas) y muebles3d.js listos')
     subprocess.run([sys.executable, os.path.join(RAIZ, 'herramientas', 'dibujos.py')], check=True, cwd=RAIZ)
 
 

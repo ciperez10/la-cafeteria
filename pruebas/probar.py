@@ -61,6 +61,7 @@ def abrir(b, url, aparato=TELEFONO, guia=False):
     except SeAcabo: raise AssertionError(('el juego no abrió en 2 minutos', pg.evaluate("[document.querySelector('#carga .barraC b')?.textContent, typeof S, typeof FALTAN === 'undefined' ? '' : [...FALTAN].slice(0, 5)]"), 'no llegaron', sin_llegar[:8], pg.errores[:3], pg.malas[:5]))
     pg.evaluate('() => { cargarResto = async () => {}; }')   # v3.58: aquí no hace falta bajar los 670 dibujos del catálogo en cada prueba
     pg.wait_for_function('() => !LUEGO.length && (pocoMovimiento.matches || VIVAS.size >= ELENCO.length)', timeout=60000)   # v3.66: las fotos vivas llegan con el juego ya abierto
+    pg.evaluate('() => { SUCESOS.desde = 999; }')   # v3.68: ni un imprevisto (p_cafe_viva los prueba)
     pg.evaluate('() => { PAQUETES.desde = 999; }')   # v3.50: que la oferta no se abra sola en medio de otra prueba (p_paquetes la prueba)
     pg.evaluate('() => OBRA.prueba.hora(12)')   # v3.40: la cafetería a mediodía (sin el tono de la tarde ni de la noche), salvo donde se prueba la noche
     pg.wait_for_timeout(300)
@@ -1124,6 +1125,86 @@ def p_caja(b, url):
     pg.wait_for_function("() => OBRA.prueba.gente() === 0", timeout=5000)
     pg.evaluate("() => { $('panel').classList.remove('ver'); OBRA.salir(); }")
     pg.wait_for_function("() => OBRA.prueba.gente() === 1", timeout=5000)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+SALON = [['mostrador', 10, 18, 0], ['mesa', 11, 20, 0], ['silla', 11, 19, 0], ['silla', 10, 20, 1], ['silla', 11, 21, 2], ['silla', 12, 20, 3]]   # queda libre la esquina 13,18 para el baño
+ARMA = """cosas => { guardar(); const E = obraNueva(); E.intro = 1; E.parcelas = [...new Set([...E.parcelas])]; for (const [id, u, v, g] of cosas) E.cosas.push({ n: E.sig++, id, u, v, g, e: 0 });
+    S.obra = E; S.nivel = 20; S.monedas = 5000; S.diamantes = 200; S.vivo = null; vivo().sigue = Date.now() + 9e9; OBRA.prueba.rehacer(); document.querySelectorAll('.logro').forEach(x => x.remove()); $('panel').classList.remove('ver');
+    $('app').classList.add('cafe'); dibujar(); OBRA.centrar(); }"""
+
+
+def p_bano(b, url):
+    """Los baños (v3.68): el baño listo se pone entero y cobra una vez, cuenta para las tareas, se ensucia, se limpia frotando y paga; los
+    clientes lo usan; quien lo limpia por ti cuesta diamantes con dos toques, y vendido deja de contar."""
+    for aparato in (TELEFONO, IPAD):
+        c, pg = abrir(b, url, aparato); pg.evaluate(CERRAR); pg.evaluate(ARMA, SALON)
+        pg.evaluate("() => { S.tarea = TAREAS.findIndex(t => t.pide.banos); OBRA.entrar('muebles'); }"); pg.wait_for_timeout(500)   # la tarea del baño abre en su categoría
+        pg.click('#obraPanel [data-mu="bano_listo"]'); pg.wait_for_timeout(300)
+        x, y = pg.evaluate("() => { const [x, y] = OBRA.prueba.casillaEn(13, 18), r = $('cafe').querySelector('canvas').getBoundingClientRect(), f = r.width / $('cafe').querySelector('canvas').offsetWidth; return [r.left + x * f, r.top + y * f]; }")
+        pg.touchscreen.tap(x, y); pg.wait_for_timeout(250); pg.screenshot(path=str(CAPTURAS / f'bano_mano_{"ipad" if aparato is IPAD else "tel"}.png'))
+        pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(700)
+        r = pg.evaluate("() => [S.monedas, OBRA.cuanto('banos'), OBRA.cuanto('inodoro'), OBRA.cuanto('lavamanos'), S.obra.cosas.filter(k => k.id === 'bano_listo').length]")
+        assert r == [5000 - 720, 1, 1, 1, 0], r
+        pg.evaluate("OBRA.salir()"); pg.wait_for_timeout(500)
+        # Se ensucia: sale su burbuja; tocarla abre la ventana y frotando se limpia
+        pg.evaluate("() => { vivo().limpio = Date.now() - (BANO.horas + 1) * 3600e3; OBRA.pedir(); }"); pg.wait_for_selector('#pedidosCafe [data-k="bano"]')
+        antes = pg.evaluate("[S.monedas, S.res.n]"); pg.evaluate("document.querySelector('#pedidosCafe [data-k=\"bano\"]').click()"); pg.wait_for_function("() => mugre && mugre.total > 100"); pg.wait_for_timeout(400)
+        assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight + 1"), 'la ventana del baño no cabe'
+        bb = pg.locator('.bnEsc').bounding_box(); pg.mouse.move(bb['x'] + 5, bb['y'] + 5); pg.mouse.down(); medio = None
+        pasos = 15
+        for k in range(pasos):
+            y = bb['y'] + bb['height'] * (k + .5) / pasos
+            for j in range(7):
+                pg.mouse.move(bb['x'] + bb['width'] * (j / 6 if k % 2 == 0 else 1 - j / 6), y)
+            if k == 6: medio = pg.evaluate("[mugre.queda.size / mugre.total, document.querySelector('.bnPie .barraR b').textContent]"); pg.screenshot(path=str(CAPTURAS / f'bano_frota_{"ipad" if aparato is IPAD else "tel"}.png'))
+            if pg.evaluate("!mugre"): break
+        pg.mouse.up(); pg.wait_for_timeout(1500); pg.screenshot(path=str(CAPTURAS / f'bano_limpio_{"ipad" if aparato is IPAD else "tel"}.png'))
+        assert .2 < medio[0] < .8, medio
+        r = pg.evaluate("[S.monedas, vivo().limpiezas, estadoBano()]"); assert r == [antes[0] + 40, 1, 'limpio'], (antes, r)
+        # Alguien lo limpia por ti: el primer toque avisa, el segundo cobra
+        r = pg.evaluate("() => { const b = document.querySelector('.bnAyudante'), d = S.diamantes; b.click(); const uno = d - S.diamantes; b.click(); return [uno, d - S.diamantes, vivo().ayuda > Date.now() + 2 * 864e5]; }"); assert r == [0, 5, True], r
+        pg.evaluate("() => { $('panel').classList.remove('ver'); vivo().limpio = Date.now() - (BANO.horas + 1) * 3600e3; OBRA.pedir(); }"); assert pg.evaluate("estadoBano()") == 'cobrar'
+        pg.wait_for_selector('#pedidosCafe [data-k="bano"]'); pg.evaluate("document.querySelector('#pedidosCafe [data-k=\"bano\"]').click()"); assert pg.evaluate("[vivo().limpiezas, estadoBano(), $('panel').classList.contains('ver')]") == [2, 'limpio', False]
+        # Los clientes lo usan: uno se levanta, el baño dice «Ocupado» y vuelve
+        r = pg.evaluate("""async () => { const real = Date.now, c = BANO.cada * 1000, k = Math.floor(real() / c) + 2, n = async t => { Date.now = () => t; OBRA.pedir(); for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame); const r = [OBRA.caras().length, !!document.querySelector('#pedidosCafe .ocupado')]; Date.now = real; return r; };
+            const q = id => CLIENTES.findIndex(x => x.id === id); S.pedidos = ['laura', 'christian', 'mary'].map(id => ({ items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q(id) }));   // tres sentados seguros
+            vivo().limpio = real() + 9e6; return [await n(k * c + 500), await n(k * c + BANO.dura * 1000 + 900)]; }""")
+        assert r[0][1] and not r[1][1] and r[0][0] < r[1][0], r
+        # Vendido el inodoro deja de ser baño y devuelve lo que costó; la partida guardada abre igual
+        r = pg.evaluate("() => { const m = S.monedas, k = S.obra.cosas.find(x => x.id === 'inodoro'); OBRA.prueba.vender(k.n); OBRA.prueba.rehacer(); return [S.monedas - m, OBRA.cuanto('banos'), estadoBano()]; }"); assert r == [350, 0, ''], r
+        assert not pg.errores, pg.errores
+        c.close()
+
+
+def p_cafe_viva(b, url):
+    """La cafetería viva (v3.68): cada imprevisto se atiende y paga una vez, las estrellas piden, pagan y agrandan la caja, y un mueble con
+    candado de nivel se abre con diamantes al segundo toque."""
+    c, pg = abrir(b, url); pg.evaluate(CERRAR); pg.evaluate(ARMA, SALON); pg.wait_for_timeout(500)
+    toca = "document.querySelector('#pedidosCafe [data-k=\"suceso\"]').click()"; hay = '#pedidosCafe [data-k="suceso"]'
+    # No sale sin nivel o sin sillas, ni antes de su hora; a su hora sale uno solo
+    assert pg.evaluate("() => { SUCESOS.desde = 4; vidaCafe(); const a = !!vivo().suc; vivo().sigue = 0; S.nivel = 3; vidaCafe(); const b = !!vivo().suc; S.nivel = 20; vidaCafe(); const c = !!vivo().suc; vivo().suc = null; vivo().sigue = Date.now() + 9e9; return [a, b, c]; }") == [False, False, True]
+    for t in ('derrame', 'camioneta', 'foto', 'bolso'):
+        m = pg.evaluate("[S.monedas, vivo().sucesos, S.regalos.length]"); pg.evaluate("t => nuevoSuceso(t)", t); pg.wait_for_selector(hay, timeout=9000); pg.wait_for_timeout(500)
+        assert pg.evaluate("$('modoBtn').classList.contains('alerta')"), t; pg.screenshot(path=str(CAPTURAS / f'viva_{t}.png'))
+        pg.evaluate(toca)
+        if t == 'derrame':
+            for _ in range(2): pg.wait_for_timeout(250); pg.evaluate(toca)
+        if t == 'foto': pg.wait_for_timeout(1100); pg.screenshot(path=str(CAPTURAS / 'viva_foto_sale.png')); pg.evaluate("document.querySelector('.fotoCafe').click()")
+        if t == 'bolso':
+            pg.wait_for_timeout(500); pg.screenshot(path=str(CAPTURAS / 'viva_bolso_abre.png')); otro = pg.evaluate("[...document.querySelectorAll('.bsCarta')].map(x => x.dataset.bolso).find(x => x !== vivo().suc.id)")
+            pg.click(f'[data-bolso="{otro}"]'); assert pg.evaluate("vivo().sucesos") == m[1], 'pagó con la persona equivocada'; pg.evaluate("document.querySelector(`[data-bolso=\"${vivo().suc.id}\"]`).click()")
+        pg.wait_for_function("n => vivo().sucesos === n", arg=m[1] + 1, timeout=6000); pg.wait_for_timeout(900)
+        r = pg.evaluate("[S.monedas, vivo().suc, S.regalos.length, vivo().sigue > Date.now() + 1.9 * 3600e3]")
+        assert r[1] is None and r[3] and (r[2] == m[2] + 1 if t == 'camioneta' else r[0] > m[0]), (t, m, r); pg.evaluate(CERRAR)
+    # Estrellas: con lo que pide, se gana una vez, da sus diamantes y la caja guarda más
+    r = pg.evaluate("() => { const d = S.diamantes; abrirEstrellas(); const antes = [!!document.querySelector('[data-estrella]'), bonoCaja()]; ESTRELLAS.niveles[0].pide = { asientos: 4 }; vidaCafe(); abrirEstrellas(); const b = document.querySelector('[data-estrella]'); b.click(); b.click(); return [...antes, S.diamantes - d, vivo().estrellas, bonoCaja()]; }")
+    assert r == [False, 1, 5, 1, 1.1], r; pg.wait_for_timeout(900); pg.screenshot(path=str(CAPTURAS / 'viva_estrellas.png'))
+    # Abrir ya: dos toques seguidos
+    r = pg.evaluate("""() => { $('panel').classList.remove('ver'); S.nivel = 17; const id = Object.keys(NIVEL_MUEBLE).find(x => NIVEL_MUEBLE[x] > 17), n = ABRIR_YA(NIVEL_MUEBLE[id] - 17), d = S.diamantes, cat = CATEGORIAS.find(x => x.ids && x.ids.includes(id)); OBRA.entrar('muebles');
+        const atras = document.querySelector('#obraPanel .volver'); if (atras) atras.click(); document.querySelector(`#obraPanel [data-cat="${cat.id}"]`).click(); const t = () => document.querySelector(`#obraPanel [data-mu="${id}"]`).click(); t(); const a = d - S.diamantes; t(); return [a, d - S.diamantes === n, S.abiertos, id]; }""")
+    assert r[0] == 0 and r[1] and r[2] == [r[3]], r
     assert not pg.errores, pg.errores
     c.close()
 
@@ -2247,6 +2328,8 @@ PRUEBAS = [
     ('Caja registradora que se levanta y gira, sillas junto a la mesa y carteles en el medio', p_muebles_ajuste),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('La guía de la primera vez: Majo enseña a unir, servir y poner el primer mueble', p_guia),
+    ('Los baños: poner, usar, ensuciar, limpiar frotando y ayudante', p_bano),
+    ('La cafetería viva: imprevistos, estrellas y abrir ya un mueble', p_cafe_viva),
     ('¡Ya casi!, «Tenerlo ya» con diamantes y qué hacer sin energía', p_ya_casi),
     ('Avisos bonitos: los premios vuelan, el cliente da las gracias y la nube no avisa al abrir', p_avisos),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),

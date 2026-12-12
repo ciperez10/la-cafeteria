@@ -52,7 +52,8 @@ const caritaT = () => pic('icono_carita', '😊', 'enTexto');
 const ICONOS = { martillo: '🔨', mano: '✋', ladrillos: '🧱', sofa: '🛋️', escoba: '🧹', encanto: '✨', silla: '🪑', deshacer: '↶', poner: '✓',
   girar: '↻', paleta: '🎨', papelera: '🗑️', cartel: '🏷️', gota: '💧', bolso: '🎒', libro: '📖', llave: '🔑', copa: '🏆', llamita: '🔥',
   ticket: '🎟️', prisa: '⏰', reloj_arena: '⏳', cronometro: '⏱️', candado: '🔒', abierto: '🔓', nube: '☁️', lapiz: '✏️', sonido: '🔊',
-  mudo: '🔇', confeti: '🎉', musica: '🎵', vibrar: '📳', copiar: '📋', dormir: '💤', tarea_lista: '✅' };
+  mudo: '🔇', confeti: '🎉', musica: '🎵', vibrar: '📳', copiar: '📋', dormir: '💤', tarea_lista: '✅',
+  esponja: '🧽', trapeador: '🧹', camara: '📷', entrega: '📦', estrella: '⭐' };   // v3.68
 const icono = (n, cls = '') => pic('icono_' + n, ICONOS[n], cls);
 const iconoT = n => icono(n, 'enTexto');
 function datos(o) {
@@ -120,6 +121,7 @@ const SON = {
   burbuja: () => nota(600 + Math.random() * 500, { f2: 1500 + Math.random() * 500, d: .06, vol: .05 }),
   mimo: (k = 0) => { const s = Math.pow(2, Math.min(k, 12) / 12); nota(660 * s, { f2: 880 * s, d: .1, vol: .05 }); },
   sacude: () => { for (let k = 0; k < 7; k++) ruido({ d: .045, vol: .05, f: 2800 + k * 150, q: .7, ret: k * .06 }); },
+  foto: () => { ruido({ d: .03, vol: .12, f: 3200, q: .8 }); ruido({ d: .05, vol: .1, f: 1800, q: .8, ret: .09 }); },
   boing: () => { nota(180, { f2: 540, d: .16, tipo: 'triangle', vol: .1 }); nota(540, { f2: 360, d: .1, tipo: 'triangle', vol: .05, ret: .15 }); },
 };
 // El iPhone solo deja sonar después de que ella toca la pantalla

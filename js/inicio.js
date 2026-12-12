@@ -3,7 +3,7 @@
 // los fondos de css/ y lo que ya está en pantalla
 function archivosDelJuego() {
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|cartel_|arte_|tamagotchi$|icono_|grama$|mar$|arena$|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa)_)/.test(id)), ...OBRA.fotosPuestas(),
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|cartel_|arte_|tamagotchi$|icono_|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|letrero_e\d)_)/.test(id)), ...OBRA.fotosPuestas(),
     'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
   const css = [];
   for (const h of document.styleSheets) {
@@ -25,7 +25,8 @@ const LUEGO = [];
 function esLuego(u) {
   const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
   return /_anim$/.test(id) && !/^perro_/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
-    || !S.mascota && /^(perro|croquetas)_|^fondo_cuarto/.test(id) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^(cartel|arte)_/.test(id) && nv <= 3;
+    || !S.mascota && /^(perro|croquetas)_|^fondo_cuarto/.test(id) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^(cartel|arte)_/.test(id) && nv <= 3
+    || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso|letrero_e)/.test(id) && nv <= SUCESOS.desde;
 }
 // Los que ya tiene guardados este aparato (la copia de sw.js)
 const guardados = async () => { try { return navigator.serviceWorker?.controller ? new Set((await (await caches.open('cafeteria2')).keys()).map(r => r.url.split('?')[0])) : new Set(); } catch (e) { return new Set(); } };
@@ -120,6 +121,7 @@ if (document.fonts) document.fonts.ready.then(medir);
 setInterval(() => {
   const antes = S.energia; dibujarBarra(); if (S.energia !== antes) guardar();
   revisarPrisa();
+  vidaCafe();   // los imprevistos y las estrellas (js/vivo.js)
   if (enCafe()) OBRA.caja();   // las monedas que va juntando la cafetería y los clientes que van y vienen
   if (!$('carga') && !arr && !cambiando && !$('app').classList.contains('obra') && S.racha && S.racha.dia !== claveDia()) revisarRacha();   // pasó la medianoche jugando (v3.61)
   ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)

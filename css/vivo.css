@@ -1,0 +1,69 @@
+/* La Cafetería · la cafetería viva (v3.68, js/vivo.js): burbujas del mundo, la ventana del baño, el bolso, la foto y las estrellas. */
+/* Burbujas del baño, los imprevistos y el letrero (viven con las de los pedidos, en #pedidosCafe) */
+#pedidosCafe .vivoB .globo{padding:4px 5px;border-radius:12px}
+#pedidosCafe .vivoB .pic{width:26px;height:26px;font-size:21px}
+#pedidosCafe .vivoB .excl{position:absolute;right:-6px;top:-6px;width:14px;height:14px;border-radius:50%;background:var(--ui-globito) center/100% 100%;color:#fff;font:800 10px/14px sans-serif;text-align:center}
+#pedidosCafe .vivoB.avisa .globo{animation:cajaSalta 1.8s ease-in-out infinite}
+#pedidosCafe .ocupado .globo{padding:3px 8px 3px 7px;gap:4px;align-items:center}
+#pedidosCafe .ocupado .globo::before{content:'';width:7px;height:7px;border-radius:50%;background:#e8604c}
+#pedidosCafe .ocupado b{font-size:10px;line-height:1.1;font-weight:700;color:var(--tinta)}
+html.tableta #pedidosCafe .vivoB .pic{width:32px;height:32px;font-size:26px}
+/* El trapeador que pasa al tocar un derrame */
+.trapeo{position:fixed;z-index:60;width:0;height:0;pointer-events:none}
+.trapeo .pic{position:absolute;width:96px;height:96px;font-size:76px;translate:-50% -90%;transform-origin:50% 0}
+/* El baño: la escena limpia, encima la mugre (un lienzo que el dedo borra) y la esponja que sigue al dedo */
+.bnEsc{position:relative;width:min(100%,calc((100dvh - 330px)*.9));aspect-ratio:9/10;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 0 0 4px #fff,0 0 0 6px #e7c793;background:#8fd3cd;touch-action:none;-webkit-user-select:none;user-select:none}
+.bnEsc>.pic{position:absolute;inset:0;width:100%;height:100%;font-size:140px}
+.bnEsc>.pic img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.bnEsc canvas{position:absolute;inset:0;width:100%;height:100%}
+.bnEsponja{position:absolute;z-index:3;width:24%;aspect-ratio:1;translate:-50% -50%;scale:.6;opacity:0;pointer-events:none;transition:opacity .15s,scale .2s cubic-bezier(.3,1.6,.5,1)}
+.bnEsponja.ver{opacity:1;scale:1}
+.bnEsponja .pic{width:100%;height:100%;font-size:60px}
+.bnBrillo{position:absolute;z-index:2;top:-10%;bottom:-10%;left:-45%;width:34%;background:linear-gradient(90deg,#fff0,#ffffffb0,#fff0);transform:skewX(-16deg);opacity:0;pointer-events:none}
+.banoV.brilla .bnBrillo{animation:bnPasa .9s .15s ease-in-out 2}
+@keyframes bnPasa{0%{opacity:1;transform:translateX(0) skewX(-16deg)}100%{opacity:1;transform:translateX(560%) skewX(-16deg)}}
+.bnPie{min-height:92px;margin-top:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+#panel .bnPie .barraR{flex:0 0 auto;width:100%;margin:0;--hR:30px}
+html.tableta #panel .caja.banoV{max-width:560px}
+html.tableta #panel .caja.bolsoV,html.tableta #panel .caja.estrellasV{max-width:500px}
+.bnPie p{margin:0;font-size:17px;font-weight:600;color:#5a2e17}
+.bnAyuda .pic{width:26px;height:26px;vertical-align:-7px;font-size:20px}
+#panel .bnAyudante{display:flex;align-items:center;gap:12px;padding:7px 14px 7px 10px;border:0;border-radius:18px;background:var(--g-morado);color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1.15;text-align:left;box-shadow:0 3px 0 #0003;cursor:pointer}
+#panel .bnAyudante span{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+#panel .bnAyudante span .pic{grid-row:1/4;width:38px;height:38px;font-size:30px}
+#panel .bnAyudante br{display:none}
+#panel .bnAyudante small{font-size:13px;font-weight:600;opacity:.92}
+#panel .bnAyudante>b{display:flex;align-items:center;gap:4px;font-size:21px}
+#panel .bnAyudante>b .pic{width:26px;height:26px;font-size:20px}
+#panel .bnAyudante.seguro{background:var(--g-verde)}
+/* El bolso: la nota y las tres personas con lo que pidieron */
+.bsNota{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:10px 14px;border-radius:18px;background:#fff;box-shadow:0 2px 0 #ecd6b8}
+.bsNota p{margin:0;text-align:left;font-size:16px;line-height:1.3;color:#5a2e17}
+.bsBolso .pic{width:74px;height:74px;font-size:58px}
+.bsCartas{display:flex;justify-content:center;gap:8px}
+#panel .bsCarta{flex:0 1 calc(33.4% - 6px);min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border:0;border-radius:18px;background:#fffaf2;box-shadow:inset 0 0 0 2px #f3e1c7,0 3px 0 #ecd6b8;font-family:inherit;color:#5a2e17;cursor:pointer;transition:opacity .2s}
+.bsCara{width:78%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(#fff,#cfeffb)}
+.bsCara .pic{width:100%;height:100%;font-size:50px}
+.bsCara .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.bsCarta b{font-size:16px;white-space:nowrap}
+.bsPide{display:flex;justify-content:center;width:100%;min-height:34px}
+.bsPide .pic{width:33%;max-width:40px;aspect-ratio:1;font-size:24px}
+#panel .bsCarta.no{opacity:.55}#panel .bsCarta.si{box-shadow:inset 0 0 0 3px #5cc24a,0 3px 0 #9ad08a;background:#ebf9e4}
+/* La foto: el destello y la polaroid con el pedacito de verdad del salón */
+.fotoCafe{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#1b2b3880}
+.fotoCafe .flash{position:absolute;inset:0;background:#fff;opacity:0}
+.polaroid{position:relative;width:min(64vw,300px);padding:12px 12px 14px;background:#fffdf8;border-radius:6px;rotate:3deg;box-shadow:0 14px 34px #0007;text-align:center;color:#5a2e17;font-family:inherit}
+.polaroid canvas{display:block;width:100%;border-radius:3px;background:#cfe9d6}
+.polaroid b{display:block;margin-top:9px;font-size:21px;line-height:1.1}
+.polaroid small{font-size:13px;font-weight:600;opacity:.75}
+/* Estrellas */
+.esFila{display:flex;justify-content:center;gap:2px;margin:0 0 10px}
+.esFila>span{width:19%;max-width:74px;aspect-ratio:1;opacity:.28;filter:grayscale(1)}
+.esFila>span.sigue{opacity:.5}
+.esFila>span.si{opacity:1;filter:none}
+.esFila>span.si .pic{animation:esLate 2.6s calc(var(--k)*.16s) ease-in-out infinite}
+@keyframes esLate{0%,70%,100%{transform:none}80%{transform:scale(1.1) rotate(-6deg)}90%{transform:scale(1) rotate(3deg)}}
+.esFila .pic{width:100%;height:100%;font-size:50px}
+.esPremio{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:12px;font-size:18px;font-weight:600;color:#5a2e17}
+.esPremio b{font-size:24px}.esPremio .pic{width:32px;height:32px;font-size:24px}
+@media (prefers-reduced-motion:reduce){#pedidosCafe .vivoB.avisa .globo,.esFila>span.si .pic,.banoV.brilla .bnBrillo{animation:none}}

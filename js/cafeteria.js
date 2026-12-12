@@ -47,7 +47,7 @@ const OBRA = (() => {
 
   // ---------- Lo construido (E = S.obra) y lo que se calcula de ahí ----------
   let E = null, hecho = null;   // hecho: el S.obra con el que se calculó todo lo de abajo (si S cambia, por la nube o al empezar de cero, se recalcula)
-  let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null, altas = [], cuartos = new Map(), formaCuarto = [], cajaLuz = null, verCuartos = 0;
+  let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null, altas = [], cuartos = new Map(), formaCuarto = [], cajaLuz = null, verCuartos = 0, banos = [];
   const pila = [];   // para deshacer: { obra (texto), gasto (monedas) }
   let foto = null, avisada = -1, dijoQuitar = false, dijoPuerta = false;
   function al() { if (S && S.obra !== hecho) { pila.length = 0; foto = null; sel = fant = abre = arrastre = null; rehacer(); } }
@@ -75,7 +75,8 @@ const OBRA = (() => {
   // Se recuerda en el aparato (localStorage 'cafeteria_paredes', como el sonido). Las que no están construidas (miniaturas, vista previa) van con cortada()
   const VISTAS_P = ['arriba', 'recorte', 'abajo'], NOMBRE_VISTA = { arriba: 'Paredes arriba', recorte: 'Paredes recortadas', abajo: 'Paredes abajo' };
   let vistaP = (() => { try { const v = localStorage.getItem('cafeteria_paredes'); return VISTAS_P.includes(v) ? v : 'recorte'; } catch (e) { return 'recorte'; } })();
-  const bajita = clave => !E.paredes[clave] ? cortada(clave) : vistaP === 'abajo' || (vistaP === 'recorte' && cortada(clave));
+  const kitBajas = new Set();   // las de adelante del baño que se está poniendo: bajitas, para ver adentro (v3.68)
+  const bajita = clave => kitBajas.has(clave) || (!E.paredes[clave] ? cortada(clave) : vistaP === 'abajo' || (vistaP === 'recorte' && cortada(clave)));
   const ordenPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? +a + .5 + +b : +a + +b + .5; };   // orden de dibujo
   // ¿Lo tapa una pared alta que se dibuja delante? (por ejemplo, por fuera del cuarto, detrás de la pared del fondo)
   function tapada(u, v, h, orden) { const [x, y] = P(u, v, h); return altas.some(w => w.k > orden && dentro(w.pol, x, y)); }
@@ -124,6 +125,7 @@ const OBRA = (() => {
       }
       formaCuarto.push(forma);
     }
+    banos = hallarBanos();
     // Lo que ocupan los cuartos en el mundo (del piso hasta un poco más arriba del techo, por lo alto que hay adentro): la luz de adentro va ahí
     cajaLuz = null; verCuartos++;
     for (const k0 of interior) {
@@ -138,10 +140,66 @@ const OBRA = (() => {
     majo = lugarMajo();
     if (perro && !libreP(perro.u, perro.v)) perro = null;   // el perrito: si donde estaba ya no se puede, vuelve junto a Majo
   }
+  // v3.68: los baños: un cuarto cerrado y chiquito (BANO.max casillas) con inodoro, lavamanos y una puerta
+  function hallarBanos() {
+    const r = [];
+    for (const k of E.cosas) {
+      const q = k.id === 'inodoro' && cuartos.get(k.u + ',' + k.v); if (q == null || q === false || r.some(b => b.q === q)) continue;
+      const cs = [...cuartos].filter(x => x[1] === q).map(x => x[0].split(',').map(Number)), es = ([a, b]) => cuartos.get(a + ',' + b) === q;
+      if (cs.length > BANO.max || !E.cosas.some(x => x.id === 'lavamanos' && es([x.u, x.v])) || !Object.keys(E.paredes).some(w => esPuerta(E.paredes[w].a) && ladosPared(w).some(es))) continue;
+      const vacia = cs.filter(([a, b]) => !(ocup[a + ',' + b] || {}).normal), medio = i => cs.reduce((s, x) => s + x[i], 0) / cs.length + .5;
+      r.push({ q, u: medio(0), v: medio(1), libre: vacia[0] || cs[0] });
+    }
+    return r;
+  }
+  const enBano = (u, v) => banos.some(b => b.q === cuartos.get(u + ',' + v));   // ahí no se para nadie
+  // El baño listo (v3.68): de 2 × 2, con la puerta hacia donde mira. Qué piso, paredes y muebles lleva puesto en u,v
+  const deFrente = (k, u, v) => { const [a, b, x] = k.split(','); return x === 'a' ? +b > v : +a > u; };
+  function planKit(u, v, g, e) {
+    const [pared, piso, e1, e2] = BANO.tonos[e || 0], paredes = {}, cosa = (id, a, b, e) => ({ id, u: u + a, v: v + b, g, e });
+    for (const i of [0, 1]) for (const k of [`${u + i},${v},a`, `${u + i},${v + 2},a`, `${u},${v + i},b`, `${u + 2},${v + i},b`]) paredes[k] = { c: pared };
+    const puerta = [`${u + 1},${v + 2},a`, `${u + 2},${v + 1},b`, `${u},${v},a`, `${u},${v},b`][g]; paredes[puerta].a = 'puerta';
+    // Las que ya estaban se quedan con su ventana; las de atrás se pintan como el baño (se ve su cara de adentro) y las de adelante no (se ve la de afuera)
+    for (const [k, w] of Object.entries(paredes)) { const hay = E.paredes[k]; if (hay) paredes[k] = { ...hay, ...(deFrente(k, u, v) ? {} : { c: pared }), ...(w.a && !hay.a ? { a: w.a } : {}) }; }
+    const [a, b] = [[[0, 0], [1, 0]], [[0, 0], [0, 1]], [[1, 1], [0, 1]], [[1, 1], [1, 0]]][g];
+    return { paredes, puerta, pisos: celdas('bano_listo', u, v, 0), piso, cosas: [cosa('inodoro', ...a, e1), cosa('lavamanos', ...b, e2)] };
+  }
+  function cabeKit(u, v, g) {
+    const p = planKit(u, v, g, 0);
+    for (const [a, b] of p.pisos) {
+      if (!mia(a, b)) return 'Ese terreno todavía no es tuyo';
+      const o = ocup[a + ',' + b] || {}; if (o.normal || o.piso || o.techo || cosaPerroEn(a, b)) return 'Ahí no cabe: hay un mueble';
+    }
+    if (E.paredes[`${u + 1},${v},b`] || E.paredes[`${u + 1},${v + 1},b`] || E.paredes[`${u},${v + 1},a`] || E.paredes[`${u + 1},${v + 1},a`]) return 'Hay una pared en medio';
+    for (const k of Object.keys(p.paredes)) {
+      const w = E.paredes[k], llega = k === p.puerta;
+      if (!w) { if (paredCruzaMueble(k)) return 'Ahí no cabe: hay un mueble'; continue; }
+      if (esPuerta(w.a) && !llega) return 'Taparía una puerta';
+      if (llega && w.a && !esPuerta(w.a)) return 'La puerta cae en una ventana';
+      if (llega && !w.a && colgado(k)) return 'Primero quita lo que está colgado ahí';
+    }
+    return '';
+  }
+  function ponerKit({ u, v, g, e }) {
+    const p = planKit(u, v, g, e);
+    for (const q of p.pisos) E.pisos[q.join()] = p.piso;
+    Object.assign(E.paredes, p.paredes);
+    for (const x of p.cosas) { E.cosas.push({ n: E.sig++, ...x, p: MUEBLES[x.id].precio }); sumarLogro('muebles'); }
+  }
+  function dKit({ u, v, g, e }) {   // en la mano (o en su tarjeta): piso, paredes de atrás, muebles y las de adelante bajitas
+    const p = planKit(u, v, g, e), delante = k => deFrente(k, u, v);
+    for (const q of p.pisos) dPiso(...q, p.piso);
+    const ps = Object.entries(p.paredes); for (const [k] of ps) if (delante(k)) kitBajas.add(k);
+    try {
+      ps.filter(([k]) => !delante(k)).forEach(([k, w]) => dPared(k, w));
+      p.cosas.sort((a, b) => a.u + a.v - b.u - b.v).forEach(x => dFoto({ ...x, du: 1, dv: 1, h0: 0 }));
+      ps.filter(([k]) => delante(k)).sort((a, b) => ordenPared(a[0]) - ordenPared(b[0])).forEach(([k, w]) => dPared(k, w));
+    } finally { kitBajas.clear(); }
+  }
   // Majo se para detrás del mostrador; si detrás no se puede (pared, otro mueble o terreno que no es tuyo), a un lado del mostrador.
   // Si no hay mostrador, en el cuartico. Nunca donde una pared la tape
   function lugarMajo() {
-    const libre = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !tapada(u + .5, v + .5, 1.2, u + v + 1.01);
+    const libre = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !enBano(u, v) && !tapada(u + .5, v + .5, 1.2, u + v + 1.01);
     const junto = (a, b, du, dv) => libre(a + du, b + dv) && !paredEntre(a, b, a + du, b + dv) ? [a + du, b + dv] : null;
     const barras = E.cosas.filter(k => k.id === 'mostrador');
     for (const k of barras) {   // detrás
@@ -163,7 +221,8 @@ const OBRA = (() => {
     const ps = Object.values(E.paredes);
     return { mesas: E.cosas.filter(k => MUEBLES[k.id].mesa).length, asientos: asientos.length, encanto,
       pintada: ps.filter(w => w.c && w.c !== 'crema').length, ventanas: ps.filter(w => w.a === 'ventana').length,
-      piso: Object.keys(E.pisos).length, terrenos: E.parcelas.length }[clave] || 0;
+      piso: Object.keys(E.pisos).length, terrenos: E.parcelas.length,
+      banos: banos.length, limpiezas: vivo().limpiezas, sucesos: vivo().sucesos, estrellas: vivo().estrellas }[clave] || 0;   // v3.68
   }
 
   // ---------- Dibujo ----------
@@ -416,7 +475,7 @@ const OBRA = (() => {
     const libres = asientos.slice().sort((a, b) => (a.g > 1) - (b.g > 1) || a.n - b.n);   // v3.64: primero las sillas donde se les ve la cara
     for (const { k, id } of fila) {
       const i = SENTADOS.findIndex(x => x.id === id), s = i < 0 ? null : libres.shift();
-      if (s) { const [au, av] = acercaSilla(s); sillas.set(s.n, i + 1); globos.push({ k, u: s.u + .5 + au, v: s.v + .55 + av, h: 1.5, cuello: 1 }); continue; }   // (la silla se dibuja más cerca de su mesa)
+      if (s) { const [au, av] = acercaSilla(s); sillas.set(s.n, i + 1); globos.push({ k, n: s.n, u: s.u + .5 + au, v: s.v + .55 + av, h: 1.5, cuello: 1 }); continue; }   // (la silla se dibuja más cerca de su mesa)
       const x = DE_PIE.find(x => x.id === id); if (x) pie.push([x, k]);
     }
     const enc = encargado(), usados = new Set(ids);   // la encargada tampoco se sienta (si es Majo, tampoco llega Majo clienta); nadie en dos sillas
@@ -425,17 +484,28 @@ const OBRA = (() => {
       const q = quienSienta(k, t), id = q && SENTADOS[q - 1].id, va = q && !usados.has(id) && id !== enc;
       sillas.set(k.n, va ? q : 0); if (va) usados.add(id);
     }
+    const ocupado = alBano(t, sillas, globos);   // v3.68: uno se levantó al baño
     const sitios = frenteMostrador(pie.length);
     sitios.forEach(([u, v], i) => globos.push({ k: pie[i][1], u: u + .5, v: v + .5, h: 1.82 * (pie[i][0].grande || 1), cuello: 1.22 }));   // el globo sube con el que es más grande (v3.12)
     // caras: la cabeza de cada persona, para que las burbujas no las tapen (ve: si mira para acá)
-    const caras = asientos.filter(s => sillas.get(s.n)).map(s => { const [au, av] = acercaSilla(s); return { u: s.u + .5 + au, v: s.v + .55 + av, h: 1.46, cuello: 1, ve: s.g < 2 }; });
-    for (const [u, v] of majo ? [...sitios, majo] : sitios) caras.push({ u: u + .5, v: v + .5, h: 1.75, cuello: 1.22, ve: true });
-    return { sillas, pie: sitios.map((p, i) => [pie[i][0], ...p]), globos, caras };
+    const caras = asientos.filter(s => sillas.get(s.n)).map(s => { const [au, av] = acercaSilla(s); return { u: s.u + .5 + au, v: s.v + .55 + av, h: 1.46, cuello: 1, ve: s.g < 2, id: SENTADOS[sillas.get(s.n) - 1].id }; });
+    (majo ? [...sitios, majo] : sitios).forEach(([u, v], i) => caras.push({ u: u + .5, v: v + .5, h: 1.75, cuello: 1.22, ve: true, id: i < sitios.length ? pie[i][0].id : encargado() }));
+    return { sillas, pie: sitios.map((p, i) => [pie[i][0], ...p]), globos, caras, ocupado };
+  }
+  // Cada BANO.cada segundos alguien que está sentado va al baño y vuelve (mejor uno que no esté en la fila: el que sí, se lleva su burbuja un ratico)
+  let ida = { k: 0, n: 0 };
+  function alBano(t, sillas, globos) {
+    if (!banos.length || estadoBano() === 'sucio') return false;
+    const c = BANO.cada * 1000, k = Math.floor(t / c), va = t - k * c;
+    if (ida.k !== k) { const s = asientos.filter(a => sillas.get(a.n)), otros = s.filter(a => !globos.some(g => g.n === a.n)), l = otros.length ? otros : s; ida = { k, n: l.length > 1 && va < 2000 ? l[k % l.length].n : 0 }; }
+    if (!ida.n || va > BANO.dura * 1000 || !sillas.get(ida.n)) return false;
+    sillas.set(ida.n, 0); const g = globos.findIndex(x => x.n === ida.n); if (g >= 0) globos.splice(g, 1);
+    return true;
   }
   // Casillas libres frente a los mostradores (del lado de los clientes; si no caben, una fila más atrás)
   function frenteMostrador(n) {
     const r = [], usado = new Set(majo ? [majo.join()] : []), barras = E.cosas.filter(k => k.id === 'mostrador');
-    const libre = (a, b) => mia(a, b) && !(ocup[a + ',' + b] || {}).normal && !usado.has(a + ',' + b) && !tapada(a + .5, b + .5, 1.2, a + b + 1.01);
+    const libre = (a, b) => mia(a, b) && !(ocup[a + ',' + b] || {}).normal && !enBano(a, b) && !usado.has(a + ',' + b) && !tapada(a + .5, b + .5, 1.2, a + b + 1.01);
     for (const paso of [1, 2]) for (const k of barras) {
       const [fu, fv] = FRENTE[k.g];
       for (const [a, b] of celdas(k.id, k.u, k.v, k.g)) {
@@ -472,7 +542,7 @@ const OBRA = (() => {
     return alfaGenteEn(t);
   }
   let firmaSillas = '';
-  const firmaDe = t => { const q = quienEsta(t); return encargado() + '|' + [...q.sillas].join(';') + '|' + q.pie.map(([s, u, v]) => s.id + u + ',' + v).join(); };
+  const firmaDe = t => { const q = quienEsta(t); return encargado() + q.ocupado + estadoBano() + '|' + [...q.sillas].join(';') + '|' + q.pie.map(([s, u, v]) => s.id + u + ',' + v).join(); };
   // El reloj de inicio.js pregunta cada segundo: si alguien llegó o se fue, se vuelve a pintar
   function revisarSillas() { if (enCafe() && E && firmaDe(Date.now()) !== firmaSillas) pedir(); }
   // ---------- La perrita (v3.13; v3.19 con sus cosas, js/mascota.js): pasea por tus terrenos saltando de una casilla a la de al lado ----------
@@ -483,7 +553,7 @@ const OBRA = (() => {
   // sentarse (viene de caminar a la izquierda; a la derecha va en espejo). Sus cuadros van a la mitad: `escala` los pasa a px de los dibujos
   const CAMINA = { id: 'perro_camina', cols: 8, der: [0, 8], izq: [8, 16], sienta: [16, 39], fps: 12, escala: 1.932, paso: 900 };
   const perroImgs = {};
-  const libreP = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !(majo && majo[0] === u && majo[1] === v);
+  const libreP = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !enBano(u, v) && !(majo && majo[0] === u && majo[1] === v);
   // v3.38 (el dueño: «donde se ponga la cama ahí dormirá»): despierta no se sube a su camita; la camita es solo para dormir
   const cosaPerroEn = (u, v) => Object.entries((S.mascota && S.mascota.cosas) || {}).filter(([, c]) => c && c[0] === u && c[1] === v).map(x => x[0])[0];   // 'camita' o 'platito' (v3.61: no se les pone un mueble encima)
   const enCamita = (u, v) => { const c = (S.mascota.cosas || {}).camita; return !!c && c[0] === u && c[1] === v; };
@@ -662,7 +732,7 @@ const OBRA = (() => {
     return [mejor[0] * d, mejor[1] * d];
   }
   function dibujarCosa(k) {
-    const [du, dv] = huella(k.id, k.g), dib = dFoto, kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
+    const [du, dv] = huella(k.id, k.g), dib = MUEBLES[k.id].kit ? dKit : dFoto, kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
     if (MUEBLES[k.id].asiento) { const [a, b] = acercaSilla(k); kk.u += a; kk.v += b; }
     const t = brota && brota.n === k.n ? (performance.now() - brota.t0) / 420 : 1;
     if (t >= 1) return dib(kk);
@@ -844,12 +914,16 @@ const OBRA = (() => {
   // ---------- El mundo de playa (v2.87, hecho en Blender: taller/muebles_3d/mundo_3d.py) ----------
   // Palmas en la arena y a los lados, cositas de playa, flores silvestres en la grama de afuera (nunca en tus terrenos),
   // gaviotas paradas y volando sobre el mar, mariposas sobre las flores. Medidas en FOTOS (muebles3d.js, «por» = una por color).
-  function dMundo(pieza, color, g, u, v, h, voltear) {
+  function dMundo(pieza, color, g, u, v, h, voltear, esc = 1) {
     const f = FOTOS[pieza]; if (!f) return;
     const im = imgFoto(`m3d_${pieza}_${color}_g${g}`); if (!im) return;
     const [w, hh, ax, ay] = (f.por ? f.por[color] : f.giros)[g], s = FOTO_ESCALA, [x, y] = P(u, v, h || 0);
-    if (!voltear) { c.drawImage(im, x - ax / s, y - ay / s, w / s, hh / s); return; }
+    if (!voltear) { c.drawImage(im, x - ax / s * esc, y - ay / s * esc, w / s * esc, hh / s * esc); return; }
     c.save(); c.translate(x, y); c.scale(-1, 1); c.drawImage(im, -ax / s, -ay / s, w / s, hh / s); c.restore();
+  }
+  function polMundo(pieza, color, u, v) {   // dónde se toca una cosa del mundo: su dibujo y un poquito más (v3.68)
+    const f = FOTOS[pieza]; if (!f) return []; const [w, hh, ax, ay] = (f.por ? f.por[color] : f.giros)[0], s = FOTO_ESCALA, [x, y] = P(u, v), m = 8, x0 = x - ax / s - m, y0 = y - ay / s - m;
+    return [[x0, y0], [x0 + w / s + 2 * m, y0], [x0 + w / s + 2 * m, y0 + hh / s + 2 * m], [x0, y0 + hh / s + 2 * m]];
   }
   const azar = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // siempre el mismo para el mismo n
   const FORMAS_PALMA = ['recta', 'inclinada', 'doble'];
@@ -1155,6 +1229,10 @@ const OBRA = (() => {
       if (x) lista.push({ k: x.u + x.v + .01, o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; dPerro(x, ahora); c.globalAlpha = g0; }, g: { tipo: 'perro', pol: polPerro(x) } });
       cosasPerro(lista, ahora, ag);
     }
+    for (const x of cosasVivas(ahora, !!herr)) {   // v3.68: el letrero, la camioneta, lo derramado… (js/vivo.js)
+      if (x.mueve) funde = true;
+      lista.push({ k: x.u + x.v + (x.k || 0), o: 1, mundo: x.mundo, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => dMundo(x.pieza, x.color, 0, x.u, x.v, 0, false, x.esc), g: x.toca && { tipo: 'vivo', ref: x.toca, pol: polMundo(x.pieza, x.color, x.u, x.v) } });
+    }
     for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('palmera', forma, 0, u, v, 0, espejo) });
     for (const [u, v, t] of FLORES) if (!mia(u, v)) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('flores_silvestres', t, 0, u, v) });
     for (const [u, v, g, pose] of PARADAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('gaviota_parada', pose, g, u, v) });
@@ -1220,7 +1298,7 @@ const OBRA = (() => {
       c.fillStyle = '#4a3426'; c.textAlign = 'left'; c.fillText(mon ? txt : txt + ' 🪙', x - w / 2 + 9, y + 1); c.textAlign = 'center';
       if (mon) c.drawImage(mon, x - w / 2 + 9 + tw + 3, y - 9, 18, 18);
     }
-    tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos, esta.caras); firmaSillas = firmaDe(ahora);
+    tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos, esta.caras, globosVivos(esta)); firmaSillas = firmaDe(ahora);
     clearTimeout(reloj);   // un solo reloj (v3.61: cada cuadro de un arrastre dejaba el suyo y después se seguía pintando a toda velocidad)
     if (funde) tic(); else if (!quieto()) reloj = setTimeout(tic, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
   }
@@ -1243,7 +1321,7 @@ const OBRA = (() => {
 
   // ---------- Caja: monedas que la cafetería junta sola (CAJA_CAFE en config.js; v2.71) ----------
   // E.cajaT: desde cuándo cuenta. Se ve en una burbuja sobre Majo (solo mirando, no construyendo) y se cobra tocándola
-  const topeCaja = () => CAJA_CAFE.base + CAJA_CAFE.porAsiento * asientos.length;
+  const topeCaja = () => Math.round((CAJA_CAFE.base + CAJA_CAFE.porAsiento * asientos.length) * bonoCaja());   // v3.68: las estrellas la agrandan
   const msMoneda = () => CAJA_CAFE.horas * 3600e3 / topeCaja();
   function enCaja() {
     if (!E.cajaT) { E.cajaT = Date.now(); guardar(); }
@@ -1286,7 +1364,8 @@ const OBRA = (() => {
     }
     for (const g of lista) if (g.antes && g.s !== g.antes) { const a = cajaDe(g, g.antes); g.de = [a.x0 - g.r.x0, a.y0 - g.r.y0]; }   // cambió de sitio: se desliza
   }
-  function ponerPedidos(lista, caras) {
+  function ponerPedidos(lista, caras, vivas) {
+    const posa = (vivas.find(g => g.quien) || {}).quien; if (posa) lista = lista.filter(g => CLIENTES[S.pedidos[g.k].q].id !== posa);   // quien quiere la foto: la cámara en vez de su pedido
     const ver = !!(S && S.obra && enCafe() && !herr && ancho);
     globos.classList.toggle('ver', ver); if (!ver) return;
     const hay = new Set(), puestas = [];
@@ -1304,6 +1383,13 @@ const OBRA = (() => {
       if (!b._w) { b._w = b.offsetWidth; b._h = b.offsetHeight; }
       const [x, y] = aPantalla(u, v, h); puestas.push({ b, x, y, yc: aPantalla(u, v, cuello)[1] });
     }
+    for (const g of vivas) {   // v3.68: las del baño, los imprevistos y el letrero (js/vivo.js), acomodadas junto con las demás
+      hay.add(g.k); let b = globos.querySelector(`[data-k="${g.k}"]`);
+      if (!b) { b = document.createElement('button'); b.className = 'pedidoCafe vivoB ' + g.cls; b.dataset.k = g.k; globos.appendChild(b); }
+      if (b.dataset.f !== g.html) { b.dataset.f = g.html; b.className = 'pedidoCafe vivoB ' + g.cls; b.innerHTML = g.html; b._w = 0; }
+      if (!b._w) { b._w = b.offsetWidth; b._h = b.offsetHeight; }
+      const [x, y] = aPantalla(g.u, g.v, g.h); puestas.push({ b, x, y, yc: aPantalla(g.u, g.v, g.cuello)[1] });
+    }
     acomodarGlobos(puestas, caras);
     for (const { b, x, s, r, de } of puestas) {
       const cx = (r.x0 + r.x1) / 2; b._s = s; b.style.left = cx + 'px'; b.style.top = r.y1 + 'px';
@@ -1313,7 +1399,8 @@ const OBRA = (() => {
     for (const b of [...globos.children]) if (!hay.has(b.dataset.k)) b.remove();
   }
   globos.addEventListener('click', e => {
-    const b = e.target.closest('.pedidoCafe'); if (!b || !S.pedidos[+b.dataset.k]) return;
+    const b = e.target.closest('.pedidoCafe'); if (b && b.classList.contains('vivoB')) return tocaVivo(b.dataset.k, b.getBoundingClientRect());
+    if (!b || !S.pedidos[+b.dataset.k]) return;
     SON.toc(); const k = +b.dataset.k;
     cambiarModo().then(() => senalarPedido(k));
   });
@@ -1339,6 +1426,7 @@ const OBRA = (() => {
   // ---------- Reglas de construir ----------
   function cabe(id, u, v, g, sin) {   // '' si cabe; si no, por qué. sin = el que se está moviendo
     const d = MUEBLES[id];
+    if (d.kit) return cabeKit(u, v, g);
     if (d.pared) {   // de pared: en una pared alta, sin puerta ni ventana, y nada más colgado ahí
       if (g > 1) return 'Va colgado en una pared';
       for (const [a, b] of celdas(id, u, v, g)) {
@@ -1608,6 +1696,7 @@ const OBRA = (() => {
     } else if (herr === 'pintar') { const g = golpe(x, y, ['pared']); if (g) pinta(g.ref); }
     else if (herr === 'quitar' && gesto.movido) { const g = golpe(x, y, ['pared']); if (g) quita(g.ref); }
   }
+  const dedoEn = (x, y) => { const r = cv.getBoundingClientRect(); return new DOMRect(r.left + (x - 20) * ESC, r.top + (y - 20) * ESC, 40 * ESC, 40 * ESC); };   // un cuadrito donde tocó, en la pantalla
   function herrArriba(x, y, toque) {
     mostrarCosto();
     if (fant) { if (toque && !agarre) ponerFantasma(x, y, true); agarre = null; pedir(); return; }
@@ -1615,9 +1704,11 @@ const OBRA = (() => {
     if (colocando && toque) return colocarAqui(x, y);   // su camita o su platito: mirando (desde su cuarto) o construyendo (v3.38, tarjetas «De Nani»)
     if (!herr) {   // mirando: tocar a la perrita abre su Tamagotchi; su popó se limpia y su regalo se abre
       if (!toque) return;
-      const g = golpe(x, y, ['popoP', 'regaloP', 'perro']); if (!g) return;
+      const g = golpe(x, y, ['popoP', 'regaloP', 'perro', 'vivo']);
+      if (!g) { const k = golpe(x, y, ['cosa']); if (k && banos.length && /^(inodoro|lavamanos)$/.test(porN[k.ref].id)) tocaVivo('bano', dedoEn(x, y)); return; }   // v3.68: el baño se abre tocándolo
+      if (g.tipo === 'vivo') return tocaVivo(g.ref, dedoEn(x, y));
       if (g.tipo === 'popoP') return limpiarPopo(g.k);
-      if (g.tipo === 'regaloP') { const r = cv.getBoundingClientRect(); return abrirRegaloPerro(new DOMRect(r.left + (x - 20) * ESC, r.top + (y - 20) * ESC, 40 * ESC, 40 * ESC)); }
+      if (g.tipo === 'regaloP') return abrirRegaloPerro(dedoEn(x, y));
       SON.toc(); abrirPerro(); return;
     }
     const t = toque && letreros.find(l => Math.abs(x - l.x) <= l.w / 2 && Math.abs(y - l.y) <= l.h / 2);   // el cartel de un terreno se toca con cualquier herramienta
@@ -1694,7 +1785,7 @@ const OBRA = (() => {
   };
   const mo = n => `${n} ${monedaT()}`;
   // ¿Ya se puede comprar? (los que abre una tarea, desde que se cobra; v3.42: los de MUEBLES_NIVEL, desde su nivel)
-  const porNivel = id => S.nivel < (NIVEL_MUEBLE[id] || 0);
+  const porNivel = id => S.nivel < (NIVEL_MUEBLE[id] || 0) && !(S.abiertos || []).includes(id);   // abiertos: los que abrió con diamantes (v3.68)
   const abierto = id => { const k = tareaQueAbre(id); return (k < 0 || S.tarea > k) && !porNivel(id); };
   const candadoDe = id => porNivel(id) ? `Nivel ${NIVEL_MUEBLE[id]}` : `Tarea ${tareaQueAbre(id) + 1}`;
   // Categorías del catálogo (CATEGORIAS en config.js); un mueble que no está en ninguna sale en Decoración
@@ -1791,6 +1882,14 @@ const OBRA = (() => {
     } else p.innerHTML = `<span class="pista">${PISTAS[herr] || ''}</span>`;
     p.querySelectorAll('canvas').forEach(miniatura);
   }
+  // Abrir ya un mueble que pide más nivel (v3.68): un toque dice el nivel y cuánto cuesta; otro toque seguido lo abre para siempre
+  let quiere = { id: '', t: 0 };
+  function abrirYa(id) {
+    const n = ABRIR_YA(NIVEL_MUEBLE[id] - S.nivel);
+    if (quiere.id !== id || Date.now() - quiere.t > 5000) { quiere = { id, t: Date.now() }; return aviso(`${iconoT('candado')} Se abre en el nivel ${NIVEL_MUEBLE[id]}<br>Toca otra vez para tenerlo ya por ${n} 💎`); }
+    if (S.diamantes < n) { SON.error(); return aviso(`Te faltan ${n - S.diamantes} 💎`); }
+    S.diamantes -= n; (S.abiertos = S.abiertos || []).push(id); quiere.id = ''; SON.nivel(); dibujarBarra(); guardar(); pintarPanel(); aviso(`${iconoT('abierto')} ¡Ya es tuyo!<br>${MUEBLES[id].nombre}`);
+  }
   const carta = (datos, si, mi, nombre, precio) => `<button class="carta${si ? ' si' : ''}" ${datos}><canvas width="128" height="128" data-mi="${mi}"></canvas><span class="n">${nombre}</span><span class="p">${precio}</span></button>`;
   // Un pedacito del mundo dibujado con el mismo código del salón, centrado en la tarjeta (lejos de lo construido: casillas 300)
   function miniMundo(lz, u0, u1, v0, v1, h, dibujar) {
@@ -1818,7 +1917,12 @@ const OBRA = (() => {
       } else for (const [u, v] of [[300, 300], [301, 300], [300, 301], [301, 301]]) dPiso(u, v, cual);
     });
     // La imagen 3D del mueble, centrada (si todavía no llegó, se pinta al llegar)
-    const id = lz.dataset.mi, x = lz.getContext('2d'), [nombre] = nombreFoto(id, 0, 0), im = imgFoto(nombre);
+    const id = lz.dataset.mi;
+    if (MUEBLES[id].kit) {   // v3.68: el baño listo se dibuja entero
+      const falta = ['inodoro', 'lavamanos'].map(x => nombreFoto(x, 0, 0)[0]).filter(n => !imgFoto(n)); miniMundo(lz, 300, 302, 300, 302, ALTO_PARED, () => dKit({ u: 300, v: 300, g: 0, e: 0 }));
+      if (falta.length) FOTO_IMG[falta[0]].addEventListener('load', () => miniatura(lz), { once: true }); return;
+    }
+    const x = lz.getContext('2d'), [nombre] = nombreFoto(id, 0, 0), im = imgFoto(nombre);
     if (!im) { FOTO_IMG[nombre].addEventListener('load', () => miniatura(lz), { once: true }); return; }
     const iw = im.naturalWidth, ih = im.naturalHeight, s = Math.min(120 / iw, 120 / ih);
     x.drawImage(im, 64 - iw * s / 2, 64 - ih * s / 2, iw * s, ih * s);
@@ -1835,7 +1939,7 @@ const OBRA = (() => {
     else if (b.dataset.mu) {   // elegir un mueble: aparece en el sitio libre más cercano al medio de la pantalla, para arrastrarlo
       const id = b.dataset.mu;
       if (!abierto(id)) { const k = tareaQueAbre(id);
-        if (porNivel(id)) aviso(`${iconoT('candado')} Se abre en el nivel ${NIVEL_MUEBLE[id]}<br>${MUEBLES[id].nombre}`); else aviso(`${iconoT('candado')} Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
+        if (porNivel(id)) abrirYa(id); else aviso(`${iconoT('candado')} Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
       opcion.mueble = id; sel = null;
       fant = { id, g: 0, e: 0, u: 0, v: 0 };
       const dedo = conDedo; conDedo = false; ponerFantasma(ancho / 2, (alto - $('obraAbajo').offsetHeight) / 2 + 20); conDedo = dedo; buscarSitio(fant);
@@ -1929,6 +2033,7 @@ const OBRA = (() => {
       empezar();
       if (fant.n) { Object.assign(porN[fant.n], { u: fant.u, v: fant.v, g: fant.g, e: fant.e }); const n = fant.n; fant = null; terminar(); pintarPanel(); brotar(n); return; }
       if (!pagar(MUEBLES[fant.id].precio)) return terminar();
+      if (MUEBLES[fant.id].kit) { const k = fant; fant = null; ponerKit(k); SON.nivel(); terminar(); brotar(E.sig - 1); brotar(E.sig - 2); pintarPanel(); pedir(); return; }   // v3.68
       notarMueble(fant.id);   // v3.41: el próximo cliente que llega lo comenta
       E.cosas.push({ n: E.sig++, id: fant.id, u: fant.u, v: fant.v, g: fant.g, e: fant.e, p: MUEBLES[fant.id].precio }); fant = null; SON.une(); sumarLogro('muebles'); terminar(); brotar(E.sig - 1);   // vuelve el catálogo (p: lo que costó, para devolver lo mismo)
     } else if (a === 'listo') { fant = null; opcion.mueble = null; pintarPanel(); }
@@ -2032,6 +2137,7 @@ const OBRA = (() => {
       const tipo = t && Object.keys(t.pide).find(x => TIPOS_PIDE[x]);   // v3.41: si pide un tipo (luces, plantas, pared), en su categoría
       if (id) { opcion.cat = (CATS.find(x => x.ids.includes(id)) || {}).id || null; pintarPanel(); }
       else if (tipo) { opcion.cat = TIPOS_PIDE[tipo].cat; pintarPanel(); }
+      else if (t && t.pide.banos) { opcion.cat = 'bano'; pintarPanel(); }
     }
     if (!E.intro && S.consejos) { E.intro = 1; guardar(); }   // quien empezó con la guía lo aprende haciéndolo, con los consejos (js/guia.js)
     if (!E.intro) {   // la primera vez: cómo se construye (y, si venía de las tareas viejas, las monedas que se le devolvieron)
@@ -2054,7 +2160,18 @@ const OBRA = (() => {
   }
   return {
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
-    centrar, cuanto, enMano: () => !!fant, entrar, salir, comprarTerreno, deshacer, pedir,
+    centrar, cuanto, enMano: () => !!fant, construyendo: () => !!herr,
+    // Para la cafetería viva (v3.68, js/vivo.js): el primer baño, las caras que se ven, una casilla libre adentro (cerca de una silla) y el retrato de alguien
+    bano: () => { al(); return banos[0] || null; }, caras: () => { al(); return quienEsta(Date.now()).caras; },
+    casillaVacia: () => {
+      al(); const lejos = ([a, b]) => Math.min(9, ...asientos.map(s => Math.abs(s.u - a) + Math.abs(s.v - b)));
+      const l = [...interior].map(k => k.split(',').map(Number)).filter(([a, b]) => { const o = ocup[a + ',' + b] || {}; return !o.normal && !o.piso && E.pisos[a + ',' + b] && !(majo && majo[0] === a && majo[1] === b) && !enBano(a, b) && !cosaPerroEn(a, b) && !tapada(a + .5, b + .5, .1, a + b + 1); });
+      return l.sort((a, b) => lejos(a) - lejos(b))[Math.floor(Math.random() * Math.min(5, l.length))] || null;
+    },
+    retrato: q => {
+      const [x, y] = aPantalla(q.u, q.v, q.h - .35), R = 58 * Math.max(.6, cam.z), im = document.createElement('canvas'); im.width = im.height = 360;
+      im.getContext('2d').drawImage(cv, (x - R) * K, (y - R * .85) * K, 2 * R * K, 2 * R * K, 0, 0, 360, 360); return im;
+    }, entrar, salir, comprarTerreno, deshacer, pedir,
     colocar: id => { colocando = id; pedir(); },   // la camita o el platito de la perrita (js/mascota.js)
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
     caja: () => { ponerCaja(); revisarSillas(); },   // el reloj de inicio.js las pone al día cada segundo (monedas y clientes)

@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.67 · 12 dic 2026';
+const VERSION = '3.68 · 12 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -406,6 +406,12 @@ const MUEBLES = {
   maceta_alta: { nombre: 'Maceta alta', precio: 70, tam: [1, 1], giros: 1, encanto: 2, alto: 1.6, foto: 'maceta_alta' },
   pasto_caja: { nombre: 'Jardinera de pasto', precio: 45, tam: [1, 1], giros: 1, encanto: 2, alto: .9, foto: 'pasto_caja' },
   olivo: { nombre: 'Olivo', precio: 120, tam: [1, 1], giros: 1, encanto: 3, alto: 1.8, foto: 'olivo' },
+  // v3.68 (pedido del dueño: «necesito que se creen baños»). kit: no es un mueble sino el baño entero: piso, paredes, puerta, inodoro y lavamanos
+  // (planKit() en js/cafeteria.js). Cuesta lo mismo que hacerlo por partes; sus tonos son los de BANO
+  bano_listo: { nombre: 'Baño listo', precio: 288, tam: [2, 2], giros: 4, kit: 1, tonos: [0, 1, 2], encanto: 0, alto: 1.2 },
+  inodoro: { nombre: 'Inodoro', precio: 140, tam: [1, 1], giros: 4, encanto: 1, alto: .85, foto: 'inodoro' },
+  lavamanos: { nombre: 'Lavamanos', precio: 112, tam: [1, 1], giros: 4, encanto: 2, alto: .95, foto: 'lavamanos' },
+  espejo_bano: { nombre: 'Espejo', precio: 64, tam: [1, 1], giros: 2, pared: 1, cuelga: 1.55, encanto: 2, alto: .7, foto: 'espejo_bano' },
   platano: { nombre: 'Mata de plátano', precio: 110, tam: [1, 1], giros: 1, encanto: 3, alto: 2.2, foto: 'platano' },
 };
 // Logros (v2.78): metas de siempre que se cumplen jugando. Al cumplir una baja un letrerito desde arriba y da diamantes (LOGRO_DIAMANTES).
@@ -421,6 +427,31 @@ const LOGRO_DIAMANTES = [2, 3, 4, 5, 6, 8, 10, 12];   // por el 1.º, 2.º, 3.º
 // Caja de la cafetería (v2.71): la cafetería junta monedas sola, aunque no estés jugando, hasta llenarse en `horas`.
 // Le caben base + porAsiento por cada asiento 🪑 (más asientos, más monedas). Se cobran tocando la burbuja que sale sobre Majo
 const CAJA_CAFE = { base: 10, porAsiento: 4, horas: 6 };
+// ---------- La cafetería viva (v3.68, js/vivo.js; pedido del dueño: «que sea más divertido la tienda, no solo atiende cliente») ----------
+// Baño: un cuarto cerrado de hasta `max` casillas con inodoro, lavamanos y una puerta. Los clientes lo usan (uno cada `cada` segundos, se demora `dura`)
+// y cada `horas` se ensucia: se limpia frotando con el dedo y da `premio` y `resenas`. Sucio no quita nada, solo deja de dar.
+// ayuda: alguien lo limpia por ti esos días (el premio se cobra igual, con un toque). tonos: [pared, piso, color del inodoro, color del lavamanos]
+const BANO = { max: 12, horas: 6, premio: { monedas: 40 }, resenas: 1, cada: 70, dura: 16, ayuda: { dias: 3, diamantes: 5 },
+  tonos: [['azulejo', 'celeste', 0, 0], ['rayas_menta', 'damero', 1, 1], ['rayas_coral', 'terrazo', 2, 2]] };
+// Imprevistos: cosas chiquitas que pasan en la cafetería, una a la vez, cada `horas` (al azar entre las dos) desde que se atendió la anterior.
+// No gastan energía ni se vencen. Salen desde el nivel `desde` y con `asientos` puestos
+const SUCESOS = { desde: 4, asientos: 2, horas: [2, 4], tipos: {
+  derrame: { dice: '¡Se derramó un cafecito!', premio: { monedas: 25 } },       // se seca con el trapeador (3 toques)
+  camioneta: { dice: '¡Llegó la camioneta!', premio: {} },                      // trae una comida de las que piden los clientes (a la caja de regalos)
+  foto: { dice: '¡Una foto!', premio: { monedas: 15 }, resenas: 1 },            // un cliente quiere una foto
+  bolso: { dice: 'Alguien olvidó su bolso', premio: { monedas: 35 } },          // hay que adivinar de quién es por lo que pidió
+} };
+// Estrellas de la cafetería: lo que pide cada una (como las tareas: lo que hay ahora), sus diamantes (una sola vez) y `caja`: cada estrella hace
+// que la caja guarde ese pedazo más. Las ganadas no se pierden. Se ven en el letrero de la entrada; tocarlo abre su ventana
+const ESTRELLAS = { desde: 4, caja: .1, niveles: [
+  { pide: { asientos: 4, encanto: 10, luces: 1 }, diamantes: 5 },
+  { pide: { banos: 1, asientos: 6, plantas: 3 }, diamantes: 8 },
+  { pide: { limpiezas: 5, asientos: 10, encanto: 35 }, diamantes: 12 },
+  { pide: { sucesos: 12, terrenos: 3, encanto: 60 }, diamantes: 18 },
+  { pide: { banos: 2, asientos: 20, encanto: 100 }, diamantes: 30 },
+] };
+// Abrir ya un mueble que pide más nivel: diamantes según cuántos niveles faltan (se abre para siempre)
+const ABRIR_YA = niveles => Math.min(30, 3 + 2 * niveles);
 // La perrita (v3.19, js/mascota.js): se cuida como un Tamagotchi. No crece (por ahora); siempre del mismo tamaño.
 // Tres barras de 0 a 100 que bajan solas con las horas: comida, higiene y felicidad. Bajo `triste` (comida o felicidad) se pone triste.
 // Come solo su comida (la cadena 'perro', que se hace en su cocina con la Bolsa de croquetas): comer no gasta energía (hacerla ya gastó).
@@ -470,6 +501,7 @@ const CATEGORIAS = [
   { id: 'mesas', nombre: 'Mesas y sillas', muestra: 'reservado', ids: ['mesa', 'mesa_cuadrada', 'silla', 'silla_cuero', 'sofa',
     'mesa_horquilla', 'mesa_horquilla_redonda', 'mesa_pedestal', 'mesa_larga', 'silla_tapizada', 'butaca_concha', 'silla_varillas',
     'reservado', 'banco_listones', 'mesa_centro', 'mesita_dorada'] },
+  { id: 'bano', nombre: 'Baños', muestra: 'bano_listo', ids: ['bano_listo', 'inodoro', 'lavamanos', 'espejo_bano'] },   // v3.68
   // v3.31: luces (las colgantes van en el techo: se ponen encima de una mesa o del mostrador)
   { id: 'luces', nombre: 'Luces', muestra: 'colgante_mimbre', ids: ['colgante_mimbre', 'colgante_campana', 'colgante_geometrica', 'colgante_hoja', 'ventilador_techo',
     'lampara', 'globo_piso', 'vela_mesa', 'aplique', 'aplique_barra', 'aplique_cilindro', 'aplique_flexo', 'guirnalda', 'letrero_neon', 'letras_luz', 'liston_luz'] },
@@ -599,7 +631,8 @@ const ALBUM = {
 const ENCANTO_MAX = 50;
 // Tareas: lo que pide cada cliente para la cafetería. Se cumplen solas cuando la cafetería lo tiene y se cobran en la libreta.
 // pide: lo que tiene que haber. Un mueble (mostrador: 1 = un mostrador), mesas, asientos (sillas que miran a una mesa), encanto,
-// pintada (metros de pared pintada de otro color), ventanas, piso (m²), terrenos (cuántos tienes) o un tipo (TIPOS_PIDE: luces,
+// pintada (metros de pared pintada de otro color), ventanas, piso (m²), terrenos (cuántos tienes), banos (baños completos), y de la cafetería
+// viva (v3.68) limpiezas, sucesos y estrellas (cuántas veces lo hizo), o un tipo (TIPOS_PIDE: luces,
 // plantas o pared: cuenta cualquiera de ese tipo).
 // cuesta: más o menos cuántas monedas hacen falta (con eso se avisa que ya alcanza). abre: muebles que se pueden comprar desde que se cobra
 // v3.41: deseos por tipo, no por mueble (pedido del dueño: «Que haya más luz: pon 2 luces» cuenta cualquiera de las lámparas; ella
@@ -633,6 +666,15 @@ const TAREAS = [
   { quien: 'laura',     dice: 'Las paredes se ven solas: pon 3 cosas bonitas en la pared.', que: '3 cosas en la pared', pide: { pared: 3 }, cuesta: 200, xp: 58, premios: ['cofre_3'], diamantes: 5 },
   { quien: 'odilio',    dice: '¡Que de noche se vea como de día! Pon 6 luces donde quieras.', que: '6 luces', pide: { luces: 6 }, cuesta: 400, xp: 60, premios: ['cofre_3', 'energia_3'], diamantes: 5 },
   { quien: 'heriberto', dice: 'Un café lleno de verde: llega a 8 plantas.', que: '8 plantas', pide: { plantas: 8 }, cuesta: 450, xp: 62, premios: ['cofre_3', 'caja_sorpresa'], diamantes: 6 },
+  // v3.68: los baños y la cafetería viva. cuesta 0 = no es de comprar: el botón lleva a hacerlo
+  { quien: 'mayer',     dice: '¿Y el baño? ¡Aquí hace falta uno! Pon un baño listo.', que: 'Un baño', pide: { banos: 1 }, cuesta: 720, xp: 64, premios: ['cofre_3', 'energia_3'], diamantes: 6 },
+  { quien: 'laura',     dice: 'Un baño sin espejo no es baño. ¡Pon uno!', que: 'Un espejo', pide: { espejo_bano: 1 }, cuesta: 160, xp: 66, premios: ['cofre_3'], diamantes: 5 },
+  { quien: 'heriberto', dice: 'El baño, siempre limpiecito: límpialo 3 veces.', que: 'Limpiar el baño', pide: { limpiezas: 3 }, cuesta: 0, xp: 68, premios: ['cofre_3', 'caja_elige'], diamantes: 5 },
+  { quien: 'mary',      dice: '¡Que se note! Consigue 2 estrellas en el letrero.', que: '2 estrellas', pide: { estrellas: 2 }, cuesta: 0, xp: 70, premios: ['cofre_3', 'energia_3'], diamantes: 6 },
+  { quien: 'odilio',    dice: 'Aquí siempre pasa algo: atiende 6 imprevistos.', que: '6 imprevistos', pide: { sucesos: 6 }, cuesta: 0, xp: 72, premios: ['cofre_dorado'], diamantes: 6 },
+  { quien: 'christian', dice: 'La fila del baño no termina… ¡hace falta otro!', que: 'Otro baño', pide: { banos: 2 }, cuesta: 720, xp: 74, premios: ['cofre_3', 'energia_4'], diamantes: 6 },
+  { quien: 'laura',     dice: '¡80 de encanto ✨! La más linda de toda la costa.', que: '80 de encanto', pide: { encanto: 80 }, cuesta: 3000, xp: 76, premios: ['cofre_dorado', 'caja_elige'], diamantes: 7 },
+  { quien: 'mary',      dice: '4 estrellas: ¡van a venir de todas partes!', que: '4 estrellas', pide: { estrellas: 4 }, cuesta: 0, xp: 80, premios: ['cofre_dorado', 'cofre_dorado'], diamantes: 8 },
 ];
 const tareaActual = () => TAREAS[S.tarea] || null;
 // Número de la tarea que abre un mueble (-1: se compra desde el principio)

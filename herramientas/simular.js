@@ -27,7 +27,9 @@ vm.runInContext(lee('config.js') + `
     const otras = Object.entries(METAS).filter(([k]) => !METAS_FIJAS.includes(k)), metas = METAS_FIJAS.map(k => vale(METAS[k].premio)).concat(otras.map(([, x]) => vale(x.premio, 3 / otras.length)));
     const regaloNani = MASCOTA.regalo.premios.map(x => vale(x.premio, 3 * x.p / 100)), mt = MASCOTA.racha.metas;
     const fuentes = { metas: metas.concat(vale(COFRE_METAS)), racha: [suma(RACHA, 7), suma(DIAS_TOTAL.map(x => x.premio), 30)], semana: [suma(SEMANA_PREMIOS.map(x => x.premio), 7)], nani: regaloNani.concat(vale(MASCOTA.racha.diaria), suma(Object.values(mt), 30)),
-      cofreGratis: [vale({ id: 'cofre_sencillo' })], felices: [vale({ energia: FELIZ_ENERGIA * o.it * 4 })] };
+      cofreGratis: [vale({ id: 'cofre_sencillo' })], felices: [vale({ energia: FELIZ_ENERGIA * o.it * 4 })],
+      // v3.68: el baño (3 limpiezas al día, desde que la tarea lo pide, por el nivel 15) y los imprevistos (entra 4 veces al día: atiende 4)
+      vivo: [...Object.values(SUCESOS.tipos).map(x => vale(x.premio, nivel >= SUCESOS.desde ? 1 : 0)), vale(BANO.premio, nivel >= 15 ? 3 : 0)] };
     const gratis = { e: 0, d: 0, m: 0 }, detalle = {}; const junta = (n, l) => { const r = { e: 0, d: 0, m: 0 }; for (const x of l) for (const k in r) r[k] += x[k]; for (const k in r) gratis[k] += r[k]; detalle[n] = r; };
     for (const n in fuentes) junta(n, fuentes[n]);
     // Pase y Tesoros dependen de cuántos pedidos salen, y los pedidos de la energía que dan: se repite hasta que cuadra
