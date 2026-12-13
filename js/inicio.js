@@ -3,7 +3,7 @@
 // los fondos de css/ y lo que ya está en pantalla
 function archivosDelJuego() {
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|cartel_|arte_|tamagotchi$|hi_|ev_|tarjeta_ev_|recuerdo_|icono_|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|farolito|letrero_e\d)_)/.test(id)), ...OBRA.fotosPuestas(),
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|nani_|cartel_|arte_|tamagotchi$|hi_|ev_|tarjeta_ev_|recuerdo_|icono_|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|farolito|letrero_e\d)_)/.test(id) && !NANI_DE_ANTES.test(id)), ...OBRA.fotosPuestas(),
     'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
   const css = [];
   for (const h of document.styleSheets) {
@@ -13,7 +13,7 @@ function archivosDelJuego() {
   const abs = x => new URL(x, location.href).href;
   // Las piezas del tema de hoy (las de los css se piden por su variable, que la regla de arriba no ve)
   ids.push(...Object.keys(TEMA_PIEZAS).map(archivoDe));
-  return [...new Set([...ids.map(abs), ...css, ...[...document.images].map(i => i.currentSrc || i.src).filter(Boolean)])];
+  return [...new Set([...ids.map(abs), ...hojasPrimero().map(abs), ...css, ...[...document.images].map(i => i.currentSrc || i.src).filter(Boolean)])];
 }
 // Baja los archivos (12 a la vez) y avisa cuántos van. Quedan guardados: después el juego no espera a ningún dibujo y sirve sin internet.
 // v3.58 (el dueño: «que el juego no se abra hasta que esté cargado»): ya no hay un máximo de tiempo y un dibujo que falla vuelve a la cola hasta que
@@ -24,8 +24,8 @@ const FALTAN = new Set();
 const LUEGO = [];
 function esLuego(u) {
   const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
-  return /_anim$/.test(id) && !/^perro_/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
-    || !S.mascota && /^(perro|croquetas)_|^fondo_cuarto/.test(id) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
+  return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
+    || !S.mascota && /^(perro|nani|croquetas)_|^fondo_cuarto/.test(id) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
     || /^hi_/.test(id) && !(S.tuto >= 0 && ['hi_casita', 'hi_llave', 'hi_postal'].includes(id))   // la historia: solo el principio, si la partida es nueva
     || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso|letrero_e)/.test(id) && nv <= SUCESOS.desde;
 }
@@ -33,7 +33,7 @@ function esLuego(u) {
 const guardados = async () => { try { return navigator.serviceWorker?.controller ? new Set((await (await caches.open('cafeteria2')).keys()).map(r => r.url.split('?')[0])) : new Set(); } catch (e) { return new Set(); } };
 // Llegó una foto viva: con el juego ya abierto, quien la espera toma vida en el momento
 const yaViva = u => {
-  const m = /\/(\w+_anim)\.\w+$/.exec(u); if (!m || m[1].startsWith('perro_')) return;
+  const m = /\/(\w+_anim)\.\w+$/.exec(u); if (!m) return;
   VIVAS.add(m[1]); if (!$('carga') || $('carga').classList.contains('fuera')) { pintarAvatar(); dibujar(); }
 };
 async function cargarLuego() {
@@ -90,7 +90,9 @@ async function pintadoListo() {
 async function cargarResto() {
   if (!navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
   const ya = new Set(archivosDelJuego());
+  await bajarNani();   // sus movimientos, para que también estén sin internet
   for (const id in DIBUJOS) {
+    if (NANI_DE_ANTES.test(id)) continue;
     const u = new URL(archivoDe(id), location.href).href; if (ya.has(u) || await caches.match(u)) continue;
     await llega(u);
   }

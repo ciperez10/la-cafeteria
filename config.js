@@ -485,10 +485,11 @@ const ABRIR_YA = niveles => Math.min(30, 3 + 2 * niveles);
 // Con la felicidad al tope deja un regalo en la cafetería. Racha: los días que comió, quedó limpia y tuvo mimos.
 // Su tienda (con monedas): ropa (un dibujo de ella con cada prenda), juguetes y camita.
 const MASCOTA = {
-  alto: .55,                                    // metros: lo que mide su dibujo en la cafetería (con orejas y cola)
-  baja: { comida: 8, higiene: 4, feliz: 6 },    // cuánto baja cada barra por hora (la comida se vacía en unas 12 h)
-  triste: 25, sucia: 45,                        // bajo `triste` (comida o felicidad) está triste; bajo `sucia` (higiene) se ve sucia y sale Bañar
-  pide: 40,                                     // bajo esto (comida o felicidad) lo pide con una burbujita sobre su cabeza (v3.26)
+  alto: .55,                                    // metros: lo que mide en la cafetería (con orejas y cola)
+  baja: { comida: 8, agua: 8, higiene: 4, feliz: 6, energia: 4 },   // cuánto baja cada barra por hora (la comida se vacía en unas 12 h); dormida, la mitad
+  duerme: { sube: 18, minutos: 10 },            // dormida recupera esta energía por hora; de una siesta despierta sola al llenarse (al menos estos minutos)
+  triste: 25, sucia: 45,                        // bajo `triste` (comida, agua, cariño o energía) está triste; bajo `sucia` (higiene) se ve sucia y sale Bañar
+  pide: 40,                                     // bajo esto (comida, agua o cariño; la energía, bajo `triste`) lo pide con una burbujita sobre su cabeza (v3.26)
   sucioBaja: 3,                                 // sucia, la felicidad baja esto más por hora
   popoCada: 4, popoMax: 3, moscas: 2,           // una popó cada 4 h (máximo 3 sin limpiar); con más de 2 h tiene moscas
   popoBaja: { higiene: 5, feliz: 2 },           // por hora y por cada popó sin limpiar, además de lo normal
@@ -498,6 +499,10 @@ const MASCOTA = {
   felizComer: 3,                                // felicidad que sube al comer
   mimo: { sube: 5, energiaCada: 2, frote: 70 }, // felicidad por mimo; 1 ⚡ cada 2 mimos; px de dedo por mimo al frotar
   banio: { energia: 5, frote: 1600, feliz: 8 }, // bañarla: energía, px de dedo para dejarla limpia y felicidad que sube
+  // v3.79, sin costo: el agua, el cepillo (px de dedo, cuánto limpia y hasta dónde: para quedar brillante hace falta el baño), la pelota y el paseo
+  // (gastan energía de ella y la ensucian; no suben el cariño, para no cambiar lo que cuestan los mimos)
+  beber: 35, cepillo: { frote: 900, sube: 35, tope: 80 },
+  pelota: { energia: 8, higiene: 6 }, paseo: { energia: 5, higiene: 8 }, cansada: 10,   // con menos de `cansada` de energía no juega: pide dormir
   regalo: { horas: 4, premios: [                // con la felicidad al tope deja uno (cada 4 h como mucho); sale uno al azar
     { p: 40, premio: { monedas: 25 } }, { p: 30, premio: { energia: 4 } }, { p: 20, premio: { monedas: 50 } }, { p: 10, premio: { diamantes: 1 } }] },
   racha: { diaria: { monedas: 10 },             // cada día cuidado; y en los días de la lista, un premio más grande

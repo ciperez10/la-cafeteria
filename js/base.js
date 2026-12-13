@@ -6,7 +6,7 @@ const GUARDADO = 'cafeteria_v2';
 // Número de formato de la partida guardada. Si cambias cómo se guarda algo, súbelo y agrega al final de
 // leerPartida() su paso:  if (g.formato < 2) { …pasar lo viejo a lo nuevo… }
 // Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
-const FORMATO_PARTIDA = 16;
+const FORMATO_PARTIDA = 17;
 let S;
 // ?dia=2026-12-16 en la dirección: el juego cree que es ese día, solo para mirar un evento antes de tiempo (v3.69). No guarda ni toca la nube
 const DIA_PRUEBA = new URLSearchParams(location.search).get('dia');
@@ -125,6 +125,7 @@ const SON = {
   nam: () => [0, .2, .42, .64].forEach(r => ruido({ d: .05, vol: .08, f: 2200 + Math.random() * 900, q: .9, ret: r })),
   burbuja: () => nota(600 + Math.random() * 500, { f2: 1500 + Math.random() * 500, d: .06, vol: .05 }),
   mimo: (k = 0) => { const s = Math.pow(2, Math.min(k, 12) / 12); nota(660 * s, { f2: 880 * s, d: .1, vol: .05 }); },
+  cepilla: () => { for (let k = 0; k < 3; k++) ruido({ d: .05, vol: .03, f: 4200 + k * 300, q: .9, ret: k * .05 }); },
   sacude: () => { for (let k = 0; k < 7; k++) ruido({ d: .045, vol: .05, f: 2800 + k * 150, q: .7, ret: k * .06 }); },
   foto: () => { ruido({ d: .03, vol: .12, f: 3200, q: .8 }); ruido({ d: .05, vol: .1, f: 1800, q: .8, ret: .09 }); },
   // El cuento (v3.70): un globito que sale (o el «bip» de un mensaje), la viñeta que entra de golpe y un recuerdo

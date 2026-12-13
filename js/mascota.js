@@ -1,37 +1,26 @@
 // La Cafetería · la perrita (v3.19; ventana nueva y cocina en v3.21; más vida en v3.26): se cuida como un Tamagotchi (números en MASCOTA, config.js). No crece (por ahora).
-// S.mascota = { nombre, nace, t, comida, higiene, feliz, popos: [cuándo], popoH, banio?, regalo, regaloT, racha: { n, k, hoy }, mimos,
+// S.mascota = { nombre, nace, t, comida, agua, higiene, feliz (el cariño), energia, siesta: desde cuándo (0 = despierta), popos: [cuándo], popoH, banio?, regalo, regaloT, racha: { n, k, hoy }, mimos,
 //               tiene: [ids comprados], ropa, jugo: { juguete: cuándo }, comioT,
-//               tab: su cocina (tablerito de 6×7, formato 9), vista: lo más rico que ya hizo }   (null hasta que se adopta)
+//               tab: su cocina (tablerito de 6×7, formato 9), vista: lo más rico que ya hizo }   agua, energia y siesta: formato 17   (null hasta que se adopta)
 // Las barras bajan solas con las horas (se calcula al mirar, con S.mascota.t; dormida bajan a la mitad). Su comida (cadena 'perro') se hace
 // en su cocina (un tablerito aparte con su Bolsa de croquetas) y se arrastra hasta ella; cariño frotando con el dedo, popó que se limpia
 // tocándola, baño frotando, regalo con la felicidad al tope, racha y su tienda (lo comprado aparece en su cuarto).
 // Su botón (#perroBtn) va en la cafetería; ella pasea por la cafetería, duerme en su camita y come en su platito (js/cafeteria.js).
 function perritaNueva(nombre, comida = 70, feliz = 70, nace = Date.now()) {
   const t = Date.now();
-  return { nombre, nace, t, comida: Math.round(comida), higiene: 90, feliz: Math.round(feliz), popos: [], popoH: 0, regalo: null, regaloT: 0,
+  return { nombre, nace, t, comida: Math.round(comida), agua: 85, higiene: 90, feliz: Math.round(feliz), energia: 85, siesta: 0, popos: [], popoH: 0, regalo: null, regaloT: 0,
     racha: { n: 0, k: '', hoy: null }, mimos: 0, tiene: [], ropa: '', jugo: {}, comioT: 0, tab: cocinaNueva(1, [{ l: 1 }, { l: 1 }, { l: 2 }]), vista: 2 };
 }
 
-// ---------- Sus dibujos 2D ----------
-// Quietos: feliz, triste, sucia, boca (abre la boca: le llega la comida), come (lamiéndose), mimo (ojitos cerrados), durmiendo.
-// Animados (WebP, solo en su ventana): come_anim (mastica) y mimo_anim (le pasan la mano por la cabeza). Con ropa: perro_ropa_<prenda>.
-let posePerro = null;   // { id, hasta }: lo que está haciendo ahora mismo (comer, mimo, jugar)
+// ---------- Su cuerpo (v3.79) ----------
+// Los dibujos animados del dueño, con su ropa y su barro encima: js/nani.js. Aquí solo se dice qué está haciendo (poseNani)
+let posePerro = null;   // { id, hasta }: lo que está haciendo ahora mismo (comer, mimos, saltar…: una pose de js/nani242.js)
 const durmiendoEn = t => { const h = new Date(t).getHours(); return h >= MASCOTA.noche[0] || h < MASCOTA.noche[1]; };
-const durmiendo = () => !!S.mascota && durmiendoEn(Date.now());
+const durmiendo = () => !!S.mascota && (!!S.mascota.siesta || durmiendoEn(Date.now()));   // de noche, o en su siesta
 const hayDibujo = id => !!DIBUJOS[id];
-function perroId(quieto) {
-  const m = S.mascota;
-  if (posePerro && Date.now() < posePerro.hasta) { const id = 'perro_' + posePerro.id; return quieto ? id.replace('_anim', '') : id; }
-  if (!m) return 'perro_feliz';
-  if (durmiendo()) return hayDibujo('perro_durmiendo') ? 'perro_durmiendo' : 'perro_mimo';
-  if (m.higiene < MASCOTA.sucia) return 'perro_sucia';
-  if (humorPerro() === 'triste') return 'perro_triste';
-  return m.ropa && hayDibujo('perro_ropa_' + m.ropa) ? 'perro_ropa_' + m.ropa : 'perro_feliz';
-}
-const perroPic = (cls = '', quieto) => { const id = perroId(quieto); return pic(id, id === 'perro_triste' ? '🥺' : '🐶', cls); };
 function posar(id, ms) {
   posePerro = { id, hasta: Date.now() + ms }; clearTimeout(posar.t);
-  posar.t = setTimeout(() => { refrescarPerro(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir(); }, ms + 30);
+  posar.t = setTimeout(() => { refrescarPerro(); pintarPerroBtn(); }, ms + 30);
 }
 // La perrita que se ve ahora: en su cuarto o, en la cocina, su retrato
 const figPerro = () => $('panel').querySelector('.perroV.hud .perroFig, .cocinaP .retratoP');
@@ -39,34 +28,6 @@ const figPerro = () => $('panel').querySelector('.perroV.hud .perroFig, .cocinaP
 const quietaP = matchMedia('(prefers-reduced-motion: reduce)');
 // Un movimiento de un momento hecho con el.animate(): no lo corta parchar() (que le quita las clases de un momento) ni el reloj de cada segundo
 function animaP(el, cuadros, ms, extra = {}) { if (el && el.animate && !quietaP.matches) return el.animate(cuadros, { duration: ms, easing: 'ease-out', ...extra }); }
-// Cambia su dibujo sin parpadeo: el nuevo entra encima, transparente, y cuando su imagen ya está lista (Safari tarda un cuadro en
-// prepararla y se veía en blanco) aparece mientras el de antes se apaga. Si cambia otra vez antes, manda el último; si vuelve a uno
-// que todavía se está apagando (la comida pasa rápido por encima de ella), ese mismo vuelve a prenderse
-function cambiaDibujo(el, html) {
-  if (el._h === html) return; el._h = html;
-  const n = el._n = (el._n || 0) + 1;
-  let nuevo = [...el.children].find(c => c._h === html);
-  const vuelve = !!nuevo;   // ya estaba (y su imagen, lista): vuelve enseguida
-  if (!nuevo) {
-    const t = document.createElement('template'); t.innerHTML = html; nuevo = t.content.firstElementChild; nuevo._h = html;
-    if (!el.children.length || !nuevo.animate || quietaP.matches) return el.replaceChildren(nuevo);
-    nuevo.style.opacity = 0; el.appendChild(nuevo);
-  }
-  nuevo.style.zIndex = n;   // encima de los demás
-  // Si otro venía apareciendo, se queda como está (no sigue subiendo) mientras el nuevo se prepara
-  [...el.children].forEach(v => { const a = v !== nuevo && v._sube; if (a && a.playState === 'running') { const o = getComputedStyle(v).opacity; a.cancel(); v.style.opacity = o; } });
-  const entra = () => {
-    if (el._n !== n || !nuevo.isConnected) return;
-    const de = getComputedStyle(nuevo).opacity; nuevo.getAnimations().forEach(a => a.id === 'dibujo' && a.cancel()); nuevo.style.opacity = '';
-    nuevo._sube = nuevo.animate([{ opacity: de }, { opacity: 1 }], { duration: 120, easing: 'ease-out', id: 'dibujo' });
-    // Los demás se apagan desde como están ahora (al que venía entrando se le corta la entrada: si no, se asomaba un instante)
-    [...el.children].forEach(v => { if (v === nuevo) return;
-      const o = +getComputedStyle(v).opacity; v.getAnimations().forEach(a => a.id === 'dibujo' && a.cancel());
-      v.animate([{ opacity: o }, { opacity: 0 }], { duration: 80, delay: o > .99 ? 40 : 0, easing: 'ease-in', fill: 'both', id: 'dibujo' }).onfinish = () => v.remove(); });
-  };
-  const img = nuevo.querySelector('img');
-  if (vuelve) entra(); else Promise.race([img && img.decode ? img.decode().catch(() => {}) : null, new Promise(r => setTimeout(r, 250))]).then(entra);
-}
 // Si lo de abajo de su ventana cambia de alto (otra pestaña, algo que se compró), la ventana crece o se achica despacito: antes
 // saltaba (en el iPad, al abrir la Tienda, su cuarto subía de golpe 120 px)
 function suaveAlto(el, h0) {
@@ -76,7 +37,7 @@ function suaveAlto(el, h0) {
   a.onfinish = a.oncancel = () => { if (el._alto === a) { el._alto = null; el.style.overflow = ''; } };
 }
 // Dónde tiene la boca (sus dibujos tienen todos el mismo marco): ahí llega la comida y salen las migas
-function bocaDe(f) { const r = f.getBoundingClientRect(), [a, b] = f.classList.contains('retratoP') ? [.53, .66] : [.52, .46]; return [r.left + r.width * a, r.top + r.height * b]; }
+function bocaDe(f) { const r = f.getBoundingClientRect(), [a, b] = f.classList.contains('retratoP') ? [.62, .7] : [.66, .58]; return [r.left + r.width * a, r.top + r.height * b]; }
 // Partículas de un momento (migas, gotas, brillitos, corazones): salen de (x, y) hacia los lados y se borran solas
 function chispasP(x, y, n, cls, txt = '', lejos = 40) {
   for (let k = 0; k < n; k++) {
@@ -97,8 +58,11 @@ function horasPerro() {
   const m = S.mascota; if (!m) return;
   const ahora = Date.now(); let t = Math.max(m.t, ahora - 30 * 864e5);
   while (t < ahora) {
-    const paso = Math.min(ahora - t, 600e3), h = paso / 3600e3, duerme = durmiendoEn(t), f = duerme ? .5 : 1, np = m.popos.length;
+    const paso = Math.min(ahora - t, 600e3), h = paso / 3600e3, duerme = !!m.siesta || durmiendoEn(t), f = duerme ? .5 : 1, np = m.popos.length;
     m.comida = Math.max(0, m.comida - MASCOTA.baja.comida * h * f);
+    m.agua = Math.max(0, m.agua - MASCOTA.baja.agua * h * f);
+    m.energia = Math.max(0, Math.min(100, m.energia + (duerme ? MASCOTA.duerme.sube : -MASCOTA.baja.energia) * h));
+    if (m.siesta && m.energia >= 100 && t + paso - m.siesta >= MASCOTA.duerme.minutos * 60e3) m.siesta = 0;   // ya descansó: despierta sola
     m.higiene = Math.max(0, m.higiene - (MASCOTA.baja.higiene + np * MASCOTA.popoBaja.higiene) * h * f);
     m.feliz = Math.max(0, m.feliz - (MASCOTA.baja.feliz + np * MASCOTA.popoBaja.feliz + (m.higiene < MASCOTA.sucia ? MASCOTA.sucioBaja : 0)) * h * f);
     if (!duerme && (m.popoH += h) >= MASCOTA.popoCada) { m.popoH = 0; if (m.popos.length < MASCOTA.popoMax) m.popos.push(t + paso); }
@@ -107,12 +71,14 @@ function horasPerro() {
   m.t = ahora;
 }
 const humorPerro = () => { const m = S.mascota; if (!m) return 'feliz';
-  const x = Math.min(m.comida, m.feliz); return x < MASCOTA.triste ? 'triste' : x >= 60 ? 'feliz' : 'normal'; };
+  const x = Math.min(m.comida, m.agua, m.feliz, m.energia); return x < MASCOTA.triste ? 'triste' : x >= 60 ? 'feliz' : 'normal'; };
 const necesitaPerro = () => { const m = S.mascota; return !m || humorPerro() === 'triste' || m.higiene < MASCOTA.sucia || m.popos.length > 0 || !!m.regalo; };
 // Lo que más necesita ahora: sale en una burbujita sobre su cabeza y tocarla lleva ahí. [qué, dibujo, emoji] o null
 function pideAhora() {
   const m = S.mascota; if (!m || durmiendo() || m.banio != null) return null;
   if (m.comida < MASCOTA.pide) return ['comida', 'icono_comida_perro', '🍖'];
+  if (m.agua < MASCOTA.pide) return ['agua', 'nani_agua', '💧'];
+  if (m.energia < MASCOTA.triste) return ['sueno', 'icono_dormir', '💤'];
   if (m.popos.length) return ['higiene', 'perro_popo', '💩'];
   if (m.higiene < MASCOTA.sucia) return ['higiene', 'perro_banera', '🛁'];
   if (m.feliz < MASCOTA.pide) return ['carino', 'icono_carino', '💗'];
@@ -180,7 +146,8 @@ function gasta(e) {
   if (S.energia < e) { SON.error(); aviso(`Te falta energía ⚡<br>Se llena sola: ${textoRecarga()}`); return false; }
   S.energia -= e; dibujarBarra(); return true;
 }
-const shh = () => { SON.toc(); aviso(`Shh… ${S.mascota.nombre} está durmiendo ${iconoT('dormir')}<br>Despierta a las ${MASCOTA.noche[1]}:00`); };
+const shh = () => { SON.toc(); aviso(`Shh… ${S.mascota.nombre} está durmiendo ${iconoT('dormir')}<br>${cuandoDespierta()}`); };
+const cuandoDespierta = () => S.mascota.siesta && !durmiendoEn(Date.now()) ? 'Tócale «Despertar» en Jugar' : `Despierta a las ${MASCOTA.noche[1]}:00`;
 const cuartoP = () => $('panel').querySelector('.perroV .cuarto');
 // Comer: la comida se arrastra hasta ella (con la boca abierta) y al soltarla mastica (salen migas) y se lame. No gasta energía (hacerla ya gastó).
 // i: la casilla de su cocina de donde sale (si no, la primera de ese nivel). Devuelve true si comió
@@ -195,20 +162,38 @@ function darDeComer(l, i = -1) {
   SON.nam(); cuidado('comio'); revisarRegalo(); guardar();
   const f = figPerro(); if (f) { const [x, y] = bocaDe(f); chispasP(x, y, 8, 'miga', '', 34); }
   clearTimeout(darDeComer.t);
-  posar('come_anim', 2400); refrescarPerro(); dibujarCocina();
-  darDeComer.t = setTimeout(() => { posar('come', 1200); refrescarPerro(); if (S.mascota.comida >= 99) feliz100(`¡${S.mascota.nombre} quedó llenita!`); }, 2400);
+  posar('comer', 3000); sacaTazon('plato', 2600); refrescarPerro(); dibujarCocina();
+  darDeComer.t = setTimeout(() => { if (S.mascota.comida >= 99) feliz100(`¡${S.mascota.nombre} quedó llenita!`); }, 2400);
   return true;
 }
+// El agua (v3.79): su tazón se arrastra hasta ella, como la comida. No gasta nada. Devuelve true si bebió
+function darAgua() {
+  horasPerro(); const m = S.mascota;
+  if (durmiendo()) { shh(); return false; }
+  if (m.agua >= 99) { SON.toc(); posePerro = null; refrescarPerro(); aviso(`${m.nombre} no tiene sed 💧`); return false; }
+  m.agua = Math.min(100, m.agua + MASCOTA.beber); SON.burbuja(); setTimeout(() => SON.burbuja(), 350); guardar();
+  const f = figPerro(); if (f) { const [x, y] = bocaDe(f); chispasP(x, y, 6, 'gota', '', 30); }
+  posar('comer', 3000); sacaTazon('agua', 2600); refrescarPerro(); return true;
+}
+// Su tazón en el piso, delante de ella, mientras come o bebe (el de la comida se va quedando vacío)
+function sacaTazon(que, ms) {
+  const cu = cuartoP(); if (!cu) return;
+  cu.querySelector('.tazonC')?.remove();
+  const e = document.createElement('i'); e.className = 'tazonC'; e.innerHTML = pic('nani_' + que, que === 'agua' ? '💧' : '🥣') + (que === 'plato' ? pic('nani_plato_vacio', '', 'vacioC') : ''); cu.appendChild(e);
+  animaP(e, [{ translate: '0 30%', opacity: 0 }, { translate: '0 0', opacity: 1 }], 220);
+  if (que === 'plato') animaP(e.querySelector('.vacioC'), [{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }], ms * .9, { fill: 'both', easing: 'linear' });
+  setTimeout(() => { const a = animaP(e, [{ opacity: 1 }, { opacity: 0 }], 250, { fill: 'forwards' }); if (a) a.onfinish = () => e.remove(); else e.remove(); }, ms);
+}
 // Un mimo (frotar con el dedo): sube la felicidad; cada `mimo.energiaCada` mimos, 1 ⚡. k: cuántos van seguidos (el sonidito sube de tono).
-// Devuelve false si ya no se puede seguir
-function mimo(k = 0) {
+// cabeza: le pasan el dedo por la cabecita (cierra los ojitos); por el cuerpo se pone contenta. Devuelve false si ya no se puede seguir
+function mimo(k = 0, cabeza = true) {
   horasPerro(); const m = S.mascota, cu = cuartoP();
   if (durmiendo()) { shh(); return false; }
   if (m.feliz >= 99) { SON.toc(); aviso(`¡${m.nombre} ya está feliz!<br>Vuelve más tarde`); return false; }
   if (m.mimos % MASCOTA.mimo.energiaCada === 0 && !gasta(1)) return false;
   m.mimos++; m.feliz = Math.min(100, m.feliz + MASCOTA.mimo.sube);
   SON.mimo(k); cuidado('mimo'); revisarRegalo(); guardar();
-  posar('mimo_anim', 1600); if (cu) corazon(cu); refrescarPerro();
+  posar(cabeza ? 'mimos' : 'boca', 1800); if (cu) corazon(cu); refrescarPerro();
   if (m.feliz >= 99) feliz100(`¡${m.nombre} está feliz!`);
   return true;
 }
@@ -237,21 +222,22 @@ function empezarBanio() {
     if (m.higiene >= 99) { SON.toc(); return aviso(`${m.nombre} ya está limpiecita ✨`); }
     if (!gasta(MASCOTA.banio.energia)) return; m.banio = 0; guardar();
   }
-  SON.toc(); aviso('¡Frótala con el dedo para bañarla! 🫧'); refrescarPerro();
+  util = ''; SON.toc(); aviso('¡Frótala con el dedo para bañarla! 🫧'); refrescarPerro();
 }
 function frotarBanio(d, x, y) {
   const m = S.mascota, cu = cuartoP(); if (m.banio == null || !cu) return;
   // La higiene sube de a poco mientras frota (llega a 100 justo al terminar)
   m.higiene = Math.min(100, m.higiene + (100 - m.higiene) * Math.min(1, d / Math.max(1, MASCOTA.banio.frote - m.banio))); m.banio += d;
   if (Math.random() < Math.min(1, d / 25)) { burbujaPerro(cu, x, y); if (Date.now() - (frotarBanio.son || 0) > 120) { frotarBanio.son = Date.now(); SON.burbuja(); } }
+  if (!posePerro || posePerro.id !== 'banar' || posePerro.hasta - Date.now() < 500) { posar('banar', 900); refrescarPerro(); } else naniV && naniV.c.poner('banar');   // (poner: el barro se va borrando)
   const b = cu.querySelector('.espuma'); if (b) b.style.opacity = Math.min(1, .25 + m.banio / MASCOTA.banio.frote).toFixed(2);
   pintarBarras(cu.closest('.perroV'));
   if (m.banio < MASCOTA.banio.frote) return;
-  if (frote) { frote.para = true; frote.n = 1; }   // el mismo dedo ya no sigue con mimos (gastaban energía sin querer, v3.61)
+  if (frote) { frote.para = true; frote.n = 1; frote.fin = true; }   // el mismo dedo ya no sigue con mimos (gastaban energía sin querer, v3.61)
   delete m.banio; m.higiene = 100; m.feliz = Math.min(100, m.feliz + MASCOTA.banio.feliz);
   cuidado(); revisarRegalo(); guardar();
   // Se sacude el agua (gotitas) y después queda brillante
-  SON.sacude(); refrescarPerro('sacudeP'); pintarPerroBtn();
+  SON.sacude(); posar('banar', 2000); refrescarPerro(); pintarPerroBtn();
   const f = figPerro(); if (f) { const r = f.getBoundingClientRect(); chispasP(r.left + r.width / 2, r.top + r.height * .45, 14, 'gota', '', 70); }
   setTimeout(() => {
     const c = cuartoP(); if (!c) return;
@@ -265,6 +251,57 @@ function burbujaPerro(cu, x, y) {
   b.innerHTML = pic('perro_burbuja', '🫧'); b.style.left = (x - r.left) / ESC + 'px'; b.style.top = (y - r.top) / ESC + 'px'; b.style.setProperty('--s', (.6 + Math.random() * .7).toFixed(2));
   cu.appendChild(b); setTimeout(() => b.remove(), 1100);
 }
+// Cepillarla (v3.79, gratis): se elige el cepillo y se le pasa con el dedo. Quita lo suelto, hasta `cepillo.tope`; para quedar brillante, el baño
+let util = '';   // 'cepillo' mientras está elegido
+function elegirCepillo() {
+  horasPerro(); const m = S.mascota; if (durmiendo()) return shh();
+  if (m.banio != null) { SON.toc(); return aviso('Primero termina de bañarla 🫧'); }
+  SON.toc(); util = util ? '' : 'cepillo'; if (util) aviso(`Pásale el cepillo a ${m.nombre} con el dedo`); refrescarPerro();
+}
+function cepillar(d, x, y) {
+  const m = S.mascota, cu = cuartoP(), C = MASCOTA.cepillo; if (!cu || durmiendo()) return;
+  const h0 = m.higiene; if (h0 < C.tope) m.higiene = Math.min(C.tope, h0 + C.sube * d / C.frote);
+  if (Math.random() < d / 45) chispasP(x, y, 1, h0 < 70 ? 'miga' : 'brillo', h0 < 70 ? '' : '✦', 26);
+  if (Date.now() - (cepillar.son || 0) > 260) { cepillar.son = Date.now(); SON.cepilla(); }
+  if (!posePerro || posePerro.id !== 'limpiar' || posePerro.hasta - Date.now() < 500) posar('limpiar', 1000);
+  refrescarPerro();
+  if (h0 < C.tope && m.higiene >= C.tope) { cuidado(); guardar(); pintarPerroBtn(); aviso(`¡${m.nombre} quedó peinadita! ✨<br>Para que brille, dale un baño`); }
+}
+// La pelota y el paseo (v3.79, gratis): gastan energía de ella y la ensucian un poquito. Con sueño no juega: pide dormir
+function gastaNani(x) {
+  horasPerro(); const m = S.mascota;
+  if (durmiendo()) { shh(); return false; }
+  if (m.banio != null) { SON.toc(); aviso('Primero termina de bañarla 🫧'); return false; }
+  if (posePerro && Date.now() < posePerro.hasta && ['saltar', 'caminar'].includes(posePerro.id)) return false;   // deja que termine
+  if (m.energia < MASCOTA.cansada) { SON.toc(); aviso(`${m.nombre} está cansadita ${iconoT('dormir')}<br>Acuéstala un rato`); return false; }
+  m.energia = Math.max(0, m.energia - x.energia); m.higiene = Math.max(0, m.higiene - x.higiene); util = ''; guardar(); return true;
+}
+function jugarPelota() {
+  if (!gastaNani(MASCOTA.pelota)) return;
+  const cu = cuartoP(); posar('saltar', 1500); refrescarPerro(); SON.boing(); setTimeout(() => SON.guau(), 750);
+  if (!cu) return; const e = document.createElement('i'); e.className = 'pelotaC'; e.innerHTML = pic('nani_pelota', '🏐'); cu.appendChild(e);
+  // Pasa por encima de ella: entra rodando, rebota, y sale por el otro lado
+  const a = animaP(e, [{ left: '-16%', bottom: '4%', rotate: '0deg', easing: 'ease-out' }, { left: '34%', bottom: '78%', rotate: '260deg', offset: .42, easing: 'ease-in' },
+    { left: '70%', bottom: '4%', rotate: '470deg', offset: .72, easing: 'ease-out' }, { left: '86%', bottom: '26%', rotate: '560deg', offset: .86, easing: 'ease-in' }, { left: '104%', bottom: '4%', rotate: '700deg' }], 1500, { easing: 'linear' });
+  if (a) a.onfinish = () => e.remove(); else setTimeout(() => e.remove(), 900);
+}
+function pasear() {
+  if (!gastaNani(MASCOTA.paseo)) return;
+  posar('caminar', 4200); refrescarPerro(); SON.guau();
+  // Va hacia la derecha, se voltea, cruza su cuarto y vuelve a su sitio
+  const f = figPerro(), q = (x, m) => ({ transform: `translateX(${x}%) scaleX(${m})` });
+  animaP(f, [{ ...q(0, 1), offset: 0 }, { ...q(46, 1), offset: .25 }, { ...q(46, -1), offset: .27 }, { ...q(-46, -1), offset: .73 }, { ...q(-46, 1), offset: .75 }, { ...q(0, 1), offset: 1 }], 4200, { easing: 'linear', id: 'paseo' });
+}
+// Su siesta (v3.79): se acuesta cuando se lo piden y recupera energía; despierta con el botón o sola al llenarse. De noche duerme como siempre
+function dormirDespertar() {
+  horasPerro(); const m = S.mascota;
+  if (durmiendoEn(Date.now())) return shh();
+  if (m.banio != null) { SON.toc(); return aviso('Primero termina de bañarla 🫧'); }
+  clearTimeout(posar.t); posePerro = null; util = '';
+  if (m.siesta) { m.siesta = 0; posar('feliz', 2000); SON.guau(2); aviso(`¡${m.nombre} despertó! 🐶`); }
+  else { m.siesta = Date.now(); SON.mimo(0); aviso(`${m.nombre} se acostó a dormir ${iconoT('dormir')}`); }
+  guardar(); refrescarPerro(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir();
+}
 // Jugar con un juguete (se toca en su cuarto): sube la felicidad (cada juguete una vez por hora)
 function jugar(id) {
   horasPerro(); const m = S.mascota, [nom] = MASCOTA.tienda.juguetes[id];
@@ -273,8 +310,7 @@ function jugar(id) {
   if (falta > 0) { SON.toc(); return aviso(`Ya jugó con ${nom.toLowerCase()}<br>Otra vez en ${textoDuracion(falta)}`); }
   m.jugo[id] = Date.now(); m.feliz = Math.min(100, m.feliz + MASCOTA.juguete.sube);
   SON.boing(); cuidado(); revisarRegalo(); guardar();
-  if (hayDibujo('perro_juega')) posar('juega', 1600);
-  refrescarPerro('juega');
+  posar('saltar', 1500); refrescarPerro();
   // El juguete salta (con el.animate: antes era una clase y el mismo refrescarPerro se la quitaba enseguida, así que no se veía)
   const cu = cuartoP(), el = cu?.querySelector(`[data-juega="${id}"]`);
   if (el) animaP(el, [{ transform: 'none' }, { transform: 'translateY(-55%) rotate(-18deg)', offset: .3 }, { transform: 'translateY(0) rotate(10deg)', offset: .6 },
@@ -293,43 +329,39 @@ function abrirPerro() {
     <h2 class="perroNom"><span></span><button class="editar" title="Cambiar el nombre">${icono('lapiz')}</button></h2>
     <div class="barrasP">
       <div class="barraP comida"><span class="ico">${pic('icono_comida_perro', '🍖')}</span><b>Hambre</b><span class="tubo"><i></i></span></div>
+      <div class="barraP agua"><span class="ico">${pic('nani_agua', '💧')}</span><b>Sed</b><span class="tubo"><i></i></span></div>
       <div class="barraP higiene"><span class="ico">${pic('icono_higiene', '🫧')}</span><b>Higiene</b><span class="tubo"><i></i></span></div>
-      <div class="barraP feliz"><span class="ico">${pic('icono_carino', '💗')}</span><b>Felicidad</b><span class="tubo"><i></i></span></div>
+      <div class="barraP feliz"><span class="ico">${pic('icono_carino', '💗')}</span><b>Cariño</b><span class="tubo"><i></i></span></div>
+      <div class="barraP energia"><span class="ico">${icono('dormir')}</span><b>Energía</b><span class="tubo"><i></i></span></div>
     </div>
     <div class="cuarto" title="Frótala para darle cariño"><i class="fondoC"><i class="ventanaC"></i><i class="cuadroC">${pic('jugadora', '👩')}${pic('christian', '🧔')}</i></i>
       <span class="cosasC"></span><span class="tinaC">${pic('perro_banera', '🛁')}<i class="patoC">${pic('flotador_1', '🦆')}</i></span>
-      <div class="perroFig"></div><i class="espuma"></i><span class="burbujasC"><i></i><i></i><i></i><i></i><i></i></span>
+      <div class="perroFig"></div><span class="utilC"></span><i class="espuma"></i><span class="burbujasC"><i></i><i></i><i></i><i></i><i></i></span>
       <span class="popos"></span><span class="zzz">z<b>z</b><b>z</b></span>
       <button class="globoP" data-pide="" title="Lo que necesita"><span></span></button>
       <button class="rachaC" data-racha="1" title="Racha de cuidados"></button></div>
     <p class="pista"></p>
-    <div class="tabsH">${[['comida', 'icono_comida_perro', '🍖', 'Comida'], ['higiene', 'perro_banera', '🛁', 'Higiene'], ['tienda', 'perro_tienda', '🏪', 'Tienda']]
+    <div class="tabsH">${[['comida', 'icono_comida_perro', '🍖', 'Comida'], ['higiene', 'perro_banera', '🛁', 'Higiene'], ['jugar', 'nani_pelota', '🏐', 'Jugar'], ['tienda', 'perro_tienda', '🏪', 'Tienda']]
       .map(([k, id, emo, t]) => `<button data-hud="${k}">${pic(id, emo)}<b>${t}</b></button>`).join('')}</div>
     <div class="hudCuerpo"></div></div>`;
   $('panel').classList.add('ver'); cambiaVentanaP(ya);
-  $('panel').querySelector('.perroFig').addEventListener('animationend', finAnimP);
   // Al llegar te saluda con un ladridito y un saltito (como mucho cada 3 minutos): los dos juntos, cuando la ventana ya casi se asentó
   const saluda = !durmiendo() && S.mascota.banio == null && Date.now() - saludoT > 180e3;
-  if (saluda) { saludoT = Date.now(); setTimeout(() => { SON.guau(2); if ($('panel').classList.contains('ver') && cuartoP()) refrescarPerro('juega'); }, 250); }
-  pistasComer = 0; refrescarPerro(); pistaLuego();
+  if (saluda) { saludoT = Date.now(); setTimeout(() => { SON.guau(2); if ($('panel').classList.contains('ver') && cuartoP() && !posePerro) { posar('feliz', 2000); refrescarPerro(); } }, 250); }
+  pistasComer = 0; util = ''; refrescarPerro(); pistaLuego();
 }
-// Termina lo de un momento (saltito, sacudirse): se le quita la clase y sigue respirando desde donde quedó (en reposo)
-function finAnimP(e) { const f = e.currentTarget; if (e.target !== f || !f._anim) return; const a = f._anim; f._anim = null; f.classList.remove(a); }
 // Al pasar de su cuarto a su cocina (o al revés) la ventana nueva aparece suave; el rebote de las ventanas es solo al abrirlas
 function cambiaVentanaP(ya) { if (ya) animaP($('panel').querySelector('.caja'), [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], 200); }
 // Cambia solo lo que cambió (sin parpadeos)
-function refrescarPerro(anim) {
-  pintarRetrato();
+function refrescarPerro() {
+  soltarNani(); pintarRetrato();
   const v = $('panel').querySelector('.perroV.hud'); if (!v) return;
-  const m = S.mascota, humor = humorPerro(), duerme = durmiendo(), id = perroId(), ahora = Date.now();
+  const m = S.mascota, humor = humorPerro(), duerme = durmiendo(), ahora = Date.now();
   const nom = v.querySelector('.perroNom span'); if (nom) nom.textContent = m.nombre;
-  const fig = v.querySelector('.perroFig'); cambiaDibujo(fig, perroPic());
-  const clase = 'perroFig ' + humor + (id === 'perro_durmiendo' ? ' duerme' : '') + (id === 'perro_mimo_anim' ? ' ancha' : '') + (pComer && pComer.movio && !pComer.boca ? ' atenta' : '');
-  // Lo de un momento (saltito, sacudirse) se queda hasta que termina (fig._anim; lo quita finAnimP): el reloj de cada segundo también
-  // pasa por aquí y antes lo cortaba a la mitad, de golpe
-  if (anim) { fig.className = clase; void fig.offsetWidth; fig._anim = anim; }
-  fig.className = clase + (fig._anim ? ' ' + fig._anim : '');
-  const cu = v.querySelector('.cuarto'), hora = new Date().getHours(); cu.classList.toggle('banio', m.banio != null); cu.classList.toggle('duerme', duerme);
+  const fig = v.querySelector('.perroFig'), enCama = duerme && m.tiene.includes('camita'); vivaNani(fig);
+  fig.className = 'perroFig ' + humor + (enCama ? ' enCama' : '') + (pComer && pComer.movio && !pComer.boca ? ' atenta' : '');
+  const cu = v.querySelector('.cuarto'), hora = new Date().getHours(); cu.classList.toggle('banio', m.banio != null); cu.classList.toggle('duerme', duerme); cu.classList.toggle('enCamita', enCama);
+  const u = cu.querySelector('.utilC'), q = m.banio != null ? 'esponja' : util; if (u._q !== q) { u._q = q; u.innerHTML = q ? pic('nani_' + q, q === 'cepillo' ? '🪮' : '🧽') : ''; u.classList.remove('ver'); }
   // La ventana sigue la hora de verdad: de día, al atardecer y de noche (con luna y estrellas; el cuarto se oscurece un poco)
   cu.classList.toggle('tarde', !duerme && hora >= 17 && hora < 19); cu.classList.toggle('noche', duerme || hora >= 19 || hora < 6);
   // Su burbujita: lo que más necesita
@@ -350,7 +382,7 @@ function refrescarPerro(anim) {
   m.tiene.filter(j => MASCOTA.tienda.juguetes[j]).forEach((j, k) => { const [x, y] = SITIO_JUG[k % SITIO_JUG.length];
     cosas.push(`<button class="cosaC jug" data-juega="${j}" title="Jugar" style="left:${x}%;bottom:${y}%">${pic('perro_juguete_' + j, MASCOTA.tienda.juguetes[j][1])}</button>`); });
   const ropa = m.tiene.filter(r => MASCOTA.tienda.ropa[r]);
-  if (ropa.length) cosas.push(`<span class="percheroC">${ropa.map(r => `<button class="ropaC${m.ropa === r ? ' on' : ''}" data-ropa="${r}" title="${m.ropa === r ? 'Quitársela' : 'Ponérsela'}">${pic('perro_ropa_' + r, MASCOTA.tienda.ropa[r][1])}</button>`).join('')}</span>`);
+  if (ropa.length) cosas.push(`<span class="percheroC">${ropa.map(r => `<button class="ropaC${m.ropa === r ? ' on' : ''}" data-ropa="${r}" title="${m.ropa === r ? 'Quitársela' : 'Ponérsela'}">${retratoNani(r, 'sentada', 100)}</button>`).join('')}</span>`);
   if (m.regalo) cosas.push(`<button class="regaloC" data-regalo="1" title="¡Te dejó un regalo!">${pic('perro_regalo', '🎁')}</button>`);
   parchar(v.querySelector('.cosasC'), cosas);
   // Cada popó se queda en su sitio: al limpiar una, las otras ya no se corren de lugar (limpiarPopo quita el suyo de sitiosPopo)
@@ -360,17 +392,19 @@ function refrescarPerro(anim) {
   const rc = v.querySelector('.rachaC'), n = rachaPerro();   // solo se cambia si cambió (y entonces salta)
   if (rc._n !== n) { if (rc._n != null) { rc.classList.remove('sube'); void rc.offsetWidth; rc.classList.add('sube'); } rc._n = n; rc.innerHTML = `${iconoT('llamita')}<b>${n}</b>`; }
   const en = pic('icono_energia', '⚡', 'enTexto');
-  const pista = duerme ? `Está durmiendo ${iconoT('dormir')} Despierta a las ${MASCOTA.noche[1]}:00`
+  const pista = duerme ? `Está durmiendo ${iconoT('dormir')} ${cuandoDespierta()}`
     : m.banio != null ? 'Frótala con el dedo para bañarla 🫧'
+    : util ? 'Pásale el cepillo con el dedo'
     : `Frótala con el dedo para darle cariño · 1 ${en} cada ${MASCOTA.mimo.energiaCada} mimos`, pe = v.querySelector('.pista');
   if (pe._h !== pista) pe.innerHTML = pe._h = pista;   // solo si cambió (esto corre cada segundo)
   pintarBarras(v);
   v.querySelectorAll('[data-hud]').forEach(b => b.classList.toggle('on', b.dataset.hud === pestanaP));
   v.querySelector('[data-hud="higiene"]').classList.toggle('alerta', m.popos.length > 0 || m.higiene < MASCOTA.sucia);
-  v.querySelector('[data-hud="comida"]').classList.toggle('alerta', !duerme && m.comida < MASCOTA.pide);
+  v.querySelector('[data-hud="comida"]').classList.toggle('alerta', !duerme && Math.min(m.comida, m.agua) < MASCOTA.pide);
+  v.querySelector('[data-hud="jugar"]').classList.toggle('alerta', !duerme && m.energia < MASCOTA.triste);
   // Lo de abajo: al cambiar de pestaña lo nuevo entra suave y la ventana cambia de alto despacito (suaveAlto). Si no cambió nada
   // (el reloj de cada segundo) no se mide ni se toca lo que se esté moviendo
-  const cuerpo = v.querySelector('.hudCuerpo'), hs = pestanaP === 'comida' ? cuerpoComida() : pestanaP === 'higiene' ? cuerpoHigiene() : cuerpoTienda();
+  const cuerpo = v.querySelector('.hudCuerpo'), hs = pestanaP === 'comida' ? cuerpoComida() : pestanaP === 'higiene' ? cuerpoHigiene() : pestanaP === 'jugar' ? cuerpoJugar() : cuerpoTienda();
   const clave = pestanaP === 'tienda' ? 'tienda_' + tabTienda : pestanaP, cambia = hs.map(sinReloj).join('') !== (cuerpo._h || []).join('');
   const h0 = cambia ? cuerpo.offsetHeight : 0; if (cambia && cuerpo._alto) cuerpo._alto.cancel();
   cuerpo.dataset.p = pestanaP; parchar(cuerpo, hs);
@@ -378,7 +412,7 @@ function refrescarPerro(anim) {
     animaP(c, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 200, { delay: k * 40, fill: 'backwards' }));
   cuerpo._clave = clave; if (cambia) suaveAlto(cuerpo, h0);
 }
-// Las tres barras (al subir, brillan y sale «+N»)
+// Las cinco barras (al subir, brillan y sale «+N»)
 function pintarBarras(v) {
   if (!v) return; const m = S.mascota;
   const barra = (cl, x, bajo) => { const b = v.querySelector('.barraP.' + cl); if (!b) return;
@@ -387,7 +421,7 @@ function pintarBarras(v) {
     if (b.classList.contains('bajo') && x >= bajo) { const t = b.querySelector('.tubo'), de = getComputedStyle(t).transform; b.classList.remove('bajo');
       if (de && de !== 'none') animaP(t, [{ transform: de }, { transform: 'none' }], 200); }
     b.classList.toggle('bajo', x < bajo); subeBarra(b, x); };
-  barra('comida', m.comida, MASCOTA.triste); barra('higiene', m.higiene, MASCOTA.sucia); barra('feliz', m.feliz, MASCOTA.triste);
+  barra('comida', m.comida, MASCOTA.triste); barra('agua', m.agua, MASCOTA.triste); barra('energia', m.energia, MASCOTA.triste); barra('higiene', m.higiene, MASCOTA.sucia); barra('feliz', m.feliz, MASCOTA.triste);
 }
 // Si sube muchas veces seguidas (frotando) se juntan: un «+N» cada 0,4 s como mucho
 function subeBarra(b, x) {
@@ -407,32 +441,40 @@ function subeBarra(b, x) {
 function verPide(k) {
   SON.toc();
   if (k === 'carino') {
-    const cu = cuartoP(); if (cu && !cu.querySelector('.manoP')) { const e = document.createElement('i'); e.className = 'manoP'; e.innerHTML = icono('mano'); cu.appendChild(e); setTimeout(() => e.remove(), 2700); }
+    const cu = cuartoP(); if (cu && !cu.querySelector('.manoP')) { const e = document.createElement('i'); e.className = 'manoP'; e.innerHTML = pic('nani_mano', '🖐️'); cu.appendChild(e); setTimeout(() => e.remove(), 2700); }
     return aviso('Frótala con el dedo para darle cariño 💗');
   }
-  pestanaP = k; refrescarPerro();
-  const el = $('panel').querySelector(k === 'comida' ? (platosPerro().length ? '.plato' : '.hacerC') : S.mascota.popos.length ? '.limpiaB' : '.banioB');
+  pestanaP = k === 'agua' ? 'comida' : k === 'sueno' ? 'jugar' : k; refrescarPerro();
+  const el = $('panel').querySelector(k === 'agua' ? '.plato.agua' : k === 'sueno' ? '.duermeB' : k === 'comida' ? (platosPerro().length ? '.plato:not(.agua)' : '.hacerC') : S.mascota.popos.length ? '.limpiaB' : '.banioB');
   if (el) { el.getAnimations().forEach(a => a.id === 'llama' && a.cancel());   // brilla 3 veces (antes el reloj le quitaba la clase a la mitad)
     animaP(el, [{ transform: 'none', filter: 'none' }, { transform: 'scale(1.1)', filter: 'drop-shadow(0 0 8px #ffd84a) brightness(1.08)' }, { transform: 'none', filter: 'none' }], 500, { iterations: 3, easing: 'ease-in-out', id: 'llama' }); }
 }
 function cuerpoComida() {
   const ps = platosPerro();
-  return [`<div class="platos">${ps.length ? ps.map(p => `<button class="plato" data-l="${p.l}" title="${nombreComida(p.l)}">${picComida(p.l)}<b>+${MASCOTA.llena(p.l)}</b>${p.n > 1 ? `<i>×${p.n}</i>` : ''}</button>`).join('')
-      : `<p class="vacio">No tiene comida hecha. Entra a su cocina y une sus croquetas: lo más rico la llena más.</p>`}</div>`,
-    `<p class="pista corta">${ps.length ? 'Arrastra la comida hasta ella para dársela' : ''}</p>`,
+  return [`<div class="platos${ps.length > 3 ? ' muchos' : ''}"><button class="plato agua" data-l="agua" title="Agua fresca">${pic('nani_agua', '💧')}<b>+${MASCOTA.beber}</b></button>${ps.map(p => `<button class="plato" data-l="${p.l}" title="${nombreComida(p.l)}">${picComida(p.l)}<b>+${MASCOTA.llena(p.l)}</b>${p.n > 1 ? `<i>×${p.n}</i>` : ''}</button>`).join('')}${ps.length ? '' : `<p class="vacio">No tiene comida hecha. Entra a su cocina y une sus croquetas.</p>`}</div>`,
+    `<p class="pista corta">${ps.length ? 'Arrastra la comida o el agua hasta ella' : 'Arrastra el agua hasta ella para que beba'}</p>`,
     `<button class="hacerC" data-cocina="1">${pic('croquetas_' + S.mascota.tab[PGEN].gen, '🛍️')}<b>Hacer comida</b></button>`];
 }
 function cuerpoHigiene() {
   const m = S.mascota, en = pic('icono_energia', '⚡', 'enTexto');
   return [`<div class="accionesH">
     <button class="accP banioB${m.banio != null ? ' on' : ''}" data-banio="1">${pic('perro_banera', '🛁')}<b>${m.banio != null ? 'Bañándola…' : 'Bañar'}</b>${m.banio != null ? '' : `<small>${MASCOTA.banio.energia} ${en}</small>`}</button>
+    <button class="accP cepilloB${util ? ' on' : ''}" data-cepillo="1">${pic('nani_cepillo', '🪮')}<b>Cepillar</b></button>
     <button class="accP limpiaB" data-limpia="1"${m.popos.length ? '' : ' disabled'}>${pic('icono_escoba', '🧹')}<b>Limpiar popó</b>${m.popos.length ? `<i class="cuenta">${m.popos.length}</i>` : ''}</button></div>`,
-    `<p class="pista corta">${m.banio != null ? 'Frótala con el dedo hasta que quede brillante ✨' : m.popos.length ? 'También puedes tocar la popó para limpiarla' : m.higiene < MASCOTA.sucia ? `¡${m.nombre} necesita un baño!` : 'Está limpiecita ✨'}</p>`];
+    `<p class="pista corta">${m.banio != null ? 'Frótala con el dedo hasta que quede brillante ✨' : util ? `Pásale el cepillo a ${m.nombre}` : m.popos.length ? 'También puedes tocar la popó para limpiarla' : m.higiene < MASCOTA.sucia ? `¡${m.nombre} necesita un baño!` : m.higiene < MASCOTA.cepillo.tope ? 'El cepillo le quita lo suelto; el baño la deja brillante' : 'Está limpiecita ✨'}</p>`];
+}
+function cuerpoJugar() {
+  const m = S.mascota, duerme = durmiendo(), noche = durmiendoEn(Date.now());
+  return [`<div class="accionesH">
+    <button class="accP pelotaB" data-pelota="1"${duerme ? ' disabled' : ''}>${pic('nani_pelota', '🏐')}<b>Pelota</b></button>
+    <button class="accP paseoB" data-paseo="1"${duerme ? ' disabled' : ''}>${pic('nani_de_pie', '🐾', 'naniI')}<b>Pasear</b></button>
+    <button class="accP duermeB" data-duerme="1"${noche ? ' disabled' : ''}>${pic(duerme ? 'nani_sentada' : 'nani_dormida', '💤', duerme ? 'naniI' : 'naniI echada')}<b>${duerme ? 'Despertar' : 'Dormir'}</b></button></div>`,
+    `<p class="pista corta">${duerme ? `Está recuperando energía. ${noche ? cuandoDespierta() : 'Despierta sola al llenarse'}` : m.energia < MASCOTA.triste ? `${m.nombre} tiene sueño: acuéstala un rato` : 'Jugar y pasear gastan su energía; durmiendo la recupera'}</p>`];
 }
 function cuerpoTienda() {
   const m = S.mascota, tab = tabTienda, quedan = Object.entries(MASCOTA.tienda[tab]).filter(([id]) => !m.tiene.includes(id));
   return [`<div class="tabs tabsP">${[['ropa', 'Ropa'], ['juguetes', 'Juguetes'], ['cosas', 'Sus cosas']].map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div>`,
-    `<div class="articulos">${quedan.length ? quedan.map(([id, [nom, emo, precio]]) => `<div class="artP">${pic(dibujoArticulo(tab, id), emo)}<b>${nom}</b><button class="compraP" data-compra="${id}">${precio} ${monedaT()}</button></div>`).join('')
+    `<div class="articulos">${quedan.length ? quedan.map(([id, [nom, emo, precio]]) => `<div class="artP">${tab === 'ropa' ? retratoNani(id, 'sentada', 100) : pic(dibujoArticulo(tab, id), emo)}<b>${nom}</b><button class="compraP" data-compra="${id}">${precio} ${monedaT()}</button></div>`).join('')
       : `<p class="vacio">¡Ya tiene ${tab === 'ropa' ? 'toda su ropa' : tab === 'juguetes' ? 'todos sus juguetes' : 'todas sus cosas'}! Lo suyo está en su cuarto.</p>`}</div>`,
     `<p class="pista corta">${tab === 'ropa' ? 'Su ropa va en el perchero de su cuarto: tócala para ponérsela.' : tab === 'juguetes' ? 'Sus juguetes van en su cuarto: tócalos para jugar.' : 'Su camita y su platito van en su cuarto; tócalos ahí para ponerlos también en tu cafetería.'}</p>`];
 }
@@ -449,7 +491,7 @@ function verRacha() {
 const TAMA = () => hayDibujo('tamagotchi') ? `<img class="tamaImg" src="${archivoDe('tamagotchi')}" alt="">` : '';
 function abrirAdopcion() {
   $('panel').innerHTML = `<div class="caja perroV adopta"><button class="cerrar" title="Cerrar">✕</button><h2>¡Llegó una perrita!</h2>
-    <div class="tama${TAMA() ? ' dibujado' : ''}">${TAMA()}<div class="tamaPant"><div class="perroFig feliz">${pic('perro_feliz', '🐶')}</div></div><div class="tamaBotones"><i></i><i></i><i></i></div></div>
+    <div class="tama${TAMA() ? ' dibujado' : ''}">${TAMA()}<div class="tamaPant"><div class="perroFig feliz">${retratoNani('sin', 'sentada', 100)}</div></div><div class="tamaBotones"><i></i><i></i><i></i></div></div>
     <p>Se quiere quedar en tu cafetería. Hazle su comida, báñala y dale cariño para que esté feliz.<br>¿Cómo se va a llamar?</p>
     <input id="nombrePerro" maxlength="16" placeholder="Su nombre" autocomplete="off">
     <button class="adoptar">Adoptar</button></div>`;
@@ -473,12 +515,12 @@ function guardarNombrePerro() {
 }
 
 // ---------- Su tienda (con monedas, pestaña Tienda): lo comprado se va de la tienda y aparece en su cuarto ----------
-const dibujoArticulo = (tab, id) => tab === 'ropa' ? 'perro_ropa_' + id : tab === 'juguetes' ? 'perro_juguete_' + id : 'perro_' + id;
+const dibujoArticulo = (tab, id) => tab === 'juguetes' ? 'perro_juguete_' + id : 'perro_' + id;
 function comprarPerro(id) {
   const m = S.mascota, [nom, , precio] = MASCOTA.tienda[tabTienda][id];
   if (m.tiene.includes(id)) return;
   if (S.monedas < precio) { SON.error(); return aviso(`Te faltan ${precio - S.monedas} ${monedaT()}`); }
-  S.monedas -= precio; m.tiene.push(id); if (tabTienda === 'ropa') m.ropa = id;
+  S.monedas -= precio; m.tiene.push(id); if (tabTienda === 'ropa') { m.ropa = id; posar('feliz', 2000); bajarNani(); }
   guardar(); dibujarBarra(); SON.monedas(); refrescarPerro(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir();
   aviso(`¡${nom} para ${m.nombre}! 🐾<br>Ya está en su cuarto`);
   const el = cuartoP()?.querySelector(`[data-juega="${id}"],[data-ropa="${id}"],[data-pon="${id}"]`);
@@ -519,7 +561,7 @@ function dibujarCocina() {
 // Su retrato en la cocina (se le da de comer ahí mismo: abre la boca al acercarle la comida) y su barrita de hambre
 function pintarRetrato() {
   const r = $('panel').querySelector('.cocinaP .retratoP'); if (!r || !S.mascota) return;
-  cambiaDibujo(r, perroPic());
+  vivaNani(r);
   const t = $('panel').querySelector('.cocinaP .hambreC i'); if (t) t.style.width = Math.round(S.mascota.comida) + '%';
 }
 const pcEl = i => $('pTab')?.children[i];
@@ -568,7 +610,7 @@ function pintarPerroBtn() {
   const b = $('perroBtn'); if (!b) return;
   horasPerro();
   const m = S.mascota, alerta = necesitaPerro();
-  const html = `${TAMA()}<span class="tamaPant">${perroPic('', true)}</span><span class="tamaBotones"><i></i><i></i><i></i></span><b class="nom">${m ? m.nombre : '¡Nueva!'}</b>${alerta ? `<i class="cuenta">${m && m.regalo ? '🎁' : '!'}</i>` : ''}`;
+  const html = `${TAMA()}<span class="tamaPant">${retratoNani()}</span><span class="tamaBotones"><i></i><i></i><i></i></span><b class="nom">${m ? m.nombre : '¡Nueva!'}</b>${alerta ? `<i class="cuenta">${m && m.regalo ? '🎁' : '!'}</i>` : ''}`;
   if (b._h !== html) { b.innerHTML = html; b._h = html; }
   b.classList.toggle('alerta', alerta); b.classList.toggle('dibujado', !!TAMA());
 }
@@ -585,10 +627,10 @@ $('panel').addEventListener('click', e => {
   if (q('[data-cocina]')) { SON.toc(); return abrirCocina(); }
   if (!q('.perroV')) return;
   if ((x = q('[data-pide]'))) return verPide(x.dataset.pide);
-  if ((x = q('[data-hud]'))) { SON.toc(); pestanaP = x.dataset.hud; return refrescarPerro(); }
+  if ((x = q('[data-hud]'))) { SON.toc(); pestanaP = x.dataset.hud; util = ''; return refrescarPerro(); }
   if ((x = q('[data-tab]'))) { SON.toc(); tabTienda = x.dataset.tab; return refrescarPerro(); }
   if ((x = q('[data-compra]'))) return comprarPerro(x.dataset.compra);
-  if ((x = q('[data-ropa]'))) { SON.toc(); const m = S.mascota; m.ropa = m.ropa === x.dataset.ropa ? '' : x.dataset.ropa; guardar(); refrescarPerro('juega'); pintarPerroBtn(); OBRA.pedir && OBRA.pedir();
+  if ((x = q('[data-ropa]'))) { SON.toc(); const m = S.mascota; m.ropa = m.ropa === x.dataset.ropa ? '' : x.dataset.ropa; guardar(); if (!durmiendo()) posar('feliz', 2000); refrescarPerro(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir();
     return aviso(m.ropa ? `¡${MASCOTA.tienda.ropa[m.ropa][0]} puesto! 🐾` : 'Sin ropa'); }
   if ((x = q('[data-pon]'))) { SON.toc(); return colocarCosa(x.dataset.pon); }
   if ((x = q('[data-popo]'))) return limpiarPopo(Math.max(0, clavesPopo().indexOf(x.dataset.popo)));
@@ -596,30 +638,41 @@ $('panel').addEventListener('click', e => {
   if (q('[data-regalo]')) return abrirRegaloPerro();
   if (q('[data-racha]')) return verRacha();
   if (q('[data-banio]')) return empezarBanio();
+  if (q('[data-cepillo]')) return elegirCepillo();
+  if (q('[data-pelota]')) return jugarPelota();
+  if (q('[data-paseo]')) return pasear();
+  if (q('[data-duerme]')) return dormirDespertar();
   if ((x = q('[data-juega]'))) return jugar(x.dataset.juega);
 });
 // Frotar en su cuarto (sobre ella o cerca): mimos (o, bañándola, burbujas). Un toque sin frotar también es un mimo
 let frote = null;
+// ¿El dedo está en su cabecita? (de las orejas al hocico)
+const enCabeza = y => { const f = figPerro(); if (!f) return true; const r = f.getBoundingClientRect(); return y < r.top + r.height * .63; };
+// El cepillo o la esponja siguen al dedo
+function llevaUtil(x, y, ver) { const cu = cuartoP(), u = cu && cu.querySelector('.utilC'); if (!u) return; const r = cu.getBoundingClientRect(); u.style.left = (x - r.left) / ESC + 'px'; u.style.top = (y - r.top) / ESC + 'px'; u.classList.toggle('ver', ver && !!u._q); }
 $('panel').addEventListener('pointerdown', e => {
   const p = e.target.closest('.perroV.hud .cuarto');
   if (!p || e.target.closest('button')) return;
-  frote = { x: e.clientX, y: e.clientY, d: 0, total: 0, n: 0, para: false, id: e.pointerId };
+  frote = { x: e.clientX, y: e.clientY, d: 0, total: 0, n: 0, para: false, id: e.pointerId }; if (!durmiendo()) llevaUtil(e.clientX, e.clientY, true);
   try { p.setPointerCapture(e.pointerId); } catch (_) { /* sin captura igual funciona */ }
 });
 $('panel').addEventListener('pointermove', e => {
   if (!frote || e.pointerId !== frote.id || !S.mascota) return;
   const d = Math.hypot(e.clientX - frote.x, e.clientY - frote.y); frote.x = e.clientX; frote.y = e.clientY; frote.total += d;
+  llevaUtil(e.clientX, e.clientY, !frote.fin && !durmiendo());
   if (S.mascota.banio != null) return frotarBanio(d, e.clientX, e.clientY);
+  if (util) return cepillar(d, e.clientX, e.clientY);
   frote.d += d;
-  while (!frote.para && frote.d >= MASCOTA.mimo.frote) { frote.d -= MASCOTA.mimo.frote; frote.n++; if (!mimo(frote.n) || S.mascota.feliz >= 99) frote.para = true; }
+  while (!frote.para && frote.d >= MASCOTA.mimo.frote) { frote.d -= MASCOTA.mimo.frote; frote.n++; if (!mimo(frote.n, enCabeza(e.clientY)) || S.mascota.feliz >= 99) frote.para = true; }
 });
 const sueltaFrote = e => {
   if (!frote || e.pointerId !== frote.id) return;
-  const f = frote; frote = null;
-  if (S.mascota && S.mascota.banio != null && f.total) guardar();   // lo que avanzó el baño
+  const f = frote; frote = null; llevaUtil(e.clientX, e.clientY, false);
+  if (S.mascota && (S.mascota.banio != null || util) && f.total) guardar();   // lo que avanzó el baño o el cepillo
   if (e.type !== 'pointerup' || f.n || f.total > 12 || !S.mascota) return;
   if (S.mascota.banio != null) { const c = cuartoP(); if (c) burbujaPerro(c, e.clientX, e.clientY); return; }
-  mimo();
+  if (util) { if (durmiendo()) shh(); return; }
+  mimo(0, enCabeza(e.clientY));
 };
 $('panel').addEventListener('pointerup', sueltaFrote);
 $('panel').addEventListener('pointercancel', sueltaFrote);
@@ -650,7 +703,7 @@ function vuelveFantasma(el, hacia, fin) {
 }
 $('panel').addEventListener('pointerdown', e => {
   const c = e.target.closest('.perroV.hud .plato'); if (!c) return;
-  e.preventDefault(); pComer = { l: +c.dataset.l, x0: e.clientX, y0: e.clientY, movio: false, boca: false, tam: c.offsetWidth };
+  e.preventDefault(); pComer = { l: c.dataset.l === 'agua' ? 'agua' : +c.dataset.l, x0: e.clientX, y0: e.clientY, movio: false, boca: false, tam: c.offsetWidth };
 });
 // Arrastrar en la cocina (el dedo lleva una copia; al soltar se une, se mueve o se cambia de lugar)
 let pArr = null;
@@ -671,10 +724,10 @@ function sueltaCasilla(i) { if (pArr && pArr.movio && pArr.i === i) return; pcEl
 addEventListener('pointermove', e => {
   const a = pArr || pComer; if (!a) return;
   if (!a.movio && Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 6) return;
-  if (!a.movio) { a.movio = true; if (pArr) { fantasmaP(a, picComida(S.mascota.tab[a.i].l)); pcEl(a.i)?.classList.add('levantada'); } else { fantasmaP(a, picComida(a.l)); refrescarPerro(); } }
+  if (!a.movio) { a.movio = true; if (pArr) { fantasmaP(a, picComida(S.mascota.tab[a.i].l)); pcEl(a.i)?.classList.add('levantada'); } else { fantasmaP(a, a.l === 'agua' ? pic('nani_agua', '💧') : picComida(a.l)); refrescarPerro(); } }
   a.f.style.left = e.clientX + 'px'; a.f.style.top = e.clientY + 'px';
   // Encima de ella (en su cuarto, o su retrato en la cocina) abre la boca; llenita o dormida, no
-  const encima = (pComer ? sobrePerro(e.clientX, e.clientY) : sobreRetrato(e.clientX, e.clientY)) && !durmiendo() && S.mascota.comida < 99;
+  const encima = (pComer ? sobrePerro(e.clientX, e.clientY) : sobreRetrato(e.clientX, e.clientY)) && !durmiendo() && (a.l === 'agua' ? S.mascota.agua : S.mascota.comida) < 99;
   if (encima !== !!a.boca) { a.boca = encima; a.f.classList.toggle('cerca', encima); posePerro = encima ? { id: 'boca', hasta: Date.now() + 60e3 } : null;
     $('panel').querySelector('.retratoP')?.classList.toggle('abre', encima); refrescarPerro(); }
 });
@@ -693,8 +746,8 @@ addEventListener('pointerup', e => {
   }
   if (pComer) {
     const a = pComer; pComer = null;
-    if (!a.movio) { SON.toc(); return aviso(`Arrastra la comida hasta ${S.mascota.nombre} 🐶`); }
-    if (sobrePerro(e.clientX, e.clientY) && darDeComer(a.l)) return vuelaABoca(a.f, figPerro());
+    if (!a.movio) { SON.toc(); return aviso(`Arrastra ${a.l === 'agua' ? 'el agua' : 'la comida'} hasta ${S.mascota.nombre} 🐶`); }
+    if (sobrePerro(e.clientX, e.clientY) && (a.l === 'agua' ? darAgua() : darDeComer(a.l))) return vuelaABoca(a.f, figPerro());
     posePerro = null; refrescarPerro(); vuelveFantasma(a.f, platoP(a.l));   // vuelve a su plato
   }
 });
@@ -718,7 +771,7 @@ function pistaYa() {
       { transform: 'rotate(10deg) scale(1.12)', offset: .75 }, { transform: 'none' }], 800, { iterations: 2, easing: 'ease-in-out', id: 'pistaP' }));
     return pistaLuego(4000);
   }
-  const v = p.querySelector('.perroV.hud'), pl = v.querySelector('.plato'), f = v.querySelector('.perroFig'), m = S.mascota;
+  const v = p.querySelector('.perroV.hud'), pl = v.querySelector('.plato:not(.agua)'), f = v.querySelector('.perroFig'), m = S.mascota;
   if (pestanaP === 'comida' && pl && pistasComer < 2 && m.comida < 60 && !durmiendo() && m.banio == null) {
     pistasComer++;
     const a = pl.getBoundingClientRect(), [x, y] = bocaDe(f), dx = (x - a.left - a.width / 2).toFixed(1), dy = (y - a.top - a.height / 2).toFixed(1), e = document.createElement('div');

@@ -9,7 +9,7 @@ const albumNuevo = () => ({ c: {}, sobres: 0, hechos: [] });
 // El dibujo de un cromo: un cliente (su busto), la perrita o un objeto de una cadena ('cafe_14')
 function artCromo(c) {
   if (c.quien) return pic(c.quien, '🙂');
-  if (c.perro) return pic('perro_feliz', '🐶');
+  if (c.perro) return pic('nani_sentada', '🐶');
   const [cad, l] = [c.obj.replace(/_\d+$/, ''), +c.obj.match(/\d+$/)[0]];
   return picDe({ t: 'obj', c: cad, l });
 }
