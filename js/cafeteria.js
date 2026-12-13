@@ -790,6 +790,7 @@ const OBRA = (() => {
       r.push({ u, v, h: (d.encima ? altoBase(k) : 0) + L[0], R: L[1], s: L[2], col: L[3] || '255,232,200', cuarto: cuartos.get(k.u + ',' + k.v) });
     }
     for (const [pieza, , u, v] of mundoEvento()) { const L = LUCES[pieza]; if (L) r.push({ u, v, h: L[0], R: L[1], s: L[2], col: L[3] || '255,232,200' }); }   // v3.69: los faroles de un evento
+    r.push({ u: LETRERO[0], v: LETRERO[1], h: 2.3, R: 1.7, s: .95, col: '255,232,200' });   // v3.80: el letrero, para que el nombre se lea de noche
     return r;
   }
   function charco(x, f, a, soloPiso) {   // la luz de una lámpara: en el piso (un círculo) y en el aire (paredes, muebles y gente cerca)
@@ -909,6 +910,14 @@ const OBRA = (() => {
     const [w, hh, ax, ay] = (f.por ? f.por[color] : f.giros)[g], s = FOTO_ESCALA, [x, y] = P(u, v, h || 0);
     if (!voltear) { c.drawImage(im, x - ax / s * esc, y - ay / s * esc, w / s * esc, hh / s * esc); return; }
     c.save(); c.translate(x, y); c.scale(-1, 1); c.drawImage(im, -ax / s, -ay / s, w / s, hh / s); c.restore();
+  }
+  // v3.80: el nombre de la cafetería, escrito en la tabla grande del letrero (en metros: 1,58 × 0,5 con el centro a 1,87 de alto). Si es largo, en dos renglones
+  function dNombre(u, v) {
+    const t = nombreCafe(), pal = t.split(' '), [x, y] = P(u, v + .09, 1.87); letra = letra || getComputedStyle(document.body).fontFamily;
+    c.save(); c.transform(W / 100, H / 100, 0, M / 100, x, y); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#8a3b1c'; c.font = `700 30px ${letra}`;
+    const mide = l => Math.max(...l.map(r => c.measureText(r).width)), tam = l => Math.min(l.length > 1 ? 22 : 34, 30 * 142 / mide(l));
+    let r = [t]; for (let k = 1; k < pal.length; k++) { const l = [pal.slice(0, k).join(' '), pal.slice(k).join(' ')]; if (tam(l) > tam(r)) r = l; }
+    const n = tam(r); c.font = `700 ${n}px ${letra}`; r.forEach((s, k) => c.fillText(s, 0, (k - (r.length - 1) / 2) * n * 1.02 + n * .06)); c.restore();
   }
   function polMundo(pieza, color, u, v) {   // dónde se toca una cosa del mundo: su dibujo y un poquito más (v3.68)
     const f = FOTOS[pieza]; if (!f) return []; const [w, hh, ax, ay] = (f.por ? f.por[color] : f.giros)[0], s = FOTO_ESCALA, [x, y] = P(u, v), m = 8, x0 = x - ax / s - m, y0 = y - ay / s - m;
@@ -1225,7 +1234,7 @@ const OBRA = (() => {
     }
     for (const x of cosasVivas(ahora, !!herr)) {   // v3.68: el letrero, la camioneta, lo derramado… (js/vivo.js)
       if (x.mueve) funde = true;
-      lista.push({ k: x.u + x.v + (x.k || 0), o: 1, mundo: x.mundo, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => dMundo(x.pieza, x.color, 0, x.u, x.v, 0, false, x.esc), g: x.toca && { tipo: 'vivo', ref: x.toca, pol: polMundo(x.pieza, x.color, x.u, x.v) } });
+      lista.push({ k: x.u + x.v + (x.k || 0), o: 1, mundo: x.mundo, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { dMundo(x.pieza, x.color, 0, x.u, x.v, 0, false, x.esc); if (x.pieza === 'letrero') dNombre(x.u, x.v); }, g: x.toca && { tipo: 'vivo', ref: x.toca, pol: polMundo(x.pieza, x.color, x.u, x.v) } });
     }
     for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('palmera', forma, 0, u, v, 0, espejo) });
     for (const [u, v, t] of FLORES) if (!mia(u, v)) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('flores_silvestres', t, 0, u, v) });
@@ -2188,7 +2197,7 @@ const OBRA = (() => {
 function dibujarCafe() { OBRA.pintar(); }
 const enCafe = () => $('app').classList.contains('cafe');
 // Telón propio (v3.36: el dibujo `telon` trae el toldo, las cosas colgando y la playa); encima, burbujas que suben
-$('telon').innerHTML = Array.from({ length: 14 }, (_, k) => `<i class="burbuja" style="left:${(k * 37) % 100}%;--s:${1.4 + k % 4 * .8}cqw;--v:${3 + k % 5 * .7}s;--r:-${k * .53}s"></i>`).join('');
+$('telon').innerHTML = Array.from({ length: 14 }, (_, k) => `<i class="burbuja" style="left:${(k * 37) % 100}%;--s:${1.4 + k % 4 * .8}cqw;--v:${3 + k % 5 * .7}s;--r:-${k * .53}s"></i>`).join('') + '<div id="telonN"></div>';
 let cambiando = false, yaLlegaron = false;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 // Taladro: tablero → cafetería. Batidor: cafetería → tablero. El telón baja, se cambia la vista detrás y sube
@@ -2196,7 +2205,7 @@ function cambiarModo() {
   if (cambiando) return Promise.resolve();
   cambiando = true;
   const tel = $('telon'), aCafe = !enCafe(), lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  tel.style.display = 'block'; SON.telonBaja();
+  $('telonN').innerHTML = letreroCafe(nombreCafe(), aCafe ? 'Bienvenidos a' : 'La cocina de'); tel.style.display = 'block'; SON.telonBaja();   // v3.80: con el nombre de la cafetería
   return tel.animate([{ transform: 'translateY(-102%)' }, { transform: 'translateY(3%)', offset: .78 }, { transform: 'translateY(-1%)', offset: .9 }, { transform: 'translateY(0)' }],
     { duration: lento ? 1 : 400, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards' }).finished
     .then(() => {

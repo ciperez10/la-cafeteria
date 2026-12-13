@@ -57,6 +57,8 @@ html.tableta #panel .caja.bolsoV,html.tableta #panel .caja.estrellasV{max-width:
 .polaroid b{display:block;margin-top:9px;font-size:21px;line-height:1.1}
 .polaroid small{font-size:13px;font-weight:600;opacity:.75}
 /* Estrellas */
+.esNombre{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:44px;margin:0 auto 8px;padding:4px 16px;border:0;border-radius:22px;background:#fff8e8;box-shadow:inset 0 0 0 2px #e9c894;color:#8a3b1c;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+.esNombre .pic,.esNombre img{width:24px;height:24px;font-size:20px}
 .esFila{display:flex;justify-content:center;gap:2px;margin:0 0 10px}
 .esFila>span{width:19%;max-width:74px;aspect-ratio:1;opacity:.28;filter:grayscale(1)}
 .esFila>span.sigue{opacity:.5}

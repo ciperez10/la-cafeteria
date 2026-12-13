@@ -100,6 +100,7 @@ function fraseLlegada() {
   while (novedades.length) { const id = novedades.pop(); if (puestos.includes(id)) return DICE_NUEVO[azar(0, DICE_NUEVO.length - 1)](formasMueble(id)); }
   const lindos = puestos.filter(id => MUEBLES[id].encanto >= 2);
   if (lindos.length && Math.random() < .3) return DICE_PUESTO[azar(0, DICE_PUESTO.length - 1)](formasMueble(lindos[azar(0, lindos.length - 1)]));
+  if (S.cafe && Math.random() < .12) return CAFE.frases[azar(0, CAFE.frases.length - 1)].replace('{cafe}', sinHtml(S.cafe));   // v3.80
   return FRASES[azar(0, FRASES.length - 1)];
 }
 const saltaPill = el => { const pl = el.closest('.pill'); pl.classList.remove('salta'); void pl.offsetWidth; pl.classList.add('salta'); };

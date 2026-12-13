@@ -144,6 +144,7 @@ html.tableta #obraPanel .pista.corta{flex-basis:170px;font-size:13px}
 /* Telón del cambio: baja, se cambia la vista y sube */
 #telon{position:absolute;inset:0;z-index:80;display:none;overflow:hidden;container-type:size;transform:translateY(-102%);
   background:var(--ui-telon) 50% 0/cover,#22b3a6}   /* v3.36: el telón dibujado (toldo, cosas colgando y playa) */
+#telonN{position:absolute;z-index:1;left:50%;top:53%;translate:-50% -50%}@media (max-height:700px){#telonN{top:63%}}html.tableta #telonN{top:64%}   /* v3.80: el letrero con el nombre de la cafetería (.letreroC, css/historia.css) */
 #telon .burbuja{position:absolute;bottom:-4cqw;width:var(--s,2cqw);height:var(--s,2cqw);border-radius:50%;background:#fff;opacity:.6;animation:subeB var(--v,4s) linear infinite;animation-delay:var(--r,0s)}
 @keyframes subeB{from{transform:translateY(0)}to{transform:translateY(-110cqh)}}
 @media (max-height:740px){#cafe .abajoC{bottom:max(6px, env(safe-area-inset-bottom));height:62px}}

@@ -61,6 +61,12 @@
 #cuento .cuRec .pic{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:5px;overflow:hidden;font-size:120px}
 #cuento .cuRec img{width:100%;height:100%;object-fit:cover;animation:acercaRec 14s ease-out both}
 @keyframes acercaRec{from{transform:scale(1)}to{transform:scale(1.09)}}
+/* v3.80: las personas van aparte (hi_<nombre>_gente): respiran y se acercan un poquito más que el lugar */
+#cuento .cuRec>div{position:relative}
+#cuento .cuRec .pic+.pic{position:absolute;inset:9px;width:auto}
+#cuento .cuRec .pic+.pic img{transform-origin:50% 100%;animation:respiraRec 3.4s ease-in-out infinite alternate,acercaGente 14s ease-out both}
+@keyframes respiraRec{from{transform:scale(1)}to{transform:scale(1.004,1.014)}}
+@keyframes acercaGente{from{scale:1}to{scale:1.14}}
 #cuento .cuRec p{margin:16px auto 0;max-width:86%;font-size:18px;line-height:1.35;color:#fff2d6;text-shadow:0 1px 3px #0009;text-wrap:balance}
 
 /* ---------- Al terminar: lo ganado, lo que sigue y el botón ---------- */
@@ -82,10 +88,13 @@
 /* ---------- Quién eres ---------- */
 #cuento.crea .cuLista{justify-content:center;align-items:center;gap:min(2.2cqh,18px);padding:calc(14px + env(safe-area-inset-top)) 14px 6px}
 #cuento.crea h2{margin:0;font-size:clamp(23px,4cqh,32px);font-weight:700;text-align:center;text-shadow:0 2px 0 #0b3c58,0 3px 8px #000a}
-#cuento .crFoto{position:relative;width:min(45cqh - 105px,66cqw);aspect-ratio:4/5;isolation:isolate}
+#cuento .crFoto{position:relative;width:min(45cqh - 158px,62cqw);aspect-ratio:4/5;isolation:isolate}
 #cuento .crFoto::before{content:'';position:absolute;z-index:-1;left:50%;top:46%;width:128%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff6d8b5,#ffd98a55 45%,#ffd98a00 68%)}
 #cuento .crFoto .pic{width:100%;height:100%;display:block;font-size:150px}
 #cuento .crFoto img{width:100%;height:100%;object-fit:contain}
+/* Quién es esa persona en la historia (HISTORIA.quienes): siempre ocupa lo mismo, así nada salta al cambiar de cara */
+#cuento .crQuien{margin:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:15.5px;line-height:1.25;text-align:center;white-space:nowrap;color:#fff3d6;text-shadow:0 1px 4px #000a}
+#cuento .crQuien b{font-size:18px;color:#ffd76a}
 #cuento .crFila{--g:min(1.8cqw,10px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g);width:min(100%,396px + 5*var(--g))}
 #cuento .crFila button{position:relative;flex:0 0 min(66px,(100% - 5*var(--g))/6);min-width:0;aspect-ratio:1;padding:0;border:3px solid #ffffffb0;border-radius:50%;background:radial-gradient(#fff,#cfeffb);overflow:hidden;cursor:pointer;transition:scale .2s,border-color .2s}
 #cuento .crFila button.on{border-color:#ffc93c;scale:1.14;box-shadow:0 0 0 3px #ffc93c66}
@@ -95,6 +104,23 @@
 #cuento .crNombre input{width:100%;box-sizing:border-box;padding:10px 14px;border:3px solid #f0c98a;border-radius:16px;background:#fffdf7;color:#5a3418;font:inherit;font-size:21px;font-weight:700;text-align:center;user-select:text;-webkit-user-select:text}
 #cuento .crNombre input:focus{outline:0;border-color:#ffc93c}
 #cuento .crNombre input::placeholder{color:#c9ab86}
+
+/* ---------- El nombre de la cafetería (v3.80): el letrero de madera que cuelga y se mece. También baja con el telón (css/cafeteria.css) ---------- */
+.letreroC{position:relative;width:min(84cqw,350px);padding-top:min(16cqw,66px);transform-origin:50% 4px;animation:meceLetrero 3.6s ease-in-out infinite alternate}
+@keyframes meceLetrero{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.letreroC svg{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible}
+.letreroC svg path{fill:none;stroke:#d9a441;stroke-width:4;stroke-linejoin:round}.letreroC svg circle{fill:#ffd257;stroke:#a8701c;stroke-width:2.5}
+.letreroC .leT{position:relative;box-sizing:border-box;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:22px solid transparent;border-image:var(--ui-aviso_marco) 66 fill/22px stretch;background:linear-gradient(#fff4dc,#fff4dc) 50%/calc(100% - 28px) calc(100% - 28px) no-repeat border-box;border-radius:22px;box-shadow:0 8px 18px #0006;color:#8a3b1c;text-align:center}
+.letreroC small{font-size:16px;font-weight:600;color:#a8703c}
+.letreroC b{display:block;font-size:min(46px,min(84cqw,350px)*1.52/var(--n));line-height:1.12;font-weight:700;white-space:nowrap}
+.letreroC .leFlor{position:absolute;left:-9px;bottom:calc(100% - min(16cqw,66px) - 30px);width:58px;aspect-ratio:210/226;background:var(--ui-aviso_flor) center/100% 100%}
+.letreroC .leFlor.otra{left:auto;right:-9px;bottom:-14px;width:50px;scale:-1 1}
+html.tableta .letreroC{zoom:1.35}
+@media (prefers-reduced-motion:reduce){.letreroC,#cuento .cuRec .pic+.pic img{animation:none}}
+#cuento.bautiza .cuLista{gap:min(3cqh,24px)}
+#cuento .caIdeas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:380px}
+#cuento .caIdeas button{min-height:44px;padding:6px 16px;border:3px solid #ffffffb0;border-radius:22px;background:#fffdf7;color:#5a3418;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+#cuento .caIdeas button.on{border-color:#ffc93c;box-shadow:0 0 0 3px #ffc93c66}
 
 /* ---------- La ola: tres telas de mar con su borde de espuma ---------- */
 #olaH{position:absolute;inset:-6% 0;z-index:70;display:none;transform:translateY(104%);pointer-events:none}

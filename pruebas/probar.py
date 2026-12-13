@@ -1312,7 +1312,7 @@ def p_cafe_viva(b, url):
         r = pg.evaluate("[S.monedas, vivo().suc, S.regalos.length, vivo().sigue > Date.now() + 1.9 * 3600e3]")
         assert r[1] is None and r[3] and (r[2] == m[2] + 1 if t == 'camioneta' else r[0] > m[0]), (t, m, r); pg.evaluate(CERRAR)
     # Estrellas: con lo que pide, se gana una vez, da sus diamantes y la caja guarda más
-    r = pg.evaluate("() => { const d = S.diamantes; abrirEstrellas(); const antes = [!!document.querySelector('[data-estrella]'), bonoCaja()]; ESTRELLAS.niveles[0].pide = { asientos: 4 }; vidaCafe(); abrirEstrellas(); const b = document.querySelector('[data-estrella]'); b.click(); b.click(); return [...antes, S.diamantes - d, vivo().estrellas, bonoCaja()]; }")
+    r = pg.evaluate("() => { const d = S.diamantes; abrirEstrellas(); const antes = [!!document.querySelector('.hacer[data-estrella]'), bonoCaja()]; ESTRELLAS.niveles[0].pide = { asientos: 4 }; vidaCafe(); abrirEstrellas(); const b = document.querySelector('.hacer[data-estrella]'); b.click(); b.click(); return [...antes, S.diamantes - d, vivo().estrellas, bonoCaja()]; }")
     assert r == [False, 1, 5, 1, 1.1], r; pg.wait_for_timeout(900); pg.screenshot(path=str(CAPTURAS / 'viva_estrellas.png'))
     # Abrir ya: dos toques seguidos
     r = pg.evaluate("""() => { $('panel').classList.remove('ver'); S.nivel = 17; const id = Object.keys(NIVEL_MUEBLE).find(x => NIVEL_MUEBLE[x] > 17), n = ABRIR_YA(NIVEL_MUEBLE[id] - 17), d = S.diamantes, cat = CATEGORIAS.find(x => x.ids && x.ids.includes(id)); OBRA.entrar('muebles');
@@ -1328,19 +1328,20 @@ PON_EVENTO = """([ev, nivel]) => { EVENTO.desde = 5; EVENTO.lista.forEach(e => {
 
 def p_historia(b, url):
     """v3.70, pedido del dueño: se crea el personaje con su nombre (o se entra a la cuenta), el principio se cuenta, y al cumplir cada misión sale su pedacito y paga.
-    La historia sirve para cualquiera: quien juega nunca sale hablando consigo mismo. Una partida de antes ve el principio y sigue con todo lo suyo."""
+    v3.80: la historia siempre es la de Majo; con otra cara eres su gerente, la ves desde tu lado y nadie te pide algo a ti mismo. Al terminar el principio se le pone
+    nombre a la cafetería. Una partida de antes empieza la historia nueva una vez y sigue con todo lo suyo."""
     def pasa(pg):   # toca hasta el final del cuento
         pg.wait_for_function("() => cuento && !cuento.ocupado", timeout=8000)
         for _ in range(30):
             if pg.evaluate("() => !cuento || cuento.acabo"): break
             pg.click('#cuento .cuLista', position={'x': 40, 'y': 150}); pg.wait_for_timeout(430)
         pg.wait_for_selector('#cuento .cuFin', timeout=4000); pg.wait_for_timeout(600)
-    # Los datos: cada renglón se entiende, los dibujos están, las misiones se pueden hacer y todos tienen quien haga su papel
+    # Los datos: cada renglón se entiende, los dibujos están, las misiones se pueden hacer y cada quien es alguien del elenco
     c, pg = abrir(b, url)
     r = pg.evaluate("""() => { const mal = []; HISTORIA.activa = true; S.historia = { m: 0, n: 0 };
-        const mira = (txt, de) => { try { leerEscena(txt).forEach(f => { if (f.img && !archivoDe(f.img)) mal.push([de, f.img]); if (f.t === 'glo' && f.rol !== 'yo' && !HISTORIA.reparto[f.rol]) mal.push([de, f.rol]); if (f.txt && f.txt.length > 110) mal.push([de, 'largo', f.txt]); }); } catch (e) { mal.push([de, String(e)]); } };
-        mira(HISTORIA.inicio, 'inicio'); MISIONES.forEach((m, k) => { mira(m.escena, k); if (!textoMision(m)) mal.push([k, 'sin texto']); if (!(progresoMision(m).total > 0)) mal.push([k, 'sin cuenta']); if (m.pide.tarea > TAREAS.length) mal.push([k, 'tarea']); });
-        ELENCO.forEach(id => { S.perfil.avatar = AVATARES.findIndex(a => a.id === id); const p = Object.keys(HISTORIA.reparto).map(papel); if (p.includes(encargado()) || new Set(p).size !== p.length) mal.push([id, p]); });
+        const gente = ['majo', ...ELENCO.filter(x => x !== 'jugadora')], mira = (txt, de) => { for (const [, r] of txt.matchAll(/\{(\w+)\}/g)) if (r !== 'cafe' && !gente.includes(r)) mal.push([de, r]); try { leerEscena(txt).forEach(f => { if (f.img && !archivoDe(f.img)) mal.push([de, f.img]); if (f.t === 'glo' && !gente.includes(f.rol)) mal.push([de, f.rol]); if (f.txt && f.txt.length > 110) mal.push([de, 'largo', f.txt]); }); } catch (e) { mal.push([de, String(e)]); } };
+        mira(HISTORIA.contexto, 'contexto'); mira(HISTORIA.inicio, 'inicio'); MISIONES.forEach((m, k) => { mira(m.escena, k); if (!textoMision(m)) mal.push([k, 'sin texto']); if (!(progresoMision(m).total > 0)) mal.push([k, 'sin cuenta']); if (m.pide.tarea > TAREAS.length) mal.push([k, 'tarea']); if (m.quien !== 'guia' && !gente.includes(m.quien)) mal.push([k, m.quien]); });
+        ELENCO.forEach(id => { S.perfil.avatar = AVATARES.findIndex(a => a.id === id); if (!HISTORIA.quienes[id] || !HISTORIA.colores[id] || MISIONES.some(m => pideH(m) === id || !personaH(pideH(m)))) mal.push(id); });
         return [mal, MISIONES.length]; }""")
     assert r == [[], 24], r
     c.close()
@@ -1357,8 +1358,11 @@ def p_historia(b, url):
         pg.click('[data-cu=entrar]'); pg.wait_for_selector('#panel.ver'); pg.locator('#panel .cerrar').click(); pg.wait_for_timeout(500); assert pg.evaluate("creando() && !$('panel').classList.contains('ver')"), 'al cerrar la sesión no vuelve a elegir personaje'
         pg.click('[data-cr]:nth-child(2)'); pg.fill('#crNombre', 'Ana <b>'); pg.screenshot(path=str(CAPTURAS / f'historia_crea_{nom}.png')); pg.click('[data-cu=crear]')
         pasa(pg); assert pg.evaluate("[S.perfil.nombre, encargado(), S.historia, document.querySelectorAll('#cuento .cuLista b b').length]") == ['Ana <b>', 'christian', {'m': 0, 'n': 0}, 0], pg.evaluate("S.perfil")
-        pg.screenshot(path=str(CAPTURAS / f'historia_inicio_{nom}.png')); pg.click('[data-cu=empezar]'); pg.wait_for_function("() => !enCuento() && $('guia').classList.contains('ver')", timeout=6000)
-        assert pg.evaluate("document.querySelector('#info .mision') !== null"), 'la misión no sale en la barra de abajo'
+        pg.screenshot(path=str(CAPTURAS / f'historia_inicio_{nom}.png')); pg.click('[data-cu=bautizar]'); pg.wait_for_timeout(500)
+        assert pg.evaluate("() => { const L = $('cuento').querySelector('.cuLista'), p = $('cuento').querySelector('.cuPie').getBoundingClientRect(); return [L.scrollHeight - L.clientHeight <= 1, $('caNombre').getBoundingClientRect().bottom <= p.top + 1, document.querySelector('.leT b').textContent]; }") == [True, True, 'Café Majo']
+        pg.click('[data-idea]:nth-child(2)'); assert pg.evaluate("document.querySelector('.leT b').textContent") == 'Dulce Marea'
+        pg.fill('#caNombre', ' Sol  <i>'); pg.screenshot(path=str(CAPTURAS / f'historia_nombre_{nom}.png')); pg.click('[data-cu=nombrar]'); pg.wait_for_function("() => !enCuento() && $('guia').classList.contains('ver')", timeout=6000)
+        assert pg.evaluate('[S.cafe, JSON.parse(localStorage.getItem(GUARDADO)).cafe]') == ['Sol <i>'] * 2; assert pg.evaluate("document.querySelector('#info .mision') !== null"), 'la misión no sale en la barra de abajo'
         # La misión se cumple sirviendo; el cuento sale solo, paga una vez y enseña la que sigue
         pg.evaluate("() => { S.tuto = -1; S.consejos = CONSEJOS.map(x => x.id); consejo = null; dibujarGuia(); contarSemana('servir', 2); dibujar(); }"); d = pg.evaluate('[S.monedas, MISIONES[0].premio.monedas]')
         pg.wait_for_function("() => enCuento()", timeout=9000); pasa(pg); pg.screenshot(path=str(CAPTURAS / f'historia_fin_{nom}.png'))
@@ -1375,13 +1379,32 @@ def p_historia(b, url):
         assert pg.evaluate("() => { S.historia = { m: 2, n: 0 }; S.b.fill(null); const a = misionLista(); contarHistoria('cafe', 3); const b = misionLista(); contarHistoria('cafe', 4); return [a, b, misionLista()]; }") == [False, False, True]
         assert not pg.errores, pg.errores
         c.close()
-    # Una partida de antes: nada de elegir personaje; al rato sale el principio y lo suyo queda igual
+    # Una partida de antes (con la historia de antes a medias): nada de elegir personaje; al rato sale el principio nuevo, una sola vez, y lo suyo queda igual
     c, pg = abrir(b, url, TELEFONO, historia=True)
     assert pg.evaluate("[enCuento(), S.tuto]") == [False, -1]
-    pg.evaluate("() => { S.nivel = 17; S.tarea = 12; S.diamantes = 50; S.historia = null; $('panel').classList.remove('ver'); revisarRacha = ofrecerEvento = () => {}; paqDesde = Date.now() - 4000; }")
+    pg.evaluate("() => { S.nivel = 17; S.tarea = 12; S.diamantes = 50; delete S.cuento; S.historia = { m: 7, n: 2 }; S.cafe = 'Brisa y Canela'; $('panel').classList.remove('ver'); revisarRacha = ofrecerEvento = () => {}; paqDesde = Date.now() - 4000; }")
     pg.wait_for_function("() => enCuento()", timeout=12000); pasa(pg); pg.click('[data-cu=empezar]'); pg.wait_for_function("() => !enCuento()", timeout=6000)
-    assert pg.evaluate("[S.historia.m, S.tarea, S.diamantes, S.nivel]") == [0, 12, 50, 17] and not pg.errores, pg.errores
+    assert pg.evaluate("[S.historia.m, S.tarea, S.diamantes, S.nivel, S.cuento, S.cafe]") == [0, 12, 50, 17, 2, 'Brisa y Canela'] and not pg.errores, pg.errores
     c.close()
+
+
+def p_nombre(b, url):
+    """v3.80, el dueño: «que se pueda poner nombre a la cafetería». El letrero de la entrada está desde el principio con el nombre escrito, se alumbra de noche y al tocarlo
+    se cambia; el nombre sale en el telón, en la historia, en la foto y en la ventana de las estrellas, y lo que se escriba nunca se lee como código."""
+    for aparato in ({**TELEFONO, 'viewport': {'width': 375, 'height': 553}, 'screen': {'width': 375, 'height': 553}}, IPAD):
+        c, pg = abrir(b, url, aparato)
+        pg.evaluate("() => { S.nivel = 1; S.cafe = ''; if (!enCafe()) cambiarModo(); }"); pg.wait_for_timeout(500)
+        assert pg.evaluate("[nombreCafe(), cosasVivas(Date.now()).some(x => x.pieza === 'letrero')]") == ['Café Majo', True]
+        pg.wait_for_function('() => !cambiando'); pg.evaluate("tocaVivo('letrero')"); pg.wait_for_selector('#caNombre'); pg.wait_for_timeout(700)
+        pg.fill('#caNombre', 'El Rinconcito de Majo y de todos'); assert pg.evaluate("[$('caNombre').value, document.querySelector('.leT b').scrollWidth <= document.querySelector('.leT').clientWidth]") == ['El Rinconcito de Majo ', True]
+        pg.screenshot(path=str(CAPTURAS / f'nombre_{aparato["viewport"]["width"]}.png')); pg.click('[data-cu=nombrar]'); pg.wait_for_function('() => !enCuento()', timeout=6000)
+        assert pg.evaluate("[S.cafe, conNombres('{cafe}')]") == ['El Rinconcito de Majo', '<b>El Rinconcito de Majo</b>']
+        # «Dejarlo como está» no cambia nada; desde el nivel de las estrellas, se cambia con el lápiz de su ventana
+        pg.evaluate("() => { S.nivel = 9; tocaVivo('letrero'); }"); pg.wait_for_selector('#panel.ver .esNombre'); pg.wait_for_timeout(500); assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight + 1"), 'la ventana de las estrellas no cabe'
+        pg.click('.esNombre'); pg.wait_for_selector('#caNombre'); pg.wait_for_timeout(700); pg.fill('#caNombre', 'Otro'); pg.click('[data-cu=dejar]'); pg.wait_for_function('() => !enCuento()', timeout=6000); assert pg.evaluate('S.cafe') == 'El Rinconcito de Majo'
+        # El telón lo lleva, y una etiqueta escrita como nombre sale tal cual
+        assert pg.evaluate("() => { S.cafe = '<img src=x>'; cambiarModo(); return [document.querySelector('#telonN b').textContent, document.querySelectorAll('#telonN img').length]; }") == ['<img src=x>', 0]
+        pg.wait_for_function('() => !cambiando'); assert not pg.errores, pg.errores; c.close()
 
 
 def p_eventos(b, url):
@@ -2015,9 +2038,10 @@ def p_noche(b, url):
     assert pg.evaluate("OBRA.prueba.luzVisible()") is False, 'al mediodía no debería haber capa de luz'
     pg.evaluate("() => OBRA.prueba.hora(22)"); pg.wait_for_timeout(900)
     r = pg.evaluate("""() => ({ visible: OBRA.prueba.luzVisible(), mezcla: getComputedStyle($('luzLienzo')).mixBlendMode, lampara: OBRA.prueba.luz(13.5, 19.5),
-        rincon: OBRA.prueba.luz(10.5, 20.5), pared: OBRA.prueba.luz(12.5, 18, 1.2), afuera: OBRA.prueba.luz(13.5, 25), vidrio: OBRA.prueba.luz(11.5, 18.06, 1.45) })""")
+        rincon: OBRA.prueba.luz(10.5, 20.5), pared: OBRA.prueba.luz(12.5, 18, 1.2), afuera: OBRA.prueba.luz(18.5, 25), letrero: OBRA.prueba.luz(LETRERO[0], LETRERO[1], 1.9), vidrio: OBRA.prueba.luz(11.5, 18.06, 1.45) })""")
     assert r['visible'] and r['mezcla'] == 'multiply', f'de noche la capa de luz no se ve: {r}'
     assert sum(r['lampara']) > sum(r['afuera']) + 250, f'la lámpara no alumbra el piso: {r}'
+    assert sum(r['letrero']) > sum(r['afuera']) + 150, f'el letrero con el nombre no se lee de noche (v3.80): {r}'
     assert sum(r['pared']) > sum(r['afuera']) + 150, f'la lámpara no alumbra la pared: {r}'
     assert sum(r['lampara']) > sum(r['rincon']) + 150, f'lejos de la lámpara debería verse más oscuro: {r}'
     assert sum(r['rincon']) > sum(r['afuera']) + 40, f'un cuarto con lámparas se aclara entero un poco: {r}'
@@ -2617,6 +2641,7 @@ PRUEBAS = [
     ('La cafetería viva: imprevistos, estrellas y abrir ya un mueble', p_cafe_viva),
     ('La fábrica de eventos: calendario, los cuatro eventos y sus recuerdos', p_eventos),
     ('El modo historia: crear personaje, el principio, las misiones y volver a verlas', p_historia),
+    ('El nombre de la cafetería: el letrero, el telón y la historia', p_nombre),
     ('¡Ya casi!, «Tenerlo ya» con diamantes y qué hacer sin energía', p_ya_casi),
     ('Avisos bonitos: los premios vuelan, el cliente da las gracias y la nube no avisa al abrir', p_avisos),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),

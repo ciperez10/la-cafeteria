@@ -140,10 +140,12 @@ Todo está en `config.js`:
 Todo está en `config.js`, en `HISTORIA`: 4 capítulos de 6 misiones. Cada misión tiene:
 - `pide`: lo que hay que hacer. `servir`, `unir`, `resenas`, `sobres` y `caja` cuentan desde que empieza la misión; `nivel: 8` es llegar a ese nivel; `perrita: 1`, adoptarla; `tarea: 3`, terminar la tarea 3 de construir; y con una comida (`cafe: 4`), tenerla de ese nivel o más.
 - `dice` y `quien`: lo que se lee en la libreta y quién lo dice. `premio`: monedas, diamantes o `sobre` (cromos).
-- `escena`: lo que se cuenta al cumplirla, un renglón por toque: `ami: texto` (alguien habla), `ami cel: texto` (mensaje de celular), `* texto` (narración), `[hi_llave]` (un dibujo cruzado) y `# Título | hi_postal | texto` (un recuerdo).
+- `escena`: lo que se cuenta al cumplirla, un renglón por toque: `majo: texto` (alguien habla), `laura cel: texto` (mensaje de celular), `* texto` (narración), `[hi_llave]` (un dibujo cruzado) y `# Título | hi_postal | texto` (un recuerdo).
 
-Nadie se llama por su nombre en los textos: se usan los papeles (`ami`, `doc`, `coc`, `foto`, `mar`, `cri` y `yo`, que es quien juega) y `{doc}` escribe el nombre. Quién hace cada papel está en `reparto`; si a quien juega le toca uno, lo hace el `suplente`. Por eso la historia sirve para cualquiera: escribe sin decir «él» ni «ella» de quien juega.
+Cada persona habla con su nombre: `majo`, `christian`, `mary`, `heriberto`, `mayer`, `odilio`, `laura`, `fiorella`, `sasha`, `gabriella` y `yaneth`. Dentro de un texto, `{mary}` escribe su nombre y `{cafe}`, el de la cafetería. La historia siempre es la de Majo; quien escoge otra cara es su gerente y la ve desde su lado. En `quien` se puede poner `guia`: es Majo o, si juegas con ella, Christian. Lo que se lee al escoger cada cara está en `quienes`.
 - **Seguir la historia:** agrega capítulos **al final** (la partida guarda en qué misión va cada quien). Los dibujos van en `imagenes/hi_<nombre>.webp` (900×600). Si algo está mal escrito, la prueba del modo historia dice en qué misión.
+- **Cambiar un dibujo provisional por uno de la IA:** el pedido está en `taller/pedidos/historia_amor`. Guarda cada escena en dos imágenes, `hi_hoy.png` (el lugar) y `hi_hoy_gente.png` (las personas, fondo transparente), y corre `python taller/linea_grafica/historia_amor.py . <carpeta>` y después `python herramientas/dibujos.py`. Las personas respiran solas.
+- **El nombre de la cafetería:** se escribe en el juego (al empezar y tocando el letrero de la entrada). Las ideas que salen, cuántas letras caben y lo que dicen los clientes están en `CAFE`, en `config.js`.
 
 ### Cambiar qué piden los clientes
 En `config.js` → `PEDIDOS_POR_NIVEL`:
