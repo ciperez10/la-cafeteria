@@ -908,7 +908,7 @@ const HISTORIA = {
     sasha: 'Amiga de Majo. Pregunta de más.', gabriella: 'Amiga de Majo. Se fija en todo.', yaneth: 'Reparte las cartas. Casi no las lee.',
   },
   // Escenas que todavía no tienen dibujo: mientras tanto ese renglón se lee como los de «*». Al llegar uno, quítalo de aquí (pedido: taller/pedidos/historia_escenas)
-  porLlegar: ['hi_guagua', 'hi_fila', 'hi_ventana', 'hi_selfi', 'hi_maletas', 'hi_perrita', 'hi_amigas', 'hi_receta', 'hi_tornillo', 'hi_elias', 'hi_correo', 'hi_llegan', 'hi_apuesta', 'hi_mesa', 'hi_caracola', 'hi_muelle'],
+  porLlegar: [],
   puesto: ['La protagonista', 'Gerente de la cafetería'],   // lo que eres si juegas con Majo, y con cualquier otra cara
   // Antes del principio, si no juegas con Majo
   contexto: `
@@ -1107,8 +1107,8 @@ mayer: Reconocí la ventana apenas entré. Quería que te acordaras tú.
 majo: ¡{laura}! ¿Tú puedes acercar esa foto?` },
       { pide: { resenas: 12 }, quien: 'laura', dice: 'Voy a ampliar la foto. Mientras, ¡gánate 12 reseñas!', premio: { monedas: 200 }, escena: `
 laura: Le subí la luz. Mira.
-# Debajo de la mesa | hi_foto2 | Unos zapatitos llenos de harina… y una caracola.
-majo: Esa caracola la tengo yo. Me la dio un niño, para que no llorara cuando nos fuimos.
+# Debajo de la mesa | hi_foto2 | Unos zapatitos llenos de harina… y una concha.
+majo: Esa concha la tengo yo. Me la dio un niño, para que no llorara cuando nos fuimos.
 laura: ¿Qué niño?
 majo: No me acuerdo. Tenía los zapatos llenos de harina.
 # El niño de la harina | hi_caracola | Se la puso en la mano y salió corriendo. Dejó las huellas blancas por todo el piso.
@@ -1131,7 +1131,7 @@ christian: Hoy. Me gustas, {majo}. Desde que te bajaste de ese autobús. O desde
 majo: Y tú a mí. Y la ventana siempre estuvo buena.
 # Hoy sí | hi_hoy | No hizo falta esperar a mañana.
 * {odilio} pagó el café sin decir nada.
-* A la mañana siguiente, debajo de la puerta, había otra postal. Sin caracola.
+* A la mañana siguiente, debajo de la puerta, había otra postal. Sin la concha.
 [hi_postal3]
 majo: ¿Una estrella de mar? ¿De quién es?
 heriberto: Esa es la firma de Elías.

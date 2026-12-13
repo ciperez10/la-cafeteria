@@ -1390,9 +1390,19 @@ def p_historia(b, url):
     # Una partida de antes (con la historia de antes a medias): nada de elegir personaje; al rato sale el principio nuevo, una sola vez, y lo suyo queda igual
     c, pg = abrir(b, url, TELEFONO, historia=True)
     assert pg.evaluate("[enCuento(), S.tuto]") == [False, -1]
-    pg.evaluate("() => { S.nivel = 17; S.tarea = 12; S.diamantes = 50; delete S.cuento; S.historia = { m: 7, n: 2 }; S.cafe = 'Brisa y Canela'; $('panel').classList.remove('ver'); revisarRacha = ofrecerEvento = () => {}; paqDesde = Date.now() - 4000; }")
-    pg.wait_for_function("() => enCuento()", timeout=12000); pasa(pg); pg.click('[data-cu=empezar]'); pg.wait_for_function("() => !enCuento()", timeout=6000)
+    pg.evaluate("() => { S.nivel = 17; S.tarea = 12; S.diamantes = 50; delete S.cuento; S.historia = { m: 7, n: 2 }; S.cafe = 'Brisa y Canela'; $('panel').classList.remove('ver'); paqDesde = Date.now() - 600000; abrirRacha(); }")
+    # v3.86: aunque lleve rato jugando y le salga antes el Regalo del día, el principio no pierde su turno; y la libreta lo ofrece, sin decir que ya terminó
+    pg.wait_for_timeout(3200); assert not pg.evaluate("enCuento()"), 'el cuento tapó el Regalo del día'
+    pg.evaluate("() => { $('panel').classList.remove('ver'); abrirMisiones(); }"); assert pg.evaluate("[$('panel').querySelector('.hacer').textContent, $('panel').scrollHeight <= $('panel').clientHeight + 1]") == ['¡Cuéntame!', True]
+    pg.evaluate("$('panel').classList.remove('ver')"); pg.wait_for_function("() => enCuento()", timeout=12000); pasa(pg); pg.click('[data-cu=empezar]'); pg.wait_for_function("() => !enCuento()", timeout=6000)
     assert pg.evaluate("[S.historia.m, S.tarea, S.diamantes, S.nivel, S.cuento, S.cafe]") == [0, 12, 50, 17, 2, 'Brisa y Canela'] and not pg.errores, pg.errores
+    # Cada escena con vida tiene su dibujo, y la ventana cabe en un iPhone SE (375 × 667) con la foto puesta
+    assert pg.evaluate("Object.keys(VIDA_H).concat(Object.keys(PIES)).filter(x => !archivoDe(x))") == []
+    pg.set_viewport_size({'width': 375, 'height': 667}); pg.evaluate("abrirHistoria()"); pg.wait_for_timeout(500); assert pg.evaluate("[$('panel').scrollHeight <= $('panel').clientHeight + 1, document.querySelector('.hiFoto').offsetHeight > 60]") == [True, True], 'la ventana de misiones no cabe en el iPhone SE'
+    pg.set_viewport_size(TELEFONO['viewport'])
+    # El principio se vuelve a ver desde el capítulo 1 (‹) y no cambia nada
+    pg.evaluate("() => { $('panel').classList.remove('ver'); abrirHistoria(); }"); pg.click('.hiCap [data-cap="-1"]'); pg.click('[data-mis=principio]'); pg.wait_for_function("() => enCuento()", timeout=6000); pasa(pg); pg.click('[data-cu=volver]'); pg.wait_for_function("() => !enCuento()", timeout=6000)
+    assert pg.evaluate("[S.historia.m, S.diamantes]") == [0, 50] and not pg.errores, pg.errores
     c.close()
 
 
@@ -1764,6 +1774,13 @@ def p_llegada(b, url):
         # Y de ahí, derecho a su pedacito de la historia, que paga una vez
         pg.wait_for_selector('#cuento.charla .cuFila', timeout=15000); pg.wait_for_timeout(1300)
         assert pg.evaluate("[S.mascota.nombre, escenaL, document.querySelectorAll('.llEsc').length, $('perroBtn').classList.contains('misterio')]") == ['Nani', None, 0, False]
+        pg.click('#cuento .cuSalta'); pg.wait_for_selector('#cuento [data-cu=cobrar]'); assert pg.evaluate('S.historia.m - K') == 1
+        # v3.86: quien ya la tenía la vive igual, como un recuerdo: sin pedir nombre, sin ropa y sin cambiarle nada
+        pg.evaluate(pone, 0); pg.evaluate("() => { S.mascota = perritaNueva('Luna'); S.mascota.tiene = ['lazo']; S.mascota.ropa = ['lazo']; window.ANTES = JSON.stringify([S.mascota.nombre, S.mascota.nace, S.mascota.tiene]); contarMision(); }")
+        pg.wait_for_function("() => escenaL && escenaL.paso === 'canasta'", timeout=15000); assert pg.evaluate("document.querySelector('.llTit').textContent") == '¿Te acuerdas de ese día?'
+        pg.click('#cuento .cuSalta'); pg.wait_for_timeout(700); pg.screenshot(path=str(CAPTURAS / f'llegada_recuerdo_{w}.png'))
+        assert pg.evaluate("[document.querySelector('.llPapel h3').textContent, !!$('nombrePerro')]") == ['Así llegó Luna', False]
+        pg.click('.llSigue'); pg.wait_for_selector('#cuento.charla .cuFila', timeout=15000); assert pg.evaluate("[S.historia.llego, ANTES === JSON.stringify([S.mascota.nombre, S.mascota.nace, S.mascota.tiene])]") == [1, True]
         pg.click('#cuento .cuSalta'); pg.wait_for_selector('#cuento [data-cu=cobrar]'); assert pg.evaluate('S.historia.m - K') == 1
         assert not pg.errores, pg.errores
         assert not pg.malas, pg.malas[:5]
