@@ -2252,6 +2252,8 @@ def p_tema(b, url):
     assert not fuera, f'dibujos puestos a mano fuera de tema.css: {fuera}'
     usadas = {m for t in css.values() for m in re.findall(r'var\(--ui-([a-z0-9_]+)\)', t)}
     definidas = set(re.findall(r'--ui-([a-z0-9_]+):', css['tema.css']))
+    # v3.76: en un style="…" la ruta se lee desde la página y no desde css/: en internet (que vive en /la-cafeteria/) el dibujo no se encuentra
+    enjs = [p.name for p in (CARPETA / 'js').glob('*.js') if 'var(--ui-' in p.read_text(encoding='utf-8')]; assert not enjs, f'dibujos --ui- puestos desde js: {enjs}'
     assert usadas <= definidas, usadas - definidas
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR); pg.wait_for_timeout(300)

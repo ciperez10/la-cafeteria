@@ -26,14 +26,14 @@ const feTiron = t => 1.5 * Math.sin(Math.PI * 4 * t) - [.3, .345, .39, .78, .825
 
 const fePremio = p => { const q = picsPremio(p), n = p.monedas ? 3 : Math.min(p.diamantes || 1, 2); return `<span class="fePila n${n}${p.mueble ? ' con' : ''}">${q[0][0].repeat(n)}${p.mueble ? q[1][0] : ''}</span>`; };
 const feCometa = (q, p, k) => `<button class="feCom ${q.f}" data-evcob="${k}" aria-label="Premio ${k + 1}" style="--x:${q.x};--y:${q.y};--w:${q.w};--h:${q.h};--kx:${q.nudo[0]};--ky:${q.nudo[1]};--can:${q.can}"><span class="feO">
-  <i class="feBrilla"></i><span class="feV"><span class="feSalto"><span class="feGiro"><i class="feCola" style="--cola:var(--ui-feria_cola_${q.cola[0]});left:calc(var(--q)*${q.cola[1]});top:calc(var(--q)*${q.cola[2]});rotate:${q.cola[3]}deg${q.cola[4] ? `;scale:${q.cola[4]}` : ''}"><i><i></i></i></i><i class="feK a"></i><i class="feK b"></i></span></span></span>
+  <i class="feBrilla"></i><span class="feV"><span class="feSalto"><span class="feGiro"><i class="feCola c${q.cola[0]}" style="left:calc(var(--q)*${q.cola[1]});top:calc(var(--q)*${q.cola[2]});rotate:${q.cola[3]}deg${q.cola[4] ? `;scale:${q.cola[4]}` : ''}"><i><i></i></i></i><i class="feK a"></i><i class="feK b"></i></span></span></span>
   <i class="feNube n${q.nube[3]}" style="--nx:${q.nube[0]};--ny:${q.nube[1]};--nw:${q.nube[2]};--k:${k}"></i>
   <span class="feV"><span class="feCanasta"><i class="feAtras"></i>${fePremio(p)}<i class="feFrente"></i><b class="feEtq"><span>${picsPremio(p)[0][1]}</span><i></i></b><i class="feChis"></i><i class="feChis"></i><i class="feChis"></i><i class="feChis"></i></span></span></span></button>`;
 // La grama de adelante y la de atrás: [x, ancho, dibujo, espejo, cuánto baja]
 const FE_GRAMA = [[1, 22, 1, 0, -13], [73, 20, 1, 0, -15], [-1, 17, 1, 0, 2], [20, 11, 2, 0, 2.4], [52, 12, 2, 0, 2], [60, 9, 2, 1, 2.6], [78, 12, 2, 0, 2], [86, 16, 1, 0, 2.6]];
 
 function abrirFeria(M) {
-  const ev = M.ev, P = premiosEvento(ev), hierba = ([x, w, d, e, y]) => `<i class="feGrama g${d}" style="--x:${x};--w:${w};--bj:${y};${e ? 'scale:-1 1' : ''}"></i>`, carr = (l, c) => `<i class="feCarrete ${l}" style="background-image:var(--ui-feria_carrete_${c})"></i>`;
+  const ev = M.ev, P = premiosEvento(ev), hierba = ([x, w, d, e, y]) => `<i class="feGrama g${d}" style="--x:${x};--w:${w};--bj:${y};${e ? 'scale:-1 1' : ''}"></i>`, carr = (l, c) => `<i class="feCarrete ${l} c${c}"></i>`;
   $('panel').innerHTML = `<div class="caja mini feriaV eventoV">
     <div class="feEsc"><div class="feMundo">
       <div class="fePaisaje"><i class="feMar"></i><i class="fePalma"></i><i class="feReluz"></i><i class="feReluz"></i><i class="feReluz"></i><i class="feReluz"></i></div><i class="feLejos"></i><i class="feLejos l2"></i><i class="feGaviota"></i>
@@ -43,7 +43,7 @@ function abrirFeria(M) {
       <div class="feHeri"><span class="feNormal"><i class="feBrazo"></i><span class="feCuerpo"><i></i><i class="feOjos"></i></span></span><i class="feCelebra"></i></div>
       <div class="feNani"><span class="feSentada"><i class="feRabo"></i><i></i></span><i class="feSalta"></i></div>${FE_GRAMA.slice(2).map(hierba).join('')}</div></div>
     <i class="fePoste"></i><i class="fePoste der"></i><span class="fePlaca"><b>${tiempoCorto(M.fin - Date.now())}</b></span><i class="feArco"></i>
-    <div class="feBander"><i></i>${Array.from({ length: 9 }, (_, k) => `<i style="--k:${k};background-image:var(--ui-feria_bander_${k % 3 + 1})"></i>`).join('')}</div>
+    <div class="feBander"><i></i>${Array.from({ length: 9 }, (_, k) => `<i class="c${k % 3 + 1}" style="--k:${k}"></i>`).join('')}</div>
     <i class="fePalito"></i><i class="fePalito der"></i><span class="feMolino"><i></i></span><span class="feMolino der"><i></i></span><h2 class="feCartel" aria-label="${ev.nombre}"></h2>
     <button class="cerrar" title="Cerrar">✕</button>
     <div class="feMesa"><i class="feMantel"></i><i class="feVara"></i><div class="feCosas"><div class="feCinta"><div></div></div>

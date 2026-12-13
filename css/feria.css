@@ -47,6 +47,7 @@
 .taza .a::after{content:'';position:absolute;left:24%;top:22%;width:76%;height:76%;background:inherit;animation:feVapor 3.2s -1.5s ease-in-out infinite}
 @keyframes feVapor{0%{transform:translateY(16%) scale(.82,.7);opacity:.2}25%{opacity:1}75%{opacity:.95}100%{transform:translateY(-14%) scale(1.08,1.12) skewX(-8deg);opacity:.12}}
 /* La cola: tres tramos encadenados; cada uno se mece un poco después que el de antes y la onda camina sola */
+.feCola.c1{--cola:var(--ui-feria_cola_1)}.feCola.c2{--cola:var(--ui-feria_cola_2)}.feCola.c3{--cola:var(--ui-feria_cola_3)}
 .feCola,.feCola i{position:absolute;width:calc(var(--q)*10.9);height:calc(var(--q)*5.98);background:var(--cola) 0 0/300% 100% no-repeat;transform-origin:calc(var(--q)*.65) 50%}
 .feCola{margin:calc(var(--q)*-3) 0 0 calc(var(--q)*-.65)}.feCola i{left:calc(var(--q)*7);top:0;background-position-x:50%;animation:feOnda 1.35s -.5s ease-in-out infinite alternate}.feCola i i{background-position-x:100%;animation-delay:-.05s}
 @keyframes feOnda{from{transform:rotate(-13deg)}to{transform:rotate(15deg)}}
@@ -80,7 +81,7 @@
 /* Abajo: la grama, las estacas con sus carretes, Heriberto y Nani */
 .feGrama{left:calc(var(--u)*var(--x));bottom:calc(var(--q)*var(--bj)*-1);width:calc(var(--u)*var(--w));transform-origin:38% 100%;background-image:var(--ui-feria_grama_1)}.feGrama.g1{aspect-ratio:330/190}.feGrama.g2{aspect-ratio:240/118;background-image:var(--ui-feria_grama_2)}
 .feEstaca{position:absolute;left:calc(calc(var(--u)*10) - calc(var(--q)*5));bottom:0;width:calc(var(--q)*10);height:calc(var(--q)*28)}.feEstaca.der{left:calc(calc(var(--u)*90) - calc(var(--q)*5))}.feEstaca>i:first-child{left:33%;width:34%;top:0;height:112%;background-image:var(--ui-feria_estaca)}
-.feCarrete{left:0;width:100%;top:8%;height:calc(var(--q)*8.6)}.feCarrete.dos{top:41%}
+.feCarrete{left:0;width:100%;top:8%;height:calc(var(--q)*8.6)}.feCarrete.c1{background-image:var(--ui-feria_carrete_1)}.feCarrete.c2{background-image:var(--ui-feria_carrete_2)}.feCarrete.c3{background-image:var(--ui-feria_carrete_3)}.feCarrete.dos{top:41%}
 .feHeri{position:absolute;left:calc(var(--u)*(11.4 + (1 - var(--c))*14));bottom:calc(var(--q)*-2);width:calc(var(--q)*39.1);height:calc(var(--q)*49.9)}.feNormal,.feCuerpo{position:absolute;inset:0}
 .feBrazo{left:calc(var(--q)*26.78);top:calc(var(--q)*-1.91);width:calc(var(--q)*22.12);height:calc(var(--q)*35.17);background-image:var(--ui-feria_brazo);transform-origin:22% 74%}
 .feCuerpo{transform-origin:50% 100%;animation:feRespira 3.3s ease-in-out infinite alternate}@keyframes feRespira{to{transform:scale(1.006,1.013)}}
@@ -95,7 +96,7 @@
 .feArco{z-index:4;left:calc(var(--u)*-1);top:calc(var(--u)*9);width:calc(var(--u)*102);aspect-ratio:1000/172;background-image:var(--ui-feria_arco)}
 .fePlaca{position:absolute;z-index:3;left:calc(var(--u)*7.4);top:calc(var(--u)*16.6);width:calc(var(--u)*27);aspect-ratio:330/164;box-sizing:border-box;padding:calc(var(--u)*5.6) calc(var(--u)*1.4) 0 calc(var(--u)*8.8);display:grid;place-items:center;white-space:nowrap;background:var(--ui-feria_placa) center/100% 100%;font-size:calc(var(--u)*4.3);color:#fff7e2;-webkit-text-stroke:calc(var(--u)*.85) #7a3f10;paint-order:stroke fill;transform-origin:50% 0;animation:feMece 3.4s ease-in-out infinite alternate}
 @keyframes feMece{from{transform:rotate(-1.5deg)}to{transform:rotate(1.7deg)}}
-.feBander{position:absolute;z-index:4;left:calc(var(--u)*18);top:calc(var(--u)*18.3);width:calc(var(--u)*64)}.feBander i{left:calc(3.33%*1 + var(--k)*10.33%);top:calc(var(--u)*.35);width:10.33%;aspect-ratio:96/73;transform-origin:50% 2%;animation:feOndea 1.5s calc(var(--k)*-.21s) ease-in-out infinite alternate}.feBander i:first-child{z-index:1;left:0;top:0;width:100%;height:calc(var(--u)*.75);background-image:var(--ui-feria_varilla);animation:none}
+.feBander{position:absolute;z-index:4;left:calc(var(--u)*18);top:calc(var(--u)*18.3);width:calc(var(--u)*64)}.feBander i{left:calc(3.33%*1 + var(--k)*10.33%);top:calc(var(--u)*.35);width:10.33%;aspect-ratio:96/73;transform-origin:50% 2%;animation:feOndea 1.5s calc(var(--k)*-.21s) ease-in-out infinite alternate}.feBander .c1{background-image:var(--ui-feria_bander_1)}.feBander .c2{background-image:var(--ui-feria_bander_2)}.feBander .c3{background-image:var(--ui-feria_bander_3)}.feBander i:first-child{z-index:1;left:0;top:0;width:100%;height:calc(var(--u)*.75);background-image:var(--ui-feria_varilla);animation:none}
 @keyframes feOndea{from{transform:skewX(-9deg) scaleY(1.03)}to{transform:skewX(12deg) scaleY(.88)}}
 .fePalito{z-index:4;left:calc(var(--u)*8.4);top:calc(var(--u)*8);width:calc(var(--u)*1.5);height:calc(var(--u)*13);background-image:var(--ui-feria_palito);rotate:8deg}.fePalito.der{left:auto;right:calc(var(--u)*8.4);rotate:-8deg}
 .feMolino{position:absolute;z-index:6;left:calc(var(--u)*-.6);top:calc(var(--u)*-.6);width:calc(var(--u)*18.6);height:calc(var(--u)*18.6)}.feMolino.der{left:auto;right:calc(var(--u)*-.6)}.feMolino i{inset:0;background-image:var(--ui-feria_molinete);animation:feGira 7s linear infinite}.feMolino.der i{animation-duration:8.3s;animation-delay:-2.2s}
