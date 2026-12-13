@@ -42,6 +42,14 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .chip.diam{background:linear-gradient(#5fd0ffd9,#2a8ee0d9);border-color:#d8f3ffd9;-webkit-text-stroke-color:#1b5a9e}
 /* Pedido especial: pide algo de nivel alto y paga diamantes; su bandeja brilla */
 .cliente.especial .bandeja{filter:drop-shadow(0 0 5px #7fd8ff) drop-shadow(0 3px 2px #0003)}
+/* Los clientes de más (v3.78): un sol suave que gira detrás, la bandeja dorada y, en el gran encargo, cuánto va hecho al lado del plato */
+.cliente .solX{position:absolute;left:50%;bottom:8px;width:138px;height:138px;margin-left:-69px;border-radius:50%;background:repeating-conic-gradient(#fff2b8 0 9deg,#fff2b800 14deg 25deg,#fff2b8 30deg);-webkit-mask:radial-gradient(closest-side,#000 45%,#0000 96%);mask:radial-gradient(closest-side,#000 45%,#0000 96%);opacity:.9;pointer-events:none;animation:gira 16s linear infinite}
+.cliente.sale .solX{opacity:0}
+.cliente.encargo .bandeja,.cliente.antojo .bandeja{filter:drop-shadow(0 0 5px #ffc53d) drop-shadow(0 3px 2px #0003)}
+.cliente .avanceE{align-self:center;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;margin-left:3px;pointer-events:none}
+.cliente .avanceE b{font-size:12px;line-height:1;font-weight:700;color:#fff;-webkit-text-stroke:3px #7a4a10;paint-order:stroke fill}
+.cliente .avanceE>i{display:block;width:34px;height:7px;border-radius:4px;overflow:hidden;background:#7a4a1066;box-shadow:0 0 0 1.5px #fff}
+.cliente .avanceE>i>i{display:block;height:100%;border-radius:4px;background:var(--g-oro);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s ease-out}
 .cliente .chip .pic{width:17px;height:17px;font-size:14px;flex:0 0 auto;-webkit-text-stroke:0;filter:drop-shadow(0 1px 1px #0005)}
 .cliente .nom{position:absolute;left:3px;bottom:41px;z-index:2;font-size:10px;font-weight:600;color:#fff;background:var(--mar);border:2px solid #fff;border-radius:9px;padding:0 6px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .cliente .bandeja{position:absolute;left:0;right:0;bottom:0;height:42px;border:11px solid transparent;border-image:var(--ui-bandeja) 40 fill / 11px stretch;filter:drop-shadow(0 3px 2px #0003);display:flex;align-items:flex-end;justify-content:center;gap:1px;z-index:1}

@@ -22,9 +22,48 @@ function soltarEncargado() {
 }
 // La fila tiene los puestos que tocan: los que sobran (partidas de antes tenían 8) se van y los nuevos llegan saludando
 function ajustarFila(animar = false) {
-  const n = clientesEnFila(), antes = S.pedidos.length;
+  const n = clientesEnFila() + S.pedidos.filter(p => p && p.extra).length + extrasVan.size, antes = S.pedidos.length;   // los de más (v3.78) tienen su propio puesto
   if (antes > n) S.pedidos = [...S.pedidos.filter(Boolean), ...S.pedidos.filter(p => !p)].slice(0, n);
   for (let k = S.pedidos.length; k < n; k++) { S.pedidos.push(nuevoPedido()); if (animar) llegada(k, 900 + (k - antes) * 400); }
+  ponEncargo(animar);
+}
+// ---------- Los clientes de más (v3.78): el gran encargo y el antojo (ENCARGO y ANTOJO en config.js) ----------
+// Van siempre al final de S.pedidos, en un puesto que se quita cuando se van. extrasVan: los que ya se sirvieron y se están despidiendo
+const extrasVan = new Set();
+function llegaExtra(p, animar, frase) { S.pedidos.push(p); if (animar) llegada(S.pedidos.length - 1, 700, frase); }
+// Uno por nivel: S.encargo = el último nivel que ya tuvo el suyo (se arma solo, no cambia el formato). Si el de antes sigue esperando, el nuevo llega al terminarlo
+function ponEncargo(animar) {
+  if (S.nivel < ENCARGO.desde || S.encargo >= S.nivel || S.pedidos.some(p => p && p.extra === 'encargo')) return;
+  const p = nuevoEncargo(); if (p) { S.encargo = S.nivel; llegaExtra(p, animar, '¡Algo grande!'); }
+}
+// Lo que va hecho de un encargo (0 a 1): cada pieza suelta de sus cadenas cuenta por lo que costó
+function avanceEncargo(p) {
+  let va = 0, todo = 0;
+  p.items.forEach(({ c, l }) => { const v = Math.pow(2, l - 1); todo += v; va += Math.min(v, S.b.reduce((s, o) => libre(o) && o.t === 'obj' && o.c === c && o.l <= l ? s + Math.pow(2, o.l - 1) : s, 0)); });
+  return va / todo;
+}
+// La barrita de su bandeja: se pinta aparte (como los relojes) para no volver a dibujar al cliente con cada unión
+function pintarAvance() {
+  document.querySelectorAll('#clientes [data-avance]').forEach(el => { const p = S.pedidos[+el.dataset.avance]; if (!p) return;
+    const a = avanceEncargo(p), t = Math.min(asignar(p).every(i => i >= 0) ? 100 : 99, Math.floor(a * 100)) + ' %';
+    el.querySelector('i i').style.transform = `scaleX(${a.toFixed(3)})`; const b = el.querySelector('b'); if (b.textContent !== t) b.textContent = t; });
+}
+// Al llegar uno nuevo, la primera vez que se mira el tablero la fila se desliza hasta él y se dice qué pide (el reloj de inicio.js)
+function presentaEncargo() {
+  const k = S.pedidos.findIndex(p => p && p.extra === 'encargo' && !p.visto);
+  if (k < 0 || enCafe() || S.tuto >= 0 || document.hidden || arr || Date.now() < avisoHasta || Date.now() - ultimoToque < 1200 || !nadaAbierto()) return;
+  const p = S.pedidos[k], el = $('clientes').children[k], fila = $('clientes'); if (!el) return;
+  p.visto = 1; guardar(); fila.scrollTo({ left: Math.max(0, el.offsetLeft - fila.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2), behavior: 'smooth' });
+  senal = { k, celdas: new Set(), hasta: Date.now() + 3200 }; dibujar(); setTimeout(dibujar, 3300); SON.sorpresa();
+  const t0 = ultimoToque; setTimeout(() => { if (ultimoToque === t0) fila.scrollTo({ left: 0, behavior: 'smooth' }); }, 4200);   // si no tocó nada, la fila vuelve a su sitio
+  aviso('¡Un gran encargo!<br>No tiene reloj: hazlo poco a poco', p.items.map((i, n) => `<span style="--k:${n}">${picDe({ t: 'obj', ...i })}<small>${datos({ t: 'obj', ...i }).nombre}</small></span>`).join(''));
+}
+// Se unió hasta la última comida de una cadena y nadie la pedía: entra alguien que la quiere
+function quizasAntojo(o) {
+  if (S.nivel < ANTOJO.desde || o.t !== 'obj' || o.l < maxNivel(o.c) || Date.now() < (S.antojo || 0) || !cadenasAbiertas().includes(o.c)) return;
+  const es = i => i.c === o.c && i.l === o.l;
+  if (S.pedidos.some(p => p && (p.extra === 'antojo' || p.items.some(es))) || pideEvento().some(es)) return;
+  S.antojo = Date.now() + ANTOJO.horas * HORA; llegaExtra(nuevoAntojo(o.c, o.l), true, '¡Yo lo quiero!'); SON.sorpresa(); dibujar();
 }
 function llenarPedidos() { ajustarFila(); S.pedidos.forEach((p, k) => { if (!p) S.pedidos[k] = nuevoPedido(); }); soltarEncargado(); }
 // Busca en el tablero un objeto distinto para cada cosa del pedido
@@ -85,13 +124,18 @@ function servir(k) {
   // Reseñas 😊: vuelan al botón de la carita y llenan la ronda
   const res = S.nivel >= RESENA_DESDE ? p.resenas || 0 : 0;
   if (res) sumarResenas(res, band);
-  S.pedidos[k] = null; saliendo[k] = p.q; agradece[k] = propina ? '¡Propina sorpresa!' : GRACIAS[azar(0, GRACIAS.length - 1)];
+  if (p.sobre) { S.album.sobres += p.sobre; setTimeout(() => { if (!$('premio').classList.contains('ver')) avisoPremio('¡Gran encargo cumplido!', { sobre: p.sobre }); }, 1500); }
+  S.pedidos[k] = null; saliendo[k] = p.q; if (p.extra) extrasVan.add(k); agradece[k] = p.extra === 'encargo' ? '¡Quedó perfecto!' : propina ? '¡Propina sorpresa!' : GRACIAS[azar(0, GRACIAS.length - 1)];
   SON.sirve();
-  contar('servir'); sumarEvento('servir', p.gotas || 1, band); contar('monedas', p.monedas); sumarLogro('pedidos');
+  contar('servir'); sumarEvento('servir', Math.min(15, p.gotas || 1), band); contar('monedas', p.monedas); sumarLogro('pedidos');
   sumarXP(p.xp);
   guia('sirve');
-  // El que se fue deja el puesto libre un ratito y llega otra persona
-  setTimeout(() => { if (!S.pedidos[k] && k < S.pedidos.length) { S.pedidos[k] = nuevoPedido(); llegada(k); } delete saliendo[k]; delete agradece[k]; dibujar(); }, 1800);
+  // El que se fue deja el puesto libre un ratito y llega otra persona; el puesto de uno de más se va con él (cuando nadie más se esté despidiendo)
+  setTimeout(() => {
+    if (!p.extra && !S.pedidos[k] && k < S.pedidos.length) { S.pedidos[k] = nuevoPedido(); llegada(k); } delete saliendo[k]; delete agradece[k];
+    if (extrasVan.size && !Object.keys(saliendo).length) { S.pedidos = S.pedidos.filter((x, i) => x || !extrasVan.has(i)); extrasVan.clear(); }
+    ponEncargo(true); dibujar();
+  }, 1800);
   dibujar();
 }
 

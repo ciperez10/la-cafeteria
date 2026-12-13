@@ -7,6 +7,11 @@ function avisosDeNivel(nv) {
   if (k) { const g = GENERADORES[k + '_4'], que = cadenasDe(k).map(c => CADENAS[c].nombre).join(' y ');
     t.push({ etq: 'Generador nuevo', tit: g.nombre, txt: `Te pedirán ${que}.`, ico: pic(k + '_4', g.emo), linea: `¡Generador nuevo: ${g.nombre}! Te pedirán ${que}.` }); }
   if (nv > 1 && FILA_POR_NIVEL.some(x => x.desde === nv)) t.push({ etq: 'Novedad', tit: '¡Un cliente más!', txt: 'Llega un cliente más a la fila.', ico: pic('mary', '🧑'), linea: '¡Llega un cliente más a la fila!' });
+  // v3.78: cada nivel trae su gran encargo (ENCARGO); si el de antes sigue esperando, el nuevo llega al terminarlo
+  const enc = encargoDeNivel(nv).map(i => datos({ t: 'obj', ...i }).nombre);
+  if (enc.length) { const espera = nv === S.nivel && S.encargo < nv && S.pedidos.some(p => p && p.extra === 'encargo'), i = encargoDeNivel(nv)[0];
+    t.push({ etq: 'Gran encargo', tit: enc.join(' y '), txt: espera ? 'Llega cuando termines el de ahora.' : 'Sin reloj: hazlo poco a poco.', ico: picDe({ t: 'obj', ...i }), linea: `Gran encargo: ${enc.join(' y ')}` }); }
+  if (nv === ANTOJO.desde) t.push({ etq: 'Novedad', tit: 'Antojos', txt: 'Une una comida hasta la última y llegará alguien a comprarla.', ico: pic('icono_carita', '😋'), linea: 'Antojos: haz la última comida de una cadena y llegará alguien por ella' });
   if (nv === ESPECIAL_DESDE) t.push({ etq: 'Novedad', tit: 'Pedidos especiales', txt: 'Algunos clientes pagan con diamantes.', ico: pic('icono_diamante', '💎'), linea: 'Pedidos especiales que pagan 💎' });
   if (nv === MINI_DESDE) t.push({ etq: 'Minijuego', tit: 'Tesoros de la marea', txt: 'Gana gotas al servir y úsalas para unir piezas.', ico: pic('aviso_minijuego', '🐚'), linea: `¡Minijuego: Tesoros de la marea! 🐚 Une con las gotas ${iconoT('gota')} que ganas sirviendo` });
   if (nv === RESENA_DESDE) t.push({ etq: 'Novedad', tit: 'Reseñas', txt: 'Algunos clientes dejan reseñas. Llena la carita y gana cosas.', ico: pic('icono_carita', '😊'), linea: 'Reseñas 😊: llena la carita y gana cosas' });

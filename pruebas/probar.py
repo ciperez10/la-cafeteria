@@ -64,6 +64,7 @@ def abrir(b, url, aparato=TELEFONO, guia=False, historia=False):
     pg.wait_for_function('() => !LUEGO.length && (pocoMovimiento.matches || VIVAS.size >= ELENCO.length)', timeout=60000)   # v3.66: las fotos vivas llegan con el juego ya abierto
     pg.evaluate('() => { EVENTO.desde = 999; S.evento = null; dibujar(); }')   # v3.69: sin el evento de la semana, que cambia lo que pagan y lo que se ve (p_eventos los prueba)
     pg.evaluate('() => { SUCESOS.desde = 999; }')   # v3.68: ni un imprevisto (p_cafe_viva los prueba)
+    pg.evaluate('() => { ENCARGO.desde = ANTOJO.desde = 999; S.pedidos = S.pedidos.filter(p => !p || !p.extra); dibujar(); }')   # v3.78: sin los clientes de más (p_encargo los prueba)
     pg.evaluate('() => { PAQUETES.desde = 999; }')   # v3.50: que la oferta no se abra sola en medio de otra prueba (p_paquetes la prueba)
     pg.evaluate('() => OBRA.prueba.hora(12)')   # v3.40: la cafetería a mediodía (sin el tono de la tarde ni de la noche), salvo donde se prueba la noche
     pg.wait_for_timeout(300)
@@ -223,12 +224,12 @@ def p_pedidos(b, url):
       return { rep, vacios, max }; }""")
     assert r['rep'] == 0, f"{r['rep']} pedidos repiten comida"
     assert r['vacios'] == 0 and r['max'] <= 3, r
-    # Ni fácil ni imposible: ningún pedido pasa de TOPE_PEDIDO (tres cuartos de la barra en los niveles altos, v3.66), y siempre hay uno fácil en la fila
+    # Ni fácil ni imposible: ningún pedido de la fila pasa de TOPE_PEDIDO (una barra entera en los niveles altos, v3.78), y siempre hay uno fácil en la fila
     d = pg.evaluate("""() => { let caro = 0, sinFacil = 0;
       for (let n = 1; n <= 50; n++) { S.nivel = n; S.pedidos = [null, null, null, null]; S.pedidos.forEach((_, k) => S.pedidos[k] = nuevoPedido());
         for (let i = 0; i < 200; i++) { const k = Math.floor(Math.random() * 4); S.pedidos[k] = null; S.pedidos[k] = nuevoPedido();  // uno se va y llega otro
           caro = Math.max(caro, costoPedido(S.pedidos[k].items) / TOPE_PEDIDO(n)); if (!S.pedidos.some(p => p.tipo === 'facil')) sinFacil++; } }
-      return { caro, sinFacil, tope: TOPE_PEDIDO(50) <= ENERGIA_MAX * .75 }; }""")
+      return { caro, sinFacil, tope: TOPE_PEDIDO(50) <= ENERGIA_MAX }; }""")
     assert d['caro'] <= 1 and d['tope'], f"hay pedidos que cuestan más que su tope: {d}"
     assert d['sinFacil'] == 0, d
     # Ningún generador suelta energía, cajas sorpresa ni monedas (v2.83), solo comidas
@@ -237,6 +238,55 @@ def p_pedidos(b, url):
     # El colmado (v2.82) da harina/pan y papas; al mejorarlo da nivel 1 y 2 de las dos
     t = pg.evaluate("() => [4, 5, 9].map(n => tablaGenerador('colmado_' + n).map(x => x.id || x.c + '_' + x.obj[0]).sort().join(' '))")
     assert t == ['pan_1 papas_1', 'pan_1 pan_2 papas_1 papas_2', 'pan_1 pan_2 pan_3 pan_4 papas_1 papas_2 papas_3 papas_4'], t
+    c.close()
+
+
+def p_encargo(b, url):
+    """v3.78: el gran encargo (uno por nivel, en un puesto de más, sin reloj), el antojo (al terminar una cadena que nadie pedía) y la víspera de un evento."""
+    c, pg = abrir(b, url); a_unir(pg, 24)
+    # Cada nivel pide platos que existen y tienen dibujo; mientras más nivel, cuestan más; nada de lo que la fila pide todos los días
+    r = pg.evaluate("""() => { guardar = () => {}; ENCARGO.desde = 16; ANTOJO.desde = 17; const mal = [], c = []; for (let n = 16; n <= 75; n++) { S.nivel = n; const x = encargoDeNivel(n); if (!x.length || new Set(x.map(i => i.c)).size !== x.length || x.some(i => i.l < 8 || i.l > maxNivel(i.c) || !archivoDe(i.c + '_' + i.l))) mal.push(n); c[n] = costoPedido(x); }
+      S.nivel = 24; const m = (a, z) => c.slice(a, z).reduce((s, x) => s + x, 0) / (z - a); return { mal, sube: m(16, 20) < m(20, 30) && m(20, 30) < m(30, 40) && m(30, 40) < m(40, 50), antes: encargoDeNivel(15).length, aviso: avisosDeNivel(24).some(a => a.etq === 'Gran encargo') }; }""")
+    assert r == {'mal': [], 'sube': True, 'antes': 0, 'aviso': True}, r
+    # Llega en un puesto de más, sin quitarle el suyo a nadie; uno por nivel, y si se sube de nivel sin terminarlo se queda esperando
+    r = pg.evaluate("""() => { ENCARGO.desde = 999; ajustarFila(); ENCARGO.desde = 16; const n = S.pedidos.length; ajustarFila(true); ajustarFila(true); const E = S.pedidos.filter(p => p.extra); S.nivel = 25; ajustarFila(true); dibujar();
+      const el = [...$('clientes').children].find(x => x.classList.contains('encargo')), p = S.pedidos[S.pedidos.length - 1], px = PRECIO_YA(p.items[0].l);
+      return [S.pedidos.length - n, E.length, S.pedidos.filter(p => p.extra).length, p.extra, S.encargo, !p.prisa, p.diamantes < px, !!el.querySelector('.avanceE b').textContent, n === clientesEnFila()]; }""")
+    assert r == [1, 1, 1, 'encargo', 24, True, True, True, True], r
+    # Lo que regala comidas de los pedidos no regala la suya; la barrita dice cuánto va y «¡Ya casi!» lo cuenta desde la mitad
+    r = pg.evaluate("""() => { S.pedidos.forEach(p => { if (!p.extra) p.items = [{ c: 'pan', l: 4 }]; }); const k = S.pedidos.findIndex(p => p.extra), it = S.pedidos[k].items[0], regalo = Array.from({ length: 12 }, () => cosasParaPedidos(12)).flat().some(o => o.c === it.c), caja = Array.from({ length: 30 }, premiosElige).some(x => x[0].c === it.c && x[0].l === it.l);
+      S.b = S.b.map(o => o && o.t === 'gen' ? o : null); const a = avanceEncargo(S.pedidos[k]), v = S.b.findIndex(o => !o); S.b[v] = { t: 'obj', c: it.c, l: it.l - 1 }; S.sel = -1; dibujar(); const b = avanceEncargo(S.pedidos[k]), t = $('clientes').children[k].querySelector('.avanceE b').textContent;
+      return [regalo, caja, a, b, t, S.pedidos[k].items.length]; }""")
+    assert r == [False, False, 0, .5, '50 %', 1], r
+    # Al servirlo paga lo que dice, su puesto se va con él y llega el del nivel de ahora
+    r = pg.evaluate("""() => { const k = S.pedidos.findIndex(p => p.extra), p = S.pedidos[k], m = S.monedas, d = S.diamantes, s = S.album.sobres; S.premios = 0; S.xp = 0; PROPINA = 0; p.items.forEach((it, n) => S.b[S.b.findIndex(o => !o)] = { t: 'obj', ...it }); dibujar(); servir(k);
+      return [S.monedas - m >= p.monedas, S.diamantes - d >= p.diamantes, S.album.sobres - s, $('clientes').children[k].querySelector('.dice').textContent.length > 3]; }""".replace('PROPINA = 0; ', ''))
+    assert r == [True, True, 1, True], r
+    pg.wait_for_timeout(2600)
+    r = pg.evaluate("() => [S.pedidos.length - clientesEnFila(), S.pedidos.every(Boolean), S.encargo, S.pedidos.filter(p => p.extra).length, new Set(S.pedidos.map(p => p.q)).size === S.pedidos.length]")
+    assert r == [1, True, 25, 1, True], r
+    # Dos que se despiden a la vez (el de más y uno de la fila): ningún puesto se queda vacío
+    pg.evaluate("""() => { S.encargo = 99; S.b = S.b.map(o => o && o.t === 'gen' ? o : null); const k = S.pedidos.findIndex(p => p.extra); for (const n of [k, 1]) { S.pedidos[n].items.forEach(it => S.b[S.b.findIndex(o => !o)] = { t: 'obj', ...it }); servir(n); } }""")
+    pg.wait_for_timeout(2600)
+    r = pg.evaluate("() => [S.pedidos.length === clientesEnFila(), S.pedidos.every(p => p && !p.extra), extrasVan.size]"); assert r == [True, True, 0], r
+    # El antojo: al unir hasta la última de una cadena que nadie pedía; si ya la piden, o hace poco hubo otro, no
+    r = pg.evaluate("""() => { $('premio').classList.remove('ver'); const limpia = () => S.pedidos.forEach(p => { if (!p.extra) p.items = [{ c: 'pan', l: 4 }]; }), une = () => { const a = S.b.findIndex(o => !o); S.b[a] = { t: 'obj', c: 'tefrio', l: 6 }; const z = S.b.findIndex(o => !o); S.b[z] = { t: 'obj', c: 'tefrio', l: 6 }; soltar(a, z); }, hay = () => S.pedidos.filter(p => p.extra === 'antojo').length;
+      S.antojo = 0; limpia(); S.pedidos[0].items = [{ c: 'tefrio', l: 7 }]; une(); const pedida = hay(); limpia(); une(); const si = hay(), p = S.pedidos.find(x => x.extra), listo = asignar(p).every(i => i >= 0); S.pedidos = S.pedidos.filter(x => !x.extra); dibujar(); une(); return [pedida, si, listo, hay()]; }""")
+    assert r == [0, 1, True, 0], r
+    # Se presenta una sola vez, con su nombre, y solo con el tablero quieto
+    pg.evaluate("() => { S.encargo = 0; ajustarFila(); dibujar(); ultimoToque = 0; avisoHasta = 0; document.querySelectorAll('.ver').forEach(x => x.classList.remove('ver')); presentaEncargo(); }")
+    r = pg.evaluate("() => { const p = S.pedidos.find(x => x.extra); return [p.visto, $('aviso').classList.contains('ver'), $('aviso').textContent.includes(datos({ t: 'obj', ...p.items[0] }).nombre)]; }"); assert r == [1, True, True], r
+    # La víspera: el día antes sale su tarjeta en la cafetería (no en el tablero) y cuenta qué llega
+    r = pg.evaluate("""() => { const E = EVENTO.lista, dos = n => String(n).padStart(2, '0'), x = new Date(); x.setDate(x.getDate() + 1); const d = `${x.getFullYear()}-${dos(x.getMonth() + 1)}-${dos(x.getDate())}`; EVENTO.desde = 5; EVENTO.huecos = {}; E.forEach(e => { delete e.desde; delete e.hasta; }); E[1].desde = E[1].hasta = d; S.evento = null; S.tuto = -1; $('app').classList.remove('cafe'); dibujar();
+      const b = $('tarjEvento'), tablero = b.offsetWidth, pase = $('tarjPase').offsetWidth > 0; $('app').classList.add('cafe'); dibujar(); const cafe = b.offsetWidth > 0, t = $('tarjEventoT').textContent; b.click();
+      const v = $('panel').querySelector('.visperaV'); return [tablero, pase, cafe, t, !!v && v.textContent.includes(E[1].nombre) && v.textContent.includes(MUEBLES[E[1].recuerdo].nombre), $('panel').scrollHeight <= $('panel').clientHeight + 1]; }""")
+    assert r == [0, True, True, 'Mañana', True, True], r
+    # Quien ya tenía más experiencia de la que ahora pide su nivel sube solo, sin perder lo que le sobra
+    pg.evaluate(CERRAR); pg.evaluate("() => { EVENTO.desde = 999; S.nivel = 30; S.xp = xpNecesaria() + 7; S.premios = 0; }"); pg.wait_for_timeout(1500)
+    r = pg.evaluate('() => [S.nivel, S.xp]'); assert r == [31, 7], r
+    # La meta de un evento se fija al empezar; uno empezado antes de v3.78 sigue con la suya
+    r = pg.evaluate("() => { const ev = EVENTO.lista.find(e => e.cuenta === 'servir'); return [pasosEvento(ev, { nv: 25, meta: 60 })[5], pasosEvento(ev, { nv: 25 })[5], pasosEvento(ev, { nv: 17 })[5]]; }"); assert r == [60, 46, 64], r
+    assert not pg.errores, pg.errores
     c.close()
 
 
@@ -325,14 +375,15 @@ def p_deslizar(b, url):
 
 
 def p_ritmo(b, url):
-    """Ritmo: con ~600 de energía al día, el nivel 40 llega en unos 3 meses (entre 70 y 110 días)."""
+    """Ritmo: el nivel 40 llega en unos 2 o 3 meses y, desde el 20, los niveles duran parecido: ninguno más del triple que otro (v3.78; antes el 50 duraba diez veces el 20)."""
     c, pg = abrir(b, url)
-    dias = pg.evaluate("""() => { guardar = () => {}; let d = 0;
-      for (let n = 1; n < 40; n++) { S.nivel = n; S.pedidos = [null, null, null]; S.pedidos.forEach((_, k) => S.pedidos[k] = nuevoPedido());
+    dias, parejo = pg.evaluate("""() => { guardar = () => {}; let d = 0; const cada = [];
+      for (let n = 1; n < 50; n++) { S.nivel = n; S.pedidos = [null, null, null]; S.pedidos.forEach((_, k) => S.pedidos[k] = nuevoPedido());
         let xp = 0, e = 0; for (let i = 0; i < 150; i++) { const k = i % 3; S.pedidos[k] = null; const q = nuevoPedido(); S.pedidos[k] = q; xp += q.xp; e += costoPedido(q.items); }
-        d += xpNecesaria() / xp * e / 600; }
-      return Math.round(d); }""")
-    assert 70 <= dias <= 110, f'el nivel 40 llegaría en {dias} días'
+        cada[n] = xpNecesaria() / xp * e / 480; if (n < 40) d += cada[n]; }
+      return [Math.round(d), Math.max(...cada.slice(20)) / Math.min(...cada.slice(20))]; }""")
+    assert 50 <= dias <= 100, f'el nivel 40 llegaría en {dias} días'
+    assert parejo <= 3, f'un nivel dura {parejo:.1f} veces más que otro'
     c.close()
 
 
@@ -2020,7 +2071,7 @@ def p_economia(b, url):
     r = pg.evaluate("""() => { guardar = () => {}; const W = { c: {}, hechos: [] }, sube = [0, 1, 2, 3, 4, 5, 6].every(d => SEMANA_RETOS[d].every(([t, m], k) => retoDe(W, d, k)[1] === m && retoDe({ ...W, nv: 17 }, d, k)[1] >= m));
       S.semana = null; S.nivel = 17; semanaActual(); return { sube, nv: S.semana.nv, pide: [retoDe(S.semana, 6, 3)[1], retoDe(S.semana, 6, 0)[1]],
         rebajas: [PAQUETES.bienvenida, ...PAQUETES.lista].map(rebajaPaq), muebles: Object.values(MUEBLES).filter(m => !m.recuerdo && !m.nani).every(m => m.precio >= m.antes && m.antes > 0), basicos: ['silla', 'mesa', 'caja'].map(x => MUEBLES[x].precio - MUEBLES[x].antes) }; }""")
-    assert r['sube'] and r['nv'] == 17 and r['pide'] == [125, 7] and r['muebles'] and r['basicos'] == [0, 0, 0], r
+    assert r['sube'] and r['nv'] == 17 and r['pide'] == [90, 7] and r['muebles'] and r['basicos'] == [0, 0, 0], r
     assert all(20 <= x <= 55 for x in r['rebajas']), r
     # Vender: el de antes (sin p) devuelve su precio viejo; el comprado ahora, lo que costó
     r = pg.evaluate("""() => { const E = S.obra, o = MUEBLES.sofa; E.cosas.push({ n: 9001, id: 'sofa', u: 40, v: 40, g: 0, e: 0 }, { n: 9002, id: 'sofa', u: 44, v: 40, g: 0, e: 0, p: o.precio }); OBRA.prueba.rehacer();
@@ -2497,7 +2548,8 @@ PRUEBAS = [
     ('La mesa detrás del tablero: simple, en su sitio y sin estorbar', p_mesa),
     ('Bandejas parejas en teléfono y iPad', p_bandejas),
     ('Las tarjetas se deslizan junto con los clientes', p_deslizar),
-    ('Ritmo: nivel 40 en unos 3 meses', p_ritmo),
+    ('Ritmo: nivel 40 en 2 o 3 meses y niveles parejos', p_ritmo),
+    ('El gran encargo, el antojo y la víspera de un evento', p_encargo),
     ('Tesoros de la marea: multiplicador, reserva, libro y gotas', p_mini),
     ('Reseñas: la ronda se llena y se cobra; el cliente con prisa se va', p_resenas),
     ('Inventario: guardar, sacar, comprar espacio y partidas viejas', p_inventario),

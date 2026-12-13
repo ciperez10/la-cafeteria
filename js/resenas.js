@@ -10,9 +10,10 @@ function sumarResenas(n, r0) {
   if (antes < m && R.n >= m) { if (superActiva()) R.supOk = true; avisoLuego('¡Ronda de reseñas completa! 😊<br>Toca la carita para cobrarla', SON.nivel); }
   if (r0) caritasVuelan(r0, 560, Math.min(4, n * 2));
 }
+// (lo del gran encargo no: regalarlo a un paso de terminar le quitaría la gracia)
 // Cosas para lo que piden los clientes: primero un nivel menos de cada cosa pedida, luego dos menos, y así
 function cosasParaPedidos(cant) {
-  const pide = S.pedidos.filter(Boolean).flatMap(p => p.items).sort((a, b) => b.l - a.l), cosas = [];
+  const pide = S.pedidos.filter(p => p && !p.extra).flatMap(p => p.items).sort((a, b) => b.l - a.l), cosas = [];
   if (!pide.length) cadenasAbiertas().forEach(c => pide.push({ c, l: 3 }));
   for (let k = 0; k < cant; k++) { const it = pide[k % pide.length]; cosas.push({ t: 'obj', c: it.c, l: Math.max(1, it.l - 1 - Math.floor(k / pide.length)) }); }
   return cosas;

@@ -29,7 +29,7 @@ function contarSemana(t, n = 1) {
   if (retosListos() > antes) pintarRetos();
 }
 // El reto k del día d: [qué, cuánto, puntos]. Lo de jugar pide más según el nivel con que empezó la semana (W.nv, v3.66); una semana de antes no lo trae
-const retoDe = (W, d, k) => { const [t, m, pts] = SEMANA_RETOS[d][k], v = SEMANA_CRECE(t, W.nv || 1), n = m * v, r = n < 30 ? 1 : n < 200 ? 5 : 50; return [t, v > 1 ? Math.round(n / r) * r : m, pts]; };
+const retoDe = (W, d, k) => { const [t, m, pts] = SEMANA_RETOS[d][k], v = SEMANA_CRECE(t, W.nv || 1), n = m * v, r = n < 30 ? 1 : n < 200 ? 5 : 50; return [t, v !== 1 ? Math.round(n / r) * r : m, pts]; };
 const retoHecho = (W, d, k) => W.hechos.includes(d * 10 + k);
 const retoCumplido = (W, d, k) => { const [t, m] = retoDe(W, d, k); return (W.c[t] || 0) >= m; };
 // Cuántos retos abiertos se pueden cobrar ya, y cuántos premios de la barra

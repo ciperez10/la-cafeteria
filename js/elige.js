@@ -4,7 +4,7 @@ function premiosElige() {
   const hay = new Set(S.b.filter(o => o && o.t === 'obj' && !o.bloq).map(o => `${o.c}_${o.l}`)), una = t => t[azar(0, t.length - 1)];
   const alto = c => ({ t: 'obj', c, l: Math.min(maxNivel(c), azar(...ELIGE.niveles)) }), mias = cadenasAbiertas();
   // 1: lo más alto que piden los clientes y no está en el tablero · 2: algo crecido de otra cadena suya · 3: una ayuda
-  const pide = S.pedidos.filter(Boolean).flatMap(p => p.items).filter(x => x.l <= ELIGE.tope && !hay.has(`${x.c}_${x.l}`)).sort((a, b) => b.l - a.l)[0];
+  const pide = S.pedidos.filter(p => p && !p.extra).flatMap(p => p.items).filter(x => x.l <= ELIGE.tope && !hay.has(`${x.c}_${x.l}`)).sort((a, b) => b.l - a.l)[0];
   const uno = pide ? { t: 'obj', c: pide.c, l: pide.l } : alto(una(mias)), otras = mias.filter(c => c !== uno.c);
   return [uno, alto(una(otras.length ? otras : mias)), { t: 'esp', id: una(ELIGE.ayudas) }];
 }

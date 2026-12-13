@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.77 · 13 dic 2026';
+const VERSION = '3.78 · 13 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -103,8 +103,9 @@ const PEDIDOS_POR_NIVEL = [
   { desde: 23, cant: [2, 3, 3],    min: 5, max: 8 },
   { desde: 28, cant: [2, 3, 3],    min: 5, max: 9 },
 ];
-// Monedas que paga cada comida según su nivel (v3.66: las altas pagaban tanto que en un día se compraba todo el catálogo; v3.72: antes 1,8)
-const MONEDAS_COMIDA = l => 1.15 * Math.pow(l, 1.75);
+// Monedas que paga cada comida según su nivel. v3.78: la segunda parte sigue lo que cuesta hacerla (el doble por nivel); antes una de nivel 8 pagaba,
+// por cada energía, cuatro veces menos que una de nivel 4 y lo difícil no valía la pena
+const MONEDAS_COMIDA = l => 1.05 * Math.pow(l, 1.7) + .22 * Math.pow(2, l - 1);
 // Diamantes que paga cada comida: solo las de nivel 8 en adelante (v3.66; antes desde la 6). El reto y la prisa dan además los suyos
 const DIAMANTES_COMIDA = l => l >= 8 ? l - 7 : 0;   // v3.72: antes l - 6
 // Pedido especial: desde este nivel, 1 de cada 4 clientes pide algo más alto de lo normal y paga diamantes
@@ -113,29 +114,48 @@ const ESPECIAL_DESDE = 6;
 // Cada pedido cuesta cierta energía en armarse (aprox.). Hay 3 tipos:
 //   fácil  = victoria rápida (siempre hay al menos uno en la fila)
 //   normal = lo de todos los días
-//   reto   = cuesta más, su bandeja brilla y paga 1 💎 y 25 % más monedas (desde ESPECIAL_DESDE)
-// Rangos de energía por pedido según el nivel de la jugadora. Ningún pedido pasa de TOPE_PEDIDO (v3.66: crece hasta tres cuartos de la barra;
-// antes era siempre la mitad, todo era igual del 18 al 50 y las comidas de nivel 8 no las pedía nadie)
+//   reto   = cuesta más, su bandeja brilla y paga RETO_PAGA (desde ESPECIAL_DESDE)
+// Rangos de energía por pedido según el nivel de la jugadora. Ningún pedido de la fila pasa de TOPE_PEDIDO: una barra entera, y solo en los niveles altos.
+// v3.78 (el dueño: «hay que hacer más difícil mi juego y nivelar mejor»): el fácil casi no cambia (siempre hay una victoria rápida), el normal sube
+// un poco y el reto se separa de verdad, así hay subidas y bajadas en vez de pedidos todos parecidos
 const DIFICULTAD = [
-  { desde: 1,  facil: [2, 5],  normal: [4, 10],  reto: [9, 16] },
-  { desde: 5,  facil: [3, 8],  normal: [8, 18],  reto: [16, 28] },
-  { desde: 10, facil: [5, 12], normal: [12, 26], reto: [24, 40] },
-  { desde: 14, facil: [6, 14], normal: [14, 30], reto: [28, 50] },
-  { desde: 18, facil: [7, 17], normal: [17, 36], reto: [34, 60] },
-  { desde: 25, facil: [8, 19], normal: [19, 40], reto: [40, 66] },
-  { desde: 32, facil: [9, 21], normal: [21, 44], reto: [45, 72] },
-  { desde: 40, facil: [10, 23], normal: [23, 48], reto: [50, 75] },
+  { desde: 1,  facil: [2, 5],   normal: [4, 10],  reto: [9, 16] },
+  { desde: 5,  facil: [3, 8],   normal: [8, 18],  reto: [16, 28] },
+  { desde: 10, facil: [5, 12],  normal: [13, 28], reto: [28, 48] },
+  { desde: 14, facil: [6, 14],  normal: [15, 32], reto: [34, 58] },
+  { desde: 18, facil: [7, 16],  normal: [17, 37], reto: [42, 70] },
+  { desde: 25, facil: [8, 18],  normal: [19, 41], reto: [50, 82] },
+  { desde: 32, facil: [9, 19],  normal: [21, 45], reto: [58, 92] },
+  { desde: 40, facil: [10, 20], normal: [22, 47], reto: [64, 100] },
 ];
-const TOPE_PEDIDO = nv => nv < 18 ? 50 : nv < 32 ? 65 : 75;
-const MEZCLA = { facil: 30, normal: 55, reto: 15 };  // de cada 100 pedidos nuevos, cuántos de cada tipo
-// Cuánto rinde un toque al generador (en piezas de nivel 1): crece con el nivel porque los generadores crecen
-const RINDE_TOQUE = nv => Math.min(2.2, 1 + nv * 0.07);
+const TOPE_PEDIDO = nv => nv < 14 ? 50 : nv < 18 ? 60 : nv < 25 ? 70 : nv < 32 ? 85 : 100;
+const MEZCLA = { facil: 30, normal: 52, reto: 18 };  // de cada 100 pedidos nuevos, cuántos de cada tipo
+const RETO_PAGA = { monedas: 1.3, xp: 1.5, diamantes: 1 };   // v3.78: antes 1,25 de monedas y la misma experiencia
+// Cuánto rinde un toque al generador (en piezas de nivel 1): crece con el nivel porque los generadores crecen. Hasta v3.76 se quedaba en 2,2 desde el
+// nivel 17, pero un naranjo, un arrecife o una pesca de nivel 8 rinden 3,8: los pedidos de los niveles altos salían más fáciles de lo que decía la tabla
+const RINDE_TOQUE = nv => nv < 18 ? 1 + nv * 0.07 : Math.min(3.2, 2.2 + (nv - 17) * .025);
+// ---------- El gran encargo (v3.78): algo grande que perseguir en cada nivel ----------
+// Desde ENCARGO.desde, cada nivel trae un cliente de más que pide algo muy alto, de lo que nadie pide todos los días. No tiene reloj, no ocupa el puesto de otro
+// y no hace falta para subir de nivel: se va haciendo con lo que sobra. Nunca hay dos a la vez; si se sube de nivel sin terminarlo, se queda esperando.
+// platos: qué pide en cada nivel, empezando por `desde` (después del último, vuelven a salir los 10 de más arriba). Suben y bajan a propósito: los de los
+// niveles redondos son los más grandes. paga: por cada energía que cuesta; xp: qué parte del nivel da
+const ENCARGO = {
+  desde: 16, paga: { monedas: 2.3, diamantes: 1 / 70, minimo: 2 }, xp: .2, gotas: 40, resenas: 3,
+  platos: ['pan_8', 'mariscos_8', 'cafe_9', 'concha_9', 'pan_10',
+    'flotador_9', 'cafe_8 mariscos_8', 'cafe_10', 'mariscos_9', 'concha_10', 'pan_9 flotador_8', 'flotador_10', 'concha_8 cafe_9', 'mariscos_10', 'pan_11',
+    'mariscos_9 cafe_8', 'concha_10 pan_8', 'cafe_11', 'flotador_9 pan_9', 'concha_11', 'cafe_10 mariscos_8', 'flotador_11', 'pan_10 concha_9', 'mariscos_10 cafe_9', 'pan_12',
+    'flotador_10 cafe_8', 'cafe_11', 'concha_10 mariscos_9', 'pan_11', 'cafe_12', 'flotador_10 pan_10', 'concha_11', 'mariscos_10 cafe_10', 'flotador_11', 'concha_12'],
+};
+const encargoDeNivel = nv => { const P = ENCARGO.platos, k = nv - ENCARGO.desde; return k < 0 ? [] : P[k < P.length ? k : P.length - 10 + (k - P.length) % 10].split(' ').map(x => { const [c, l] = x.split('_'); return { c, l: +l }; }); };
+// ---------- El antojo (v3.78): una sorpresa por terminar una comida ----------
+// Si unes hasta la última comida de una cadena y nadie la estaba pidiendo, entra alguien que la quiere y paga un poco más. Como mucho uno cada `horas`
+const ANTOJO = { desde: 17, horas: 3, paga: 1.4 };
 // Propina sorpresa: de vez en cuando, al servir, el cliente deja algo extra (otra vez sus monedas, PROPINA_ENERGIA o un diamante)
 const PROPINA_PROB = 0.06, PROPINA_ENERGIA = 'energia_1';
-// Ritmo del juego: experiencia que pide cada nivel para pasar al siguiente (se gana sirviendo pedidos y con las tareas).
-// Pensado para que, jugando varias veces al día, se llegue al nivel 10 en 1 o 2 días, al 20 en ~11,
-// al 30 en ~5 semanas y al 40 en ~3 meses (como en el juego que le gusta a Majo). Súbelo para que sea más lento.
-const CARITAS_POR_NIVEL = n => Math.round(6 + 4 * n + n * n + Math.pow(n, 3.2) / 150);
+// Ritmo del juego: experiencia que pide cada nivel para pasar al siguiente (se gana sirviendo pedidos y con las tareas). Súbelo para que sea más lento.
+// v3.78, medido con herramientas/simular.js para quien juega 4 veces al día: el 10 llega en 2 días, el 20 en unas 2 semanas, el 40 en menos de 3 meses, y desde el 20
+// cada nivel dura de 2 a 5 días (antes se iban alargando sin parar: el 40 duraba 13 días y el 50, 23)
+const CARITAS_POR_NIVEL = n => Math.round(n < 18 ? 6 + 4 * n + n * n + Math.pow(n, 3.2) / 150 : 421 + 50 * Math.pow(n - 17, .65));
 // Clientes en la fila según el nivel: al empezar solo 2, y van llegando más al subir (en el celular se ven 3 a la vez)
 // Lo nuevo llega poco a poco, una cosa por nivel (v2.50):
 //   1 colmado y espresso · 2 Tesoros de la marea · 3 naranjo y 3.er cliente · 4 reseñas · 5 arrecife · 6 pedidos especiales 💎
@@ -167,8 +187,9 @@ const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, 
 const MINI_SERIE = 'flotador';
 // Multiplicador del generador: ×N gasta N gotas y saca de una vez la pieza que valen (×8 = una de nivel 4)
 const MINI_MULTI = [1, 2, 4, 8];
-// Gotas que trae cada pedido según lo difícil que es (se ven en la tarjeta del cliente)
-const GOTAS_PEDIDO = { facil: 1, normal: 2, reto: 3 };
+// Gotas que trae cada pedido: 1 por cada 9 de energía que cuesta armarlo (se ven en la tarjeta del cliente). v3.78: antes eran 1, 2 o 3 según el tipo
+// y, como en los niveles altos se sirven menos pedidos, desde el 20 Tesoros no se podía terminar en sus 3 días. También son los puntos de los eventos de servir
+const GOTAS_PEDIDO = e => Math.max(1, Math.round(e / 9));
 // Cada fase: llave = nivel del flotador que la abre; en la arena salen sus cosas propias (extra); atrapadas = niveles de las piezas medio enterradas
 const MINI_FASES = [
   { llave: 4, gen: 'acuatico_4', extra: [],                                   atrapadas: [1, 2, 2],    premio: { energia: 6, monedas: 30 } },
@@ -183,7 +204,7 @@ const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { 
 const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 10 * k } : { energia: Math.ceil(k / 4) };
 // Pase de temporada: dura PASE_DIAS; cada tanta experiencia (PASE_COSTO según el nivel con que empieza la temporada) abre el premio siguiente.
 // v3.66: antes eran 25 siempre y en el nivel 17 se llenaba en 3 días; ahora dura casi toda la temporada. Una empezada antes sigue con 25 (PASE_ANTES)
-const PASE_DIAS = 14, PASE_COSTO = nv => Math.min(90, 30 + 5 * nv), PASE_ANTES = 25;
+const PASE_DIAS = 14, PASE_COSTO = nv => Math.min(85, 30 + 5 * nv), PASE_ANTES = 25;
 const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
   if (n === 30) return { id: 'cofre_girasol', diamantes: 8, feliz: true };
   if (n % 10 === 0) return { id: 'cofre_dorado', diamantes: 3, feliz: true };
@@ -548,8 +569,8 @@ for (const [id, m] of Object.entries(MUEBLES)) {
 // Qué se cuenta: 'dias' (días que entras), 'servir', 'unir', 'generar', 'monedas', 'caritas' (experiencia), 'cofres', 'resenas', 'tareas',
 // 'sobres' (sobres del álbum abiertos) y 'cromos' (cromos sacados, repetidos también)
 // v3.66: lo de jugar pide más según el nivel con que empezó la semana (S.semana.nv), para que la semana dure la semana: por cuánto se multiplica cada cosa.
-// Desde el 20 se sirven menos pedidos al día (cuestan más), por eso baja
-const SEMANA_CRECE = (t, nv) => t === 'unir' || t === 'generar' ? nv < 6 ? 1 : 3 : t === 'servir' || t === 'resenas' ? nv < 6 || nv >= 20 ? 1 : 1.4
+// Mientras más nivel, menos pedidos se sirven al día (cuestan más), por eso baja (v3.78: desde el 26 pide menos que la tabla)
+const SEMANA_CRECE = (t, nv) => t === 'unir' || t === 'generar' ? nv < 6 ? 1 : 3 : t === 'servir' || t === 'resenas' ? nv < 6 ? 1 : nv < 16 ? 1.4 : nv < 26 ? 1 : nv < 36 ? .8 : .6
   : t === 'caritas' ? Math.max(1, Math.min(5, nv / 4)) : t === 'monedas' ? Math.max(1, Math.min(3.2, nv / 6)) : 1;   // (monedas, v3.72: los pedidos pagan menos)
 const SEMANA_DESDE = 3;
 const SEMANA_RETOS = [
@@ -628,7 +649,7 @@ const EVENTO = {
   },
   carrera: {
     pasos: [.08, .2, .36, .55, .76, 1],   // en qué parte de la meta está cada premio
-    meta: { servir: nv => nv < 20 ? 64 : nv < 30 ? 46 : 38, unir: nv => nv < 10 ? 200 : 300 },
+    meta: { servir: nv => nv < 30 ? 60 : 50, unir: nv => nv < 10 ? 200 : 300 },   // se fija al empezar el evento (v3.78: servir da puntos según el esfuerzo, GOTAS_PEDIDO)
     premios: [{ monedas: 30 }, { sobre: 1 }, { diamantes: 1 }, { monedas: 60 }, { sobre: 1 }, { diamantes: 2 }],
   },
   lista: [
@@ -638,7 +659,7 @@ const EVENTO = {
     { id: 'cumple', hueco: 'media', molde: 'entrega', nombre: 'Fiesta sorpresa', dice: 'Sirve la mesa antes de que llegue', gracias: '¡Qué fiesta más linda!', clase: 'ev_fiesta',
       ficha: 'ev_fiesta', fondo: 'ev_calle', figuras: ['ev_fiesta'], mundo: [['evento', 'fiesta', 19.4, 25.1, 1]], recuerdo: 'globos',
       efecto: { propina: 1.15, ico: ['icono_moneda', '🪙'], dice: 'De fiesta: los pedidos pagan 15 % más' }, frases: ['¡Shhh, es sorpresa!', '¿Ya llegó el pastel?', '¡Que viva la fiesta!'] },
-    { id: 'cometas', hueco: 'finde', molde: 'carrera', cuenta: 'servir', nombre: 'Feria de cometas', como: 'Sirve pedidos: cada uno suma de 1 a 3 puntos', gracias: '¡Todas las cometas volaron!',
+    { id: 'cometas', hueco: 'finde', molde: 'carrera', cuenta: 'servir', nombre: 'Feria de cometas', como: 'Sirve pedidos: los más difíciles dan más puntos', gracias: '¡Todas las cometas volaron!',
       ficha: 'feria_rombo', fondo: 'feria_paisaje', figuras: ['feria_rombo', 'feria_chichigua', 'feria_pez', 'feria_cayena', 'feria_taza', 'feria_sol'], recuerdo: 'cometa_poste',
       vuelan: [['sol', 10.2, 21.3, 3.2, 0], ['mar', 10.3, 18.3, 4.2, 2.1], ['flor', 12.9, 17.7, 3.4, 4], ['mar', 22, 8, 4.6, 1.2], ['sol', 27, 12, 4.4, 3.3], ['flor', 3, 24, 4.2, 5.2]],
       efecto: { sucesos: 2, ico: ['icono_confeti', '🎉'], dice: 'Día de feria: el doble de sorpresas' }, frases: ['¡Mira esa cometa!', '¡Qué viento más rico!', '¡Yo quiero volar una!'] },

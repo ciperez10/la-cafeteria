@@ -127,7 +127,8 @@ setInterval(() => {
   if (enCafe()) OBRA.caja();   // las monedas que va juntando la cafetería y los clientes que van y vienen
   if (!$('carga') && !arr && !cambiando && !$('app').classList.contains('obra') && S.racha && S.racha.dia !== claveDia()) revisarRacha();   // pasó la medianoche jugando (v3.61)
   vidaHistoria();   // el cuento que sale al cumplir una misión (js/historia.js)
-  ofrecerEvento(); ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
+  if (S.xp >= xpNecesaria() && nadaAbierto()) sumarXP(0);   // v3.78: los niveles altos piden menos: quien ya tenía de sobra sube aquí
+  ofrecerEvento(); presentaEncargo(); ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
   vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
   vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)
   pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV:not(.adopta)')) refrescarPerro();   // el perrito (js/mascota.js)

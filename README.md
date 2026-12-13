@@ -134,7 +134,7 @@ Todo está en `config.js`:
 - **Mirar uno antes de tiempo:** abre el juego con `?dia=2026-12-16` al final de la dirección. Es solo para mirar: no guarda nada.
 - **Crear uno nuevo:** en `config.js`, en `EVENTO` › `lista`, copia el renglón de uno que se parezca y cambia su `id`, nombre, textos y dibujos. Hay dos moldes: `entrega` (llevar cajas de comida) y `carrera` (juntar puntos sirviendo o uniendo). Su tarjeta se llama `imagenes/tarjeta_ev_<id>` y su recuerdo es un mueble de `MUEBLES` con `recuerdo: '<id>'`. `node herramientas/eventos.js` dice qué le falta.
 - **Que salga en una fecha fija** (un cumpleaños, por ejemplo): en vez de `hueco` ponle `desde: '2027-05-30', hasta: '2027-06-01'`.
-- **Qué cambia en la cafetería:** `efecto` (`caja`, `propina` o `sucesos`). **Premios y cuánto cuesta:** `EVENTO.entrega` y `EVENTO.carrera`. Después corre `node herramientas/simular.js`.
+- **Qué cambia en la cafetería:** `efecto` (`caja`, `propina` o `sucesos`). **Premios y cuánto cuesta:** `EVENTO.entrega` y `EVENTO.carrera` (servir da 1 punto por cada 9 de energía del pedido, `GOTAS_PEDIDO`). El día antes, su tarjeta ya sale en la cafetería con «Mañana». Después corre `node herramientas/simular.js`.
 
 ### La historia y sus misiones
 Todo está en `config.js`, en `HISTORIA`: 4 capítulos de 6 misiones. Cada misión tiene:
@@ -154,15 +154,21 @@ Cada comida de un pedido sale de una cadena distinta, así nunca se repite.
 
 ### Hacer el juego más fácil o más difícil
 En `config.js`:
-- `DIFICULTAD` dice cuánta energía cuesta un pedido **fácil**, **normal** o **reto** según el nivel. Súbelos para que sea más difícil y bájalos para que sea más fácil. `TOPE_PEDIDO` es lo máximo que puede costar uno (hasta tres cuartos de la barra en los niveles altos).
+- `DIFICULTAD` dice cuánta energía cuesta un pedido **fácil**, **normal** o **reto** según el nivel. Súbelos para que sea más difícil y bájalos para que sea más fácil. `TOPE_PEDIDO` es lo máximo que puede costar uno (hasta una barra entera en los niveles altos). `RETO_PAGA` es lo que paga de más el reto.
+- `RINDE_TOQUE` es cuántas piezas de nivel 1 salen por toque, más o menos: con eso se calcula lo que cuesta cada pedido.
 - `MEZCLA` dice cuántos de cada tipo salen. Siempre hay al menos un pedido fácil en la fila.
 - `PROPINA_PROB` es qué tan seguido llega una propina sorpresa al servir (0.12 = 12 %).
-- `CARITAS_POR_NIVEL` dice cuántas caritas pide cada nivel. Hoy está pensado para llegar al nivel 40 en unos 3 meses jugando varias veces al día. Súbelo para que se avance más lento y bájalo para que vaya más rápido.
+- `CARITAS_POR_NIVEL` dice cuánta experiencia pide cada nivel. Hoy está pensado para que, desde el 20, cada nivel dure de 2 a 5 días y el 40 llegue en 2 o 3 meses jugando varias veces al día. Súbelo para que se avance más lento y bájalo para que vaya más rápido.
 
 - `MONEDAS_COMIDA` y `DIAMANTES_COMIDA` dicen cuánto paga cada comida según su nivel.
 - `PASE_COSTO` es cuánta experiencia pide cada premio del pase y `SEMANA_CRECE` por cuánto se multiplican los retos de la semana, según el nivel.
 
 **Antes de publicar un cambio de números, corre `node herramientas/simular.js`.** Saca una tabla por nivel: pedidos, energía regalada, monedas y diamantes al día, y cuántos días duran el pase, la semana y cada nivel. Si algo se sale de lo sano (`META`, en ese archivo) lo dice y termina en error; las pruebas también lo revisan. Con `--detalle` dice de dónde sale cada cosa.
+
+### El gran encargo y el antojo
+En `config.js`:
+- `ENCARGO` es el cliente de más que pide algo muy alto, uno por nivel desde el 16. `platos` dice qué pide en cada nivel, en orden (dos comidas se separan con un espacio: `'pan_9 flotador_8'`). `paga` es lo que da por cada energía que cuesta y `xp`, qué parte del nivel.
+- `ANTOJO` es quien llega cuando se une hasta la última comida de una cadena y nadie la pedía: desde qué nivel, cada cuántas horas como mucho y cuánto paga de más.
 
 ### Cambiar precios de la tienda
 En `config.js` → `TIENDA`: `monedas` o `diamantes` es el precio y `porDia` es cuántas veces se puede comprar al día.

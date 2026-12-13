@@ -21,7 +21,7 @@ function miEvento() {
   const A = eventoAhora(), v = S.evento;
   if (v && (!A || v.k !== A.clave)) { S.evento = null; pagarFaltaba(v); }
   if (!A) return null;
-  if (!S.evento) { S.evento = { k: A.clave, id: A.ev.id, nv: S.nivel, n: 0, cob: [] }; if (A.ev.molde === 'entrega') rondaEvento(); }
+  if (!S.evento) { S.evento = { k: A.clave, id: A.ev.id, nv: S.nivel, n: 0, cob: [] }; if (A.ev.molde === 'entrega') rondaEvento(); else S.evento.meta = EVENTO.carrera.meta[A.ev.cuenta](S.nivel); }
   return { ...A, E: S.evento };
 }
 const moldeDe = ev => EVENTO[ev.molde];
@@ -32,7 +32,9 @@ function pagarFaltaba(v) {
 }
 // Los premios de un evento: los de su molde, y el último trae además su recuerdo
 const premiosEvento = ev => moldeDe(ev).premios.map((p, k, l) => k < l.length - 1 ? p : { ...p, mueble: ev.recuerdo });
-const pasosEvento = (ev, v) => EVENTO.carrera.pasos.map(x => Math.round(x * EVENTO.carrera.meta[ev.cuenta](v.nv)));
+// La meta se fija al empezar (v.meta, v3.78): si cambian los números, a nadie se le mueve un evento a medias. Uno empezado antes de v3.78 no la trae: sigue con la suya
+const metaEvento = (ev, v) => v.meta || (ev.cuenta === 'servir' ? v.nv < 20 ? 64 : v.nv < 30 ? 46 : 38 : EVENTO.carrera.meta[ev.cuenta](v.nv));
+const pasosEvento = (ev, v) => EVENTO.carrera.pasos.map(x => Math.round(x * metaEvento(ev, v)));
 const porCobrarEvento = M => M.ev.molde === 'carrera' ? pasosEvento(M.ev, M.E).map((x, k) => k).filter(k => M.E.n >= pasosEvento(M.ev, M.E)[k] && !M.E.cob.includes(k)) : [];
 const cajaLista = c => !c.ya && asignar(c).every(i => i >= 0);
 const acaboEvento = M => M.ev.molde === 'carrera' ? M.E.cob.length >= EVENTO.carrera.premios.length : M.E.n >= EVENTO.entrega.rondas.length;
@@ -146,13 +148,30 @@ $('panel').addEventListener('click', e => {
 // ---------- Su tarjeta, y que se abra sola una vez ----------
 // En el tablero ocupa el sitio del Pase mientras dura (el Pase sigue en la cafetería); al completarlo, el Pase vuelve
 function pintarEvento() {
-  const M = miEvento(), b = $('tarjEvento'), ver = !!M && !acaboEvento(M);
-  if (b.hidden === ver) { b.hidden = !ver; $('app').classList.toggle('conEvento', ver); }
-  if (!ver) return;
-  if (b.dataset.ev !== M.ev.id) { b.dataset.ev = M.ev.id; b.title = M.ev.nombre; b.style.backgroundImage = `url('${new URL(archivoDe('tarjeta_ev_' + M.ev.id) || archivoDe('tarjeta_paquete'), location.href).href}')`; }
-  const a = avisaEvento(M); b.classList.toggle('alerta', a); poner('tarjEventoT', tiempoCorto(M.fin - Date.now())); poner('tarjEventoN', a ? '!' : '');
+  const M = miEvento(), b = $('tarjEvento'), ver = !!M && !acaboEvento(M), man = ver ? null : visperaEvento(), hay = ver || !!man, ev = ver ? M.ev : man;
+  if (b.hidden === hay) b.hidden = !hay;
+  $('app').classList.toggle('conEvento', ver); b.classList.toggle('manana', !!man);
+  if (!hay) return;
+  if (b.dataset.ev !== ev.id) { b.dataset.ev = ev.id; b.title = ev.nombre; b.style.backgroundImage = `url('${new URL(archivoDe('tarjeta_ev_' + ev.id) || archivoDe('tarjeta_paquete'), location.href).href}')`; }
+  const a = ver && avisaEvento(M); b.classList.toggle('alerta', a); poner('tarjEventoT', ver ? tiempoCorto(M.fin - Date.now()) : 'Mañana'); poner('tarjEventoN', a ? '!' : '');
 }
-$('tarjEvento').addEventListener('click', () => { SON.toc(); abrirEvento(); });
+$('tarjEvento').addEventListener('click', () => { SON.toc(); const man = $('tarjEvento').classList.contains('manana') && visperaEvento(); man ? abrirVispera(man) : abrirEvento(); });
+// ---------- La víspera (v3.78) ----------
+// El día antes de un evento su tarjeta ya sale en la cafetería (en el tablero no: ahí sigue el Pase) y, al tocarla, dice qué llega y qué se gana
+function visperaEvento() {
+  if (!S || S.nivel < EVENTO.desde || S.tuto >= 0) return null;
+  const x = new Date(); x.setDate(x.getDate() + 1); const A = eventoDel(x), hoy = eventoDel(Date.now());
+  return A && (!hoy || hoy.clave !== A.clave) ? A.ev : null;
+}
+function abrirVispera(ev) {
+  const m = new Date(); m.setHours(24, 0, 0, 0); const k = ev.ficha;
+  $('panel').innerHTML = `<div class="caja grandeV eventoV visperaV"><button class="cerrar" title="Cerrar">✕</button><h2>Mañana llega…</h2>
+    <div class="evEsc" style="${fondoEv(ev)}"><span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(m - Date.now())}</span><span class="viFig">${pic(k, '🎉')}</span></div>
+    <b class="viNom">${ev.nombre}</b><div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div>
+    <div class="viGana">${picMueble(ev.recuerdo)}<span>El premio grande:<b>${MUEBLES[ev.recuerdo].nombre}</b></span></div></div>`;
+  $('panel').classList.add('ver');
+  animaP($('panel').querySelector('.viFig'), [{ translate: '0 40%', scale: '.5', opacity: 0 }, { translate: '0 -4%', scale: '1.08', opacity: 1, offset: .7 }, { translate: '0 0', scale: '1' }], 700, { easing: 'cubic-bezier(.2,.8,.3,1)' });
+}
 // Como las ofertas: solo al entrar o al volver, con nada más en pantalla. Si se abrió el evento, la oferta espera a la próxima vez
 function ofrecerEvento() {
   const M = miEvento(), t = Date.now() - paqDesde;

@@ -144,6 +144,9 @@ const sinReloj = h => h.replace(/(animation-delay:|--d:|--t:)-?[\d.]+s/g, '$1');
 const claseDe = h => (/^<\w+ class="([^"]*)"/.exec(h) || [])[1];
 function parchar(cont, htmls) {
   const antes = cont._h;
+  // Si solo llegaron más al final (un cliente de más, v3.78), se agregan sin volver a dibujar los que ya estaban
+  if (antes && antes.length && htmls.length > antes.length && cont.children.length === antes.length)
+    for (const h of htmls.slice(antes.length)) { const t = document.createElement('template'); t.innerHTML = h; cont.append(t.content.firstElementChild); antes.push(sinReloj(h)); }
   if (!antes || antes.length !== htmls.length || cont.children.length !== htmls.length) {
     cont.innerHTML = htmls.join(''); cont._h = htmls.map(sinReloj); return;
   }

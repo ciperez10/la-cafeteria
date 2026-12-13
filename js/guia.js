@@ -109,7 +109,9 @@ function yaCasi() {
   if (S.nivel >= RESENA_DESDE) pon(S.res.n, RESENA_META(S.res.r), pic('icono_carita', '😊'), n => `Te ${falta(n)} ${n === 1 ? 'reseña' : 'reseñas'} para tu regalo`, 'resenas');
   for (const m of metasDeHoy().lista) if (METAS[m.t].premio.energia || METAS[m.t].premio.diamantes) pon(m.n, m.meta, pic(METAS[m.t].pic === 'xp' ? 'icono_energia' : METAS[m.t].pic[0], '🎯'), n => `Meta de hoy: ${deUno(METAS[m.t].txt(n)).toLowerCase()}`, '');
   // A un cliente le falta una sola cosa: cuánto lleva, según lo que cuesta cada una. Al tocar, su cadena con «Tenerlo ya»
-  for (const p of S.pedidos) { if (!p || p.items.length < 2) continue;
+  const E = S.pedidos.find(p => p && p.extra === 'encargo'); if (E) { const a = avanceEncargo(E), x = E.items.filter((_, k) => asignar(E)[k] < 0)[0];
+    if (x) l.push({ p: Math.min(.99, a), ico: picDe({ t: 'obj', ...x }), txt: `El gran encargo va por <b>${Math.min(99, Math.floor(a * 100))} %</b>`, abre: `${x.c}_${x.l}` }); }
+  for (const p of S.pedidos) { if (!p || p.items.length < 2 || p.extra) continue;
     const no = p.items.filter((_, k) => asignar(p)[k] < 0); if (no.length !== 1) continue;
     const todo = costoPedido(p.items), x = no[0]; l.push({ p: 1 - costoPedido(no) / todo, ico: picDe({ t: 'obj', ...x }), txt: `A <b>${CLIENTES[p.q].nombre}</b> solo le falta esto`, abre: `${x.c}_${x.l}` }); }
   return l.filter(x => x.p >= .5).sort((a, b) => b.p - a.p)[0];

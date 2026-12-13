@@ -311,11 +311,27 @@ function nuevoPedido() {
   // Cliente con prisa: uno a la vez, nunca el fácil. Tiene reloj, paga más y trae reseñas
   const prisa = S.nivel >= PRISA_DESDE && tipo !== 'facil' && !(S.pedidos || []).some(p => p && p.prisa) && Math.random() < PRISA_PROB
     ? Date.now() + azar(...PRISA_MIN) * 60000 : 0;
-  // El reto paga un 25 % más, y en algunos eventos todos pagan más (efecto.propina)
-  const monedas = Math.round(monedasDe(items) * (especial ? 1.25 : 1) * (prisa ? PRISA_PAGA.monedas : 1) * efectoEvento('propina'));
-  const xp = items.reduce((s, i) => s + i.l, 0);
-  const diamantes = items.reduce((s, i) => s + DIAMANTES_COMIDA(i.l), 0) + (especial ? 1 : 0) + (prisa ? PRISA_PAGA.diamantes : 0);
+  // El reto paga más (RETO_PAGA), y en algunos eventos todos pagan más (efecto.propina)
+  const monedas = Math.round(monedasDe(items) * (especial ? RETO_PAGA.monedas : 1) * (prisa ? PRISA_PAGA.monedas : 1) * efectoEvento('propina'));
+  const xp = Math.round(items.reduce((s, i) => s + i.l, 0) * (especial ? RETO_PAGA.xp : 1));
+  const diamantes = items.reduce((s, i) => s + DIAMANTES_COMIDA(i.l), 0) + (especial ? RETO_PAGA.diamantes : 0) + (prisa ? PRISA_PAGA.diamantes : 0);
   // Reseñas 😊: solo algunos pedidos (el reto siempre, y trae 2)
   const resenas = S.nivel < RESENA_DESDE ? 0 : prisa ? PRISA_PAGA.resenas : Math.random() < RESENA_PROB[tipo] ? RESENA_CANT[tipo] : 0;
-  return { items, monedas, xp, diamantes, especial, tipo, gotas: GOTAS_PEDIDO[tipo] || 1, q: quienLlega(), ...(resenas ? { resenas } : {}), ...(prisa ? { prisa } : {}) };
+  return { items, monedas, xp, diamantes, especial, tipo, gotas: GOTAS_PEDIDO(costoPedido(items)), q: quienLlega(), ...(resenas ? { resenas } : {}), ...(prisa ? { prisa } : {}) };
+}
+// Los clientes de más (v3.78, p.extra = 'encargo' o 'antojo'): no ocupan el puesto de otro y, al servirlos, su puesto se va con ellos
+const propinaCafe = () => (1 + OBRA.propina() / 100) * efectoEvento('propina');
+// El gran encargo de este nivel (ENCARGO). Si algo de lo que pide es de una cadena que todavía no tiene, va lo mismo de otra
+function nuevoEncargo() {
+  const mias = cadenasAbiertas(), ya = new Set(), items = encargoDeNivel(S.nivel).map(({ c, l }) => {
+    const otra = mias.filter(x => maxNivel(x) >= l && !ya.has(x)), k = mias.includes(c) ? c : otra[azar(0, otra.length - 1)]; ya.add(k); return k && { c: k, l }; }).filter(Boolean);
+  if (!items.length) return null;
+  const e = costoPedido(items), P = ENCARGO.paga;
+  return { items, extra: 'encargo', tipo: 'encargo', especial: true, monedas: Math.round(e * P.monedas * propinaCafe() / 10) * 10, xp: Math.round(xpNecesaria() * ENCARGO.xp),
+    diamantes: Math.max(P.minimo, Math.round(e * P.diamantes)), gotas: Math.min(ENCARGO.gotas, GOTAS_PEDIDO(e)), resenas: ENCARGO.resenas, sobre: S.nivel % 10 ? 1 : 2, q: quienLlega() };
+}
+// Alguien con antojo de esta comida (ANTOJO)
+function nuevoAntojo(c, l) {
+  const items = [{ c, l }], e = costoPedido(items);
+  return { items, extra: 'antojo', tipo: 'antojo', especial: true, monedas: Math.round(monedasDe(items) * ANTOJO.paga * efectoEvento('propina')), xp: Math.round(l * ANTOJO.paga), diamantes: DIAMANTES_COMIDA(l), gotas: GOTAS_PEDIDO(e), q: quienLlega() };
 }

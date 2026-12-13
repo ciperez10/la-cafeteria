@@ -193,12 +193,12 @@ function soltar(de, a) {
     // Unir encima de algo envuelto lo libera y abre las cajas de al lado
     if (B.bloq === 'envuelto' && R) {
       S.b[a] = R; S.b[de] = null; S.sel = a; abrirAlrededor(S.b, a);
-      SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); return guia('une');
+      SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); quizasAntojo(R); return guia('une');
     }
     SON.error(); dibujar(); sacudir(a);
     return aviso(B.bloq === 'caja' ? 'Esta casilla todavía está tapada de arena' : B.bloq === 'pompa' ? 'Está en una burbuja<br>Reviéntala con 💎 para usarlo' : 'Pon encima uno igual para sacarlo');
   }
-  if (R) { S.b[a] = R; S.b[de] = null; S.sel = a; SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); quizasPompa(a, R); return guia('une'); }
+  if (R) { S.b[a] = R; S.b[de] = null; S.sel = a; SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); quizasPompa(a, R); quizasAntojo(R); return guia('une'); }
   // Si no se pueden unir, se intercambian
   S.b[a] = A; S.b[de] = B; S.sel = a; dibujar();
 }
