@@ -2,6 +2,8 @@
 // Ella no se ve en ningún lado hasta su misión de la historia («Alguien rasca la puerta de atrás»). Entonces su botón es una canasta tapada que se
 // mueve sola, y al ir a ver sale esta escena en la pantalla del cuento (#cuento): se toca la canasta 3 veces (se aplasta, vuela el lazo, vuela la
 // manta), Nani se asoma, salta, pide cariño y se le pone nombre. No se guarda nada hasta adoptarla: si se cierra a la mitad, espera ahí.
+// Quien ya la tenía (v3.86) la vive igual cuando la historia llega a esa parte, como un recuerdo: sin pedir nombre, y Nani sale como llegó, sin ropa. S.historia.llego = ya la vio
+const llegadaEsRecuerdo = () => !!S.mascota;
 const LLEGA_POSES = ['boca', 'saltar', 'girar', 'feliz', 'mimos'], LLEGA_CAPAS = ['fondo', 'canasta_atras', 'canasta', 'manta', 'lazo'];
 // ¿Ya se sabe de ella? Sin la historia (o con la partida a medias de antes) se puede adoptar como siempre
 const llegoNani = () => !!S.mascota || !HISTORIA.activa || !!S.historia && S.historia.m >= MISIONES.findIndex(m => m.pide.perrita);
@@ -23,9 +25,9 @@ function montarLlegada() {
   $('cuento').innerHTML = `<div class="llTodo"><div class="llEsc">${capa('fondo')}<i class="llSol"></i>${mari('amarilla', 1)}${mari('azul', 2)}<i class="llRayos"></i>
     <div class="llCan"><div class="llBulto">${capa('canasta_atras')}<div class="llHueco"><i class="llSombra"></i><div class="llNani"></div></div>${capa('canasta')}${capa('manta')}${capa('lazo')}</div></div>
     <b class="llRas">ras, ras…</b><b class="llRas otro">ras…</b><div class="llMano">${MANO_SVG}</div></div>
-    <h2 class="llTit">¿Quién está ahí?</h2><span class="cuSigue">Toca la canasta</span><button class="cuSalta" title="Saltar">⏭</button></div>`;
+    <h2 class="llTit">${llegadaEsRecuerdo() ? '¿Te acuerdas de ese día?' : '¿Quién está ahí?'}</h2><span class="cuSigue">Toca la canasta</span><button class="cuSalta" title="Saltar">⏭</button></div>`;
   for (const h of $('cuento').querySelectorAll('[data-capa]')) { const i = CAPA_L[h.dataset.capa]; i.getAnimations().forEach(a => a.cancel()); h.replaceWith(i); }
-  escenaL.c = cuerpoNani(enL('.llNani')); escenaL.c.poner('boca');
+  escenaL.c = cuerpoNani(enL('.llNani'), true); escenaL.c.poner('boca');
   const t = enL('.llTodo'); let ant = null;
   enL('.llBulto').addEventListener('animationiteration', e => { if (e.animationName === 'rascaL' && !document.hidden) SON.cepilla(); });
   t.addEventListener('pointerdown', e => {
@@ -35,7 +37,7 @@ function montarLlegada() {
   t.addEventListener('pointermove', e => { if (!ant || !escenaL || !e.buttons) return; mimaL(e.clientX, e.clientY, Math.hypot(e.clientX - ant[0], e.clientY - ant[1])); ant = [e.clientX, e.clientY]; });
   t.addEventListener('click', e => {
     if (!escenaL) return;
-    if (e.target.closest('.cuSalta')) pideNombre(); else if (e.target.closest('.llAdopta')) adoptar(); else if (e.target.closest('.llLuego')) { soltarLlegada(); cerrarCuento(); }
+    if (e.target.closest('.cuSalta')) pideNombre(); else if (e.target.closest('.llSigue')) sigueRecuerdo(); else if (e.target.closest('.llAdopta')) adoptar(); else if (e.target.closest('.llLuego')) { soltarLlegada(); cerrarCuento(); }
   });
   t.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nombrePerro') adoptar(); });
 }
@@ -108,14 +110,18 @@ function pideNombre() {
   const L = escenaL; if (L.paso === 'nombre') return; L.paso = 'nombre'; clearTimeout(L.v);
   for (const s of ['.ll_manta', '.ll_lazo', '.llNube', '.llMima', '.cuSalta']) enL(s)?.remove();
   enL('.llTit').textContent = ''; $('cuento').classList.add('tocada', 'abierta', 'cayo'); enL('.llHueco').classList.add('fuera'); enL('.llNani').classList.add('afuera'); enL('.llNani').style.transform = ''; L.c.poner('feliz');
-  enL('.llTodo').insertAdjacentHTML('beforeend', `<div class="llPapel"><h3>¡Quiere quedarse contigo!</h3><p>¿Cómo se va a llamar?</p><label class="crNombre"><input id="nombrePerro" maxlength="16" placeholder="Su nombre" autocomplete="off" enterkeyhint="done"></label>
+  if (llegadaEsRecuerdo()) enL('.llTodo').insertAdjacentHTML('beforeend', `<div class="llPapel"><h3>Así llegó ${sinHtml(S.mascota.nombre)}</h3><p>Y ya nunca se fue.</p><div class="cuBotones"><button class="cuBoton llSigue">Seguir la historia</button></div></div>`);
+  else enL('.llTodo').insertAdjacentHTML('beforeend', `<div class="llPapel"><h3>¡Quiere quedarse contigo!</h3><p>¿Cómo se va a llamar?</p><label class="crNombre"><input id="nombrePerro" maxlength="16" placeholder="Su nombre" autocomplete="off" enterkeyhint="done"></label>
     <div class="cuBotones"><button class="cuBoton llAdopta">Adoptar</button><button class="cuLuego llLuego">Luego</button></div></div>`);
   SON.globito(); animaP(enL('.llPapel'), [{ translate: '-50% -120%' }, { translate: '-50% 4%', offset: .7 }, { translate: '-50% 0' }], 520);
+}
+function sigueRecuerdo() {
+  if (escenaL.paso !== 'nombre') return; escenaL.paso = 'suya'; SON.guau(2); S.historia.llego = 1; guardar(); soltarLlegada(); contarMision();
 }
 async function adoptar() {
   const L = escenaL, i = $('nombrePerro'), n = i.value.trim(); if (L.paso !== 'nombre') return;
   if (!n) { SON.error(); i.focus(); return void animaP(i, [0, -7, 7, -5, 5, 0].map(x => ({ translate: x + 'px' })), 320); }
-  L.paso = 'suya'; i.blur(); S.mascota = perritaNueva(n); guardar(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir(); pestanaP = 'comida';
+  L.paso = 'suya'; i.blur(); S.mascota = perritaNueva(n); if (S.historia) S.historia.llego = 1; guardar(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir(); pestanaP = 'comida';
   const p = enL('.llPapel'); p.innerHTML = '<h3 class="llHola"></h3>'; p.firstChild.textContent = `¡Hola, ${n}!`; animaP(p.firstChild, [{ scale: '.4' }, { scale: '1.12', offset: .6 }, { scale: '1' }], 420);
   SON.nivel(); L.c.poner('saltar'); estrellasL(50, 62, 26, 1.5); setTimeout(() => SON.guau(2), 450); setTimeout(() => escenaL === L && estrellasL(50, 60, 10, 1.1, 'cora'), 600);
   await espera(2100); if (escenaL !== L) return; soltarLlegada();
