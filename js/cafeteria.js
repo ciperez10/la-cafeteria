@@ -75,8 +75,7 @@ const OBRA = (() => {
   // Se recuerda en el aparato (localStorage 'cafeteria_paredes', como el sonido). Las que no están construidas (miniaturas, vista previa) van con cortada()
   const VISTAS_P = ['arriba', 'recorte', 'abajo'], NOMBRE_VISTA = { arriba: 'Paredes arriba', recorte: 'Paredes recortadas', abajo: 'Paredes abajo' };
   let vistaP = (() => { try { const v = localStorage.getItem('cafeteria_paredes'); return VISTAS_P.includes(v) ? v : 'recorte'; } catch (e) { return 'recorte'; } })();
-  const kitBajas = new Set();   // las de adelante del baño que se está poniendo: bajitas, para ver adentro (v3.68)
-  const bajita = clave => kitBajas.has(clave) || (!E.paredes[clave] ? cortada(clave) : vistaP === 'abajo' || (vistaP === 'recorte' && cortada(clave)));
+  const bajita = clave => !E.paredes[clave] ? cortada(clave) : vistaP === 'abajo' || (vistaP === 'recorte' && cortada(clave));
   const ordenPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? +a + .5 + +b : +a + +b + .5; };   // orden de dibujo
   // ¿Lo tapa una pared alta que se dibuja delante? (por ejemplo, por fuera del cuarto, detrás de la pared del fondo)
   function tapada(u, v, h, orden) { const [x, y] = P(u, v, h); return altas.some(w => w.k > orden && dentro(w.pol, x, y)); }
@@ -167,54 +166,10 @@ const OBRA = (() => {
   let banoIba = null;   // [cuántos baños, cuántas partes llevaba]; null = recién abierto
   function avisaBano() {
     const b = banoAMano(), va = b.partes.filter(x => x[2]).length, antes = banoIba; banoIba = [banos.length, b.empezo ? va : 0]; if (!antes) return; const [n0, v0] = antes;
-    if (herr === 'muebles' && opcion.cat === 'bano' && !fant) pintarPanel();
     if (banos.length > n0) { SON.une(); return aviso('¡Ya es un baño!<br>Tus clientes lo van a usar'); }
     if (b.empezo && va > v0 && b.partes.some(x => x[2] && MUEBLES[x[0]])) aviso(`Va quedando el baño<br>Falta: ${b.partes.filter(x => !x[2]).map(x => x[0] === 'pared' ? `paredes alrededor (hasta ${BANO.max} casillas)` : x[1].toLowerCase()).join(', ')}`);
   }
   const enBano = (u, v) => banos.some(b => b.q === cuartos.get(u + ',' + v));   // ahí no se para nadie
-  // El baño listo (v3.68): de 2 × 2, con la puerta hacia donde mira. Qué piso, paredes y muebles lleva puesto en u,v
-  const deFrente = (k, u, v) => { const [a, b, x] = k.split(','); return x === 'a' ? +b > v : +a > u; };
-  function planKit(u, v, g, e) {
-    const [pared, piso, e1, e2] = BANO.tonos[e || 0], paredes = {}, cosa = (id, a, b, e) => ({ id, u: u + a, v: v + b, g, e });
-    for (const i of [0, 1]) for (const k of [`${u + i},${v},a`, `${u + i},${v + 2},a`, `${u},${v + i},b`, `${u + 2},${v + i},b`]) paredes[k] = { c: pared };
-    const puerta = [`${u + 1},${v + 2},a`, `${u + 2},${v + 1},b`, `${u},${v},a`, `${u},${v},b`][g]; paredes[puerta].a = 'puerta';
-    // Las que ya estaban se quedan con su ventana; las de atrás se pintan como el baño (se ve su cara de adentro) y las de adelante no (se ve la de afuera)
-    for (const [k, w] of Object.entries(paredes)) { const hay = E.paredes[k]; if (hay) paredes[k] = { ...hay, ...(deFrente(k, u, v) ? {} : { c: pared }), ...(w.a && !hay.a ? { a: w.a } : {}) }; }
-    const [a, b] = [[[0, 0], [1, 0]], [[0, 0], [0, 1]], [[1, 1], [0, 1]], [[1, 1], [1, 0]]][g];
-    return { paredes, puerta, pisos: celdas('bano_listo', u, v, 0), piso, cosas: [cosa('inodoro', ...a, e1), cosa('lavamanos', ...b, e2)] };
-  }
-  function cabeKit(u, v, g) {
-    const p = planKit(u, v, g, 0);
-    for (const [a, b] of p.pisos) {
-      if (!mia(a, b)) return 'Ese terreno todavía no es tuyo';
-      const o = ocup[a + ',' + b] || {}; if (o.normal || o.piso || o.techo || cosaPerroEn(a, b)) return 'Ahí no cabe: hay un mueble';
-    }
-    if (E.paredes[`${u + 1},${v},b`] || E.paredes[`${u + 1},${v + 1},b`] || E.paredes[`${u},${v + 1},a`] || E.paredes[`${u + 1},${v + 1},a`]) return 'Hay una pared en medio';
-    for (const k of Object.keys(p.paredes)) {
-      const w = E.paredes[k], llega = k === p.puerta;
-      if (!w) { if (paredCruzaMueble(k)) return 'Ahí no cabe: hay un mueble'; continue; }
-      if (esPuerta(w.a) && !llega) return 'Taparía una puerta';
-      if (llega && w.a && !esPuerta(w.a)) return 'La puerta cae en una ventana';
-      if (llega && !w.a && colgado(k)) return 'Primero quita lo que está colgado ahí';
-    }
-    return '';
-  }
-  function ponerKit({ u, v, g, e }) {
-    const p = planKit(u, v, g, e);
-    for (const q of p.pisos) E.pisos[q.join()] = p.piso;
-    Object.assign(E.paredes, p.paredes);
-    for (const x of p.cosas) { E.cosas.push({ n: E.sig++, ...x, p: MUEBLES[x.id].precio }); sumarLogro('muebles'); }
-  }
-  function dKit({ u, v, g, e }) {   // en la mano (o en su tarjeta): piso, paredes de atrás, muebles y las de adelante bajitas
-    const p = planKit(u, v, g, e), delante = k => deFrente(k, u, v);
-    for (const q of p.pisos) dPiso(...q, p.piso);
-    const ps = Object.entries(p.paredes); for (const [k] of ps) if (delante(k)) kitBajas.add(k);
-    try {
-      ps.filter(([k]) => !delante(k)).forEach(([k, w]) => dPared(k, w));
-      p.cosas.sort((a, b) => a.u + a.v - b.u - b.v).forEach(x => dFoto({ ...x, du: 1, dv: 1, h0: 0 }));
-      ps.filter(([k]) => delante(k)).sort((a, b) => ordenPared(a[0]) - ordenPared(b[0])).forEach(([k, w]) => dPared(k, w));
-    } finally { kitBajas.clear(); }
-  }
   // Majo se para detrás del mostrador; si detrás no se puede (pared, otro mueble o terreno que no es tuyo), a un lado del mostrador.
   // Si no hay mostrador, en el cuartico. Nunca donde una pared la tape
   function lugarMajo() {
@@ -751,13 +706,13 @@ const OBRA = (() => {
     return [mejor[0] * d, mejor[1] * d];
   }
   function dibujarCosa(k) {
-    const [du, dv] = huella(k.id, k.g), dib = MUEBLES[k.id].kit ? dKit : dFoto, kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
+    const [du, dv] = huella(k.id, k.g), kk = Object.assign({}, k, { du, dv, h0: k.h0 || 0 });
     if (MUEBLES[k.id].asiento) { const [a, b] = acercaSilla(k); kk.u += a; kk.v += b; }
     const t = brota && brota.n === k.n ? (performance.now() - brota.t0) / 420 : 1;
-    if (t >= 1) return dib(kk);
+    if (t >= 1) return dFoto(kk);
     // Recién puesto (v2.71): sale del piso con un rebote (crece, se pasa un poquito y se asienta), estirándose al subir
     const [x, y] = P(kk.u + du / 2, kk.v + dv / 2, kk.h0 + (MUEBLES[k.id].cuelga || 0)), q = t - 1, u = 1 + 3.5 * q * q * q + 2.5 * q * q, s = .55 + .45 * u, e = Math.sin(t * Math.PI) * .09;
-    c.save(); c.translate(x, y); c.scale(s * (1 - e * .6), s * (1 + e)); c.translate(-x, -y); dib(kk); c.restore(); pedir();
+    c.save(); c.translate(x, y); c.scale(s * (1 - e * .6), s * (1 + e)); c.translate(-x, -y); dFoto(kk); c.restore(); pedir();
   }
   // El mueble que se acaba de poner o mover: rebota (dibujarCosa) y suelta brillos donde quedó
   let brota = null;
@@ -1451,7 +1406,6 @@ const OBRA = (() => {
   // ---------- Reglas de construir ----------
   function cabe(id, u, v, g, sin) {   // '' si cabe; si no, por qué. sin = el que se está moviendo
     const d = MUEBLES[id];
-    if (d.kit) return cabeKit(u, v, g);
     if (d.pared) {   // de pared: en una pared alta, sin puerta ni ventana, y nada más colgado ahí
       if (g > 1) return 'Va colgado en una pared';
       for (const [a, b] of celdas(id, u, v, g)) {
@@ -1906,12 +1860,10 @@ const OBRA = (() => {
       else p.innerHTML = `<button class="volver" data-cat="" title="Volver a las categorías"><b>‹</b><span>${cat.nombre}</span></button>` +
         cat.ids.slice().sort((a, b) => abierto(b) - abierto(a)).map(id => { const d = MUEBLES[id], si = abierto(id);
           return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas>` +
-            (d.encanto ? `<i class="enc">${iconoT('encanto')}${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${!si ? `${d.recuerdo && (S.recuerdos || {})[id] ? '' : iconoT('candado')} ${candadoDe(id)}` : d.recuerdo ? `Tienes ${quedan(id)}` : mo(d.precio)}</span></button>` + (id === 'bano_listo' ? guiaBano() : ''); }).join('');
+            (d.encanto ? `<i class="enc">${iconoT('encanto')}${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${!si ? `${d.recuerdo && (S.recuerdos || {})[id] ? '' : iconoT('candado')} ${candadoDe(id)}` : d.recuerdo ? `Tienes ${quedan(id)}` : mo(d.precio)}</span></button>`; }).join('');
     } else p.innerHTML = `<span class="pista">${PISTAS[herr] || ''}</span>`;
     p.querySelectorAll('canvas').forEach(miniatura);
   }
-  // «Hazlo a tu gusto» (v3.70): las cuatro cosas que lleva un baño, con ✓ en lo que ya está; tocar una lleva a ponerla
-  const guiaBano = () => `<div class="banoM"><b>${banos.length && !banoAMano().empezo ? 'Haz otro a tu gusto' : 'Hazlo a tu gusto'}</b><div>${banoAMano().partes.map(([id, n, ya]) => `<button class="${ya ? 'ya' : ''}" data-bm="${id}">${ya ? icono('tarea_lista') : '<i></i>'}<span>${n}</span></button>`).join('')}</div></div>`;
   // Abrir ya un mueble que pide más nivel (v3.68): un toque dice el nivel y cuánto cuesta; otro toque seguido lo abre para siempre
   let quiere = { id: '', t: 0 };
   function abrirYa(id) {
@@ -1948,10 +1900,6 @@ const OBRA = (() => {
     });
     // La imagen 3D del mueble, centrada (si todavía no llegó, se pinta al llegar)
     const id = lz.dataset.mi;
-    if (MUEBLES[id].kit) {   // v3.68: el baño listo se dibuja entero
-      const falta = ['inodoro', 'lavamanos'].map(x => nombreFoto(x, 0, 0)[0]).filter(n => !imgFoto(n)); miniMundo(lz, 300, 302, 300, 302, ALTO_PARED, () => dKit({ u: 300, v: 300, g: 0, e: 0 }));
-      if (falta.length) FOTO_IMG[falta[0]].addEventListener('load', () => miniatura(lz), { once: true }); return;
-    }
     const x = lz.getContext('2d'), [nombre] = nombreFoto(id, 0, 0), im = imgFoto(nombre);
     if (!im) { FOTO_IMG[nombre].addEventListener('load', () => miniatura(lz), { once: true }); return; }
     const iw = im.naturalWidth, ih = im.naturalHeight, s = Math.min(120 / iw, 120 / ih);
@@ -1959,7 +1907,6 @@ const OBRA = (() => {
   }
   $('obraPanel').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.bm) return MUEBLES[b.dataset.bm] ? $('obraPanel').querySelector(`[data-mu="${b.dataset.bm}"]`).click() : (SON.toc(), elegirHerr(b.dataset.bm), $('obraPanel').scrollLeft = 0);
     SON.toc();
     if (b.dataset.ab) { opcion.abertura = b.dataset.ab; sel = null; sacarAbre(b.dataset.ab); pintarPanel(); }   // como un mueble: sale en una pared para moverla y ✓
     else if (b.dataset.ac) { opcion.acabado = b.dataset.ac; pintarPanel(); }
@@ -2065,7 +2012,6 @@ const OBRA = (() => {
       empezar();
       if (fant.n) { Object.assign(porN[fant.n], { u: fant.u, v: fant.v, g: fant.g, e: fant.e }); const n = fant.n; fant = null; terminar(); pintarPanel(); brotar(n); return; }
       if (!pagar(MUEBLES[fant.id].precio)) return terminar();
-      if (MUEBLES[fant.id].kit) { const k = fant; fant = null; ponerKit(k); SON.nivel(); terminar(); brotar(E.sig - 1); brotar(E.sig - 2); pintarPanel(); pedir(); return; }   // v3.68
       notarMueble(fant.id);   // v3.41: el próximo cliente que llega lo comenta
       E.cosas.push({ n: E.sig++, id: fant.id, u: fant.u, v: fant.v, g: fant.g, e: fant.e, p: MUEBLES[fant.id].precio }); fant = null; SON.une(); sumarLogro('muebles'); terminar(); brotar(E.sig - 1);   // vuelve el catálogo (p: lo que costó, para devolver lo mismo)
     } else if (a === 'listo') { fant = null; opcion.mueble = null; pintarPanel(); }

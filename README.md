@@ -123,7 +123,7 @@ La cafetería se construye (v2.68). Todo está en `config.js`:
 
 ### Los baños, los imprevistos y las estrellas de la cafetería
 Todo está en `config.js`:
-- `BANO`: de cuántas casillas puede ser el más grande (`max`), cada cuántas horas se ensucia, cuánto paga limpiarlo, cada cuánto va un cliente y cuánto cuesta que lo limpien por ella. El precio del baño listo está en `MUEBLES` (`bano_listo`): nunca lo pongas más barato que el inodoro, el lavamanos, la puerta y las paredes juntos, porque se podría vender por partes y ganar monedas.
+- `BANO`: de cuántas casillas puede ser el más grande (`max`), cada cuántas horas se ensucia, cuánto paga limpiarlo, cada cuánto va un cliente y cuánto cuesta que lo limpien por ella. El inodoro, el lavamanos y el espejo están en `MUEBLES`, como cualquier mueble.
 - `SUCESOS`: las cositas que pasan en la cafetería (café derramado, camioneta, foto, bolso olvidado), cada cuántas horas y qué dan.
 - `ESTRELLAS`: qué pide cada estrella del letrero, sus diamantes y cuánto agranda la caja.
 - `ABRIR_YA`: cuántos diamantes cuesta abrir un mueble antes de su nivel.

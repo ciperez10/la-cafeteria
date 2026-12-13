@@ -77,14 +77,6 @@ html.tableta #paredesBtn{width:40px;height:40px}html.tableta #app.obra #paredesB
 #obraPanel .carta .n{font-size:11px;font-weight:600;line-height:1.1;text-align:center}
 #obraPanel .carta .p{font-size:12px;font-weight:700;color:#b0662f}
 #obraPanel .carta .p small{font-size:10px;font-weight:600}
-/* Baños › «Hazlo a tu gusto» (v3.70): lo que lleva un baño hecho a mano */
-#obraPanel .banoM{flex:0 0 auto;padding:6px 8px 8px;border:2px dashed #e0bf8f;border-radius:14px;text-align:center}
-#obraPanel .banoM>b{display:block;margin-bottom:5px;font-size:13px;font-weight:700;color:var(--tinta)}
-#obraPanel .banoM>div{display:grid;grid-template-columns:auto auto;gap:5px}
-#obraPanel .banoM button{display:flex;align-items:center;gap:5px;min-height:34px;padding:3px 10px 3px 6px;border:2px solid #f0dcbb;border-radius:12px;background:#fffaf0;font:600 12.5px Fredoka,sans-serif;color:var(--tinta);cursor:pointer}
-#obraPanel .banoM .pic,#obraPanel .banoM button i{flex:0 0 auto;width:20px;height:20px;font-size:16px}
-#obraPanel .banoM button i{box-sizing:border-box;border:2px solid #dcbf93;border-radius:6px;background:#fff}
-html.tableta #obraPanel .banoM>b{font-size:15px}html.tableta #obraPanel .banoM button{font-size:14px;min-height:38px}
 #obraPanel .pista.corta{flex:0 0 130px;font-size:11px;line-height:1.2;padding:0 4px}
 /* Catálogo de Muebles por categorías (v2.81): tarjetas grandes con un mueble de muestra; adentro, ‹ vuelve a las categorías */
 #obraPanel .cat{flex:0 0 auto;position:relative;width:96px;height:104px;border:3px solid #fff;border-radius:16px;background:radial-gradient(circle at 50% 35%,#b9f1e9,#3cbfb1 75%);box-shadow:0 3px 0 #1d8a80,0 2px 6px #0002;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 4px 6px;color:#fff;cursor:pointer;overflow:hidden}

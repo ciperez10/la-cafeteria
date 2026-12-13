@@ -887,7 +887,7 @@ def p_restaurante(b, url):
     pg.evaluate(CERRAR)
     # Todas en una categoría, con su imagen 3D en cada color y giro
     r = pg.evaluate("""() => { const en = new Set(CATEGORIAS.flatMap(x => x.ids)), sin = [], faltan = [];
-        for (const [id, d] of Object.entries(MUEBLES)) { if (!en.has(id)) sin.push(id); if (d.kit) continue; const f = FOTOS[d.foto];
+        for (const [id, d] of Object.entries(MUEBLES)) { if (!en.has(id)) sin.push(id); const f = FOTOS[d.foto];
           if (!f) { faltan.push(d.foto); continue; } (d.tonos || f.colores).forEach(col => f.giros.forEach((x, g) => DIBUJOS[`m3d_${d.foto}_${col}_g${g}`] || faltan.push(`${d.foto}_${col}_g${g}`))); }
         return { sin, faltan: faltan.slice(0, 5), n: Object.keys(MUEBLES).length }; }""")
     assert not r['sin'] and not r['faltan'] and r['n'] >= 79, r
@@ -1138,18 +1138,18 @@ ARMA = """cosas => { guardar(); const E = obraNueva(); E.intro = 1; E.parcelas =
 
 
 def p_bano(b, url):
-    """Los baños (v3.68): el baño listo se pone entero y cobra una vez, cuenta para las tareas, se ensucia, se limpia frotando y paga; los
-    clientes lo usan; quien lo limpia por ti cuesta diamantes con dos toques, y vendido deja de contar. A mano (v3.70, el dueño: «yo puedo
-    poner las paredes, todas las cosas»): con el dedo, pared por pared, y el juego dice qué le va faltando."""
+    """Los baños (v3.68): cuentan para las tareas, se ensucian, se limpian frotando y pagan; los clientes los usan; quien los limpia por ti
+    cuesta diamantes con dos toques, y sin inodoro dejan de contar. Se hacen a mano (v3.70, el dueño: «yo puedo poner las paredes, todas las
+    cosas»): con el dedo, pared por pared, y el juego dice qué falta. En Baños solo están las piezas (v3.71: sin baño prehecho)."""
     for aparato in (TELEFONO, IPAD):
         c, pg = abrir(b, url, aparato); pg.evaluate(CERRAR); pg.evaluate(ARMA, SALON)
         pg.evaluate("() => { S.tarea = TAREAS.findIndex(t => t.pide.banos); OBRA.entrar('muebles'); }"); pg.wait_for_timeout(500)   # la tarea del baño abre en su categoría
-        pg.click('#obraPanel [data-mu="bano_listo"]'); pg.wait_for_timeout(300)
-        x, y = pg.evaluate("() => { const [x, y] = OBRA.prueba.casillaEn(13, 18), r = $('cafe').querySelector('canvas').getBoundingClientRect(), f = r.width / $('cafe').querySelector('canvas').offsetWidth; return [r.left + x * f, r.top + y * f]; }")
-        pg.touchscreen.tap(x, y); pg.wait_for_timeout(250); pg.screenshot(path=str(CAPTURAS / f'bano_mano_{"ipad" if aparato is IPAD else "tel"}.png'))
-        pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(700)
-        r = pg.evaluate("() => [S.monedas, OBRA.cuanto('banos'), OBRA.cuanto('inodoro'), OBRA.cuanto('lavamanos'), S.obra.cosas.filter(k => k.id === 'bano_listo').length]")
-        assert r == [5000 - 720, 1, 1, 1, 0], r
+        assert pg.evaluate("[...document.querySelectorAll('#obraPanel button')].map(x => x.dataset.mu || x.className)") == ['volver', 'inodoro', 'lavamanos', 'espejo_bano']
+        assert pg.evaluate("$('obraPanel').scrollWidth <= $('obraPanel').clientWidth + 1"), 'las tres piezas no se ven sin deslizar'
+        pg.screenshot(path=str(CAPTURAS / f'bano_piezas_{"ipad" if aparato is IPAD else "tel"}.png'))
+        r = pg.evaluate("""() => { const E = S.obra; for (const k of ['13,18,b', '13,19,b', '13,20,a']) E.paredes[k] = { c: 'azulejo' }; E.paredes['14,20,a'] = { c: 'azulejo', a: 'puerta' };
+            for (const [id, u] of [['inodoro', 13], ['lavamanos', 14]]) E.cosas.push({ n: E.sig++, id, u, v: 18, g: 0, e: 0, p: MUEBLES[id].precio }); OBRA.prueba.rehacer(); return [OBRA.cuanto('banos'), OBRA.cuanto('inodoro'), OBRA.cuanto('lavamanos')]; }""")
+        assert r == [1, 1, 1], r
         pg.evaluate("OBRA.salir()"); pg.wait_for_timeout(500)
         # Se ensucia: sale su burbuja; tocarla abre la ventana y frotando se limpia
         pg.evaluate("() => { vivo().limpio = Date.now() - (BANO.horas + 1) * 3600e3; OBRA.pedir(); }"); pg.wait_for_selector('#pedidosCafe [data-k="bano"]')
@@ -1173,35 +1173,40 @@ def p_bano(b, url):
         # Los clientes lo usan: uno se levanta, el baño dice «Ocupado» y vuelve
         r = pg.evaluate("""async () => { const real = Date.now, c = BANO.cada * 1000, k = Math.floor(real() / c) + 2, n = async t => { Date.now = () => t; OBRA.pedir(); for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame); const r = [OBRA.caras().length, !!document.querySelector('#pedidosCafe .ocupado')]; Date.now = real; return r; };
             const q = id => CLIENTES.findIndex(x => x.id === id); S.pedidos = ['laura', 'christian', 'mary'].map(id => ({ items: [{ c: 'cafe', l: 1 }], monedas: 5, xp: 1, q: q(id) }));   // tres sentados seguros
-            vivo().limpio = real() + 9e6; return [await n(k * c + 500), await n(k * c + BANO.dura * 1000 + 900)]; }""")
-        assert r[0][1] and not r[1][1] and r[0][0] < r[1][0], r
+            Object.assign(vivo(), { limpio: 1, ayuda: 0 }); const todos = (await n(k * c + 500))[0];   // sucio no va nadie: los que hay en ese mismo momento
+            vivo().limpio = real() + 9e6; return [await n(k * c + 500), await n(k * c + BANO.dura * 1000 + 900), todos]; }""")
+        assert r[0][1] and not r[1][1] and r[0][0] == r[2] - 1, r
         # Vendido el inodoro deja de ser baño y devuelve lo que costó; la partida guardada abre igual
         r = pg.evaluate("() => { const m = S.monedas, k = S.obra.cosas.find(x => x.id === 'inodoro'); OBRA.prueba.vender(k.n); OBRA.prueba.rehacer(); return [S.monedas - m, OBRA.cuanto('banos'), estadoBano()]; }"); assert r == [350, 0, ''], r
         assert not pg.errores, pg.errores
         c.close()
-    for aparato in (TELEFONO, IPAD):   # hecho a mano
-        c, pg = abrir(b, url, aparato); pg.evaluate(CERRAR); pg.evaluate(ARMA, SALON)
+    for aparato in (TELEFONO, IPAD):   # hecho a mano: en el teléfono empieza por el inodoro y en el iPad por las paredes
+        c, pg = abrir(b, url, aparato); pg.evaluate(CERRAR); pg.evaluate(ARMA, SALON); n = [0]; nom = 'ipad' if aparato is IPAD else 'tel'
         esquina = lambda u, v: pg.evaluate("([u, v]) => { const [x, y] = OBRA.prueba.casillaEn(u - .5, v - .5), q = $('cafe').querySelector('canvas'), r = q.getBoundingClientRect(), f = r.width / q.offsetWidth; return [r.left + x * f, r.top + y * f]; }", [u, v])
-        lleva = lambda: pg.evaluate("() => { OBRA.entrar('muebles'); for (const q of ['.volver', '[data-cat=\"bano\"]']) document.querySelector('#obraPanel ' + q)?.click(); return [...document.querySelectorAll('.banoM .ya')].map(x => x.dataset.bm); }")
-        assert lleva() == []
-        pg.click('[data-bm="pared"]')
-        for a, z in (((13, 18), (13, 20)), ((13, 20), (15, 20))):
-            (x, y), (X, Y) = esquina(*a), esquina(*z); pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move((x + X) / 2, (y + Y) / 2, steps=4); pg.mouse.move(X, Y, steps=4); pg.mouse.up(); pg.wait_for_timeout(120)
-        assert lleva() == ['pared']
-        pg.click('[data-bm="puertas"]'); pg.click('#obraPanel [data-ab="puerta"]'); pg.wait_for_timeout(250); pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(800)   # la puerta sale sola en la pared del baño
-        assert lleva() == ['pared', 'puertas'], lleva()
-        for k, (id, u, v) in enumerate((('inodoro', 13, 18), ('lavamanos', 14, 18))):
-            lleva(); pg.click(f'[data-bm="{id}"]'); pg.wait_for_timeout(250); x, y = esquina(u + .5, v + .5); pg.touchscreen.tap(x, y); pg.wait_for_timeout(250); pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(800)
-            t = pg.inner_text('#aviso'); assert ('Falta: lavamanos' in t) if k == 0 else ('¡Ya es un baño!' in t), t
-            pg.screenshot(path=str(CAPTURAS / f'bano_amano_{k}_{"ipad" if aparato is IPAD else "tel"}.png'))
-        assert pg.evaluate("[OBRA.cuanto('banos'), estadoBano()]") == [1, 'limpio'] and lleva() == []
+        def pieza(id, u, v):   # la elige en Baños, la lleva con un toque y ✓; devuelve lo que dice el juego
+            pg.evaluate("() => { OBRA.entrar('muebles'); for (const q of ['.volver', '[data-cat=\"bano\"]']) document.querySelector('#obraPanel ' + q)?.click(); }")
+            pg.click(f'#obraPanel [data-mu="{id}"]'); pg.wait_for_timeout(250); x, y = esquina(u + .5, v + .5); pg.touchscreen.tap(x, y); pg.wait_for_timeout(250); pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(800)
+            n[0] += 1; pg.screenshot(path=str(CAPTURAS / f'bano_amano_{n[0]}_{nom}.png')); return pg.inner_text('#aviso')
+        def paredes():
+            pg.evaluate("OBRA.entrar('pared')")
+            for a, z in (((13, 18), (13, 20)), ((13, 20), (15, 20))):
+                (x, y), (X, Y) = esquina(*a), esquina(*z); pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move((x + X) / 2, (y + Y) / 2, steps=4); pg.mouse.move(X, Y, steps=4); pg.mouse.up(); pg.wait_for_timeout(300)
+        def puerta(): pg.evaluate("OBRA.entrar('puertas')"); pg.click('#obraPanel [data-ab="puerta"]'); pg.wait_for_timeout(250); pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(800)   # sale sola en la pared del baño
+        if aparato is TELEFONO:
+            t = pieza('inodoro', 13, 18); assert 'Falta: paredes alrededor' in t and 'puerta, lavamanos' in t, t
+            paredes(); t = pg.inner_text('#aviso'); assert 'Falta: puerta, lavamanos' in t, t
+            puerta(); t = pg.inner_text('#aviso'); assert 'Falta: lavamanos' in t, t
+        else:
+            paredes(); puerta(); t = pieza('inodoro', 13, 18); assert 'Falta: lavamanos' in t, t
+        t = pieza('lavamanos', 14, 18); assert '¡Ya es un baño!' in t, t
+        assert pg.evaluate("[OBRA.cuanto('banos'), estadoBano()]") == [1, 'limpio']
         pg.evaluate("OBRA.salir()"); pg.wait_for_timeout(300)
-        pg.evaluate("() => { vivo().limpio = Date.now() - (BANO.horas + 1) * 3600e3; OBRA.pedir(); }"); pg.wait_for_selector('#pedidosCafe [data-k="bano"]')   # se ensucia igual que el listo
-        # Un inodoro en medio del salón: el juego dice que le faltan paredes
-        r = pg.evaluate("() => { S.obra.cosas = S.obra.cosas.filter(x => x.id !== 'inodoro' && x.id !== 'lavamanos'); for (const k of ['13,18,b', '13,19,b', '13,20,a', '14,20,a']) delete S.obra.paredes[k]; S.obra.cosas.push({ n: S.obra.sig++, id: 'inodoro', u: 14, v: 18, g: 0, e: 0 }); OBRA.prueba.rehacer(); return OBRA.cuanto('banos'); }")
-        assert r == 0 and lleva() == ['inodoro'], (r, lleva())
-        # …y con ese inodoro suelto, el cuartico que se va cerrando aparte se reconoce igual
-        pg.evaluate("() => { for (const k of ['10,20,a', '11,20,a', '12,20,b', '12,21,b']) S.obra.paredes[k] = { c: 'crema' }; S.obra.cosas = S.obra.cosas.filter(x => x.id === 'inodoro'); OBRA.prueba.rehacer(); }"); assert lleva() == ['pared'], lleva()
+        pg.evaluate("() => { vivo().limpio = Date.now() - (BANO.horas + 1) * 3600e3; OBRA.pedir(); }"); pg.wait_for_selector('#pedidosCafe [data-k="bano"]')
+        # Con un inodoro suelto en el salón, el cuartico que se va cerrando aparte se reconoce igual: pide la puerta y lo suyo, no más paredes
+        pg.evaluate("() => { S.obra.cosas = S.obra.cosas.filter(x => x.id !== 'inodoro' && x.id !== 'lavamanos'); for (const k of ['13,18,b', '13,19,b', '13,20,a', '14,20,a']) delete S.obra.paredes[k]; S.obra.cosas.push({ n: S.obra.sig++, id: 'inodoro', u: 14, v: 19, g: 0, e: 0 }); OBRA.prueba.rehacer(); }")
+        assert pg.evaluate("OBRA.cuanto('banos')") == 0
+        pg.evaluate("() => { for (const k of ['10,20,a', '11,20,a', '12,20,b', '12,21,b']) S.obra.paredes[k] = { c: 'crema' }; S.obra.cosas = S.obra.cosas.filter(x => x.id === 'inodoro'); OBRA.prueba.rehacer(); }")
+        t = pieza('lavamanos', 10, 20); assert 'Falta: puerta, inodoro' in t, t
         assert not pg.errores, pg.errores
         c.close()
 
