@@ -108,10 +108,11 @@ const premioHtml = p => picsPremio(p).slice(-1).map(([h, n]) => `${h}<b>${n}</b>
 const palomita = `<span class="evYa">${icono('tarea_lista')}</span>`;
 function htmlCajas(M) {
   return M.E.cajas.map((c, k) => { const lista = cajaLista(c), idx = c.ya ? [] : asignar(c);
-    return `<div class="evCaja${c.ya ? ' ya' : ''}${lista ? ' lista' : ''}"><div class="evPide n${c.items.length}">${c.items.map((i, n) => `<button class="evCom${c.ya || idx[n] >= 0 ? ' ok' : ''}" data-evcom="${i.c}_${i.l}">${picDe({ t: 'obj', ...i })}</button>`).join('')}</div>
+    return `<div class="evCaja${c.ya ? ' ya' : ''}${lista ? ' lista' : ''}">${esFiesta(M.ev) ? ['evFon', 'evFren'].map(q => pz(FIESTA[M.ev.id].caja[0], q)).join('') + pz(FIESTA[M.ev.id].caja[1], 'evTapa') : ''}<div class="evPide n${c.items.length}">${c.items.map((i, n) => `<button class="evCom${c.ya || idx[n] >= 0 ? ' ok' : ''}" data-evcom="${i.c}_${i.l}">${picDe({ t: 'obj', ...i })}</button>`).join('')}</div>
       ${c.ya ? `<span class="evHecha">${icono('tarea_lista')}¡Lista!</span>` : `<button class="ajuste evDar" data-evdar="${k}"${lista ? '' : ' disabled'}>${lista ? '¡Entregar!' : `${c.monedas} ${monedaT()}`}</button>`}</div>`; });
 }
 function htmlCielo(M) {
+  if (M.ev.id === 'faroles') return htmlFaroles(M);
   const P = pasosEvento(M.ev, M.E), hay = porCobrarEvento(M);
   return premiosEvento(M.ev).map((p, k) => { const ya = M.E.cob.includes(k), lista = hay.includes(k);
     return `<button class="evCosa c${k + 1}${ya ? ' ya' : ''}${lista ? ' lista' : ''}${M.E.n < P[k] ? ' falta' : ''}" data-evcob="${k}" style="--k:${k}"><span class="evCol">${pic(M.ev.figuras[k % M.ev.figuras.length], '🪁')}</span><span class="evPremio">${premioHtml(p)}${ya ? palomita : ''}</span></button>`; });
@@ -127,6 +128,7 @@ function htmlPieEvento(M) {
 function abrirEvento() {
   const M = miEvento(); if (!M) return;
   if (M.ev.id === 'cometas') return abrirFeria(M);   // tiene su ventana por capas (js/feria.js)
+  if (esFiesta(M.ev)) return abrirFiesta(M);   // la guagua, la fiesta y los faroles: js/fiestas.js (v3.89)
   if (M.ev.molde === 'cava') return abrirCava(M); if (M.ev.molde === 'arma') return abrirArma(M);   // js/cava.js y js/arma.js (v3.88)
   const ev = M.ev, entrega = ev.molde === 'entrega';
   $('panel').innerHTML = `<div class="caja grandeV eventoV m_${ev.molde} ${ev.clase || ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${ev.nombre}</h2>
@@ -141,7 +143,7 @@ function pintarVentanaEvento() {
   const v = $('panel').querySelector('.eventoV'), M = v && miEvento(); if (!M) return;
   if (v.matches('.feriaV')) return pintarFeria(M); if (v.matches('.cavaV')) return pintarCava(M); if (v.matches('.armaV')) return pintarArma(M);
   parchar(v.querySelector('.evPie'), htmlPieEvento(M)); const fin = acaboEvento(M);
-  if (M.ev.mesa) pintarMesaF(v, M);
+  if (M.ev.mesa) pintarMesaF(v, M); if (esFiesta(M.ev)) pintarFiesta(v, M);
   if (M.ev.molde === 'entrega') { parchar(v.querySelector('.evCajas'), htmlCajas(M)); v.querySelector('.evDice').textContent = fin ? '' : M.ev.dice; v.classList.toggle('fin', fin); }
   else parchar(v.querySelector('.evCielo'), htmlCielo(M));
 }
