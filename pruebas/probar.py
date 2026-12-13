@@ -709,6 +709,14 @@ def p_logros(b, url):
                     " return { d: S.diamantes - d, hechos: S.logros.hechos.pedidos, letrero: !!document.querySelector('.logro'), guardado: JSON.parse(localStorage.getItem(GUARDADO)).logros.hechos.pedidos }; }")
     assert r == {'d': pg.evaluate('LOGRO_DIAMANTES[0]'), 'hechos': 1, 'letrero': True, 'guardado': 1}, r
     assert pg.evaluate("() => S.logros.dias >= 1 && S.logros.hechos.dias >= 1"), 'el día de hoy cuenta'
+    # v3.87: el letrero nunca tapa una ventana: si se abre una, queda detrás de ella (la ✕ se puede tocar); con una abierta espera y sale al cerrarla
+    equis = "() => { const r = $('panel').querySelector('.cerrar').getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, l = document.querySelector('.logro'); l.style.pointerEvents = 'auto'; const e = document.elementsFromPoint(x, y); l.style.pointerEvents = ''; return e.findIndex(q => q.closest('.logro')) !== 0 && !!e[0].closest('#panel'); }"
+    limpia = "() => { document.querySelectorAll('.logro').forEach(x => x.remove()); filaLogros.length = 0; }"
+    pg.evaluate(limpia); pg.evaluate("() => letreroLogro('Entra a jugar 3 días', 3)"); pg.wait_for_timeout(700); pg.evaluate('abrirPerfil()'); pg.wait_for_timeout(400)
+    assert pg.evaluate(equis), 'el letrero tapa la ventana que se abrió'
+    pg.wait_for_timeout(2600); pg.evaluate(limpia); pg.evaluate("() => letreroLogro('Entra a jugar 3 días', 3)"); pg.wait_for_timeout(700)
+    assert not pg.evaluate("!!document.querySelector('.logro')"), 'el letrero salió con una ventana abierta'
+    pg.evaluate(CERRAR); pg.wait_for_function("() => !!document.querySelector('.logro')", timeout=3000)
     # Partida de antes: 6 muebles y 3 tareas → logros de muebles (1 y 5) y de tareas (1 y 3), con un solo letrero al abrir
     pg.evaluate("""() => { const g = JSON.parse(localStorage.getItem(GUARDADO)); g.formato = 5; delete g.logros; g.tarea = 3; g.diamantes = 0;
         g.obra.cosas = [0, 1, 2, 3, 4, 5].map(n => ({ n, id: 'arbusto', u: 9 + n, v: 22, g: 0, e: 0 })); localStorage.setItem(GUARDADO, JSON.stringify(g)); }""")
@@ -1651,6 +1659,8 @@ def p_construir(b, url):
         }""")
         assert r == [], r
         pg.screenshot(path=str(CAPTURAS / f'construir_{nombre}.png'))
+        r = pg.evaluate("() => { const b = $('obraTarea'); return [b.classList.contains('lista'), b.innerText.includes('Cobrar'), b.scrollWidth <= b.clientWidth]; }")
+        assert r == [True, True, True], ('el botón de cobrar la tarea sale cortado (v3.87)', r)
         pg.click('#obraTarea', force=True); pg.wait_for_timeout(200); pg.click('#panel .hacer'); pg.wait_for_timeout(300)
         assert pg.evaluate("[S.tarea, S.regalos.some(r => r.id === 'cofre_1')]") == [1, True], 'no se cobró la tarea'
         pg.click('#bDeshacer'); pg.wait_for_timeout(100)
@@ -1803,6 +1813,11 @@ def p_mascota(b, url):
         pg.mouse.move(a[0], a[1]); pg.mouse.down(); pg.mouse.move(a[0], a[1] - 20, steps=3); pg.mouse.move(z[0], z[1], steps=8)
     # Su cocina: la bolsa gasta 1 ⚡ por toque y da croquetas; dos iguales se unen
     pg.evaluate("() => { S.energia = 50; S.recarga = Date.now(); S.mascota.tab = cocinaNueva(1); }")
+    for ancho in (390, 375, 360, 320):   # v3.87: «Hacer comida» no toca la orilla de la ventana ni los gustitos
+        pg.set_viewport_size({'width': ancho, 'height': 844}); pg.wait_for_timeout(150)
+        r = pg.evaluate("() => { const f = $('panel').querySelector('.pieC').getBoundingClientRect(), h = $('panel').querySelector('.hacerC').getBoundingClientRect(), g = [...$('panel').querySelectorAll('.gustos .plato')].pop().getBoundingClientRect(); return [h.right <= f.right + 1, g.right <= h.left]; }")
+        assert r == [True, True], (ancho, r)
+    pg.set_viewport_size(TELEFONO['viewport']); pg.wait_for_timeout(200)
     pg.click('#panel [data-cocina]', force=True); pg.wait_for_timeout(300)
     assert pg.evaluate("!!$('pTab') && $('pTab').children.length") == 42
     pg.click('#pTab .mc.gen', force=True); pg.wait_for_timeout(100); pg.click('#pTab .mc.gen', force=True); pg.wait_for_timeout(100)

@@ -33,7 +33,9 @@
 #obraArriba .chip small{font-size:11px;margin-left:4px;color:#2e8a3e}
 #obraTarea{flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:2px solid #fff;border-radius:999px;padding:6px 11px;background:#fff8ecf2;font-size:14px;font-weight:600;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
 #obraTarea b{color:var(--coral)}
-#obraTarea.lista{background:var(--g-verde);color:#fff;font-weight:700;-webkit-text-stroke:.5px #1f6e14;animation:brinca .6s ease-in-out infinite alternate}
+#obraTarea i{font-style:normal}html:not(.tableta) #obraTarea i{display:none}   /* v3.87: en el teléfono solo cabe «Cobrar» */
+@media (max-width:340px){#obraTarea{padding:6px 7px}#cEncanto small{display:none}}
+#obraTarea.lista{text-align:center;background:var(--g-verde);color:#fff;font-weight:700;-webkit-text-stroke:.5px #1f6e14;animation:brinca .6s ease-in-out infinite alternate}
 #obraArriba .bolita{width:40px;height:40px;border:0;border-radius:50%;background:var(--ui-bolita) 0 0/100% 100%;font-size:21px;font-weight:700;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
 #obraArriba .bolita:disabled{opacity:.45}
 #obraArriba .bolita.listo{background:var(--g-verde);color:#fff;border:2px solid #fff}
