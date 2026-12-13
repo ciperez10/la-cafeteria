@@ -214,7 +214,7 @@ function dibujarBarra() {
   poner('monedas', S.monedas - enCamino.monedas);
   // «!» en la libreta y el taladro: la tarea ya se puede cobrar o ya alcanzan las monedas. Si no, la flecha manda a ganar monedas
   const et = estadoTarea();
-  $('tareasBtn').classList.toggle('alerta', !!et);
+  $('tareasBtn').classList.toggle('alerta', !!et || misionEspera());
   $('modoBtn').classList.toggle('alerta', !!et || hayVivo());   // v3.68: también si hay algo que atender
   $('cafe').classList.toggle('sinMonedas', !et && !!tareaActual());
   poner('diamantes', S.diamantes - enCamino.diamantes);
@@ -298,8 +298,9 @@ function dibujar(animar = -1) {
   // Información
   const o = S.b[S.sel];
   if (!o) {
-    const casi = yaCasi();   // js/guia.js
-    ponerInfo(casi ? htmlYaCasi(casi) : `<div class="txt"><div class="tit"><b>Tu cafetería</b></div><span>Toca un objeto para ver qué es.</span></div>`);
+    // La misión de la historia (js/historia.js), salvo que algo esté a un pelo de cumplirse (js/guia.js)
+    const casi = yaCasi(), mision = casi && casi.p >= .8 && !misionLista() ? '' : htmlMision();
+    ponerInfo(mision || (casi ? htmlYaCasi(casi) : `<div class="txt"><div class="tit"><b>Tu cafetería</b></div><span>Toca un objeto para ver qué es.</span></div>`));
   } else if (o.bloq === 'caja') {
     ponerInfo(`<div class="txt"><div class="tit"><b>Arena</b></div><span>Se destapa al liberar lo de al lado.</span></div>`);
   } else {

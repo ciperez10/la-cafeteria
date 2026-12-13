@@ -34,11 +34,11 @@ async function entrarNube(crear) {
   catch (e) { SON.error(); return aviso('No hay internet<br>Inténtalo otra vez'); }
   if (r.status !== 200) { SON.error(); return aviso(r.d.error || 'No se pudo. Inténtalo otra vez'); }
   nube = { correo, token: r.d.token, rev: r.d.rev, sucio: false }; guardarNube(); SON.une();
-  if (crear) { abrirPerfil(); return aviso(`¡Listo! Tu partida está en la nube ${iconoT('nube')}`); }
+  if (crear) { volverSesion(); return aviso(`¡Listo! Tu partida está en la nube ${iconoT('nube')}`); }
   const g = r.d.partida && leerPartida(r.d.partida);
   if (g && avanceDe(g) >= avanceDe(S)) return usarPartidaNube(r.d, `¡Hola otra vez!<br>Seguimos donde ibas: nivel ${g.nivel}`);
   // La de este aparato va más avanzada (o la nube está vacía): se sube esta
-  nube.sucio = true; guardarNube(); abrirPerfil(); subirNube();
+  nube.sucio = true; guardarNube(); volverSesion(); subirNube();
   aviso(`¡Listo! Tu partida está en la nube ${iconoT('nube')}`);
 }
 // Al entrar a la cuenta (v3.29): el letrerito que baja desde arriba, con la foto del perfil. msg es «título<br>texto».

@@ -57,7 +57,7 @@ $('panel').addEventListener('input', e => { if (e.target.id === 'nombreP' && bor
 $('panel').addEventListener('click', e => {
   const c = e.target.closest('.compra'); if (c) return c.dataset.o != null ? comprarOferta(+c.dataset.o) : comprar(+c.dataset.i, c.getBoundingClientRect());
   if (!borrador || !$('panel').querySelector('.perfil, .sesionV')) return;
-  if (e.target.closest('.sesionV .cerrar')) return abrirPerfil();  // la ✕ de la sesión vuelve al perfil
+  if (e.target.closest('.sesionV .cerrar')) return volverSesion();  // la ✕ de la sesión vuelve al perfil (o al principio, js/historia.js)
   const av = e.target.closest('[data-av]'), mc = e.target.closest('[data-mc]'), a = e.target.closest('[data-p]')?.dataset.p;
   if (av) { borrador.avatar = +av.dataset.av; SON.toc(); return abrirPerfil(); }
   if (mc) { borrador.marco = +mc.dataset.mc; SON.toc(); return abrirPerfil(); }

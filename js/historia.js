@@ -1,0 +1,229 @@
+// La Cafetería · el modo historia (v3.70): el principio (personaje, nombre y cuenta), las misiones y el cuento que sale al cumplir cada una.
+// Los textos, las misiones y quién hace cada papel están en HISTORIA (config.js).
+// S.historia = { m: en qué misión va (-1 = falta ver el principio), n: lo que lleva de la de ahora, luego: 1 = dijo «Luego» } · se arma sola (no cambia el formato)
+// ---------- Misiones ----------
+const MISIONES = HISTORIA.capitulos.flatMap((c, k) => c.misiones.map((m, i) => ({ ...m, cap: k, i })));
+const CUENTA_MISION = ['servir', 'unir', 'resenas', 'sobres', 'caja'];
+const hayHistoria = () => HISTORIA.activa && !!S && !!S.historia;
+const misionDe = () => hayHistoria() && S.historia.m >= 0 && MISIONES[S.historia.m] || null;
+// Cuánto lleva: { hay, total, lista }
+function progresoMision(m) {
+  const [k, n] = Object.entries(m.pide)[0], de = (hay, total = n) => ({ hay: Math.min(hay, total), total, lista: hay >= total });
+  if (CUENTA_MISION.includes(k)) return de(S.historia.n);
+  if (k === 'nivel') return de(S.nivel);
+  if (k === 'perrita') return de(S.mascota ? 1 : 0);
+  if (CADENAS[k]) return de(S.historia.n || S.b.some(o => o && o.t === 'obj' && !o.bloq && o.c === k && o.l >= n) ? 1 : 0, 1);
+  if (k === 'tarea') { if (S.tarea >= n) return de(1, 1); const t = S.tarea === n - 1 && tareaActual(), p = t && progresoTarea(t); return p ? { hay: p.hay, total: p.total, lista: false } : { ...de(S.tarea), lista: false }; }
+  return de(OBRA.cuanto(k));
+}
+const misionEspera = () => hayHistoria() && !!S.historia.luego && misionLista();   // dijo «Luego»: el «!» de la libreta se lo recuerda
+const misionLista = () => { const m = misionDe(); return !!m && progresoMision(m).lista; };
+// Lo llama contarSemana() (js/retos.js): todo lo que se cuenta en el juego pasa por ahí. La caja la cuenta OBRA al cobrarla
+function contarHistoria(t, n = 1) {
+  const m = misionDe(); if (!m || !m.pide[t]) return;
+  if (CUENTA_MISION.includes(t)) S.historia.n += n; else if (CADENAS[t] && n >= m.pide[t]) S.historia.n = 1;   // una comida recién unida (js/tablero.js)
+}
+// Lo que pide, en corto
+function textoMision(m) {
+  const [k, n] = Object.entries(m.pide)[0];
+  return { servir: `Atiende ${n} pedidos`, unir: `Une ${n} veces`, resenas: `Gana ${n} reseñas`, sobres: 'Abre un sobre', caja: `Recoge la caja ${n} veces`, nivel: `Llega al nivel ${n}`, perrita: 'Conoce a la perrita',
+    tarea: S.tarea < n - 1 ? 'Tareas de construir' : (TAREAS[n - 1] || {}).que }[k] || (CADENAS[k] ? `Haz: ${CADENAS[k].niveles[n - 1][0].toLowerCase()}` : NOMBRE_PIDE[k]);
+}
+// ---------- Quién es quién ----------
+// Si el papel le toca al personaje de la jugadora, lo hace el suplente: así la historia sirve para cualquiera
+function papel(rol) {
+  const yo = encargado(); if (rol === 'yo') return yo;
+  const s = HISTORIA.suple[yo]; if (s && s[rol]) return s[rol];
+  const id = HISTORIA.reparto[rol]; return id === yo ? HISTORIA.suplente : id;
+}
+const personaH = id => id === 'jugadora' ? JUGADORA : CLIENTES.find(c => c.id === id);
+const nombreH = rol => (rol === 'yo' ? S.perfil.nombre : personaH(papel(rol)).nombre).split(' ')[0];
+const conNombres = t => t.replace(/\{(\w+)\}/g, (_, r) => `<b>${nombreH(r).replace(/</g, '&lt;')}</b>`);
+// Un renglón del cuento (ver HISTORIA en config.js)
+function leerEscena(txt) {
+  return txt.trim().split('\n').map(r => { let x;
+    if (x = /^\* (.*)/.exec(r)) return { t: 'nar', txt: x[1] };
+    if (x = /^\[(\w+)\]/.exec(r)) return { t: 'vin', img: x[1] };
+    if (x = /^# (.*?) \| (\w+) \| (.*)/.exec(r)) return { t: 'rec', tit: x[1], img: x[2], txt: x[3] };
+    x = /^(\w+)( cel)?: (.*)/.exec(r); return { t: 'glo', rol: x[1], cel: !!x[2], txt: x[3] }; });
+}
+
+// ---------- La pantalla del cuento ----------
+// Tapa todo con el mundo borroso detrás. Cada toque trae lo que sigue; lo de antes sube. ⏭ lleva al final
+let cuento = null;   // { filas, k, fin } mientras se ve uno
+const enCuento = () => $('cuento').classList.contains('ver');
+// El fondo borroso: el dibujo del capítulo en un lienzo chiquito que se estira (borroso gratis, sin filtros)
+function fondoCuento(id) {
+  const c = $('cuento').querySelector('.cuFondo'), u = archivoDe(id); if (!u) return;
+  const im = new Image(); im.onload = () => { const x = c.getContext('2d'), w = c.width, h = c.height, k = Math.max(w / im.width, h / im.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, (w - im.width * k) / 2, (h - im.height * k) / 2, im.width * k, im.height * k); }; im.src = u;
+}
+function armarCuento(clase) {
+  const el = $('cuento'); el.className = 'ver ' + clase;
+  el.innerHTML = `<canvas class="cuFondo" width="30" height="56"></canvas>${'<i class="cuLuz"></i>'.repeat(6)}<div class="cuLista"></div><div class="cuPie"></div>`;
+}
+// La ola que tapa y destapa: se entra y se sale del cuento con ella. cambia = lo que pasa mientras todo está tapado
+async function olaCuento(cambia) {
+  const o = $('olaH'); if (pocoMovimiento.matches) { cambia(); return; }
+  o.style.display = 'block'; SON.telonBaja();
+  await o.animate([{ transform: 'translateY(104%)' }, { transform: 'translateY(-8%)' }], { duration: 520, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }).finished;
+  cambia(); await espera(120); SON.telonSube();
+  await o.animate([{ transform: 'translateY(-8%)' }, { transform: 'translateY(-124%)' }], { duration: 560, easing: 'cubic-bezier(.5,0,.7,.6)', fill: 'forwards' }).finished;
+  o.style.display = 'none';
+}
+// fin(): qué sale abajo al terminar ([html, alTocar(botón)]). Sin cubrir = ya estaba puesta la pantalla (el principio)
+async function contarCuento(texto, fondo, fin, cubre = true) {
+  cuento = { filas: leerEscena(texto), k: 0, fin, ocupado: true };
+  const monta = () => { $('panel').classList.remove('ver'); armarCuento('charla'); fondoCuento(fondo);
+    $('cuento').insertAdjacentHTML('beforeend', '<button class="cuSalta" title="Saltar">⏭</button>'); $('cuento').querySelector('.cuPie').innerHTML = '<span class="cuSigue">Toca para seguir</span>'; };
+  if (cubre) await olaCuento(monta); else monta();
+  if (cuento) { cuento.ocupado = false; sigueCuento(); }
+}
+const caraH = (id, viva) => { const p = personaH(id); return (viva ? picViva : pic)(p.id, p.emo); };
+function filaCuento(f) {
+  if (f.t === 'nar') return `<p class="cuNar">${conNombres(f.txt)}</p>`;
+  if (f.t === 'vin') return `<div class="cuVin"><div>${pic(f.img, '✨')}${f.img === 'hi_carta' ? `<em>${S.perfil.nombre.replace(/</g, '&lt;')}</em>` : ''}</div></div>`;   // la carta lleva escrito el nombre de quien juega
+  if (f.t === 'rec') return `<div class="cuRec"><b>${conNombres(f.tit)}</b><div>${pic(f.img, '🖼️')}</div><p>${conNombres(f.txt)}</p></div>`;
+  const id = papel(f.rol), yo = f.rol === 'yo';
+  return `<div class="cuFila${yo ? ' yo' : ''}${f.cel ? ' cel' : ''}" style="--c:${HISTORIA.colores[id]}" data-quien="${id}"><div class="cuCara">${caraH(id, true)}<em>${nombreH(f.rol).replace(/</g, '&lt;')}</em></div><div class="cuGlobo">${f.cel ? '<i class="cuCel"><i></i><i></i><i></i></i>' : ''}<span>${conNombres(f.txt)}</span></div></div>`;
+}
+function sigueCuento() {
+  if (!cuento || cuento.ocupado) return;
+  const l = $('cuento').querySelector('.cuLista'), f = cuento.filas[cuento.k]; if (!f) return finCuento();
+  cuento.k++; $('cuento').classList.toggle('tocado', cuento.k > 2);
+  // Los de antes ya no respiran (una sola foto viva a la vez) y un recuerdo se queda con la pantalla para él solo
+  l.querySelectorAll('.cuFila:not(.quieta)').forEach(x => { x.classList.add('quieta'); const p = x.querySelector('.conVida'); if (p) p.outerHTML = caraH(x.dataset.quien); });
+  const antes = new Map([...l.children].map(x => [x, x.offsetTop]));
+  if (f.t === 'rec') [...l.children].forEach(x => { x.classList.add('sale'); const r = x.offsetTop; Object.assign(x.style, { position: 'absolute', top: r + 'px', left: 0, right: 0 }); antes.delete(x); x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: pocoMovimiento.matches ? 1 : 260, fill: 'forwards' }).finished.then(() => x.remove()); });
+  l.insertAdjacentHTML('beforeend', filaCuento(f)); const el = l.lastElementChild;
+  antes.forEach((y, x) => animaP(x, [{ translate: `0 ${y - x.offsetTop}px` }, { translate: '0 0' }], 300, { easing: 'cubic-bezier(.2,.8,.3,1)' }));
+  [...l.children].forEach(x => { if (x.classList.contains('sale') || x === el) return; if (x.offsetTop + x.offsetHeight < -40) x.remove(); else x.classList.toggle('ido', x.offsetTop < 50); });   // lo que ya no cabe entero se va
+  const lado = el.classList.contains('yo') ? 1 : -1;
+  if (f.t === 'glo') { SON.globito(f.cel); animaP(el.querySelector('.cuCara'), [{ scale: '.5', opacity: 0 }, { scale: '1.08', opacity: 1, offset: .7 }, { scale: '1' }], 320); animaP(el.querySelector('.cuGlobo'), [{ scale: '.7', translate: `${lado * 24}px 14px`, opacity: 0 }, { scale: '1.03', translate: '0 -2px', opacity: 1, offset: .7 }, { scale: '1', translate: '0 0' }], 340, { delay: 70, fill: 'backwards' }); }
+  else if (f.t === 'vin') { SON.golpe(); animaP(el, [{ translate: `${cuento.k % 2 ? '-' : ''}110% 0` }, { translate: `${cuento.k % 2 ? '' : '-'}2% 0`, offset: .75 }, { translate: '0 0' }], 460); }
+  else { if (f.t === 'rec') SON.recuerdo(); animaP(el, [{ opacity: 0, scale: f.t === 'rec' ? '.92' : '1', translate: '0 10px' }, { opacity: 1, scale: '1', translate: '0 0' }], f.t === 'rec' ? 620 : 420); }
+  if (!cuento.filas[cuento.k]) { cuento.ocupado = true; setTimeout(finCuento, pocoMovimiento.matches ? 200 : 750); }   // el final llega solo, un momento después de lo último
+}
+function finCuento() {
+  if (!cuento || cuento.acabo) return; cuento.acabo = true; cuento.ocupado = true;
+  const pie = $('cuento').querySelector('.cuPie'), l = $('cuento').querySelector('.cuLista'), alto = l.clientHeight, s = $('cuento').querySelector('.cuSalta'); if (s) s.remove();
+  pie.innerHTML = cuento.fin(); const sube = alto - l.clientHeight; if (sube) animaP(l, [{ translate: `0 ${sube}px` }, { translate: '0 0' }], 420, { easing: 'cubic-bezier(.2,.8,.3,1)' });
+  [...l.children].forEach(x => x.classList.toggle('ido', !x.matches('.cuRec,:last-child') && x.offsetTop < 50));
+  animaP(pie.firstElementChild, [{ translate: '0 60px', opacity: 0 }, { translate: '0 -5px', opacity: 1, offset: .7 }, { translate: '0 0' }], 420);
+}
+function cerrarCuento(luego) { cuento = null; return olaCuento(() => { $('cuento').className = ''; $('cuento').innerHTML = ''; dibujar(); if (enCafe()) dibujarCafe(); }).then(() => luego && luego()); }
+$('cuento').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && b.classList.contains('cuSalta')) { SON.toc(); if (cuento && !cuento.ocupado) { cuento.k = cuento.filas.length; finCuento(); } return; }
+  if (b && b.dataset.cu) { SON.toc(); return tocaCuento(b.dataset.cu, b); }
+  if (!b && cuento && !cuento.acabo) sigueCuento();
+});
+
+// ---------- Una misión: al cumplirse cuenta su pedacito, paga y enseña la que sigue ----------
+const premiosH = p => picsPremio(p).map(([h, n]) => `<span>${h}<b>${n}</b></span>`).join('');
+// La tarjeta de abajo al terminar un cuento: lo ganado y lo que sigue
+function finMision(m, sig) {
+  const cambia = !sig || sig.cap !== m.cap, cap = HISTORIA.capitulos[m.cap];
+  return `<div class="cuFin">${cambia ? `<h3>Fin del capítulo ${m.cap + 1}</h3>` : '<h3>¡Misión cumplida!</h3>'}<div class="cuPremios">${premiosH(m.premio)}</div>
+    ${sig ? `${cambia ? `<div class="cuCapN">Capítulo ${sig.cap + 1}: <b>${HISTORIA.capitulos[sig.cap].nombre}</b></div>` : ''}<div class="cuSig">${caraH(papel(sig.quien))}<div><small>Sigue</small><b>${textoMision(sig)}</b></div></div>` : '<div class="cuCapN">La historia sigue pronto</div>'}
+    <div class="cuBotones"><button class="cuBoton" data-cu="cobrar">${sig && progresoMision(sig).lista ? 'Seguir la historia' : '¡Vamos!'}</button>${sig && progresoMision(sig).lista ? '<button class="cuLuego" data-cu="luego">Luego</button>' : ''}</div></div>`;
+}
+function contarMision() {
+  const m = misionDe(); if (!m || !progresoMision(m).lista || cuento) return;
+  S.historia.ya = 1; contarCuento(m.escena, HISTORIA.capitulos[m.cap].foto, () => {
+    if (S.historia.ya) { darPremio(m.premio); S.historia = { m: S.historia.m + 1, n: 0 }; guardar(); }   // ya es suyo aunque cierre el juego ahí
+    return finMision(m, misionDe()); });
+}
+// Volver a ver un cuento que ya pasó (no paga otra vez)
+function repetirCuento(k) {
+  const m = MISIONES[k]; if (cuento || k >= S.historia.m) return;
+  contarCuento(m.escena, HISTORIA.capitulos[m.cap].foto, () => `<div class="cuFin"><div class="cuBotones"><button class="cuBoton" data-cu="volver" data-cap="${m.cap}">Continuar</button></div></div>`);
+}
+function tocaCuento(q, b) {
+  if (b.disabled) return; b.disabled = true;
+  if (q === 'cobrar' || q === 'luego') {
+    if (q === 'luego') { S.historia.luego = 1; guardar(); } else if (misionLista()) { cuento = null; return contarMision(); }   // la que sigue ya está cumplida: un cuento detrás del otro
+    const p = MISIONES[S.historia.m - 1].premio, r = $('cuento').querySelector('.cuPremios').getBoundingClientRect();
+    for (const t in RECURSO) enCamino[t] += p[t] || 0;   // ya es suyo, pero el contador lo suma cuando llegue volando
+    return cerrarCuento(() => { for (const t in RECURSO) enCamino[t] -= p[t] || 0; premioVuela(p, r); dibujar(); });
+  }
+  if (q === 'volver') return cerrarCuento(() => abrirHistoria(+b.dataset.cap));
+  if (q === 'empezar') return cerrarCuento(() => { vidaGuia(); });
+  if (q === 'crear') return crearPersonaje();
+  if (q === 'entrar') { b.disabled = false; borrador = { ...S.perfil, tab: 'avatar', globo: false }; return abrirSesion(); }
+}
+
+// ---------- El principio: quién eres, cómo te llamas y, si ya tienes, tu cuenta ----------
+const creando = () => $('cuento').classList.contains('crea');
+let elegida = 0;
+function pantallaPersonaje() {
+  armarCuento('crea'); fondoCuento('hi_casita'); elegida = AVATARES.findIndex(a => a.id === ELENCO[0]);
+  $('cuento').querySelector('.cuLista').innerHTML = `<h2>¿Quién llega a la bahía?</h2><div class="crFoto"></div><div class="crFila">${ELENCO.map(id => { const k = AVATARES.findIndex(a => a.id === id); return `<button data-cr="${k}" title="${AVATARES[k].nombre}">${pic(id, AVATARES[k].emo)}</button>`; }).join('')}</div>
+    <label class="crNombre"><span>Tu nombre</span><input id="crNombre" maxlength="16" autocomplete="off" enterkeyhint="done"></label>`;
+  $('cuento').querySelector('.cuPie').innerHTML = `<div class="cuBotones"><button class="cuBoton" data-cu="crear">¡Empezar!</button>${NUBE_URL ? `<button class="cuLuego" data-cu="entrar">Ya tengo cuenta</button>` : ''}</div>`;
+  pintarPersonaje();
+}
+function pintarPersonaje() {
+  const a = AVATARES[elegida], f = $('cuento').querySelector('.crFoto');
+  f.innerHTML = picViva(a.id, a.emo); animaP(f.firstChild, [{ scale: '.9', opacity: .3 }, { scale: '1.03', opacity: 1, offset: .6 }, { scale: '1' }], 320);
+  $('cuento').querySelectorAll('[data-cr]').forEach(b => b.classList.toggle('on', +b.dataset.cr === elegida)); $('crNombre').placeholder = a.nombre.split(' ')[0];
+}
+$('cuento').addEventListener('click', e => { const b = e.target.closest('[data-cr]'); if (b && +b.dataset.cr !== elegida) { elegida = +b.dataset.cr; SON.toc(); pintarPersonaje(); } });
+function crearPersonaje() {
+  S.perfil.avatar = elegida; S.perfil.nombre = $('crNombre').value.trim() || AVATARES[elegida].nombre.split(' ')[0]; $('crNombre').blur();
+  S.historia = { m: -1, n: 0 }; soltarEncargado(); guardar(); pintarAvatar(); dibujar(); contarInicio();
+}
+const contarInicio = cubre => contarCuento((S.tuto < 0 ? '* ¿Recuerdas cómo empezó todo?\n' : '') + HISTORIA.inicio.trim(), 'hi_casita', () => {
+  if (S.historia.m < 0) { S.historia = { m: 0, n: 0 }; guardar(); }
+  return `<div class="cuFin"><div class="cuCapN">Capítulo 1: <b>${HISTORIA.capitulos[0].nombre}</b></div><div class="cuBotones"><button class="cuBoton" data-cu="empezar">¡Vamos!</button></div></div>`; }, cubre);
+// Al abrir el juego por primera vez (js/inicio.js): tapa el tablero antes de que se vea
+function empezarHistoria() { if (!HISTORIA.activa || S.tuto < 0) return; if (S.historia) { if (S.historia.m < 0) contarInicio(false); } else pantallaPersonaje(); }
+// La ventana de la sesión se abrió desde aquí: al cerrarla se vuelve aquí y no al perfil
+const volverSesion = () => { if (!creando()) return abrirPerfil(); borrador = null; $('panel').classList.remove('ver'); };
+
+// ---------- La pestaña Historia de la libreta ----------
+// La libreta abre lo que toca: una tarea por cobrar o que ya alcanza, la tarea; si no, la misión
+function abrirMisiones() { return !misionDe() || (['cobrar', 'alcanza'].includes(estadoTarea()) && !misionLista()) ? abrirTareas() : abrirHistoria(); }
+const pestanasMision = en => hayHistoria() ? `<div class="tabs tabsM"><button data-mis="historia" class="${en === 'historia' ? 'on' : ''}">Historia${en !== 'historia' && misionLista() ? '<i class="alertaR">!</i>' : ''}</button><button data-mis="tareas" class="${en === 'tareas' ? 'on' : ''}">Construir${en !== 'tareas' && estadoTarea() === 'cobrar' ? '<i class="alertaR">!</i>' : ''}</button></div>` : '';
+function abrirHistoria(ver) {   // ver = otro capítulo ya empezado (‹ ›)
+  if (!hayHistoria()) return abrirTareas();
+  const ahora = misionDe(), va = ahora ? ahora.cap : HISTORIA.capitulos.length - 1, c = ver ?? va, m = c === va ? ahora : null, cap = HISTORIA.capitulos[c], p = m && progresoMision(m), base = MISIONES.findIndex(x => x.cap === c);
+  const camino = cap.misiones.map((x, i) => { const k = base + i, ya = k < S.historia.m, hoy = k === S.historia.m; return `${i ? `<u class="${ya || hoy ? 'ya' : ''}"></u>` : ''}<button class="hiPaso${ya ? ' ya' : hoy ? ' hoy' : ''}" data-rep="${k}" title="${ya ? 'Volver a ver' : ''}"${ya ? '' : ' disabled'}>${ya ? icono('tarea_lista') : hoy ? caraH(papel(x.quien)) : icono('candado')}</button>`; }).join('');
+  $('panel').innerHTML = `<div class="caja grandeV historiaV"><button class="cerrar" title="Cerrar">✕</button><h2>Misiones</h2>${pestanasMision('historia')}
+    <div class="hiFoto">${pic(cap.foto, '🏖️')}</div><div class="hiCap"><button data-cap="${c - 1}"${c ? '' : ' disabled'}>‹</button><span>Capítulo ${c + 1}<br><b>${cap.nombre}</b></span><button data-cap="${c + 1}"${c < va ? '' : ' disabled'}>›</button></div><div class="hiCamino">${camino}</div>
+    ${m ? `<div class="pide"><div class="retrato">${caraH(papel(m.quien), true)}</div><div class="globo">${conNombres(m.dice)}</div></div>
+      <div class="hiQue"><b>${textoMision(m)}</b><div class="barraR"><i style="width:${Math.round(100 * p.hay / p.total)}%"></i><b>${p.lista ? '¡Lista!' : `${p.hay}/${p.total}`}</b></div></div>
+      <div class="hiPremio"><small>Premio</small>${premiosH(m.premio)}</div><button class="hacer" data-mis="${p.lista ? 'contar' : 'ir'}">${p.lista ? '¡Ver qué pasa!' : 'Ir'}</button>`
+      : `<div class="nota">${c === va ? '¡Terminaste los cuatro capítulos!<br>La historia sigue pronto.<br>' : ''}Toca un ✓ para volver a ver esa parte.</div>`}</div>`;
+  $('panel').classList.add('ver');
+}
+// «Ir»: al sitio donde se hace
+function irMision(m) {
+  const k = Object.keys(m.pide)[0]; if (k === 'tarea') return abrirTareas();
+  $('panel').classList.remove('ver'); const en = (cafe, hace) => enCafe() === cafe ? hace && hace() : cambiarModo().then(() => hace && hace());
+  if (k === 'sobres') return abrirAlbum();
+  if (k === 'perrita') return en(true, abrirPerro);
+  if (k === 'caja') return en(true, () => OBRA.centrar());
+  if (CADENAS[k]) return en(false, () => abrirCadena(k, m.pide[k], true));
+  return en(false);
+}
+$('panel').addEventListener('click', e => {
+  const r = e.target.closest('.hiPaso.ya'); if (r) { SON.toc(); return repetirCuento(+r.dataset.rep); }
+  const c = e.target.closest('.hiCap [data-cap]'); if (c) { SON.toc(); return abrirHistoria(+c.dataset.cap); }
+  const q = e.target.closest('[data-mis]')?.dataset.mis; if (!q) return; SON.toc();
+  if (q === 'historia') abrirHistoria(); else if (q === 'tareas') abrirTareas(); else if (q === 'contar') contarMision(); else irMision(misionDe());
+});
+// ---------- En el tablero: la misión en la barra de abajo, con nada elegido ----------
+function htmlMision() {
+  const m = misionDe(); if (!m) return ''; const p = progresoMision(m);
+  return `<button class="yaCasi mision" data-casi="historia">${caraH(papel(m.quien))}<span class="ycT"><b>${p.lista ? '¡Misión cumplida!' : textoMision(m)}</b><small>${p.lista ? 'Toca para ver qué pasa' : `Misión · ${p.hay} de ${p.total}`}</small><i class="ycB"><i style="transform:scaleX(${(p.hay / p.total).toFixed(3)})"></i></i></span></button>`;
+}
+// Desde el reloj de inicio.js. El cuento sale solo cuando se cumple la misión, con nada más en pantalla y sin cortar lo que se está haciendo
+let listaDesde = 0;
+function vidaHistoria() {
+  if (!HISTORIA.activa || !S || $('carga') || DIA_PRUEBA) return;
+  if (!S.historia) { if (S.tuto >= 0) return; S.historia = { m: -1, n: 0 }; guardar(); }   // una partida de antes: la historia empieza ahora
+  const t = Date.now() - paqDesde, libre = () => !enCuento() && nadaAbierto() && !consejo && !arr && !cambiando && !document.hidden && Date.now() - ultimoToque > 1100;
+  if (S.historia.m < 0) { if (S.tuto < 0 && t > 3000 && t < 90000 && libre()) { paqDesde = 0; contarInicio(); } return; }
+  const lista = misionLista() && !S.historia.luego; if (!lista) listaDesde = 0; else if (!listaDesde) listaDesde = Date.now();
+  if (lista && Date.now() - listaDesde > 1600 && libre()) contarMision();
+}

@@ -126,6 +126,10 @@ const SON = {
   mimo: (k = 0) => { const s = Math.pow(2, Math.min(k, 12) / 12); nota(660 * s, { f2: 880 * s, d: .1, vol: .05 }); },
   sacude: () => { for (let k = 0; k < 7; k++) ruido({ d: .045, vol: .05, f: 2800 + k * 150, q: .7, ret: k * .06 }); },
   foto: () => { ruido({ d: .03, vol: .12, f: 3200, q: .8 }); ruido({ d: .05, vol: .1, f: 1800, q: .8, ret: .09 }); },
+  // El cuento (v3.70): un globito que sale (o el «bip» de un mensaje), la viñeta que entra de golpe y un recuerdo
+  globito: cel => cel ? [1175, 1568].forEach((f, k) => nota(f, { d: .09, vol: .07, ret: k * .09 })) : nota(420, { f2: 640, d: .08, tipo: 'triangle', vol: .09 }),
+  golpe: () => { ruido({ d: .16, vol: .09, f: 900, q: .7 }); nota(150, { f2: 80, d: .18, tipo: 'triangle', vol: .12, ret: .1 }); },
+  recuerdo: () => [523, 659, 784, 988].forEach((f, k) => campana(f, k * .16, .05)),
   boing: () => { nota(180, { f2: 540, d: .16, tipo: 'triangle', vol: .1 }); nota(540, { f2: 360, d: .1, tipo: 'triangle', vol: .05, ret: .15 }); },
 };
 // El iPhone solo deja sonar después de que ella toca la pantalla

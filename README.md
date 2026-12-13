@@ -123,7 +123,7 @@ La cafetería se construye (v2.68). Todo está en `config.js`:
 
 ### Los baños, los imprevistos y las estrellas de la cafetería
 Todo está en `config.js`:
-- `BANO`: cada cuántas horas se ensucia, cuánto paga limpiarlo, cada cuánto va un cliente y cuánto cuesta que lo limpien por ella. El precio del baño listo está en `MUEBLES` (`bano_listo`): nunca lo pongas más barato que el inodoro, el lavamanos, la puerta y las paredes juntos, porque se podría vender por partes y ganar monedas.
+- `BANO`: de cuántas casillas puede ser el más grande (`max`), cada cuántas horas se ensucia, cuánto paga limpiarlo, cada cuánto va un cliente y cuánto cuesta que lo limpien por ella. El precio del baño listo está en `MUEBLES` (`bano_listo`): nunca lo pongas más barato que el inodoro, el lavamanos, la puerta y las paredes juntos, porque se podría vender por partes y ganar monedas.
 - `SUCESOS`: las cositas que pasan en la cafetería (café derramado, camioneta, foto, bolso olvidado), cada cuántas horas y qué dan.
 - `ESTRELLAS`: qué pide cada estrella del letrero, sus diamantes y cuánto agranda la caja.
 - `ABRIR_YA`: cuántos diamantes cuesta abrir un mueble antes de su nivel.
@@ -134,6 +134,15 @@ Todo está en `config.js`:
 - **Crear uno nuevo:** en `config.js`, en `EVENTO` › `lista`, copia el renglón de uno que se parezca y cambia su `id`, nombre, textos y dibujos. Hay dos moldes: `entrega` (llevar cajas de comida) y `carrera` (juntar puntos sirviendo o uniendo). Su tarjeta se llama `imagenes/tarjeta_ev_<id>` y su recuerdo es un mueble de `MUEBLES` con `recuerdo: '<id>'`. `node herramientas/eventos.js` dice qué le falta.
 - **Que salga en una fecha fija** (un cumpleaños, por ejemplo): en vez de `hueco` ponle `desde: '2027-05-30', hasta: '2027-06-01'`.
 - **Qué cambia en la cafetería:** `efecto` (`caja`, `propina` o `sucesos`). **Premios y cuánto cuesta:** `EVENTO.entrega` y `EVENTO.carrera`. Después corre `node herramientas/simular.js`.
+
+### La historia y sus misiones
+Todo está en `config.js`, en `HISTORIA`: 4 capítulos de 6 misiones. Cada misión tiene:
+- `pide`: lo que hay que hacer. `servir`, `unir`, `resenas`, `sobres` y `caja` cuentan desde que empieza la misión; `nivel: 8` es llegar a ese nivel; `perrita: 1`, adoptarla; `tarea: 3`, terminar la tarea 3 de construir; y con una comida (`cafe: 4`), tenerla de ese nivel o más.
+- `dice` y `quien`: lo que se lee en la libreta y quién lo dice. `premio`: monedas, diamantes o `sobre` (cromos).
+- `escena`: lo que se cuenta al cumplirla, un renglón por toque: `ami: texto` (alguien habla), `ami cel: texto` (mensaje de celular), `* texto` (narración), `[hi_llave]` (un dibujo cruzado) y `# Título | hi_postal | texto` (un recuerdo).
+
+Nadie se llama por su nombre en los textos: se usan los papeles (`ami`, `doc`, `coc`, `foto`, `mar`, `cri` y `yo`, que es quien juega) y `{doc}` escribe el nombre. Quién hace cada papel está en `reparto`; si a quien juega le toca uno, lo hace el `suplente`. Por eso la historia sirve para cualquiera: escribe sin decir «él» ni «ella» de quien juega.
+- **Seguir la historia:** agrega capítulos **al final** (la partida guarda en qué misión va cada quien). Los dibujos van en `imagenes/hi_<nombre>.webp` (900×600). Si algo está mal escrito, la prueba del modo historia dice en qué misión.
 
 ### Cambiar qué piden los clientes
 En `config.js` → `PEDIDOS_POR_NIVEL`:

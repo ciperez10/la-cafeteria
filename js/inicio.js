@@ -3,7 +3,7 @@
 // los fondos de css/ y lo que ya está en pantalla
 function archivosDelJuego() {
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|cartel_|arte_|tamagotchi$|ev_|tarjeta_ev_|recuerdo_|icono_|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|farolito|letrero_e\d)_)/.test(id)), ...OBRA.fotosPuestas(),
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|cartel_|arte_|tamagotchi$|hi_|ev_|tarjeta_ev_|recuerdo_|icono_|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|farolito|letrero_e\d)_)/.test(id)), ...OBRA.fotosPuestas(),
     'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
   const css = [];
   for (const h of document.styleSheets) {
@@ -26,6 +26,7 @@ function esLuego(u) {
   const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
   return /_anim$/.test(id) && !/^perro_/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
     || !S.mascota && /^(perro|croquetas)_|^fondo_cuarto/.test(id) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^(cartel|arte)_/.test(id) && nv <= 3
+    || /^hi_/.test(id) && !(S.tuto >= 0 && ['hi_casita', 'hi_llave', 'hi_postal'].includes(id))   // la historia: solo el principio, si la partida es nueva
     || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso|letrero_e)/.test(id) && nv <= SUCESOS.desde;
 }
 // Los que ya tiene guardados este aparato (la copia de sw.js)
@@ -47,7 +48,8 @@ async function cargarTodo(alAvanzar) {
   LUEGO.push(...todo.filter(u => !cola.includes(u)));
   let listos = 0, ultimo = Date.now(), ya = false; cola.forEach(u => FALTAN.add(u));
   return new Promise(fin => {
-    const acaba = () => { ya = true; clearInterval(vigila); fin(); }, vigila = setInterval(() => { if (Date.now() - ultimo > 20000) acaba(); }, 1000);
+    const acaba = () => { if (pidiendo) return; ya = true;   // falta un css: la página está por pedirse otra vez (index.html), no se abre sin él
+      clearInterval(vigila); fin(); }, vigila = setInterval(() => { if (Date.now() - ultimo > 20000) acaba(); }, 1000);
     const uno = () => { listos++; ultimo = Date.now(); alAvanzar(listos / total); if (listos >= total) acaba(); };
     const sig = async () => {
       for (let u; !ya && (u = cola.shift());) {
@@ -124,6 +126,7 @@ setInterval(() => {
   vidaCafe();   // los imprevistos y las estrellas (js/vivo.js)
   if (enCafe()) OBRA.caja();   // las monedas que va juntando la cafetería y los clientes que van y vienen
   if (!$('carga') && !arr && !cambiando && !$('app').classList.contains('obra') && S.racha && S.racha.dia !== claveDia()) revisarRacha();   // pasó la medianoche jugando (v3.61)
+  vidaHistoria();   // el cuento que sale al cumplir una misión (js/historia.js)
   ofrecerEvento(); ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
   vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
   vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)
@@ -193,7 +196,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   })());
   await espera(250);
   const nueva = S.tuto >= 0;   // la primera vez abre en el tablero, con la guía: se juega desde el primer momento (v3.67)
-  if (nueva) { $('app').classList.remove('cafe'); dibujar(); medir(); }
+  if (nueva) { $('app').classList.remove('cafe'); dibujar(); medir(); empezarHistoria(); }
   c.classList.add('fuera');
   if (!lento && !nueva) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
   setTimeout(() => c.remove(), 500);

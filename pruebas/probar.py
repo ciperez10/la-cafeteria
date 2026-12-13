@@ -48,8 +48,9 @@ def servir():
     return srv, f'http://127.0.0.1:{srv.server_address[1]}/'
 
 
-def abrir(b, url, aparato=TELEFONO, guia=False):
+def abrir(b, url, aparato=TELEFONO, guia=False, historia=False):
     c = b.new_context(**aparato)
+    if not historia: c.add_init_script('window.SIN_HISTORIA = true')   # v3.70: una partida nueva empieza eligiendo personaje y los cuentos salen solos (p_historia los prueba)
     if not guia: c.add_init_script('window.SIN_GUIA = true')   # v3.67: una partida nueva empieza con la guía; aquí no (p_guia la prueba)
     pg = c.new_page()
     pg.errores, pg.malas = [], []
@@ -1138,7 +1139,8 @@ ARMA = """cosas => { guardar(); const E = obraNueva(); E.intro = 1; E.parcelas =
 
 def p_bano(b, url):
     """Los baños (v3.68): el baño listo se pone entero y cobra una vez, cuenta para las tareas, se ensucia, se limpia frotando y paga; los
-    clientes lo usan; quien lo limpia por ti cuesta diamantes con dos toques, y vendido deja de contar."""
+    clientes lo usan; quien lo limpia por ti cuesta diamantes con dos toques, y vendido deja de contar. A mano (v3.70, el dueño: «yo puedo
+    poner las paredes, todas las cosas»): con el dedo, pared por pared, y el juego dice qué le va faltando."""
     for aparato in (TELEFONO, IPAD):
         c, pg = abrir(b, url, aparato); pg.evaluate(CERRAR); pg.evaluate(ARMA, SALON)
         pg.evaluate("() => { S.tarea = TAREAS.findIndex(t => t.pide.banos); OBRA.entrar('muebles'); }"); pg.wait_for_timeout(500)   # la tarea del baño abre en su categoría
@@ -1163,7 +1165,7 @@ def p_bano(b, url):
             if pg.evaluate("!mugre"): break
         pg.mouse.up(); pg.wait_for_timeout(1500); pg.screenshot(path=str(CAPTURAS / f'bano_limpio_{"ipad" if aparato is IPAD else "tel"}.png'))
         assert .2 < medio[0] < .8, medio
-        r = pg.evaluate("[S.monedas, vivo().limpiezas, estadoBano()]"); assert r == [antes[0] + 40, 1, 'limpio'], (antes, r)
+        r = pg.evaluate("[S.monedas, vivo().limpiezas, estadoBano()]"); assert r == [antes[0] + pg.evaluate('BANO.premio.monedas'), 1, 'limpio'], (antes, r)
         # Alguien lo limpia por ti: el primer toque avisa, el segundo cobra
         r = pg.evaluate("() => { const b = document.querySelector('.bnAyudante'), d = S.diamantes; b.click(); const uno = d - S.diamantes; b.click(); return [uno, d - S.diamantes, vivo().ayuda > Date.now() + 2 * 864e5]; }"); assert r == [0, 5, True], r
         pg.evaluate("() => { $('panel').classList.remove('ver'); vivo().limpio = Date.now() - (BANO.horas + 1) * 3600e3; OBRA.pedir(); }"); assert pg.evaluate("estadoBano()") == 'cobrar'
@@ -1175,6 +1177,31 @@ def p_bano(b, url):
         assert r[0][1] and not r[1][1] and r[0][0] < r[1][0], r
         # Vendido el inodoro deja de ser baño y devuelve lo que costó; la partida guardada abre igual
         r = pg.evaluate("() => { const m = S.monedas, k = S.obra.cosas.find(x => x.id === 'inodoro'); OBRA.prueba.vender(k.n); OBRA.prueba.rehacer(); return [S.monedas - m, OBRA.cuanto('banos'), estadoBano()]; }"); assert r == [350, 0, ''], r
+        assert not pg.errores, pg.errores
+        c.close()
+    for aparato in (TELEFONO, IPAD):   # hecho a mano
+        c, pg = abrir(b, url, aparato); pg.evaluate(CERRAR); pg.evaluate(ARMA, SALON)
+        esquina = lambda u, v: pg.evaluate("([u, v]) => { const [x, y] = OBRA.prueba.casillaEn(u - .5, v - .5), q = $('cafe').querySelector('canvas'), r = q.getBoundingClientRect(), f = r.width / q.offsetWidth; return [r.left + x * f, r.top + y * f]; }", [u, v])
+        lleva = lambda: pg.evaluate("() => { OBRA.entrar('muebles'); for (const q of ['.volver', '[data-cat=\"bano\"]']) document.querySelector('#obraPanel ' + q)?.click(); return [...document.querySelectorAll('.banoM .ya')].map(x => x.dataset.bm); }")
+        assert lleva() == []
+        pg.click('[data-bm="pared"]')
+        for a, z in (((13, 18), (13, 20)), ((13, 20), (15, 20))):
+            (x, y), (X, Y) = esquina(*a), esquina(*z); pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move((x + X) / 2, (y + Y) / 2, steps=4); pg.mouse.move(X, Y, steps=4); pg.mouse.up(); pg.wait_for_timeout(120)
+        assert lleva() == ['pared']
+        pg.click('[data-bm="puertas"]'); pg.click('#obraPanel [data-ab="puerta"]'); pg.wait_for_timeout(250); pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(800)   # la puerta sale sola en la pared del baño
+        assert lleva() == ['pared', 'puertas'], lleva()
+        for k, (id, u, v) in enumerate((('inodoro', 13, 18), ('lavamanos', 14, 18))):
+            lleva(); pg.click(f'[data-bm="{id}"]'); pg.wait_for_timeout(250); x, y = esquina(u + .5, v + .5); pg.touchscreen.tap(x, y); pg.wait_for_timeout(250); pg.click('#anillo [data-a="poner"]'); pg.wait_for_timeout(800)
+            t = pg.inner_text('#aviso'); assert ('Falta: lavamanos' in t) if k == 0 else ('¡Ya es un baño!' in t), t
+            pg.screenshot(path=str(CAPTURAS / f'bano_amano_{k}_{"ipad" if aparato is IPAD else "tel"}.png'))
+        assert pg.evaluate("[OBRA.cuanto('banos'), estadoBano()]") == [1, 'limpio'] and lleva() == []
+        pg.evaluate("OBRA.salir()"); pg.wait_for_timeout(300)
+        pg.evaluate("() => { vivo().limpio = Date.now() - (BANO.horas + 1) * 3600e3; OBRA.pedir(); }"); pg.wait_for_selector('#pedidosCafe [data-k="bano"]')   # se ensucia igual que el listo
+        # Un inodoro en medio del salón: el juego dice que le faltan paredes
+        r = pg.evaluate("() => { S.obra.cosas = S.obra.cosas.filter(x => x.id !== 'inodoro' && x.id !== 'lavamanos'); for (const k of ['13,18,b', '13,19,b', '13,20,a', '14,20,a']) delete S.obra.paredes[k]; S.obra.cosas.push({ n: S.obra.sig++, id: 'inodoro', u: 14, v: 18, g: 0, e: 0 }); OBRA.prueba.rehacer(); return OBRA.cuanto('banos'); }")
+        assert r == 0 and lleva() == ['inodoro'], (r, lleva())
+        # …y con ese inodoro suelto, el cuartico que se va cerrando aparte se reconoce igual
+        pg.evaluate("() => { for (const k of ['10,20,a', '11,20,a', '12,20,b', '12,21,b']) S.obra.paredes[k] = { c: 'crema' }; S.obra.cosas = S.obra.cosas.filter(x => x.id === 'inodoro'); OBRA.prueba.rehacer(); }"); assert lleva() == ['pared'], lleva()
         assert not pg.errores, pg.errores
         c.close()
 
@@ -1212,6 +1239,59 @@ def p_cafe_viva(b, url):
 
 PON_EVENTO = """([ev, nivel]) => { EVENTO.desde = 5; EVENTO.lista.forEach(e => { delete e.desde; delete e.hasta; }); const d = new Date(), dos = n => String(n).padStart(2, '0'), z = n => { const x = new Date(d); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${dos(x.getMonth() + 1)}-${dos(x.getDate())}`; };
   const e = EVENTO.lista.find(x => x.id === ev); e.desde = z(0); e.hasta = z(1); S.nivel = nivel; S.evento = null; ofrecerEvento = () => {}; dibujar(); }"""
+
+
+def p_historia(b, url):
+    """v3.70, pedido del dueño: se crea el personaje con su nombre (o se entra a la cuenta), el principio se cuenta, y al cumplir cada misión sale su pedacito y paga.
+    La historia sirve para cualquiera: quien juega nunca sale hablando consigo mismo. Una partida de antes ve el principio y sigue con todo lo suyo."""
+    def pasa(pg):   # toca hasta el final del cuento
+        pg.wait_for_function("() => cuento && !cuento.ocupado", timeout=8000)
+        for _ in range(30):
+            if pg.evaluate("() => !cuento || cuento.acabo"): break
+            pg.click('#cuento .cuLista', position={'x': 40, 'y': 150}); pg.wait_for_timeout(430)
+        pg.wait_for_selector('#cuento .cuFin', timeout=4000); pg.wait_for_timeout(600)
+    # Los datos: cada renglón se entiende, los dibujos están, las misiones se pueden hacer y todos tienen quien haga su papel
+    c, pg = abrir(b, url)
+    r = pg.evaluate("""() => { const mal = []; HISTORIA.activa = true; S.historia = { m: 0, n: 0 };
+        const mira = (txt, de) => { try { leerEscena(txt).forEach(f => { if (f.img && !archivoDe(f.img)) mal.push([de, f.img]); if (f.t === 'glo' && f.rol !== 'yo' && !HISTORIA.reparto[f.rol]) mal.push([de, f.rol]); if (f.txt && f.txt.length > 110) mal.push([de, 'largo', f.txt]); }); } catch (e) { mal.push([de, String(e)]); } };
+        mira(HISTORIA.inicio, 'inicio'); MISIONES.forEach((m, k) => { mira(m.escena, k); if (!textoMision(m)) mal.push([k, 'sin texto']); if (!(progresoMision(m).total > 0)) mal.push([k, 'sin cuenta']); if (m.pide.tarea > TAREAS.length) mal.push([k, 'tarea']); });
+        ELENCO.forEach(id => { S.perfil.avatar = AVATARES.findIndex(a => a.id === id); const p = Object.keys(HISTORIA.reparto).map(papel); if (p.includes(encargado()) || new Set(p).size !== p.length) mal.push([id, p]); });
+        return [mal, MISIONES.length]; }""")
+    assert r == [[], 24], r
+    c.close()
+    for aparato in (TELEFONO, IPAD):
+        nom = 'ipad' if aparato is IPAD else 'tel'
+        # Partida nueva: elegir, ponerse nombre, el principio y después la guía
+        c, pg = abrir(b, url, aparato, guia=True, historia=True)
+        assert pg.evaluate("creando() && !$('guia').classList.contains('ver')"), 'una partida nueva no empieza eligiendo personaje'
+        pg.click('[data-cu=entrar]'); pg.wait_for_selector('#panel.ver'); pg.locator('#panel .cerrar').click(); pg.wait_for_timeout(500); assert pg.evaluate("creando() && !$('panel').classList.contains('ver')"), 'al cerrar la sesión no vuelve a elegir personaje'
+        pg.click('[data-cr]:nth-child(2)'); pg.fill('#crNombre', 'Ana <b>'); pg.screenshot(path=str(CAPTURAS / f'historia_crea_{nom}.png')); pg.click('[data-cu=crear]')
+        pasa(pg); assert pg.evaluate("[S.perfil.nombre, encargado(), S.historia, document.querySelectorAll('#cuento .cuLista b b').length]") == ['Ana <b>', 'christian', {'m': 0, 'n': 0}, 0], pg.evaluate("S.perfil")
+        pg.screenshot(path=str(CAPTURAS / f'historia_inicio_{nom}.png')); pg.click('[data-cu=empezar]'); pg.wait_for_function("() => !enCuento() && $('guia').classList.contains('ver')", timeout=6000)
+        assert pg.evaluate("document.querySelector('#info .mision') !== null"), 'la misión no sale en la barra de abajo'
+        # La misión se cumple sirviendo; el cuento sale solo, paga una vez y enseña la que sigue
+        pg.evaluate("() => { S.tuto = -1; S.consejos = CONSEJOS.map(x => x.id); consejo = null; dibujarGuia(); contarSemana('servir', 2); dibujar(); }"); d = pg.evaluate('[S.monedas, MISIONES[0].premio.monedas]')
+        pg.wait_for_function("() => enCuento()", timeout=9000); pasa(pg); pg.screenshot(path=str(CAPTURAS / f'historia_fin_{nom}.png'))
+        assert pg.evaluate('[S.monedas, S.historia]') == [d[0] + d[1], {'m': 1, 'n': 0}], (d, pg.evaluate('[S.monedas, S.historia]'))
+        pg.click('[data-cu=cobrar]'); pg.wait_for_function("() => !enCuento() && !Object.values(enCamino).some(n => n)", timeout=9000)
+        # La ventana: cabe, enseña la de ahora y un ✓ vuelve a contar lo de antes sin pagar
+        pg.evaluate("() => { $('panel').classList.remove('ver'); abrirHistoria(); }"); pg.wait_for_timeout(500); assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight + 1"), 'la ventana de misiones no cabe'
+        pg.screenshot(path=str(CAPTURAS / f'historia_ventana_{nom}.png')); m = pg.evaluate('S.monedas'); pg.click('.hiPaso.ya'); pasa(pg); pg.click('[data-cu=volver]'); pg.wait_for_function("() => !enCuento() && document.querySelector('#panel.ver .historiaV')", timeout=6000)
+        assert pg.evaluate("[S.monedas, S.historia.m]") == [m, 1]
+        # ⏭ lleva al final; con la siguiente ya cumplida, «Luego» la deja para después y el «!» de la libreta la recuerda
+        pg.evaluate("() => { $('panel').classList.remove('ver'); S.tarea = 5; S.historia = { m: 2, n: 1 }; contarMision(); }"); pg.wait_for_function("() => cuento && !cuento.ocupado", timeout=8000); pg.click('.cuSalta'); pg.wait_for_selector('#cuento [data-cu=luego]', timeout=4000); pg.wait_for_timeout(500)
+        pg.click('[data-cu=luego]'); pg.wait_for_function("() => !enCuento()", timeout=6000); pg.wait_for_timeout(3500); assert pg.evaluate("[S.historia.m, S.historia.luego, misionEspera(), enCuento()]") == [3, 1, True, False], pg.evaluate('S.historia')
+        # Uniendo de verdad se cumple la de hacer una comida
+        assert pg.evaluate("() => { S.historia = { m: 2, n: 0 }; S.b.fill(null); const a = misionLista(); contarHistoria('cafe', 3); const b = misionLista(); contarHistoria('cafe', 4); return [a, b, misionLista()]; }") == [False, False, True]
+        assert not pg.errores, pg.errores
+        c.close()
+    # Una partida de antes: nada de elegir personaje; al rato sale el principio y lo suyo queda igual
+    c, pg = abrir(b, url, TELEFONO, historia=True)
+    assert pg.evaluate("[enCuento(), S.tuto]") == [False, -1]
+    pg.evaluate("() => { S.nivel = 17; S.tarea = 12; S.diamantes = 50; S.historia = null; $('panel').classList.remove('ver'); revisarRacha = ofrecerEvento = () => {}; paqDesde = Date.now() - 4000; }")
+    pg.wait_for_function("() => enCuento()", timeout=12000); pasa(pg); pg.click('[data-cu=empezar]'); pg.wait_for_function("() => !enCuento()", timeout=6000)
+    assert pg.evaluate("[S.historia.m, S.tarea, S.diamantes, S.nivel]") == [0, 12, 50, 17] and not pg.errores, pg.errores
+    c.close()
 
 
 def p_eventos(b, url):
@@ -2379,6 +2459,7 @@ PRUEBAS = [
     ('Los baños: poner, usar, ensuciar, limpiar frotando y ayudante', p_bano),
     ('La cafetería viva: imprevistos, estrellas y abrir ya un mueble', p_cafe_viva),
     ('La fábrica de eventos: calendario, los cuatro eventos y sus recuerdos', p_eventos),
+    ('El modo historia: crear personaje, el principio, las misiones y volver a verlas', p_historia),
     ('¡Ya casi!, «Tenerlo ya» con diamantes y qué hacer sin energía', p_ya_casi),
     ('Avisos bonitos: los premios vuelan, el cliente da las gracias y la nube no avisa al abrir', p_avisos),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),

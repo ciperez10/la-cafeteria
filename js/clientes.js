@@ -161,10 +161,10 @@ function dibujarRegalos() {
 function medirEventos() { const ev = $('eventos'); if (!enCafe() && ev.offsetWidth) $('filaClientes').style.setProperty('--anchoEv', ev.offsetLeft + ev.offsetWidth + 6 + 'px'); }
 function dibujarColIzq() {
   const lib = $('libretaBtn');
-  lib.hidden = !estadoTarea();
+  lib.hidden = !estadoTarea() && !misionEspera();
   if (!lib.innerHTML) lib.innerHTML = pic('icono_tareas', '📋') + '<i class="alertaR">!</i>';
   $('filaClientes').classList.toggle('conIzq', !lib.hidden || !$('regalos').hidden);
   medirEventos();
 }
 // La libreta abre las tareas ahí mismo; «Hacer» es lo que lleva a la cafetería (hacerTarea)
-$('libretaBtn').addEventListener('click', () => { SON.toc(); abrirTareas(); });
+$('libretaBtn').addEventListener('click', () => { SON.toc(); abrirMisiones(); });

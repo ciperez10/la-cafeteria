@@ -268,7 +268,7 @@ $('panel').addEventListener('click', e => {
 // ¡Combo! Unir una vez tras otra sin parar (cada 5 seguidas, +2 de energía)
 const combo = { n: 0, hasta: 0 };
 function unio(i) {
-  contar('unir'); sumarEvento('unir', 1);
+  contar('unir'); sumarEvento('unir', 1); if (S.b[i] && S.b[i].t === 'obj') contarHistoria(S.b[i].c, S.b[i].l);
   const ahora = Date.now();
   combo.n = ahora < combo.hasta ? combo.n + 1 : 1; combo.hasta = ahora + 2500;
   if (combo.n < 3) return;

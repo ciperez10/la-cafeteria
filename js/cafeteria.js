@@ -50,11 +50,11 @@ const OBRA = (() => {
   let ocup = {}, porN = {}, mias = new Set(), interior = new Set(), asientos = [], encanto = 0, majo = null, altas = [], cuartos = new Map(), formaCuarto = [], cajaLuz = null, verCuartos = 0, banos = [];
   const pila = [];   // para deshacer: { obra (texto), gasto (monedas) }
   let foto = null, avisada = -1, dijoQuitar = false, dijoPuerta = false;
-  function al() { if (S && S.obra !== hecho) { pila.length = 0; foto = null; sel = fant = abre = arrastre = null; rehacer(); } }
+  function al() { if (S && S.obra !== hecho) { pila.length = 0; foto = null; sel = fant = abre = arrastre = null; rehacer(); banoIba = null; avisaBano(); } }
   function empezar() { foto = { obra: JSON.stringify(E), monedas: S.monedas }; }
   function terminar() {
     if (foto && foto.obra !== JSON.stringify(E)) { pila.push({ obra: foto.obra, gasto: foto.monedas - S.monedas }); if (pila.length > 40) pila.shift(); guardar(); }
-    foto = null; rehacer(); pintarArriba(); pedir(); revisarTarea();
+    foto = null; rehacer(); pintarArriba(); pedir(); avisaBano(); revisarTarea();
   }
   function pagar(n) {
     if (n > S.monedas) { SON.error(); aviso(`Te faltan ${n - S.monedas} ${monedaT()}<br>Gánalas sirviendo pedidos`); return false; }
@@ -151,6 +151,25 @@ const OBRA = (() => {
       r.push({ q, u: medio(0), v: medio(1), libre: vacia[0] || cs[0] });
     }
     return r;
+  }
+  // El baño hecho a mano (v3.70, el dueño: «yo puedo poner las paredes, todas las cosas»): qué tiene ya el que está a medias.
+  // Se mira el cuartico cerrado que tiene un inodoro o un lavamanos y todavía no es baño; si no hay, uno vacío
+  function banoAMano() {
+    const de = c0 => (ocup[c0] || {}).normal, suyo = k => !!k && /^(inodoro|lavamanos)$/.test(k.id), por = new Map();
+    for (const [c0, q] of cuartos) if (!banos.some(b => b.q === q)) por.set(q, [...(por.get(q) || []), c0]);
+    const chicos = [...por.values()].filter(cs => cs.length <= BANO.max).sort((a, b) => a.length - b.length), cs = chicos.find(cs => cs.some(c0 => suyo(de(c0)))) || chicos.find(cs => !cs.some(de)), cerrado = !!cs, es = (u, v) => cerrado && cs.includes(u + ',' + v);
+    const tiene = id => E.cosas.some(x => x.id === id && (cerrado ? es(x.u, x.v) : !enBano(x.u, x.v)));
+    const alSalon = w => { const [p, q] = ladosPared(w); return es(...p) !== es(...q) && interior.has(p.join()) && interior.has(q.join()); };   // las que dan al salón: ahí va su puerta
+    return { empezo: cerrado || E.cosas.some(x => suyo(x) && !enBano(x.u, x.v)), paraPuerta: cerrado ? Object.keys(E.paredes).filter(alSalon) : [], partes: [['pared', 'Paredes', cerrado], ['puertas', 'Puerta', cerrado && Object.keys(E.paredes).some(w => esPuerta(E.paredes[w].a) && ladosPared(w).some(([a, b]) => es(a, b)))],
+      ['inodoro', 'Inodoro', tiene('inodoro')], ['lavamanos', 'Lavamanos', tiene('lavamanos')]] };
+  }
+  // Al terminar cada paso: avisa cuando ya es un baño y, al poner el inodoro, el lavamanos, las paredes o la puerta, lo que le falta
+  let banoIba = null;   // [cuántos baños, cuántas partes llevaba]; null = recién abierto
+  function avisaBano() {
+    const b = banoAMano(), va = b.partes.filter(x => x[2]).length, antes = banoIba; banoIba = [banos.length, b.empezo ? va : 0]; if (!antes) return; const [n0, v0] = antes;
+    if (herr === 'muebles' && opcion.cat === 'bano' && !fant) pintarPanel();
+    if (banos.length > n0) { SON.une(); return aviso('¡Ya es un baño!<br>Tus clientes lo van a usar'); }
+    if (b.empezo && va > v0 && b.partes.some(x => x[2] && MUEBLES[x[0]])) aviso(`Va quedando el baño<br>Falta: ${b.partes.filter(x => !x[2]).map(x => x[0] === 'pared' ? `paredes alrededor (hasta ${BANO.max} casillas)` : x[1].toLowerCase()).join(', ')}`);
   }
   const enBano = (u, v) => banos.some(b => b.q === cuartos.get(u + ',' + v));   // ahí no se para nadie
   // El baño listo (v3.68): de 2 × 2, con la puerta hacia donde mira. Qué piso, paredes y muebles lleva puesto en u,v
@@ -497,7 +516,7 @@ const OBRA = (() => {
   function alBano(t, sillas, globos) {
     if (!banos.length || estadoBano() === 'sucio') return false;
     const c = BANO.cada * 1000, k = Math.floor(t / c), va = t - k * c;
-    if (ida.k !== k) { const s = asientos.filter(a => sillas.get(a.n)), otros = s.filter(a => !globos.some(g => g.n === a.n)), l = otros.length ? otros : s; ida = { k, n: l.length > 1 && va < 2000 ? l[k % l.length].n : 0 }; }
+    if (ida.k !== k) { const s = asientos.filter(a => sillas.get(a.n)), otros = s.filter(a => !globos.some(g => g.n === a.n)), l = otros.length ? otros : s; ida = { k, n: s.length > 1 && va < 2000 ? l[k % l.length].n : 0 }; }
     if (!ida.n || va > BANO.dura * 1000 || !sillas.get(ida.n)) return false;
     sillas.set(ida.n, 0); const g = globos.findIndex(x => x.n === ida.n); if (g >= 0) globos.splice(g, 1);
     return true;
@@ -1424,7 +1443,7 @@ const OBRA = (() => {
     al(); const n = enCaja(), t = topeCaja();
     if (!n) { SON.toc(); aviso(`La caja se llena sola: ${t} ${monedaT()} cada ${CAJA_CAFE.horas} horas.<br>Más asientos ${iconoT('silla')}, más monedas.`); return; }
     E.cajaT = n >= t ? Date.now() : E.cajaT + n * msMoneda();   // si estaba llena, el tiempo de más no cuenta
-    S.monedas += n; SON.monedas(); recursoVuela('monedas', n, burbuja.querySelector('.pic').getBoundingClientRect());
+    contarHistoria('caja'); S.monedas += n; SON.monedas(); recursoVuela('monedas', n, burbuja.querySelector('.pic').getBoundingClientRect());
     burbuja.classList.remove('cobra'); void burbuja.offsetWidth; burbuja.classList.add('cobra');
     guardar(); ponerCaja();
   });
@@ -1645,8 +1664,9 @@ const OBRA = (() => {
   function llevarAbre(x, y) { const g = golpe(x, y, ['pared']); if (g) abre.clave = g.ref; pedir(); }   // se pega a la pared que se señala
   function sacarAbre(a) {   // una nueva sale en la pared más cercana al medio de la pantalla donde se pueda poner (si no hay, la más cercana)
     const cx = ancho / 2, cy = (alto - $('obraAbajo').offsetHeight) / 2; let mejor = null, md = Infinity;
+    const b = esPuerta(a) && banoAMano(), suyas = b && !b.partes[1][2] ? b.paraPuerta : [];   // v3.70: si hay un baño sin puerta, sale en su pared
     for (const clave of Object.keys(E.paredes)) {
-      const [x, y] = aPantalla(...centroPared(clave), 1), d = Math.hypot(x - cx, y - cy) + (porQueNoAbre({ a, clave, de: null }) ? 1e6 : 0);
+      const [x, y] = aPantalla(...centroPared(clave), 1), d = Math.hypot(x - cx, y - cy) + (porQueNoAbre({ a, clave, de: null }) ? 1e6 : 0) - (suyas.includes(clave) ? 1e5 : 0);
       if (d < md) { md = d; mejor = clave; }
     }
     if (!mejor) { aviso(`Primero levanta una pared ${iconoT('ladrillos')}`); return; }
@@ -1886,10 +1906,12 @@ const OBRA = (() => {
       else p.innerHTML = `<button class="volver" data-cat="" title="Volver a las categorías"><b>‹</b><span>${cat.nombre}</span></button>` +
         cat.ids.slice().sort((a, b) => abierto(b) - abierto(a)).map(id => { const d = MUEBLES[id], si = abierto(id);
           return `<button class="carta${opcion.mueble === id ? ' si' : ''}${si ? '' : ' cerrada'}" data-mu="${id}"><canvas width="128" height="128" data-mi="${id}"></canvas>` +
-            (d.encanto ? `<i class="enc">${iconoT('encanto')}${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${!si ? `${d.recuerdo && (S.recuerdos || {})[id] ? '' : iconoT('candado')} ${candadoDe(id)}` : d.recuerdo ? `Tienes ${quedan(id)}` : mo(d.precio)}</span></button>`; }).join('');
+            (d.encanto ? `<i class="enc">${iconoT('encanto')}${d.encanto}</i>` : '') + `<span class="n">${d.nombre}</span><span class="p">${!si ? `${d.recuerdo && (S.recuerdos || {})[id] ? '' : iconoT('candado')} ${candadoDe(id)}` : d.recuerdo ? `Tienes ${quedan(id)}` : mo(d.precio)}</span></button>` + (id === 'bano_listo' ? guiaBano() : ''); }).join('');
     } else p.innerHTML = `<span class="pista">${PISTAS[herr] || ''}</span>`;
     p.querySelectorAll('canvas').forEach(miniatura);
   }
+  // «Hazlo a tu gusto» (v3.70): las cuatro cosas que lleva un baño, con ✓ en lo que ya está; tocar una lleva a ponerla
+  const guiaBano = () => `<div class="banoM"><b>${banos.length && !banoAMano().empezo ? 'Haz otro a tu gusto' : 'Hazlo a tu gusto'}</b><div>${banoAMano().partes.map(([id, n, ya]) => `<button class="${ya ? 'ya' : ''}" data-bm="${id}">${ya ? icono('tarea_lista') : '<i></i>'}<span>${n}</span></button>`).join('')}</div></div>`;
   // Abrir ya un mueble que pide más nivel (v3.68): un toque dice el nivel y cuánto cuesta; otro toque seguido lo abre para siempre
   let quiere = { id: '', t: 0 };
   function abrirYa(id) {
@@ -1937,6 +1959,7 @@ const OBRA = (() => {
   }
   $('obraPanel').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.bm) return MUEBLES[b.dataset.bm] ? $('obraPanel').querySelector(`[data-mu="${b.dataset.bm}"]`).click() : (SON.toc(), elegirHerr(b.dataset.bm), $('obraPanel').scrollLeft = 0);
     SON.toc();
     if (b.dataset.ab) { opcion.abertura = b.dataset.ab; sel = null; sacarAbre(b.dataset.ab); pintarPanel(); }   // como un mueble: sale en una pared para moverla y ✓
     else if (b.dataset.ac) { opcion.acabado = b.dataset.ac; pintarPanel(); }
@@ -2105,7 +2128,7 @@ const OBRA = (() => {
     if (S.monedas + x.gasto < 0) { pila.push(x); SON.error(); return aviso('No te alcanzan las monedas para deshacer eso'); }
     const t = E.cajaT; SON.toc(); S.obra = JSON.parse(x.obra); S.monedas += x.gasto;
     if (t) S.obra.cajaT = t;   // las monedas de la caja que ya se recogieron no vuelven (v3.61)
-    guardar(); sel = null; fant = null; abre = null; rehacer(); dibujarBarra(); pintarArriba(); pintarPanel(); pedir();
+    guardar(); sel = null; fant = null; abre = null; rehacer(); dibujarBarra(); pintarArriba(); pintarPanel(); pedir(); avisaBano();
   }
   $('bDeshacer').addEventListener('click', deshacer);
   $('bListo').addEventListener('click', () => { SON.toc(); salir(); });
@@ -2228,7 +2251,7 @@ function cambiarModo() {
 }
 $('modoBtn').addEventListener('click', cambiarModo);
 $('batidorBtn').addEventListener('click', cambiarModo);
-$('tareasBtn').addEventListener('click', () => { SON.toc(); abrirTareas(); });
+$('tareasBtn').addEventListener('click', () => { SON.toc(); abrirMisiones(); });
 $('construirBtn').addEventListener('click', () => { SON.toc(); OBRA.entrar(herrDeTarea(tareaActual())); });
 $('deshacer').addEventListener('click', e => { if (e.target.closest('button')) deshacerVenta(); });
 $('panel').addEventListener('click', e => { const b = e.target.closest('.hacer'); if (!b) return; if (b.dataset.cerrar) $('panel').classList.remove('ver'); else if (b.dataset.terreno) OBRA.comprarTerreno(b.dataset.terreno); else hacerTarea(); });

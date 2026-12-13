@@ -23,6 +23,7 @@ function semanaOlvidada(W) {
 const diaSemana = () => 6 - Math.floor((periodo(7).fin - Date.now()) / 864e5);
 // Suma a los retos (los mismos nombres que las metas del día, más 'resenas' y 'tareas')
 function contarSemana(t, n = 1) {
+  contarHistoria(t, n);   // la misión de la historia (js/historia.js)
   if (S.nivel < SEMANA_DESDE || !(n > 0)) return;
   const W = semanaActual(), antes = retosListos(); W.c[t] = (W.c[t] || 0) + n;
   if (retosListos() > antes) pintarRetos();

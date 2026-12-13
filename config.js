@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.69 · 12 dic 2026';
+const VERSION = '3.70 · 12 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -710,7 +710,7 @@ const TAREAS = [
   { quien: 'odilio',    dice: '¡Que de noche se vea como de día! Pon 6 luces donde quieras.', que: '6 luces', pide: { luces: 6 }, cuesta: 400, xp: 60, premios: ['cofre_3', 'energia_3'], diamantes: 5 },
   { quien: 'heriberto', dice: 'Un café lleno de verde: llega a 8 plantas.', que: '8 plantas', pide: { plantas: 8 }, cuesta: 450, xp: 62, premios: ['cofre_3', 'caja_sorpresa'], diamantes: 6 },
   // v3.68: los baños y la cafetería viva. cuesta 0 = no es de comprar: el botón lleva a hacerlo
-  { quien: 'mayer',     dice: '¿Y el baño? ¡Aquí hace falta uno! Pon un baño listo.', que: 'Un baño', pide: { banos: 1 }, cuesta: 720, xp: 64, premios: ['cofre_3', 'energia_3'], diamantes: 6 },
+  { quien: 'mayer',     dice: '¿Y el baño? ¡Aquí hace falta uno! Ponlo listo o hazlo a tu gusto.', que: 'Un baño', pide: { banos: 1 }, cuesta: 720, xp: 64, premios: ['cofre_3', 'energia_3'], diamantes: 6 },
   { quien: 'laura',     dice: 'Un baño sin espejo no es baño. ¡Pon uno!', que: 'Un espejo', pide: { espejo_bano: 1 }, cuesta: 160, xp: 66, premios: ['cofre_3'], diamantes: 5 },
   { quien: 'heriberto', dice: 'El baño, siempre limpiecito: límpialo 3 veces.', que: 'Limpiar el baño', pide: { limpiezas: 3 }, cuesta: 0, xp: 68, premios: ['cofre_3', 'caja_elige'], diamantes: 5 },
   { quien: 'mary',      dice: '¡Que se note! Consigue 2 estrellas en el letrero.', que: '2 estrellas', pide: { estrellas: 2 }, cuesta: 0, xp: 70, premios: ['cofre_3', 'energia_3'], diamantes: 6 },
@@ -806,7 +806,7 @@ const ZONA_INICIAL = [3, 4, 5].flatMap(r => [1, 2, 3, 4, 5].map(c => rc(r, c)));
 // cuántas veces; ok: el botón, si se sigue tocando; premio: lo que regala al terminar ese paso. claro = sin sombra alrededor. Las pruebas la apagan con SIN_GUIA
 const GUIA_ACTIVA = !window.SIN_GUIA;
 const GUIA = [
-  { txt: '¡Hola! Soy <b>Majo</b> y esta es nuestra cafetería. ¿Me ayudas?', ok: '¡Vamos!' },
+  { txt: 'La primera tanda la hacemos a medias. ¿Empezamos?', ok: '¡Vamos!' },
   { txt: '<b>Arrastra</b> un vaso encima del otro y se vuelven algo mejor.', espera: 'une', senala: 'par' },
   { txt: '¡Eso es lo que quiere <b>{quien}</b>! Toca <b>¡Servir!</b>', espera: 'sirve', senala: 'servir' },
   { txt: 'La <b>cafetera</b> da más. Tócala unas veces: cada toque gasta un poquito de <b>energía</b>.', espera: 'genera', veces: 4, senala: 'cafetera' },
@@ -826,6 +826,226 @@ const CONSEJOS = [
   { id: 'lleno', txt: '¿Sin espacio? Guarda algo en el <b>armario</b> o véndelo.', senala: 'inventario', ok: '¡Entendido!' },
   { id: 'energia', txt: 'Te queda poca <b>energía</b>. Vuelve sola; mientras, pasa a ver tu cafetería.', senala: 'energia', ok: '¡Entendido!' },
 ];
+// ---------- Modo historia (v3.70, js/historia.js) ----------
+// Cada misión se cumple jugando y después cuenta un pedacito de la historia. Los textos no dicen si quien juega es él o ella: sirve para cualquier personaje.
+//   pide    qué hay que hacer: servir, unir, resenas, sobres o caja (cuentan desde que empieza la misión); tarea: cuántas tareas de construir lleva;
+//           nivel; perrita: 1 (tenerla); una cadena y su nivel ({ cafe: 4 } = haber hecho esa comida); o lo mismo que pide una tarea (estrellas, banos…)
+//   quien   quién la pide y dice: con qué palabras · premio: como cualquier premio (monedas, diamantes, sobre, id)
+//   escena  un renglón por globito:   ami: texto      lo dice ese papel (reparto) · yo: quien juega
+//                                     foto cel: texto  un mensaje por el celular
+//                                     * texto          lo que se cuenta · [dibujo] una viñeta · # Título | dibujo | texto   un recuerdo grande
+//           {ami}, {doc}, {yo}… se cambian por el nombre de esa persona
+// reparto: quién hace cada papel. Si a quien le toca es el personaje que eligió la jugadora, lo hace el suplente (y el de suple.<id>, si hay que mover dos)
+const HISTORIA = {
+  activa: !window.SIN_HISTORIA,   // las pruebas la apagan
+  reparto: { ami: 'jugadora', doc: 'heriberto', coc: 'mary', foto: 'laura', mar: 'odilio', cri: 'mayer' }, suplente: 'christian', suple: { heriberto: { doc: 'odilio', mar: 'christian' } },
+  colores: { jugadora: '#e0559a', christian: '#2f8fd6', mary: '#8a5bd0', mayer: '#e07a2f', odilio: '#3a9d5d', heriberto: '#b5563a', laura: '#16a39a' },
+  inicio: `
+* Una guagua, una maleta y una llave que no sabes qué abre.
+[hi_llave]
+* El sobre llegó sin nombre. Adentro, la llave y una postal.
+# La postal | hi_postal | «Esta casita lleva años callada. Ábrela, y que vuelva a oler a café.»
+ami: ¡Ey! ¿Te bajaste aquí? Nadie se baja en esta parada.
+yo: Busco una casita cerrada, frente al mar. Tengo la llave.
+ami: ¿La casita? ¿LA casita? Espérate… ven conmigo.
+# La casita de la bahía | hi_casita | Treinta años con la puerta cerrada.
+ami: Soy {ami}. Paso por aquí todos los días y jamás vi esa puerta abierta.
+yo: Pues hoy se abre.
+ami: ¡Entonces hoy hay café! Yo te enseño cómo se hace.`,
+  capitulos: [
+    { nombre: 'La llave', foto: 'hi_casita', misiones: [
+      { pide: { servir: 2 }, quien: 'ami', dice: 'Ya hay gente asomada a la puerta. ¡Vamos a servirles!', premio: { monedas: 30 }, escena: `
+ami: ¡Mira eso! Treinta años cerrada y ya hay fila.
+yo: ¿De dónde salió tanta gente?
+ami: El olor a café camina solo, {yo}.
+cri: Buenas. ¿Esto es una cafetería o una mudanza?
+yo: Todavía… las dos cosas.
+cri: Ajá. Vuelvo mañana. Y quiero ver un mostrador.
+ami: Ay, {cri}. Si le gusta, lo sabe toda la bahía. Si no le gusta… también.` },
+      { pide: { tarea: 1 }, quien: 'coc', dice: 'Para cobrar hace falta un mostrador y su caja. ¡Vamos a ponerlos!', premio: { monedas: 40 }, escena: `
+coc: ¡Ahora sí parece un negocio!
+yo: Al correr la tabla del fondo, encontré algo en la pared.
+[hi_pared]
+yo: Es una conchita… igual a la de la postal.
+coc: ¿Qué postal?
+yo: La que vino con la llave. Nadie la firmó. Solo traía ese dibujo.
+coc: Qué raro… esa concha yo la he visto. ¿Dónde fue?` },
+      { pide: { cafe: 4 }, quien: 'ami', dice: 'Alguien espera afuera desde temprano. Prepárale un café en taza.', premio: { diamantes: 2 }, escena: `
+doc: Permiso… ¿ese olor sale de aquí?
+yo: De aquí mismo. ¿Le sirvo uno?
+doc: Hace mucho que no me siento en esta casa.
+yo: ¿Usted conoció este sitio?
+doc: Mejor dame el café bien caliente. Esa es una historia larga.
+* Se lo tomó despacio, mirando la ventana. Y se fue sin contarla.
+ami: ¿Viste? {doc} sabe algo.` },
+      { pide: { tarea: 2 }, quien: 'ami', dice: 'Esa cafeterita prestada ya no da más. ¡Pon una de verdad!', premio: { monedas: 50 }, escena: `
+ami: ¡Suena como una guagua subiendo la loma, pero cuela!
+foto cel: Hola, soy {foto}. Vi la luz prendida desde la playa. ¿¿Abrieron LA casita??
+yo cel: Sí. ¿La conoces?
+foto cel: En mi casa hay una foto de ahí. De hace muuuchos años.
+foto cel: La busco y te la llevo. Vas a querer verla.` },
+      { pide: { servir: 6 }, quien: 'cri', dice: 'Vine a ver si lo de ayer fue suerte. Sírveles a 6 y hablamos.', premio: { monedas: 60 }, escena: `
+cri: Tres minutos y medio. Eso tardó mi pedido.
+yo: ¿Los contó?
+cri: Yo lo cuento todo. …El café estaba bueno. No se lo digas a nadie.
+ami: ¡{cri} dijo «bueno»! Anota la fecha.
+cri: Pero de pie no se disfruta. Aquí faltan mesas.` },
+      { pide: { tarea: 3 }, quien: 'foto', dice: '¡Encontré la foto! Pon 2 mesas, que esto hay que verlo con calma.', premio: { sobre: 1, diamantes: 3 }, escena: `
+foto: Estaba escondida detrás de otra foto.
+# Cafetería La Conchita | hi_foto | Una mesa larga, globos y una silla vacía.
+ami: ¡Esa es la misma ventana! ¡Es aquí!
+yo: Aquí hubo una cafetería… y se llamaba La Conchita.
+foto: Dale la vuelta. Tiene algo escrito.
+* «La silla vacía es de quien tomó la foto. Guárdensela.»
+yo: ¿Y quién tomó la foto?
+* {doc} miró la foto desde la puerta… y se fue sin pedir nada.` } ] },
+    { nombre: 'El cuaderno', foto: 'hi_cuaderno', misiones: [
+      { pide: { unir: 40 }, quien: 'ami', dice: 'Hoy quieren de todo. ¡Une 40 veces y llena esa barra!', premio: { monedas: 60 }, escena: `
+ami: Moviendo el estante se cayó esto.
+[hi_cuaderno]
+yo: Un cuaderno de recetas… ¡lleno de manchas de café!
+coc: Las recetas buenas siempre están manchadas.
+yo: Le falta una hoja. La última.
+coc: Mira el borde: no se cayó. La arrancaron con cuidado.
+yo: Arriba dice: «La especial de la casa».` },
+      { pide: { perrita: 1 }, quien: 'mar', dice: 'Alguien rasca la puerta de atrás. ¡Ve a ver quién es!', premio: { diamantes: 2 }, escena: `
+yo: Llevaba rato sentada afuera, como si esperara algo.
+ami: ¡Pero qué cosita! ¿De quién es?
+mar: De nadie y de todos. Duerme en el muelle.
+mar: Su abuela también cuidaba esta puerta.
+yo: ¿Su abuela? ¿La de la foto?
+mar: Las mismas orejas. Esa familia no se muda.` },
+      { pide: { nivel: 4 }, quien: 'foto', dice: 'Que se entere la bahía entera: ¡llega al nivel 4!', premio: { monedas: 70 }, escena: `
+foto cel: Subí la foto vieja y la nueva, lado a lado. ¡Mira los comentarios!
+foto cel: «Yo comí ahí el día que me casé».
+foto cel: «¿Todavía hacen LA especial?»
+yo cel: ¿Cuál especial?
+foto cel: Nadie recuerda qué llevaba. Solo dicen que sabía a domingo.` },
+      { pide: { sobres: 1 }, quien: 'ami', dice: 'Dejaron un sobre debajo de la puerta. ¡Ábrelo en tu álbum!', premio: { monedas: 60 }, escena: `
+* Entre los cromos venía algo que no era un cromo.
+[hi_postal2]
+* «Vas bien. La hoja que falta no está perdida: la guarda quien nunca dejó de venir.»
+ami: ¡La conchita otra vez! ¿Quién te escribe?
+yo: Alguien que nos está mirando.
+ami: No me digas eso de noche.` },
+      { pide: { tarea: 5 }, quien: 'cri', dice: 'Esas paredes pálidas dan sueño. Ponles plantas y color.', premio: { monedas: 80 }, escena: `
+cri: Pintaste. Se nota.
+yo: Al raspar salió el color de antes: turquesa.
+doc: Turquesa mar picado. Lo mezclábamos en una cubeta, a mano.
+yo: ¿«Mezclábamos»?
+doc: …Mezclaban. Dije mezclaban.
+* Se le cayó la cucharita. Nadie dijo nada.` },
+      { pide: { naranja: 5 }, quien: 'coc', dice: 'Creo que la especial llevaba naranja. ¡Hornea un bizcocho glaseado!', premio: { sobre: 1, diamantes: 4 }, escena: `
+coc: Prueben. Me dejé llevar por la nariz.
+yo: ¡Está increíble!
+cri: Le falta canela.
+coc: ¿Perdón?
+cri: Una pizca, al final. Así era la especial.
+yo: ¿Y cómo lo sabes?
+* {cri} abrió su libreta y sacó una hoja doblada en cuatro.
+[hi_hoja]
+cri: Mi mamá la guardó treinta años. «Devuélvela cuando vuelva a abrir», me dijo.
+* Detrás de la hoja, otra conchita. Y una pista: «Busca donde duerme la luz».` } ] },
+    { nombre: 'Donde duerme la luz', foto: 'hi_faro', misiones: [
+      { pide: { tarea: 7 }, quien: 'mar', dice: '¿Donde duerme la luz? Pon 2 lámparas, que a oscuras no se piensa.', premio: { monedas: 90 }, escena: `
+ami: Donde duerme la luz… ¿una lámpara? ¿Un farol?
+mar: El faro.
+yo: ¿Cuál faro? Aquí no hay faro.
+mar: Encendido, no. Pero sigue ahí, detrás de las palmas.
+# El faro viejo | hi_faro | Se apagó la misma noche que cerró La Conchita.
+mar: Yo voy los domingos, a darle cuerda al reloj.
+yo: ¿Por qué?
+mar: Porque me lo pidieron.` },
+      { pide: { servir: 15 }, quien: 'foto', dice: 'Voy a ver el faro. Tú atiende a 15 y te cuento.', premio: { monedas: 100 }, escena: `
+foto: La puerta tiene un candado de cinco letras.
+yo: ¿Cinco? ¿PLAYA? ¿BAHÍA?
+foto: Ya las probé. ¿Y si es NARANJA?
+ami: Esa tiene siete, {foto}.
+foto: ¡Estaba con emoción!` },
+      { pide: { caja: 3 }, quien: 'coc', dice: 'La cafetería junta monedas solita. ¡Recoge la caja 3 veces!', premio: { diamantes: 3 }, escena: `
+coc: Cuadré la caja. ¡Nos alcanza para arreglar el techo!
+yo: Y para invitar a quien quiera sentarse.
+coc: Hablando de sentarse… {doc} nunca usa la silla de la ventana.
+yo: Será que no le gusta.
+coc: O será que la está guardando.
+yo: …La silla vacía. ¡SILLA tiene cinco letras!` },
+      { pide: { nivel: 8 }, quien: 'mar', dice: 'Al faro se sube cuando uno está listo. Llega al nivel 8.', premio: { monedas: 120 }, escena: `
+* S. I. L. L. A. El candado cayó al piso.
+# Donde duerme la luz | hi_lata | Una lata de galletas, llena de cartas sin mandar.
+ami: ¡Todas tienen la conchita!
+yo: Son invitaciones. Hay una para cada persona de la foto.
+foto: Lee una, lee una.
+* «Volvemos a abrir el día que se enciendan otra vez los faroles. Te guardo tu silla.»
+yo: Nunca las mandaron.` },
+      { pide: { tarea: 8 }, quien: 'ami', dice: 'Que se sienta como casa: llega a 15 de encanto.', premio: { monedas: 130 }, escena: `
+doc: Así que subieron al faro.
+yo: Las cartas son suyas, ¿verdad?
+doc: Mías no. Yo solo prometí cuidarlas.
+yo: ¿A quién?
+doc: A quien tomaba las fotos. A quien no salía en ninguna.
+* Por primera vez, {doc} se sentó junto a la ventana. Pero no en esa silla.` },
+      { pide: { unir: 120 }, quien: 'coc', dice: 'Esas cartas merecen comida de verdad. ¡Une 120 veces!', premio: { sobre: 1, diamantes: 5 }, escena: `
+mar: Yo digo que las mandemos.
+coc: ¡Treinta años tarde!
+ami: Más tarde es nunca.
+yo: Las mandamos todas. Esta semana.
+foto cel: ¡¡Ya contestaron tres!! ¡¡VIENEN!!
+cri: Habrá que hacer más café.
+[hi_carta]
+* En el fondo de la lata quedaba una carta. Tenía tu nombre.` } ] },
+    { nombre: 'La noche de los faroles', foto: 'hi_fiesta', misiones: [
+      { pide: { tarea: 9 }, quien: 'cri', dice: 'Viene mucha gente y aquí no cabe un alfiler. ¡Compra el terreno!', premio: { monedas: 150 }, escena: `
+ami: ¿Ya abriste la carta?
+yo: Afuera dice: «Ábrela cuando esté puesta la mesa larga».
+ami: ¿¿Y vas a ESPERAR??
+yo: Ella esperó treinta años. Yo puedo esperar una mesa.
+ami: Yo no puedo. Pero te respeto.` },
+      { pide: { servir: 25 }, quien: 'cri', dice: 'Hay que practicar para la gran noche. ¡Atiende a 25!', premio: { monedas: 180 }, escena: `
+cri: Hice una lista. Cuarenta y dos personas, nueve niños y un perico.
+coc: ¿Un perico?
+cri: Confirmó por escrito.
+mar: Yo traigo los faroles. Los tengo secos y guardados.
+yo: ¿Cuántas cosas guarda la gente de esta bahía?
+mar: Las que valen la pena.` },
+      { pide: { tarea: 12 }, quien: 'doc', dice: 'La mesa larga era de ocho. Pon 8 asientos, por favor.', premio: { diamantes: 4 }, escena: `
+* La mesa larga quedó puesta. Te sentaste en la punta y abriste la carta.
+[hi_carta]
+* «Si lees esto, creciste. No te acuerdas, pero ya estuviste aquí.»
+yo: …¿Qué?
+* «Mira bien la foto. Debajo de la mesa.»
+yo: ¡{foto}! ¡La foto! ¿Dónde está la foto?` },
+      { pide: { resenas: 12 }, quien: 'foto', dice: 'Voy a ampliar la foto. Mientras, ¡gánate 12 reseñas!', premio: { monedas: 200 }, escena: `
+foto: Le subí la luz. Mira.
+# Debajo de la mesa | hi_foto2 | Unos zapatitos llenos de harina… y una concha.
+yo: Esa concha la tengo en mi casa. Desde siempre.
+foto: {yo}… esos zapatitos son tuyos.
+ami: ¡¡AY!! Se me pararon los pelos.` },
+      { pide: { nivel: 14 }, quien: 'doc', dice: 'Ya casi es la noche. Llega al nivel 14 y te lo cuento todo.', premio: { monedas: 250 }, escena: `
+yo: Usted lo sabía. Desde el primer café.
+doc: Desde antes. La llave te la mandé yo.
+yo: ¿Y las postales?
+doc: Las eché al correo, una por una, a su tiempo. Pero no las escribí.
+yo: ¿Quién fue?
+doc: Quien te enseñó a colar café antes de que supieras leer.
+yo: …Mi abuela.
+doc: La dueña de La Conchita.` },
+      { pide: { servir: 30 }, quien: 'ami', dice: '¡Es hoy! ¡Es HOY! Atiende a 30 y encendemos los faroles.', premio: { sobre: 2, diamantes: 8 }, escena: `
+* Se fue la luz del día. Y uno por uno, se encendieron los faroles.
+# La noche de los faroles | hi_fiesta | La misma casita. La misma gente. Treinta años después.
+cri: Una hora y doce minutos sin que nadie mire el reloj.
+coc: La especial se acabó. ¡Tres veces!
+doc: Queda una silla vacía.
+yo: Esa no se toca. Es de quien tomó la foto.
+ami: ¡Pues foto! ¡Todo el mundo junto!
+* Clic.
+* A la mañana siguiente, debajo de la puerta, había otra postal.
+[hi_postal3]
+* No traía una concha. Traía una estrella de mar.
+* «Guárdenme una silla a mí también.»
+doc: Esa… esa no la mandé yo.
+* Continuará…` } ] },
+  ],
+};
 // Tienda: lo que se compra con monedas o diamantes (lo que no es energía llega a la caja de regalos)
 // Ofertas del día en la tienda (v2.73): comida de las cadenas que dan tus generadores, de 1 a 3 niveles más alta que lo que dan, por diamantes.
 // cant: cuántas hay; quedan: cuántas se pueden comprar de cada una; rara: la última es rara (rara niveles más alta y solo 1)

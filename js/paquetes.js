@@ -64,7 +64,7 @@ function comprarPaquete(el) {
 // Sale sola una vez por paquete nuevo, solo al entrar o al volver al juego (entre 6 s y 90 s después, nunca a mitad de una jugada)
 // y cuando no hay nada más en pantalla. El reloj de inicio.js la llama cada segundo; al volver al juego, inicio.js pone paqDesde
 let paqDesde = Date.now();
-const nadaAbierto = () => !($('panel').classList.contains('ver') || $('premio').classList.contains('ver') || $('guia').classList.contains('ver') || $('sobreCapa') || $('app').classList.contains('obra') || S.tuto >= 0);
+const nadaAbierto = () => !($('panel').classList.contains('ver') || $('premio').classList.contains('ver') || $('guia').classList.contains('ver') || $('sobreCapa') || enCuento() || $('app').classList.contains('obra') || S.tuto >= 0);
 function ofrecerPaquete() {
   const A = paqueteAhora();
   const t = Date.now() - paqDesde;

@@ -1,6 +1,6 @@
 // La Cafetería · la guía de la primera vez, los consejos de una sola vez y «¡Ya casi!» (lo que está por cumplirse). Textos: GUIA y CONSEJOS en config.js.
 // ---------- Guía de la primera vez (v3.67) ----------
-// Majo enseña jugando: un paso a la vez, con lo que hay que tocar iluminado y una manita que lo hace primero.
+// Majo (o el suplente, si la jugadora es Majo) enseña jugando: un paso a la vez, con lo que hay que tocar iluminado y una manita que lo hace primero.
 // S.tuto = por qué paso va (-1 = terminada, o una partida de antes). S.consejos = los que ya vio: solo lo tienen las partidas que empezaron con la guía
 let consejo = null, luzDe = '';
 $('manoG').innerHTML = MANO_SVG;
@@ -53,19 +53,19 @@ function sigueGuia(g) {
   guardar(); dibujar(); dibujarGuia();
 }
 function dibujarGuia() {
-  const g = pasoGuia(), el = $('guia'), id = g ? (S.tuto >= 0 ? S.tuto : g.id) + '' : '';
+  const g = enCuento() ? null : pasoGuia(), el = $('guia'), id = g ? (S.tuto >= 0 ? S.tuto : g.id) + '' : '';
   if (el.dataset.paso === id) return;
   el.dataset.paso = id; el.classList.toggle('ver', !!g); luzDe = ''; document.body.classList.toggle('conGuia', S.tuto >= 0);
   if (!g) return ubicarGuia();
   const quien = CLIENTES[(S.pedidos.find(Boolean) || { q: 14 }).q].nombre;
-  el.innerHTML = `<div class="gMajo">${picViva(JUGADORA.id, JUGADORA.emo)}</div><div class="gGlobo"><span>${g.txt.replace('{quien}', quien)}</span>${g.ok ? `<button class="ok">${g.ok}</button>` : ''}${S.tuto === 0 ? '<button class="gSaltar">Ya sé jugar</button>' : ''}</div>`;
+  el.innerHTML = `<div class="gMajo">${caraH(papel('ami'), true)}</div><div class="gGlobo"><span>${g.txt.replace('{quien}', quien)}</span>${g.ok ? `<button class="ok">${g.ok}</button>` : ''}${S.tuto === 0 ? '<button class="gSaltar">Ya sé jugar</button>' : ''}</div>`;
   el.querySelector('.gGlobo').animate([{ scale: '.6', opacity: 0 }, { scale: '1.04', opacity: 1, offset: .7 }, { scale: '1' }], { duration: 340, easing: 'ease-out' });
   el.querySelector('.gMajo').animate([{ translate: '-20px 12px', opacity: 0 }, { translate: '0 -5px', opacity: 1, offset: .6 }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' });
   ubicarGuia();
 }
 // La luz va sobre lo que hay que tocar y la manita lo hace. Se mide siempre: la fila se desliza, las piezas se mueven y la ventana cambia
 function ubicarGuia() {
-  const g = pasoGuia(), luz = $('luzG'), mano = $('manoG'), tapado = $('panel').classList.contains('ver') || $('premio').classList.contains('ver') || cambiando;
+  const g = pasoGuia(), luz = $('luzG'), mano = $('manoG'), tapado = $('panel').classList.contains('ver') || $('premio').classList.contains('ver') || enCuento() || cambiando;
   $('guia').classList.toggle('espera', !!g && tapado);
   const els = g && g.senala && !tapado ? SENALA[g.senala]().filter(e => e && e.offsetWidth) : [], a = $('app').getBoundingClientRect();
   if (!els.length) { if (!tapado) $('guia').classList.remove('arriba'); luz.classList.remove('ver'); mano.classList.remove('ver'); luzDe = ''; return; }
@@ -85,7 +85,7 @@ function ubicarGuia() {
 function vidaGuia() {
   if (S.tuto < 0 && S.consejos) {
     if (consejo && !consejo.ok && !CUANDO[consejo.id]()) sigueGuia(consejo);
-    if (!consejo && !$('carga') && !cambiando && !arr && !$('panel').classList.contains('ver') && !$('premio').classList.contains('ver'))
+    if (!consejo && !$('carga') && !enCuento() && !cambiando && !arr && !$('panel').classList.contains('ver') && !$('premio').classList.contains('ver'))
       consejo = CONSEJOS.find(x => !S.consejos.includes(x.id) && CUANDO[x.id]() && (!x.senala || SENALA[x.senala]().some(e => e && e.offsetWidth))) || null;
   }
   dibujarGuia(); if (pasoGuia()) ubicarGuia();
@@ -115,4 +115,4 @@ function yaCasi() {
   return l.filter(x => x.p >= .5).sort((a, b) => b.p - a.p)[0];
 }
 const htmlYaCasi = x => `<button class="yaCasi" data-casi="${x.abre}">${x.ico}<span class="ycT"><b>¡Ya casi!</b><small>${x.txt}</small><i class="ycB"><i style="transform:scaleX(${x.p.toFixed(3)})"></i></i></span></button>`;
-function tocaYaCasi(a) { SON.toc(); if (a === 'nivel') abrirPerfil(); else if (a === 'pase') abrirPase(); else if (a === 'evento') abrirEvento(); else if (a === 'tarea') abrirTareas(); else if (a === 'resenas') abrirResenas(); else if (a) { const [c, l] = a.split('_'); abrirCadena(c, +l, true); } }
+function tocaYaCasi(a) { SON.toc(); if (a === 'nivel') abrirPerfil(); else if (a === 'pase') abrirPase(); else if (a === 'evento') abrirEvento(); else if (a === 'historia') misionLista() ? contarMision() : abrirHistoria(); else if (a === 'tarea') abrirTareas(); else if (a === 'resenas') abrirResenas(); else if (a) { const [c, l] = a.split('_'); abrirCadena(c, +l, true); } }

@@ -49,7 +49,9 @@ vm.runInContext(lee('config.js') + `
     const sube = k => { const H = EVENTO.huecos; return nivel < EVENTO.desde ? 1 : 1 + Object.keys(H).reduce((s, h) => { const l = EVENTO.lista.filter(e => e.hueco === h); return s + l.reduce((t, e) => t + ((e.efecto[k] || 1) - 1), 0) / l.length * (H[h][1] - H[h][0]) / 7; }, 0); };
     return { nivel, gastoPedido: o.e, pedidos: ped, energiaGratis: gratis.e, monedas: ped * o.m * sube('propina') + gratis.m + (CAJA_CAFE.base * 3 + CAJA_CAFE.porAsiento * 3 * 12) * sube('caja'), diamantes: ped * o.d + gratis.d, dPedidos: ped * o.d, diasPase: dPase, diasSemana: dSem, diasTesoros: dTes, diasNivel: CARITAS_POR_NIVEL(nivel) / (ped * o.xp), masAlta: o.alto, detalle };
   }
-  globalThis.X = { simular, MUEBLES };`, c);
+  // v3.70: la historia paga una sola vez en toda la partida (no entra en lo de cada día)
+  const cuentos = HISTORIA.capitulos.flatMap(x => x.misiones.map(m => m.premio));
+  globalThis.X = { simular, MUEBLES, historia: { ...suma(cuentos, 1), sobres: cuentos.reduce((s, p) => s + (p.sobre || 0), 0) } };`, c);
 // Entre qué valores tiene que quedar cada cosa, desde el nivel 10 (antes todo va más rápido a propósito: es para engancharse)
 const META = { energiaGratis: [70, 130], pedidos: [14, 35], diamantes: [12, 30], monedas: [1200, 4200], diasPase: [6, 14], diasSemana: [3, 7] };
 const filas = [3, 6, 10, 14, 17, 20, 25, 32, 40, 50].map(c.X.simular), mal = [];
@@ -59,4 +61,6 @@ console.log(cols.map(x => x.padStart(13)).join('')); for (const r of filas) { co
 if (process.argv.includes('--detalle')) for (const r of filas.filter(x => [10, 17, 32].includes(x.nivel))) { console.log('\nnivel', r.nivel, '· diamantes de pedidos', r.dPedidos.toFixed(1)); for (const [k, v] of Object.entries(r.detalle)) console.log('  ', k.padEnd(12), '⚡', v.e.toFixed(1).padStart(6), ' 💎', v.d.toFixed(1).padStart(5), ' monedas', v.m.toFixed(0).padStart(5)); }
 const M = Object.values(c.X.MUEBLES); console.log('\nUno de cada mueble:', M.reduce((s, m) => s + m.precio, 0), 'monedas (hasta v3.65 eran', M.reduce((s, m) => s + m.antes, 0) + ')');
 console.log('Nivel 17 a 50:', Math.round([...Array(33)].map((_, k) => c.X.simular(17 + k).diasNivel).reduce((s, x) => s + x, 0)), 'días');
+const H = c.X.historia; console.log(`La historia entera (una sola vez): ${H.d} diamantes, ${H.m} monedas, ${H.e} de energía y ${H.sobres} sobres`);
+if (H.d > 40 || H.m > 2500 || H.e > 0) mal.push('la historia paga de más');
 if (mal.length) { console.error('\nFUERA DE RANGO\n' + mal.join('\n')); process.exit(1); }
