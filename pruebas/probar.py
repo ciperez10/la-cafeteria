@@ -730,7 +730,11 @@ def p_guia(b, url):
         # el centro de lo que señala (con una ventana puesta o un movimiento a medias, espera)
         def senal(n=0):
             pg.wait_for_function("() => $('luzG').classList.contains('ver')", timeout=6000); pg.wait_for_timeout(700)
-            return pg.evaluate("n => { const g = pasoGuia(), r = SENALA[g.senala]()[n].getBoundingClientRect(), l = $('luzG').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, dentro: x > l.left && x < l.right && y > l.top && y < l.bottom }; }", n)
+            for _ in range(12):   # la luz llega deslizándose: con la PC cargada tarda más (v3.79)
+                p = pg.evaluate("n => { const g = pasoGuia(), r = SENALA[g.senala]()[n].getBoundingClientRect(), l = $('luzG').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, dentro: x > l.left && x < l.right && y > l.top && y < l.bottom }; }", n)
+                if p['dentro']: break
+                pg.wait_for_timeout(250)
+            return p
         def toca(n=0):
             p = senal(n); assert p['dentro'], (en(), p); pg.mouse.click(p['x'], p['y'])
         assert en() == 0 and not pg.evaluate("enCafe() || $('panel').classList.contains('ver')"), 'la guía no abre en el tablero'
@@ -2521,6 +2525,46 @@ def p_revision(b, url):
     c.close()
 
 
+def p_ensayo(b, url):
+    """La página de ensayo (v3.79): el mismo juego en otra dirección. Trae una copia de la partida de la nube, y de ahí no sale nada: ni sube, ni crea
+    cuentas, ni la cambia sola al volver. En la dirección de verdad todo sigue igual. (La nube es de mentira: pg.route.)"""
+    otra = url.replace('127.0.0.1', 'la-cafeteria-ensayo.localhost')
+    for aparato in (TELEFONO, IPAD):
+        c, pg = abrir(b, otra, aparato)
+        assert pg.evaluate("[ENSAYO, getComputedStyle(document.body, '::after').content, nube]") == [True, '"ENSAYO"', None]
+        pg.evaluate(CERRAR)
+        real = pg.evaluate("() => { const g = JSON.parse(JSON.stringify(S)); g.nivel = 1; g.monedas = 4321; g.perfil.nombre = 'De verdad'; return JSON.stringify(g); }")
+        pedidos = []
+        def nube_falsa(r):
+            pedidos.append((r.request.method, r.request.url.split('.dev')[1]))
+            r.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*'}, json={'rev': 9, 'token': 'a' * 64, 'partida': real, 'filas': []})
+        pg.route('**/*workers.dev/**', nube_falsa)
+        # Trae la de verdad aunque la del ensayo vaya más avanzada
+        pg.evaluate("() => { S.nivel = 30; S.monedas = 7; guardar(); abrirPerfil(); abrirSesion(); }")
+        t = pg.evaluate("$('panel').textContent")
+        assert 'no cambia la de verdad' in t and not pg.evaluate("!!$('panel').querySelector('[data-p=nubeCrear]')"), t
+        assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight + 4"), 'la ventana de la sesión no cabe'
+        pg.fill('#nubeCorreo', 'prueba@ejemplo.com'); pg.fill('#nubeClave', 'clave1234')
+        pg.screenshot(path=str(CAPTURAS / f'ensayo_{"ipad" if aparato is IPAD else "tel"}.png'))
+        with pg.expect_navigation(): pg.evaluate("() => { $('panel').querySelector('[data-p=nubeEntrar]').click(); }")
+        pg.wait_for_function('() => typeof S !== "undefined" && S && !document.getElementById("carga")', timeout=120000)
+        assert pg.evaluate("[S.monedas, S.perfil.nombre, nube.rev]") == [4321, 'De verdad', 9], pg.evaluate("[S.monedas, S.perfil.nombre, nube]")
+        # Se juega, se sale y se vuelve: nada sube, y la copia tampoco se cambia sola
+        pg.evaluate("async () => { S.monedas = 55; guardar(); await subirNube(); await subirNube(true); await bajarNube(); try { await pedirNube('/crear', 'POST', {}); } catch (e) {} }")
+        assert pg.evaluate("[S.monedas, JSON.parse(localStorage.getItem(GUARDADO)).monedas]") == [55, 55]
+        # «Traer mi partida otra vez» sí la reemplaza
+        with pg.expect_navigation(): pg.evaluate("() => { abrirPerfil(); abrirSesion(); $('panel').querySelector('[data-p=nubeCopia]').click(); }")
+        pg.wait_for_function('() => typeof S !== "undefined" && S && !document.getElementById("carga")', timeout=120000)
+        assert pg.evaluate("S.monedas") == 4321
+        suben = [p for p in pedidos if p[0] not in ('GET', 'OPTIONS') and p != ('POST', '/entrar')]
+        assert not suben and ('POST', '/entrar') in pedidos and ('GET', '/partida') in pedidos, (suben, pedidos)
+        assert not pg.errores, pg.errores
+        c.close()
+    c, pg = abrir(b, url)
+    assert pg.evaluate("[ENSAYO, getComputedStyle(document.body, '::after').content, /Crear cuenta/.test(seccionNube())]") == [False, 'none', True]
+    c.close()
+
+
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Los números del juego: cuánto da al día y cuánto dura cada cosa', p_economia),
@@ -2585,6 +2629,7 @@ PRUEBAS = [
     ('Los clientes comentan el mueble nuevo (el/la bien dicho)', p_comentan),
     ('Tareas por tipo: luces, plantas y cosas en la pared', p_tipos),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
+    ('Página de ensayo: trae una copia de la partida y nunca toca la de verdad', p_ensayo),
 ]
 
 if __name__ == '__main__':

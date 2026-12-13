@@ -35,3 +35,5 @@ body{background:linear-gradient(#0e5866d9,#0e5866d9),var(--ui-fondo_marina) cent
 #globoCofre b{display:block;font-size:15px;color:#e0a100;-webkit-text-stroke:.5px #9a6b00}
 #globoCofre div:last-child b{color:#e2457a;-webkit-text-stroke-color:#9c1f4d}
 #globoCofre .pic{width:44px;height:40px;font-size:32px;filter:drop-shadow(1px 2px 2px #0004)}
+/* La página de ensayo (v3.79): una tirita arriba para no confundirla con el juego de verdad */
+html.ensayo body::after{content:'ENSAYO';position:fixed;left:50%;top:env(safe-area-inset-top);translate:-50% 0;z-index:100001;padding:0 10px 1px;border-radius:0 0 8px 8px;background:var(--g-coral);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;pointer-events:none}
