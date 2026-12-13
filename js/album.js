@@ -1,39 +1,51 @@
-// La Cafetería · Álbum de recuerdos (v3.47): cromos que salen en sobres, la ventana del álbum y la animación de abrir un sobre.
-// Los datos (grupos, cromos, estrellas, premios) están en ALBUM de config.js; lo que tiene la jugadora, en S.album
-const todosCromos = () => ALBUM.grupos.flatMap(g => g.cromos);
-const tengoCromo = id => (S.album.c[id] || 0) > 0;
-const cuantosDe = g => g.cromos.filter(c => tengoCromo(c.id)).length;
-const albumAbierto = () => S.nivel >= ALBUM.desde;
-const albumNuevo = () => ({ c: {}, sobres: 0, hechos: [] });
-
-// El dibujo de un cromo: un cliente (su busto), la perrita o un objeto de una cadena ('cafe_14')
-function artCromo(c) {
-  if (c.quien) return pic(c.quien, '🙂');
-  if (c.perro) return pic('nani_sentada', '🐶');
-  const [cad, l] = [c.obj.replace(/_\d+$/, ''), +c.obj.match(/\d+$/)[0]];
-  return picDe({ t: 'obj', c: cad, l });
+// La Cafetería · Cartas de la bahía (v3.85; hasta v3.84, el álbum de cromos): colecciones por temporada, la ventana y la animación de abrir un sobre.
+// Los datos (temporadas, temas, cartas, premios) están en ALBUM de config.js. S.album = { c: { <carta>: cuántas }, sobres, t: temporada puesta, hechos: [temas cobrados y 'gran'], vista }
+const MES_DIA = (s, a) => { const [m, d] = s.split('-'); return new Date(a, m - 1, d); };
+// La temporada que toca en una fecha, o la próxima (hay: false): { T, clave, ini, fin, hay }
+function temporadaDe(d = new Date()) {
+  const l = [-1, 0, 1].flatMap(k => ALBUM.temporadas.map(T => { const ini = MES_DIA(T.desde, d.getFullYear() + k), fin = new Date(ini); fin.setDate(fin.getDate() + T.dias); return { T, clave: T.id + ini.getFullYear(), ini: +ini, fin: +fin, hay: ini <= d && d < fin }; }));
+  return l.find(x => x.hay) || l.filter(x => x.ini > d).sort((a, b) => a.ini - b.ini)[0];
 }
-const nombreCromo = c => c.nombre || (c.perro ? S.mascota?.nombre || '¿Quién será?' : c.quien ? CLIENTES.find(k => k.id === c.quien)?.nombre
-  : CADENAS[c.obj.replace(/_\d+$/, '')].niveles[+c.obj.match(/\d+$/)[0] - 1][0]);
-const estrellasT = n => '<span class="cEst">' + '★'.repeat(n) + '</span>';
-// Un cromo dibujado (también la parte de atrás para el sobre)
-const htmlCromo = (c, extra = '') => `<div class="cromo e${c.est}${extra}" data-cr="${c.id}">${estrellasT(c.est)}<div class="cArte">${artCromo(c)}</div><b class="cNom">${nombreCromo(c)}</b></div>`;
+const cartasDe = (T, tema) => tema.cartas.map((nombre, k) => ({ id: `${T.id}_${tema.id}_${k + 1}`, nombre, est: +tema.est[k], tono: tema.tono }));
+const todasCartas = T => T.temas.flatMap(x => cartasDe(T, x));
+const tengoCarta = id => (S.album.c[id] || 0) > 0;
+const cuantasDe = l => l.filter(c => tengoCarta(c.id)).length;
+const albumAbierto = () => S.nivel >= ALBUM.desde;
+const albumNuevo = () => ({ c: {}, sobres: 0, hechos: [], t: '' });
+// Los premios listos para cobrar de una temporada: números de tema y 'gran'
+const listosAlbum = T => [...T.temas.map((x, k) => cuantasDe(cartasDe(T, x)) === x.cartas.length && k), cuantasDe(todasCartas(T)) === T.temas.length * 6 && 'gran'].filter(k => k !== false && !S.album.hechos.includes(k === 'gran' ? k : T.temas[k].id));
+const premioAlbum = (T, k) => k === 'gran' ? T.premio : T.temas[k].premio;
 
-// Saca un cromo al azar: primero las estrellas (ALBUM.suerte), después uno de esas estrellas
-function cromoAlAzar() {
-  const tot = ALBUM.suerte.reduce((a, b) => a + b, 0);
+// Cambió la temporada: lo completo sin cobrar llega solo, las cartas se vacían y la nueva empieza con `guarda` sobres como mucho (los demás, por monedas)
+function revisarCartas() {
+  const A = S.album, t = temporadaDe(), hoy = t.hay ? t.clave : ''; if (A.t === hoy) return;
+  const antes = ALBUM.temporadas.find(T => A.t && A.t.startsWith(T.id));
+  if (antes) pagarOlvidados(listosAlbum(antes).map(k => premioAlbum(antes, k)), antes.nombre, sobreP());
+  A.c = {}; A.hechos = []; A.t = hoy;
+  const sobran = t.hay ? Math.max(0, A.sobres - ALBUM.guarda) : 0;
+  if (sobran) { A.sobres -= sobran; darPremio({ monedas: sobran * ALBUM.sobra }); letreroLogro('Tus sobres de más, en monedas', { monedas: sobran * ALBUM.sobra }, '¡Cartas nuevas!', sobreP()); }
+  guardar(); pintarAlbum();
+}
+
+const estrellasT = n => `<span class="ctEst">${pic('carta_estrella', '⭐').repeat(n)}</span>`;
+// Una carta: su marco (dorado las de 4 y 5 estrellas), el dibujo sobre el color de su tema, su nombre en la cinta y las estrellas debajo
+const htmlCarta = (c, { clase = '', rep = 0, falta } = {}) => `<div class="carta${c.est > 3 ? ' oro' : ''}${falta ? ' falta' : ''} ${clase}" data-cr="${c.id}" style="--ct:${c.tono}"><div class="ctCara"><div class="ctArte">${pic('carta_' + c.id, '🃏')}</div><b class="ctNom">${falta ? '?' : c.nombre}</b></div><div class="ctPie">${estrellasT(c.est)}${rep > 1 ? `<small>×${rep}</small>` : ''}</div></div>`;
+
+// Saca una carta al azar: primero las estrellas (ALBUM.suerte), después una de esas estrellas. Si ya la tiene, a veces (ayuda) se cambia por la más fácil que falte
+function cartaAlAzar(T) {
+  const tot = ALBUM.suerte.reduce((a, b) => a + b, 0), l = todasCartas(T);
   let r = Math.random() * tot, est = 1;
   for (let i = 0; i < ALBUM.suerte.length; i++) { r -= ALBUM.suerte[i]; if (r < 0) { est = i + 1; break; } }
-  let lista = todosCromos().filter(c => c.est === est && (!c.perro || S.mascota));   // ella no sale hasta que se la conoce (v3.84)
-  if (!lista.length) lista = todosCromos();
-  return lista[Math.floor(Math.random() * lista.length)];
+  const uno = q => q[Math.floor(Math.random() * q.length)], c = uno(l.filter(x => x.est === est)), faltan = l.filter(x => !tengoCarta(x.id));
+  if (!tengoCarta(c.id) || !faltan.length || Math.random() >= ALBUM.ayuda) return c;
+  const min = Math.min(...faltan.map(x => x.est)); return uno(faltan.filter(x => x.est === min));
 }
-// Abre un sobre: suma los cromos (los repetidos dan monedas) y devuelve qué salió
-function sacarSobre() {
+// Abre un sobre: suma las cartas (las repetidas dan monedas) y devuelve qué salió
+function sacarSobre(T) {
   S.album.sobres--;
   const sale = [];
   for (let i = 0; i < ALBUM.porSobre; i++) {
-    const c = cromoAlAzar(), nuevo = !tengoCromo(c.id);
+    const c = cartaAlAzar(T), nuevo = !tengoCarta(c.id);
     S.album.c[c.id] = (S.album.c[c.id] || 0) + 1;
     const mon = nuevo ? 0 : ALBUM.repetida * c.est;
     S.monedas += mon;
@@ -43,48 +55,70 @@ function sacarSobre() {
   guardar();
   return sale;
 }
+// Entre temporadas un sobre se puede cambiar por monedas (cuenta como abierto: así ni la historia ni la semana se traban)
+function cambiarSobre(el) {
+  if (!S.album.sobres) return;
+  S.album.sobres--; S.monedas += ALBUM.sobra;
+  contarSemana('sobres'); contarSemana('cromos', ALBUM.porSobre); guardar(); SON.monedas();
+  recursoVuela('monedas', ALBUM.sobra, el.getBoundingClientRect()); abrirAlbum(); dibujar();
+}
 
-// ---------- La ventana del álbum ----------
-let grupoAlbum = 0;
-function abrirAlbum(g = grupoAlbum) {
-  grupoAlbum = g;
-  const G = ALBUM.grupos[g], n = cuantosDe(G), lleno = n === G.cromos.length, cobrado = S.album.hechos.includes(G.id);
-  const tabs = ALBUM.grupos.map((x, i) => `<button class="aTab${i === g ? ' on' : ''}${cuantosDe(x) === x.cromos.length && !S.album.hechos.includes(x.id) ? ' alerta' : ''}" data-ag="${i}">${artCromo(x.cromos[x.cromos.length - 1])}<small>${cuantosDe(x)}/${x.cromos.length}</small></button>`).join('');
-  const cromos = G.cromos.map(c => tengoCromo(c.id) ? htmlCromo(c, S.album.c[c.id] > 1 ? `" data-rep="×${S.album.c[c.id]}` : '')
-    : `<div class="cromo falta e${c.est}">${estrellasT(c.est)}<div class="cArte">${artCromo(c)}</div><b class="cNom">?</b></div>`).join('');
-  const premio = picsPremio(G.premio).map(([h, q]) => `<span class="aP">${h}<b>${q}</b></span>`).join('');
-  const boton = lleno && !cobrado ? `<button class="ajuste" data-acob="${g}">¡Cobrar premio!</button>`
-    : S.album.sobres ? `<button class="ajuste" data-asob>Abrir sobre (${S.album.sobres})</button>` : `<p class="nota">Ganas sobres al subir de nivel y en los retos</p>`;
-  $('panel').innerHTML = `<div class="caja albumV grandeV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('album', 'Mi álbum')}${arteV('album')}
-    <div class="aTabs">${tabs}</div>
-    <div class="aCab"><b>${G.nombre}</b><div class="aBarra"><i style="width:${Math.round(n / G.cromos.length * 100)}%"></i><span>${n}/${G.cromos.length}</span></div><div class="aPremio${cobrado ? ' hecho' : ''}">${cobrado ? icono('tarea_lista') : premio}</div></div>
-    <div class="aCromos n${G.cromos.length}">${cromos}</div>${boton}</div>`;
+// ---------- La ventana ----------
+// temaAlbum: null = la colección entera (los 6 temas y el premio mayor); 0 a 5 = las 6 cartas de ese tema
+let temaAlbum = null;
+const premioCarta = p => `<span class="ctPremio">${picsPremio(p).map(([h, q]) => `<span>${h}<b>${q}</b></span>`).join('')}</span>`;
+const barraCartas = (n, de) => `<div class="barraR"><i style="width:${n / de * 100}%"></i><b>${n}/${de}</b></div>`;
+function abrirAlbum(k = temaAlbum) {
+  revisarCartas();
+  const t = temporadaDe(), T = t.T, A = S.album; temaAlbum = t.hay ? k : null;
+  if (t.hay && A.vista !== t.clave) { A.vista = t.clave; guardar(); }
+  const listos = t.hay ? listosAlbum(T) : [], reloj = `<span class="ctReloj">${icono('reloj_arena')}<b>${tiempoCorto((t.hay ? t.fin : t.ini) - Date.now())}</b></span>`;
+  const sobre = !A.sobres ? '<p class="nota">Ganas sobres al subir de nivel, en los retos y en los eventos</p>'
+    : t.hay ? `<button class="ajuste ctAbrir" data-asob>${sobreP()}<span>Abrir sobre</span><b>${A.sobres}</b></button>` : `<button class="ajuste ctAbrir" data-acam>${sobreP()}<span>Cambiar 1 por ${ALBUM.sobra}</span>${monedaT()}</button>`;
+  let dentro;
+  if (!t.hay) dentro = `<div class="ctViene"><div class="ctAbanico">${[0, 3, 5].map((x, i) => htmlCarta(cartasDe(T, T.temas[x])[i * 2], { clase: 'f' + i })).join('')}</div><p class="sub">Empieza en</p>${reloj}
+      <div class="ctGran">${pic('carta_cofre', '🎁', 'ctCofre')}<div><b>El premio mayor</b>${premioCarta(T.premio)}</div></div>
+      ${A.sobres ? `<p class="nota">Tienes ${A.sobres} ${A.sobres > 1 ? 'sobres' : 'sobre'}. Guarda hasta ${ALBUM.guarda} para empezar: los demás se cambian por monedas</p>` : ''}</div>${sobre}`;
+  else if (temaAlbum == null) {
+    const n = cuantasDe(todasCartas(T)), gran = listos.includes('gran'), ya = A.hechos.includes('gran');
+    dentro = `<button class="ctGran${gran ? ' lista' : ''}"${gran ? ' data-acob="gran"' : ' tabindex="-1"'}>${pic('carta_cofre', '🎁', 'ctCofre')}<div><b>${ya ? '¡Colección completa!' : gran ? '¡Tócalo, es tuyo!' : 'Reúne las 36 a tiempo'}</b>${ya ? icono('tarea_lista') : premioCarta(T.premio)}${barraCartas(n, 36)}</div></button>
+      <div class="ctTemas">${T.temas.map((x, i) => { const l = cartasDe(T, x), q = cuantasDe(l), cara = l.filter(c => tengoCarta(c.id)).pop();
+        return `<button class="ctTema${listos.includes(i) ? ' lista' : ''}${A.hechos.includes(x.id) ? ' ya' : ''}" data-ag="${i}" style="--ct:${x.tono};--k:${i}"><span class="ctMazo"><i class="ctDorso"></i><i class="ctDorso b"></i>${cara ? htmlCarta(cara) : '<i class="ctDorso c"></i>'}</span><b>${x.nombre}</b>${barraCartas(q, 6)}</button>`; }).join('')}</div>${sobre}`;
+  } else {
+    const x = T.temas[temaAlbum], l = cartasDe(T, x), n = cuantasDe(l), hecho = A.hechos.includes(x.id);
+    dentro = `<div class="ctNav"><button class="ctFl" data-ag="${(temaAlbum + 5) % 6}" title="Anterior">‹</button><b>${x.nombre}</b><button class="ctFl" data-ag="${(temaAlbum + 1) % 6}" title="Siguiente">›</button></div>
+      <div class="ctHoja" style="--ct:${x.tono}"><span class="ctAnillas">${pic('carta_anillas', '')}${pic('carta_anillas', '')}</span><div class="ctCartas">${l.map(c => htmlCarta(c, tengoCarta(c.id) ? { rep: A.c[c.id] } : { falta: true })).join('')}</div></div>
+      ${listos.includes(temaAlbum) ? `<button class="ajuste" data-acob="${temaAlbum}">¡Cobrar premio!</button>` : `<div class="ctMeta">${hecho ? `${icono('tarea_lista')}<b>¡Tema completo!</b>` : `${barraCartas(n, 6)}${premioCarta(x.premio)}`}</div>`}
+      <button class="ajuste ctTodo" data-ag="">Ver la colección</button>`;
+  }
+  $('panel').innerHTML = `<div class="caja albumV grandeV${temaAlbum == null ? '' : ' ctDeTema'}"><button class="cerrar" title="Cerrar">✕</button>${tituloV('album', T.nombre)}${t.hay ? reloj : ''}${dentro}</div>`;
   $('panel').classList.add('ver');
 }
-function cobrarAlbum(g, el) {
-  const G = ALBUM.grupos[g];
-  if (S.album.hechos.includes(G.id) || cuantosDe(G) < G.cromos.length) return;
-  S.album.hechos.push(G.id);
-  darPremio(G.premio); guardar(); SON.nivel();
-  const resto = premioVuela(G.premio, el.getBoundingClientRect());
-  if (resto) avisoPremio('¡Álbum completo!', G.premio, true);
-  chispas(-1, el.getBoundingClientRect());
-  abrirAlbum(g); dibujar();
+function cobrarAlbum(k, el) {
+  const t = temporadaDe(); if (!t.hay || !listosAlbum(t.T).includes(k)) return;
+  const r = el.getBoundingClientRect(), p = premioAlbum(t.T, k);
+  S.album.hechos.push(k === 'gran' ? k : t.T.temas[k].id);
+  darPremio(p); guardar(); SON.nivel(); if (p.feliz) SON.cofre();
+  const resto = premioVuela(p, r);
+  if (resto) avisoPremio(k === 'gran' ? '¡Colección completa!' : '¡Tema completo!', p, true);
+  chispas(-1, r);
+  abrirAlbum(k === 'gran' ? null : k); dibujar();
 }
 
 // ---------- Abrir un sobre (pantalla aparte, encima de todo) ----------
-// 1) la capa oscura y el sobre que cae y brilla, 2) el sobre se sacude y los cromos salen volando a su sitio dando la vuelta,
-// 3) «Toca para recoger», 4) los cromos vuelan al botón del álbum
+// 1) la capa oscura y el sobre que cae y brilla, 2) se sacude, la tirita se arranca y las cartas salen volando a su sitio dando la vuelta,
+// 3) «Toca para recoger», 4) las cartas vuelan al botón del álbum
 let sobreEnCurso = false;
 function abrirSobre(alTerminar) {
   if (sobreEnCurso || !S.album.sobres) return;
+  revisarCartas(); const t = temporadaDe(); if (!t.hay || !S.album.sobres) return abrirAlbum(null);
   sobreEnCurso = true;
   $('panel').classList.remove('ver');
-  const sale = sacarSobre();
+  const sale = sacarSobre(t.T);
   const capa = document.createElement('div');
   capa.id = 'sobreCapa';
-  capa.innerHTML = `<div class="sLuz"></div><div class="sobre">${estrellasSobre()}</div><div class="sCromos">${sale.map((s, i) =>
-    `<div class="sSitio p${i}">${htmlCromo(s.c, s.nuevo ? ' nuevo' : '')}${s.mon ? `<span class="sRep">+${s.mon} ${monedaT()}</span>` : ''}</div>`).join('')}</div><p class="sToca">Toca para recoger</p>`;
+  capa.innerHTML = `<div class="sLuz"></div><div class="sobre">${pic('carta_abierto', '', 'sAbre')}${pic('carta_tirita', '', 'sTira')}${pic('carta_sobre', '💌', 'sCierra')}</div><div class="sCromos">${sale.map((s, i) =>
+    `<div class="sSitio p${i}"><div class="sGira">${htmlCarta(s.c, { clase: s.nuevo ? 'nuevo' : '' })}<i class="ctDorso"></i></div>${s.mon ? `<span class="sRep">+${s.mon} ${monedaT()}</span>` : ''}</div>`).join('')}</div><p class="sToca">Toca para recoger</p>`;
   $('app').appendChild(capa);
   const sobre = capa.querySelector('.sobre'), sitios = [...capa.querySelectorAll('.sSitio')];
   SON.cofre();
@@ -100,20 +134,18 @@ function abrirSobre(alTerminar) {
     sobre.classList.add('abierto'); vibrar(30);
     const r0 = sobre.getBoundingClientRect();
     sitios.forEach((s, i) => {
-      const cr = s.querySelector('.cromo'), r1 = s.getBoundingClientRect();
+      const cr = s.querySelector('.sGira'), r1 = s.getBoundingClientRect();
       const dx = (r0.left + r0.width / 2 - (r1.left + r1.width / 2)) / ESC, dy = (r0.top + r0.height * .3 - (r1.top + r1.height / 2)) / ESC;
       // Vuela desde el sobre girando, se voltea (de atrás a la cara) y rebota en su sitio
       s.animate([{ transform: `translate(${dx}px,${dy}px) scale(.3) rotate(${i % 2 ? 25 : -25}deg)`, opacity: 0 },
         { opacity: 1, offset: .2 }, { transform: 'translate(0,0) scale(1.08) rotate(0)', offset: .8 }, { transform: 'none', opacity: 1 }],
         { duration: 620, delay: i * 170, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'both' });
-      cr.animate([{ transform: 'rotateY(180deg)', filter: 'brightness(2.2)' }, { transform: 'rotateY(180deg)', filter: 'brightness(2.2)', offset: .45 },
-        { transform: 'rotateY(0)', filter: 'brightness(1.3)', offset: .85 }, { transform: 'none', filter: 'none' }],
-        { duration: 780, delay: i * 170, easing: 'ease-out', fill: 'both' });
-      setTimeout(() => { SON.brota(i); cr.classList.add('brilla'); }, 520 + i * 170);
+      cr.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .45 }, { transform: 'rotateY(0)' }], { duration: 780, delay: i * 170, easing: 'ease-out', fill: 'both' });
+      setTimeout(() => { SON.brota(i); cr.classList.add('brilla'); if (sale[i].c.est > 3) { const q = s.getBoundingClientRect(); chispasP(q.left + q.width / 2, q.top + q.height / 2, 9, '', '✨', 70); } }, 520 + i * 170);
     });
     setTimeout(() => capa.classList.add('listo'), 620 + sitios.length * 170);
   }, 1000);
-  // Recoger: cada cromo vuela al botón del álbum, uno tras otro
+  // Recoger: cada carta vuela al botón del álbum, uno tras otro
   capa.addEventListener('click', () => {
     if (!capa.classList.contains('listo') || capa.classList.contains('va')) return;
     capa.classList.add('va');
@@ -134,25 +166,23 @@ function abrirSobre(alTerminar) {
     }, 560 + sitios.length * 110);
   });
 }
-// Las 3 estrellitas del sobre (dibujadas con CSS)
-const estrellasSobre = () => '<i class="sEst a"></i><i class="sEst b"></i><i class="sEst c"></i><i class="sBrillo"></i>';
-
-// El botón redondo (va en #retosFila): cuántos sobres hay; «!» si hay un álbum lleno sin cobrar
+// El botón redondo (arriba a la derecha en la cafetería): cuántos sobres hay; «!» si hay algo que cobrar o empezó otra colección
 function pintarAlbum() {
   const b = $('albumBtn'); if (!b) return;
   b.hidden = !albumAbierto();
   if (b.hidden) return;
-  const n = S.album.sobres, lleno = ALBUM.grupos.some(g => cuantosDe(g) === g.cromos.length && !S.album.hechos.includes(g.id));
-  b.classList.toggle('alerta', n > 0 || lleno);
-  poner('albumBtnT', n ? `${n} ${n === 1 ? 'sobre' : 'sobres'}` : `${todosCromos().filter(c => tengoCromo(c.id)).length}/${todosCromos().length}`);
+  const n = S.album.sobres, t = temporadaDe(), puesta = t.hay && S.album.t === t.clave;
+  b.classList.toggle('alerta', t.hay && (n > 0 || S.album.vista !== t.clave || puesta && listosAlbum(t.T).length > 0));
+  poner('albumBtnT', n ? `${n} ${n === 1 ? 'sobre' : 'sobres'}` : puesta ? `${cuantasDe(todasCartas(t.T))}/36` : 'Cartas');
 }
 
 $('panel').addEventListener('click', e => {
-  const t = e.target.closest('[data-ag],[data-asob],[data-acob]'); if (!t) return;
-  if (t.dataset.ag != null) { SON.toc(); abrirAlbum(+t.dataset.ag); }
+  const t = e.target.closest('[data-ag],[data-asob],[data-acob],[data-acam]'); if (!t) return;
+  if (t.dataset.ag != null) { SON.toc(); abrirAlbum(t.dataset.ag === '' ? null : +t.dataset.ag); }
   else if (t.dataset.asob != null) abrirSobre(() => abrirAlbum());
-  else cobrarAlbum(+t.dataset.acob, t);
+  else if (t.dataset.acam != null) cambiarSobre(t);
+  else cobrarAlbum(t.dataset.acob === 'gran' ? 'gran' : +t.dataset.acob, t);
 });
 
-// Un sobre chiquito (para los premios): azul con una estrella
-const sobreP = () => '<span class="pic sobreP"><i></i></span>';
+// Un sobre chiquito (para los premios)
+const sobreP = () => pic('carta_sobre', '💌', 'sobreP');

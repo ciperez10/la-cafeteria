@@ -2,8 +2,9 @@
 // Todo lo que el juego dibuja: objetos, generadores, especiales, clientes, ventanas, las personas de la cafetería (cuerpo_*), la grama, el mar y la arena del mundo, lo del mundo de playa (m3d_palmera…),
 // los fondos de css/ y lo que ya está en pantalla
 function archivosDelJuego() {
+  const ev = (eventoAhora() || {}).ev, dibujosEvento = { cava: /^cava_/, arma: /^(arma|arreglo)_/ }[ev?.id] || new RegExp(`^fe_${ev?.id}_`);   // v3.87: los de un evento, solo mientras está (si no, se piden al abrirlo)
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|nani_|cartel_|arte_|tamagotchi$|hi_|ev_|tarjeta_ev_|recuerdo_|icono_|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|farolito|letrero_e\d)_)/.test(id) && !NANI_DE_ANTES.test(id)), ...OBRA.fotosPuestas(),
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|nani_|cartel_|arte_|tamagotchi$|hi_|ev_|tarjeta_ev_|amigo|detalle_|rincon_|mo_|recuerdo_|icono_|camina_|hora_|cava_|fe_|arma_|arreglo_|carta_[a-z]+$|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|hora|lugar|farolito|letrero_e\d)_)/.test(id) && !NANI_DE_ANTES.test(id) && (!/^(cava|fe|arma|arreglo)_/.test(id) || dibujosEvento.test(id))), ...OBRA.fotosPuestas(), ...todasCartas(temporadaDe().T).map(c => 'carta_' + c.id),
     'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
   const css = [];
   for (const h of document.styleSheets) {
@@ -27,6 +28,7 @@ function esLuego(u) {
   return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
     || !S.mascota && /^(perro|nani|croquetas)_/.test(id) || /^nani_(sentada|triste|dormida)_(?!barro)/.test(id) && !ropaNani().some(r => id.endsWith('_' + r)) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
     || /^hi_/.test(id) && !(S.tuto >= 0 && /^hi_(guagua|casita|llave|postal|llegada)(_gente)?$/.test(id))   // la historia: solo el principio, si la partida es nueva
+    || /^(rincon|mo|detalle|amigo|carta|camina|hora|cava|fe|arma|arreglo)_/.test(id)   // la gente de la bahía y las cartas: llegan con el juego ya abierto
     || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso|letrero_e)/.test(id) && nv <= SUCESOS.desde && !id.startsWith('m3d_letrero_e' + vivo().estrellas);
 }
 // Los que ya tiene guardados este aparato (la copia de sw.js)
@@ -130,6 +132,8 @@ setInterval(() => {
   if (!$('carga') && !arr && !cambiando && !$('app').classList.contains('obra') && S.racha && S.racha.dia !== claveDia()) revisarRacha();   // pasó la medianoche jugando (v3.61)
   vidaHistoria();   // el cuento que sale al cumplir una misión (js/historia.js)
   if (S.xp >= xpNecesaria() && nadaAbierto()) sumarXP(0);   // v3.78: los niveles altos piden menos: quien ya tenía de sobra sube aquí
+  if (!$('carga')) revisarCartas();   // empezó o se acabó una colección de cartas (js/album.js)
+  pagarConcurso();   // los regalos del concurso de la semana pasada (js/retos.js)
   ofrecerEvento(); presentaEncargo(); ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
   vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
   vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)

@@ -13,7 +13,7 @@ function mostrarPremio() {
   const casilla = (h, q, k) => `<div class="nvPremio" style="--k:${k}">${h}<b>${q}</b></div>`;
   const premios = [casilla(pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL * n, 0), casilla(pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL * n, 1),
     ...[...cuenta.values()].map((x, k) => casilla(picDe(x.o), '×' + x.n, k + 2))];
-  // v3.46: sobres de cromos (uno por nivel desde ALBUM.desde); vuelan al álbum, no a la caja de regalos
+  // v3.46: sobres de cartas (uno por nivel desde ALBUM.desde); vuelan al álbum, no a la caja de regalos
   const sobres = niveles.filter(nv => nv >= ALBUM.desde).length * ALBUM.porNivel;
   if (sobres) premios.push(casilla(sobreP(), '×' + sobres, premios.length).replace('nvPremio', 'nvPremio nvSobre'));
   // Confeti que cae cuando llega la estrella (v3.22)

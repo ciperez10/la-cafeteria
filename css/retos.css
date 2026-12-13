@@ -60,3 +60,6 @@ html.tableta #concursoBtn{width:64px;height:64px}
 #panel .concursoV .nvPremio b{position:absolute;left:0;right:0;bottom:4px;font-size:16px;font-weight:700;color:#12474a}
 
 #panel .ajuste.gris{background:var(--g-verde);box-shadow:0 4px 0 var(--verdeS)}
+/* Lo que se gana el lunes (v3.85): regalos para los amigos, según el lugar */
+#panel .cGana{display:flex;justify-content:center;gap:12px;margin-top:8px;padding:5px 6px;border-radius:14px;background:#efe6ff;color:var(--morado2);font-size:13.5px;font-weight:700}
+#panel .cGana span{display:flex;align-items:center;gap:2px;white-space:nowrap}#panel .cGana .pic{width:22px;height:22px;font-size:18px}

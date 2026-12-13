@@ -122,7 +122,7 @@ function moverFilas(antes, cobrada) {
   });
 }
 // Dibujo de cada tipo de reto
-const picReto = t => t === 'dias' ? icono('llamita') : t === 'sobres' ? sobreP() : t === 'cromos' ? pic('icono_libro', '📖') : t === 'resenas' ? pic('icono_carita', '😊') : t === 'tareas' ? icono('tarea_lista')
+const picReto = t => t === 'dias' ? icono('llamita') : t === 'sobres' ? sobreP() : t === 'cromos' ? pic('carta_dorso', '🃏') : t === 'resenas' ? pic('icono_carita', '😊') : t === 'tareas' ? icono('tarea_lista')
   : t === 'caritas' ? xpIco() : pic(...METAS[t].pic);
 function cobrarReto(k, el) {
   const W = semanaActual(), d = diaVisto, [, , pts] = SEMANA_RETOS[d][k];
@@ -183,6 +183,14 @@ function tablaConcurso() {
   filas.push(yo); filas.sort((a, b) => b.pts - a.pts || b.nv - a.nv || (a.yo ? -1 : b.yo ? 1 : 0));
   return { filas, lugar: filas.indexOf(yo) + 1 };
 }
+// Al empezar la semana nueva: regalos para los amigos según cómo quedó la pasada (AMISTAD.semana). Solo con cuenta: sin ella no hay con quién competir. Lo llama el reloj de inicio.js
+const regalosLugar = n => AMISTAD.semana[n ? Math.min(n, AMISTAD.semana.length) - 1 : AMISTAD.semana.length - 1];
+function pagarConcurso() {
+  if (S.nivel < CONCURSO.desde || !conCuenta() || !nadaAbierto()) return;
+  const a = puntosSemana().antes; if (!a || a.ya || !a.pts) return;
+  a.ya = 1; const r = { det: varios(regalosLugar(a.lugar)) }; darPremio(r); guardar(); SON.nivel();
+  avisoPremio(a.lugar ? `¡Quedaste ${lugarTxt(a.lugar)} en el concurso!` : '¡Terminó el concurso!', r, false, 'Regalos para tus amigos');
+}
 const lugarTxt = n => `${n}.º`;
 const fotoRanking = f => pic(personaDe(f.foto).id, '🙂');
 function abrirConcurso() {
@@ -194,7 +202,7 @@ function abrirConcurso() {
   const nota = !NUBE_URL ? '' : !conCuenta() ? 'Entra con tu cuenta (Perfil › Ajustes) para salir en el ranking.' : !rankingNube ? 'Sin internet: no se ven las demás.' : arriba ? `Te faltan <b>${arriba.pts - P.t + 1}</b> puntos para pasar a ${String(arriba.nom).replace(/</g, '&lt;')}.` : P.t ? '¡Vas de primer lugar!' : 'La semana empieza de cero. ¡Sirve tu primer pedido!';
   $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('concurso', 'Concurso de cocina')}${arteV('concurso')}
     <div class="sub">Termina en ${tiempoCorto(periodo(7).fin - Date.now())}</div><div class="cDe">${de}</div>
-    <div class="cTabla">${filas}</div><div class="nota">${nota}</div></div>`;
+    <div class="cTabla">${filas}</div><div class="nota">${nota}</div>${hayAmigos() ? `<div class="cGana">${AMISTAD.semana.map((n, k, l) => `<span>${k < l.length - 1 ? lugarTxt(k + 1) : 'Los demás'} ${picDetalle(DETALLES[k % 4])}<b>×${n}</b></span>`).join('')}</div>` : ''}</div>`;
   $('panel').classList.add('ver');
 }
 // Partidas de antes (v3.45–3.48) con un premio del concurso viejo sin cobrar: se cobra una vez y listo
@@ -220,7 +228,7 @@ function cobrarConcurso(el) {
 // el Pase, Tesoros de la marea y la oferta. Los retos de la semana van en su tarjeta, solo al unir (#tarjSemana, la pinta dibujarFilaNivel()).
 function pintarRetos() {
   const f = $('retosFila'); if (!f) return;
-  pintarAlbum(); pintarPaquete();
+  pintarAlbum(); pintarPaquete(); pintarAmigosBtn();
   if (!f.dataset.listo) { f.dataset.listo = 1; $('concursoBtn').querySelector('.ico').innerHTML = icono('copa'); }
   // Concurso: tu lugar en el ranking
   const cb = $('concursoBtn'), cOk = S.nivel >= CONCURSO.desde;

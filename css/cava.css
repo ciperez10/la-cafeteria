@@ -1,0 +1,41 @@
+/* La Cafetería · «Huellas en la arena» (v3.87, js/cava.js). La escena mide --H; --c = lado de una casilla, --mar = cuánto mar se ve (los pone ajustarCava()) */
+#panel .cavaV{--H:clamp(330px,calc(100dvh - 250px),600px)}
+html.tableta #panel .cavaV{--H:640px}
+.cavaV .evEsc{background-repeat:no-repeat;background-color:#f3cf92}
+.cvReluz{position:absolute;top:calc(var(--mar)*.5);left:22%;width:26px;height:3px;border-radius:50%;background:#fffd;animation:cvReluz 2.9s ease-in-out infinite alternate}
+.cvReluz:nth-of-type(2){left:52%;top:calc(var(--mar)*.66);animation-delay:-1.2s}.cvReluz:nth-of-type(3){left:72%;top:calc(var(--mar)*.44);animation-delay:-2.1s}
+@keyframes cvReluz{0%{opacity:.1;transform:scaleX(.4)}100%{opacity:.9;transform:translateX(9px)}}
+.cvEspuma{position:absolute;left:-4%;right:-4%;top:calc(var(--mar) - 13px);height:17px;border-radius:50%;background:linear-gradient(#ffffff00,#fffffff0 55%,#ffffff70);animation:cvOla 3.6s ease-in-out infinite alternate}
+@keyframes cvOla{0%{transform:translateY(-5px) scaleY(.7)}100%{transform:translateY(5px)}}
+.cvPalma{position:absolute;left:-34px;top:calc(var(--mar) - 66px);width:92px;height:96px;transform-origin:40% 100%;animation:evFiesta 3.4s ease-in-out infinite alternate}.cvPalma .pic{width:100%;height:100%;font-size:70px}
+.cvLista{position:absolute;right:8px;top:8px;z-index:3;display:flex;gap:5px;padding:4px 8px;border-radius:16px;background:#fffdf6ee;box-shadow:0 2px 0 #0002}
+.cvLista>span{position:relative;width:40px;height:36px}.cvLista .pic{width:100%;height:100%;font-size:26px}.cvLista .pic img{width:100%;height:100%;object-fit:contain}
+.cvLista>span:not(.ya)>.pic{filter:brightness(.25) sepia(.6);opacity:.38}.cvLista .evYa{right:-5px;top:auto;bottom:-3px;width:17px;height:17px}#panel .cvLista .evYa .pic{width:17px;height:17px}
+.cvSitio{position:absolute;left:50%;top:var(--arriba);width:calc(var(--c)*var(--col));height:calc(var(--c)*var(--fil));margin-left:calc(var(--c)*var(--col)/-2)}
+.cvHoyos,.cvArena{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--col),var(--c));grid-auto-rows:var(--c)}
+.cvHoyos i{background:var(--ui-cava_hoyo) center/102% 102%}
+.cvTes{position:absolute;inset:0}.cvTes>span{position:absolute;left:calc(var(--c)*var(--x));top:calc(var(--c)*var(--y));width:calc(var(--c)*var(--w)*.9);height:calc(var(--c)*var(--h)*.9);translate:-50% -50%;rotate:var(--g)}
+.cvTes .pic{width:100%;height:100%;font-size:calc(var(--c)*.8)}.cvTes .pic img{width:100%;height:100%;object-fit:contain}
+#panel .cvArena button{padding:0;border:0;background:var(--ui-cava_arena) center/102% 102%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#panel .cvArena button.huella{background-image:var(--ui-cava_huella)}
+#panel .cvArena button.abierta{visibility:hidden}
+#panel .cvArena button:active{scale:.94}
+/* Nani (cava_nani: 4 × 2 cuadros): a y b, de pie y oliendo, se turnan; c es lo que hace al cavar (--p) */
+.cvNani{--nx:1;--ny:0;--p:2;--a:max(64px,calc(var(--c)*1.42));position:absolute;left:0;top:0;z-index:2;width:calc(var(--a)*.75);height:var(--a);margin:calc(var(--a)*-.93) 0 0 calc(var(--a)*-.375);transform:translate(calc(var(--c)*var(--nx)),calc(var(--c)*var(--ny)));transition:transform .2s cubic-bezier(.3,1.2,.5,1);pointer-events:none}
+.cvNani::before{content:'';position:absolute;left:14%;right:14%;bottom:2%;height:10%;border-radius:50%;background:radial-gradient(closest-side,#6b451a66,#6b451a00)}
+.cvNani i{position:absolute;inset:0;background:var(--ui-cava_nani) 0 0/400% 200%}
+.cvNani i.b{background-position:33.333% 0;animation:cvHuele 4.4s steps(1) infinite}.cvNani i.a{animation:cvHuele 4.4s steps(1) infinite reverse}
+@keyframes cvHuele{0%{opacity:0}55%{opacity:1}100%{opacity:1}}
+.cvNani i.c{opacity:0;background-position:calc(mod(var(--p),4)*33.333%) calc(round(down,var(--p)/4,1)*100%)}
+.cvNani.hace i.c{opacity:1}.cvNani.hace i.a,.cvNani.hace i.b{animation:none;opacity:0}
+.cvNani.pala i{display:none}.cvNani.pala i.c{display:block;opacity:1;background:var(--ui-cava_pala) center/contain no-repeat;inset:14%}
+.cvNani.pala.hace i.c{animation:cvPaleo .16s ease-in-out infinite alternate}@keyframes cvPaleo{to{transform:translateY(12%) rotate(-16deg)}}
+.cvSalpica{position:absolute;z-index:3;width:calc(var(--c)*1.5);aspect-ratio:190/171;background:var(--ui-cava_salpica) center/100% 100%;pointer-events:none}
+.cvPie{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:7px;height:50px;padding:0 12px 0 60px;border-radius:17px;background:#fffdf6f2;box-shadow:0 2px 0 #0002}
+.cvBolsa{position:absolute;left:2px;bottom:2px;width:56px;height:56px}.cvBolsa .pic{width:100%;height:100%;font-size:42px}
+.cvPalas{display:flex;align-items:center;gap:3px;font-size:23px;color:#5a2e17}.cvPalas .pic{width:27px;height:30px;font-size:22px}
+.cvPie p{flex:1 1 0;margin:0;font-size:15px;line-height:1.15;font-weight:600;color:#7a4a28}
+.cavaV.sinPalas .cvPalas b{color:#d2452f}
+.cavaV.fin :is(.cvSitio,.cvPie,.cvLista){display:none}.cavaV .evPie{margin-top:2px}
+@media (max-height:620px){#panel .cavaV{--H:calc(100dvh - 236px)}.cvPie{height:40px;bottom:5px;padding-left:50px}.cvBolsa{width:46px;height:46px}.cvPie p{font-size:13px}.cvPalas{font-size:19px}.cvPalas .pic{width:21px;height:24px}.cvLista>span{width:31px;height:28px}.cvPalma{scale:.75}}
+@media (prefers-reduced-motion:reduce){.cvReluz,.cvEspuma,.cvPalma,.cvNani i{animation:none!important}}

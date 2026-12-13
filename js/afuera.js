@@ -1,0 +1,202 @@
+// La Cafetería · lo de afuera (v3.85): el caminito de piedras de la calle a la puerta, la gente que pasa, lo que hay a cada hora, el clima y los lugares de la historia. Números en AFUERA (config.js).
+// js/cafeteria.js lo llama al pintar con «m», sus herramientas: { c, P, dMundo, foto, traer, quieto, calma }. Aquí se decide qué se ve; nada de esto da premios ni se guarda (solo cuánto va del caminito).
+// ---------- El caminito ----------
+// Por dónde va lo dice OBRA.camino() (casillas de la calle a la puerta: se busca solo cada vez que cambia la cafetería). S.vivo.camino = cuántos tramos puso (3 = terminado)
+const TRAMOS = 3, caminitoHecho = () => (vivo().camino || 0) >= TRAMOS;
+let cayendo = null;   // las piedras que están cayendo: { de, a: lugares del camino, t0, sonó }
+const piedrasDe = (n, tramos) => Math.ceil(n * Math.min(TRAMOS, tramos) / TRAMOS);
+function pintaCaminito(m, ahora, quietas) {   // quietas: las que ya están en el piso (van en la capa del suelo); si no, las que caen y el dibujo de por dónde va
+  const cs = OBRA.camino(), hay = piedrasDe(cs.length, vivo().camino || 0), { c, P } = m;
+  if (quietas) {
+    cs.forEach(([u, v, piso], k) => { if (k < hay && !piso && !(cayendo && k >= cayendo.de && k < cayendo.a)) m.dMundo('laja', 'abc'[(u * 5 + v * 3) % 3], 0, u + .5, v + .5); });
+    if (hay < cs.length && S.nivel) {   // por dónde va a ir: piedritas marcadas con tiza
+      c.save(); c.setLineDash([4, 4]); c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,255,255,.85)'; c.fillStyle = 'rgba(255,246,220,.28)';
+      cs.forEach(([u, v, piso], k) => { if (k < hay || piso) return; const [x, y] = P(u + .5, v + .5); c.beginPath(); c.ellipse(x, y, 21, 10.5, 0, 0, 2 * Math.PI); c.fill(); c.stroke(); });
+      c.restore();
+    }
+    return;
+  }
+  if (!cayendo) return;
+  const DUR = 300, PASO = 170; let sigue = false;
+  for (let k = cayendo.de; k < cayendo.a; k++) {
+    const [u, v, piso] = cs[k] || []; if (u == null || piso) continue;
+    const x = (ahora - cayendo.t0 - (k - cayendo.de) * PASO) / DUR; if (x < 0) { sigue = true; continue; }
+    if (x < 1.5) sigue = true;
+    const h = x < 1 ? 2.1 * (1 - x * x) : .12 * Math.sin(Math.min(1, (x - 1) * 2) * Math.PI);
+    if (x >= 1 && !cayendo.oidas.has(k)) { cayendo.oidas.add(k); SON.piedra(); const [a, b] = OBRA.aPantalla(u + .5, v + .5, 0), r = $('cafe').getBoundingClientRect(); chispasP(r.left + a * ESC, r.top + b * ESC, 5, 'miga', '', 30); }
+    c.save(); c.globalAlpha *= Math.min(1, x * 3 + .2); m.dMundo('laja', 'abc'[(u * 5 + v * 3) % 3], 0, u + .5, v + .5, Math.max(0, h)); c.restore();
+  }
+  if (!sigue) { cayendo = null; OBRA.pedir(); }
+}
+function ponerPiedras(rect) {
+  const V = vivo(), cs = OBRA.camino(), de = piedrasDe(cs.length, V.camino || 0); if (caminitoHecho() || cayendo) return;
+  let a = de; while (a === de && V.camino !== TRAMOS) { V.camino = (V.camino || 0) + 1; a = piedrasDe(cs.length, V.camino); }   // con un camino cortico, cada toque pone al menos una
+  SON.toc(); if (!pocoMovimiento.matches) cayendo = { de, a, t0: Date.now(), oidas: new Set() };
+  guardar(); OBRA.pedir();
+  if (caminitoHecho()) setTimeout(() => { SON.nivel(); const [x, y] = centro(rect); chispasP(x, y, 9, 'brillo', '✨', 70); aviso('¡Quedó el caminito!<br>Ya pueden llegar hasta tu puerta'); paseo.length = 0; proximoPaseo = Date.now() + 900; estrena = true; }, 500 + (a - de) * 170);
+}
+// ---------- La gente que pasa ----------
+// Cada quien en paseo: { id, tipo, ruta: [[u, v]…], largo, t0 (0 = espera su dibujo), para: dónde se detiene a saludar, dice }
+const ACERA = 24.85, ENFRENTE = 29.4, paseo = []; let proximoPaseo = 0, estrena = false;
+const idPaseo = id => id === 'jugadora' ? 'majo' : id;
+function nuevoPaseo(ocupados, ahora) {
+  const cs = OBRA.camino(), quienes = ELENCO.map(idPaseo).filter(id => !ocupados.has(id) && !paseo.some(p => p.id === id) && DIBUJOS['camina_' + id] !== undefined); if (!quienes.length) return;
+  const llega = caminitoHecho() && cs.length, r = Math.random(), id = quienes[azar(0, quienes.length - 1)], lado = Math.random() < .5 ? 1 : -1, pu = cs.length ? cs[0][0] + .5 : 12.5;
+  const tipo = estrena ? 'entra' : !llega ? (r < .6 ? 'pasa' : 'saluda') : r < .36 ? 'pasa' : r < .6 ? 'entra' : r < .78 ? 'sale' : 'saluda';
+  estrena = false;
+  const dentro = cs.map(([u, v]) => [u + .5, v + .5]), lejos = [pu - lado * AFUERA.gente.lejos, ACERA], otro = [pu + lado * AFUERA.gente.lejos, ACERA];
+  let ruta = tipo === 'entra' ? [lejos, [pu, ACERA], ...dentro] : tipo === 'sale' ? [...dentro.reverse(), [pu, ACERA], otro] : [lejos, otro];
+  if (tipo === 'pasa' && Math.random() < .5) ruta = ruta.map(([u]) => [u, ENFRENTE]);
+  if (tipo === 'entra' || tipo === 'sale') { const p = OBRA.puerta(); if (p) tipo === 'entra' ? ruta.push(p) : ruta.unshift(p); }
+  let largo = 0; ruta.forEach((q, i) => { if (i) largo += Math.hypot(q[0] - ruta[i - 1][0], q[1] - ruta[i - 1][1]); });
+  paseo.push({ id, tipo, ruta, largo, t0: 0, para: tipo === 'saluda' ? AFUERA.gente.lejos - 1.2 : -1, dice: tipo === 'saluda' ? AFUERA.gente.saludos[azar(0, AFUERA.gente.saludos.length - 1)].replace('{majo}', nombreH('majo')) : '' });
+}
+const PARADA = 2600;
+function dondeVa(p, ahora) {   // { u, v, du, dv, s (metros andados), quieta, al }
+  const V = AFUERA.gente.paso; let s = (ahora - p.t0) / 1000 * V, quieta = false;
+  if (p.para >= 0 && s > p.para) { const x = (s - p.para) / V * 1000; if (x < PARADA) { s = p.para; quieta = true; } else s -= PARADA / 1000 * V; }
+  if (s >= p.largo) return null;
+  let r = s; for (let i = 1; i < p.ruta.length; i++) {
+    const [a, b] = p.ruta[i - 1], [e, f] = p.ruta[i], l = Math.hypot(e - a, f - b);
+    if (r <= l) return { u: a + (e - a) * r / l, v: b + (f - b) * r / l, du: e - a, dv: f - b, s, quieta, al: Math.min(1, s / .5, (p.largo - s) / .5) };
+    r -= l;
+  }
+  return null;
+}
+// Una persona de una hoja de dibujos: hoja (id), su cuadro [x, y, ancho, alto] en px, alto (m de mundo que mide el cuadro en px del mundo) y dónde tiene los pies (0 a 1)
+function pintaGente(m, hoja, [sx, sy, sw, sh], u, v, alto, pies, espejo, salto = 0) {
+  const im = m.foto(hoja); if (!im) return;
+  const { c, P } = m, [x, y] = P(u, v), w = alto * sw / sh;
+  c.beginPath(); c.ellipse(x, y, w * .27 * (1 - salto * .02), w * .1, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(40,40,20,.2)'; c.fill();
+  c.save(); c.translate(x, y - salto); if (espejo) c.scale(-1, 1); c.drawImage(im, sx, sy, sw, sh, -w / 2, -alto * pies, w, alto); c.restore();
+}
+const ALTO_PASO = 76;   // px del mundo que mide el cuadro entero (los ojos, a la altura de todos)
+function gentePasando(m, ahora, esta, ag, lista) {
+  if (m.quieto || $('carga') || !ag) { if (!ag) paseo.length = 0; return; }
+  const ocupados = new Set([...esta.caras.map(q => idPaseo(q.id)), idPaseo(encargado()), quienHora()]);
+  if (!proximoPaseo) proximoPaseo = ahora + 1500;
+  if (ahora > proximoPaseo && paseo.length < AFUERA.gente.max) { nuevoPaseo(ocupados, ahora); const [a, b] = AFUERA.gente.cada; proximoPaseo = ahora + (a + Math.random() * (b - a)) * 1000; }
+  for (let i = paseo.length - 1; i >= 0; i--) {
+    const p = paseo[i]; if (!p.t0) { if (m.foto('camina_' + p.id)) p.t0 = ahora; else continue; }
+    const x = p.x = dondeVa(p, ahora); if (!x) { paseo.splice(i, 1); continue; }
+    const atras = x.dv < -.01 || (Math.abs(x.dv) <= .01 && x.du < 0), espejo = Math.abs(x.du) > Math.abs(x.dv), alto = ALTO_PASO;
+    const cuadro = x.quieta ? 1 : Math.floor(x.s / AFUERA.gente.zancada) % 4, fila = atras && !x.quieta ? 1 : 0, brinco = x.quieta ? Math.abs(Math.sin((ahora - p.t0) / 190)) * 2.2 : 0;
+    const [px, py] = m.P(x.u, x.v);
+    lista.push({ k: x.u + x.v + .01, o: 2, mundo: 1, f: () => { m.c.save(); m.c.globalAlpha *= ag * x.al; pintaGente(m, 'camina_' + p.id, [cuadro * 192, fila * 256, 192, 256], x.u, x.v, alto, .95, espejo && !(x.quieta && atras), brinco); m.c.restore(); },
+      g: { tipo: 'vivo', ref: 'paso:' + p.id, pol: [[px - 15, py - alto], [px + 15, py - alto], [px + 15, py + 4], [px - 15, py + 4]] } });
+  }
+}
+// ---------- Cada hora, algo distinto ----------
+// AFUERA.horas: coco frío en la mañana, un castillo de arena en la tarde (solo, sin nadie) y guitarra en la noche. Va en un pedazo de grama libre cerca de la puerta (OBRA.sitioLibre())
+let horaYa = null, hechoHora = 0, diceHora = '';
+const quienHora = () => horaYa ? idPaseo(horaYa.quien || '') : '';
+const GENTE_H = { coco: [0, 1, 0, 0], guitarra: [3, 4, 3, 4] };   // cuadros de hora_gente, de 3 en 3
+function loDeLaHora(m, ahora, esta, ag, lista) {
+  const h = m.hora, x = AFUERA.horas.find(q => h >= q.de && h < q.a), sitio = x && !$('carga') && S.nivel >= AFUERA.desde && OBRA.sitioLibre();
+  if (horaYa && x && horaYa.id !== x.id) hechoHora = 0;
+  horaYa = sitio ? { ...x, u: sitio[0], v: sitio[1] } : null; if (!horaYa || !ag) return;
+  const { u, v, id } = horaYa, pinta = f => () => { m.c.save(); m.c.globalAlpha *= ag; f(); m.c.restore(); }, t = m.quieto ? 0 : ahora / 1000;
+  const im = (q => [[q[0] - 34, q[1] - 70], [q[0] + 34, q[1] - 70], [q[0] + 34, q[1] + 18], [q[0] - 34, q[1] + 18]])(m.P(u, v));
+  lista.push({ k: u + v, o: 1, mundo: 1, f: pinta(() => m.dMundo('hora', id, 0, u, v)), g: { tipo: 'vivo', ref: 'hora', pol: im } });
+  // Si esa persona está adentro (esperando un pedido o atendiendo), el puesto se queda solo: nadie está en dos sitios
+  if (!horaYa.quien || encargado() === horaYa.quien || esta.caras.some(q => q.id === horaYa.quien)) { horaYa.solo = true; return; }
+  const saluda = ahora < hechoHora, [du, dv] = horaYa.lado, pu = u + du, pv = v + dv;
+  let k = GENTE_H[id][Math.floor(t / (id === 'guitarra' ? 1.6 : 3.4)) % 4], salto = 0;
+  if (saluda) { k = id === 'coco' ? 2 : 5; salto = id === 'guitarra' ? 0 : Math.abs(Math.sin(ahora / 170)) * 4; }
+  const alto = id === 'coco' ? 76 * 239 / 256 : 60;
+  lista.push({ k: pu + pv + .01, o: 2, mundo: 1, f: pinta(() => pintaGente(m, 'hora_gente', [k % 3 * 239, Math.floor(k / 3) * 239, 239, 239], pu, pv, alto, .945, false, salto)) });
+  if (id === 'guitarra') lista.push({ k: 90, o: 3, mundo: 1, f: pinta(() => {   // las notas suben y se pierden
+    const { c } = m, [x0, y0] = m.P(pu, pv, 1.25); c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let j = 0; j < 3; j++) { const z = ((t * .42 + j / 3) % 1), al = Math.sin(z * Math.PI); c.globalAlpha = ag * al; c.font = `700 ${11 + j * 2}px sans-serif`; c.fillStyle = ['#ffe08a', '#ffffff', '#ffc2d4'][j]; c.fillText(j % 2 ? '♫' : '♪', x0 + 10 + Math.sin(z * 6 + j) * 7 + j * 5, y0 - z * 38); }
+  }) });
+}
+// ---------- El clima ----------
+// Cada AFUERA.clima.cada horas puede caer una llovizna: después quedan charcos que se van secando y, de día, un arcoíris. Igual para todos (sale de la hora)
+let climaFijo = null;   // para las pruebas y ?clima=
+function climaDe(ahora, hora) {   // { llueve, charcos, arco }, de 0 a 1
+  if (climaFijo) return climaFijo;
+  const A = AFUERA.clima, M = 60e3, tramo = A.cada * 60 * M, n = Math.floor(ahora / tramo), r = azarFijo(n * 3 + 11); if (r > A.suerte || S.nivel < AFUERA.desde) return { llueve: 0, charcos: 0, arco: 0 };
+  const t = (ahora - n * tramo) / M - azarFijo(n * 3 + 12) * (A.cada * 60 - A.llueve - A.seca), rampa = (a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), L = A.llueve;
+  const de = hora > 6.3 && hora < 17.5;
+  return { llueve: rampa(0, .8) * (1 - rampa(L - 1, L)), charcos: rampa(.6, 3) * (1 - rampa(L + 4, L + A.seca)), arco: de ? rampa(L - 1.5, L) * (1 - rampa(L + A.arco - 1.5, L + A.arco)) : 0 };
+}
+const CHARCOS = [[8.6, 26.1, 1.2], [15.9, 27.9, 1.5], [21.6, 26, .95], [4.2, 28.1, 1.3], [10.9, 24.55, .5], [18.6, 24.6, .6], [26.5, 27.6, 1.4], [13.2, 30.9, .9]];
+function pintaMojado(m, ahora, k) {   // en el suelo, debajo de todo lo que tiene alto: los charcos y el arcoíris al fondo
+  const { c, P } = m, t = ahora / 1000;
+  if (k.charcos > .01) CHARCOS.forEach(([u, v, r], i) => {
+    const [x, y] = P(u, v), R = r * 30 * (.55 + .45 * k.charcos); c.save(); c.translate(x, y); c.scale(1, .42); c.globalAlpha *= Math.min(1, k.charcos * 1.4);
+    const g = c.createRadialGradient(-R * .25, -R * .35, R * .1, 0, 0, R); g.addColorStop(0, 'rgba(226,246,255,.8)'); g.addColorStop(.55, 'rgba(134,190,220,.62)'); g.addColorStop(1, 'rgba(70,110,140,.5)');
+    c.fillStyle = g; c.beginPath(); for (let a = 0; a <= 12; a++) { const q = a / 12 * 2 * Math.PI, rr = R * (1 + .13 * Math.sin(q * 3 + i * 2)); a ? c.lineTo(Math.cos(q) * rr, Math.sin(q) * rr) : c.moveTo(Math.cos(q) * rr, Math.sin(q) * rr); } c.closePath(); c.fill();
+    if (k.llueve > .05 && !m.quieto) for (let j = 0; j < 2; j++) { const z = (t * 1.3 + i * .37 + j * .5) % 1; c.strokeStyle = `rgba(255,255,255,${.7 * (1 - z) * k.llueve})`; c.lineWidth = 1.6; c.beginPath(); c.arc(Math.sin(i * 5 + j * 3) * R * .4, Math.cos(i * 3 + j) * R * .3, 2 + z * R * .4, 0, 2 * Math.PI); c.stroke(); }
+    c.restore();
+  });
+  if (k.arco > .01) {
+    const [x, y] = P(12.5, 19), R = 262;   // nace y muere en la grama, por detrás de la cafetería
+    c.save(); c.globalAlpha *= .42 * k.arco; c.lineWidth = 7.5;
+    ['#f2635f', '#f89b4b', '#fbdb5c', '#6fca78', '#55b4e8', '#8c7be0'].forEach((col, i) => {
+      const r = R - i * 7, g = c.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, col + '00'); g.addColorStop(.2, col); g.addColorStop(.8, col); g.addColorStop(1, col + '00');
+      c.strokeStyle = g; c.beginPath(); c.ellipse(x, y, r, r * .82, 0, Math.PI * 1.02, Math.PI * 1.98); c.stroke();
+    });
+    c.restore();
+  }
+}
+function pintaLluvia(m, ahora, k) {   // encima de todo, del tamaño de la pantalla (m.ancho × m.alto); adentro de los cuartos no llueve (lo recorta js/cafeteria.js)
+  if (k.llueve < .02) return;
+  const { c, ancho, alto } = m, t = m.quieto ? 3 : ahora / 1000; c.fillStyle = `rgba(70,95,125,${.13 * k.llueve})`; c.fillRect(0, 0, ancho, alto);
+  c.strokeStyle = `rgba(232,244,255,${.62 * k.llueve})`; c.lineWidth = 1.2; c.lineCap = 'round'; c.beginPath();
+  for (let i = 0, n = Math.round(ancho * alto / 2700); i < n; i++) {
+    const a = azarFijo(i + 1), b = azarFijo(i + 501), vel = 430 + a * 260, y = (b * alto + t * vel) % (alto + 40) - 20, x = ((a * 7919 + b * 331) % 1 * (ancho + 80) + azarFijo(i + Math.floor((b * alto + t * vel) / (alto + 40)) * 97) * ancho) % (ancho + 40) - y * .12, l = 9 + a * 7;
+    c.moveTo(x, y); c.lineTo(x - l * .16, y + l);
+  }
+  c.stroke();
+}
+// ---------- Los lugares de la historia ----------
+// El muelle, el barquito y el faro viejo de Elías, que se enciende cuando la historia llega a «Hoy sí»
+const FARO = [-5.5, -11, 6.65], MUELLE = [1, -8.6], BARQUITO = [4.4, -11.2];
+const faroEncendido = () => !!S.historia && S.historia.m >= MISIONES.length;
+function lugares(m, ahora, lista) {
+  const t = m.quieto ? 0 : ahora / 1000, pon = (color, u, v, f) => lista.push({ k: u + v, o: 1, mundo: 1, f: f || (() => m.dMundo('lugar', color, 0, u, v)) });
+  pon('faro', FARO[0], FARO[1]); pon('muelle', MUELLE[0], MUELLE[1]);
+  pon('barquito', BARQUITO[0], BARQUITO[1], () => {   // se mece: sube, baja y se ladea
+    const { c, P } = m, [x, y] = P(...BARQUITO); c.save(); c.globalAlpha *= .5; c.strokeStyle = '#fff'; c.lineWidth = 1.2; for (let j = 0; j < 2; j++) { const z = (t * .28 + j / 2) % 1; c.globalAlpha = .45 * (1 - z); c.beginPath(); c.ellipse(x, y + 4, 40 + z * 22, 17 + z * 9, 0, 0, 2 * Math.PI); c.stroke(); } c.restore();
+    c.save(); c.translate(x, y); c.rotate(Math.sin(t * .9) * .035); c.translate(-x, -y + Math.sin(t * 1.25) * 2.2); m.dMundo('lugar', 'barquito', 0, ...BARQUITO); c.restore();
+  });
+}
+function lucesAfuera() {   // de noche (js/cafeteria.js, fuentesDeLuz)
+  const r = [{ u: MUELLE[0] - .62, v: MUELLE[1] - 3.62, h: 1.62, R: 2.4, s: .85, col: '255,214,150' }];
+  if (faroEncendido()) r.push({ u: FARO[0] - 8.1, v: FARO[1] - 8.1, h: 0, R: 2.1, s: 1, col: '255,236,180' });   // corrido: así la luz cae arriba, en la lámpara
+  if (horaYa && horaYa.id === 'guitarra') r.push({ u: horaYa.u + .2, v: horaYa.v + .5, h: .4, R: 3, s: .95, col: '255,205,130' });
+  return r;
+}
+function pintaFaro(m, ahora, noche) {   // la lámpara prendida y, de noche, su luz que da la vuelta sobre el mar
+  if (!faroEncendido()) return;
+  const { c, P } = m, [x, y] = P(FARO[0], FARO[1], FARO[2]), a0 = m.quieto ? .6 : ahora / 1000 * .55; c.save(); c.globalCompositeOperation = 'lighter';
+  if (noche > 0) for (const d of [0, Math.PI]) {
+    const a = a0 + d, L = 26, p = (e, l) => P(FARO[0] + Math.cos(a + e) * l, FARO[1] + Math.sin(a + e) * l, FARO[2]), [fx, fy] = p(0, L), g = c.createLinearGradient(x, y, fx, fy);
+    g.addColorStop(0, `rgba(255,240,180,${.75 * noche})`); g.addColorStop(.5, `rgba(255,240,180,${.28 * noche})`); g.addColorStop(1, 'rgba(255,240,180,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x, y); c.lineTo(...p(-.1, L)); c.lineTo(...p(.1, L)); c.closePath(); c.fill();
+  }
+  const g = c.createRadialGradient(x, y, 1, x, y, 26); g.addColorStop(0, 'rgba(255,244,190,.95)'); g.addColorStop(1, 'rgba(255,230,150,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 26, 0, 2 * Math.PI); c.fill(); c.restore();
+}
+// ---------- Burbujas y toques (js/vivo.js) ----------
+function globosAfuera() {
+  const r = [], cs = OBRA.camino();
+  if (!caminitoHecho() && cs.length && !cayendo && S.tuto < 0 && (!S.consejos || S.tarea > 0)) { const [u, v] = cs[cs.length >> 1]; r.push({ k: 'camino', u: u + .5, v: v + .5, h: .35, cuello: -.2, html: `<span class="globo">${pic('icono_caminito', '🪨')}<i class="excl">!</i></span>`, cls: 'avisa camino' }); }
+  for (const p of paseo) if (p.x && p.x.quieta && p.dice) r.push({ k: 'paso:' + p.id, u: p.x.u, v: p.x.v, h: 1.82, cuello: 1.2, html: `<span class="globo"><b>${sinHtml(p.dice)}</b></span>`, cls: 'diceA' });
+  if (horaYa && !horaYa.solo && Date.now() < hechoHora) r.push({ k: 'hora', u: horaYa.u + horaYa.lado[0], v: horaYa.v + horaYa.lado[1], h: horaYa.id === 'coco' ? 1.82 : 1.45, cuello: 1, html: `<span class="globo"><b>${diceHora}</b></span>`, cls: 'diceA' });
+  return r;
+}
+function tocaAfuera(que, rect) {   // true = era de aquí
+  if (que === 'camino') { ponerPiedras(rect); return true; }
+  if (que === 'hora') {
+    if (!horaYa || horaYa.solo) { SON.toc(); return true; }
+    hechoHora = Date.now() + 2400; diceHora = horaYa.dice[azar(0, horaYa.dice.length - 1)];
+    if (horaYa.id === 'guitarra') [196, 247, 294, 392, 494, 587].forEach((f, k) => nota(f, { d: .9, tipo: 'triangle', vol: .07, ret: k * .07 })); else SON.brota(2);
+    OBRA.pedir(); return true;
+  }
+  if (que.startsWith('paso:')) {
+    const p = paseo.find(x => 'paso:' + x.id === que); if (!p || !p.x) return true;
+    SON.toc(); if (p.para < 0) { p.para = p.x.s; p.dice = AFUERA.gente.saludos[azar(0, AFUERA.gente.saludos.length - 1)].replace('{majo}', nombreH('majo')); }   // se detiene y saluda
+    return true;
+  }
+  return false;
+}

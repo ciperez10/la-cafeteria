@@ -55,9 +55,13 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <link rel="stylesheet" href="css/vivo.css">
 <link rel="stylesheet" href="css/eventos.css">
 <link rel="stylesheet" href="css/feria.css">
+<link rel="stylesheet" href="css/cava.css">
+<link rel="stylesheet" href="css/arma.css">
+<link rel="stylesheet" href="css/fechas.css">
 <link rel="stylesheet" href="css/guia.css">
 <link rel="stylesheet" href="css/historia.css">
 <link rel="stylesheet" href="css/llegada.css">
+<link rel="stylesheet" href="css/amigos.css">
 <link rel="stylesheet" href="css/inicio.css">
 <link rel="stylesheet" href="css/pantallas.css">
 </head>
@@ -83,7 +87,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
     <div id="filaNivel">
       <div class="grupo"><span id="felizChip" class="redondo" title="Hora feliz: cada pedido te da energía"><span class="ico">🎉</span><b id="felizT"></b></span></div>
       <!-- v3.49 (cafetería): paredes y álbum a la izquierda de la carita; en el tablero no se ven -->
-      <div class="grupo"><button id="paredesBtn" title="Paredes recortadas"></button><button id="albumBtn" class="retoB" title="Álbum de recuerdos" hidden><span class="libroA"></span><small id="albumBtnT"></small></button><button id="nivelBtn" class="redondo" title="Reseñas"><span class="ico" id="icoCarita"></span><b id="nivelXP"></b><i class="excl">!</i></button>
+      <div class="grupo"><button id="paredesBtn" title="Paredes recortadas"></button><button id="albumBtn" class="retoB" title="Cartas de la bahía" hidden><span class="libroA"></span><small id="albumBtnT"></small></button><button id="nivelBtn" class="redondo" title="Reseñas"><span class="ico" id="icoCarita"></span><b id="nivelXP"></b><i class="excl">!</i></button>
         <button id="turboBtn" title="Turbo de los generadores"></button></div>
     </div>
     <div id="filaClientes">
@@ -116,7 +120,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
   <div id="telon"></div>
   <div id="fantasma"></div>
   <!-- El concurso de cocina (v3.45, js/retos.js), debajo de la perrita; solo en la cafetería -->
-  <div id="retosFila"><button id="concursoBtn" class="retoB" title="Concurso de cocina" hidden><span class="ico"></span><small id="concursoBtnT"></small></button></div>
+  <div id="retosFila"><button id="concursoBtn" class="retoB" title="Concurso de cocina" hidden><span class="ico"></span><small id="concursoBtnT"></small></button><button id="amigosBtn" class="retoB" title="La gente de la bahía" hidden><span class="ico"></span></button></div>
   <div id="aviso"><i class="avRayos"></i><div class="avT"></div><i class="avFlor"></i><i class="avFlor otra"></i><i class="avPetalos"></i></div>
   <div id="globoCofre"></div>
   <div id="deshacer"></div>
@@ -165,10 +169,14 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <script src="js/nani_cuartos.js"></script>
 <script src="js/mascota.js"></script>
 <script src="js/vivo.js"></script>
+<script src="js/afuera.js"></script>
 <script src="js/eventos.js"></script>
 <script src="js/feria.js"></script>
+<script src="js/cava.js"></script>
+<script src="js/arma.js"></script>
 <script src="js/historia.js"></script>
 <script src="js/llegada.js"></script>
+<script src="js/amigos.js"></script>
 <script src="js/guia.js"></script>
 <script src="js/inicio.js"></script>
 </body>

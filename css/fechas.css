@@ -1,0 +1,42 @@
+/* La Cafetería · las fechas especiales (v3.87): San Valentín, Carnaval y el Día de las Madres. Usan los moldes de css/eventos.css; aquí va cómo vive cada escena (EVENTO.lista en config.js, `clase` y `vida`) */
+.feVida{position:absolute;inset:0;overflow:hidden;pointer-events:none}.feVida i{position:absolute}
+.ev_fecha .evCielo{z-index:1}
+.ev_fecha .evCosa .evCol{width:100%}.ev_fecha .evCol .pic{aspect-ratio:1;height:100%;max-width:100%}
+.ev_fecha .evCosa.falta .evCol .pic{opacity:.7;filter:saturate(.4) brightness(.85)}
+/* San Valentín: lo de arriba cuelga de la cuerda y se mece; abajo, la vela en el muelle, la mariposa y los pétalos */
+.ev_amor .evEsc{background-position:50% 100%;background-size:auto 100%}
+#panel .ev_amor .evCosa{height:37%}
+#panel .ev_amor .evCosa.c1{top:17%}#panel .ev_amor .evCosa.c2{top:19.5%}#panel .ev_amor .evCosa.c3{top:17%}#panel .ev_amor .evCosa.c4{top:54%}#panel .ev_amor .evCosa.c5{top:52.5%}#panel .ev_amor .evCosa.c6{top:54%}
+.ev_amor :is(.c1,.c2,.c3) .evCol{transform-origin:50% 0;animation:feMece 3.4s calc(var(--k)*-1.1s) ease-in-out infinite alternate}
+@keyframes feMece{0%{transform:rotate(-3.2deg)}100%{transform:rotate(3.2deg)}}
+.ev_amor .evCosa:not(.falta) .evCol::before{content:'';position:absolute;left:50%;top:50%;width:120%;aspect-ratio:1;margin:-60% 0 0 -60%;border-radius:50%;background:radial-gradient(closest-side,#ffb7a0b0,#ff8a7a40 50%,#ff8a7a00);animation:evLuz 2.6s calc(var(--k)*-.6s) ease-in-out infinite alternate}
+.ev_amor .evCol{position:relative}.ev_amor .evCol .pic{position:relative}
+.ev_amor .c5:not(.falta) .evCol .pic{animation:feAletea .5s ease-in-out infinite alternate}@keyframes feAletea{0%{transform:scaleX(1)}100%{transform:scaleX(.72)}}
+.ev_amor .c6:not(.falta) .evCol .pic{animation:evFlota 3.8s ease-in-out infinite alternate}
+.ev_amor .feVida i{left:calc(var(--n)*11%);top:-5%;width:13px;height:10px;border-radius:90% 10% 70% 30%;background:linear-gradient(#ff8f9c,#e2485c);animation:feCae 9s linear infinite}
+@keyframes feCae{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(22px,130px) rotate(120deg)}50%{transform:translate(-6px,270px) rotate(210deg)}75%{transform:translate(20px,400px) rotate(330deg)}100%{transform:translate(4px,620px) rotate(460deg)}}
+.feVida i:nth-child(1){--n:0;animation-delay:-1s}.feVida i:nth-child(2){--n:1.1;animation-delay:-4.3s}.feVida i:nth-child(3){--n:2.2;animation-delay:-7.1s}.feVida i:nth-child(4){--n:3.2;animation-delay:-2.4s}.feVida i:nth-child(5){--n:4.4;animation-delay:-5.6s}.feVida i:nth-child(6){--n:5.5;animation-delay:-8.2s}.feVida i:nth-child(7){--n:6.4;animation-delay:-3.2s}.feVida i:nth-child(8){--n:7.5;animation-delay:-6.5s}.feVida i:nth-child(9){--n:8.4;animation-delay:-.4s}
+.feVida i:nth-child(10){--n:.6;animation-delay:-5s}.feVida i:nth-child(11){--n:2.7;animation-delay:-1.7s}.feVida i:nth-child(12){--n:4.9;animation-delay:-7.7s}.feVida i:nth-child(13){--n:6.9;animation-delay:-.9s}.feVida i:nth-child(14){--n:8.8;animation-delay:-4.6s}
+/* Carnaval: la comparsa brinca en la tarima y arriba vuela lo de tirar */
+.ev_carnaval .evEsc{background-position:50% 100%;background-size:auto 100%}
+#panel .ev_carnaval .evCosa{height:40%}#panel .ev_carnaval :is(.c1,.c2,.c3){top:51%}#panel .ev_carnaval .c2{top:49.5%}#panel .ev_carnaval :is(.c4,.c5,.c6){top:7%}#panel .ev_carnaval .c5{top:4%}
+.ev_carnaval :is(.c1,.c2,.c3):not(.falta) .evCol .pic{transform-origin:50% 100%;animation:feBrinca .62s calc(var(--k)*-.2s) ease-in-out infinite alternate}
+@keyframes feBrinca{0%{transform:scale(1.05,.94) rotate(-3deg)}100%{transform:translateY(-9%) scale(.98,1.03) rotate(3deg)}}
+.ev_carnaval :is(.c4,.c5,.c6):not(.falta) .evCol .pic{animation:evFlota 2.8s calc(var(--k)*-.9s) ease-in-out infinite alternate}
+.ev_carnaval .feVida i{left:calc(var(--n)*11%);top:-4%;width:8px;height:12px;border-radius:2px;background:#ffcf3a;animation:feCae 7s linear infinite}
+.ev_carnaval .feVida i:nth-child(3n){background:#ff5fa8;width:9px;height:9px;border-radius:50%}.ev_carnaval .feVida i:nth-child(3n+1){background:#35c9c0}.ev_carnaval .feVida i:nth-child(4n){background:#9a66e8}
+/* Día de las Madres: cada ronda pone algo en la mesa; el sol entra por la ventana y el café humea */
+#panel .ev_madres{--H:clamp(176px,calc(100dvh - 432px),250px)}html.tableta #panel .ev_madres{--H:330px}
+.ev_madres .evEsc{background-position:50% 62%}.ev_madres .evSombra{display:none}
+.evFig.evMesa{left:0;right:0;top:0;bottom:0;width:auto;height:auto;margin:0;aspect-ratio:auto}.evMesa>div{position:absolute;inset:0}
+.mT{position:absolute;bottom:34%;left:50%;width:calc(var(--H)*.25);height:calc(var(--H)*.3);margin-left:calc(var(--H)*-.125);transform-origin:50% 100%}
+.evMesa .mT .pic{width:100%;height:100%;font-size:44px;animation:none}.mT .pic img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.mT:not(.ya) .pic{filter:brightness(.2);opacity:.26}
+.mT.t1{height:calc(var(--H)*.4);width:calc(var(--H)*.34);margin-left:calc(var(--H)*-.5);bottom:37%}.mT.t2{height:calc(var(--H)*.44);width:calc(var(--H)*.4);margin-left:calc(var(--H)*-.2);bottom:35%}
+.mT.t3{height:calc(var(--H)*.2);width:calc(var(--H)*.24);margin-left:calc(var(--H)*-.28);bottom:29%;z-index:1}.mT.t4{height:calc(var(--H)*.2);width:calc(var(--H)*.24);margin-left:calc(var(--H)*.14);bottom:29%;z-index:1}
+.mT.t5{margin-left:calc(var(--H)*.24);bottom:37%}.mT.t6{height:calc(var(--H)*.42);width:calc(var(--H)*.3);margin-left:calc(var(--H)*.4);bottom:44%}
+.mT.t6.ya .pic{transform-origin:50% 100%;animation:feMece 2.8s ease-in-out infinite alternate}
+.ev_madres .feVida i{left:34%;top:0;width:34%;height:100%;background:linear-gradient(190deg,#fff6cf66,#fff6cf00 70%);transform:skewX(-14deg);animation:arLuz 4.6s ease-in-out infinite alternate}
+.ev_madres .feVida i:nth-child(2){left:52%;width:16%;animation-delay:-2s}.ev_madres .feVida i:nth-child(3){left:26%;width:10%;animation-delay:-3.4s}
+@media (max-height:620px){#panel .ev_madres{--H:clamp(128px,calc(100dvh - 412px),176px)}}
+@media (prefers-reduced-motion:reduce){.feVida i{animation:none!important}.ev_amor .feVida,.ev_carnaval .feVida{display:none}.ev_fecha .evCol,.ev_fecha .evCol .pic,.ev_fecha .evCol::before,.mT .pic{animation:none!important}}

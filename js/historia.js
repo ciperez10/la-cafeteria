@@ -2,7 +2,7 @@
 // Los textos y las misiones están en HISTORIA (config.js). La historia es siempre la de Majo; quien juega es la persona cuya cara escogió y la ve desde su lado (v3.80).
 // S.cuento = qué versión de la historia sigue (HISTORIA.version). S.historia = { m: en qué misión va (-1 = falta ver el principio), n: lo que lleva de la de ahora, luego: 1 = dijo «Luego» } · se arma sola (no cambia el formato)
 // ---------- Misiones ----------
-const MISIONES = HISTORIA.capitulos.flatMap((c, k) => c.misiones.map((m, i) => ({ ...m, cap: k, i })));
+const MISIONES = HISTORIA.capitulos.flatMap((c, k) => c.misiones.map((m, i) => ({ ...m, cap: k, i, premio: k ? { ...m.premio, det: Object.keys(AMISTAD.regalos)[i % 4] } : m.premio })));   // desde el capítulo 2, también un regalo para un amigo
 const CUENTA_MISION = ['servir', 'unir', 'resenas', 'sobres', 'caja'];
 const hayHistoria = () => HISTORIA.activa && !!S && !!S.historia;
 // ---------- La fila (v3.85, el dueño: «historia y construir van en una sola fila, una a la vez») ----------
@@ -133,6 +133,7 @@ function cerrarCuento(luego) { cuento = null; return olaCuento(() => { $('cuento
 $('cuento').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b && b.classList.contains('cuSalta')) { SON.toc(); if (cuento && !cuento.ocupado) { cuento.k = cuento.filas.length; finCuento(); } return; }
+  if (b && b.dataset.cu === 'arma') { SON.toc(); return cierraArma(); }
   if (b && b.dataset.cu) { SON.toc(); return tocaCuento(b.dataset.cu, b); }
   if (!b && cuento && !cuento.acabo) sigueCuento();
 });
@@ -175,6 +176,7 @@ function tocaCuento(q, b) {
     return cerrarCuento(() => { for (const t in RECURSO) enCamino[t] -= p[t] || 0; premioVuela(p, r); dibujar(); });
   }
   if (q === 'tarea') return cerrarCuento(alCerrarT);
+  if (q === 'amigo') return cierraMomento(+b.dataset.nv);   // un momento con un amigo (js/amigos.js)
   if (q === 'volver') return cerrarCuento(() => abrirMisiones(+b.dataset.cap));
   if (q === 'empezar') return cerrarCuento(() => { vidaGuia(); });
   if (q === 'crear') return crearPersonaje();

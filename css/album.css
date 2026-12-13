@@ -1,100 +1,118 @@
-/* La Cafetería · Álbum de recuerdos (v3.47): cromos, ventana del álbum y la capa de abrir un sobre (diseño propio) */
-/* ---------- Un cromo ---------- */
-.cromo{position:relative;aspect-ratio:3/4;border-radius:10px;padding:5px 5px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
-  background:linear-gradient(#fffaf0,#f3e3c4);border:3px solid #e2b866;box-shadow:0 2px 0 #b58a3e,0 3px 6px #0003;transform-style:preserve-3d;backface-visibility:hidden}
-.cromo.e3{border-color:#5fc4e0;box-shadow:0 2px 0 #2f8fb0,0 3px 6px #0003}
-.cromo.e4{border-color:#b98ae8;box-shadow:0 2px 0 #7d52b5,0 3px 6px #0003;background:linear-gradient(#fdf6ff,#ead8fb)}
-.cromo.e5{border-color:#ffcf3a;box-shadow:0 2px 0 #c8890c,0 0 10px #ffd84f99,0 3px 6px #0003;background:linear-gradient(#fffbe6,#ffe8a0)}
-.cromo .cEst{position:absolute;top:-9px;left:0;right:0;text-align:center;font-size:12px;line-height:1;color:#ffc21a;letter-spacing:-1px;-webkit-text-stroke:1px #a8650a;paint-order:stroke fill;z-index:2}
-.cromo .cArte{flex:1;width:100%;border-radius:7px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff 0,#cdeef0 70%);display:flex;align-items:flex-end;justify-content:center}
-.cromo .cArte .pic{width:100%;height:100%}
-.cromo .cArte .pic img{object-fit:contain;object-position:50% 100%}
-.cromo .cNom{display:block;width:100%;padding:3px 0 4px;font-size:11px;line-height:1.05;text-align:center;color:#6b3f17;text-wrap:balance}
-.cromo[data-rep]::after{content:attr(data-rep);position:absolute;right:-6px;top:-6px;min-width:18px;padding:0 4px;height:18px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-weight:700;line-height:14px;text-align:center}
-.cromo.falta{border-style:dashed;border-color:#c9b48e;box-shadow:none;background:#efe3cc}
-.cromo.falta .cArte{background:#e3d4b8}
-.cromo.falta .cArte .pic{filter:brightness(0) opacity(.18)}
-.cromo.falta .cEst{filter:grayscale(1) opacity(.5)}
-.cromo.falta .cNom{color:#a8916b}
-/* Brillo que cruza los cromos de 4 y 5 estrellas (y los recién sacados) */
-.cromo.e4 .cArte,.cromo.e5 .cArte,.cromo.brilla .cArte{position:relative}
-.cromo.e4:not(.falta) .cArte::after,.cromo.e5:not(.falta) .cArte::after,.cromo.brilla .cArte::after{content:"";position:absolute;inset:0 auto 0 0;width:32%;pointer-events:none;
-  background:linear-gradient(105deg,transparent 18%,#ffffffb0 50%,transparent 82%);animation:pasaBrillo 3.2s ease-in-out infinite}
+/* La Cafetería · Cartas de la bahía (v3.85): una carta, la ventana de la colección, la capa de abrir un sobre y el botón (diseño propio) */
+/* ---------- Una carta ---------- */
+/* --cw = su ancho. El marco va de fondo y el dibujo en su hueco; las estrellas van debajo, nunca encima */
+.carta{--cw:92px;position:relative;width:var(--cw);text-align:center;isolation:isolate}
+.carta .ctCara{position:relative;width:100%;aspect-ratio:217/298;background:var(--ui-carta_marco) center/100% 100%}
+.carta.oro .ctCara{background-image:var(--ui-carta_oro)}
+.carta .ctArte{position:absolute;inset:6.5% 8% 6%;border-radius:7% / 5%;overflow:hidden;background:radial-gradient(circle at 50% 38%,#fffdf4 0 22%,color-mix(in srgb,var(--ct) 55%,#fff) 62%,var(--ct))}
+.carta .ctArte .pic{position:absolute;left:5%;top:4%;width:90%;height:71%;font-size:40px}
+.carta .ctArte .pic img{object-fit:contain}
+.carta .ctNom{position:absolute;left:8%;right:8%;bottom:6%;height:22%;display:grid;place-items:center;padding:0 3%;box-sizing:border-box;border-radius:0 0 8% 8%/0 0 22% 22%;background:#fffaf0;color:var(--tinta2);font-size:calc(var(--cw)*.122);line-height:.98;text-wrap:balance}
+.carta .ctPie{display:flex;justify-content:center;align-items:center;gap:4px;height:calc(var(--cw)*.17);margin-top:1px}
+.carta .ctEst{display:flex}.carta .ctEst .pic{width:calc(var(--cw)*.155);height:calc(var(--cw)*.155);margin:0 -.5px;font-size:10px}
+.carta .ctPie small{font-size:calc(var(--cw)*.14);font-weight:700;line-height:1;color:var(--tinta2)}
+.carta.falta .ctCara{opacity:.82}
+.carta.falta .ctArte{background:#e8dcc2}.carta.falta .ctArte .pic{filter:brightness(0) opacity(.17)}
+.carta.falta .ctNom{background:#f5ecd9;color:#b09a74;font-size:calc(var(--cw)*.2)}
+.carta.falta .ctEst{opacity:.45}
+/* El brillo que cruza las doradas y las recién sacadas */
+.carta.oro:not(.falta) .ctArte::after,.brilla .ctArte::after{content:"";position:absolute;inset:0 auto 0 0;width:32%;pointer-events:none;background:linear-gradient(105deg,transparent 18%,#ffffffb0 50%,transparent 82%);animation:pasaBrillo 3.6s ease-in-out infinite}
+.ctDorso{display:block;background:var(--ui-carta_dorso) center/100% 100%;aspect-ratio:217/298}
 
-/* ---------- Ventana del álbum ---------- */
+/* ---------- La ventana ---------- */
 #panel .albumV{text-align:center}
-#panel .albumV .aTabs{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
-#panel .albumV .aTab{position:relative;width:58px;padding:3px 0 2px;border-radius:12px;border:2px solid #e2c48d;background:#fff6e2;font-family:inherit;cursor:pointer}
-#panel .albumV .aTab.on{background:#ffd55a;border-color:#c8900e;box-shadow:0 2px 0 #a8720a}
-#panel .albumV .aTab .pic{width:34px;height:34px;margin:0 auto;border-radius:50%;overflow:hidden;background:#cdeef0}
-#panel .albumV .aTab small{display:block;font-size:11px;font-weight:700;color:#6b3f17}
-#panel .albumV .aTab.alerta::after{content:"!";position:absolute;right:-5px;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--ui-globito) center/100% 100%;color:#fff;font-size:11px;font-weight:700;line-height:16px}
-#panel .albumV .aCab{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;margin:0 4px 10px;text-align:left}
-#panel .albumV .aCab>b{font-size:15px;color:#6b3f17}
-#panel .albumV .aBarra{grid-column:1;position:relative;height:16px;border-radius:8px;background:#e9d8b6;overflow:hidden;box-shadow:inset 0 1px 2px #0003}
-#panel .albumV .aBarra i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#8ee06a,#4cb43a);border-radius:8px;transition:width .5s}
-#panel .albumV .aBarra span{position:relative;display:block;text-align:center;font-size:11px;font-weight:700;color:#fff;-webkit-text-stroke:2px #0006;paint-order:stroke fill;line-height:16px}
-#panel .albumV .aPremio{grid-column:2;grid-row:1/3;display:flex;gap:3px;padding:4px 6px;border-radius:10px;background:#fff;border:2px solid #e2c48d}
-#panel .albumV .aPremio .aP{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:28px}   /* el número debajo, nunca encima (v3.61) */
-#panel .albumV .aPremio .aP .pic{width:25px;height:25px}
-#panel .albumV .aPremio .aP b{font-size:12px;line-height:1;color:#6b3f17}
-#panel .albumV .aPremio.hecho .pic{width:30px;height:30px}
-#panel .albumV .aCromos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:6px 6px 0;margin-bottom:10px}
-#panel .albumV .aCromos>.cromo:last-child:nth-child(3n+1){grid-column:2}   /* si el último queda solo en su fila (Nani, v3.64), va al medio */
-/* «La familia» con 12 (v3.73): 4 por fila, así sigue cabiendo en 3 filas */
-#panel .albumV .aCromos.n12{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}
-#panel .albumV .aCromos.n5{grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center}
-#panel .albumV .aCromos.n5 .cromo{width:100%}
-@media (max-height:700px){#panel .albumV .aCromos{gap:9px 8px;padding:4px 16px 0}#panel .albumV .aTab .pic{width:28px;height:28px}}
+#panel .ctReloj{display:inline-flex;align-items:center;gap:4px;margin:-2px 0 6px;padding:2px 12px 2px 6px;border-radius:14px;background:#fff;color:var(--tinta2);font-size:15px;line-height:1.2}
+#panel .ctReloj .pic{width:22px;height:22px;font-size:18px}
+/* El premio mayor: el cofre, lo que trae con su cantidad debajo y la barra de las 36 */
+#panel .ctGran{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 10px;padding:8px 10px;border:3px solid #fff;border-radius:20px;background:linear-gradient(#fff6d8,#ffe19a);box-shadow:0 3px 0 #d9a544;color:var(--tinta2);font:inherit;text-align:center;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+#panel .ctGran>div{flex:1 1 auto;min-width:0}#panel .ctGran>div>b{display:block;margin-bottom:3px;font-size:16px;line-height:1.1}
+#panel .ctGran .ctCofre{flex:0 0 auto;width:84px;height:84px;font-size:60px;transform-origin:50% 92%;animation:ctCofre 3.4s ease-in-out infinite}
+#panel .ctGran .barraR{--hR:20px;margin:5px 0 0}
+#panel .ctGran.lista .ctCofre{animation-duration:.9s}
+@keyframes ctCofre{0%,62%,100%{transform:none}70%{transform:rotate(-4deg) scale(1.03,.97)}78%{transform:rotate(4deg) translateY(-3px)}86%{transform:rotate(-2deg)}}
+#panel .ctPremio{display:flex;justify-content:center;gap:7px}
+#panel .ctPremio>span{display:flex;flex-direction:column;align-items:center;min-width:32px}
+#panel .ctPremio .pic{width:34px;height:34px;font-size:27px}#panel .ctPremio b{min-height:13px;font-size:13px;line-height:1;color:var(--tinta2)}
+/* Los 6 temas: cada uno con su mazo */
+#panel .ctTemas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 8px;margin-bottom:10px}
+#panel .ctTema{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:7px 5px 6px;border:2px solid #fff;border-radius:16px;background:linear-gradient(color-mix(in srgb,var(--ct) 38%,#fff),color-mix(in srgb,var(--ct) 62%,#fff));box-shadow:0 3px 0 color-mix(in srgb,var(--ct) 70%,#7a5526);color:var(--tinta2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#panel .ctTema:active{translate:0 2px}
+#panel .ctMazo{position:relative;width:68px;height:94px}
+#panel .ctMazo .ctDorso{position:absolute;left:7px;top:8px;width:54px;transform-origin:50% 100%;transform:rotate(-11deg)}
+#panel .ctMazo .ctDorso.b{transform:rotate(11deg)}#panel .ctMazo .ctDorso.c{transform:none;top:3px;left:4px;width:60px}
+#panel .ctMazo .carta{--cw:62px;position:absolute;left:3px;top:3px}#panel .ctMazo .ctPie,#panel .ctMazo .ctNom{display:none}#panel .ctMazo .ctArte .pic{height:92%}
+#panel .ctTema:hover .ctDorso:not(.c){transition:transform .25s}
+#panel .ctTema>b{display:grid;place-items:center;height:29px;margin:2px 0 3px;font-size:13px;line-height:1.05;text-wrap:balance}
+#panel .ctTema .barraR{--hR:14px;width:100%;margin:0}#panel .ctTema .barraR b{font-size:11px;line-height:14px}
+#panel .ctTema.ya .ctMazo::after,#panel .ctTema.lista::after{content:"!";position:absolute;right:-6px;top:-8px;width:24px;height:24px;background:var(--ui-globito) center/100% 100%;color:#fff;font-size:14px;font-weight:700;line-height:23px;text-align:center}
+#panel .ctTema.ya .ctMazo::after{content:"";right:-16px;top:-6px;width:26px;height:26px;background:var(--ui-icono_tarea_lista) center/contain no-repeat}
+#panel .ctTema.lista::after{animation:late .8s infinite alternate}
+#panel .ctTema.lista .ctMazo,#panel .ctGran.lista{animation:late 1s infinite alternate}
+#panel .ajuste.ctAbrir{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto}
+#panel .ctAbrir .pic{width:28px;height:34px;margin:-6px 0}#panel .ctAbrir b{min-width:24px;padding:0 6px;border-radius:12px;background:#fff;color:var(--tinta2);font-size:15px;line-height:24px}
+#panel .ctAbrir .enTexto{width:22px;height:22px;margin:0}
+/* Un tema abierto: la hoja con sus anillas y las 6 cartas */
+#panel .ctNav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px;color:var(--tinta2)}
+#panel .ctNav b{flex:1;font-size:18px;line-height:1.1}
+#panel .ctFl{flex:0 0 auto;width:44px;height:44px;border:2px solid #fff;border-radius:50%;background:var(--g-turq);box-shadow:0 3px 0 var(--turqS);color:#fff;font-family:inherit;font-size:34px;line-height:34px;font-weight:700;padding:0 0 4px;cursor:pointer}#panel .ctFl:active{translate:0 2px}
+#panel .ctHoja{position:relative;margin:0 0 10px 12px;padding:12px 8px 8px 26px;border-radius:8px 18px 18px 8px;background:linear-gradient(90deg,#00000014 0 14px,transparent 26px),color-mix(in srgb,var(--ct) 30%,#fffaf0);box-shadow:0 3px 0 color-mix(in srgb,var(--ct) 60%,#7a5526),inset 0 0 0 2px #ffffffb0}
+#panel .ctAnillas{position:absolute;left:-19px;top:6%;bottom:6%;width:38px;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+#panel .ctAnillas .pic{width:38px;height:52px}
+#panel .ctCartas{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-evenly;gap:8px 4px}
+#panel .ctDeTema .carta{--cw:83px}html.tableta #panel .ctDeTema .carta{--cw:112px}
+#panel .ctMeta{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;margin:0 4px 8px;color:var(--tinta2)}#panel .ctMeta .barraR{--hR:20px;flex:1 1 auto;margin:0}#panel .ctMeta>.pic{width:34px;height:34px}
+#panel .albumV .ajuste[data-acob]{background:var(--g-oro);box-shadow:0 4px 0 var(--oroS)}
+#panel .ctTodo{background:var(--g-turq);box-shadow:0 4px 0 var(--turqS)}
+/* Entre temporadas: la que viene, con tres cartas en abanico */
+#panel .ctAbanico{position:relative;height:196px;margin:0 auto 4px;width:270px}
+#panel .ctAbanico .carta{--cw:116px;position:absolute;left:77px;top:12px;transform-origin:50% 110%}
+#panel .ctAbanico .ctPie{display:none}#panel .ctAbanico .f0{transform:rotate(-17deg) translateX(-34px)}#panel .ctAbanico .f2{transform:rotate(17deg) translateX(34px)}#panel .ctAbanico .f1{z-index:1;animation:ctFlota 4s ease-in-out infinite}
+@keyframes ctFlota{50%{transform:translateY(-6px)}}
+#panel .ctViene .sub{margin:0}#panel .ctViene .nota{margin:0 6px 8px}
+@media (max-height:700px){
+  #panel .albumV .ctGran{padding:5px 8px;margin-bottom:7px}#panel .ctGran .ctCofre{width:56px;height:56px}#panel .ctGran .barraR{--hR:16px;margin-top:2px}#panel .ctGran .barraR b{font-size:12px;line-height:16px}#panel .ctGran>div>b{font-size:14px;margin:0}
+  #panel .ctPremio .pic{width:27px;height:27px}#panel .ctReloj{margin:-9px 0 3px;font-size:13px}#panel .ctReloj .pic{width:17px;height:17px}
+  #panel .ctTemas{gap:7px 6px;margin-bottom:8px}#panel .ctTema{padding:3px 4px 4px}#panel .ctMazo{height:60px}#panel .ctMazo .ctDorso{width:38px;left:15px}#panel .ctMazo .ctDorso.c,#panel .ctMazo .carta{left:13px;width:42px;--cw:42px}#panel .ctTema>b{font-size:12px;height:25px;margin:0 0 1px}#panel .albumV .ajuste{margin-bottom:0}
+  #panel .ctDeTema .carta{--cw:72px}#panel .ctHoja{padding:7px 8px 4px 26px;margin-bottom:4px}#panel .ctCartas{gap:3px 4px}#panel .ctNav{margin-bottom:4px}#panel .ctNav b{font-size:16px}#panel .ctMeta{min-height:38px;margin-bottom:4px}#panel .ctHoja~.ajuste[data-acob]{padding:5px 22px;font-size:17px;margin-top:0}
+  #panel .ctAbanico{height:150px}#panel .ctAbanico .carta{--cw:88px;left:91px}}
 
 /* ---------- Abrir un sobre ---------- */
 #sobreCapa{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at 50% 60%,#1d3b5acc,#071322ee);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
-  padding-bottom:calc(70px + env(safe-area-inset-bottom));cursor:pointer;-webkit-user-select:none;user-select:none;overflow:hidden}
+  padding-bottom:calc(64px + env(safe-area-inset-bottom));cursor:pointer;-webkit-user-select:none;user-select:none;overflow:hidden}
 #sobreCapa .sLuz{position:absolute;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));width:520px;height:520px;margin:0 0 -260px -260px;border-radius:50%;pointer-events:none;opacity:0;
   background:repeating-conic-gradient(from 0deg,#bfe8ff33 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 68%);mask:radial-gradient(circle,#000 0,transparent 68%)}
 #sobreCapa .sLuz.on{opacity:1;transition:opacity .4s;animation:sobreRayos 9s linear infinite}
 @keyframes sobreRayos{to{transform:rotate(360deg)}}
-/* El sobre: azul con brillo y tres estrellas, dibujado con CSS */
-#sobreCapa .sobre{position:relative;width:96px;height:118px;border-radius:12px 12px 16px 16px;background:linear-gradient(155deg,#7fd2ff,#2d7fe0 55%,#1d5cb8);
-  box-shadow:0 0 0 3px #bfe8ff,0 0 26px 8px #67c8ffaa,inset 0 -8px 0 #0002;z-index:1}
-#sobreCapa .sobre::before{content:"";position:absolute;left:-3px;right:-3px;top:-6px;height:16px;border-radius:6px;
-  background:repeating-linear-gradient(90deg,#a9dcff 0 6px,#7fc4f2 6px 12px);box-shadow:0 2px 0 #1d5cb855}
-#sobreCapa .sobre.abierto::before{animation:sobreRasga .3s ease-in forwards}
-@keyframes sobreRasga{to{transform:translate(40px,-60px) rotate(30deg);opacity:0}}
-#sobreCapa .sEst{position:absolute;width:30px;height:30px;background:#ffd23a;filter:drop-shadow(0 2px 0 #c48a0a);
-  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-#sobreCapa .sEst.a{left:33px;top:30px}#sobreCapa .sEst.b{left:16px;top:58px}#sobreCapa .sEst.c{left:50px;top:58px}
-#sobreCapa .sBrillo{position:absolute;inset:0 auto 0 0;width:32%;background:linear-gradient(105deg,transparent 18%,#fff9 50%,transparent 82%);animation:pasaBrillo 2.2s ease-in-out infinite}
-/* Los cromos que salen: dos arriba y uno en el medio, como cartas sobre la mesa */
-#sobreCapa .sCromos{position:absolute;left:0;right:0;top:calc(var(--bajoBarra,64px) + 20px);height:330px;pointer-events:none}
-#sobreCapa .sSitio{position:absolute;width:104px;perspective:600px}
-#sobreCapa .sSitio.p0{left:calc(50% - 116px);top:0}
+/* El sobre: cerrado; al abrirse se ve su boca y la tirita sale volando */
+#sobreCapa .sobre{position:relative;width:130px;height:177px;z-index:1}
+#sobreCapa .sobre .pic{position:absolute;inset:0;width:100%;height:100%;font-size:90px}
+#sobreCapa .sobre .sAbre{top:auto;bottom:0;height:162px;opacity:0}#sobreCapa .sobre .sTira{bottom:auto;height:29px;opacity:0;transform-origin:0 100%}
+#sobreCapa .sobre.abierto .sAbre{opacity:1}#sobreCapa .sobre.abierto .sCierra{opacity:0}
+#sobreCapa .sobre.abierto .sTira{animation:sobreRasga .6s ease-in forwards}
+@keyframes sobreRasga{0%{opacity:1;transform:none}35%{opacity:1;transform:rotate(-16deg) translateY(-8px)}100%{opacity:0;transform:translate(70px,-90px) rotate(60deg)}}
+/* Las cartas que salen: dos arriba y una en el medio, como sobre la mesa */
+#sobreCapa .sCromos{position:absolute;left:0;right:0;top:calc(var(--bajoBarra,64px) + 16px);height:400px;pointer-events:none;--sw:134px}
+#sobreCapa .sSitio{position:absolute;width:var(--sw);perspective:700px}
+#sobreCapa .sSitio .carta{--cw:var(--sw)}
+#sobreCapa .sSitio.p0{left:calc(50% - var(--sw) - 12px);top:0}
 #sobreCapa .sSitio.p1{left:calc(50% + 12px);top:0}
-#sobreCapa .sSitio.p2{left:calc(50% - 52px);top:162px}
-#sobreCapa .sSitio .cromo{width:104px}
-#sobreCapa .sSitio .cromo .cNom{font-size:11px}
-#sobreCapa .cromo.nuevo::before{content:"¡Nuevo!";position:absolute;right:-10px;top:8px;padding:2px 6px;border-radius:6px;background:#ff5a4f;color:#fff;font-size:10px;font-weight:700;
-  transform:rotate(12deg);box-shadow:0 2px 0 #b8322a;z-index:3}
-#sobreCapa .sRep{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:12px;font-weight:700;color:#fff;-webkit-text-stroke:2px #0008;paint-order:stroke fill;white-space:nowrap}
-#sobreCapa .sRep .pic{width:15px;height:15px;display:inline-block;vertical-align:-3px}
-#sobreCapa .sToca{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;font-weight:700;font-size:15px;opacity:0;-webkit-text-stroke:3px #0006;paint-order:stroke fill}
+#sobreCapa .sSitio.p2{left:calc(50% - var(--sw)/2);top:calc(var(--sw)*1.62)}
+#sobreCapa .sGira{position:relative;transform-style:preserve-3d}
+#sobreCapa .sGira>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#sobreCapa .sGira>.ctDorso{position:absolute;left:0;top:0;width:100%;transform:rotateY(180deg)}
+#sobreCapa .carta.nuevo::before{content:"¡Nueva!";position:absolute;right:-9px;top:-9px;padding:3px 8px;border-radius:9px;background:var(--g-coral);color:#fff;font-size:13px;font-weight:700;line-height:1.2;transform:rotate(9deg);z-index:3}
+#sobreCapa .ctPie small{color:#fff}
+#sobreCapa .sRep{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:14px;font-weight:700;color:#fff;-webkit-text-stroke:2px #0008;paint-order:stroke fill;white-space:nowrap}
+#sobreCapa .sRep .pic{width:16px;height:16px;display:inline-block;vertical-align:-3px}
+#sobreCapa .sToca{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;font-weight:700;font-size:17px;opacity:0;-webkit-text-stroke:3px #0006;paint-order:stroke fill}
 #sobreCapa.listo .sToca{opacity:1;transition:opacity .3s;animation:late .8s .3s infinite alternate}
+#sobreCapa.listo .sobre{opacity:0;transition:opacity .35s}
 #sobreCapa.va .sToca{opacity:0}
-.tableta #sobreCapa .sCromos{top:calc(var(--bajoBarra,64px) + 60px)}
-/* Teléfonos bajitos (iPhone SE): cromos más chicos para que el de abajo no tape el sobre */
-@media (max-height:700px){#sobreCapa .sCromos{top:calc(var(--bajoBarra,64px) + 14px)}#sobreCapa .sSitio,#sobreCapa .sSitio .cromo{width:84px}
-  #sobreCapa .sSitio.p0{left:calc(50% - 94px)}#sobreCapa .sSitio.p1{left:calc(50% + 10px)}#sobreCapa .sSitio.p2{left:calc(50% - 42px);top:132px}
-  #sobreCapa .sobre{width:84px;height:104px}#sobreCapa .sEst.a{left:27px;top:24px}#sobreCapa .sEst.b{left:11px;top:50px}#sobreCapa .sEst.c{left:43px;top:50px}}
+.tableta #sobreCapa .sCromos{top:calc(var(--bajoBarra,64px) + 50px);--sw:170px}
+@media (max-height:700px){#sobreCapa .sCromos{top:calc(var(--bajoBarra,64px) + 6px);--sw:100px}#sobreCapa .sobre{width:96px;height:131px}#sobreCapa .sobre .sAbre{height:120px}#sobreCapa .sobre .sTira{height:21px}}
 
-/* El botón del álbum (en #retosFila): un librito */
-/* Línea gráfica: cobrar un premio va en oro, como en todo el juego */
-#panel .albumV .ajuste[data-acob]{background:var(--g-oro);box-shadow:0 4px 0 var(--oroS)}
-#albumBtn .libroA{position:absolute;inset:7px 8px 9px;border-radius:3px 6px 6px 3px;background:linear-gradient(90deg,#b8322a 0 18%,#e8574a 18%);box-shadow:inset -3px 0 0 #fff8,0 2px 0 #8a2520}
-#albumBtn .libroA::after{content:"";position:absolute;left:38%;top:24%;width:44%;height:40%;background:#ffd23a;
-  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-@media (prefers-reduced-motion:reduce){#sobreCapa .sLuz.on,#sobreCapa .sBrillo,.cromo .cArte::after{animation:none}}
-/* Sobre chiquito de los premios (sobreP) */
-.pic.sobreP{display:inline-flex;align-items:center;justify-content:center}
-.pic.sobreP>i{position:relative;display:block;width:72%;height:88%;border-radius:12%;background:linear-gradient(155deg,#7fd2ff,#2d7fe0 55%,#1d5cb8);box-shadow:0 0 0 1.5px #bfe8ff,0 2px 3px #0004}
-.pic.sobreP>i::after{content:"";position:absolute;left:24%;top:28%;width:52%;height:44%;background:#ffd23a;
-  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+/* ---------- El botón (en #filaNivel) y el sobre chiquito de los premios ---------- */
+#albumBtn .libroA{position:absolute;inset:3px 7px 4px;background:var(--ui-carta_dorso) center/contain no-repeat}
+#albumBtn .libroA::before{content:"";position:absolute;inset:0;background:inherit;transform:rotate(-13deg) translateX(-3px);z-index:-1}
+.pic.sobreP img{object-fit:contain}
+@media (prefers-reduced-motion:reduce){#sobreCapa .sLuz.on,.carta .ctArte::after,#panel .ctGran .ctCofre,#panel .ctAbanico .f1,#panel .ctTema.lista .ctMazo,#panel .ctGran.lista{animation:none}}
