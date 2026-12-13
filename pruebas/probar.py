@@ -640,12 +640,12 @@ def p_caras(b, url):
             pg.evaluate("""([cosas, n]) => { guardar = () => {}; vivo().camino = 3; AFUERA.gente.max = 0; const E = obraNueva(); E.intro = 1; for (const [id, u, v, g] of cosas) E.cosas.push({ n: E.sig++, id, u, v, g, e: 0 });
                 S.obra = E; S.perfil.avatar = 0; S.pedidos = ['heriberto', 'christian', 'mary', 'mayer', 'odilio'].slice(0, n).map((id, k) => ({ items: [{ c: 'cafe', l: 5 }, { c: 'pan', l: 5 }, { c: 'cafe', l: 7 }].slice(0, 2 + k % 2), monedas: 5, xp: 1, q: CLIENTES.findIndex(x => x.id === id) }));
                 $('app').classList.add('cafe'); dibujar(); OBRA.centrar(); }""", [cosas, n])
-            pg.wait_for_function("n => document.querySelectorAll('#pedidosCafe .pedidoCafe').length === n", arg=n, timeout=10000)
+            pg.wait_for_function("n => document.querySelectorAll('#pedidosCafe .pedidoCafe:not(.camino,.diceA)').length === n", arg=n, timeout=10000)
             for zoom in (0, 3, -6):
                 pg.evaluate("z => { const t = document.querySelector('#cafe canvas'), [x, y] = OBRA.prueba.casillaEn(12, 19); for (let i = 0; i < Math.abs(z); i++) t.dispatchEvent(new WheelEvent('wheel', { deltaY: z < 0 ? 200 : -200, clientX: x, clientY: y, bubbles: true, cancelable: true })); }", zoom)
                 pg.wait_for_timeout(700)
                 r = pg.evaluate("""() => { const { aPantalla, quienEsta } = OBRA.prueba, zb = +$('pedidosCafe').style.getPropertyValue('--zb');
-                    const g = [...document.querySelectorAll('#pedidosCafe .pedidoCafe')].map(b => { const x = parseFloat(b.style.left), y = parseFloat(b.style.top), w = b.offsetWidth * zb, h = b.offsetHeight * zb; return [x - w / 2, y - h, x + w / 2, y]; });
+                    const g = [...document.querySelectorAll('#pedidosCafe .pedidoCafe:not(.camino,.diceA)')].map(b => { const x = parseFloat(b.style.left), y = parseFloat(b.style.top), w = b.offsetWidth * zb, h = b.offsetHeight * zb; return [x - w / 2, y - h, x + w / 2, y]; });
                     const caras = quienEsta(Date.now()).caras.filter(c => c.ve).map(c => { const [x, y0] = aPantalla(c.u, c.v, c.h), y1 = aPantalla(c.u, c.v, c.cuello)[1], m = (y1 - y0) * .45; return [x - m, y0, x + m, y1]; });
                     const toca = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])) / Math.min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]));
                     return { ven: caras.length, cara: Math.max(...g.flatMap(x => caras.map(y => toca(x, y)))), entre: Math.max(0, ...g.flatMap((x, i) => g.slice(i + 1).map(y => toca(x, y)))) }; }""")
@@ -928,7 +928,7 @@ def p_pared(b, url):
     assert len(r['pie']) == 1 and r['pie'][0][0] == 'mary', r
     pg.evaluate("() => { $('app').classList.add('cafe'); OBRA.centrar(); }"); pg.wait_for_timeout(600)
     # Encima de cada uno, su pedido; al tocarlo se va al tablero con ese cliente señalado
-    pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe').length === 2", timeout=10000)
+    pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe:not(.camino,.diceA)').length === 2", timeout=10000)
     # v2.98: lo que ya está en el tablero lleva el ✓ verde de las bandejas (antes un puntico); lo que falta, nada
     pg.evaluate("() => { S.b = S.b.map(o => o && o.t === 'obj' ? null : o); S.b[20] = { t: 'obj', c: 'cafe', l: 1 }; S.pedidos[0].items.push({ c: 'pan', l: 3 }); dibujar(); OBRA.pintar(); }")
     pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe [data-k=\"0\"] .obj').length === 2", timeout=10000)
@@ -1579,8 +1579,8 @@ def p_gestos(b, url):
         assert d[1] == a[1] and d[0] != a[0], ('después de un dedo colgado', a, d)
         # Arrastre desde la burbuja del pedido: mueve el mapa y se queda en la cafetería
         pg.evaluate("OBRA.centrar()")
-        pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe').length === 1", timeout=10000)
-        bb = pg.locator('#pedidosCafe .pedidoCafe').bounding_box()
+        pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe:not(.camino,.diceA)').length === 1", timeout=10000)
+        bb = pg.locator('#pedidosCafe .pedidoCafe:not(.camino,.diceA)').bounding_box()
         a, d = arrastre(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2)
         pg.wait_for_timeout(500)
         assert d[0] != a[0] and pg.evaluate("enCafe()"), ('desde la burbuja', a, d)
