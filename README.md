@@ -107,7 +107,7 @@ La cafetería se construye (v2.68). Todo está en `config.js`:
 - `CATEGORIAS`: las tarjetas del catálogo de Muebles, en orden (nombre, el mueble que sale en la tarjeta (`muestra`) y la lista `ids`). **Un mueble nuevo va en la lista de su categoría**; si no está en ninguna, sale en Decoración. Para una categoría nueva, agrega una fila.
 - `RACHA` (los 7 premios del Regalo del día) y `DIAS_TOTAL` (la caja a los 7, 15, 22 y 30 días de entrar; una sola cosa en cada una).
 - `ELIGE` (v3.60): qué sale en la Caja tú eliges (`tope` y `niveles` de los objetos, y la lista de `ayudas`).
-- `SEMANA_RETOS` (v3.45): los 5 retos de cada día de la semana, `[qué se cuenta, cuánto, puntos]`; `SEMANA_PREMIOS`: los premios de la barra (puntos que piden y qué dan). Para que sea más fácil, baja los «cuánto»; para dar más, sube los premios.
+- `SEMANA_RETOS` (v3.45): los 5 retos de cada día de la semana, `[qué se cuenta, cuánto, puntos]`; `SEMANA_PREMIOS`: los premios de la barra (puntos que piden y qué dan); `SEMANA_MONEDAS`: monedas por cada punto de un reto. Para que sea más fácil, baja los «cuánto»; para dar más, sube los premios.
 - `CONCURSO` (v3.45): cada cuántos días hay concurso y cuántos dura, los 4 rivales (`meta` = sus puntos al final, más o menos) y el premio de cada lugar (`premios`, del 1.º al 5.º).
 - `BURBUJA` (v3.46): la copia en burbuja que sale a veces al unir. `prob` = qué tan seguido (0,05 = 5 de cada 100), `desde` = nivel mínimo del objeto, `nivel` = nivel de la jugadora, `segundos` = cuánto dura, `por` = diamantes por nivel del objeto para reventarla.
 - `ALBUM` (v3.46): el álbum de recuerdos. Cada grupo con su nombre, su premio y sus cromos (`quien` = un cliente, `obj: 'cadena_nivel'` = una comida u objeto, `est` = estrellas de 1 a 5). `suerte` dice qué tan seguido sale cada cantidad de estrellas. Para dar sobres en un premio, ponle `sobre: 1`. Nunca cambies el `id` de un cromo; los grupos nuevos van al final.
@@ -134,7 +134,7 @@ Todo está en `config.js`:
 - **Mirar uno antes de tiempo:** abre el juego con `?dia=2026-12-16` al final de la dirección. Es solo para mirar: no guarda nada.
 - **Crear uno nuevo:** en `config.js`, en `EVENTO` › `lista`, copia el renglón de uno que se parezca y cambia su `id`, nombre, textos y dibujos. Hay dos moldes: `entrega` (llevar cajas de comida) y `carrera` (juntar puntos sirviendo o uniendo). Su tarjeta se llama `imagenes/tarjeta_ev_<id>` y su recuerdo es un mueble de `MUEBLES` con `recuerdo: '<id>'`. `node herramientas/eventos.js` dice qué le falta.
 - **Que salga en una fecha fija** (un cumpleaños, por ejemplo): en vez de `hueco` ponle `desde: '2027-05-30', hasta: '2027-06-01'`.
-- **Qué cambia en la cafetería:** `efecto` (`caja`, `propina` o `sucesos`). **Premios y cuánto cuesta:** `EVENTO.entrega` y `EVENTO.carrera` (servir da 1 punto por cada 9 de energía del pedido, `GOTAS_PEDIDO`). El día antes, su tarjeta ya sale en la cafetería con «Mañana». Después corre `node herramientas/simular.js`.
+- **Qué cambia en la cafetería:** `efecto` (`caja`, `propina` o `sucesos`). **Premios y cuánto cuesta:** `EVENTO.entrega` y `EVENTO.carrera` (servir da 1 punto por cada 8 de energía del pedido, `GOTAS_PEDIDO`). El día antes, su tarjeta ya sale en la cafetería con «Mañana». Después corre `node herramientas/simular.js`.
 
 ### La historia y sus misiones
 Todo está en `config.js`, en `HISTORIA`: 4 capítulos de 6 misiones. Cada misión tiene:
