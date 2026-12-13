@@ -58,15 +58,14 @@
 #cuento .cuRec{margin:auto 0;text-align:center}
 #cuento .cuRec>b{display:block;margin-bottom:12px;font-size:27px;font-weight:700;color:#fff;text-shadow:0 2px 0 #0b3c58,0 3px 8px #000a}
 #cuento .cuRec>div{width:min(94%,78cqh);margin:0 auto;box-sizing:border-box;padding:9px;background:#fffaf0;border-radius:10px;box-shadow:0 10px 24px #0007;rotate:-1.2deg}
-#cuento .cuRec .pic{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:5px;overflow:hidden;font-size:120px}
-#cuento .cuRec img{width:100%;height:100%;object-fit:cover;animation:acercaRec 14s ease-out both}
+#cuento .capasR{position:relative;display:block;aspect-ratio:3/2;border-radius:5px;overflow:hidden}
+#cuento .capasR .pic{position:absolute;inset:0;width:auto;height:auto;font-size:120px;animation:acercaRec 14s ease-out both}
+#cuento .capasR img{width:100%;height:100%;object-fit:cover}
 @keyframes acercaRec{from{transform:scale(1)}to{transform:scale(1.09)}}
-/* v3.80: las personas van aparte (hi_<nombre>_gente): respiran y se acercan un poquito más que el lugar */
-#cuento .cuRec>div{position:relative}
-#cuento .cuRec .pic+.pic{position:absolute;inset:9px;width:auto}
-#cuento .cuRec .pic+.pic img{transform-origin:50% 100%;animation:respiraRec 3.4s ease-in-out infinite alternate,acercaGente 14s ease-out both}
+/* v3.80: las personas van aparte (hi_<nombre>_gente): se acercan con el lugar y, desde donde pisan (--pie, PIES en js/historia.js), un poquito más; y respiran */
+#cuento .capasR .pic+.pic img{transform-origin:var(--pie);animation:respiraRec 3.4s ease-in-out infinite alternate,acercaGente 14s ease-out both}
 @keyframes respiraRec{from{transform:scale(1)}to{transform:scale(1.004,1.014)}}
-@keyframes acercaGente{from{scale:1}to{scale:1.14}}
+@keyframes acercaGente{from{scale:1}to{scale:1.035}}
 #cuento .cuRec p{margin:16px auto 0;max-width:86%;font-size:18px;line-height:1.35;color:#fff2d6;text-shadow:0 1px 3px #0009;text-wrap:balance}
 
 /* ---------- Al terminar: lo ganado, lo que sigue y el botón ---------- */
@@ -116,7 +115,7 @@
 .letreroC .leFlor{position:absolute;left:-9px;bottom:calc(100% - min(16cqw,66px) - 30px);width:58px;aspect-ratio:210/226;background:var(--ui-aviso_flor) center/100% 100%}
 .letreroC .leFlor.otra{left:auto;right:-9px;bottom:-14px;width:50px;scale:-1 1}
 html.tableta .letreroC{zoom:1.35}
-@media (prefers-reduced-motion:reduce){.letreroC,#cuento .cuRec .pic+.pic img{animation:none}}
+@media (prefers-reduced-motion:reduce){.letreroC,#cuento .capasR .pic,#cuento .capasR .pic+.pic img{animation:none}}
 #cuento.bautiza .cuLista{gap:min(3cqh,24px)}
 #cuento .caIdeas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:380px}
 #cuento .caIdeas button{min-height:44px;padding:6px 16px;border:3px solid #ffffffb0;border-radius:22px;background:#fffdf7;color:#5a3418;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
