@@ -13,7 +13,7 @@ function artCromo(c) {
   const [cad, l] = [c.obj.replace(/_\d+$/, ''), +c.obj.match(/\d+$/)[0]];
   return picDe({ t: 'obj', c: cad, l });
 }
-const nombreCromo = c => c.nombre || (c.perro ? S.mascota?.nombre || 'Nani' : c.quien ? CLIENTES.find(k => k.id === c.quien)?.nombre
+const nombreCromo = c => c.nombre || (c.perro ? S.mascota?.nombre || '¿Quién será?' : c.quien ? CLIENTES.find(k => k.id === c.quien)?.nombre
   : CADENAS[c.obj.replace(/_\d+$/, '')].niveles[+c.obj.match(/\d+$/)[0] - 1][0]);
 const estrellasT = n => '<span class="cEst">' + '★'.repeat(n) + '</span>';
 // Un cromo dibujado (también la parte de atrás para el sobre)
@@ -24,7 +24,7 @@ function cromoAlAzar() {
   const tot = ALBUM.suerte.reduce((a, b) => a + b, 0);
   let r = Math.random() * tot, est = 1;
   for (let i = 0; i < ALBUM.suerte.length; i++) { r -= ALBUM.suerte[i]; if (r < 0) { est = i + 1; break; } }
-  let lista = todosCromos().filter(c => c.est === est);
+  let lista = todosCromos().filter(c => c.est === est && (!c.perro || S.mascota));   // ella no sale hasta que se la conoce (v3.84)
   if (!lista.length) lista = todosCromos();
   return lista[Math.floor(Math.random() * lista.length)];
 }

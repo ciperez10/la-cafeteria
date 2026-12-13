@@ -1712,6 +1712,53 @@ def p_actualiza(b, url):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def p_llegada(b, url):
+    """Nani no está desde el principio (v3.84, el dueño: «Nani no estar desde el principio… mejora eso en la historia»): no se ve en ningún lado hasta su misión;
+    ahí sale una canasta que se mueve y, al ir a ver, la escena: 3 toques, sale, pide cariño y se le pone nombre. Con poco movimiento también, y se puede dejar para luego."""
+    pone = """k => { guardar = () => {}; $('cuento').className = ''; $('cuento').innerHTML = ''; cuento = null; S.tuto = -1; S.cafe = 'Café de prueba'; S.cuento = HISTORIA.version; S.nivel = 6; S.monedas = 0; S.mascota = null;
+      const E = obraNueva(); E.intro = 1; S.obra = E; window.K = MISIONES.findIndex(m => m.pide.perrita); S.historia = { m: K + k, n: 0 }; consejo = null; vidaHistoria = () => {}; dibujar();
+      document.querySelectorAll('.ver').forEach(e => ['panel', 'premio'].includes(e.id) && e.classList.remove('ver')); $('app').classList.add('cafe'); OBRA.centrar(); dibujarCafe(); pintarPerroBtn(); }"""
+    boton = "() => { const b = $('perroBtn'), r = b.getBoundingClientRect(), c = $('concursoBtn').getBoundingClientRect(); return [r.width > 0, b.classList.contains('misterio'), !!b.querySelector('.naniQ'), Math.round(c.top)]; }"
+    for aparato, quieto in ((TELEFONO, False), ({**TELEFONO, 'viewport': {'width': 375, 'height': 667}}, True)):
+        c, pg = abrir(b, url, {**aparato, 'reduced_motion': 'reduce'} if quieto else aparato, historia=True)
+        pg.evaluate(pone, -1); pg.wait_for_timeout(300); antes = pg.evaluate(boton)
+        assert antes[:3] == [False, False, False], ('se ve antes de su misión', antes)
+        r = pg.evaluate("() => { const t = textoMision(MISIONES[K]), c = todosCromos().find(x => x.perro); let n = 0; for (let k = 0; k < 3000; k++) n += !!cromoAlAzar().perro; return [/perr/i.test(t), nombreCromo(c), n]; }")
+        assert r == [False, '¿Quién será?', 0], ('algo la cuenta antes de tiempo', r)
+        # Quien ya la tenía la sigue viendo, vaya por donde vaya la historia
+        r = pg.evaluate("() => { S.mascota = perritaNueva('Luna'); S.historia.m = 0; pintarPerroBtn(); const b = $('perroBtn'), x = [!b.hidden, b.classList.contains('misterio'), b.querySelector('.nom').textContent]; S.mascota = null; return x; }")
+        assert r == [True, False, 'Luna'], r
+        pg.evaluate(pone, 0); pg.wait_for_timeout(300); r = pg.evaluate(boton)
+        assert r[:3] == [True, True, False] and r[3] > antes[3] + 60, ('la canasta de su misión', antes, r)
+        # Luego: se cierra sin guardar nada y la canasta sigue ahí
+        pg.evaluate("irMision(MISIONES[K])"); pg.click('#cuento .cuSalta'); pg.wait_for_timeout(700); pg.click('.llLuego'); pg.wait_for_function('() => !enCuento()'); pg.wait_for_timeout(700)
+        assert pg.evaluate("[S.mascota, escenaL, $('perroBtn').classList.contains('misterio')]") == [None, None, True]
+        # La escena entera
+        pg.click('#perroBtn', force=True); pg.wait_for_function("() => escenaL && escenaL.paso === 'canasta'"); w, h = pg.evaluate('[innerWidth, innerHeight]')
+        falla = pg.evaluate("() => [...document.querySelectorAll('.llEsc img')].filter(i => !i.naturalWidth).map(i => i.src)"); assert not falla, falla
+        assert pg.evaluate("getComputedStyle(document.querySelector('.llNani')).transform") != 'none', 'se ve antes de destapar la canasta'
+        pg.screenshot(path=str(CAPTURAS / f'llegada_canasta_{w}.png'))
+        for k in range(3): pg.mouse.click(w / 2, h * .62); pg.wait_for_timeout(350)
+        pg.wait_for_selector('.llNube', timeout=20000); pg.wait_for_timeout(500)
+        assert pg.evaluate("[escenaL.c.pose, !!document.querySelector('.ll_lazo'), document.querySelector('.llHueco').classList.contains('fuera')]") == ['feliz', False, True]
+        r = pg.evaluate("() => { const n = document.querySelector('.llNani').getBoundingClientRect(), g = document.querySelector('.llNube').getBoundingClientRect(); return [n.left >= -2, n.right <= innerWidth + 2, n.bottom < innerHeight, g.left >= 0, g.right <= innerWidth, g.bottom < n.top + n.height * .32]; }")
+        assert all(r), ('algo se sale o el globito le tapa la cara', r)
+        pg.mouse.move(w * .42, h * .62); pg.mouse.down()
+        for k in range(16): pg.mouse.move(w * (.58 if k % 2 else .42), h * .62, steps=5)
+        pg.mouse.up(); pg.wait_for_selector('.llPapel'); pg.wait_for_timeout(700); pg.screenshot(path=str(CAPTURAS / f'llegada_nombre_{w}.png'))
+        r = pg.evaluate("() => { const p = document.querySelector('.llPapel').getBoundingClientRect(), n = document.querySelector('.llNani').getBoundingClientRect(); return [p.top >= 0, p.bottom < n.top + n.height * .32]; }")
+        assert all(r), ('el papel le tapa la cara', r)
+        pg.click('.llAdopta'); assert pg.evaluate('S.mascota') is None, 'se adoptó sin nombre'
+        pg.fill('#nombrePerro', 'Nani'); pg.press('#nombrePerro', 'Enter')
+        # Y de ahí, derecho a su pedacito de la historia, que paga una vez
+        pg.wait_for_selector('#cuento.charla .cuFila', timeout=15000); pg.wait_for_timeout(1300)
+        assert pg.evaluate("[S.mascota.nombre, escenaL, document.querySelectorAll('.llEsc').length, $('perroBtn').classList.contains('misterio')]") == ['Nani', None, 0, False]
+        pg.click('#cuento .cuSalta'); pg.wait_for_selector('#cuento [data-cu=cobrar]'); assert pg.evaluate('S.historia.m - K') == 1
+        assert not pg.errores, pg.errores
+        assert not pg.malas, pg.malas[:5]
+        c.close()
+
+
 def p_mascota(b, url):
     """La perrita (v3.13; v3.19 cuidados, formato 8; v3.21 ventana nueva y cocina, formato 9; v3.26 más vida): partidas de antes (su bolsa
     y su comida pasan a la cocina), adoptarla, sus sonidos, su cocina (1 ⚡ por toque, unir, la pista de dos iguales), darle de comer desde
@@ -1744,10 +1791,10 @@ def p_mascota(b, url):
     pg.evaluate(CERRAR)
     pg.evaluate("() => { $('app').classList.add('cafe'); OBRA.centrar(); pintarPerroBtn(); }"); pg.wait_for_timeout(500)
     assert pg.evaluate("$('perroBtn').classList.contains('alerta')"), 'el Tamagotchi no avisa que llegó una perrita'
-    pg.click('#perroBtn', force=True); pg.wait_for_timeout(300)
-    pg.click('#panel .adoptar'); pg.wait_for_timeout(200)
+    pg.click('#perroBtn', force=True); pg.click('#cuento .cuSalta'); pg.wait_for_timeout(700)   # (su llegada entera la prueba p_llegada)
+    pg.click('.llAdopta'); pg.wait_for_timeout(200)
     assert pg.evaluate("S.mascota") is None, 'se adoptó sin nombre'
-    pg.fill('#nombrePerro', 'Nani'); pg.click('#panel .adoptar'); pg.wait_for_timeout(300)
+    pg.fill('#nombrePerro', 'Nani'); pg.click('.llAdopta'); pg.wait_for_selector('#panel.ver .perroV.hud .cuarto'); pg.wait_for_function('() => !enCuento()'); pg.wait_for_timeout(900)
     assert pg.evaluate("[S.mascota.nombre, S.regalos.length, !!$('panel').querySelector('.perroV.hud .cuarto')]") == ['Nani', 0, True]
     assert pg.evaluate("$('panel').querySelector('.perroNom span').textContent") == 'Nani'
     assert pg.evaluate("() => { SON.guau(2); SON.nam(); SON.burbuja(); SON.mimo(5); SON.sacude(); SON.boing(); return true; }")
@@ -1937,6 +1984,7 @@ def p_mascota(b, url):
     pg.evaluate("() => { const m = S.mascota; m.comida = 90; m.feliz = 90; m.higiene = 90; m.popos = []; $('panel').classList.remove('ver'); OBRA.centrar(); }"); pg.wait_for_timeout(1200)
     assert pg.evaluate("OBRA.prueba.perro()"), 'la perrita no está en la cafetería'
     pg.screenshot(path=str(CAPTURAS / 'mascota.png'))
+    # (también parada junto a la puerta, donde el letrero se llevaba el toque hasta v3.84)
     pp = pg.evaluate("OBRA.prueba.perroEn()"); pg.mouse.click(pp[0], pp[1]); pg.wait_for_timeout(400)
     assert pg.evaluate("$('panel').classList.contains('ver') && !!$('panel').querySelector('.perroV.hud')"), 'tocarla no abre su ventana'
     assert not pg.errores, pg.errores
@@ -2801,6 +2849,7 @@ PRUEBAS = [
     ('La encargada es la de la foto; Majo llega como clienta', p_encargado),
     ('Solo los del elenco, con su foto viva y sin repetirse al lado', p_elenco),
     ('Burbujas de los pedidos que no tapan ninguna cara', p_caras),
+    ('La llegada de Nani: escondida hasta su misión, la canasta, el cariño y su nombre', p_llegada),
     ('La perrita: su ventana, su burbujita, su cocina, comer arrastrando (también desde la cocina), cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),
     ('Nani animada: cada pose con cada prenda, agua, cepillo, pelota, paseo, siesta, guardar y partidas de antes', p_nani),
     ('Los cuartos de Nani: probar, confirmar, comprar una vez, elegir, guardar y partidas de antes', p_cuartos),

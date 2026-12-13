@@ -26,7 +26,7 @@ function contarHistoria(t, n = 1) {
 // Lo que pide, en corto
 function textoMision(m) {
   const [k, n] = Object.entries(m.pide)[0];
-  return { servir: `Atiende ${n} pedidos`, unir: `Une ${n} veces`, resenas: `Gana ${n} reseñas`, sobres: 'Abre un sobre', caja: `Recoge la caja ${n} veces`, nivel: `Llega al nivel ${n}`, perrita: 'Conoce a la perrita',
+  return { servir: `Atiende ${n} pedidos`, unir: `Une ${n} veces`, resenas: `Gana ${n} reseñas`, sobres: 'Abre un sobre', caja: `Recoge la caja ${n} veces`, nivel: `Llega al nivel ${n}`, perrita: S.mascota ? 'Conoce a la perrita' : 'Ve a ver quién rasca',
     tarea: S.tarea < n - 1 ? 'Tareas de construir' : (TAREAS[n - 1] || {}).que }[k] || (CADENAS[k] ? `Haz: ${CADENAS[k].niveles[n - 1][0].toLowerCase()}` : NOMBRE_PIDE[k]);
 }
 // ---------- Quién es quién ----------

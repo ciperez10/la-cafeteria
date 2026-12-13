@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.83 · 13 dic 2026';
+const VERSION = '3.84 · 13 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -988,7 +988,7 @@ christian: Mira los bordes. Escribía notitas.
 christian: Eso no es una receta.
 majo: No. Eso es otra cosa.` },
       { pide: { perrita: 1 }, quien: 'odilio', dice: 'Alguien rasca la puerta de atrás. ¡Ve a ver quién es!', premio: { diamantes: 2 }, escena: `
-odilio: Llevaba rato sentada afuera, como si esperara a alguien.
+odilio: Se metió en la canasta de los manteles, como si esperara a alguien.
 majo: ¡Pero qué cosita! ¿De quién es?
 christian: De nadie y de todos. Duerme en el muelle.
 # La que escogió | hi_perrita | Olió a {majo}. Olió a {christian}. Y se acostó en el medio de los dos.

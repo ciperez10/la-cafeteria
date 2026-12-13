@@ -1685,7 +1685,8 @@ const OBRA = (() => {
     if (abre) { if (toque && !agarre) llevarAbre(x, y); agarre = null; pedir(); return; }
     if (!herr) {   // mirando: tocar a la perrita abre su Tamagotchi; su popó se limpia y su regalo se abre
       if (!toque) return;
-      const g = golpe(x, y, ['popoP', 'regaloP', 'perro', 'vivo']);
+      let g = golpe(x, y, ['popoP', 'regaloP', 'perro', 'vivo']);
+      if (g && g.ref === 'letrero') g = golpe(x, y, ['popoP', 'regaloP', 'perro']) || g;   // v3.84: junto a la puerta, el letrero se llevaba el toque de la perrita
       if (!g) { const k = golpe(x, y, ['cosa']); if (k && banos.length && /^(inodoro|lavamanos)$/.test(porN[k.ref].id)) tocaVivo('bano', dedoEn(x, y)); return; }   // v3.68: el baño se abre tocándolo
       if (g.tipo === 'vivo') return tocaVivo(g.ref, dedoEn(x, y));
       if (g.tipo === 'popoP') return limpiarPopo(g.k);

@@ -41,7 +41,7 @@ function abrirFeria(M) {
       <div class="feHilos"></div><div class="feCielo">${[5, 3, 4, 2, 1, 0].map(k => feCometa(FERIA[k], P[k], k)).join('')}</div>${FE_GRAMA.slice(0, 2).map(hierba).join('')}
       <div class="feEstaca izq"><i></i>${carr('', 1)}${carr('dos', 3)}</div><div class="feEstaca der"><i></i>${carr('', 2)}${carr('dos', 3)}</div>
       <div class="feHeri"><span class="feNormal"><i class="feBrazo"></i><span class="feCuerpo"><i></i><i class="feOjos"></i></span></span><i class="feCelebra"></i></div>
-      <div class="feNani"><span class="feSentada"><i class="feRabo"></i><i></i></span><i class="feSalta"></i></div>${FE_GRAMA.slice(2).map(hierba).join('')}</div></div>
+      <div class="feNani"${S.mascota ? '' : ' style="display:none"'}><span class="feSentada"><i class="feRabo"></i><i></i></span><i class="feSalta"></i></div>${FE_GRAMA.slice(2).map(hierba).join('')}</div></div>
     <i class="fePoste"></i><i class="fePoste der"></i><span class="fePlaca"><b>${tiempoCorto(M.fin - Date.now())}</b></span><i class="feArco"></i>
     <div class="feBander"><i></i>${Array.from({ length: 9 }, (_, k) => `<i class="c${k % 3 + 1}" style="--k:${k}"></i>`).join('')}</div>
     <i class="fePalito"></i><i class="fePalito der"></i><span class="feMolino"><i></i></span><span class="feMolino der"><i></i></span><h2 class="feCartel" aria-label="${ev.nombre}"></h2>

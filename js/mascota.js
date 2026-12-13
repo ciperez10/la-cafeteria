@@ -391,7 +391,7 @@ function claseEscena() {
 }
 // Lo suyo en el cuarto: camita, platito, juguetes (se tocan para jugar), y el regalo (la ropa no: se compra y se pone en su Tienda, v3.82)
 function abrirPerro() {
-  if (!S.mascota) return abrirAdopcion();
+  if (!S.mascota) return abrirLlegada();   // todavía no la conoce (js/llegada.js)
   horasPerro(); guardar(); pruebaCuarto = null; const ya = $('panel').classList.contains('ver');
   $('panel').innerHTML = `<div class="caja perroV hud"><button class="cerrar" title="Cerrar">✕</button>
     <h2 class="perroNom"><span></span><button class="editar" title="Cambiar el nombre">${icono('lapiz')}</button></h2>
@@ -627,20 +627,6 @@ function verRacha() {
   SON.toc(); aviso(`${iconoT('llamita')} Racha de cuidados: ${n} día${n === 1 ? '' : 's'}<br>Hoy: ${pasos}${sig ? `<br>Día ${sig}: ${textoPremio(MASCOTA.racha.metas[sig])}` : ''}`);
 }
 const TAMA = () => hayDibujo('tamagotchi') ? `<img class="tamaImg" src="${archivoDe('tamagotchi')}" alt="">` : '';
-function abrirAdopcion() {
-  $('panel').innerHTML = `<div class="caja perroV adopta"><button class="cerrar" title="Cerrar">✕</button><h2>¡Llegó una perrita!</h2>
-    <div class="tama${TAMA() ? ' dibujado' : ''}">${TAMA()}<div class="tamaPant"><div class="perroFig feliz">${retratoNani([], 'sentada', 100)}</div></div><div class="tamaBotones"><i></i><i></i><i></i></div></div>
-    <p>Se quiere quedar en tu cafetería. Hazle su comida, báñala y dale cariño para que esté feliz.<br>¿Cómo se va a llamar?</p>
-    <input id="nombrePerro" maxlength="16" placeholder="Su nombre" autocomplete="off">
-    <button class="adoptar">Adoptar</button></div>`;
-  $('panel').classList.add('ver');
-}
-function adoptar() {
-  const n = ($('nombrePerro')?.value || '').trim();
-  if (!n) { SON.error(); $('nombrePerro')?.focus(); return aviso('Ponle un nombre'); }
-  S.mascota = perritaNueva(n);
-  guardar(); dibujar(); SON.nivel(); pestanaP = 'comida'; abrirPerro(); pintarPerroBtn(); OBRA.pedir && OBRA.pedir();
-}
 function cambiarNombrePerro() {
   const h = $('panel').querySelector('.perroNom'); if (!h || h.querySelector('input')) return;
   h.innerHTML = `<input id="nombrePerro" maxlength="16" value=""><button class="listoNom" title="Listo">✓</button>`;
@@ -745,11 +731,14 @@ function pSoltar(a, b, g) {
 // El botón del Tamagotchi en la cafetería: la perrita en su pantallita; «!» si necesita algo (🎁 si dejó un regalo)
 function pintarPerroBtn() {
   const b = $('perroBtn'); if (!b) return;
+  // v3.84: hasta su misión de la historia no sale nada; ahí, una canasta tapada que se mueve sola (js/llegada.js)
+  const ya = llegoNani(), misterio = ya && !S.mascota; b.hidden = !ya; $('app').classList.toggle('sinNani', !ya); b.classList.toggle('misterio', misterio);
+  if (!ya) return; if (misterio) bajarLlegada();
   horasPerro();
   const m = S.mascota, alerta = necesitaPerro();
-  const html = `${TAMA()}<span class="tamaPant">${retratoNani()}</span><span class="tamaBotones"><i></i><i></i><i></i></span><b class="nom">${m ? m.nombre : '¡Nueva!'}</b>${alerta ? `<i class="cuenta">${m && m.regalo ? '🎁' : '!'}</i>` : ''}`;
+  const html = misterio ? `${pic('llega_icono', '🧺')}<b class="nom">¡Ras, ras!</b><i class="cuenta">!</i>` : `${TAMA()}<span class="tamaPant">${retratoNani()}</span><span class="tamaBotones"><i></i><i></i><i></i></span><b class="nom">${m && m.nombre}</b>${alerta ? `<i class="cuenta">${m && m.regalo ? '🎁' : '!'}</i>` : ''}`;
   if (b._h !== html) { b.innerHTML = html; b._h = html; }
-  b.classList.toggle('alerta', alerta); b.classList.toggle('dibujado', !!TAMA());
+  b.classList.toggle('alerta', alerta); b.classList.toggle('dibujado', !misterio && !!TAMA());
 }
 
 $('perroBtn').addEventListener('click', () => { SON.toc(); abrirPerro(); });
@@ -757,7 +746,6 @@ $('panel').addEventListener('click', e => {
   if (!$('panel').querySelector('.perroV, .cocinaP')) return;
   const q = s => e.target.closest(s);
   let x;
-  if (q('.adoptar')) return adoptar();
   if (q('.perroNom .editar')) return cambiarNombrePerro();
   if (q('.perroNom .listoNom')) return guardarNombrePerro();
   if (q('[data-volverc]')) { SON.toc(); return abrirPerro(); }
@@ -939,4 +927,4 @@ function pistaYa() {
 $('panel').addEventListener('pointerdown', () => { if (!tPista) return;
   document.querySelectorAll('.pistaC:not(.va)').forEach(e => { e.classList.add('va'); const a = animaP(e, [{ opacity: 0 }], 150, { fill: 'forwards' }); if (a) a.onfinish = () => e.remove(); else e.remove(); });
   pistaLuego(); }, true);
-$('panel').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nombrePerro') { if ($('panel').querySelector('.adopta')) adoptar(); else guardarNombrePerro(); } });
+$('panel').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nombrePerro') guardarNombrePerro(); });

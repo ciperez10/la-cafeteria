@@ -1,0 +1,75 @@
+/* La Cafetería · la llegada de Nani (v3.84, js/llegada.js): el patio de atrás, la canasta tapada, ella saliendo entre estrellas, el cariño y su nombre.
+   La escena (.llEsc) mide siempre 2:3 y tapa la pantalla entera; todo adentro va en % de ese dibujo. Solo se mueven transform y opacity */
+#cuento.llegaN::before{display:none}
+#cuento .llTodo{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:pointer}
+.llEsc{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100cqw,66.67cqh);aspect-ratio:2/3;container-type:size}
+.llEsc img{position:absolute;display:block;pointer-events:none}
+.llEsc .ll_fondo{inset:0;width:100%;height:100%}
+.llCan,.llBulto,.llHueco{position:absolute;inset:0;transform-origin:50% 79%}
+.llEsc .ll_canasta_atras{left:30.08%;top:59.17%;width:40%}
+.llEsc .ll_canasta{left:29.83%;top:62.56%;width:40.33%;z-index:2}
+.llEsc .ll_manta{left:27.75%;top:48.61%;width:44.5%;z-index:3;transform-origin:50% 90%;animation:respiraL 2.4s ease-in-out infinite}
+.llEsc .ll_lazo{left:39.42%;top:66.28%;width:21.75%;z-index:4}
+@keyframes respiraL{0%,100%{transform:scale(1)}12%{transform:scale(.985,1.035) skewX(1.2deg)}24%{transform:scale(1.01,.985) skewX(-1.2deg)}36%{transform:scale(.99,1.02)}50%{transform:scale(1)}}
+/* Alguien rasca desde adentro: la canasta entera tiembla un ratito y se queda quieta */
+.llBulto{animation:rascaL 2.4s ease-in-out infinite}
+@keyframes rascaL{0%,42%,100%{transform:none}6%{transform:rotate(1.6deg)}12%{transform:rotate(-1.8deg)}18%{transform:rotate(1.5deg)}24%{transform:rotate(-1.3deg)}32%{transform:rotate(.7deg)}}
+#cuento.abierta .llBulto{animation:none}
+/* Nani: detrás del borde de adelante mientras está adentro (.llHueco corta lo que saldría por debajo); al saltar pasa adelante */
+.llHueco{z-index:1;clip-path:polygon(0 0,100% 0,100% 62%,68.5% 63.5%,66% 70%,34% 70%,31.5% 63.5%,0 62%)}
+.llHueco.fuera{z-index:5;clip-path:none}
+.llNani{position:absolute;left:30%;width:40%;bottom:22%;aspect-ratio:242/384;transform-origin:50% 99%;transform:translateY(64%)}
+#cuento .llNani.afuera{transform:translateY(29%) scale(1.22)!important}
+.llSombra{position:absolute;left:33%;top:87.6%;width:36%;height:5.4%;border-radius:50%;background:radial-gradient(closest-side,#4a2a1480,#4a2a1400);opacity:0;transition:opacity .2s}
+#cuento.cayo .llSombra{opacity:1}
+/* La luz que respira, los rayos del gran momento y dos mariposas en las flores */
+.llSol{position:absolute;left:-6%;top:56%;width:74%;height:40%;background:radial-gradient(closest-side,#ffe9a866,#ffe9a800);animation:solL 5s ease-in-out infinite alternate}
+@keyframes solL{from{opacity:.35;transform:translateX(-2%)}to{opacity:1;transform:translateX(3%)}}
+.llRayos{position:absolute;left:-10%;top:27%;width:120%;aspect-ratio:1;opacity:0;background:repeating-conic-gradient(#fff6c8b0 0 9deg,#fff6c800 11deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 20%,#0000);mask:radial-gradient(closest-side,#000 20%,#0000)}
+#cuento.abierta .llRayos{animation:rayosL 16s linear infinite,seVeL .5s ease-out .15s forwards}
+@keyframes rayosL{to{transform:rotate(360deg)}}@keyframes seVeL{to{opacity:.75}}
+[class^=llMari]{position:absolute;left:20%;top:41%;width:6%;aspect-ratio:1;animation:mariL 11s ease-in-out infinite}
+.llMari2{left:78%;top:40%;width:5%;animation-duration:14s;animation-delay:-6s}
+[class^=llMari] .pic{position:absolute;inset:0;width:100%;height:100%;font-size:4cqw;animation:aletaL .16s ease-in-out infinite alternate}
+[class^=llMari] img{position:static;width:100%;height:100%;object-fit:contain}
+@keyframes mariL{0%,18%,100%{transform:translate(0,0)}35%{transform:translate(90%,-160%) rotate(14deg)}55%{transform:translate(-40%,-240%) rotate(-12deg)}78%{transform:translate(-110%,-70%) rotate(10deg)}}
+@keyframes aletaL{to{transform:scaleX(.35)}}
+/* Lo que se oye y lo que hay que tocar */
+.llRas{position:absolute;left:66%;top:45%;font-size:5cqw;font-weight:700;color:#fff;text-shadow:0 .3cqw 0 #8a4a22,0 0 1.6cqw #8a4a22;rotate:9deg;opacity:0;animation:rasL 2.4s ease-out infinite}
+.llRas.otro{left:22%;top:49%;font-size:4cqw;rotate:-12deg;animation-delay:.18s}
+@keyframes rasL{0%{opacity:0;transform:translateY(40%) scale(.6)}10%{opacity:1;transform:scale(1.05)}34%{opacity:1;transform:translateY(-20%)}48%,100%{opacity:0;transform:translateY(-60%)}}
+#cuento.abierta .llRas{display:none}
+.llMano{position:absolute;left:52%;top:60%;width:14%;aspect-ratio:1;z-index:6;pointer-events:none;animation:tocaL 1.2s ease-in-out infinite}
+.llMano svg{width:100%;height:100%;display:block}
+@keyframes tocaL{0%,100%{transform:translate(16%,18%)}45%{transform:scale(.9)}60%{transform:scale(.9)}}
+#cuento.abierta .llMano{display:none}
+#cuento .llTit{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top));margin:0;text-align:center;font-size:30px;font-weight:700;color:#fff;text-shadow:0 2px 0 #0b3c58,0 0 12px #0b3c58cc;pointer-events:none}
+#cuento.cayo .llTit{font-size:38px;color:#ffe27a}
+#cuento .llTodo>.cuSigue{position:absolute;left:50%;translate:-50% 0;bottom:calc(26px + env(safe-area-inset-bottom));padding:7px 20px;border-radius:999px;background:#0b3c58b8;color:#fff;font-size:18px;white-space:nowrap}
+#cuento.tocada .cuSigue{display:none}
+/* Estrellas y corazones */
+.llEst{position:absolute;z-index:7;width:var(--t);height:var(--t);margin:calc(var(--t)/-2);pointer-events:none;background:#fff;clip-path:polygon(50% 0,63% 34%,98% 36%,71% 58%,80% 93%,50% 73%,20% 93%,29% 58%,2% 36%,37% 34%)}
+.llEst.e1{background:#ffd23f}.llEst.e2{background:#6fd3ff}.llEst.e3{background:#ff8f7d}.llEst.e4{background:#8ff0d4}
+.llEst.cora,.llNube i{background:#ff5d7a;clip-path:path('M12 21C5 15 1 11 1 6.5A5.5 5.5 0 0 1 12 4.5A5.5 5.5 0 0 1 23 6.5C23 11 19 15 12 21Z');width:24px;height:24px;margin:-12px}
+/* Pide cariño */
+.llNube{position:absolute;z-index:6;left:50%;bottom:54%;translate:-50% 0;transform-origin:50% 120%;padding:3cqw 5cqw;border-radius:6cqw;background:#fffaf0;color:#7a3b22;font-size:5.2cqw;text-align:center;white-space:nowrap;box-shadow:0 .8cqw 0 #0002;pointer-events:none}
+.llNube::before,.llNube::after{content:'';position:absolute;border-radius:50%;background:#fffaf0;left:56%;top:104%;width:4cqw;height:4cqw}
+.llNube::after{left:60%;top:130%;width:2.4cqw;height:2.4cqw}
+.llNube b{display:block}
+.llNube span{display:flex;justify-content:center;gap:8px;margin-top:1.4cqw}
+.llNube i{margin:0;background:#ead7c4}.llNube i.on{background:#ff5d7a}
+.llMima{position:absolute;z-index:6;left:43%;top:51.5%;width:15%;aspect-ratio:1;pointer-events:none;animation:mimaL 1.1s ease-in-out infinite alternate}
+.llMima .pic{width:100%;height:100%;font-size:12cqw}.llMima img{position:static;width:100%;height:100%;object-fit:contain}
+@keyframes mimaL{from{transform:translateX(-45%) rotate(-10deg)}to{transform:translateX(45%) rotate(8deg)}}
+#cuento.mimada .llMima{opacity:0;transition:opacity .25s}
+/* Su nombre: arriba, así el teclado no lo tapa ni le tapa la cara a ella */
+.llPapel{position:absolute;z-index:8;left:50%;top:calc(14px + env(safe-area-inset-top));translate:-50% 0;width:min(88%,400px);box-sizing:border-box;padding:16px 20px 12px;border:4px solid #fff;border-radius:26px;background:linear-gradient(#fffdf7,#fdefd8);color:#7a3b22;text-align:center;box-shadow:0 6px 0 #0002;cursor:default}
+.llPapel h3{margin:0;font-size:24px}.llPapel p{margin:4px 0 8px;font-size:17px}
+.llPapel .llHola{font-size:32px;padding:10px 0 14px;color:var(--coral)}
+#cuento .llPapel .cuLuego{color:#9a6a4a}
+/* Su botón en la cafetería antes de conocerla: la canasta tapada, que se mueve sola */
+#perroBtn.misterio,#perroBtn.misterio.alerta{width:64px;height:68px;border:0;background:none;box-shadow:none;display:block;animation:none}
+#perroBtn.misterio>.pic{width:100%;height:100%;font-size:44px;transform-origin:50% 95%;animation:rascaL 2.4s ease-in-out infinite}
+#perroBtn[hidden]{display:none}
+#app.sinNani #retosFila,html.tableta #app.sinNani #retosFila{top:calc(var(--bajoBarra,64px) + 52px)}
+@media (prefers-reduced-motion:reduce){.llBulto,.llEsc .ll_manta,.llSol,[class^=llMari],[class^=llMari] .pic,.llMano,.llMima,#perroBtn.misterio>.pic{animation:none}.llRas{animation:none;opacity:1}#cuento.abierta .llRayos{animation:none;opacity:.6}}
