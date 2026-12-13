@@ -1,0 +1,38 @@
+/* La Cafetería · «Los recuerdos de la casa» (v3.88, js/arma.js). La escena mide --H; ajustarArma() pone --c (casilla), --banco (dónde empieza) y --mx/--my/--mw/--mh (el tapete verde del dibujo) */
+#panel .armaV{--H:clamp(330px,calc(100dvh - 268px),600px)}
+html.tableta #panel .armaV{--H:640px}
+.armaV .evEsc{background-repeat:no-repeat;background-color:#b9692c}
+/* El sol de la ventana respira y el polvo flota en su luz */
+.arSol{position:absolute;left:24%;top:-12%;width:60%;height:74%;background:linear-gradient(200deg,#ffe2a055,#ffd58a22 45%,#ffd58a00 75%);clip-path:polygon(38% 0,74% 0,100% 100%,0 100%);animation:arLuz 5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes arLuz{0%{opacity:.55}100%{opacity:1}}
+.arPolvo{position:absolute;left:38%;top:34%;width:4px;height:4px;border-radius:50%;background:#fff3cf;animation:arPolvo 7s linear infinite;pointer-events:none}
+.arPolvo:nth-of-type(3){left:52%;top:40%;animation-duration:9s;animation-delay:-3s}.arPolvo:nth-of-type(4){left:63%;top:28%;animation-duration:8s;animation-delay:-5s}.arPolvo:nth-of-type(5){left:45%;top:46%;animation-duration:10s;animation-delay:-7s}
+@keyframes arPolvo{0%{transform:translate(0,14px);opacity:0}30%{opacity:.85}70%{opacity:.6}100%{transform:translate(18px,-46px);opacity:0}}
+/* El objeto, en el tapete: su sombra entera y, encima, lo que ya está hecho (sube con cada pieza) */
+.arObj{position:absolute;left:calc(var(--mx) + var(--mw)*.03);top:calc(var(--my) - var(--mh)*.04);width:calc(var(--mw)*.46);height:calc(var(--mh)*1);transform-origin:50% 90%}
+.arObj>div{position:absolute;inset:0}.arObj .pic{width:100%;height:100%;font-size:70px}.arObj .pic img{width:100%;height:100%;object-fit:contain}
+.arSombra{opacity:.3}.arSombra .pic{filter:brightness(0) invert(1)}
+.arHecho{clip-path:inset(100% 0 0 0);transition:clip-path .7s cubic-bezier(.3,.8,.4,1)}.arHecho.h1{clip-path:inset(64% 0 0 0)}.arHecho.h2{clip-path:inset(38% 0 0 0)}.arHecho.h3{clip-path:inset(0)}
+.arLleva{--s:calc(var(--mw)*.2);position:absolute;left:calc(var(--mx) + var(--mw)*.52);top:var(--my);width:calc(var(--mw)*.45);height:var(--mh)}
+#panel .arLleva button{position:absolute;left:4%;top:8%;width:var(--s);height:var(--s);padding:0;border:0;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 2px #fff,0 3px 0 2px #0003;cursor:pointer;touch-action:manipulation}
+#panel .arLleva .l2{left:51%}#panel .arLleva .l3{left:27%;top:52%}
+.arLleva .pic{width:80%;height:80%;margin:10%;font-size:24px}.arLleva .pic img{width:100%;height:100%;object-fit:contain}
+.arLleva button:not(.ya):not(.lista) .pic{opacity:.5;filter:saturate(.35)}
+#panel .arLleva button.lista{background:#eefbe6;box-shadow:0 0 0 3px #6cc957,0 4px 0 2px #0003;animation:late .7s infinite alternate}
+#panel .arLleva button.ya{background:#fff1cf}#panel .arLleva .evYa .pic{margin:0}
+/* El banco: casillas hundidas en la madera */
+.arBanco{position:absolute;left:50%;top:var(--banco);width:calc(var(--c)*var(--col));margin-left:calc(var(--c)*var(--col)/-2);display:grid;grid-template-columns:repeat(var(--col),var(--c));grid-auto-rows:var(--c)}
+#panel .arC{position:relative;margin:2px;padding:0;border:0;border-radius:11px;background:#5a2c0c4d;box-shadow:inset 0 2px 3px #3a1a0680,0 1px 0 #ffffff40;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.arC .pic{width:86%;height:86%;margin:7%;font-size:calc(var(--c)*.6)}.arC .pic img{width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;pointer-events:none}
+.arC.levantada .pic{opacity:0}
+#panel .arC.sirve{background:#ffe7a0b0;box-shadow:inset 0 0 0 2px #ffd25a}
+.arPie{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:6px;height:48px;padding:0 12px 0 78px;border-radius:17px;background:#fffdf6f2;box-shadow:0 2px 0 #0002}
+#panel .arCaja{position:absolute;left:2px;bottom:0;width:74px;height:74px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}.arCaja .pic{width:100%;height:100%;font-size:52px;transform-origin:50% 100%}.arCaja .pic img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.arCaja:not(.vacia){animation:arLlama 2.6s ease-in-out infinite}@keyframes arLlama{0%{transform:none}84%{transform:none}90%{transform:translateY(-4px) rotate(-2deg)}96%{transform:rotate(2deg)}100%{transform:none}}
+.arN{font-size:24px;color:#5a2e17}.arN:empty{display:none}
+.arPie p{flex:1 1 0;margin:0;font-size:15px;line-height:1.15;font-weight:600;color:#7a4a28}
+.arBrillo{position:fixed;z-index:9000;pointer-events:none}.arBrillo .pic{width:100%;height:auto;aspect-ratio:200/170;font-size:40px}.arBrillo .pic img{width:100%;height:100%;object-fit:contain}
+.armaV.fin :is(.arBanco,.arPie,.arLleva){display:none}.armaV.fin .arObj{left:20%;width:60%;top:24%;height:58%}.armaV .evPie{margin-top:2px}
+.arGana .pic{width:150px;height:150px;margin:0 auto;font-size:100px}.arGana .pic img{width:100%;height:100%;object-fit:contain}
+@media (max-height:620px){#panel .armaV{--H:calc(100dvh - 236px)}.arPie{height:38px;bottom:5px;padding-left:62px}#panel .arCaja{width:58px;height:58px}.arPie p{font-size:13px}.arN{font-size:19px}.arGana .pic{width:110px;height:110px}}
+@media (prefers-reduced-motion:reduce){.arSol,.arPolvo,.arCaja,#panel .arLleva button.lista{animation:none!important}.arPolvo{opacity:0}.arHecho{transition:none}}

@@ -7,7 +7,11 @@ function eventoDel(fecha) {
   const dia = (hoy.getDay() + 6) % 7, mas = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return +x; };
   const f = EVENTO.lista.find(e => e.desde && hoy >= new Date(e.desde + 'T00:00') && hoy <= new Date(e.hasta + 'T00:00'));
   if (f) return { ev: f, clave: f.id + f.desde, fin: mas(new Date(f.hasta + 'T00:00'), 1) };
+  // Las fechas de cada año (v3.88)
+  const anual = d => EVENTO.lista.find(e => { const q = e.cada && e.cada(d.getFullYear()); return q && d >= q[0] && d <= q[1]; }), an = anual(hoy);
+  if (an) return { ev: an, clave: an.id + hoy.getFullYear(), fin: mas(an.cada(hoy.getFullYear())[1], 1) };
   const h = Object.keys(EVENTO.huecos).find(k => dia >= EVENTO.huecos[k][0] && dia < EVENTO.huecos[k][1]); if (!h) return null;
+  for (let d = EVENTO.huecos[h][0]; d < EVENTO.huecos[h][1]; d++) if (anual(new Date(mas(hoy, d - dia)))) return null;   // uno de siempre no empieza si una fecha especial lo va a cortar a la mitad
   const l = EVENTO.lista.filter(e => e.hueco === h), sem = Math.floor(Math.round((hoy - INICIO_EVENTOS) / 864e5) / 7), ev = l[sem % l.length];
   return ev ? { ev, clave: ev.id + sem, fin: mas(hoy, EVENTO.huecos[h][1] - dia) } : null;
 }
@@ -21,24 +25,25 @@ function miEvento() {
   const A = eventoAhora(), v = S.evento;
   if (v && (!A || v.k !== A.clave)) { S.evento = null; pagarFaltaba(v); }
   if (!A) return null;
-  if (!S.evento) { S.evento = { k: A.clave, id: A.ev.id, nv: S.nivel, n: 0, cob: [] }; if (A.ev.molde === 'entrega') rondaEvento(); else S.evento.meta = EVENTO.carrera.meta[A.ev.cuenta](S.nivel); }
+  if (!S.evento) { S.evento = { k: A.clave, id: A.ev.id, nv: S.nivel, n: 0, cob: [] }; const E = S.evento; if (A.ev.molde === 'entrega') rondaEvento(); else if (A.ev.molde === 'cava') Object.assign(E, { palas: EVENTO.cava.palas, playa: nuevaPlaya(0) }); else if (A.ev.molde === 'arma') E.n = armaS().p.filter(Boolean).length; else E.meta = EVENTO.carrera.meta[A.ev.cuenta](S.nivel) * (A.ev.dura || 1); }
   return { ...A, E: S.evento };
 }
 const moldeDe = ev => EVENTO[ev.molde];
+const recuerdoDe = ev => ev.molde === 'arma' ? cosaArma().mueble : ev.recuerdo;   // en «Los recuerdos de la casa» toca uno distinto cada vez
 // Lo ganado en una carrera que se quedó sin cobrar, cuando el evento ya se fue
 function pagarFaltaba(v) {
   const ev = EVENTO.lista.find(e => e.id === v.id); if (!ev || ev.molde !== 'carrera') return;
   pagarOlvidados(premiosEvento(ev).filter((_, k) => v.n >= pasosEvento(ev, v)[k] && !v.cob.includes(k)), ev.nombre, pic(ev.ficha, '🎈'));
 }
 // Los premios de un evento: los de su molde, y el último trae además su recuerdo
-const premiosEvento = ev => moldeDe(ev).premios.map((p, k, l) => k < l.length - 1 ? p : { ...p, mueble: ev.recuerdo });
+const premiosEvento = ev => moldeDe(ev).premios.map((p, k, l) => k === l.length - 1 ? { ...p, mueble: recuerdoDe(ev) } : p.det ? { ...p, det: DETALLES[(EVENTO.lista.indexOf(ev) + k) % DETALLES.length] } : p);   // det: cada evento trae su regalo para un amigo
 // La meta se fija al empezar (v.meta, v3.78): si cambian los números, a nadie se le mueve un evento a medias. Uno empezado antes de v3.78 no la trae: sigue con la suya
 const metaEvento = (ev, v) => v.meta || (ev.cuenta === 'servir' ? v.nv < 20 ? 64 : v.nv < 30 ? 46 : 38 : EVENTO.carrera.meta[ev.cuenta](v.nv));
 const pasosEvento = (ev, v) => EVENTO.carrera.pasos.map(x => Math.round(x * metaEvento(ev, v)));
 const porCobrarEvento = M => M.ev.molde === 'carrera' ? pasosEvento(M.ev, M.E).map((x, k) => k).filter(k => M.E.n >= pasosEvento(M.ev, M.E)[k] && !M.E.cob.includes(k)) : [];
 const cajaLista = c => !c.ya && asignar(c).every(i => i >= 0);
-const acaboEvento = M => M.ev.molde === 'carrera' ? M.E.cob.length >= EVENTO.carrera.premios.length : M.E.n >= EVENTO.entrega.rondas.length;
-const avisaEvento = M => !acaboEvento(M) && (M.ev.molde === 'carrera' ? porCobrarEvento(M).length > 0 : M.E.cajas.some(cajaLista));
+const acaboEvento = M => M.ev.molde === 'carrera' ? M.E.cob.length >= EVENTO.carrera.premios.length : M.E.n >= moldeDe(M.ev).premios.length;
+const avisaEvento = M => !acaboEvento(M) && (M.ev.molde === 'carrera' ? porCobrarEvento(M).length > 0 : M.ev.molde === 'cava' ? M.E.palas > 0 : M.ev.molde === 'arma' ? avisaArma() : M.E.cajas.some(cajaLista));
 // Cuándo llega el próximo: «El miércoles: Fiesta sorpresa»
 function proximoEvento(clave) {
   for (let d = 1; d < 9; d++) { const x = new Date(); x.setDate(x.getDate() + d); const A = eventoDel(x);
@@ -67,7 +72,7 @@ function entregarCaja(k) {
   guardar(); dibujar(); pintarVentanaEvento();
 }
 function finRonda(M) {
-  const k = M.E.n, p = premiosEvento(M.ev)[k]; M.E.n++; darPremio(p); rondaEvento(); pasandoRonda = true;
+  const k = M.E.n, p = premiosEvento(M.ev)[k]; M.E.n++; darPremio(p); sumarPuntos('ev'); rondaEvento(); pasandoRonda = true;
   setTimeout(() => {
     const r = $('panel').querySelectorAll('.evRonda')[k], rect = r && ventanaAbierta('.eventoV') ? r.getBoundingClientRect() : null;
     SON.nivel(); premioVuela(p, rect); pasandoRonda = false; dibujar();
@@ -78,7 +83,9 @@ function finRonda(M) {
 // ---------- Molde «carrera»: puntos por servir o unir; cada premio cuelga de algo del cielo ----------
 // Lo llaman servir() y unio(). de: de dónde sale el dibujito que vuela a la tarjeta
 function sumarEvento(t, n, de) {
-  const M = miEvento(); if (!M || M.ev.cuenta !== t || acaboEvento(M)) return;
+  const M = miEvento(); if (!M || acaboEvento(M)) return;
+  if (M.ev.molde === 'cava' && t === 'servir') { M.E.palas += n; const b = $('tarjEvento'), r = b.getBoundingClientRect(); if (de && r.width) vuela(pic('cava_pala', '⛏️'), de, r, { tam: 30, grande: 1.4, chico: .8, arco: 40, dur: 620, retraso: 820 }).then(() => animaP(b, [{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], 300)); return; }   // cada pedido trae palas
+  if (M.ev.cuenta !== t) return;
   const P = pasosEvento(M.ev, M.E), pasados = () => P.filter(x => M.E.n >= x).length, antes = pasados(); M.E.n += n;
   const b = $('tarjEvento'), sube = () => animaP(b, [{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], 300), r = b.getBoundingClientRect();
   if (de && r.width) vuela(pic(M.ev.ficha, '🎈'), de, r, { tam: 30, grande: 1.4, chico: .8, arco: 40, dur: 620, retraso: 820 }).then(sube); else sube();
@@ -86,7 +93,7 @@ function sumarEvento(t, n, de) {
 }
 function cobrarEvento(k) {
   const M = miEvento(); if (!M || !porCobrarEvento(M).includes(k)) return;
-  const p = premiosEvento(M.ev)[k]; M.E.cob.push(k); darPremio(p);
+  const p = premiosEvento(M.ev)[k]; M.E.cob.push(k); darPremio(p); sumarPuntos('ev');
   if (ventanaAbierta('.feriaV')) { guardar(); dibujar(); return ganaFeria(M, k, p); }
   const el = $('panel').querySelectorAll('.evCosa')[k], r = el.querySelector('.evPremio').getBoundingClientRect(); SON.une(6); premioVuela(p, r); chispas(-1, r);
   animaP(el.querySelector('.evCol'), [{ scale: '1' }, { scale: '1.14' }, { scale: '1' }], 420);
@@ -112,7 +119,7 @@ function htmlCielo(M) {
 function htmlPieEvento(M) {
   const fin = acaboEvento(M), prox = fin ? proximoEvento(M.clave) : '';
   if (fin) return [`<div class="evFin"><b>${M.ev.gracias}</b>${prox ? `<span>${prox}</span>` : ''}</div>`];
-  if (M.ev.molde === 'entrega') return [`<div class="evRondas">${premiosEvento(M.ev).map((p, k) => `<span class="evRonda${k < M.E.n ? ' ya' : ''}${k === M.E.n ? ' hoy' : ''}">${premioHtml(p)}${k < M.E.n ? palomita : ''}</span>`).join('<i></i>')}</div>`];
+  if (M.ev.molde !== 'carrera') return [`<div class="evRondas">${premiosEvento(M.ev).map((p, k) => `<span class="evRonda${k < M.E.n ? ' ya' : ''}${k === M.E.n ? ' hoy' : ''}">${premioHtml(p)}${k < M.E.n ? palomita : ''}</span>`).join('<i></i>')}</div>`];
   const P = pasosEvento(M.ev, M.E), k = P.findIndex(x => M.E.n < x), de = k > 0 ? P[k - 1] : 0, a = k < 0 ? 1 : (M.E.n - de) / (P[k] - de);
   return [`<div class="barraR"><i style="width:${Math.round(a * 100)}%"></i><b>${k < 0 ? '¡Completo!' : `${M.E.n - de}/${P[k] - de}`}</b></div>`,
     `<p>${M.ev.como}</p>`];
@@ -120,21 +127,29 @@ function htmlPieEvento(M) {
 function abrirEvento() {
   const M = miEvento(); if (!M) return;
   if (M.ev.id === 'cometas') return abrirFeria(M);   // tiene su ventana por capas (js/feria.js)
+  if (M.ev.molde === 'cava') return abrirCava(M); if (M.ev.molde === 'arma') return abrirArma(M);   // js/cava.js y js/arma.js (v3.88)
   const ev = M.ev, entrega = ev.molde === 'entrega';
   $('panel').innerHTML = `<div class="caja grandeV eventoV m_${ev.molde} ${ev.clase || ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${ev.nombre}</h2>
     <div class="evEsc" style="${fondoEv(ev)}"><span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
-      ${entrega ? `<div class="evFig">${pic(ev.figuras[0], '🚌')}</div><i class="evSombra"></i>` : '<div class="evCielo"></div>'}</div>
+      ${ev.vida ? `<div class="fsVida">${'<i></i>'.repeat(ev.vida)}</div>` : ''}${ev.mesa ? '<div class="evFig evMesa"><div></div></div>' : entrega ? `<div class="evFig">${pic(ev.figuras[0], '🚌')}</div><i class="evSombra"></i>` : '<div class="evCielo"></div>'}</div>
     <div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div>
     <div class="evPie"></div>${entrega ? '<div class="evCajas"></div><p class="evDice"></p>' : ''}</div>`;
   $('panel').classList.add('ver'); pintarVentanaEvento();
-  if (entrega) animaP($('panel').querySelector('.evFig'), ev.entra === 'rodando' ? [{ translate: '-130% 0' }, { translate: '3% 0', rotate: '.6deg', offset: .78 }, { translate: '0 0' }] : [{ translate: '0 30%', scale: '.6', opacity: 0 }, { translate: '0 -3%', scale: '1.04', opacity: 1, offset: .7 }, { translate: '0 0', scale: '1' }], 900, { easing: 'cubic-bezier(.2,.8,.3,1)' });
+  if (entrega && !ev.mesa) animaP($('panel').querySelector('.evFig'), ev.entra === 'rodando' ? [{ translate: '-130% 0' }, { translate: '3% 0', rotate: '.6deg', offset: .78 }, { translate: '0 0' }] : [{ translate: '0 30%', scale: '.6', opacity: 0 }, { translate: '0 -3%', scale: '1.04', opacity: 1, offset: .7 }, { translate: '0 0', scale: '1' }], 900, { easing: 'cubic-bezier(.2,.8,.3,1)' });
 }
 function pintarVentanaEvento() {
   const v = $('panel').querySelector('.eventoV'), M = v && miEvento(); if (!M) return;
-  if (v.matches('.feriaV')) return pintarFeria(M);
+  if (v.matches('.feriaV')) return pintarFeria(M); if (v.matches('.cavaV')) return pintarCava(M); if (v.matches('.armaV')) return pintarArma(M);
   parchar(v.querySelector('.evPie'), htmlPieEvento(M)); const fin = acaboEvento(M);
+  if (M.ev.mesa) pintarMesaF(v, M);
   if (M.ev.molde === 'entrega') { parchar(v.querySelector('.evCajas'), htmlCajas(M)); v.querySelector('.evDice').textContent = fin ? '' : M.ev.dice; v.classList.toggle('fin', fin); }
   else parchar(v.querySelector('.evCielo'), htmlCielo(M));
+}
+// La mesa de mamá (v3.88): cada ronda completa pone algo en la mesa; lo que falta se ve en sombra
+function pintarMesaF(v, M) {
+  const m = v.querySelector('.evMesa>div'), antes = new Set([...m.querySelectorAll('.ya')].map(x => x.dataset.f)), n = m.childElementCount;
+  parchar(m, M.ev.figuras.map((f, k) => `<span class="mT t${k + 1}${M.E.n >= M.ev.mesa[k] ? ' ya' : ''}" data-f="${k}">${pic(f, '💐')}</span>`));
+  if (n) m.querySelectorAll('.ya').forEach((x, k) => { if (!antes.has(x.dataset.f)) animaP(x, [{ scale: '.4', translate: '0 -60%', opacity: 0 }, { scale: '1.12', translate: '0 4%', opacity: 1, offset: .65 }, { scale: '1', translate: '0 0' }], 620, { delay: k % 2 * 140, fill: 'backwards' }); });
 }
 $('panel').addEventListener('click', e => {
   const t = e.target.closest('[data-evdar],[data-evcob],[data-evcom]'); if (!t) return;
@@ -151,7 +166,7 @@ function pintarEvento() {
   const M = miEvento(), b = $('tarjEvento'), ver = !!M && !acaboEvento(M), man = ver ? null : visperaEvento(), hay = ver || !!man, ev = ver ? M.ev : man;
   if (b.hidden === hay) b.hidden = !hay;
   $('app').classList.toggle('conEvento', ver); b.classList.toggle('manana', !!man);
-  if (!hay) return;
+  if (!hay) return; if (ver && ev.molde === 'arma' && ventanaAbierta('.armaV')) pintarArma(M);   // el reloj de su caja
   if (b.dataset.ev !== ev.id) { b.dataset.ev = ev.id; b.title = ev.nombre; b.style.backgroundImage = `url('${new URL(archivoDe('tarjeta_ev_' + ev.id) || archivoDe('tarjeta_paquete'), location.href).href}')`; }
   const a = ver && avisaEvento(M); b.classList.toggle('alerta', a); poner('tarjEventoT', ver ? tiempoCorto(M.fin - Date.now()) : 'Mañana'); poner('tarjEventoN', a ? '!' : '');
 }
@@ -168,7 +183,7 @@ function abrirVispera(ev) {
   $('panel').innerHTML = `<div class="caja grandeV eventoV visperaV"><button class="cerrar" title="Cerrar">✕</button><h2>Mañana llega…</h2>
     <div class="evEsc" style="${fondoEv(ev)}"><span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(m - Date.now())}</span><span class="viFig">${pic(k, '🎉')}</span></div>
     <b class="viNom">${ev.nombre}</b><div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div>
-    <div class="viGana">${picMueble(ev.recuerdo)}<span>El premio grande:<b>${MUEBLES[ev.recuerdo].nombre}</b></span></div></div>`;
+    <div class="viGana">${picMueble(recuerdoDe(ev))}<span>El premio grande:<b>${MUEBLES[recuerdoDe(ev)].nombre}</b></span></div></div>`;
   $('panel').classList.add('ver');
   animaP($('panel').querySelector('.viFig'), [{ translate: '0 40%', scale: '.5', opacity: 0 }, { translate: '0 -4%', scale: '1.08', opacity: 1, offset: .7 }, { translate: '0 0', scale: '1' }], 700, { easing: 'cubic-bezier(.2,.8,.3,1)' });
 }

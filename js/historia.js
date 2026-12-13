@@ -2,19 +2,37 @@
 // Los textos y las misiones están en HISTORIA (config.js). La historia es siempre la de Majo; quien juega es la persona cuya cara escogió y la ve desde su lado (v3.80).
 // S.cuento = qué versión de la historia sigue (HISTORIA.version). S.historia = { m: en qué misión va (-1 = falta ver el principio), n: lo que lleva de la de ahora, luego: 1 = dijo «Luego» } · se arma sola (no cambia el formato)
 // ---------- Misiones ----------
-const MISIONES = HISTORIA.capitulos.flatMap((c, k) => c.misiones.map((m, i) => ({ ...m, cap: k, i })));
+const MISIONES = HISTORIA.capitulos.flatMap((c, k) => c.misiones.map((m, i) => ({ ...m, cap: k, i, premio: k ? { ...m.premio, det: Object.keys(AMISTAD.regalos)[i % 4] } : m.premio })));   // desde el capítulo 2, también un regalo para un amigo
 const CUENTA_MISION = ['servir', 'unir', 'resenas', 'sobres', 'caja'];
 const hayHistoria = () => HISTORIA.activa && !!S && !!S.historia;
 const faltaPrincipio = () => HISTORIA.activa && !DIA_PRUEBA && S.tuto < 0 && (S.cuento !== HISTORIA.version || !S.historia || S.historia.m < 0);   // una partida de antes que todavía no ha visto cómo empezó todo
-const misionDe = () => hayHistoria() && S.historia.m >= 0 && MISIONES[S.historia.m] || null;
-// Cuánto lleva: { hay, total, lista }
+// ---------- La fila (v3.88, el dueño: «historia y construir van en una sola fila, una a la vez») ----------
+// Cada paso es una misión de la historia ({ h }), una tarea de construir ({ t }) o las dos juntas: la historia pide esa tarea y, al cobrarla, sigue su escena.
+// Antes de cada misión van las tareas que ella pide y las de «tras»; las que sobran, al final (HISTORIA.despues). No se guarda nada: el de ahora es el primero que falta.
+const CAPITULOS = [...HISTORIA.capitulos, ...HISTORIA.despues];
+const FILA = (() => {
+  const f = []; let t = 0;
+  MISIONES.forEach((m, h) => { const pide = m.pide.tarea || 0; while (t < Math.max(m.tras || 0, pide - 1)) f.push({ t: t++, cap: m.cap }); f.push(pide > t ? { t: t++, h, cap: m.cap } : { h, cap: m.cap }); });
+  HISTORIA.despues.forEach((d, k) => { while (t < Math.min(d.hasta, TAREAS.length)) f.push({ t: t++, cap: HISTORIA.capitulos.length + k }); });
+  return f;
+})();
+const enFila = () => hayHistoria() && S.historia.m >= 0;
+const pasoHecho = p => p.h === undefined ? S.tarea > p.t : S.historia.m > p.h;
+const pasoDe = () => enFila() && FILA.find(p => !pasoHecho(p)) || null;
+const tareaDePaso = p => p && p.t >= S.tarea ? TAREAS[p.t] : null;   // null también cuando ya se cobró y solo falta su escena
+const misionDe = () => { const p = pasoDe(); return p && p.h !== undefined && !tareaDePaso(p) ? MISIONES[p.h] : null; };
+// La tarea de construir de ahora: solo si es su turno en la fila (sin historia, la que siga)
+const tareaActual = () => enFila() ? tareaDePaso(pasoDe()) : TAREAS[S.tarea] || null;
+const quienPaso = p => tareaDePaso(p) ? pideH(TAREAS[p.t]) : p.h === undefined ? pideH(TAREAS[p.t]) : pideH(MISIONES[p.h]);
+const textoPaso = p => tareaDePaso(p) ? TAREAS[p.t].que : textoMision(MISIONES[p.h]);
+// Cuánto lleva: { hay, total, lista }. La que pide una tarea está lista al cobrarla
 function progresoMision(m) {
   const [k, n] = Object.entries(m.pide)[0], de = (hay, total = n) => ({ hay: Math.min(hay, total), total, lista: hay >= total });
   if (CUENTA_MISION.includes(k)) return de(S.historia.n);
   if (k === 'nivel') return de(S.nivel);
   if (k === 'perrita') return de(S.mascota ? 1 : 0);
   if (CADENAS[k]) return de(S.historia.n || S.b.some(o => o && o.t === 'obj' && !o.bloq && o.c === k && o.l >= n) ? 1 : 0, 1);
-  if (k === 'tarea') { if (S.tarea >= n) return de(1, 1); const t = S.tarea === n - 1 && tareaActual(), p = t && progresoTarea(t); return p ? { hay: p.hay, total: p.total, lista: false } : { ...de(S.tarea), lista: false }; }
+  if (k === 'tarea') return de(S.tarea >= n ? 1 : 0, 1);
   return de(OBRA.cuanto(k));
 }
 const misionEspera = () => hayHistoria() && !!S.historia.luego && misionLista();   // dijo «Luego»: el «!» de la libreta se lo recuerda
@@ -28,7 +46,7 @@ function contarHistoria(t, n = 1) {
 function textoMision(m) {
   const [k, n] = Object.entries(m.pide)[0];
   return { servir: `Atiende ${n} pedidos`, unir: `Une ${n} veces`, resenas: `Gana ${n} reseñas`, sobres: 'Abre un sobre', caja: `Recoge la caja ${n} veces`, nivel: `Llega al nivel ${n}`, perrita: S.mascota ? 'Conoce a la perrita' : 'Ve a ver quién rasca',
-    tarea: S.tarea < n - 1 ? 'Tareas de construir' : (TAREAS[n - 1] || {}).que }[k] || (CADENAS[k] ? `Haz: ${CADENAS[k].niveles[n - 1][0].toLowerCase()}` : NOMBRE_PIDE[k]);
+    tarea: (TAREAS[n - 1] || {}).que }[k] || (CADENAS[k] ? `Haz: ${CADENAS[k].niveles[n - 1][0].toLowerCase()}` : NOMBRE_PIDE[k]);
 }
 // ---------- Quién es quién ----------
 // guia = quien acompaña y pide: Majo, la gerente; si juegas con ella, Christian
@@ -133,31 +151,42 @@ function cerrarCuento(luego) { cuento = null; return olaCuento(() => { $('cuento
 $('cuento').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b && b.classList.contains('cuSalta')) { SON.toc(); if (cuento && !cuento.ocupado) { cuento.k = cuento.filas.length; finCuento(); } return; }
+  if (b && b.dataset.cu === 'arma') { SON.toc(); return cierraArma(); }
   if (b && b.dataset.cu) { SON.toc(); return tocaCuento(b.dataset.cu, b); }
   if (!b && cuento && !cuento.acabo) sigueCuento();
 });
 
 // ---------- Una misión: al cumplirse cuenta su pedacito, paga y enseña la que sigue ----------
 const premiosH = p => picsPremio(p).map(([h, n]) => `<span>${h}<b>${n}</b></span>`).join('');
+const sigueP = p => `<div class="cuSig">${caraH(quienPaso(p))}<div><small>Sigue</small><b>${textoPaso(p)}</b></div></div>`;
 // La tarjeta de abajo al terminar un cuento: lo ganado y lo que sigue
 function finMision(m, sig) {
-  if (sig && sig.pide.perrita) bajarLlegada();   // lo que sigue es la llegada de Nani: que esté lista
-  const cambia = !sig || sig.cap !== m.cap, cap = HISTORIA.capitulos[m.cap];
+  if (sig && sig.h !== undefined && MISIONES[sig.h].pide.perrita) bajarLlegada();   // lo que sigue es la llegada de Nani: que esté lista
+  const cambia = !sig || sig.cap !== m.cap, ya = sig && misionLista();
   return `<div class="cuFin">${cambia ? `<h3>Fin del capítulo ${m.cap + 1}</h3>` : '<h3>¡Misión cumplida!</h3>'}<div class="cuPremios">${premiosH(m.premio)}</div>
-    ${sig ? `${cambia ? `<div class="cuCapN">Capítulo ${sig.cap + 1}: <b>${HISTORIA.capitulos[sig.cap].nombre}</b></div>` : ''}<div class="cuSig">${caraH(pideH(sig))}<div><small>Sigue</small><b>${textoMision(sig)}</b></div></div>` : '<div class="cuCapN">La historia sigue pronto</div>'}
-    <div class="cuBotones"><button class="cuBoton" data-cu="cobrar">${sig && progresoMision(sig).lista ? 'Seguir la historia' : '¡Vamos!'}</button>${sig && progresoMision(sig).lista ? '<button class="cuLuego" data-cu="luego">Luego</button>' : ''}</div></div>`;
+    ${sig ? `${cambia ? `<div class="cuCapN">Capítulo ${sig.cap + 1}: <b>${CAPITULOS[sig.cap].nombre}</b></div>` : ''}${sigueP(sig)}` : '<div class="cuCapN">La historia sigue pronto</div>'}
+    <div class="cuBotones"><button class="cuBoton" data-cu="cobrar">${ya ? 'Seguir la historia' : '¡Vamos!'}</button>${ya ? '<button class="cuLuego" data-cu="luego">Luego</button>' : ''}</div></div>`;
 }
 function contarMision() {
   const m = misionDe(); if (!m || !progresoMision(m).lista || cuento) return;
   if (m.pide.perrita && !S.historia.llego && !S.historia.ya) return abrirLlegada();   // ya la tenía: primero vive cómo llegó (js/llegada.js)
   S.historia.ya = 1; contarCuento(m.escena, HISTORIA.capitulos[m.cap].foto, () => {
     if (S.historia.ya) { darPremio(m.premio); S.historia = { m: S.historia.m + 1, n: 0 }; guardar(); }   // ya es suyo aunque cierre el juego ahí
-    return finMision(m, misionDe()); });
+    return finMision(m, pasoDe()); });
+}
+// v3.88: al cobrar una tarea, quien la pidió suelta su cuento. Lo ganado ya está guardado (hacerTarea()); cierra = lo que se avisa al volver
+let alCerrarT = null;
+function contarTarea(k, cierra, repite) {
+  const t = TAREAS[k], cap = FILA.find(p => p.t === k).cap; alCerrarT = cierra;
+  contarCuento(CUENTO_TAREA[k + 1], CAPITULOS[cap].foto, () => { const sig = !repite && pasoDe();
+    return `<div class="cuFin">${repite ? '' : `<h3>¡${t.que}: listo!</h3><div class="cuPremios">${premiosTarea(t)}</div>${sig ? (sig.cap !== cap ? `<div class="cuCapN">Sigue: <b>${CAPITULOS[sig.cap].nombre}</b></div>` : '') + sigueP(sig) : '<div class="cuCapN">¡Hiciste todas las misiones!</div>'}`}<div class="cuBotones"><button class="cuBoton" data-cu="${repite ? `volver" data-cap="${cap}` : 'tarea'}">${repite ? 'Continuar' : '¡Vamos!'}</button></div></div>`; });
 }
 // Volver a ver un cuento que ya pasó (no paga otra vez). -1 = el principio
 function repetirCuento(k) {
-  const m = MISIONES[k], c = m ? m.cap : -1; if (cuento || k >= S.historia.m) return;
-  contarCuento(m ? m.escena : HISTORIA.inicio.trim(), HISTORIA.capitulos[Math.max(c, 0)].foto, () => `<div class="cuFin"><div class="cuBotones"><button class="cuBoton" data-cu="volver" data-cap="${c}">Continuar</button></div></div>`);
+  if (k < 0) return cuento ? 0 : contarCuento(HISTORIA.inicio.trim(), HISTORIA.capitulos[0].foto, () => '<div class="cuFin"><div class="cuBotones"><button class="cuBoton" data-cu="volver" data-cap="-1">Continuar</button></div></div>');
+  const p = FILA[k]; if (cuento || !pasoHecho(p)) return; if (p.h === undefined) return contarTarea(p.t, null, true);
+  const m = MISIONES[p.h];
+  contarCuento(m.escena, HISTORIA.capitulos[m.cap].foto, () => `<div class="cuFin"><div class="cuBotones"><button class="cuBoton" data-cu="volver" data-cap="${m.cap}">Continuar</button></div></div>`);
 }
 function tocaCuento(q, b) {
   if (b.disabled) return; b.disabled = true;
@@ -167,7 +196,9 @@ function tocaCuento(q, b) {
     for (const t in RECURSO) enCamino[t] += p[t] || 0;   // ya es suyo, pero el contador lo suma cuando llegue volando
     return cerrarCuento(() => { for (const t in RECURSO) enCamino[t] -= p[t] || 0; premioVuela(p, r); dibujar(); });
   }
-  if (q === 'volver') return cerrarCuento(() => abrirHistoria(+b.dataset.cap));
+  if (q === 'tarea') return cerrarCuento(alCerrarT);
+  if (q === 'amigo') return cierraMomento(+b.dataset.nv);   // un momento con un amigo (js/amigos.js)
+  if (q === 'volver') return cerrarCuento(() => abrirMisiones(+b.dataset.cap));
   if (q === 'empezar') return cerrarCuento(() => { vidaGuia(); });
   if (q === 'crear') return crearPersonaje();
   if (q === 'bautizar') return pantallaCafe();
@@ -232,34 +263,35 @@ function empezarHistoria() { if (!HISTORIA.activa || S.tuto < 0) return; if (S.h
 // La ventana de la sesión se abrió desde aquí: al cerrarla se vuelve aquí y no al perfil
 const volverSesion = () => { if (!creando()) return abrirPerfil(); borrador = null; $('panel').classList.remove('ver'); };
 
-// ---------- La pestaña Historia de la libreta ----------
-// La libreta abre lo que toca: una tarea por cobrar o que ya alcanza, la tarea; si no, la misión
-function abrirMisiones() { return faltaPrincipio() ? abrirHistoria() : !misionDe() || (['cobrar', 'alcanza'].includes(estadoTarea()) && !misionLista()) ? abrirTareas() : abrirHistoria(); }
-const pestanasMision = en => hayHistoria() ? `<div class="tabs tabsM"><button data-mis="historia" class="${en === 'historia' ? 'on' : ''}">Historia${en !== 'historia' && misionLista() ? '<i class="alertaR">!</i>' : ''}</button><button data-mis="tareas" class="${en === 'tareas' ? 'on' : ''}">Construir${en !== 'tareas' && estadoTarea() === 'cobrar' ? '<i class="alertaR">!</i>' : ''}</button></div>` : '';
+// ---------- La ventana de misiones ----------
+// Arriba el capítulo y su camino (un ✓ vuelve a contar esa parte); abajo, la de ahora: una tarea de construir (js/tareas.js) o una de la historia. ver = otro capítulo ya empezado (‹ ›)
+function caminoFila(c, va) {
+  const ahora = pasoDe(), pasos = FILA.map((p, k) => [p, k]).filter(([p]) => p.cap === c), cap = CAPITULOS[c], es = c < HISTORIA.capitulos.length;
+  return `<div class="hiCap"><button data-cap="${c - 1}">‹</button><span>${es ? `Capítulo ${c + 1}` : 'La historia sigue pronto'}<br><b>${cap.nombre}</b></span><button data-cap="${c + 1}"${c < va ? '' : ' disabled'}>›</button></div>
+    <div class="hiCamino${pasos.length > 7 ? ' muchos' : ''}">${pasos.map(([p, k], i) => { const ya = pasoHecho(p), hoy = p === ahora; return `${i ? `<u class="${ya || hoy ? 'ya' : ''}"></u>` : ''}<button class="hiPaso${ya ? ' ya' : hoy ? ' hoy' : ''}" data-rep="${k}" title="${ya ? 'Volver a ver' : ''}"${ya ? '' : ' disabled'}>${ya ? icono('tarea_lista') : hoy ? caraH(quienPaso(p)) : icono('candado')}</button>`; }).join('')}</div>`;
+}
 // El principio también tiene su página (v3.86): una partida de antes empieza ahí la historia cuando quiera, y después se vuelve a ver
 function abrirPrincipio() {
   const falta = faltaPrincipio();
-  $('panel').innerHTML = `<div class="caja grandeV historiaV"><button class="cerrar" title="Cerrar">✕</button><h2>Misiones</h2>${pestanasMision('historia')}
+  $('panel').innerHTML = `<div class="caja grandeV historiaV"><button class="cerrar" title="Cerrar">✕</button><h2>Misiones</h2>
     <div class="hiFoto principioH">${escenaH('hi_guagua')}</div><div class="hiCap"><button disabled>‹</button><span>El principio<br><b>Cómo empezó todo</b></span><button data-cap="0"${falta ? ' disabled' : ''}>›</button></div>
     ${falta ? `<div class="pide"><div class="retrato">${caraH(guiaH(), true)}</div><div class="globo">¿Te cuento cómo empezó todo? Tu cafetería se queda igualita.</div></div>` : ''}<button class="hacer" data-mis="principio">${falta ? '¡Cuéntame!' : 'Volver a ver'}</button></div>`;
   $('panel').classList.add('ver');
 }
-function abrirHistoria(ver) {   // ver = otro capítulo ya empezado (‹ ›)
-  if (!hayHistoria()) return abrirTareas();
-  if (ver === -1 || S.historia.m < 0) return abrirPrincipio();
-  const ahora = misionDe(), va = ahora ? ahora.cap : HISTORIA.capitulos.length - 1, c = ver ?? va, m = c === va ? ahora : null, cap = HISTORIA.capitulos[c], p = m && progresoMision(m), base = MISIONES.findIndex(x => x.cap === c);
-  const camino = cap.misiones.map((x, i) => { const k = base + i, ya = k < S.historia.m, hoy = k === S.historia.m; return `${i ? `<u class="${ya || hoy ? 'ya' : ''}"></u>` : ''}<button class="hiPaso${ya ? ' ya' : hoy ? ' hoy' : ''}" data-rep="${k}" title="${ya ? 'Volver a ver' : ''}"${ya ? '' : ' disabled'}>${ya ? icono('tarea_lista') : hoy ? caraH(pideH(x)) : icono('candado')}</button>`; }).join('');
-  $('panel').innerHTML = `<div class="caja grandeV historiaV"><button class="cerrar" title="Cerrar">✕</button><h2>Misiones</h2>${pestanasMision('historia')}
-    <div class="hiFoto">${escenaH(cap.foto)}</div><div class="hiCap"><button data-cap="${c - 1}">‹</button><span>Capítulo ${c + 1}<br><b>${cap.nombre}</b></span><button data-cap="${c + 1}"${c < va ? '' : ' disabled'}>›</button></div><div class="hiCamino">${camino}</div>
+function abrirMisiones(ver) {
+  if (ver === -1 || faltaPrincipio()) return abrirPrincipio();
+  const paso = pasoDe(), va = paso ? paso.cap : CAPITULOS.length - 1, c = ver ?? va, mira = enFila() && c !== va, t = !mira && tareaActual(), m = !mira && misionDe(), p = m && progresoMision(m), camino = enFila() ? caminoFila(c, va) : '';
+  $('panel').innerHTML = t || !enFila() ? htmlTareas(t, camino) : `<div class="caja grandeV historiaV"><button class="cerrar" title="Cerrar">✕</button><h2>Misiones</h2>
+    <div class="hiFoto">${escenaH(CAPITULOS[c].foto)}</div>${camino}
     ${m ? `<div class="pide"><div class="retrato">${caraH(pideH(m), true)}</div><div class="globo">${conNombres(m.dice)}</div></div>
       <div class="hiQue"><b>${textoMision(m)}</b><div class="barraR"><i style="width:${Math.round(100 * p.hay / p.total)}%"></i><b>${p.lista ? '¡Lista!' : `${p.hay}/${p.total}`}</b></div></div>
       <div class="hiPremio"><small>Premio</small>${premiosH(m.premio)}</div><button class="hacer" data-mis="${p.lista ? 'contar' : 'ir'}">${p.lista ? '¡Ver qué pasa!' : 'Ir'}</button>`
-      : `<div class="nota">${c === va ? '¡Terminaste los cuatro capítulos!<br>La historia sigue pronto.<br>' : ''}Toca un ✓ para volver a ver esa parte.</div>`}</div>`;
+      : `<div class="nota">${c === va ? '¡Hiciste todas las misiones!<br>La historia sigue pronto.<br>' : ''}Toca un ✓ para volver a ver esa parte.</div>`}</div>`;
   $('panel').classList.add('ver');
 }
 // «Ir»: al sitio donde se hace
 function irMision(m) {
-  const k = Object.keys(m.pide)[0]; if (k === 'tarea') return abrirTareas();
+  const k = Object.keys(m.pide)[0];
   $('panel').classList.remove('ver'); const en = (cafe, hace) => enCafe() === cafe ? hace && hace() : cambiarModo().then(() => hace && hace());
   if (k === 'sobres') return abrirAlbum();
   if (k === 'perrita') return en(true, abrirPerro);
@@ -269,13 +301,16 @@ function irMision(m) {
 }
 $('panel').addEventListener('click', e => {
   const r = e.target.closest('.hiPaso.ya'); if (r) { SON.toc(); return repetirCuento(+r.dataset.rep); }
-  const c = e.target.closest('.hiCap [data-cap]'); if (c) { SON.toc(); return abrirHistoria(+c.dataset.cap); }
+  const c = e.target.closest('.hiCap [data-cap]'); if (c) { SON.toc(); return abrirMisiones(+c.dataset.cap); }
   const q = e.target.closest('[data-mis]')?.dataset.mis; if (!q) return; SON.toc();
   if (q === 'principio') { if (!faltaPrincipio()) return repetirCuento(-1); $('panel').classList.remove('ver'); contarInicio(); }
-  else if (q === 'historia') abrirHistoria(); else if (q === 'tareas') abrirTareas(); else if (q === 'contar') contarMision(); else irMision(misionDe());
+  else if (q === 'contar') contarMision(); else irMision(misionDe());
 });
 // ---------- En el tablero: la misión en la barra de abajo, con nada elegido ----------
 function htmlMision() {
+  const t = enFila() && tareaActual();
+  if (t) { const p = progresoTarea(t), falta = Math.max(0, t.cuesta - S.monedas), parte = p.hay ? p.hay / p.total : t.cuesta ? Math.min(1, S.monedas / t.cuesta) : 0;
+    return `<button class="yaCasi mision" data-casi="historia">${caraH(pideH(t))}<span class="ycT"><b>${t.que}</b><small>${p.lista ? '¡Lista! Toca para cobrar' : p.hay || !t.cuesta ? `Misión · ${p.hay} de ${p.total}` : falta ? `Misión · te faltan ${falta} ${monedaT()}` : '¡Ya te alcanza! Toca para construir'}</small><i class="ycB"><i style="transform:scaleX(${(p.lista ? 1 : parte).toFixed(3)})"></i></i></span></button>`; }
   const m = misionDe(); if (!m) return ''; const p = progresoMision(m);
   return `<button class="yaCasi mision" data-casi="historia">${caraH(pideH(m))}<span class="ycT"><b>${p.lista ? '¡Misión cumplida!' : textoMision(m)}</b><small>${p.lista ? 'Toca para ver qué pasa' : `Misión · ${p.hay} de ${p.total}`}</small><i class="ycB"><i style="transform:scaleX(${(p.hay / p.total).toFixed(3)})"></i></i></span></button>`;
 }

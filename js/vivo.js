@@ -2,7 +2,7 @@
 // ---------- La cafetería viva ----------
 // S.vivo (se arma solo): limpio = desde cuándo está limpio el baño; limpiezas, sucesos y estrellas = cuántas lleva; ayuda = hasta cuándo le ayudan a
 // limpiar; suc = el imprevisto de ahora ({ t, u, v, n: toques, id: quién }); ult = cuál fue el anterior; sigue = desde cuándo puede salir otro
-const LETRERO = [13.4, 24.55], CALLE = { u: 17.4, v: 26.7, entra: 22, dur: 2800 };
+const LETRERO = [16, 24.55], CALLE = { u: 17.4, v: 26.7, entra: 22, dur: 2800 };
 const vivo = () => S.vivo || (S.vivo = { limpio: 0, limpiezas: 0, ayuda: 0, sucesos: 0, estrellas: 0, suc: null, ult: '', sigue: Date.now() + 120e3 });
 // '' = no tiene baño; 'limpio'; 'sucio'; 'cobrar' = lo limpió su ayudante y el premio espera
 function estadoBano() {
@@ -58,11 +58,13 @@ function globosVivos(esta) {
   if (s && s.t === 'foto') { const q = quienFoto(esta.caras); if (q) r.push({ k: 'suceso', quien: q.id, u: q.u, v: q.v, h: q.h, cuello: q.cuello, ...hay(icono('camara')) }); }
   const ev = mundoEvento().find(x => x[4]), M = ev && miEvento(); if (M && avisaEvento(M)) r.push({ k: 'evento', u: ev[2], v: ev[3], h: 2.2, cuello: 0, ...hay(pic('icono_tareas', '📋')) });
   if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 2.5, cuello: 0, ...hay(icono('estrella')) });
+  r.push(...globosAfuera());   // v3.88
   return r;
 }
 const quienFoto = caras => { const l = caras.filter(x => x.ve && x.id && x.id !== encargado()); return l.find(x => x.id === vivo().suc.id) || l[0]; };
 // Se tocó algo (en el mundo o su burbuja). rect: dónde, en la pantalla
 function tocaVivo(que, rect) {
+  if (tocaAfuera(que, rect)) return;   // v3.88
   if (que === 'evento') { SON.toc(); return abrirEvento(); }
   if (que === 'letrero' || que === 'estrella') { SON.toc(); return S.nivel < ESTRELLAS.desde ? cambiarNombreCafe() : abrirEstrellas(); }
   if (que === 'bano') return estadoBano() === 'cobrar' ? cobrarBano(rect) : (SON.toc(), abrirBano());

@@ -18,6 +18,7 @@ const SENALA = {
   poner: () => [document.querySelector('#anillo [data-a="poner"]')],
   hacer: () => [document.querySelector('#obraTarea')],
   listo: () => [$('bListo')],
+  camino: () => [document.querySelector('#pedidosCafe .camino .globo')],
   batidor: () => [$('batidorBtn')],
   envuelto: () => { const p = buscarPar(true); return p && S.b[p[0]].bloq !== S.b[p[1]].bloq ? celdasDe(S.b[p[0]].bloq ? [p[1], p[0]] : p) : []; },
   energia: () => [$('icoEnergia').closest('.pill')],
@@ -33,7 +34,8 @@ const CUANDO = {
   poner: () => enObra() && S.tarea === 0 && OBRA.enMano(),
   cobrar: () => enObra() && S.tarea === 0 && estadoTarea() === 'cobrar',
   listo: () => enObra() && S.tarea === 1,
-  volver: () => enCafe() && !enObra() && S.tarea === 1,
+  camino: () => enCafe() && !enObra() && S.tarea === 1 && !caminitoHecho(),
+  volver: () => enCafe() && !enObra() && S.tarea === 1 && caminitoHecho(),
   envuelto: () => !enCafe() && SENALA.envuelto().length === 2,
   energia: () => !enCafe() && S.energia <= 15,
   lleno: () => !enCafe() && S.nivel >= INVENTARIO_DESDE && !S.b.some(o => !o),
@@ -105,6 +107,7 @@ function yaCasi() {
   pon(S.xp, xpNecesaria(), xpIco(), n => `Te ${falta(n)} para el nivel ${S.nivel + 1}`, 'nivel');
   const P = paseActual(), c = costoPase(P), e = escalonPase(); if (e < PASE.length) pon(P.pts - e * c, c, pic('tarjeta_pase', '🎟️'), n => `Te ${falta(n)} para otro premio del pase`, 'pase');
   const V = miEvento(); if (V && V.ev.molde === 'carrera') { const P = pasosEvento(V.ev, V.E), k = P.findIndex(x => V.E.n < x), de = k > 0 ? P[k - 1] : 0; if (k >= 0) pon(V.E.n - de, P[k] - de, pic(V.ev.ficha, '🎈'), n => `Te ${falta(n)} para otro premio del evento`, 'evento'); }
+  if (V && V.ev.molde === 'cava' && !acaboEvento(V) && V.E.palas) l.push({ p: .95, ico: pic('cava_pala', '⛏️'), txt: `Tienes <b>${V.E.palas}</b> ${V.E.palas === 1 ? 'pala' : 'palas'} para cavar en la playa`, abre: 'evento' });
   const t = tareaActual(); if (t && !progresoTarea(t).lista) pon(S.monedas, t.cuesta, pic('icono_tareas', '📋'), n => `Te ${falta(n)} ${monedaT()} para la tarea de ${t.quien === 'jugadora' ? 'Majo' : CLIENTES.find(q => q.id === t.quien).nombre.split(' ')[0]}`, 'tarea');
   if (S.nivel >= RESENA_DESDE) pon(S.res.n, RESENA_META(S.res.r), pic('icono_carita', '😊'), n => `Te ${falta(n)} ${n === 1 ? 'reseña' : 'reseñas'} para tu regalo`, 'resenas');
   for (const m of metasDeHoy().lista) if (METAS[m.t].premio.energia || METAS[m.t].premio.diamantes) pon(m.n, m.meta, pic(METAS[m.t].pic === 'xp' ? 'icono_energia' : METAS[m.t].pic[0], '🎯'), n => `Meta de hoy: ${deUno(METAS[m.t].txt(n)).toLowerCase()}`, '');
@@ -117,4 +120,4 @@ function yaCasi() {
   return l.filter(x => x.p >= .5).sort((a, b) => b.p - a.p)[0];
 }
 const htmlYaCasi = x => `<button class="yaCasi" data-casi="${x.abre}">${x.ico}<span class="ycT"><b>¡Ya casi!</b><small>${x.txt}</small><i class="ycB"><i style="transform:scaleX(${x.p.toFixed(3)})"></i></i></span></button>`;
-function tocaYaCasi(a) { SON.toc(); if (a === 'nivel') abrirPerfil(); else if (a === 'pase') abrirPase(); else if (a === 'evento') abrirEvento(); else if (a === 'historia') misionLista() ? contarMision() : abrirHistoria(); else if (a === 'tarea') abrirTareas(); else if (a === 'resenas') abrirResenas(); else if (a) { const [c, l] = a.split('_'); abrirCadena(c, +l, true); } }
+function tocaYaCasi(a) { SON.toc(); if (a === 'nivel') abrirPerfil(); else if (a === 'pase') abrirPase(); else if (a === 'evento') abrirEvento(); else if (a === 'historia') misionLista() ? contarMision() : abrirMisiones(); else if (a === 'tarea') abrirMisiones(); else if (a === 'resenas') abrirResenas(); else if (a) { const [c, l] = a.split('_'); abrirCadena(c, +l, true); } }

@@ -257,6 +257,17 @@
   --ui-ventana_marco:url(../imagenes/ventana_marco.webp);
   --ui-ventana_marco_coral:url(../imagenes/ventana_marco_coral.webp);
   --ui-ventana_marco_morado:url(../imagenes/ventana_marco_morado.webp);
+  --ui-amigo_tarjeta:url(../imagenes/amigo_tarjeta.webp);
+  --ui-carta_marco:url(../imagenes/carta_marco.webp);
+  --ui-cava_hoyo:url(../imagenes/cava_hoyo.webp);
+  --ui-cava_arena:url(../imagenes/cava_arena.webp);
+  --ui-cava_huella:url(../imagenes/cava_huella.webp);
+  --ui-cava_nani:url(../imagenes/cava_nani.webp);
+  --ui-cava_pala:url(../imagenes/cava_pala.webp);
+  --ui-cava_salpica:url(../imagenes/cava_salpica.webp);
+  --ui-carta_oro:url(../imagenes/carta_oro.webp);
+  --ui-carta_dorso:url(../imagenes/carta_dorso.webp);
+  --ui-icono_tarea_lista:url(../imagenes/icono_tarea_lista.webp);
   --ui-placa_concurso:url(../imagenes/placa_concurso.webp);
 
 }

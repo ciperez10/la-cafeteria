@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.87 · 13 dic 2026';
+const VERSION = '3.88 · 13 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -370,6 +370,16 @@ const MUEBLES = {
   globos: { nombre: 'Globos de fiesta', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.9, foto: 'globos', recuerdo: 'cumple' },
   cometa_poste: { nombre: 'Cometa de la feria', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.9, foto: 'cometa_poste', recuerdo: 'cometas' },
   farolito: { nombre: 'Farolito de papel', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.75, foto: 'farolito', recuerdo: 'faroles' },
+  // v3.88: los de las fechas especiales, los recuerdos de la casa, la playa de Nani y las cartas (gana = dónde se consigue, si no es un evento)
+  bici_majo: { nombre: 'La bici de Majo', precio: 0, tam: [2, 1], giros: 4, encanto: 8, alto: 1.1, foto: 'bici_majo', recuerdo: 'cartas', gana: 'Completa las cartas de «Navidad en la bahía»' },
+  cajita_musica: { nombre: 'Cajita de música', precio: 0, tam: [1, 1], giros: 1, encanto: 8, alto: 1.2, foto: 'cajita_musica', recuerdo: 'cartas', gana: 'Completa las cartas de «Bahía de Carnaval»' },
+  arco_amor: { nombre: 'Arco de cayenas', precio: 0, tam: [1, 1], giros: 1, encanto: 6, alto: 2.1, foto: 'arco_amor', recuerdo: 'amor' },
+  mascara_carnaval: { nombre: 'Máscara de carnaval', precio: 0, tam: [1, 1], giros: 1, encanto: 6, alto: 1.8, foto: 'mascara_carnaval', recuerdo: 'carnaval' },
+  butaca_mama: { nombre: 'Mecedora de mamá', precio: 0, tam: [1, 1], giros: 4, encanto: 6, alto: 1.2, foto: 'butaca_mama', recuerdo: 'madres' },
+  casita_nani: { nombre: 'Casita de perrito', precio: 0, tam: [1, 1], giros: 1, encanto: 6, alto: 1.3, foto: 'casita_nani', recuerdo: 'cava' },
+  radio_vieja: { nombre: 'La radio de la casa', precio: 0, tam: [1, 1], giros: 1, encanto: 6, alto: 1.3, foto: 'radio_vieja', recuerdo: 'arma' },
+  camara_vieja: { nombre: 'La cámara de fotos', precio: 0, tam: [1, 1], giros: 1, encanto: 6, alto: 1.7, foto: 'camara_vieja', recuerdo: 'arma' },
+  barquito_odilio: { nombre: 'El velero de Odilio', precio: 0, tam: [1, 1], giros: 1, encanto: 6, alto: 1.5, foto: 'barquito_odilio', recuerdo: 'arma' },
   // Lo de la perrita (v3.77): nani = cuál de MASCOTA.tienda.cosas es (de ahí sale su precio). Hay una sola; al quitarla se guarda, no se vende
   camita_nani: { nombre: 'Camita peluda', precio: 0, tam: [1, 1], giros: 2, encanto: 0, alto: .3, foto: 'camita_nani', nani: 'camita' },
   platito_nani: { nombre: 'Platito', precio: 0, tam: [1, 1], giros: 1, encanto: 0, alto: .13, foto: 'platito_nani', nani: 'platito' },
@@ -568,7 +578,7 @@ const CATEGORIAS = [
   // v3.31: la entrada (los aleros y el techito van sobre una puerta); v3.34: junto con el jardín
   { id: 'afuera', nombre: 'Entrada y jardín', muestra: 'fuente', ids: ['alero_paja', 'techito_tablas', 'alero_curvo', 'tapete', 'losa_luz', 'poste_tallado',
     'atril', 'escultura', 'gavion', 'baranda_metal', 'arbusto', 'cantero', 'farol', 'banco', 'piedras', 'fuente'] },
-  { id: 'recuerdos', nombre: 'Recuerdos', muestra: 'globos', ids: ['maletas', 'globos', 'cometa_poste', 'farolito'] },   // v3.69: los de los eventos
+  { id: 'recuerdos', nombre: 'Recuerdos', muestra: 'globos', ids: ['maletas', 'globos', 'cometa_poste', 'farolito', 'arco_amor', 'mascara_carnaval', 'butaca_mama', 'casita_nani', 'radio_vieja', 'camara_vieja', 'barquito_odilio', 'bici_majo', 'cajita_musica'] },   // v3.69: los de los eventos
   { id: 'nani', nombre: 'De la perrita', muestra: 'camita_nani', ids: ['camita_nani', 'platito_nani'] },   // v3.77: sale cuando ya la adoptaron, con su nombre
   { id: 'especiales', nombre: 'Navidad', muestra: 'arbol_navidad', ids: ['arbol_navidad', 'regalos_navidad', 'nochebuena', 'corona_navidad', 'guirnalda_navidad'] },   // v3.33
 ];
@@ -597,7 +607,7 @@ for (const [id, m] of Object.entries(MUEBLES)) {
 // Retos de la semana (v3.45, idea del juego original; diseño propio, js/retos.js): cada día de la semana (lunes = día 1) abre 5 retos.
 // Cada reto: [qué se cuenta, cuánto, puntos]. Lo que se cuenta es de toda la semana. Cada reto da sus puntos y otras tantas monedas (SEMANA_MONEDAS).
 // Qué se cuenta: 'dias' (días que entras), 'servir', 'unir', 'generar', 'monedas', 'caritas' (experiencia), 'cofres', 'resenas', 'tareas',
-// 'sobres' (sobres del álbum abiertos) y 'cromos' (cromos sacados, repetidos también)
+// 'sobres' (sobres de cartas abiertos) y 'cromos' (cartas sacadas, repetidas también)
 // v3.66: lo de jugar pide más según el nivel con que empezó la semana (S.semana.nv), para que la semana dure la semana: por cuánto se multiplica cada cosa.
 // Mientras más nivel, menos pedidos se sirven al día (cuestan más), por eso baja (desde el 20 pide menos que la tabla)
 const SEMANA_CRECE = (t, nv) => t === 'unir' || t === 'generar' ? nv < 6 ? 1 : 3 : t === 'servir' || t === 'resenas' ? nv < 6 ? 1 : nv < 16 ? 1.4 : nv < 20 ? 1 : nv < 36 ? .8 : .6
@@ -615,7 +625,7 @@ const SEMANA_RETOS = [
 const SEMANA_TXT = { dias: n => n === 1 ? 'Entra al juego' : `Entra ${n} días`, servir: n => `Sirve ${n} pedidos`, unir: n => `Haz ${n} uniones`,
   generar: n => `Genera ${n} cosas`, monedas: n => `Gana ${n} monedas`, caritas: n => `Gana ${n} de experiencia`, cofres: n => `Abre ${n} cofres`,
   resenas: n => `Junta ${n} reseñas`, tareas: n => n === 1 ? 'Haz 1 tarea' : `Haz ${n} tareas`,
-  sobres: n => n === 1 ? 'Abre 1 sobre' : `Abre ${n} sobres`, cromos: n => `Saca ${n} cromos` };
+  sobres: n => n === 1 ? 'Abre 1 sobre' : `Abre ${n} sobres`, cromos: n => `Saca ${n} cartas` };
 // La barra de premios de la semana: con tantos puntos, este premio (el último es el grande)
 const SEMANA_PREMIOS = [
   { pts: 40, premio: { energia: 4 } }, { pts: 100, premio: { monedas: 30, sobre: 1 } }, { pts: 180, premio: { id: 'cofre_1', energia: 4 } },
@@ -625,13 +635,15 @@ const SEMANA_PREMIOS = [
 const SEMANA_DICE = '¡Cada día te traigo retos nuevos!';
 // Concurso de cocina (v3.49, js/retos.js): el ranking de todas las cuentas de la nube por nivel, desde el nivel `desde`.
 // CONCURSO_VIEJO = los premios del concurso de antes (v3.45–3.48, por lugar), solo para cobrar uno que haya quedado pendiente.
-const CONCURSO = { desde: 5 };
+const CONCURSO = { desde: 5, puntos: { cl: 10, ev: 60, ob: 15 } };   // v3.88: ranking de la semana. cl = por cliente servido, ev = por premio de evento, ob = por cosa construida
 const CONCURSO_VIEJO = [{ diamantes: 15, id: 'cofre_dorado', sobre: 2 }, { diamantes: 8, id: 'cofre_1', sobre: 1 }, { diamantes: 4, energia: 10 }, { energia: 10 }, { monedas: 60 }];
-// Álbum de recuerdos (v3.47, js/album.js): cromos que salen en sobres de ALBUM.porSobre. est = estrellas (1 común … 5 muy rara).
-// Un cromo es un cliente (quien), la perrita (perro) o un objeto de una cadena (obj: 'cadena_nivel'). Al juntar todos los de un grupo
-// se cobra su premio. Los sobres se ganan al subir de nivel (desde ALBUM.desde), con los retos de la semana.
-// suerte = qué tan seguido sale cada cantidad de estrellas (1 a 5). repetida = monedas por estrella de un cromo que ya tenías.
-// Nunca quites ni cambies el id de un cromo (la partida guarda cuántos tienes de cada uno); se pueden agregar grupos al final.
+// Cartas de la bahía (v3.88, js/album.js): colecciones por temporada. Cada una dura `dias` desde su fecha (mes-día, todos los años): 6 temas de 6 cartas.
+// Un tema completo da su premio y las 36 cartas dan el premio mayor; si la temporada se acaba sin completarla, ese no se da. Los dibujos son
+// carta_<temporada>_<tema>_<1 a 6>. est = las estrellas de sus 6 cartas (1 común … 5 muy rara). suerte = qué tan seguido sale cada cantidad de estrellas.
+// repetida = monedas por estrella de una que ya tenías; ayuda = de cada repetida, cuántas veces se cambia por una que falta (1 = siempre).
+// Entre temporadas los sobres se guardan: la siguiente empieza con `guarda` como mucho y los demás se cambian por `sobra` monedas cada uno.
+// Los sobres (ALBUM.porSobre cartas) se ganan al subir de nivel (desde ALBUM.desde), con los retos de la semana, el gran encargo y los eventos.
+// El id de una temporada o de un tema no se cambia con la temporada empezada: la partida guarda cuántas tiene de cada carta.
 // Burbuja (v3.46, como en el juego original): a veces, al unir, sale una copia de lo que hiciste dentro de una burbuja, en la casilla
 // libre más cercana. Para usarla se revienta con diamantes (Math.max(1, nivel del objeto × por), redondeado); si no, a los `segundos`
 // se va sola. prob = qué tan seguido (0,05 = 5 de cada 100 uniones); desde = nivel mínimo del objeto; nivel = de la jugadora.
@@ -649,7 +661,7 @@ const TEMAS = [
 // se abre solo una vez. valor = lo que costaría suelto, en la misma moneda (de ahí sale la cinta «-N %»): lo saca valorSuelto() de los precios de
 // la tienda (v3.66), así la rebaja siempre es de verdad.
 // bienvenida: uno grande una sola vez, desde su nivel, por `dura` horas. trae = un premio como los de siempre (energia, monedas,
-// diamantes, id de un especial, sobre de cromos)
+// diamantes, id de un especial, sobre de cartas)
 const PAQUETES = {
   desde: 4, cada: 8,
   bienvenida: { nombre: 'Paquete de bienvenida', nivel: 4, dura: 48, diamantes: 12, trae: { energia: 60, monedas: 300, id: 'cofre_dorado', sobre: 2 } },
@@ -657,7 +669,7 @@ const PAQUETES = {
     { nombre: 'Paquete de energía', diamantes: 12, trae: { energia: 100, id: 'tijeras' } },
     { nombre: 'Bolsa de monedas', diamantes: 8, trae: { monedas: 600, energia: 20 } },
     { nombre: 'Paquete de cofres', diamantes: 16, trae: { id: 'cofre_3', energia: 40, sobre: 1 } },
-    { nombre: 'Paquete del álbum', monedas: 700, trae: { sobre: 3, energia: 15 } },
+    { nombre: 'Paquete de cartas', monedas: 700, trae: { sobre: 3, energia: 15 } },
     { nombre: 'Paquete de la merienda', monedas: 550, trae: { energia: 50, id: 'cofre_2' } },
     { nombre: 'Paquete de la suerte', diamantes: 12, trae: { id: 'gema_arcoiris', energia: 40, diamantes: 3 } },
   ],
@@ -675,13 +687,36 @@ const EVENTO = {
   desde: 5, huecos: { media: [2, 5], finde: [5, 7] },   // días de la semana: lunes = 0
   entrega: {
     rondas: [['facil', 'facil', 'normal'], ['facil', 'normal', 'normal'], ['normal', 'normal', 'normal'], ['normal', 'normal', 'reto']],
-    premios: [{ monedas: 20 }, { sobre: 1 }, { monedas: 30 }, { diamantes: 2 }],   // uno por ronda; con el último va el recuerdo
+    premios: [{ monedas: 20 }, { sobre: 1 }, { det: 1 }, { diamantes: 2 }],   // uno por ronda; con el último va el recuerdo. det = un regalo para un amigo (AMISTAD)
   },
   carrera: {
     pasos: [.08, .2, .36, .55, .76, 1],   // en qué parte de la meta está cada premio
     meta: { servir: nv => nv < 30 ? 60 : 50, unir: nv => nv < 10 ? 200 : 300 },   // se fija al empezar el evento (v3.78: servir da puntos según el esfuerzo, GOTAS_PEDIDO)
-    premios: [{ monedas: 15 }, { sobre: 1 }, { monedas: 20 }, { monedas: 30 }, { sobre: 1 }, { diamantes: 2 }],
+    premios: [{ monedas: 15 }, { sobre: 1 }, { det: 1 }, { monedas: 30 }, { sobre: 1 }, { diamantes: 2 }],
   },
+  // v3.88, «Huellas en la arena»: cuatro playas (c columnas, f filas, t tesoros escondidos [ancho, alto]); cada pedido trae palas, las mismas que las gotas, y cada pala cava una casilla
+  cava: { palas: 10, playas: [{ c: 3, f: 4, t: ['t1', 't7'] }, { c: 4, f: 5, t: ['t2', 't4', 't8'] }, { c: 5, f: 5, t: ['t3', 't5', 't9'] }, { c: 6, f: 5, t: ['t6', 't10', 't11', 't12'] }],
+    tesoros: { t1: [2, 1], t2: [2, 1], t3: [2, 1], t4: [3, 1], t5: [3, 1], t6: [3, 1], t7: [2, 2], t8: [2, 2], t9: [2, 2], t10: [2, 2], t11: [3, 2], t12: [2, 3] },
+    premios: [{ monedas: 20 }, { sobre: 1 }, { det: 1 }, { diamantes: 1 }] },
+  // v3.88, «Los recuerdos de la casa»: la caja da piezas sin gastar energía, se unen en el banco y cada objeto lleva tres. Lo que falte espera a la próxima vez (S.arma)
+  arma: { col: 6, fil: 4, caja: 12, horas: 2, premios: [{ monedas: 20 }, { sobre: 1 }, { det: 1 }, { diamantes: 1 }],
+    cosas: [
+      { mueble: 'radio_vieja', lleva: [4, 5, 6], cuento: `
+* Un chisporroteo. Y después, una canción bajita.
+mayer: Doce piezas y una tarde. Lo tengo apuntado.
+odilio: En esa radio le pedí el primer baile.
+mayer: Me pisó dos veces. Eso también lo apunté.` },
+      { mueble: 'camara_vieja', lleva: [5, 6, 6], cuento: `
+* Clic. La cámara vuelve a abrir su ojo.
+laura: ¡Suena! Cuarenta años guardada y todavía suena.
+heriberto: Con esa nos retrataron a Mary y a mí, el día que nos conocimos.
+mary: Yo salí con los ojos cerrados. Es mi foto favorita.` },
+      { mueble: 'barquito_odilio', lleva: [5, 6, 7], cuento: `
+* La última pieza entra sin hacer fuerza, como si se acordara de su sitio.
+odilio: Lo empecé cuando nació Majo.
+majo: ¿Y por qué nunca lo terminaste, papá?
+odilio: Quería terminarlo contigo.` },
+    ] },
   lista: [
     { id: 'guagua', hueco: 'media', molde: 'entrega', nombre: '¡Llegó la guagua!', dice: 'Prepárales la merienda a los viajeros', gracias: '¡Todos comieron rico!', entra: 'rodando',
       ficha: 'ev_guagua', fondo: 'ev_calle', figuras: ['ev_guagua'], mundo: [['evento', 'guagua', 19.6, 26.7, 1]], recuerdo: 'maletas',
@@ -689,6 +724,9 @@ const EVENTO = {
     { id: 'cumple', hueco: 'media', molde: 'entrega', nombre: 'Fiesta sorpresa', dice: 'Sirve la mesa antes de que llegue', gracias: '¡Qué fiesta más linda!', clase: 'ev_fiesta',
       ficha: 'ev_fiesta', fondo: 'ev_calle', figuras: ['ev_fiesta'], mundo: [['evento', 'fiesta', 19.4, 25.1, 1]], recuerdo: 'globos',
       efecto: { propina: 1.15, ico: ['icono_moneda', '🪙'], dice: 'De fiesta: los pedidos pagan 15 % más' }, frases: ['¡Shhh, es sorpresa!', '¿Ya llegó el pastel?', '¡Que viva la fiesta!'] },
+    { id: 'arma', hueco: 'media', molde: 'arma', nombre: 'Recuerdos de casa', gracias: '¡Quedó como nuevo!',
+      ficha: 'arma_caja_abierta', fondo: 'arma_mesa', figuras: ['arma_caja'], mundo: [['radio_vieja', 'unico', 19.6, 25, 1]], recuerdo: 'radio_vieja',
+      efecto: { caja: 1.5, ico: ['icono_moneda', '🪙'], dice: 'Vienen a mirar: la caja junta 50 % más' }, frases: ['¿Eso todavía sirve?', '¡Mi abuela tenía uno igual!', '¡Qué recuerdos!'] },
     { id: 'cometas', hueco: 'finde', molde: 'carrera', cuenta: 'servir', nombre: 'Feria de cometas', como: 'Sirve pedidos: los más difíciles dan más puntos', gracias: '¡Todas las cometas volaron!',
       ficha: 'feria_rombo', fondo: 'feria_paisaje', figuras: ['feria_rombo', 'feria_chichigua', 'feria_pez', 'feria_cayena', 'feria_taza', 'feria_sol'], recuerdo: 'cometa_poste',
       vuelan: [['sol', 10.2, 21.3, 3.2, 0], ['mar', 10.3, 18.3, 4.2, 2.1], ['flor', 12.9, 17.7, 3.4, 4], ['mar', 22, 8, 4.6, 1.2], ['sol', 27, 12, 4.4, 3.3], ['flor', 3, 24, 4.2, 5.2]],
@@ -697,31 +735,62 @@ const EVENTO = {
       ficha: 'ev_farol', fondo: 'ev_noche', figuras: ['ev_farol'], clase: 'ev_faroles', recuerdo: 'farolito',
       mundo: [4, 8, 17.5, 21.5, 25.5, 29.5].map((u, k) => ['farolito', ['coral', 'sol', 'mar'][k % 3], u, 24.6]),
       efecto: { caja: 1.5, ico: ['icono_moneda', '🪙'], dice: 'De paseo: la caja junta 50 % más' }, frases: ['¡Qué lindos los faroles!', '¡Parece un cuento!', '¡La calle está preciosa!'] },
+    { id: 'cava', hueco: 'finde', molde: 'cava', nombre: 'Huellas en la arena', gracias: '¡No quedó nada enterrado!',
+      ficha: 'cava_t11', fondo: 'cava_playa', figuras: ['cava_pala', 'cava_monton'], mundo: [['casita_nani', 'unico', 19.6, 25, 1]], recuerdo: 'casita_nani',
+      efecto: { sucesos: 2, ico: ['icono_confeti', '🎉'], dice: 'Día de playa: el doble de sorpresas' }, frases: ['¡Encontré una huella!', '¿Qué habrá debajo?', '¡Traigo arena en los zapatos!'] },
+    // Las fechas especiales (v3.88), una vez al año: `cada` dice de qué día a qué día. Esa semana los de siempre le dejan su sitio. dura = cuántas veces más larga es su meta
+    { id: 'amor', cada: a => [new Date(a, 1, 10), new Date(a, 1, 16)], dura: 2, molde: 'carrera', cuenta: 'servir', nombre: 'San Valentín', como: 'Sirve pedidos y enciende la noche', gracias: '¡Qué noche más linda!', clase: 'ev_fecha ev_amor', vida: 9,
+      ficha: 'fe_amor_carta', fondo: 'fe_amor_fondo', figuras: ['fe_amor_carta', 'fe_amor_corona', 'fe_amor_regalo', 'fe_amor_vela', 'fe_amor_mariposa', 'fe_amor_petalos'], mundo: [['arco_amor', 'unico', 19.6, 25, 1]], recuerdo: 'arco_amor',
+      efecto: { propina: 1.15, ico: ['icono_moneda', '🪙'], dice: 'De amor: los pedidos pagan 15 % más' }, frases: ['¿Me pones dos cucharitas?', '¡Es nuestra primera cita!', '¡Le escribí una carta!'] },
+    { id: 'carnaval', cada: a => [new Date(a, 1, 21), new Date(a, 1, 27)], dura: 2, molde: 'carrera', cuenta: 'unir', nombre: '¡Carnaval!', como: 'Une en el tablero y arma la comparsa', gracias: '¡Qué comparsa!', clase: 'ev_fecha ev_carnaval', vida: 14,
+      ficha: 'fe_carnaval_cuernos', fondo: 'fe_carnaval_fondo', figuras: ['fe_carnaval_tambor', 'fe_carnaval_cuernos', 'fe_carnaval_plumas', 'fe_carnaval_serpentina', 'fe_carnaval_sol', 'fe_carnaval_confeti'], mundo: [['mascara_carnaval', 'unico', 19.6, 25, 1]], recuerdo: 'mascara_carnaval',
+      efecto: { sucesos: 2, ico: ['icono_confeti', '🎉'], dice: 'Pasa la comparsa: el doble de sorpresas' }, frases: ['¡Ya se oye el tambor!', '¿Me conoces, mascarita?', '¡Tengo confeti hasta en el café!'] },
+    { id: 'madres', cada: a => { const d = new Date(a, 4, 31); d.setDate(31 - d.getDay()); return [new Date(a, 4, d.getDate() - 4), d]; }, molde: 'entrega', nombre: 'Día de las Madres', dice: 'Pónganle la mesa a mamá', gracias: '¡Feliz día, mamá!', clase: 'ev_fecha ev_madres', vida: 3,   // el último domingo de mayo
+      ficha: 'fe_madres_flores', fondo: 'fe_madres_fondo', figuras: ['fe_madres_flores', 'fe_madres_bizcocho', 'fe_madres_cafe', 'fe_madres_tarjeta', 'fe_madres_regalo', 'fe_madres_globo'], mesa: [1, 2, 3, 3, 4, 4], mundo: [['butaca_mama', 'unico', 19.6, 25, 1]], recuerdo: 'butaca_mama',
+      efecto: { caja: 1.5, ico: ['icono_moneda', '🪙'], dice: 'Con mamá: la caja junta 50 % más' }, frases: ['¡Hoy invito yo, mamá!', '¿Tienen café para dos?', '¡Le traje flores!'] },
   ],
 };
 const ALBUM = {
   desde: 3, porSobre: 3, porNivel: 1, repetida: 5,
   suerte: [42, 30, 17, 8, 3],
-  grupos: [
-    // Antes eran los vecinos que salieron en v3.63: los id siguen siendo los suyos para que nadie pierda los cromos (ni el premio) que ya tenía
-    { id: 'vecinos', nombre: 'Picnic en la playa', premio: { diamantes: 8, energia: 12 }, cromos: [
-      { id: 'c_mariela', obj: 'papas_3', est: 1 }, { id: 'c_nico', obj: 'tefrio_4', est: 1 }, { id: 'c_nina', obj: 'pan_7', est: 1 },
-      { id: 'c_dona_ines', obj: 'papas_6', nombre: 'Papas rústicas', est: 2 }, { id: 'c_capitan', obj: 'naranja_4', est: 2 }, { id: 'c_yaneth', obj: 'cafe_11', est: 2 },
-      { id: 'c_fiorella', obj: 'pan_14', nombre: 'Hamburguesa', est: 3 }, { id: 'c_laura', obj: 'papas_7', nombre: 'Cubeta de papas', est: 4 }, { id: 'c_sasha', obj: 'pan_15', nombre: 'Gran combo', est: 5 } ] },
-    { id: 'dulces', nombre: 'Cafecitos y dulces', premio: { diamantes: 8, id: 'cofre_sencillo' }, cromos: [
-      { id: 'c_cafe_2', obj: 'cafe_2', est: 1 }, { id: 'c_pan_4', obj: 'pan_4', est: 1 }, { id: 'c_tefrio_2', obj: 'tefrio_2', est: 1 },
-      { id: 'c_naranja_3', obj: 'naranja_3', est: 2 }, { id: 'c_cafe_7', obj: 'cafe_7', est: 2 }, { id: 'c_pan_12', obj: 'pan_12', est: 3 },
-      { id: 'c_tefrio_7', obj: 'tefrio_7', est: 3 }, { id: 'c_naranja_7', obj: 'naranja_7', est: 4 }, { id: 'c_cafe_14', obj: 'cafe_14', est: 5 } ] },
-    { id: 'mar', nombre: 'Tesoros del mar', premio: { diamantes: 10, id: 'cofre_dorado' }, cromos: [
-      { id: 'c_concha_1', obj: 'concha_1', est: 1 }, { id: 'c_flotador_1', obj: 'flotador_1', est: 1 }, { id: 'c_buceo_1', obj: 'buceo_1', est: 1 },
-      { id: 'c_mariscos_3', obj: 'mariscos_3', est: 2 }, { id: 'c_flotador_6', obj: 'flotador_6', est: 2 }, { id: 'c_buceo_5', obj: 'buceo_5', est: 3 },
-      { id: 'c_mariscos_10', obj: 'mariscos_10', est: 4 }, { id: 'c_flotador_10', obj: 'flotador_10', est: 4 }, { id: 'c_concha_12', obj: 'concha_12', est: 5 } ] },
-    { id: 'familia', nombre: 'La familia', premio: { diamantes: 15, energia: 15, feliz: true }, cromos: [
-      { id: 'c_majo', quien: 'jugadora', nombre: 'Majo', est: 4 }, { id: 'c_christian', quien: 'christian', est: 4 }, { id: 'c_mary', quien: 'mary', est: 4 },
-      { id: 'c_gabriella', quien: 'mayer', est: 3 }, { id: 'c_odilio', quien: 'odilio', est: 3 }, { id: 'c_heriberto', quien: 'heriberto', est: 3 },
-      { id: 'c_valeria', quien: 'laura', nombre: 'Laura', est: 3 }, { id: 'c_fiore', quien: 'fiorella', est: 3 }, { id: 'c_yane', quien: 'yaneth', est: 3 },
-      { id: 'c_gaby', quien: 'gabriella', est: 3 }, { id: 'c_sash', quien: 'sasha', est: 3 }, { id: 'c_nani', perro: 1, est: 5 } ] }
-  ]
+  ayuda: .25, guarda: 5, sobra: 25,
+  temporadas: [
+    { id: 'nav', nombre: 'Navidad en la bahía', desde: '12-18', dias: 20, premio: { diamantes: 5, monedas: 800, id: 'cofre_dorado', mueble: 'bici_majo' }, temas: [
+      { id: 'cena', nombre: 'La cena de Nochebuena', tono: '#f3b25a', premio: { monedas: 40 }, est: '111223',
+        cartas: ['Pernil asado', 'Pastelitos en hoja', 'Pan de telera', 'Ensalada rusa', 'Moro humeante', 'Ponche de canela'] },
+      { id: 'tazas', nombre: 'Tacitas de invierno', tono: '#8fd3e8', premio: { det: 'coco' }, est: '112233',
+        cartas: ['Palma nevada', 'Don Pelícano', 'Chocolate de mar', 'Bastón de caramelo', 'Dos que se quieren', 'Casita en la nieve'] },
+      { id: 'medias', nombre: 'Medias en la ventana', tono: '#f09a8e', premio: { monedas: 60 }, est: '112334',
+        cartas: ['Huellita', 'Media del mar', 'Media de mangos', 'Mediecitas', 'Cola de sirena', 'Media dorada'] },
+      { id: 'arbol', nombre: 'El arbolito de la playa', tono: '#9fdc9a', premio: { monedas: 80 }, est: '122334',
+        cartas: ['Estrella de la punta', 'Ola en una bola', 'Guirnalda de caracoles', 'Palmita en su lata', 'Pelícano de madera', 'Arbolito de playa'] },
+      { id: 'parranda', nombre: 'La parranda', tono: '#f7cf62', premio: { det: ['ramo', 'pulsera'] }, est: '123344',
+        cartas: ['La güira', 'La tambora', 'El acordeón', 'Las maracas', 'La pandereta', 'La guitarra'] },
+      { id: 'noches', nombre: 'Noches de la bahía', tono: '#9aa8ee', premio: { id: 'cofre_sencillo' }, est: '233445',
+        cartas: ['La casita encendida', 'El faro de regalo', 'La sorpresa', 'El botecito', 'La fogata', 'Estrella fugaz'] },
+    ] },
+    { id: 'car', nombre: 'Bahía de Carnaval', desde: '02-08', dias: 20, premio: { diamantes: 5, monedas: 800, id: 'cofre_dorado', mueble: 'cajita_musica' }, temas: [
+      { id: 'mascaras', nombre: 'Caras de carnaval', tono: '#f3a6d0', premio: { monedas: 40 }, est: '111223',
+        cartas: ['Cuernos de colores', 'Antifaz de plumas', 'Pez brillante', 'Sol de fiesta', 'Mariposa', 'Espejitos de oro'] },
+      { id: 'comparsa', nombre: 'La comparsa', tono: '#f0a25f', premio: { det: 'pulsera' }, est: '112233',
+        cartas: ['Traje de cintas', 'Capa de conchas', 'Sombrero de flores', 'Botas con cascabel', 'Bastón de fiesta', 'Corona de frutas'] },
+      { id: 'dulces', nombre: 'Dulces de feria', tono: '#f7bcc9', premio: { monedas: 60 }, est: '112334',
+        cartas: ['Nube de azúcar', 'Manzana de caramelo', 'Paletas de coco', 'Cono de maní', 'Yaniqueque', 'Batida de mango'] },
+      { id: 'amor', nombre: 'Cartas de amor', tono: '#f58f9c', premio: { monedas: 80 }, est: '122334',
+        cartas: ['Sobre rosado', 'Mensaje en botella', 'Cayenas rojas', 'Bombones', 'Un solo corazón', 'Candado del amor'] },
+      { id: 'ritmo', nombre: 'Suena el malecón', tono: '#f7cf62', premio: { det: ['coco', 'libro'] }, est: '123344',
+        cartas: ['Trompeta con confeti', 'La conga', 'Bocina con luces', 'Tocadiscos rojo', 'El silbato', 'Micrófono de oro'] },
+      { id: 'desfile', nombre: 'El desfile', tono: '#8fd9cf', premio: { id: 'cofre_sencillo' }, est: '233445',
+        cartas: ['Carroza pelícano', 'Guagua de flores', 'Con antifaz', 'Lluvia de confeti', 'Globo ballena', 'Fuegos sobre el faro'] },
+    ] },
+  ],
+  // El álbum de antes (v3.46 a v3.84): premio de cada grupo y estrellas de cada cromo, solo para pagarle lo suyo a quien lo tenía (formato 18)
+  viejo: [
+    ['vecinos', { diamantes: 8, energia: 12 }, { c_mariela: 1, c_nico: 1, c_nina: 1, c_dona_ines: 2, c_capitan: 2, c_yaneth: 2, c_fiorella: 3, c_laura: 4, c_sasha: 5 }],
+    ['dulces', { diamantes: 8, id: 'cofre_sencillo' }, { c_cafe_2: 1, c_pan_4: 1, c_tefrio_2: 1, c_naranja_3: 2, c_cafe_7: 2, c_pan_12: 3, c_tefrio_7: 3, c_naranja_7: 4, c_cafe_14: 5 }],
+    ['mar', { diamantes: 10, id: 'cofre_dorado' }, { c_concha_1: 1, c_flotador_1: 1, c_buceo_1: 1, c_mariscos_3: 2, c_flotador_6: 2, c_buceo_5: 3, c_mariscos_10: 4, c_flotador_10: 4, c_concha_12: 5 }],
+    ['familia', { diamantes: 15, energia: 15 }, { c_majo: 4, c_christian: 4, c_mary: 4, c_gabriella: 3, c_odilio: 3, c_heriberto: 3, c_valeria: 3, c_fiore: 3, c_yane: 3, c_gaby: 3, c_sash: 3, c_nani: 5 }],
+  ],
 };
 // Encanto ✨: cada punto es 1 % más de monedas en los pedidos, hasta ENCANTO_MAX %
 const ENCANTO_MAX = 50;
@@ -772,7 +841,109 @@ const TAREAS = [
   { quien: 'laura',     dice: '¡80 de encanto ✨! La más linda de toda la costa.', que: '80 de encanto', pide: { encanto: 80 }, cuesta: 3000, xp: 76, premios: ['cofre_dorado', 'caja_elige'], diamantes: 3 },
   { quien: 'yaneth',    dice: '4 estrellas: ¡van a venir de todas partes!', que: '4 estrellas', pide: { estrellas: 4 }, cuesta: 0, xp: 80, premios: ['cofre_dorado', 'cofre_dorado'], diamantes: 4 },
 ];
-const tareaActual = () => TAREAS[S.tarea] || null;
+// v3.88: cada tarea con su cuento: lo que suelta quien la pidió al cobrarla (mismos renglones que HISTORIA). La clave es el número de la tarea.
+// Las que no están aquí (1, 2, 3, 5, 7, 8, 9 y 12) son las que pide la historia: al cobrarlas sigue su escena
+const CUENTO_TAREA = {
+  4: `
+laura cel: ¿Ya pusiste las matas? ¡Mándame foto!
+majo cel: Ahí va. La grande se llama Doña Hoja.
+laura cel: ¿Le pusiste nombre a una mata?
+majo cel: Si una le habla, crece más rápido. Es ciencia.`,
+  6: `
+odilio: Cuatro sillas. Ya tengo dónde sentarme a no hacer nada.
+majo: ¿Y por qué siempre escoges la de la esquina?
+odilio: Porque desde ahí te veo trabajar. Y me siento orgulloso sin que se note.
+majo: Papi… se nota.`,
+  10: `
+fiorella: ¡Mira este piso! Aquí sí se puede bailar.
+majo: Esto es una cafetería, {fiorella}.
+fiorella: Las mejores fiestas empiezan en una cocina. Y la tuya ya tiene pista.`,
+  11: `
+odilio: Cuando eras chiquita, no te dormías si no te abría la ventana.
+majo: Decía que el mar me estaba contando algo.
+odilio: ¿Y qué te contaba?
+majo: Creo que esto.`,
+  13: `
+laura: Ya no hay que buscarle el ángulo bueno. ¡Todos son buenos!
+majo: ¿Y por qué tú nunca sales en las fotos?
+laura: Porque alguien tiene que cuidar el recuerdo. Además, siempre parpadeo.`,
+  14: `
+heriberto: Aquí mismo, los domingos, se jugaba dominó hasta que se iba la luz.
+majo: ¿Y después?
+heriberto: Después se jugaba con velas. Nadie quería ser el primero en irse.
+majo: Entonces aquí va una mesa. Y velas, por si acaso.`,
+  15: `
+gabriella: ¿Te fijaste? La gente se sienta siempre en el mismo sitio.
+majo: ¿Todos?
+gabriella: Todos. Menos {christian}. Ese se sienta donde se vea la barra.`,
+  16: `
+yaneth: Hoy entregué siete cartas con esta misma dirección.
+majo: ¿Siete? ¿Y qué dicen?
+yaneth: Que si hay mesa para el domingo. Yo no las leí… las leí por encima.`,
+  17: `
+gabriella: Conté dieciséis sillas y diecisiete personas.
+majo: ¿Y quién se quedó de pie?
+gabriella: Nadie. {mary} cargó a un niño que ni conocía.`,
+  18: `
+fiorella: Cuando cerré la última oficina donde trabajé, nadie se despidió.
+majo: No me lo habías contado.
+fiorella: Aquí llevo un mes, y hasta el perico me dice adiós.
+majo: Entonces no te vayas.`,
+  19: `
+mary: ¡Media playa! Cuando yo me casé no teníamos ni media mesa.
+majo: ¿Y cómo hicieron?
+mary: Comíamos de pie, muertos de la risa. La mesa llegó después. La risa no se fue nunca.`,
+  20: `
+fiorella: Esa pared estaba pidiendo algo a gritos.
+majo: ¿Las paredes te hablan?
+fiorella: A {majo} le habla el mar. A mí, las paredes. Cada quien con lo suyo.`,
+  21: `
+gabriella: Desde el muelle se ve tu ventana encendida.
+majo: ¿De verdad? ¿Desde tan lejos?
+gabriella: Los pescadores dicen que ya no buscan el faro. Buscan la cafetería.`,
+  22: `
+sasha: Tengo una pregunta. ¿Las matas oyen?
+majo: {laura} dice que sí.
+sasha: Entonces saben TODO lo que se habla aquí.
+majo: …Voy a mover a Doña Hoja para la cocina.`,
+  23: `
+mayer: ¿Sabes por qué te pedí un baño?
+majo: Porque sin baño no hay cafetería.
+mayer: Porque hoy una señora se iba temprano por eso. Y estaba contando algo precioso.
+mayer: Nadie debería irse a mitad de una historia.`,
+  24: `
+sasha: Un espejo sirve para tres cosas.
+majo: ¿Para cuáles?
+sasha: El pelo, los dientes y darse ánimo antes de decir algo importante.
+majo: ¿Por eso {christian} tardó tanto ahí adentro?`,
+  25: `
+heriberto: Mi mamá decía: si quieres conocer una casa, mírale el baño.
+majo: ¿Y qué diría de este?
+heriberto: Se quedaría callada. Y eso, en ella, era un aplauso.`,
+  26: `
+mary: ¡Dos estrellas! Yo ya llamé a todo el mundo.
+majo: ¿A quién?
+mary: A mi hermana, a la otra hermana y a un número equivocado. Va a venir el domingo.`,
+  27: `
+odilio: Se derramó el jugo, se perdió un bolso y llegó una camioneta sin avisar.
+majo: ¿Y tú qué hiciste?
+odilio: Lo mismo que tú: resolver. Eso no te lo enseñé, eso lo sacaste de tu mamá.
+majo: ¿Se lo digo?
+odilio: Ni se te ocurra.`,
+  28: `
+christian: Listo el segundo baño. Esta vez no dejé ningún tornillo flojo.
+majo: ¿Ninguno?
+christian: Ya no me hace falta una excusa para venir.`,
+  29: `
+laura: Pon la cámara ahí. No, más para acá. ¡Ya!
+majo: ¿Y tú?
+laura: Yo también salgo. Esta no me la quiero perder.
+* Parpadeó. Pero salió.`,
+  30: `
+yaneth: Llegó una carta de muy lejos. Dice: «A la cafetería de las cuatro estrellas».
+majo: ¿Sin dirección?
+yaneth: Sin dirección. Y mira: llegó igual.`,
+};
 // Número de la tarea que abre un mueble (-1: se compra desde el principio)
 const tareaQueAbre = id => TAREAS.findIndex(t => (t.abre || []).includes(id));
 // Cada tarea llena un pedazo de la barra del día; al llenarla, un cofre dorado
@@ -874,12 +1045,28 @@ const CONSEJOS = [
   { id: 'caja', txt: 'Ahora la <b>caja</b>: va encima del mostrador.', senala: 'caja' },
   { id: 'cobrar', txt: '¡Quedó precioso! Toca la tarea y <b>cobra tu premio</b>.', senala: 'hacer' },
   { id: 'listo', txt: 'Toca <b>✓</b> cuando termines de construir.', senala: 'listo' },
+  { id: 'camino', txt: 'Falta cómo llegar. Toca las <b>piedras</b> y haz el caminito hasta la puerta.', senala: 'camino' },
   { id: 'volver', txt: 'Falta la <b>cafetera</b>. ¡Vamos a ganar monedas! Toca el batidor.', senala: 'batidor' },
   { id: 'envuelto', txt: 'Lo que tiene <b>telaraña</b> se suelta poniéndole uno igual encima.', senala: 'envuelto' },
   { id: 'reto', txt: 'Este pedido cuesta más, pero paga <b>diamantes</b>.', senala: 'reto', ok: '¡A por él!' },
   { id: 'lleno', txt: '¿Sin espacio? Guarda algo en el <b>armario</b> o véndelo.', senala: 'inventario', ok: '¡Entendido!' },
   { id: 'energia', txt: 'Te queda poca <b>energía</b>. Vuelve sola; mientras, pasa a ver tu cafetería.', senala: 'energia', ok: '¡Entendido!' },
 ];
+// ---------- Afuera de la cafetería (v3.88, js/afuera.js): solo se ve, no da premios ----------
+//   desde   nivel desde el que hay algo a cada hora y llueve
+//   gente   max: cuántos a la vez; cada: segundos entre uno y otro; paso: metros por segundo; zancada: metros por cuadro; lejos: desde dónde vienen; saludos
+//   horas   de qué hora a qué hora, quién lo atiende, dónde se para (lado: metros desde lo suyo) y lo que dice al tocarlo
+//   clima   cada: cada cuántas horas puede llover; suerte: qué tan seguido; llueve, seca y arco: minutos de llovizna, charcos y arcoíris
+const AFUERA = {
+  desde: 2,
+  gente: { max: 3, cada: [5, 12], paso: 1.15, zancada: .31, lejos: 11, saludos: ['¡Hola!', '¡Buenas!', '¡Hola, {majo}!', '¡Qué bonito!', '¡Huele a café!', '¡Ahorita paso!'] },
+  horas: [
+    { id: 'coco', de: 6, a: 12.5, quien: 'heriberto', lado: [-1.25, .25], dice: ['¡Coco frío!', '¡Bien frío!', '¿Uno con pitillo?', '¡Agua de coco!'] },
+    { id: 'juegos', de: 12.5, a: 18.5 },   // el castillo de arena, sin nadie (el dueño: «borra el niño»)
+    { id: 'guitarra', de: 18.5, a: 24, quien: 'odilio', lado: [-.95, 1], dice: ['¿Cuál te toco?', '¡Esta es para ti!', '¡Canta conmigo!', 'Una más y ya'] },
+  ],
+  clima: { cada: 2, suerte: .5, llueve: 8, seca: 15, arco: 7 },
+};
 // ---------- El nombre de la cafetería (v3.80, js/historia.js) ----------
 // largo: cuántas letras caben · ideas: las que salen para tocar, además de «Café» y el nombre de Majo
 const CAFE = { largo: 22, ideas: ['Dulce Marea', 'Sol y Café', 'Brisa y Canela'],
@@ -994,7 +1181,7 @@ christian: De nadie y de todos. Duerme en el muelle.
 # La que escogió | hi_perrita | Olió a {majo}. Olió a {christian}. Y se acostó en el medio de los dos.
 odilio: Esa ya decidió.
 majo: ¡Papi!` },
-      { pide: { nivel: 4 }, quien: 'laura', dice: 'Que se entere la bahía entera: ¡llega al nivel 4!', premio: { monedas: 70 }, escena: `
+      { pide: { nivel: 4 }, tras: 4, quien: 'laura', dice: 'Que se entere la bahía entera: ¡llega al nivel 4!', premio: { monedas: 70 }, escena: `
 # Las cuatro amigas | hi_amigas | Una foto vieja, un teléfono y cuatro cabezas encima.
 fiorella cel: Subí la foto vieja y la gente no para de comentar.
 fiorella cel: «Yo me enamoré en esa cafetería».
@@ -1002,7 +1189,7 @@ fiorella cel: «¿Todavía hacen LA especial?»
 majo cel: ¿Qué llevaba la especial?
 laura cel: Nadie se acuerda. Solo dicen que sabía a domingo.
 sasha cel: ¿Y nadie va a hablar de lo de «me enamoré»?` },
-      { pide: { sobres: 1 }, quien: 'yaneth', dice: 'Te traje un sobre para el álbum. ¡Ábrelo, que pesa poquito!', premio: { monedas: 60 }, escena: `
+      { pide: { sobres: 1 }, quien: 'yaneth', dice: 'Te traje un sobre de cartas. ¡Ábrelo, que pesa poquito!', premio: { monedas: 60 }, escena: `
 yaneth: Y otra cosa: esta postal. Tampoco dice quién la manda.
 [hi_postal2]
 * «Vas bien. La hoja que falta no está perdida: la guarda quien nunca dejó de venir.»
@@ -1018,7 +1205,7 @@ heriberto: …Mezclaban. Dije mezclaban.
 * {christian} tardó una hora en decírselo.
 majo: ¿¿Una hora??
 christian: Es que te quedaba bien.` },
-      { pide: { naranja: 5 }, quien: 'mayer', dice: 'Según el cuaderno, llevaba naranja. ¡Hornea un bizcocho glaseado!', premio: { sobre: 1, diamantes: 4 }, escena: `
+      { pide: { naranja: 5 }, tras: 6, quien: 'mayer', dice: 'Según el cuaderno, llevaba naranja. ¡Hornea un bizcocho glaseado!', premio: { sobre: 1, diamantes: 4 }, escena: `
 mayer: Seguí el cuaderno al pie de la letra. Prueben.
 majo: ¡Mami, está increíble!
 mary: Le falta canela.
@@ -1090,7 +1277,7 @@ majo: ¡{fiorella}!
 sasha: ¿Ya abriste la carta?
 majo: Dice: «Ábrela cuando esté puesta la mesa larga». Puedo esperar.
 gabriella: Elías también podía esperar. Y mira.` },
-      { pide: { servir: 25 }, quien: 'mayer', dice: 'Hay que practicar para la gran noche. ¡Atiende a 25!', premio: { monedas: 180 }, escena: `
+      { pide: { servir: 25 }, tras: 10, quien: 'mayer', dice: 'Hay que practicar para la gran noche. ¡Atiende a 25!', premio: { monedas: 180 }, escena: `
 mayer: Hice la lista. Cuarenta y dos personas, nueve niños y un perico.
 mary: ¿Un perico?
 mayer: Confirmó por escrito.
@@ -1114,7 +1301,7 @@ majo: No me acuerdo. Tenía los zapatos llenos de harina.
 # El niño de la harina | hi_caracola | Se la puso en la mano y salió corriendo. Dejó las huellas blancas por todo el piso.
 * A {christian} se le cayó la bandeja.
 mary: Con razón en mi casa nunca duraba la harina.` },
-      { pide: { nivel: 14 }, quien: 'heriberto', dice: 'Ya casi es la noche. Llega al nivel 14 y te lo cuento todo.', premio: { monedas: 250 }, escena: `
+      { pide: { nivel: 14 }, tras: 13, quien: 'heriberto', dice: 'Ya casi es la noche. Llega al nivel 14 y te lo cuento todo.', premio: { monedas: 250 }, escena: `
 heriberto: La llave la mandé yo. Las postales las escribe Perla.
 heriberto: Le mandé una foto de tu letrero. Leyó «{cafe}»… y lloró bonito.
 majo: ¿Y por qué a mí?
@@ -1122,7 +1309,7 @@ heriberto: Porque nadie lloró tanto por irse de aquí.
 christian: Papi… ¿y por qué me pusiste a pintar la casita todos los años?
 heriberto: Para que estuvieras ahí cuando ella llegara.
 # Un poco de aire | hi_muelle | {christian} salió a tomar aire. {majo} salió detrás.` },
-      { pide: { servir: 30 }, quien: 'guia', dice: '¡Es hoy! ¡Es HOY! Atiende a 30 y encendemos los faroles.', premio: { sobre: 2, diamantes: 8 }, escena: `
+      { pide: { servir: 30 }, tras: 14, quien: 'guia', dice: '¡Es hoy! ¡Es HOY! Atiende a 30 y encendemos los faroles.', premio: { sobre: 2, diamantes: 8 }, escena: `
 * Se fue la luz del día. Y uno por uno, se encendieron los faroles.
 # La noche de los faroles | hi_fiesta | La misma casita, la misma mesa. Veinte años después.
 christian: Llevo cuarenta tornillos aflojados. Ya no me queda nada que dañar.
@@ -1131,12 +1318,15 @@ christian: Hoy. Me gustas, {majo}. Desde que te bajaste de ese autobús. O desde
 majo: Y tú a mí. Y la ventana siempre estuvo buena.
 # Hoy sí | hi_hoy | No hizo falta esperar a mañana.
 * {odilio} pagó el café sin decir nada.
+* Y allá, en la punta, el faro viejo se encendió. Solo.
 * A la mañana siguiente, debajo de la puerta, había otra postal. Sin la concha.
 [hi_postal3]
 majo: ¿Una estrella de mar? ¿De quién es?
 heriberto: Esa es la firma de Elías.
 * Continuará…` } ] },
   ],
+  // v3.88: lo que sigue en la fila cuando se acaban los capítulos: las tareas que quedan, hasta la número «hasta»
+  despues: [{ nombre: 'La casa se llena', foto: 'hi_fiesta', hasta: 22 }, { nombre: 'De todas partes', foto: 'hi_hoy', hasta: 30 }],
 };
 // Tienda: lo que se compra con monedas o diamantes (lo que no es energía llega a la caja de regalos)
 // Ofertas del día en la tienda (v2.73): comida de las cadenas que dan tus generadores, de 1 a 3 niveles más alta que lo que dan, por diamantes.
@@ -1169,3 +1359,226 @@ const valorSuelto = t => (t.energia || 0) / 10 + (t.monedas || 0) / MONEDAS_VALE
   + (t.id === 'cofre_dorado' ? DORADO_VALE : t.id ? TIENDA.find(x => x.id === t.id && x.diamantes).diamantes : 0);
 for (const p of [PAQUETES.bienvenida, ...PAQUETES.lista]) p.valor = Math.round(valorSuelto(p.trae) * (p.monedas ? MONEDAS_VALE : 1));
 // ====================================================================================
+// ---------- La gente de la bahía (v3.88, js/amigos.js): la amistad con cada persona ----------
+// El dueño: «cada personaje tendrá un nivel de amistad, tendrán preferencias, y cada uno desbloquea una escena que se puede ver de nuevo y dan recompensas».
+//   niveles   puntos de amistad para llegar a cada nivel (el primero es el 1) · sirve: lo que suma atenderlo, una vez al día
+//   otro / favorito   lo que suma un regalo · premios: por nivel (en los de «momentos» va una escena: 0 = la primera, 1 = la segunda)
+//   gente     fav: su regalo favorito · lugar: su rincón · pista: lo que dice hasta que se descubre su favorito · gracias: al recibirlo
+//             dice: lo que saluda según cuánta confianza hay (poca, más, mucha) · momentos: { nombre, dib, escena } (se escriben como las escenas de HISTORIA)
+// Alguien nuevo en el elenco necesita su renglón aquí (lo revisa p_amigos).
+const AMISTAD = {
+  desde: 4, sirve: 1, otro: 2, favorito: 6, principio: 1,   // principio: cuántos regalos de cada uno hay al abrirse
+  niveles: [0, 3, 8, 15, 24, 35, 48, 63, 80, 100],
+  momentos: { 3: 0, 7: 1 }, momento: { diamantes: 1 },
+  premios: { 2: { monedas: 25 }, 4: { diamantes: 1 }, 5: { sobre: 1 }, 6: { monedas: 50 }, 8: { id: 'tijeras' }, 9: { diamantes: 2 }, 10: { monedas: 100, diamantes: 3 } },
+  semana: [3, 2, 2, 1],   // regalos por tu lugar en el concurso de la semana (el último vale para todos los demás)
+  regalos: { ramo: ['Ramo de cayenas', '💐'], coco: ['Dulce de coco', '🥥'], libro: ['Libro de poemas', '📘'], pulsera: ['Pulsera de conchas', '📿'] },
+  gente: {
+    christian: { fav: 'coco', lugar: 'Su taller', pista: 'Arreglando me da hambre… de algo dulce.', gracias: '¡Dulce de coco! ¿Quién te dijo?',
+      dice: ['¿Se dañó algo? ¡Yo lo arreglo!', 'Pasa, pasa. Cuidado con la pintura.', 'Contigo aquí, hasta el martillo suena bonito.'],
+      momentos: [{ nombre: 'El baile con la escoba', dib: 'mo_christian_1', escena: `
+* La cafetería ya estaba cerrada. Majo volvió por las llaves.
+# El baile con la escoba | mo_christian_1 | Las sillas arriba, la radio bajita y alguien dando vueltas con los ojos cerrados.
+majo: Baila muy bien.
+christian: ¡Majo! ¿Hace cuánto estás ahí?
+majo: Desde que le dijiste a la escoba que se veía linda.
+christian: Estaba barriendo. Con ritmo.
+majo: Deja la radio puesta. Yo también tengo que barrer.` }, { nombre: 'Los zapatos con harina', dib: 'mo_christian_2', escena: `
+* Las cuatro de la mañana. En la cocina había luz.
+# Los zapatos con harina | mo_christian_2 | El pan salió torcido. Él, peor.
+majo: ¿Cuántos llevas?
+christian: Cinco. No preguntes por los otros cuatro.
+majo: Tienes harina hasta en los zapatos.
+christian: Desde chiquito.
+majo: Está feo. Y está buenísimo.
+christian: Entonces mañana hago otro igual de feo.` }] },
+    mary: { fav: 'ramo', lugar: 'Su patio', pista: 'Este patio pide flores, mi amor.', gracias: '¡Cayenas! Estas van en la sala, para que las vean.',
+      dice: ['¡Entra, mi niña, que el café está puesto!', 'Siéntate, que te tengo un cuento.', 'Tú ya eres de la casa.'],
+      momentos: [{ nombre: 'La cartera sin fondo', dib: 'mo_mary_1', escena: `
+majo: Mary, ¿tendrá una curita?
+mary: Claro, mi niña. Aguántame esto.
+# La cartera sin fondo | mo_mary_1 | Una sombrilla. Un sartén. Una mata. Un abanico.
+majo: ¿Usted anda con un sartén?
+mary: Una nunca sabe dónde la van a invitar a cocinar.
+majo: ¿Y la mata?
+mary: Esa vino a pasear. Se aburre sola.
+* La curita estaba en el bolsillo de la blusa.
+mary: Lo importante se lleva cerquita.` }, { nombre: 'La serenata', dib: 'mo_mary_2', escena: `
+majo: ¿Para quién es la serenata?
+heriberto: Para la única que me ha dejado cantar hasta el final.
+# La serenata | mo_mary_2 | Desafinó tres veces. Ella no contó ninguna.
+mary: ¡Heriberto, que los vecinos duermen!
+heriberto: ¡Pues que se asomen!
+mary: Treinta años y todavía se le olvida la segunda parte.
+majo: ¿Y por qué no se la dice?
+mary: Porque así la canta dos veces.` }] },
+    mayer: { fav: 'libro', lugar: 'Su cocina', pista: 'Por las noches leo. Diez páginas exactas.', gracias: 'Un libro de poemas. Hoy leo veinte páginas.',
+      dice: ['Llegaste a tiempo. Eso me gusta.', 'Prueba esto y dime la verdad.', 'Contigo se me olvida mirar la hora.'],
+      momentos: [{ nombre: 'Tres minutos y medio', dib: 'mo_mayer_1', escena: `
+mayer: Silencio. Está contando.
+majo: Mami, es café.
+mayer: Shhh. Dos minutos cuarenta.
+# Tres minutos y medio | mo_mayer_1 | Nadie respiraba. Ni la cafetera.
+mayer: ¡Ya! Pruébalo.
+majo: Está perfecto. ¿Siempre hay que medirlo?
+mayer: No. Este lo medí para que a ti te quede igual.` }, { nombre: 'Sin reloj', dib: 'mo_mayer_2', escena: `
+majo: ¿Qué hora es, mami?
+mayer: No sé.
+majo: ¿Cómo que no sabes?
+# Sin reloj | mo_mayer_2 | El cronómetro se quedó en la arena. Nadie lo buscó.
+mayer: Cuando eras chiquita te daba diez minutos de playa.
+majo: Y yo pedía cinco más.
+mayer: Hoy te los traje.
+* Fueron muchos más de cinco.` }] },
+    odilio: { fav: 'coco', lugar: 'Su sombra', pista: 'Si vas para el colmado, tráeme algo de coco.', gracias: 'De coco. Siéntate, que hay para los dos.',
+      dice: ['Hay sombra para dos.', 'Aquí no se corre.', 'Qué bueno que viniste.'],
+      momentos: [{ nombre: 'El columpio', dib: 'mo_odilio_2', escena: `
+odilio: Ven. Cierra los ojos.
+majo: Papi, ya estoy grande para sorpresas.
+# El columpio | mo_odilio_2 | Una tabla, dos sogas y un nudo que no se suelta.
+majo: ¡Es igualito al de la casa!
+odilio: Es la misma tabla.
+majo: ¿La trajiste desde allá?
+odilio: Pesaba menos que dejarla.
+majo: ¡Más alto!
+odilio: Agárrate.` }, { nombre: 'La siesta', dib: 'mo_odilio_1', nani: 1, escena: `
+majo: Papi, ¿me ayudas con…?
+# La siesta | mo_odilio_1 | Dos roncaban. Una tenía cuatro patas.
+* Majo se fue en puntillas. Una tabla sonó.
+odilio: No estoy durmiendo.
+majo: ¿Y qué haces con los ojos cerrados?
+odilio: Cuidando la sombra.
+majo: ¿Y ella?
+odilio: Es mi ayudante.` }] },
+    heriberto: { fav: 'libro', lugar: 'Su terraza', pista: 'Los buenos cuentos no siempre los invento yo.', gracias: 'Poemas… Este se lo leo a Mary sin que sepa de dónde salió.',
+      dice: ['¿Café o dominó?', 'Esta silla te estaba esperando.', 'A ti sí te cuento las historias completas.'],
+      momentos: [{ nombre: 'La lección de dominó', dib: 'mo_heriberto_1', escena: `
+heriberto: Siéntate. Hoy aprendes a perder.
+majo: ¡Pero si vengo ganando!
+# La lección de dominó | mo_heriberto_1 | Levantó la última ficha despacito, para que doliera más.
+majo: ¿Cómo supo que yo tenía el cinco?
+heriberto: Porque lo miraste cuatro veces.
+majo: Eso no es dominó. Es chisme.
+heriberto: Es lo mismo, pero con fichas. Otra vez. Y no mires.` }, { nombre: 'El barco de papel', dib: 'mo_heriberto_2', escena: `
+christian: ¿Qué es ese papel, papi?
+heriberto: Una carta vieja. Pedía perdón por una tontería.
+christian: ¿Y no la vas a mandar?
+# El barco de papel | mo_heriberto_2 | El barquito se fue derechito, como si supiera el camino.
+heriberto: Era para ti. Por el partido al que no llegué.
+christian: Yo ni me acordaba.
+heriberto: Yo sí.
+christian: Papi. Ya estás aquí.` }] },
+    laura: { fav: 'pulsera', lugar: 'Su cuarto de fotos', pista: 'A esta muñeca le falta algo de playa, ¿no?', gracias: '¡Conchitas! Espera, que le tomo una foto.',
+      dice: ['¡No te muevas! Ya. Listo.', '¡Mira esta! Aquí sales riéndote.', 'Contigo tengo un álbum entero.'],
+      momentos: [{ nombre: '¡Quietos todos!', dib: 'mo_laura_1', escena: `
+laura: ¡Diez segundos! ¡Nadie se mueva!
+christian: ¿Y tú sales?
+laura: ¡Para eso corro!
+# ¡Quietos todos! | mo_laura_1 | Nueve. Ocho. Siete. ¡Ay!
+majo: ¡La agarré!
+christian: ¡Yo también!
+laura: ¿Salió?
+majo: Salió tu zapato. En el aire.
+laura: Es la mejor foto de mi vida.` }, { nombre: 'La foto que faltaba', dib: 'mo_laura_2', escena: `
+majo: Revisé tus álbumes. Hay más de mil fotos.
+laura: Mil doscientas.
+majo: Y tú no sales en ninguna.
+laura: Alguien tiene que aguantar la cámara.
+majo: Dámela.
+# La foto que faltaba | mo_laura_2 | Primero no supo qué hacer con las manos. Después se le olvidaron.
+laura: ¿Salí bien?
+majo: Saliste tú.` }] },
+    fiorella: { fav: 'pulsera', lugar: 'Su estudio', pista: 'Para el próximo video quiero algo con conchas.', gracias: '¡Me la pongo ahora mismo! Esto hay que enseñarlo.',
+      dice: ['¡Saluda, que estamos grabando!', 'Dime la verdad: ¿esta luz o la otra?', 'Espérate, que apago esto. Ahora sí, cuéntame.'],
+      momentos: [{ nombre: 'En vivo', dib: 'mo_fiorella_1', escena: `
+fiorella: ¡Hola, hola! Hoy les enseño la cocina más limpia de la bahía.
+christian: Cuidado, que voy con la…
+# En vivo | mo_fiorella_1 | Se vieron unos lentes. Y una mano saludando.
+fiorella: Y así, mi gente, es la nieve en el Caribe.
+majo: ¿Eso salió?
+fiorella: Cuatro mil personas. Preguntan si lo hace todos los días.
+christian: Cof. Solo los martes.` }, { nombre: 'Sin teléfono', dib: 'mo_fiorella_2', escena: `
+fiorella: Guárdamelo. Si no lo veo, no lo agarro.
+majo: ¿Cuánto tiempo?
+fiorella: Una hora. No: media.
+# Sin teléfono | mo_fiorella_2 | El teléfono se quedó en el frasco. El cielo, no.
+fiorella: Esa se movió.
+majo: Pide algo.
+fiorella: ¿Y si nadie se entera de que estuve aquí?
+majo: Yo me enteré.
+* Se les pasó la media hora. Se les pasaron tres.` }] },
+    yaneth: { fav: 'coco', lugar: 'Su correo', pista: 'Con tanta loma, un dulcecito me vendría bien.', gracias: '¡De coco! Con esto subo la loma dos veces.',
+      dice: ['¡Carta no hay, pero saludo sí!', 'Ven, que hoy el bolso pesa poquito.', 'Por ti hago la ruta más larga.'],
+      momentos: [{ nombre: 'Las cartas mojadas', dib: 'mo_yaneth_1', escena: `
+yaneth: ¡Ayúdame! ¡Me agarró la lluvia en la loma!
+majo: ¿Se mojaron todas?
+yaneth: ¡Todas!
+# Las cartas mojadas | mo_yaneth_1 | Una por una, con pinzas, como si fueran medias.
+majo: ¿Soplo más fuerte?
+yaneth: Sopla con cariño, que esa es de amor.
+majo: ¿Cómo sabes?
+yaneth: Huele a perfume. Te juro que casi no leo.` }, { nombre: 'Una carta para ella', dib: 'mo_yaneth_2', escena: `
+majo: Yaneth, te llegó una carta.
+yaneth: No, mi amor. Yo las llevo. A mí no me llegan.
+majo: Esta dice tu nombre.
+# Una carta para ella | mo_yaneth_2 | La leyó despacio. Después otra vez, desde el principio.
+* «Gracias por subir la loma todos los días. Toda la calle.»
+yaneth: Una de las firmas tiene una manchita de café.
+majo: Qué casualidad.` }] },
+    gabriella: { fav: 'ramo', lugar: 'Su balcón', pista: 'Me falta un color. Uno que crezca en una mata.', gracias: 'Rosado y amarillo. Justo los que me faltaban.',
+      dice: ['Cambiaste algo. El pelo, ¿verdad?', 'Siéntate aquí, que se ve mejor.', 'Te estaba dibujando. No mires todavía.'],
+      momentos: [{ nombre: 'Lo que nadie ve', dib: 'mo_gabriella_1', escena: `
+gabriella: No te muevas. Mira ahí.
+majo: ¿Una tapita de botella?
+gabriella: Mírala bien.
+# Lo que nadie ve | mo_gabriella_1 | La tapita tenía patas. Y mucha prisa.
+majo: ¡Anda con sombrero!
+gabriella: Lleva tres días buscando su talla.
+majo: ¿Tú llevas tres días mirándolo?
+gabriella: Cuatro. El primero vino sin nada.` }, { nombre: 'El mural', dib: 'mo_gabriella_2', escena: `
+gabriella: Pásame el amarillo. Ya casi.
+majo: Pero el faro está apagado, Gaby.
+gabriella: En la pared no.
+# El mural | mo_gabriella_2 | Medianoche, un farolito en el piso y un pedazo de mar en la pared.
+majo: ¿Y para qué pintarlo encendido?
+gabriella: Para que alguien lo vea así y le den ganas.
+majo: A mí ya me dieron.` }] },
+    sasha: { fav: 'libro', lugar: 'Su sala', pista: '¿Tú lees? ¿Qué lees? ¿Me lo prestas?', gracias: '¿Poemas? ¿De quién? ¿Por qué? ¡Gracias!',
+      dice: ['Te tengo tres preguntas.', 'Siéntate. ¿Dormiste bien? ¿Seguro?', 'Contigo no hace falta preguntar.'],
+      momentos: [{ nombre: 'Cien preguntas', dib: 'mo_sasha_1', escena: `
+sasha: Faltan tres galletas.
+christian: Qué raro.
+sasha: ¿Dónde estaba usted a las cuatro y diez?
+# Cien preguntas | mo_sasha_1 | La lámpara le daba en la cara. La galleta, en la mano.
+christian: Quiero hablar con mi abogada.
+majo: Yo también quiero saber.
+christian: Fue hambre.
+sasha: Caso cerrado. Última pregunta: ¿me das una?` }, { nombre: 'La pregunta difícil', dib: 'mo_sasha_2', escena: `
+sasha: Te tengo una pregunta.
+majo: ¿Otra?
+sasha: La última. ¿Eres feliz aquí?
+# La pregunta difícil | mo_sasha_2 | El sol ya tocaba el agua cuando contestó.
+majo: Me despierto antes que la alarma.
+sasha: Eso no es un sí.
+majo: Y me río sola barriendo.
+sasha: Eso sí es un sí.` }] },
+    majo: { fav: 'ramo', lugar: 'Su cuarto', pista: 'Esta ventana se vería más linda con unas flores.', gracias: '¡Cayenas! Mañana una va en cada mesa.',
+      dice: ['¡Sube, que hay café recién colado!', 'Cuéntame cómo va el día.', 'Sin ti, esta casita no sería la misma.'],
+      momentos: [{ nombre: 'El primer panqueque', dib: 'mo_majo_1', escena: `
+majo: No digas nada.
+christian: No he dicho nada.
+majo: Lo pensaste.
+# El primer panqueque | mo_majo_1 | Negro por un lado. Por el otro, también.
+christian: Tiene forma de corazón.
+majo: Es que se me pegó.
+christian: Está… crujiente.
+majo: ¿Te lo vas a comer?
+christian: El primero no se bota.` }, { nombre: 'La caracola', dib: 'mo_majo_2', escena: `
+* Antes de dormir, siempre hace lo mismo.
+# La caracola | mo_majo_2 | Se la pega a la oreja, cierra los ojos y espera.
+majo: Me la regalaron cuando tenía cinco años.
+majo: Yo creía que adentro vivía el mar.
+majo: Ahora abro la ventana y está ahí mismo.
+* Igual la escucha. Por si un día le contesta otra cosa.` }] },
+  },
+};

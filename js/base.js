@@ -6,7 +6,7 @@ const GUARDADO = 'cafeteria_v2';
 // Número de formato de la partida guardada. Si cambias cómo se guarda algo, súbelo y agrega al final de
 // leerPartida() su paso:  if (g.formato < 2) { …pasar lo viejo a lo nuevo… }
 // Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
-const FORMATO_PARTIDA = 17;
+const FORMATO_PARTIDA = 18;
 let S;
 // ?dia=2026-12-16 en la dirección: el juego cree que es ese día, solo para mirar un evento antes de tiempo (v3.69). No guarda ni toca la nube
 const DIA_PRUEBA = new URLSearchParams(location.search).get('dia');
@@ -132,6 +132,7 @@ const SON = {
   globito: cel => cel ? [1175, 1568].forEach((f, k) => nota(f, { d: .09, vol: .07, ret: k * .09 })) : nota(420, { f2: 640, d: .08, tipo: 'triangle', vol: .09 }),
   golpe: () => { ruido({ d: .16, vol: .09, f: 900, q: .7 }); nota(150, { f2: 80, d: .18, tipo: 'triangle', vol: .12, ret: .1 }); },
   recuerdo: () => [523, 659, 784, 988].forEach((f, k) => campana(f, k * .16, .05)),
+  piedra: () => { nota(150 + Math.random() * 40, { f2: 70, d: .1, tipo: 'triangle', vol: .16 }); nota(520, { f2: 240, d: .04, tipo: 'square', vol: .02 }); },
   boing: () => { nota(180, { f2: 540, d: .16, tipo: 'triangle', vol: .1 }); nota(540, { f2: 360, d: .1, tipo: 'triangle', vol: .05, ret: .15 }); },
 };
 // El iPhone solo deja sonar después de que ella toca la pantalla

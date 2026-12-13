@@ -146,8 +146,48 @@ const OBRA = (() => {
     }
     if (cajaLuz) { cajaLuz[0] -= 10; cajaLuz[1] -= 2 * M; cajaLuz[2] += 10; cajaLuz[3] += 10; }
     altas = Object.keys(E.paredes).filter(clave => !cortada(clave) && E.paredes[clave].a !== 'ventanal').map(clave => ({ k: ordenPared(clave), pol: golpePared(clave, ALTO_PARED) }));
-    majo = lugarMajo();
+    majo = lugarMajo(); trazarCamino(); sitioH = undefined;
     if (perro && !libreP(perro.u, perro.v) && !cosaNani(perro.u, perro.v)) perro = null;   // el perrito: si donde estaba ya no se puede, vuelve junto a Majo
+  }
+  // v3.88: el caminito de la calle a la puerta (js/afuera.js): siempre hay uno y se aparta solo de lo que se ponga. Se busca el más corto y con menos
+  // vueltas desde cada puerta que da afuera; por un mueble o una pared solo pasa si no queda otro lado. Cada casilla: [u, v, tiene piso]
+  let camino = [], puertaC = null, sitioH;
+  function trazarCamino() {
+    camino = []; puertaC = null; let mejor = 1e9;
+    const MU = PAR * TER_U, MV = PAR * TER_V;
+    for (const [clave, w] of Object.entries(E.paredes)) {
+      if (!esPuerta(w.a)) continue;
+      const [A, B] = ladosPared(clave), ia = interior.has(A.join()), ib = interior.has(B.join()); if (ia === ib) continue;
+      const [u0, v0] = ia ? B : A, dir0 = FRENTE.findIndex(([a, b]) => a === u0 - (ia ? A : B)[0] && b === v0 - (ia ? A : B)[1]);
+      const costo = new Map([[[u0, v0, dir0].join(), 0]]), de = new Map(), cola = [[0, u0, v0, dir0]], listo = new Set(); let fin = null;
+      while (cola.length) {
+        let m = 0; for (let i = 1; i < cola.length; i++) if (cola[i][0] < cola[m][0]) m = i;
+        const [g, u, v, d] = cola.splice(m, 1)[0], k = [u, v, d].join(); if (listo.has(k)) continue; listo.add(k);
+        if (g >= mejor) break;
+        if (v >= MV - 1) { fin = k; mejor = g; break; }
+        FRENTE.forEach(([a, b], n) => {
+          const x = u + a, y = v + b, o = ocup[x + ',' + y] || {}; if (x < -2 || y < -1 || x > MU + 1 || y >= MV || interior.has(x + ',' + y)) return;
+          const h = g + 1 + (n === d ? 0 : .6) + (o.normal ? 30 : o.encima ? 5 : 0) + (paredEntre(u, v, x, y) ? (esPuerta(paredEntre(u, v, x, y).a) ? 2 : 200) : 0) + (y === MV - 1 && Math.abs(x + .5 - LETRERO[0]) < 1.6 ? 6 : 0), q = [x, y, n].join();
+          if (h < (costo.get(q) ?? 1e9)) { costo.set(q, h); de.set(q, k); cola.push([h, x, y, n]); }
+        });
+      }
+      if (!fin) continue;
+      camino = []; for (let k = fin; k; k = de.get(k)) { const [u, v] = k.split(',').map(Number); camino.push([u, v, !!E.pisos[u + ',' + v]]); }   // de la calle a la puerta
+      const [a, b, e] = clave.split(','); puertaC = e === 'a' ? [+a + .5, +b - (ia ? .3 : -.3)] : [+a - (ia ? .3 : -.3), +b + .5];
+    }
+  }
+  // Un pedazo de grama libre para lo de cada hora (3 × 2 casillas): lo más cerca posible de donde llega el caminito, sin taparse con nada
+  function sitioLibre() {
+    if (sitioH !== undefined) return sitioH;
+    const cu = camino.length ? camino[0][0] : 12, piedras = new Set(camino.map(q => q[0] + ',' + q[1])), l = [];
+    const libre = (u, v) => { const k = u + ',' + v; return !ocup[k] && !E.pisos[k] && !interior.has(k) && !piedras.has(k) && !FRENTE.some(([a, b]) => paredEntre(u, v, u + a, v + b)); };
+    for (let v = 12; v < PAR * TER_V - 1; v++) for (let u = -4; u < PAR * TER_U + 2; u++) {
+      let bien = true; for (let a = 0; a < 3 && bien; a++) for (let b = 0; b < 2; b++) if (!libre(u + a, v + b)) { bien = false; break; }
+      const x = u + 1.8, y = v + .9; if (!bien || Math.abs(x - LETRERO[0]) < 2.4 && y > 20 || tapada(x, y, 1, x + y)) continue;
+      if (PALMAS.some(([a, b]) => Math.hypot(a - x, b - y) < 2.4) || FLORES.some(([a, b]) => !mia(a, b) && Math.hypot(a - x, b - y) < 1.9)) continue;
+      l.push([x, y, Math.abs(x - cu - 6) + (PAR * TER_V - 2 - v) * 1.3 + (x < cu ? 4 : 0)]);
+    }
+    return sitioH = l.sort((a, b) => a[2] - b[2])[0] || [PAR * TER_U + 3, 22.4];
   }
   // v3.68: los baños: un cuarto cerrado y chiquito (BANO.max casillas) con inodoro, lavamanos y una puerta
   function hallarBanos() {
@@ -735,8 +775,9 @@ const OBRA = (() => {
   let horaFija = null, verObra = 0;
   const DIA = [255, 255, 255], TARDE = [255, 208, 168], NOCHE = [84, 96, 158];
   const mezcla = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+  const horaAhora = () => { const t = new Date(); return horaFija ?? t.getHours() + t.getMinutes() / 60; };
   function tonoMundo() {
-    const t = new Date(), h = horaFija ?? t.getHours() + t.getMinutes() / 60, rampa = (a, b) => Math.min(1, Math.max(0, (h - a) / (b - a)));
+    const h = horaAhora(), rampa = (a, b) => Math.min(1, Math.max(0, (h - a) / (b - a)));
     let tarde = 0, noche = 0;
     if (h >= 16.5 && h < 19.5) { noche = rampa(18.5, 19.5); tarde = rampa(16.5, 17.5) * (1 - noche); }
     else if (h >= 19.5 || h < 5.5) noche = 1;
@@ -769,6 +810,7 @@ const OBRA = (() => {
       if (d.pared) { if (k.g % 2) u = k.u + .1; else v = k.v + .1; }   // pegada a su pared
       r.push({ u, v, h: (d.encima ? altoBase(k) : 0) + L[0], R: L[1], s: L[2], col: L[3] || '255,232,200', cuarto: cuartos.get(k.u + ',' + k.v) });
     }
+    for (const L of lucesAfuera()) r.push(L);   // v3.88
     for (const [pieza, , u, v] of mundoEvento()) { const L = LUCES[pieza]; if (L) r.push({ u, v, h: L[0], R: L[1], s: L[2], col: L[3] || '255,232,200' }); }   // v3.69: los faroles de un evento
     r.push({ u: LETRERO[0], v: LETRERO[1], h: 2.3, R: 1.7, s: .95, col: '255,232,200' });   // v3.80: el letrero, para que el nombre se lea de noche
     return r;
@@ -1119,7 +1161,7 @@ const OBRA = (() => {
     // v3.33: el suelo (pasto, calle, terrenos y pisos) se guarda en una capa mientras la cámara está quieta y nada cambia: así,
     // 20 veces por segundo (el mar, la gente, la perrita) solo se pega esa capa en vez de volver a pintar cientos de pedacitos.
     // Construyendo no se usa (ahí cambia a cada rato y lleva los precios de los terrenos). Cualquier pedir() la vuelve a armar
-    const pintaSuelo = () => { tierra(); terrenos(herr ? etiquetas : null); sombraParedes(); for (const [k, id] of Object.entries(E.pisos)) { const [u, v] = k.split(',').map(Number); dPiso(u, v, id); } };
+    const pintaSuelo = () => { tierra(); terrenos(herr ? etiquetas : null); sombraParedes(); for (const [k, id] of Object.entries(E.pisos)) { const [u, v] = k.split(',').map(Number); dPiso(u, v, id); } pintaCaminito(pincel, 0, true); };
     const clave = herr ? '' : [cam.x, cam.y, cam.z, cv.width, cv.height, Object.keys(E.pisos).length, mias.size].join();
     const pegar = () => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(capaSuelo, 0, 0); c.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y); };
     if (clave && sueloVale && clave === sueloClave) pegar();
@@ -1130,6 +1172,7 @@ const OBRA = (() => {
       c = x; pintaSuelo(); c = ctx; sueloClave = clave; sueloVale = true; pegar();
     } else pintaSuelo();
     clavePrevia = clave;
+    const tiempo = climaDe(Date.now(), pincel.hora = horaAhora()); pintaMojado(pincel, Date.now(), tiempo);   // v3.88: lo de afuera (js/afuera.js)
     if (herr && herr !== 'mirar') cuadricula();
     if (arrastre && arrastre.rect) {   // vista previa del piso (un rectángulo en el suelo)
       const { u0, u1, v0, v1 } = arrastre.rect;
@@ -1216,13 +1259,17 @@ const OBRA = (() => {
       if (x.mueve) funde = true;
       lista.push({ k: x.u + x.v + (x.k || 0), o: 1, mundo: x.mundo, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { dMundo(x.pieza, x.color, 0, x.u, x.v, 0, false, x.esc); if (x.pieza === 'letrero') dNombre(x.u, x.v); }, g: x.toca && { tipo: 'vivo', ref: x.toca, pol: polMundo(x.pieza, x.color, x.u, x.v) } });
     }
+    pincel.quieto = quieto(); lugares(pincel, ahora, lista); gentePasando(pincel, ahora, esta, ag, lista); loDeLaHora(pincel, ahora, esta, ag, lista);
     for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('palmera', forma, 0, u, v, 0, espejo) });
     for (const [u, v, t] of FLORES) if (!mia(u, v)) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('flores_silvestres', t, 0, u, v) });
     for (const [u, v, g, pose] of PARADAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('gaviota_parada', pose, g, u, v) });
     lista.sort((a, b) => a.k - b.k || a.o - b.o);
     golpes = [];
     for (const x of lista) { x.f(); if (x.g) golpes.push(x.g); }
+    pintaCaminito(pincel, ahora); if (cayendo) funde = true;
+    pintaFaro(pincel, ahora, tono ? tono.noche : 0);
     enElAire(ahora / 1000);
+    if (tiempo.llueve) lluvia(tiempo, ahora);
     if (tono) {
       const gente = [ag, funde || (brota && performance.now() - brota.t0 < 500) ? ahora : 0, majo, yo && yo.id, [...esta.sillas].join(), esta.pie.map(([s]) => s.id).join(),
         perroMov, abre ? [abre.clave, abre.a, abre.de].join() : '', vistaP].join('|');
@@ -1284,6 +1331,15 @@ const OBRA = (() => {
     tamGlobos(); ponerCaja(); ponerAnillo(); ponerPedidos(esta.globos, esta.caras, globosVivos(esta)); firmaSillas = firmaDe(ahora);
     clearTimeout(reloj);   // un solo reloj (v3.61: cada cuadro de un arrastre dejaba el suyo y después se seguía pintando a toda velocidad)
     if (funde) tic(); else if (!quieto()) reloj = setTimeout(tic, 50);   // el mar, gaviotas y mariposas: unas 20 veces por segundo
+  }
+  // v3.88: lo que js/afuera.js necesita para pintar (c cambia según en qué lienzo se pinta)
+  const pincel = { get c() { return c; }, P, dMundo, foto: id => { const i = imgFoto(id); return i || null; }, quieto: false, hora: 12, ancho: 0, alto: 0 };
+  const capaLluvia = document.createElement('canvas');
+  function lluvia(k, ahora) {   // sobre la pantalla, menos en los cuartos (tienen techo aunque no se vea)
+    const antes = c; c = medir(capaLluvia, cv.width, cv.height); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+    c.setTransform(K, 0, 0, K, 0, 0); pincel.ancho = ancho; pincel.alto = alto; pintaLluvia(pincel, ahora, k);
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.setTransform(K * cam.z, 0, 0, K * cam.z, K * cam.x, K * cam.y); for (const forma of formaCuarto) c.fill(forma);
+    c.globalCompositeOperation = 'source-over'; c = antes; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(capaLluvia, 0, 0); c.restore();
   }
   let cartelImg = null;   // el cartel 3D de los terrenos (v3.14)
   function imgCartel() {
@@ -1913,7 +1969,7 @@ const OBRA = (() => {
     else if ('cat' in b.dataset) { opcion.cat = b.dataset.cat || null; pintarPanel(); $('obraPanel').scrollLeft = 0; }
     else if (b.dataset.mu) {   // elegir un mueble: aparece en el sitio libre más cercano al medio de la pantalla, para arrastrarlo
       const id = b.dataset.mu;
-      if (!abierto(id) && MUEBLES[id].recuerdo) { SON.toc(); return aviso((S.recuerdos || {})[id] ? 'Ya lo pusiste<br>Ganas otro la próxima vez' : `Es un recuerdo<br>Se gana en «${EVENTO.lista.find(e => e.id === MUEBLES[id].recuerdo).nombre.replace(/[¡!]/g, '')}»`); }
+      if (!abierto(id) && MUEBLES[id].recuerdo) { SON.toc(); return aviso((S.recuerdos || {})[id] ? 'Ya lo pusiste<br>Ganas otro la próxima vez' : `Es un recuerdo<br>${MUEBLES[id].gana || `Se gana en «${EVENTO.lista.find(e => e.id === MUEBLES[id].recuerdo).nombre.replace(/[¡!]/g, '')}»`}`); }
       if (!abierto(id)) { const k = tareaQueAbre(id);
         if (porNivel(id)) abrirYa(id); else aviso(`${iconoT('candado')} Se abre con la tarea ${k + 1}:<br>${TAREAS[k].que}`); return; }
       tomarMueble(id);
@@ -2089,7 +2145,7 @@ const OBRA = (() => {
   }
   $('bDeshacer').addEventListener('click', deshacer);
   $('bListo').addEventListener('click', () => { SON.toc(); salir(); });
-  $('obraTarea').addEventListener('click', () => { SON.toc(); abrirTareas(); });
+  $('obraTarea').addEventListener('click', () => { SON.toc(); abrirMisiones(); });
 
   // ---------- Tamaño, cámara, entrar y salir de construir ----------
   function medirLienzo() {
@@ -2149,6 +2205,7 @@ const OBRA = (() => {
   }
   return {
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
+    camino: () => { al(); return camino; }, puerta: () => puertaC, sitioLibre, aPantalla,   // v3.88 (js/afuera.js)
     centrar, cuanto, enMano: () => !!fant, construyendo: () => !!herr,
     // Para la cafetería viva (v3.68, js/vivo.js): el primer baño, las caras que se ven, una casilla libre adentro (cerca de una silla) y el retrato de alguien
     bano: () => { al(); return banos[0] || null; }, caras: () => { al(); return quienEsta(Date.now()).caras; },

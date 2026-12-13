@@ -72,7 +72,7 @@ let nube = (() => { try { return NUBE_URL && !DIA_PRUEBA && JSON.parse(localStor
 let recargando = false, tSubir = 0;  // recargando: se está cambiando a la partida de la nube; no se guarda encima
 function guardar() {
   if (recargando || DIA_PRUEBA) return;   // con ?dia= solo se mira
-  try { S.formato = FORMATO_PARTIDA; localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {}
+  try { S.formato = FORMATO_PARTIDA; puntosSemana(); localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {}
   // Con cuenta: se sube a los 15 s (así se juntan muchos cambios en una sola subida) y también al salir de la app
   if (nube && nube.token) { if (!nube.sucio) { nube.sucio = true; guardarNube(); } if (!tSubir) tSubir = setTimeout(() => { tSubir = 0; subirNube(); }, 15000); }
 }
@@ -210,19 +210,12 @@ function leerPartida(texto) {
     // Formato 11 (v3.45): regalos de nivel (S.regNv, cuántos se abrieron). Las partidas de antes los reciben desde el primero: los de
     // niveles que ya pasaron salen listos para abrir, uno detrás de otro. La semana (S.semana) y el concurso (S.concurso) se arman solos
     if (g.formato < 11) g.regNv = 0;
-    // Formato 12 (v3.46): álbum de recuerdos. Quien ya pasó del nivel del álbum empieza con 2 sobres de regalo
+    // Formato 12 (v3.46): el álbum. Quien ya pasó de su nivel empieza con 2 sobres de regalo
     if (g.formato < 12) { g.album = albumNuevo(); if (g.nivel >= ALBUM.desde) g.album.sobres = 2; }
     // Formato 13 (v3.50): paquetes de oferta (lo comprado y lo ya mostrado)
     if (g.formato < 13) g.paq = paqNuevo();
     // Formato 14 (v3.57): en Tesoros de la marea el generador es el botón grande de abajo; su casilla queda libre
     if (g.formato < 14 && g.mini && Array.isArray(g.mini.b)) g.mini.b = g.mini.b.map(o => o && o.gen ? null : o);
-    // «La familia» crece cada vez que entra alguien al elenco (Odilio y Heriberto, v3.64): a quien ya la tenía llena sin cobrar no se le va el
-    // premio, los cromos nuevos le llegan de regalo, una sola vez (album.fam = cuántos había la última vez; antes de Odilio, 5)
-    const fam = ALBUM.grupos.find(x => x.id === 'familia').cromos;
-    if (g.album && g.album.fam !== fam.length) {
-      if (!g.album.hechos.includes('familia') && fam.filter(x => g.album.c[x.id]).length >= (g.album.fam || 5)) for (const x of fam) g.album.c[x.id] = g.album.c[x.id] || 1;
-      g.album.fam = fam.length;
-    }
     // Formato 15 (v3.72, el dueño: «los que tienen más de 150 energías que tengan 150, no como regla, si no para ajustar a todos»): otra vez, una sola vez
     if (g.formato < 15 && g.energia > ENERGIA_TOPE_AJUSTE) g.energia = ENERGIA_TOPE_AJUSTE;
     // Formato 16 (v3.77): la camita y el platito de la perrita son muebles como los demás (antes iban aparte, en S.mascota.cosas).
@@ -234,7 +227,21 @@ function leerPartida(texto) {
     }
     // Formato 17 (v3.82): Nani también tiene sed y sueño, lo que se le elige en su Tienda (estilo) y su cuarto. A la de antes se le suman el agua y la energía (casi llenas) y lo demás queda igual
     if (g.formato < 17 && g.mascota) { const m = g.mascota; m.agua = m.agua ?? 85; m.energia = m.energia ?? 85; m.siesta = m.siesta || 0; m.estilo = { ...ESTILO_NANI, ...m.estilo }; m.cuartos = m.cuartos || []; m.cuarto = m.cuarto || CUARTO_INICIAL; }
-    // if (g.formato < 18) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 18 (v3.88): cartas por temporada en vez del álbum de cromos. Lo de antes se paga una sola vez: el premio de los grupos llenos sin cobrar y,
+    // por cada cromo, sus monedas de repetido (ALBUM.viejo). Los sobres se quedan. album.pago lo cuenta un letrero al abrir (js/dias.js)
+    if (g.formato < 18) {
+      const A = g.album, r = { energia: 0, monedas: 0, diamantes: 0 };
+      for (const [grupo, premio, cromos] of ALBUM.viejo) {
+        const ids = Object.keys(cromos), n = ids.filter(id => A.c[id]).length;
+        for (const id of ids) if (A.c[id]) r.monedas += cromos[id] * ALBUM.repetida;
+        if (A.hechos.includes(grupo) || n < (grupo === 'familia' ? Math.min(ids.length - 1, A.fam || 5) : ids.length)) continue;
+        for (const k in r) r[k] += premio[k] || 0;
+        if (premio.id) g.regalos.push({ t: 'esp', id: premio.id });
+      }
+      for (const k in r) g[k] += r[k];
+      g.album = { ...albumNuevo(), sobres: A.sobres, ...(r.monedas ? { pago: r } : {}) };
+    }
+    // if (g.formato < 19) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;
