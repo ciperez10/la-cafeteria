@@ -1844,7 +1844,7 @@ const OBRA = (() => {
     if (t) {
       const p = progresoTarea(t);
       b.classList.toggle('lista', p.lista);
-      b.innerHTML = p.lista ? `${iconoT('tarea_lista')} ¡Tarea lista! Cobrar` : `📋 <b>${p.hay}/${p.total}</b> ${t.que}`;   // el avance primero: en el teléfono el nombre se corta
+      b.innerHTML = p.lista ? `${iconoT('tarea_lista')} <i>¡Tarea lista! </i>Cobrar` : `📋 <b>${p.hay}/${p.total}</b> ${t.que}`;   // el avance primero: en el teléfono el nombre se corta
     }
   }
   // Si con lo que se construyó se cumplió la tarea, se avisa una vez

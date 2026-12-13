@@ -187,18 +187,20 @@ function sumarLogro(cuenta) { if (!S.logros) return; S.logros[cuenta] = (S.logro
 // El letrerito baja desde arriba, se queda un rato y sube; los diamantes vuelan a su contador (ya están sumados). Uno detrás de otro.
 // v3.29: también lo usa la partida que se puso al día al abrir (letreroPartida, sin diamantes): ico es lo que va en el círculo.
 // v3.60: y las metas del día: en vez de diamantes puede llevar un premio ({ energia, monedas, diamantes }) y cada cosa vuela a su contador
-const filaLogros = [];
+// v3.87: con una ventana abierta (o un cuento, un sobre) espera a que se cierre: tapaba su título y su ✕. Si se abre una con el letrero ya puesto, queda detrás (css/vida.css)
+const filaLogros = [], tapaLetrero = () => $('panel').classList.contains('ver') || $('premio').classList.contains('ver') || !!$('sobreCapa') || enCuento();
 function letreroLogro(texto, premio, titulo = '¡Logro cumplido!', ico = icono('copa')) {
   filaLogros.push({ texto, premio: typeof premio === 'object' ? premio : { diamantes: premio }, titulo, ico });
   if (filaLogros.length === 1) siguienteLogro();
 }
 function siguienteLogro() {
   const x = filaLogros[0]; if (!x) return;
+  if (tapaLetrero()) return setTimeout(siguienteLogro, 400);
   const el = document.createElement('div'); el.className = 'logro';
   el.innerHTML = `<span class="copa">${x.ico}</span><span class="tx"><small>${x.titulo}</small>${x.texto}</span>${Object.keys(RECURSO).filter(t => x.premio[t]).map(t => `<span class="dm ${t}" data-t="${t}">+${x.premio[t]}${pic(...RECURSO[t])}</span>`).join('')}`;
   $('app').appendChild(el); SON.une();
   setTimeout(() => {
-    el.querySelectorAll('.dm').forEach(x => { const ico = $(RECURSO[x.dataset.t][2]), dm = x.querySelector('.pic');
+    if (!tapaLetrero()) el.querySelectorAll('.dm').forEach(x => { const ico = $(RECURSO[x.dataset.t][2]), dm = x.querySelector('.pic');
       if (ico.getBoundingClientRect().width) vuela(dm.outerHTML, dm.getBoundingClientRect(), ico.getBoundingClientRect(), { dur: 600, arco: 60, tam: 30 }).then(() => saltaPill(ico)); });
   }, 900);
   setTimeout(() => { el.remove(); filaLogros.shift(); siguienteLogro(); }, 3300);
