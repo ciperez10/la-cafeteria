@@ -801,7 +801,7 @@ def p_ya_casi(b, url):
         abrirCadena('pan', 5); return [caja, tienda, document.querySelector('[data-ya]') === null]; }""")
     assert r == [1, True, True], r
     # sin energía: lo que se puede hacer mientras, y lleva ahí
-    pg.evaluate("() => { $('panel').classList.remove('ver'); S.energia = 0; S.album.sobres = 2; S.monedas = 5000; abrirSinEnergia(); }"); pg.wait_for_timeout(400)
+    pg.evaluate("() => { $('panel').classList.remove('ver'); S.energia = 0; const T = temporadaDe; temporadaDe = () => T(new Date(2026, 11, 20)); revisarCartas(); S.album.sobres = 2; S.monedas = 5000; abrirSinEnergia(); }"); pg.wait_for_timeout(400)
     assert pg.evaluate("[...document.querySelectorAll('[data-mientras]')].map(x => x.dataset.mientras)") == ['sobre', 'tarea', 'cafe']
     assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight"), 'la ventana no cabe'
     pg.click('[data-mientras=cafe]'); pg.wait_for_function('() => enCafe() && !cambiando', timeout=5000)

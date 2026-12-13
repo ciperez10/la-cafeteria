@@ -1,5 +1,5 @@
 /* La Cafetería · «Huellas en la arena» (v3.88, js/cava.js). La escena mide --H; --c = lado de una casilla, --mar = cuánto mar se ve (los pone ajustarCava()) */
-#panel .cavaV{--H:clamp(330px,calc(100dvh - 250px),600px)}
+#panel .cavaV{--H:clamp(330px,calc(100dvh - 268px),600px)}
 html.tableta #panel .cavaV{--H:640px}
 .cavaV .evEsc{background-repeat:no-repeat;background-color:#f3cf92}
 .cvReluz{position:absolute;top:calc(var(--mar)*.5);left:22%;width:26px;height:3px;border-radius:50%;background:#fffd;animation:cvReluz 2.9s ease-in-out infinite alternate}

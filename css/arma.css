@@ -1,5 +1,5 @@
 /* La Cafetería · «Los recuerdos de la casa» (v3.88, js/arma.js). La escena mide --H; ajustarArma() pone --c (casilla), --banco (dónde empieza) y --mx/--my/--mw/--mh (el tapete verde del dibujo) */
-#panel .armaV{--H:clamp(330px,calc(100dvh - 250px),600px)}
+#panel .armaV{--H:clamp(330px,calc(100dvh - 268px),600px)}
 html.tableta #panel .armaV{--H:640px}
 .armaV .evEsc{background-repeat:no-repeat;background-color:#b9692c}
 /* El sol de la ventana respira y el polvo flota en su luz */
