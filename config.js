@@ -772,7 +772,109 @@ const TAREAS = [
   { quien: 'laura',     dice: '¡80 de encanto ✨! La más linda de toda la costa.', que: '80 de encanto', pide: { encanto: 80 }, cuesta: 3000, xp: 76, premios: ['cofre_dorado', 'caja_elige'], diamantes: 3 },
   { quien: 'yaneth',    dice: '4 estrellas: ¡van a venir de todas partes!', que: '4 estrellas', pide: { estrellas: 4 }, cuesta: 0, xp: 80, premios: ['cofre_dorado', 'cofre_dorado'], diamantes: 4 },
 ];
-const tareaActual = () => TAREAS[S.tarea] || null;
+// v3.85: cada tarea con su cuento: lo que suelta quien la pidió al cobrarla (mismos renglones que HISTORIA). La clave es el número de la tarea.
+// Las que no están aquí (1, 2, 3, 5, 7, 8, 9 y 12) son las que pide la historia: al cobrarlas sigue su escena
+const CUENTO_TAREA = {
+  4: `
+laura cel: ¿Ya pusiste las matas? ¡Mándame foto!
+majo cel: Ahí va. La grande se llama Doña Hoja.
+laura cel: ¿Le pusiste nombre a una mata?
+majo cel: Si una le habla, crece más rápido. Es ciencia.`,
+  6: `
+odilio: Cuatro sillas. Ya tengo dónde sentarme a no hacer nada.
+majo: ¿Y por qué siempre escoges la de la esquina?
+odilio: Porque desde ahí te veo trabajar. Y me siento orgulloso sin que se note.
+majo: Papi… se nota.`,
+  10: `
+fiorella: ¡Mira este piso! Aquí sí se puede bailar.
+majo: Esto es una cafetería, {fiorella}.
+fiorella: Las mejores fiestas empiezan en una cocina. Y la tuya ya tiene pista.`,
+  11: `
+odilio: Cuando eras chiquita, no te dormías si no te abría la ventana.
+majo: Decía que el mar me estaba contando algo.
+odilio: ¿Y qué te contaba?
+majo: Creo que esto.`,
+  13: `
+laura: Ya no hay que buscarle el ángulo bueno. ¡Todos son buenos!
+majo: ¿Y por qué tú nunca sales en las fotos?
+laura: Porque alguien tiene que cuidar el recuerdo. Además, siempre parpadeo.`,
+  14: `
+heriberto: Aquí mismo, los domingos, se jugaba dominó hasta que se iba la luz.
+majo: ¿Y después?
+heriberto: Después se jugaba con velas. Nadie quería ser el primero en irse.
+majo: Entonces aquí va una mesa. Y velas, por si acaso.`,
+  15: `
+gabriella: ¿Te fijaste? La gente se sienta siempre en el mismo sitio.
+majo: ¿Todos?
+gabriella: Todos. Menos {christian}. Ese se sienta donde se vea la barra.`,
+  16: `
+yaneth: Hoy entregué siete cartas con esta misma dirección.
+majo: ¿Siete? ¿Y qué dicen?
+yaneth: Que si hay mesa para el domingo. Yo no las leí… las leí por encima.`,
+  17: `
+gabriella: Conté dieciséis sillas y diecisiete personas.
+majo: ¿Y quién se quedó de pie?
+gabriella: Nadie. {mary} cargó a un niño que ni conocía.`,
+  18: `
+fiorella: Cuando cerré la última oficina donde trabajé, nadie se despidió.
+majo: No me lo habías contado.
+fiorella: Aquí llevo un mes, y hasta el perico me dice adiós.
+majo: Entonces no te vayas.`,
+  19: `
+mary: ¡Media playa! Cuando yo me casé no teníamos ni media mesa.
+majo: ¿Y cómo hicieron?
+mary: Comíamos de pie, muertos de la risa. La mesa llegó después. La risa no se fue nunca.`,
+  20: `
+fiorella: Esa pared estaba pidiendo algo a gritos.
+majo: ¿Las paredes te hablan?
+fiorella: A {majo} le habla el mar. A mí, las paredes. Cada quien con lo suyo.`,
+  21: `
+gabriella: Desde el muelle se ve tu ventana encendida.
+majo: ¿De verdad? ¿Desde tan lejos?
+gabriella: Los pescadores dicen que ya no buscan el faro. Buscan la cafetería.`,
+  22: `
+sasha: Tengo una pregunta. ¿Las matas oyen?
+majo: {laura} dice que sí.
+sasha: Entonces saben TODO lo que se habla aquí.
+majo: …Voy a mover a Doña Hoja para la cocina.`,
+  23: `
+mayer: ¿Sabes por qué te pedí un baño?
+majo: Porque sin baño no hay cafetería.
+mayer: Porque hoy una señora se iba temprano por eso. Y estaba contando algo precioso.
+mayer: Nadie debería irse a mitad de una historia.`,
+  24: `
+sasha: Un espejo sirve para tres cosas.
+majo: ¿Para cuáles?
+sasha: El pelo, los dientes y darse ánimo antes de decir algo importante.
+majo: ¿Por eso {christian} tardó tanto ahí adentro?`,
+  25: `
+heriberto: Mi mamá decía: si quieres conocer una casa, mírale el baño.
+majo: ¿Y qué diría de este?
+heriberto: Se quedaría callada. Y eso, en ella, era un aplauso.`,
+  26: `
+mary: ¡Dos estrellas! Yo ya llamé a todo el mundo.
+majo: ¿A quién?
+mary: A mi hermana, a la otra hermana y a un número equivocado. Va a venir el domingo.`,
+  27: `
+odilio: Se derramó el jugo, se perdió un bolso y llegó una camioneta sin avisar.
+majo: ¿Y tú qué hiciste?
+odilio: Lo mismo que tú: resolver. Eso no te lo enseñé, eso lo sacaste de tu mamá.
+majo: ¿Se lo digo?
+odilio: Ni se te ocurra.`,
+  28: `
+christian: Listo el segundo baño. Esta vez no dejé ningún tornillo flojo.
+majo: ¿Ninguno?
+christian: Ya no me hace falta una excusa para venir.`,
+  29: `
+laura: Pon la cámara ahí. No, más para acá. ¡Ya!
+majo: ¿Y tú?
+laura: Yo también salgo. Esta no me la quiero perder.
+* Parpadeó. Pero salió.`,
+  30: `
+yaneth: Llegó una carta de muy lejos. Dice: «A la cafetería de las cuatro estrellas».
+majo: ¿Sin dirección?
+yaneth: Sin dirección. Y mira: llegó igual.`,
+};
 // Número de la tarea que abre un mueble (-1: se compra desde el principio)
 const tareaQueAbre = id => TAREAS.findIndex(t => (t.abre || []).includes(id));
 // Cada tarea llena un pedazo de la barra del día; al llenarla, un cofre dorado
@@ -994,7 +1096,7 @@ christian: De nadie y de todos. Duerme en el muelle.
 # La que escogió | hi_perrita | Olió a {majo}. Olió a {christian}. Y se acostó en el medio de los dos.
 odilio: Esa ya decidió.
 majo: ¡Papi!` },
-      { pide: { nivel: 4 }, quien: 'laura', dice: 'Que se entere la bahía entera: ¡llega al nivel 4!', premio: { monedas: 70 }, escena: `
+      { pide: { nivel: 4 }, tras: 4, quien: 'laura', dice: 'Que se entere la bahía entera: ¡llega al nivel 4!', premio: { monedas: 70 }, escena: `
 # Las cuatro amigas | hi_amigas | Una foto vieja, un teléfono y cuatro cabezas encima.
 fiorella cel: Subí la foto vieja y la gente no para de comentar.
 fiorella cel: «Yo me enamoré en esa cafetería».
@@ -1018,7 +1120,7 @@ heriberto: …Mezclaban. Dije mezclaban.
 * {christian} tardó una hora en decírselo.
 majo: ¿¿Una hora??
 christian: Es que te quedaba bien.` },
-      { pide: { naranja: 5 }, quien: 'mayer', dice: 'Según el cuaderno, llevaba naranja. ¡Hornea un bizcocho glaseado!', premio: { sobre: 1, diamantes: 4 }, escena: `
+      { pide: { naranja: 5 }, tras: 6, quien: 'mayer', dice: 'Según el cuaderno, llevaba naranja. ¡Hornea un bizcocho glaseado!', premio: { sobre: 1, diamantes: 4 }, escena: `
 mayer: Seguí el cuaderno al pie de la letra. Prueben.
 majo: ¡Mami, está increíble!
 mary: Le falta canela.
@@ -1090,7 +1192,7 @@ majo: ¡{fiorella}!
 sasha: ¿Ya abriste la carta?
 majo: Dice: «Ábrela cuando esté puesta la mesa larga». Puedo esperar.
 gabriella: Elías también podía esperar. Y mira.` },
-      { pide: { servir: 25 }, quien: 'mayer', dice: 'Hay que practicar para la gran noche. ¡Atiende a 25!', premio: { monedas: 180 }, escena: `
+      { pide: { servir: 25 }, tras: 10, quien: 'mayer', dice: 'Hay que practicar para la gran noche. ¡Atiende a 25!', premio: { monedas: 180 }, escena: `
 mayer: Hice la lista. Cuarenta y dos personas, nueve niños y un perico.
 mary: ¿Un perico?
 mayer: Confirmó por escrito.
@@ -1114,7 +1216,7 @@ majo: No me acuerdo. Tenía los zapatos llenos de harina.
 # El niño de la harina | hi_caracola | Se la puso en la mano y salió corriendo. Dejó las huellas blancas por todo el piso.
 * A {christian} se le cayó la bandeja.
 mary: Con razón en mi casa nunca duraba la harina.` },
-      { pide: { nivel: 14 }, quien: 'heriberto', dice: 'Ya casi es la noche. Llega al nivel 14 y te lo cuento todo.', premio: { monedas: 250 }, escena: `
+      { pide: { nivel: 14 }, tras: 13, quien: 'heriberto', dice: 'Ya casi es la noche. Llega al nivel 14 y te lo cuento todo.', premio: { monedas: 250 }, escena: `
 heriberto: La llave la mandé yo. Las postales las escribe Perla.
 heriberto: Le mandé una foto de tu letrero. Leyó «{cafe}»… y lloró bonito.
 majo: ¿Y por qué a mí?
@@ -1122,7 +1224,7 @@ heriberto: Porque nadie lloró tanto por irse de aquí.
 christian: Papi… ¿y por qué me pusiste a pintar la casita todos los años?
 heriberto: Para que estuvieras ahí cuando ella llegara.
 # Un poco de aire | hi_muelle | {christian} salió a tomar aire. {majo} salió detrás.` },
-      { pide: { servir: 30 }, quien: 'guia', dice: '¡Es hoy! ¡Es HOY! Atiende a 30 y encendemos los faroles.', premio: { sobre: 2, diamantes: 8 }, escena: `
+      { pide: { servir: 30 }, tras: 14, quien: 'guia', dice: '¡Es hoy! ¡Es HOY! Atiende a 30 y encendemos los faroles.', premio: { sobre: 2, diamantes: 8 }, escena: `
 * Se fue la luz del día. Y uno por uno, se encendieron los faroles.
 # La noche de los faroles | hi_fiesta | La misma casita, la misma mesa. Veinte años después.
 christian: Llevo cuarenta tornillos aflojados. Ya no me queda nada que dañar.
@@ -1137,6 +1239,8 @@ majo: ¿Una estrella de mar? ¿De quién es?
 heriberto: Esa es la firma de Elías.
 * Continuará…` } ] },
   ],
+  // v3.85: lo que sigue en la fila cuando se acaban los capítulos: las tareas que quedan, hasta la número «hasta»
+  despues: [{ nombre: 'La casa se llena', foto: 'hi_fiesta', hasta: 22 }, { nombre: 'De todas partes', foto: 'hi_hoy', hasta: 30 }],
 };
 // Tienda: lo que se compra con monedas o diamantes (lo que no es energía llega a la caja de regalos)
 // Ofertas del día en la tienda (v2.73): comida de las cadenas que dan tus generadores, de 1 a 3 niveles más alta que lo que dan, por diamantes.

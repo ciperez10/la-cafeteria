@@ -117,4 +117,4 @@ function yaCasi() {
   return l.filter(x => x.p >= .5).sort((a, b) => b.p - a.p)[0];
 }
 const htmlYaCasi = x => `<button class="yaCasi" data-casi="${x.abre}">${x.ico}<span class="ycT"><b>¡Ya casi!</b><small>${x.txt}</small><i class="ycB"><i style="transform:scaleX(${x.p.toFixed(3)})"></i></i></span></button>`;
-function tocaYaCasi(a) { SON.toc(); if (a === 'nivel') abrirPerfil(); else if (a === 'pase') abrirPase(); else if (a === 'evento') abrirEvento(); else if (a === 'historia') misionLista() ? contarMision() : abrirHistoria(); else if (a === 'tarea') abrirTareas(); else if (a === 'resenas') abrirResenas(); else if (a) { const [c, l] = a.split('_'); abrirCadena(c, +l, true); } }
+function tocaYaCasi(a) { SON.toc(); if (a === 'nivel') abrirPerfil(); else if (a === 'pase') abrirPase(); else if (a === 'evento') abrirEvento(); else if (a === 'historia') misionLista() ? contarMision() : abrirMisiones(); else if (a === 'tarea') abrirMisiones(); else if (a === 'resenas') abrirResenas(); else if (a) { const [c, l] = a.split('_'); abrirCadena(c, +l, true); } }

@@ -261,7 +261,7 @@ $('panel').addEventListener('click', e => {
   if (q) { const x = DIAS_TOTAL[+q.dataset.cajad]; SON.toc(); return diceRegalo(`Día ${q.querySelector('b').textContent}: ${textoPremio(x.premio)}`); }
   if (e.target.closest('.regaloV [data-racha]')) return recogerRacha();   // (la llamita de la perrita también es data-racha)
   const mt = e.target.closest('[data-mientras]');
-  if (mt) { const q = mt.dataset.mientras; SON.toc(); $('panel').classList.remove('ver'); return q === 'sobre' ? abrirAlbum() : q === 'tarea' ? abrirTareas() : q === 'perro' ? abrirPerro() : enCafe() ? 0 : cambiarModo(); }
+  if (mt) { const q = mt.dataset.mientras; SON.toc(); $('panel').classList.remove('ver'); return q === 'sobre' ? abrirAlbum() : q === 'tarea' ? abrirMisiones() : q === 'perro' ? abrirPerro() : enCafe() ? 0 : cambiarModo(); }
   if (e.target.closest('[data-sinturbo]')) { S.turbo = 1; $('panel').classList.remove('ver'); SON.toc(); dibujar(); return aviso('Turbo apagado<br>Cada toque gasta 1 ⚡'); }
 });
 

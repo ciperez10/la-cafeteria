@@ -80,7 +80,7 @@ function sumarXP(x) {
   S.xp += x; contar('caritas', x); sumarPase(x);
   let subio = 0;
   while (S.xp >= xpNecesaria()) { S.xp -= xpNecesaria(); S.nivel++; subio++; }
-  if (subio) { S.premios += subio; ajustarFila(true); setTimeout(mostrarPremio, 900); }
+  if (subio) { S.premios += subio; ajustarFila(true); setTimeout(function ve() { enCuento() ? setTimeout(ve, 600) : mostrarPremio(); }, 900); }   // v3.85: la ventana del nivel espera a que termine el cuento
 }
 function servir(k) {
   const p = S.pedidos[k]; if (!p) return;

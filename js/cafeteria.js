@@ -2089,7 +2089,7 @@ const OBRA = (() => {
   }
   $('bDeshacer').addEventListener('click', deshacer);
   $('bListo').addEventListener('click', () => { SON.toc(); salir(); });
-  $('obraTarea').addEventListener('click', () => { SON.toc(); abrirTareas(); });
+  $('obraTarea').addEventListener('click', () => { SON.toc(); abrirMisiones(); });
 
   // ---------- Tamaño, cámara, entrar y salir de construir ----------
   function medirLienzo() {
