@@ -1332,7 +1332,7 @@ def p_eventos(b, url):
     pg.evaluate(CERRAR); pg.evaluate(PON_EVENTO, ['faroles', 17]); r = pg.evaluate("() => { sumarEvento('servir', 3); const a = S.evento.n; sumarEvento('unir', 1); return [a, S.evento.n]; }"); assert r == [0, 1], r
     r = pg.evaluate("() => { const P = pasosEvento(miEvento().ev, S.evento); S.evento.n = P[2]; abrirEvento(); const m = S.monedas; cobrarEvento(0); cobrarEvento(0); cobrarEvento(4); return [P.length, S.monedas - m, S.evento.cob]; }")
     assert r == [6, pg.evaluate('EVENTO.carrera.premios[0].monedas'), [0]], r
-    pg.evaluate(CERRAR); r = pg.evaluate("() => { const d = S.diamantes, s = S.album.sobres; EVENTO.desde = 999; miEvento(); return [S.evento, S.diamantes - d, S.album.sobres - s]; }"); assert r == [None, 2, 1], r
+    pg.evaluate(CERRAR); r = pg.evaluate("() => { const d = S.diamantes, s = S.album.sobres; EVENTO.desde = 999; miEvento(); return [S.evento, S.diamantes - d, S.album.sobres - s]; }"); assert r == [None, pg.evaluate('EVENTO.carrera.premios[2].diamantes'), 1], r
     # El recuerdo se pone gratis, se gasta, vuelve al quitarlo y no da monedas
     r = pg.evaluate("""() => { S.recuerdos = { maletas: 1 }; const E = S.obra, m = S.monedas; E.cosas.push({ n: 9001, id: 'maletas', u: 40, v: 40, g: 0, e: 0, p: 0 }); OBRA.prueba.rehacer(); const a = MUEBLES.maletas.precio;
       OBRA.prueba.vender(9001); return [a, S.monedas - m, S.recuerdos.maletas, E.cosas.some(k => k.n === 9001)]; }"""); assert r == [0, 0, 1, False], r
@@ -1968,7 +1968,7 @@ def p_economia(b, url):
     r = pg.evaluate("""() => { guardar = () => {}; const W = { c: {}, hechos: [] }, sube = [0, 1, 2, 3, 4, 5, 6].every(d => SEMANA_RETOS[d].every(([t, m], k) => retoDe(W, d, k)[1] === m && retoDe({ ...W, nv: 17 }, d, k)[1] >= m));
       S.semana = null; S.nivel = 17; semanaActual(); return { sube, nv: S.semana.nv, pide: [retoDe(S.semana, 6, 3)[1], retoDe(S.semana, 6, 0)[1]],
         rebajas: [PAQUETES.bienvenida, ...PAQUETES.lista].map(rebajaPaq), muebles: Object.values(MUEBLES).filter(m => !m.recuerdo).every(m => m.precio >= m.antes && m.antes > 0), basicos: ['silla', 'mesa', 'caja'].map(x => MUEBLES[x].precio - MUEBLES[x].antes) }; }""")
-    assert r['sube'] and r['nv'] == 17 and r['pide'] == [140, 7] and r['muebles'] and r['basicos'] == [0, 0, 0], r
+    assert r['sube'] and r['nv'] == 17 and r['pide'] == [125, 7] and r['muebles'] and r['basicos'] == [0, 0, 0], r
     assert all(20 <= x <= 55 for x in r['rebajas']), r
     # Vender: el de antes (sin p) devuelve su precio viejo; el comprado ahora, lo que costó
     r = pg.evaluate("""() => { const E = S.obra, o = MUEBLES.sofa; E.cosas.push({ n: 9001, id: 'sofa', u: 40, v: 40, g: 0, e: 0 }, { n: 9002, id: 'sofa', u: 44, v: 40, g: 0, e: 0, p: o.precio }); OBRA.prueba.rehacer();
@@ -1980,14 +1980,15 @@ def p_economia(b, url):
 
 def p_dificultad(b, url):
     """v3.42: más reto. La energía se recarga 1 cada 2 minutos y las burbujas dan la mitad; quien tenía más de 150 guardada queda en 150
-    una sola vez (formato 10). Y en Tesoros y la cocina el tablero no salta al levantar una pieza (antes la clase chocaba con Tareas)."""
+    una sola vez (formato 10, y otra vez en el 15, v3.72); después puede pasar. Y en Tesoros y la cocina el tablero no salta al levantar una pieza (antes la clase chocaba con Tareas)."""
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR)
     r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 9; g.energia = 700; const h = leerPartida(JSON.stringify(g));
       const g2 = JSON.parse(JSON.stringify(S)); g2.formato = 9; g2.energia = 90; const h2 = leerPartida(JSON.stringify(g2));
       const g3 = JSON.parse(JSON.stringify(h)); g3.energia = 400; const h3 = leerPartida(JSON.stringify(g3));
-      return [h.energia, h.formato === FORMATO_PARTIDA, h2.energia, h3.energia, SEGUNDOS_POR_ENERGIA, textoRecarga(), ESPECIALES.energia_1.energia, ESPECIALES.energia_4.energia]; }""")
-    assert r == [150, True, 90, 400, 120, '1 cada 2 minutos', 5, 75], r
+      const g4 = JSON.parse(JSON.stringify(h)); g4.formato = 14; g4.energia = 320; g4.diamantes = 999; g4.monedas = 8888; const h4 = leerPartida(JSON.stringify(g4));   // solo se toca la energía
+      return [h4.energia, h4.diamantes, h4.monedas, h.energia, h.formato === FORMATO_PARTIDA, h2.energia, h3.energia, SEGUNDOS_POR_ENERGIA, textoRecarga(), ESPECIALES.energia_1.energia, ESPECIALES.energia_4.energia]; }""")
+    assert r == [150, 999, 8888, 150, True, 90, 400, 120, '1 cada 2 minutos', 5, 75], r
     for abre, tab in (('abrirMini()', 'mTab'), ('abrirCocina()', 'pTab')):
         pg.evaluate(f"() => {{ S.nivel = 14; S.gotas = 40; if (!S.mascota) S.mascota = perritaNueva('Nani'); MASCOTA.noche = [24, 0]; {abre}; }}")
         pg.wait_for_timeout(600)
@@ -2036,7 +2037,7 @@ def p_retos(b, url):
     pg.evaluate("() => { S.semana.pts = 40; S.energia = 0; abrirSemana(0); }"); pg.wait_for_timeout(200)
     pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.energia, S.semana.cob]")
-    assert r == [10, [0]], r
+    assert r == [pg.evaluate('SEMANA_PREMIOS[0].premio.energia'), [0]], r
     # Concurso (v3.49): ranking de las cuentas de la nube por nivel; tu fila va con tu nivel de este aparato
     pg.evaluate(CERRAR)
     r = pg.evaluate("""() => { rankingT = Date.now(); rankingNube = { filas: [{ id: 'A', nom: 'Ana', foto: 0, nv: 30 }, { id: S.perfil.id, nom: 'Vieja', foto: 0, nv: 5 }, { id: 'B', nom: 'Bea', foto: 1, nv: 2 }] };
@@ -2133,6 +2134,7 @@ def p_semana(b, url):
     """v3.59: la ventana de Retos de la semana por capas (quiosco de Christian) llena cualquier pantalla sin deslizarse, los textos caben en
     su boleto, el jugo llega justo a cada platillo y con movimiento reducido todo queda quieto."""
     chica = dict(viewport={'width': 375, 'height': 553}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    # `ancho` es lo que se puede correr a los lados: el resplandor del farol de hoy sobresale (los domingos, el último de la fila) y #panel lo recorta
     se, yo, pc = dict(chica, viewport={'width': 375, 'height': 667}), dict(chica, viewport={'width': 402, 'height': 812}), dict(viewport={'width': 1280, 'height': 800})
     for n, vista in (('chica', chica), ('SE', se), ('yo', yo), ('iPad', IPAD), ('PC', pc)):
         c, pg = abrir(b, url, dict(vista, reduced_motion='reduce'))
@@ -2141,7 +2143,7 @@ def p_semana(b, url):
           for (let d = 0; d < 7; d++) { abrirSemana(d); c.querySelectorAll('.sTxt>b').forEach(b => { if (b.scrollWidth > b.clientWidth + 1) larga.push(d + ': ' + b.textContent); }); }
           const jugo = SEMANA_PREMIOS.slice(0, -1).map((x, i) => { const v = q('.smVidrio'), s = c.querySelector(`[data-sp="${i}"]`).getBoundingClientRect(); return Math.abs(v.left + v.width * jugoSemana(x.pts) - (s.left + s.width / 2)) / k.width * 100; });
           const bol = [...c.querySelectorAll('.sReto')].map(x => x.getBoundingClientRect()), g = q('.smGlobo');
-          return { desliza: p.scrollHeight - p.clientHeight, ancho: p.scrollWidth - p.clientWidth, larga, jugo: Math.max(...jugo), lleno: jugoSemana(500), alto: k.bottom <= innerHeight + 1 && k.top >= 0, boletos: bol.length, junto: bol[4].bottom <= q('.smEstante').top + 2 && bol[0].top >= q('.smFaroles').bottom - 2,
+          return { desliza: p.scrollHeight - p.clientHeight, ancho: getComputedStyle(p).overflowX === 'hidden' ? 0 : p.scrollWidth - p.clientWidth, larga, jugo: Math.max(...jugo), lleno: jugoSemana(500), alto: k.bottom <= innerHeight + 1 && k.top >= 0, boletos: bol.length, junto: bol[4].bottom <= q('.smEstante').top + 2 && bol[0].top >= q('.smFaroles').bottom - 2,
             globo: g.right <= k.right && g.top >= q('.smPlaca').top, quieto: document.getAnimations().filter(a => a.playState === 'running' && a.effect.target && a.effect.target.closest('.semanaV')).length }; }""")
         assert r['desliza'] <= 2 and r['ancho'] <= 2 and r['alto'], (n, r)
         assert not r['larga'] and r['jugo'] < 1.2 and r['lleno'] == 1 and r['boletos'] == 5 and r['junto'] and r['globo'] and r['quieto'] == 0, (n, r)
@@ -2295,7 +2297,7 @@ def p_pase(b, url):
           const c2 = [p.querySelectorAll('.vipOp').length, p.scrollHeight - p.clientHeight <= 2];
           p.querySelector('[data-pasevolver]').click();
           return [a, b2, c2, !!p.querySelector('.paseLista'), nueva]; }""")
-        assert r == [[30, 30, 2, 3, True], ['1,2', 20 + 2 * 5], [2, True], True, [True, True, True]], r   # v3.66: el costo sale del nivel y el primer premio ya viene ganado
+        assert r == [[30, 30, 2, 3, True], ['1,2', 20 + 2 * 3], [2, True], True, [True, True, True]], r   # v3.66: el costo sale del nivel y el primer premio ya viene ganado
         c.close()
 
 
@@ -2393,7 +2395,7 @@ def p_revision(b, url):
         S.semana = { id: 'vieja', c: { [t]: m }, hechos: [], pts: 40 - pts, cob: [], hoy: '' }; semanaActual(); const sem = [S.monedas, S.energia];
         await new Promise(r => setTimeout(r, 1700)); return { pase, sem, pts, n: letreros.length, paseNuevo: S.pase.pts - S.pase.costo, semNueva: S.semana.pts }; }""")
     otros = [k for k in (r['sem'][0] - r['pts'] * 2,) if k < 0]
-    assert r['pase'] == [pg.evaluate('PASE[1].monedas'), 0, pg.evaluate('PASE[3].diamantes'), pg.evaluate('PASE[2].gotas')] and not otros and r['sem'][1] >= 10 and r['n'] == 2 and r['paseNuevo'] == r['semNueva'] == 0, r
+    assert r['pase'] == [pg.evaluate('PASE[1].monedas'), 0, pg.evaluate('PASE[3].diamantes'), pg.evaluate('PASE[2].gotas')] and not otros and r['sem'][1] == pg.evaluate('SEMANA_PREMIOS[0].premio.energia') and r['n'] == 2 and r['paseNuevo'] == r['semNueva'] == 0, r
     # Los números de los premios van debajo del dibujo, nunca encima (el dueño), y el dibujo no se sale de su cuadrito
     r = pg.evaluate("""async () => { const mal = [], mira = (caja, sel) => { for (const q of $('panel').querySelectorAll(sel)) { const d = q.querySelector('.pic').getBoundingClientRect(), n = q.querySelector('b').getBoundingClientRect(), c = (caja ? q : q.parentElement).getBoundingClientRect();
             if (n.top < d.bottom - 1 || d.left < c.left - 1 || d.right > c.right + 1 || n.bottom > c.bottom + 1) mal.push(sel); } return $('panel').querySelectorAll(sel).length; };

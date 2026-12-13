@@ -53,7 +53,8 @@ vm.runInContext(lee('config.js') + `
   const cuentos = HISTORIA.capitulos.flatMap(x => x.misiones.map(m => m.premio));
   globalThis.X = { simular, MUEBLES, historia: { ...suma(cuentos, 1), sobres: cuentos.reduce((s, p) => s + (p.sobre || 0), 0) } };`, c);
 // Entre qué valores tiene que quedar cada cosa, desde el nivel 10 (antes todo va más rápido a propósito: es para engancharse)
-const META = { energiaGratis: [70, 130], pedidos: [14, 35], diamantes: [12, 30], monedas: [1200, 4200], diasPase: [6, 14], diasSemana: [3, 7] };
+// v3.72 (el dueño: «hay que ajustar las energías, diamantes y monedas más todavía»): antes 70 a 130 de energía, 12 a 30 diamantes y 1200 a 4200 monedas
+const META = { energiaGratis: [50, 95], pedidos: [13, 30], diamantes: [10, 22], monedas: [1200, 2700], diasPase: [6, 14], diasSemana: [3, 7] };
 const filas = [3, 6, 10, 14, 17, 20, 25, 32, 40, 50].map(c.X.simular), mal = [];
 const cols = ['nivel', 'gastoPedido', 'pedidos', 'energiaGratis', 'monedas', 'diamantes', 'diasPase', 'diasSemana', 'diasTesoros', 'diasNivel', 'masAlta'];
 console.log(cols.map(x => x.padStart(13)).join('')); for (const r of filas) { console.log(cols.map(k => (Number.isInteger(r[k]) ? r[k] : r[k].toFixed(1)).toString().padStart(13)).join(''));

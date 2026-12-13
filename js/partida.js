@@ -205,8 +205,8 @@ function leerPartida(texto) {
         g.mascota.tab = t; g.mascota.vista = Math.max(g.mascota.vista || 1, ...t.filter(o => o && o.l).map(o => o.l));
       }
     }
-    // Formato 10 (v3.42): el juego da menos energía. La que sobraba guardada (había quien tenía 700) queda, una sola vez, en ENERGIA_TOPE_V342
-    if (g.formato < 10 && g.energia > ENERGIA_TOPE_V342) g.energia = ENERGIA_TOPE_V342;
+    // Formato 10 (v3.42): el juego da menos energía. La que sobraba guardada (había quien tenía 700) queda, una sola vez, en ENERGIA_TOPE_AJUSTE
+    if (g.formato < 10 && g.energia > ENERGIA_TOPE_AJUSTE) g.energia = ENERGIA_TOPE_AJUSTE;
     // Formato 11 (v3.45): regalos de nivel (S.regNv, cuántos se abrieron). Las partidas de antes los reciben desde el primero: los de
     // niveles que ya pasaron salen listos para abrir, uno detrás de otro. La semana (S.semana) y el concurso (S.concurso) se arman solos
     if (g.formato < 11) g.regNv = 0;
@@ -223,7 +223,9 @@ function leerPartida(texto) {
       if (!g.album.hechos.includes('familia') && fam.filter(x => g.album.c[x.id]).length >= (g.album.fam || 5)) for (const x of fam) g.album.c[x.id] = g.album.c[x.id] || 1;
       g.album.fam = fam.length;
     }
-    // if (g.formato < 15) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 15 (v3.72, el dueño: «los que tienen más de 150 energías que tengan 150, no como regla, si no para ajustar a todos»): otra vez, una sola vez
+    if (g.formato < 15 && g.energia > ENERGIA_TOPE_AJUSTE) g.energia = ENERGIA_TOPE_AJUSTE;
+    // if (g.formato < 16) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;
