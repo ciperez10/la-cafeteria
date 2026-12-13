@@ -37,7 +37,7 @@ let camion = null;   // { t0: cuándo entró (o salió), sale }
 const frena = x => 1 - Math.pow(1 - x, 3);
 function cosasVivas(ahora, construye) {
   const V = vivo(), r = [], s = V.suc;
-  if (S.nivel >= ESTRELLAS.desde) r.push({ pieza: 'letrero', color: 'e' + V.estrellas, u: LETRERO[0], v: LETRERO[1], mundo: 1, toca: 'letrero' });
+  r.push({ pieza: 'letrero', color: 'e' + V.estrellas, u: LETRERO[0], v: LETRERO[1], mundo: 1, toca: 'letrero' });   // v3.80: desde el principio, con el nombre de la cafetería
   for (const [pieza, color, u, v, toca] of mundoEvento()) r.push({ pieza, color, u: u + (v > 25 && s && s.t === 'camioneta' ? 6.5 : 0), v, mundo: 1, toca: toca ? 'evento' : '' });   // v3.69 (si ya estaba la camioneta, le deja su sitio)
   const b = estadoBano() === 'sucio' && OBRA.bano(); if (b) r.push({ pieza: 'suceso', color: 'charco', u: b.libre[0] + .5, v: b.libre[1] + .5, k: -.9, toca: 'bano' });
   if (s && !construye && (s.t === 'derrame' || s.t === 'bolso')) r.push({ pieza: 'suceso', color: s.t, u: s.u + .5, v: s.v + .5, k: s.t === 'derrame' ? -.9 : 0, esc: s.t === 'derrame' ? 1 - s.n * .27 : 1, toca: 'suceso' });
@@ -57,14 +57,14 @@ function globosVivos(esta) {
   if (s && (s.t === 'derrame' || s.t === 'bolso')) r.push({ k: 'suceso', u: s.u + .5, v: s.v + .5, h: s.t === 'bolso' ? .7 : .25, cuello: -.2, ...hay(icono(s.t === 'bolso' ? 'bolso' : 'trapeador')) });
   if (s && s.t === 'foto') { const q = quienFoto(esta.caras); if (q) r.push({ k: 'suceso', quien: q.id, u: q.u, v: q.v, h: q.h, cuello: q.cuello, ...hay(icono('camara')) }); }
   const ev = mundoEvento().find(x => x[4]), M = ev && miEvento(); if (M && avisaEvento(M)) r.push({ k: 'evento', u: ev[2], v: ev[3], h: 2.2, cuello: 0, ...hay(pic('icono_tareas', '📋')) });
-  if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 1.75, cuello: 0, ...hay(icono('estrella')) });
+  if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 2.5, cuello: 0, ...hay(icono('estrella')) });
   return r;
 }
 const quienFoto = caras => { const l = caras.filter(x => x.ve && x.id && x.id !== encargado()); return l.find(x => x.id === vivo().suc.id) || l[0]; };
 // Se tocó algo (en el mundo o su burbuja). rect: dónde, en la pantalla
 function tocaVivo(que, rect) {
   if (que === 'evento') { SON.toc(); return abrirEvento(); }
-  if (que === 'letrero' || que === 'estrella') { SON.toc(); return abrirEstrellas(); }
+  if (que === 'letrero' || que === 'estrella') { SON.toc(); return S.nivel < ESTRELLAS.desde ? cambiarNombreCafe() : abrirEstrellas(); }
   if (que === 'bano') return estadoBano() === 'cobrar' ? cobrarBano(rect) : (SON.toc(), abrirBano());
   const s = vivo().suc; if (!s) return;
   if (s.t === 'derrame') return trapear(s, rect);
@@ -94,7 +94,7 @@ const avisoPremioComida = o => aviso('¡Entrega especial!', `<span style="--k:0"
 function tomarFoto() {
   const q = quienFoto(OBRA.caras()); if (!q) return;
   const im = OBRA.retrato(q), d = document.createElement('div'), nom = (CLIENTES.find(c => c.id === q.id) || JUGADORA).nombre;
-  d.className = 'fotoCafe'; d.innerHTML = `<i class="flash"></i><div class="polaroid"><span></span><b>${nom}</b><small>${new Date().toLocaleDateString('es-DO', { day: 'numeric', month: 'short' })} · La Cafetería</small></div>`;
+  d.className = 'fotoCafe'; d.innerHTML = `<i class="flash"></i><div class="polaroid"><span></span><b>${nom}</b><small>${new Date().toLocaleDateString('es-DO', { day: 'numeric', month: 'short' })} · ${sinHtml(nombreCafe())}</small></div>`;
   d.querySelector('span').appendChild(im); document.body.appendChild(d); SON.foto();
   const p = d.querySelector('.polaroid'), fin = () => { if (!d.isConnected || d._fin) return; d._fin = 1; const r = p.getBoundingClientRect(); finSuceso(r); const a = animaP(p, [{ scale: '1', opacity: 1 }, { scale: '1.04', offset: .25 }, { scale: '.5', translate: '0 60%', opacity: 0 }], 380, { fill: 'forwards' }); (a ? a.finished : espera(0)).then(() => d.remove(), () => d.remove()); };
   animaP(d.querySelector('.flash'), [{ opacity: .95 }, { opacity: 0 }], 520, { fill: 'forwards' }); animaP(p, [{ translate: '0 40%', scale: '.5', rotate: '-14deg', opacity: 0 }, { translate: '0 -4%', scale: '1.05', rotate: '5deg', opacity: 1, offset: .6 }, { translate: '0 0', scale: '1', rotate: '3deg' }], 560, { delay: 260, fill: 'backwards' });
@@ -164,6 +164,7 @@ const bonoCaja = () => (1 + ESTRELLAS.caja * vivo().estrellas) * efectoEvento('c
 function abrirEstrellas() {
   const V = vivo(), e = proximaEstrella(), p = e && progresoTarea(e), pct = Math.round(ESTRELLAS.caja * 100);
   $('panel').innerHTML = `<div class="caja grandeV tareasV estrellasV"><button class="cerrar" title="Cerrar">✕</button><h2>Estrellas</h2>
+    <button class="esNombre" data-estrella="nombre"><span>${sinHtml(nombreCafe())}</span>${icono('lapiz')}</button>
     <div class="esFila">${ESTRELLAS.niveles.map((_, k) => `<span class="${k < V.estrellas ? 'si' : ''}${k === V.estrellas ? ' sigue' : ''}" style="--k:${k}">${icono('estrella')}</span>`).join('')}</div>
     <div class="sub">${V.estrellas ? `Tu caja guarda ${V.estrellas * pct} % más` : `Cada estrella: tu caja guarda ${pct} % más`}</div>
     ${e ? `<div class="lleva">${p.partes.map(([n, hay, falta]) => `<div class="${hay >= falta ? 'ok' : ''}"><i class="caja">${hay >= falta ? icono('tarea_lista') : ''}</i><span>${n}</span><b>${hay}/${falta}</b></div>`).join('')}</div>
@@ -180,6 +181,7 @@ function ganarEstrella(b) {
 // ---------- Toques de estas ventanas ----------
 $('panel').addEventListener('click', e => {
   const c = e.target.closest('[data-bolso]'), a = e.target.closest('[data-ayudante]'), s = e.target.closest('[data-estrella]');
+  if (s && s.dataset.estrella === 'nombre') { SON.toc(); return cambiarNombreCafe(); }
   if (s) { if (!s.disabled) { s.disabled = true; ganarEstrella(s); } return; }
   if (c && vivo().suc) {
     if (c.dataset.bolso !== vivo().suc.id) { SON.error(); c.classList.add('no'); c.disabled = true; c.querySelector('b').textContent = 'No es mío'; animaP(c, [0, -6, 6, -4, 0].map(x => ({ translate: x + 'px 0' })), 280); return; }

@@ -26,8 +26,8 @@ vm.runInContext(lee('config.js') + `
     // Lo que llega al día sin contar los pedidos. Metas: salen 2 fijas y 3 de las otras 4
     const otras = Object.entries(METAS).filter(([k]) => !METAS_FIJAS.includes(k)), metas = METAS_FIJAS.map(k => vale(METAS[k].premio)).concat(otras.map(([, x]) => vale(x.premio, 3 / otras.length)));
     const regaloNani = MASCOTA.regalo.premios.map(x => vale(x.premio, 3 * x.p / 100)), mt = MASCOTA.racha.metas;
-    const fuentes = { metas: metas.concat(vale(COFRE_METAS)), racha: [suma(RACHA, 7), suma(DIAS_TOTAL.map(x => x.premio), 30)], semana: [suma(SEMANA_PREMIOS.map(x => x.premio), 7)], nani: regaloNani.concat(vale(MASCOTA.racha.diaria), suma(Object.values(mt), 30)),
-      cofreGratis: [vale({ id: 'cofre_sencillo' })], felices: [vale({ energia: FELIZ_ENERGIA * o.it * 4 })],
+    const fuentes = { metas: metas.concat(vale(COFRE_METAS)), racha: [suma(RACHA, 7), suma(DIAS_TOTAL.map(x => x.premio), 30)], semana: [suma(SEMANA_PREMIOS.map(x => x.premio), 7), vale({ monedas: SEMANA_RETOS.flat().reduce((s, r) => s + r[2], 0) * SEMANA_MONEDAS / 7 })], nani: regaloNani.concat(vale(MASCOTA.racha.diaria), suma(Object.values(mt), 30)),
+      cofreGratis: [vale({ id: 'cofre_sencillo' })], felices: [vale({ energia: FELIZ_ENERGIA * o.it * FELIZ_MINUTOS / 5 })],
       // v3.68: el baño (3 limpiezas al día, desde que la tarea lo pide, por el nivel 15) y los imprevistos (entra 4 veces al día: atiende 4)
       vivo: [...Object.values(SUCESOS.tipos).map(x => vale(x.premio, nivel >= SUCESOS.desde ? 1 : 0)), vale(BANO.premio, nivel >= 15 ? 3 : 0)],
       // v3.69: cada semana un evento de cada hueco (uno de cada molde), hechos completos
@@ -59,7 +59,8 @@ vm.runInContext(lee('config.js') + `
 // Entre qué valores tiene que quedar cada cosa, desde el nivel 10 (antes todo va más rápido a propósito: es para engancharse)
 // v3.72 (el dueño: «hay que ajustar las energías, diamantes y monedas más todavía»): antes 70 a 130 de energía, 12 a 30 diamantes y 1200 a 4200 monedas
 // v3.78: menos pedidos al día porque cuestan más y el gran encargo se lleva su parte; Tesoros se tiene que poder terminar en sus 3 días y ningún nivel dura más de 5 y medio
-const META = { energiaGratis: [50, 95], pedidos: [8, 30], diamantes: [10, 22], monedas: [1200, 2700], diasPase: [6, 14], diasSemana: [3, 7], diasTesoros: [1.2, 3.1], diasNivel: [.4, 5.5] };
+// v3.81 (el dueño: «ajusta demasiado más la dificultad, dinero, monedas, diamantes, energías»): todo a la mitad; antes 50 a 95 de energía, 10 a 22 diamantes y 1200 a 2700 monedas
+const META = { energiaGratis: [30, 55], pedidos: [7, 28], diamantes: [7, 13], monedas: [900, 1500], diasPase: [6, 14], diasSemana: [3, 7], diasTesoros: [1.2, 2.9], diasNivel: [.4, 5.5] };
 const filas = [3, 6, 10, 14, 17, 20, 25, 32, 40, 50].map(c.X.simular), mal = [];
 const cols = ['nivel', 'gastoPedido', 'pedidos', 'energiaGratis', 'monedas', 'diamantes', 'diasPase', 'diasSemana', 'diasTesoros', 'diasNivel', 'encargo', 'masAlta'];
 console.log(cols.map(x => x.padStart(12)).join('')); for (const r of filas) { console.log(cols.map(k => (Number.isInteger(r[k]) ? r[k] : r[k].toFixed(1)).toString().padStart(12)).join(''));
