@@ -1796,7 +1796,7 @@ def p_mascota(b, url):
     assert pg.evaluate("$('panel').querySelector('.globoP').dataset.pide") == 'carino'
     pg.click('#panel .globoP', force=True); pg.wait_for_timeout(150)
     assert pg.evaluate("!!$('panel').querySelector('.cuarto .manoP')"), 'no sale la manita que enseña a frotarla'
-    pg.evaluate("() => { S.mascota.feliz = 80; refrescarPerro(); }")
+    pg.evaluate("() => { S.mascota.feliz = 80; const t = piensa; piensa = pideAhora; refrescarPerro(); piensa = t; }")   # (sin los pensamientos de lo que le gusta, que salen 7 de cada 40 segundos)
     assert not pg.evaluate("$('panel').querySelector('.globoP').classList.contains('ver')"), 'la burbujita no se va cuando ya no necesita nada'
     # La pista de comer: con hambre y comida hecha, una copia de la comida va sola del plato a su boca
     pg.evaluate("() => { document.querySelectorAll('.pistaC').forEach(e => e.remove()); pistasComer = 0; S.mascota.comida = 30; refrescarPerro(); pistaYa(); }")
