@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.84 · 13 dic 2026';
+const VERSION = '3.88 · 13 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -370,7 +370,7 @@ const MUEBLES = {
   globos: { nombre: 'Globos de fiesta', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.9, foto: 'globos', recuerdo: 'cumple' },
   cometa_poste: { nombre: 'Cometa de la feria', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.9, foto: 'cometa_poste', recuerdo: 'cometas' },
   farolito: { nombre: 'Farolito de papel', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.75, foto: 'farolito', recuerdo: 'faroles' },
-  // v3.85: los de las fechas especiales, los recuerdos de la casa, la playa de Nani y las cartas (gana = dónde se consigue, si no es un evento)
+  // v3.88: los de las fechas especiales, los recuerdos de la casa, la playa de Nani y las cartas (gana = dónde se consigue, si no es un evento)
   bici_majo: { nombre: 'La bici de Majo', precio: 0, tam: [2, 1], giros: 4, encanto: 8, alto: 1.1, foto: 'bici_majo', recuerdo: 'cartas', gana: 'Completa las cartas de «Navidad en la bahía»' },
   cajita_musica: { nombre: 'Cajita de música', precio: 0, tam: [1, 1], giros: 1, encanto: 8, alto: 1.2, foto: 'cajita_musica', recuerdo: 'cartas', gana: 'Completa las cartas de «Bahía de Carnaval»' },
   arco_amor: { nombre: 'Arco de cayenas', precio: 0, tam: [1, 1], giros: 1, encanto: 6, alto: 2.1, foto: 'arco_amor', recuerdo: 'amor' },
@@ -635,9 +635,9 @@ const SEMANA_PREMIOS = [
 const SEMANA_DICE = '¡Cada día te traigo retos nuevos!';
 // Concurso de cocina (v3.49, js/retos.js): el ranking de todas las cuentas de la nube por nivel, desde el nivel `desde`.
 // CONCURSO_VIEJO = los premios del concurso de antes (v3.45–3.48, por lugar), solo para cobrar uno que haya quedado pendiente.
-const CONCURSO = { desde: 5, puntos: { cl: 10, ev: 60, ob: 15 } };   // v3.85: ranking de la semana. cl = por cliente servido, ev = por premio de evento, ob = por cosa construida
+const CONCURSO = { desde: 5, puntos: { cl: 10, ev: 60, ob: 15 } };   // v3.88: ranking de la semana. cl = por cliente servido, ev = por premio de evento, ob = por cosa construida
 const CONCURSO_VIEJO = [{ diamantes: 15, id: 'cofre_dorado', sobre: 2 }, { diamantes: 8, id: 'cofre_1', sobre: 1 }, { diamantes: 4, energia: 10 }, { energia: 10 }, { monedas: 60 }];
-// Cartas de la bahía (v3.85, js/album.js): colecciones por temporada. Cada una dura `dias` desde su fecha (mes-día, todos los años): 6 temas de 6 cartas.
+// Cartas de la bahía (v3.88, js/album.js): colecciones por temporada. Cada una dura `dias` desde su fecha (mes-día, todos los años): 6 temas de 6 cartas.
 // Un tema completo da su premio y las 36 cartas dan el premio mayor; si la temporada se acaba sin completarla, ese no se da. Los dibujos son
 // carta_<temporada>_<tema>_<1 a 6>. est = las estrellas de sus 6 cartas (1 común … 5 muy rara). suerte = qué tan seguido sale cada cantidad de estrellas.
 // repetida = monedas por estrella de una que ya tenías; ayuda = de cada repetida, cuántas veces se cambia por una que falta (1 = siempre).
@@ -694,11 +694,11 @@ const EVENTO = {
     meta: { servir: nv => nv < 30 ? 60 : 50, unir: nv => nv < 10 ? 200 : 300 },   // se fija al empezar el evento (v3.78: servir da puntos según el esfuerzo, GOTAS_PEDIDO)
     premios: [{ monedas: 15 }, { sobre: 1 }, { det: 1 }, { monedas: 30 }, { sobre: 1 }, { diamantes: 2 }],
   },
-  // v3.87, «Huellas en la arena»: cuatro playas (c columnas, f filas, t tesoros escondidos [ancho, alto]); cada pedido trae palas, las mismas que las gotas, y cada pala cava una casilla
+  // v3.88, «Huellas en la arena»: cuatro playas (c columnas, f filas, t tesoros escondidos [ancho, alto]); cada pedido trae palas, las mismas que las gotas, y cada pala cava una casilla
   cava: { palas: 10, playas: [{ c: 3, f: 4, t: ['t1', 't7'] }, { c: 4, f: 5, t: ['t2', 't4', 't8'] }, { c: 5, f: 5, t: ['t3', 't5', 't9'] }, { c: 6, f: 5, t: ['t6', 't10', 't11', 't12'] }],
     tesoros: { t1: [2, 1], t2: [2, 1], t3: [2, 1], t4: [3, 1], t5: [3, 1], t6: [3, 1], t7: [2, 2], t8: [2, 2], t9: [2, 2], t10: [2, 2], t11: [3, 2], t12: [2, 3] },
     premios: [{ monedas: 20 }, { sobre: 1 }, { det: 1 }, { diamantes: 1 }] },
-  // v3.87, «Los recuerdos de la casa»: la caja da piezas sin gastar energía, se unen en el banco y cada objeto lleva tres. Lo que falte espera a la próxima vez (S.arma)
+  // v3.88, «Los recuerdos de la casa»: la caja da piezas sin gastar energía, se unen en el banco y cada objeto lleva tres. Lo que falte espera a la próxima vez (S.arma)
   arma: { col: 6, fil: 4, caja: 12, horas: 2, premios: [{ monedas: 20 }, { sobre: 1 }, { det: 1 }, { diamantes: 1 }],
     cosas: [
       { mueble: 'radio_vieja', lleva: [4, 5, 6], cuento: `
@@ -738,7 +738,7 @@ odilio: Quería terminarlo contigo.` },
     { id: 'cava', hueco: 'finde', molde: 'cava', nombre: 'Huellas en la arena', gracias: '¡No quedó nada enterrado!',
       ficha: 'cava_t11', fondo: 'cava_playa', figuras: ['cava_pala', 'cava_monton'], mundo: [['casita_nani', 'unico', 19.6, 25, 1]], recuerdo: 'casita_nani',
       efecto: { sucesos: 2, ico: ['icono_confeti', '🎉'], dice: 'Día de playa: el doble de sorpresas' }, frases: ['¡Encontré una huella!', '¿Qué habrá debajo?', '¡Traigo arena en los zapatos!'] },
-    // Las fechas especiales (v3.87), una vez al año: `cada` dice de qué día a qué día. Esa semana los de siempre le dejan su sitio. dura = cuántas veces más larga es su meta
+    // Las fechas especiales (v3.88), una vez al año: `cada` dice de qué día a qué día. Esa semana los de siempre le dejan su sitio. dura = cuántas veces más larga es su meta
     { id: 'amor', cada: a => [new Date(a, 1, 10), new Date(a, 1, 16)], dura: 2, molde: 'carrera', cuenta: 'servir', nombre: 'San Valentín', como: 'Sirve pedidos y enciende la noche', gracias: '¡Qué noche más linda!', clase: 'ev_fecha ev_amor', vida: 9,
       ficha: 'fe_amor_carta', fondo: 'fe_amor_fondo', figuras: ['fe_amor_carta', 'fe_amor_corona', 'fe_amor_regalo', 'fe_amor_vela', 'fe_amor_mariposa', 'fe_amor_petalos'], mundo: [['arco_amor', 'unico', 19.6, 25, 1]], recuerdo: 'arco_amor',
       efecto: { propina: 1.15, ico: ['icono_moneda', '🪙'], dice: 'De amor: los pedidos pagan 15 % más' }, frases: ['¿Me pones dos cucharitas?', '¡Es nuestra primera cita!', '¡Le escribí una carta!'] },
@@ -841,7 +841,7 @@ const TAREAS = [
   { quien: 'laura',     dice: '¡80 de encanto ✨! La más linda de toda la costa.', que: '80 de encanto', pide: { encanto: 80 }, cuesta: 3000, xp: 76, premios: ['cofre_dorado', 'caja_elige'], diamantes: 3 },
   { quien: 'yaneth',    dice: '4 estrellas: ¡van a venir de todas partes!', que: '4 estrellas', pide: { estrellas: 4 }, cuesta: 0, xp: 80, premios: ['cofre_dorado', 'cofre_dorado'], diamantes: 4 },
 ];
-// v3.85: cada tarea con su cuento: lo que suelta quien la pidió al cobrarla (mismos renglones que HISTORIA). La clave es el número de la tarea.
+// v3.88: cada tarea con su cuento: lo que suelta quien la pidió al cobrarla (mismos renglones que HISTORIA). La clave es el número de la tarea.
 // Las que no están aquí (1, 2, 3, 5, 7, 8, 9 y 12) son las que pide la historia: al cobrarlas sigue su escena
 const CUENTO_TAREA = {
   4: `
@@ -1052,7 +1052,7 @@ const CONSEJOS = [
   { id: 'lleno', txt: '¿Sin espacio? Guarda algo en el <b>armario</b> o véndelo.', senala: 'inventario', ok: '¡Entendido!' },
   { id: 'energia', txt: 'Te queda poca <b>energía</b>. Vuelve sola; mientras, pasa a ver tu cafetería.', senala: 'energia', ok: '¡Entendido!' },
 ];
-// ---------- Afuera de la cafetería (v3.85, js/afuera.js): solo se ve, no da premios ----------
+// ---------- Afuera de la cafetería (v3.88, js/afuera.js): solo se ve, no da premios ----------
 //   desde   nivel desde el que hay algo a cada hora y llueve
 //   gente   max: cuántos a la vez; cada: segundos entre uno y otro; paso: metros por segundo; zancada: metros por cuadro; lejos: desde dónde vienen; saludos
 //   horas   de qué hora a qué hora, quién lo atiende, dónde se para (lado: metros desde lo suyo) y lo que dice al tocarlo
@@ -1095,7 +1095,7 @@ const HISTORIA = {
     sasha: 'Amiga de Majo. Pregunta de más.', gabriella: 'Amiga de Majo. Se fija en todo.', yaneth: 'Reparte las cartas. Casi no las lee.',
   },
   // Escenas que todavía no tienen dibujo: mientras tanto ese renglón se lee como los de «*». Al llegar uno, quítalo de aquí (pedido: taller/pedidos/historia_escenas)
-  porLlegar: ['hi_guagua', 'hi_fila', 'hi_ventana', 'hi_selfi', 'hi_maletas', 'hi_perrita', 'hi_amigas', 'hi_receta', 'hi_tornillo', 'hi_elias', 'hi_correo', 'hi_llegan', 'hi_apuesta', 'hi_mesa', 'hi_caracola', 'hi_muelle'],
+  porLlegar: [],
   puesto: ['La protagonista', 'Gerente de la cafetería'],   // lo que eres si juegas con Majo, y con cualquier otra cara
   // Antes del principio, si no juegas con Majo
   contexto: `
@@ -1294,8 +1294,8 @@ mayer: Reconocí la ventana apenas entré. Quería que te acordaras tú.
 majo: ¡{laura}! ¿Tú puedes acercar esa foto?` },
       { pide: { resenas: 12 }, quien: 'laura', dice: 'Voy a ampliar la foto. Mientras, ¡gánate 12 reseñas!', premio: { monedas: 200 }, escena: `
 laura: Le subí la luz. Mira.
-# Debajo de la mesa | hi_foto2 | Unos zapatitos llenos de harina… y una caracola.
-majo: Esa caracola la tengo yo. Me la dio un niño, para que no llorara cuando nos fuimos.
+# Debajo de la mesa | hi_foto2 | Unos zapatitos llenos de harina… y una concha.
+majo: Esa concha la tengo yo. Me la dio un niño, para que no llorara cuando nos fuimos.
 laura: ¿Qué niño?
 majo: No me acuerdo. Tenía los zapatos llenos de harina.
 # El niño de la harina | hi_caracola | Se la puso en la mano y salió corriendo. Dejó las huellas blancas por todo el piso.
@@ -1319,13 +1319,13 @@ majo: Y tú a mí. Y la ventana siempre estuvo buena.
 # Hoy sí | hi_hoy | No hizo falta esperar a mañana.
 * {odilio} pagó el café sin decir nada.
 * Y allá, en la punta, el faro viejo se encendió. Solo.
-* A la mañana siguiente, debajo de la puerta, había otra postal. Sin caracola.
+* A la mañana siguiente, debajo de la puerta, había otra postal. Sin la concha.
 [hi_postal3]
 majo: ¿Una estrella de mar? ¿De quién es?
 heriberto: Esa es la firma de Elías.
 * Continuará…` } ] },
   ],
-  // v3.85: lo que sigue en la fila cuando se acaban los capítulos: las tareas que quedan, hasta la número «hasta»
+  // v3.88: lo que sigue en la fila cuando se acaban los capítulos: las tareas que quedan, hasta la número «hasta»
   despues: [{ nombre: 'La casa se llena', foto: 'hi_fiesta', hasta: 22 }, { nombre: 'De todas partes', foto: 'hi_hoy', hasta: 30 }],
 };
 // Tienda: lo que se compra con monedas o diamantes (lo que no es energía llega a la caja de regalos)
@@ -1359,7 +1359,7 @@ const valorSuelto = t => (t.energia || 0) / 10 + (t.monedas || 0) / MONEDAS_VALE
   + (t.id === 'cofre_dorado' ? DORADO_VALE : t.id ? TIENDA.find(x => x.id === t.id && x.diamantes).diamantes : 0);
 for (const p of [PAQUETES.bienvenida, ...PAQUETES.lista]) p.valor = Math.round(valorSuelto(p.trae) * (p.monedas ? MONEDAS_VALE : 1));
 // ====================================================================================
-// ---------- La gente de la bahía (v3.85, js/amigos.js): la amistad con cada persona ----------
+// ---------- La gente de la bahía (v3.88, js/amigos.js): la amistad con cada persona ----------
 // El dueño: «cada personaje tendrá un nivel de amistad, tendrán preferencias, y cada uno desbloquea una escena que se puede ver de nuevo y dan recompensas».
 //   niveles   puntos de amistad para llegar a cada nivel (el primero es el 1) · sirve: lo que suma atenderlo, una vez al día
 //   otro / favorito   lo que suma un regalo · premios: por nivel (en los de «momentos» va una escena: 0 = la primera, 1 = la segunda)

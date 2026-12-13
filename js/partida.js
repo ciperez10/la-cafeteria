@@ -227,7 +227,7 @@ function leerPartida(texto) {
     }
     // Formato 17 (v3.82): Nani también tiene sed y sueño, lo que se le elige en su Tienda (estilo) y su cuarto. A la de antes se le suman el agua y la energía (casi llenas) y lo demás queda igual
     if (g.formato < 17 && g.mascota) { const m = g.mascota; m.agua = m.agua ?? 85; m.energia = m.energia ?? 85; m.siesta = m.siesta || 0; m.estilo = { ...ESTILO_NANI, ...m.estilo }; m.cuartos = m.cuartos || []; m.cuarto = m.cuarto || CUARTO_INICIAL; }
-    // Formato 18 (v3.85): cartas por temporada en vez del álbum de cromos. Lo de antes se paga una sola vez: el premio de los grupos llenos sin cobrar y,
+    // Formato 18 (v3.88): cartas por temporada en vez del álbum de cromos. Lo de antes se paga una sola vez: el premio de los grupos llenos sin cobrar y,
     // por cada cromo, sus monedas de repetido (ALBUM.viejo). Los sobres se quedan. album.pago lo cuenta un letrero al abrir (js/dias.js)
     if (g.formato < 18) {
       const A = g.album, r = { energia: 0, monedas: 0, diamantes: 0 };

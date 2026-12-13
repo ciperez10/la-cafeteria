@@ -1,4 +1,4 @@
-/* La Cafetería · las fechas especiales (v3.87): San Valentín, Carnaval y el Día de las Madres. Usan los moldes de css/eventos.css; aquí va cómo vive cada escena (EVENTO.lista en config.js, `clase` y `vida`) */
+/* La Cafetería · las fechas especiales (v3.88): San Valentín, Carnaval y el Día de las Madres. Usan los moldes de css/eventos.css; aquí va cómo vive cada escena (EVENTO.lista en config.js, `clase` y `vida`) */
 .feVida{position:absolute;inset:0;overflow:hidden;pointer-events:none}.feVida i{position:absolute}
 .ev_fecha .evCielo{z-index:1}
 .ev_fecha .evCosa .evCol{width:100%}.ev_fecha .evCol .pic{aspect-ratio:1;height:100%;max-width:100%}

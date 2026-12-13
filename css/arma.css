@@ -1,4 +1,4 @@
-/* La Cafetería · «Los recuerdos de la casa» (v3.87, js/arma.js). La escena mide --H; ajustarArma() pone --c (casilla), --banco (dónde empieza) y --mx/--my/--mw/--mh (el tapete verde del dibujo) */
+/* La Cafetería · «Los recuerdos de la casa» (v3.88, js/arma.js). La escena mide --H; ajustarArma() pone --c (casilla), --banco (dónde empieza) y --mx/--my/--mw/--mh (el tapete verde del dibujo) */
 #panel .armaV{--H:clamp(330px,calc(100dvh - 250px),600px)}
 html.tableta #panel .armaV{--H:640px}
 .armaV .evEsc{background-repeat:no-repeat;background-color:#b9692c}

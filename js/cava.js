@@ -1,4 +1,4 @@
-// La Cafetería · «Huellas en la arena» (v3.87): el molde «cava» de los eventos (js/eventos.js). Cada pedido servido da palas, con una pala se cava una casilla y, al destapar un tesoro entero, es suyo.
+// La Cafetería · «Huellas en la arena» (v3.88): el molde «cava» de los eventos (js/eventos.js). Cada pedido servido da palas, con una pala se cava una casilla y, al destapar un tesoro entero, es suyo.
 // Cuatro playas cada vez más grandes; al vaciar una se cobra su premio. Números en EVENTO.cava (config.js), estilo en css/cava.css, dibujos cava_*. M.E (S.evento) = { n: playa, palas, playa: { t: tesoros [id, x, y, parado], h: casillas cavadas } }
 const tamTesoro = ([id, , , g]) => { const [w, h] = EVENTO.cava.tesoros[id]; return g ? [h, w] : [w, h]; };
 const casillasT = (t, c) => { const [w, h] = tamTesoro(t); return Array.from({ length: w * h }, (_, k) => t[1] + k % w + (t[2] + Math.floor(k / w)) * c); };

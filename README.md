@@ -144,7 +144,7 @@ Todo está en `config.js`, en `HISTORIA`: 4 capítulos de 6 misiones. Cada misi�
 
 Cada persona habla con su nombre: `majo`, `christian`, `mary`, `heriberto`, `mayer`, `odilio`, `laura`, `fiorella`, `sasha`, `gabriella` y `yaneth`. Dentro de un texto, `{mary}` escribe su nombre y `{cafe}`, el de la cafetería. La historia siempre es la de Majo; quien escoge otra cara es su gerente y la ve desde su lado. En `quien` se puede poner `guia`: es Majo o, si juegas con ella, Christian. Lo que se lee al escoger cada cara está en `quienes`.
 - **Seguir la historia:** agrega capítulos **al final** (la partida guarda en qué misión va cada quien). Los dibujos van en `imagenes/hi_<nombre>.webp` (900×600). Si algo está mal escrito, la prueba del modo historia dice en qué misión.
-- **Poner un dibujo nuevo en una escena:** el pedido con las referencias y los textos está en `taller/pedidos/historia_escenas`. Guarda la imagen como `taller/linea_grafica/fuentes/historia/hi_<nombre>.png`, corre `taller/linea_grafica/historia_capas.py` y después `python herramientas/dibujos.py`, y quita su nombre de `porLlegar` en `HISTORIA`. Mientras un dibujo no llega, ese renglón se lee como texto. Para que la gente respire aparte del fondo hay que darle su contorno en `historia_capas.py`; sin él, la escena va entera.
+- **Poner un dibujo nuevo en una escena:** el pedido con las referencias y los textos está en `taller/pedidos/historia_escenas`. Guarda la imagen como `taller/linea_grafica/fuentes/historia/hi_<nombre>.png`, corre `taller/linea_grafica/historia_capas.py` y después `python herramientas/dibujos.py`, y quita su nombre de `porLlegar` en `HISTORIA`. Mientras un dibujo no llega, ese renglón se lee como texto. Para que la gente respire aparte del fondo, dale su renglón en `D` de `historia_capas.py` (la reconoce sola; ahí solo se corrige lo que sobre o falte); sin él, la escena va entera. Para que brille un farol, humee un café o destelle el mar, agrégalo en `VIDA_H` (`js/historia.js`).
 - **El nombre de la cafetería:** se escribe en el juego (al empezar y tocando el letrero de la entrada). Las ideas que salen, cuántas letras caben y lo que dicen los clientes están en `CAFE`, en `config.js`.
 
 ### Cambiar qué piden los clientes
@@ -240,13 +240,6 @@ Revisa:
 Las capturas quedan en `pruebas/capturas/`. Si agregas algo nuevo, agrega su prueba ahí.
 
 Para verlo a mano: `python -m http.server 8766` y abre http://localhost:8766/
-
-## Ensayar en el teléfono antes de publicar (v3.79)
-
-1. En la PC, desde la carpeta del juego: `python "../Juego Cafeteria-nube/ensayo.py"`. Sube lo que hay en la carpeta, aunque no esté en GitHub.
-2. En el teléfono abre https://la-cafeteria-ensayo.uego--afeteria-nube.workers.dev (lleva una tirita «ENSAYO» arriba).
-3. «Ya tengo cuenta» trae una copia de tu partida. Lo que hagas ahí no cambia la de verdad. Para traerla otra vez: Perfil › Sesión iniciada.
-4. Si está bien, se publica como siempre.
 
 ## Publicar
 

@@ -17,7 +17,7 @@ vm.runInContext(lee('config.js') + `
     return r;
   }
   var suma = (l, dias) => { const r = { e: 0, d: 0, m: 0 }; for (const p of l) if (p) vale(p, 1 / dias, r); return r; };
-  // v3.85: cuántos sobres hacen falta para completar una colección (la mitad de las veces), con la misma suerte del juego
+  // v3.88: cuántos sobres hacen falta para completar una colección (la mitad de las veces), con la misma suerte del juego
   var colecta = () => { if (colecta.n) return colecta.n; const est = ALBUM.temporadas[0].temas.flatMap(x => [...x.est].map(Number)), tot = ALBUM.suerte.reduce((a, b) => a + b, 0), l = [];
     for (let v = 0; v < 400; v++) { const t = new Set(); let s = 0; while (t.size < est.length) { s++; for (let i = 0; i < ALBUM.porSobre; i++) { let r = Math.random() * tot, e = 0; while ((r -= ALBUM.suerte[e]) >= 0) e++;
       const uno = q => q[azar(0, q.length - 1)], ids = est.map((_, k) => k), f = ids.filter(k => !t.has(k)); let c = uno(ids.filter(k => est[k] === e + 1)); if (t.has(c) && Math.random() < ALBUM.ayuda && f.length) { const m = Math.min(...f.map(k => est[k])); c = uno(f.filter(k => est[k] === m)); } t.add(c); } } l.push(s); }
@@ -36,9 +36,9 @@ vm.runInContext(lee('config.js') + `
       cofreGratis: [vale({ id: 'cofre_sencillo' })], felices: [vale({ energia: FELIZ_ENERGIA * o.it * FELIZ_MINUTOS / 5 })],
       // v3.68: el baño (3 limpiezas al día, desde que la tarea lo pide, por el nivel 15) y los imprevistos (entra 4 veces al día: atiende 4)
       vivo: [...Object.values(SUCESOS.tipos).map(x => vale(x.premio, nivel >= SUCESOS.desde ? 1 : 0)), vale(BANO.premio, nivel >= 15 ? 3 : 0)],
-      // v3.69: cada semana un evento de cada hueco (uno de cada molde), hechos completos. v3.87: los premios son el promedio de los que se turnan (las fechas especiales pagan igual y reemplazan a uno)
+      // v3.69: cada semana un evento de cada hueco (uno de cada molde), hechos completos. v3.88: los premios son el promedio de los que se turnan (las fechas especiales pagan igual y reemplazan a uno)
       eventos: nivel < EVENTO.desde ? [] : Object.keys(EVENTO.huecos).flatMap(h => { const l = EVENTO.lista.filter(e => e.hueco === h); return l.map(e => suma(EVENTO[e.molde].premios, 7 * l.length)); }) };
-    // v3.85: las cartas. Los premios de una colección entera repartidos en sus días, y cuántos sobres llegan (retos, eventos, nivel y gran encargo)
+    // v3.88: las cartas. Los premios de una colección entera repartidos en sus días, y cuántos sobres llegan (retos, eventos, nivel y gran encargo)
     const T0 = ALBUM.temporadas[0]; fuentes.cartas = nivel < ALBUM.desde ? [] : [suma([T0.premio, ...T0.temas.map(x => x.premio)], T0.dias)];
     const gratis = { e: 0, d: 0, m: 0 }, detalle = {}; const junta = (n, l) => { const r = { e: 0, d: 0, m: 0 }; for (const x of l) for (const k in r) r[k] += x[k]; for (const k in r) gratis[k] += r[k]; detalle[n] = r; };
     for (const n in fuentes) junta(n, fuentes[n]);
@@ -64,7 +64,7 @@ vm.runInContext(lee('config.js') + `
   }
   // v3.70: la historia paga una sola vez en toda la partida (no entra en lo de cada día)
   const cuentos = HISTORIA.capitulos.flatMap(x => x.misiones.map(m => m.premio));
-  // v3.87: cuántas palas pide cada playa de «Huellas en la arena» (cavando como se juega: donde huele, y después pegado a lo que ya asomó) y cuántas piezas lleva cada objeto de la casa
+  // v3.88: cuántas palas pide cada playa de «Huellas en la arena» (cavando como se juega: donde huele, y después pegado a lo que ya asomó) y cuántas piezas lleva cada objeto de la casa
   const pegadas = (i, c, f) => [i % c ? i - 1 : -1, i % c < c - 1 ? i + 1 : -1, i - c, i + c].filter(j => j >= 0 && j < c * f);
   const palas = EVENTO.cava.playas.map((q, n) => { let s = 0; for (let v = 0; v < 400; v++) { const P = nuevaPlaya(n), de = i => P.t.find(t => casillasT(t, q.c).includes(i));
     while (!P.t.every(t => halladoT(P, t, q.c))) { const hu = huellaCava(P, q.c), cerca = P.h.filter(i => de(i) && !halladoT(P, de(i), q.c)).flatMap(i => pegadas(i, q.c, q.f)).filter(i => !P.h.includes(i)), i = hu >= 0 ? hu : cerca[azar(0, cerca.length - 1)]; P.h.push(i); s++; } } return +(s / 400).toFixed(1); });

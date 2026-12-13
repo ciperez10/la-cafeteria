@@ -1,4 +1,4 @@
-// La Cafetería · retos de la semana y concurso de cocina (v3.45; v3.85: el concurso es el ranking de la semana por puntos).
+// La Cafetería · retos de la semana y concurso de cocina (v3.45; v3.88: el concurso es el ranking de la semana por puntos).
 // ---------- Retos de la semana ----------
 // La semana empieza el lunes (periodo(7)). Cada día se abre un grupo de 5 retos (SEMANA_RETOS); lo que se cuenta es de
 // toda la semana (S.semana.c), así que un reto de un día que todavía no se abre puede estar ya cumplido: se cobra al abrirse.
@@ -154,7 +154,7 @@ function cobrarPremioSemana(k, el) {
   if (queda) avisoPremio('¡Premio de la semana!', p.premio, true);
 }
 
-// ---------- Concurso de cocina (v3.85: ranking de la semana por puntos; antes, por nivel) ----------
+// ---------- Concurso de cocina (v3.88: ranking de la semana por puntos; antes, por nivel) ----------
 // Pedido del dueño: «empieza de cero cada lunes y es por puntos: suma cuántos clientes se atendieron, cuántos eventos se lograron y construcciones en el local».
 // S.puntos = { sem, cl, ev, base, ob, t, antes }: se arma solo. base = cuántas cosas había en la cafetería al empezar la semana; ob = cuántas hay de más ahora
 // (comprar y vender lo mismo no suma); t = el total, que es lo que lee la nube; antes = { pts, lugar } de la semana pasada.

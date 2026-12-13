@@ -44,28 +44,39 @@
 @keyframes puntoCel{to{opacity:.35;transform:translateY(-2px)}}
 #cuento .cuNar{margin:2px auto;max-width:88%;text-align:center;font-size:17px;line-height:1.35;color:#fff2d6;text-shadow:0 1px 3px #0009;text-wrap:balance}
 #cuento .cuNar b{color:#ffd76a}
-/* Una viñeta inclinada, de lado a lado */
-#cuento .cuVin{margin:8px -24px;height:min(31cqh,260px)}
-#cuento .cuVin>div{height:100%;rotate:-3.5deg;border:solid #fff;border-width:6px 0;box-shadow:0 8px 18px #0006;overflow:hidden}
-#cuento .cuVin:nth-child(even)>div{rotate:3deg}
+/* Un papel o un objeto: una foto inclinada, entera (v3.86: antes iba de lado a lado y en el iPad se cortaba lo escrito) */
+#cuento .cuVin{margin:12px auto;width:min(100%,57cqh)}
+#cuento .cuVin>div{aspect-ratio:3/2;rotate:-2.6deg;border:7px solid #fffaf0;border-radius:10px;box-shadow:0 8px 18px #0006;overflow:hidden}
+#cuento .cuVin:nth-child(even)>div{rotate:2.2deg}
 #cuento .cuVin .pic{width:100%;height:100%;display:block;font-size:90px}
 #cuento .cuVin img{width:100%;height:100%;object-fit:cover;animation:paseaVin 9s ease-out both}
 /* La carta lleva escrito el nombre de quien juega (va con el mismo paseo que el dibujo) */
 #cuento .cuVin>div{position:relative}
-#cuento .cuVin em{position:absolute;inset:0;display:grid;place-items:center;padding-top:3cqh;font:600 clamp(26px,9cqw,52px)/1 'Noteworthy','Bradley Hand','Segoe Print','Comic Sans MS',cursive;color:#3b4a78;rotate:-2deg;animation:paseaVin 9s ease-out both}
-@keyframes paseaVin{from{transform:scale(1.2) translateX(-3%)}to{transform:scale(1.07) translateX(2%)}}
+#cuento .cuVin em{position:absolute;inset:0;display:grid;place-items:center;padding-top:8%;font:600 clamp(26px,9cqw,52px)/1 'Noteworthy','Bradley Hand','Segoe Print','Comic Sans MS',cursive;color:#3b4a78;rotate:-2deg;animation:paseaVin 9s ease-out both}
+@keyframes paseaVin{from{transform:scale(1.14) translateX(-4%)}to{transform:scale(1)}}
 /* Un recuerdo: se queda con la pantalla para él solo */
 #cuento .cuRec{margin:auto 0;text-align:center}
 #cuento .cuRec>b{display:block;margin-bottom:12px;font-size:27px;font-weight:700;color:#fff;text-shadow:0 2px 0 #0b3c58,0 3px 8px #000a}
 #cuento .cuRec>div{width:min(94%,78cqh);margin:0 auto;box-sizing:border-box;padding:9px;background:#fffaf0;border-radius:10px;box-shadow:0 10px 24px #0007;rotate:-1.2deg}
-#cuento .capasR{position:relative;display:block;aspect-ratio:3/2;border-radius:5px;overflow:hidden}
-#cuento .capasR .pic{position:absolute;inset:0;width:auto;height:auto;font-size:120px;animation:acercaRec 14s ease-out both}
-#cuento .capasR img{width:100%;height:100%;object-fit:cover}
+.capasR{position:relative;display:block;aspect-ratio:3/2;border-radius:5px;overflow:hidden}
+.capasR .camR,.capasR .genR,.capasR .pic{position:absolute;inset:0;width:auto;height:auto;font-size:120px}
+.capasR img{width:100%;height:100%;object-fit:cover}
+.camR{animation:acercaRec 14s ease-out both}
 @keyframes acercaRec{from{transform:scale(1)}to{transform:scale(1.09)}}
 /* v3.80: las personas van aparte (hi_<nombre>_gente): se acercan con el lugar y, desde donde pisan (--pie, PIES en js/historia.js), un poquito más; y respiran */
-#cuento .capasR .pic+.pic img{transform-origin:var(--pie);animation:respiraRec 3.4s ease-in-out infinite alternate,acercaGente 14s ease-out both}
+.genR{transform-origin:var(--pie);animation:respiraRec 3.4s ease-in-out infinite alternate,acercaGente 14s ease-out both}
 @keyframes respiraRec{from{transform:scale(1)}to{transform:scale(1.004,1.014)}}
 @keyframes acercaGente{from{scale:1}to{scale:1.035}}
+/* v3.86: lo que se mueve solo en cada escena (VIDA_H en js/historia.js): solo transform y opacity */
+.vidaE{position:absolute;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.luzE{border-radius:50%;background:radial-gradient(closest-side,#fff0c4c8,#ffc75e78 34%,#ffb84000);animation:titilaE 2.4s var(--d) ease-in-out infinite alternate}
+.lunaE{border-radius:50%;background:radial-gradient(closest-side,#eaf7ffb0,#a9dcff55 45%,#8fd0ff00);animation:titilaE 4.6s var(--d) ease-in-out infinite alternate}
+@keyframes titilaE{0%{opacity:.25;transform:scale(.92)}40%{opacity:.6}55%{opacity:.45}100%{opacity:.85;transform:scale(1.06)}}
+.chispaE{background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);scale:0;animation:brillaE 3.9s var(--d) ease-in-out infinite}
+@keyframes brillaE{0%,55%{scale:0;rotate:0deg}72%{scale:1;rotate:40deg}90%,100%{scale:0;rotate:80deg}}
+.vaporE::before,.vaporE::after{content:'';position:absolute;left:22%;bottom:0;width:44%;height:70%;border-radius:50%;background:radial-gradient(closest-side,#ffffffa8,#fff0);opacity:0;animation:subeE 3.4s ease-out infinite}
+.vaporE::after{left:40%;animation-delay:-1.7s}
+@keyframes subeE{0%{transform:translateY(34%) scale(.5,.6);opacity:0}30%{opacity:.8}100%{transform:translate(12%,-70%) scale(1.25,1.4);opacity:0}}
 #cuento .cuRec p{margin:16px auto 0;max-width:86%;font-size:18px;line-height:1.35;color:#fff2d6;text-shadow:0 1px 3px #0009;text-wrap:balance}
 
 /* ---------- Al terminar: lo ganado, lo que sigue y el botón ---------- */
@@ -115,7 +126,7 @@
 .letreroC .leFlor{position:absolute;left:-9px;bottom:calc(100% - min(16cqw,66px) - 30px);width:58px;aspect-ratio:210/226;background:var(--ui-aviso_flor) center/100% 100%}
 .letreroC .leFlor.otra{left:auto;right:-9px;bottom:-14px;width:50px;scale:-1 1}
 html.tableta .letreroC{zoom:1.35}
-@media (prefers-reduced-motion:reduce){.letreroC,#cuento .capasR .pic,#cuento .capasR .pic+.pic img{animation:none}}
+@media (prefers-reduced-motion:reduce){.letreroC,.camR,.genR,.vidaE,.vidaE::before,.vidaE::after{animation:none}}
 #cuento.bautiza .cuLista{gap:min(3cqh,24px)}
 #cuento .caIdeas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:380px}
 #cuento .caIdeas button{min-height:44px;padding:6px 16px;border:3px solid #ffffffb0;border-radius:22px;background:#fffdf7;color:#5a3418;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
@@ -133,8 +144,8 @@ html.tableta .letreroC{zoom:1.35}
 /* ---------- La ventana de misiones ---------- */
 #tareasBtn .alertaR{position:absolute;right:4px;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--ui-globito) center/100% 100%;color:#fff;font-size:14px;line-height:22px;font-weight:900;font-style:normal;text-shadow:none}
 #panel .historiaV .hiFoto{height:clamp(96px,21vh,190px);border:4px solid #fff;border-radius:18px;overflow:hidden;box-shadow:0 3px 0 #e2c9a4}
-#panel .historiaV .hiFoto .pic{display:block;width:100%;height:100%;font-size:80px}
-#panel .historiaV .hiFoto img{width:100%;height:100%;object-fit:cover;animation:acercaRec 14s ease-out both}
+#panel .historiaV .principioH{height:clamp(130px,26vh,230px)}
+#panel .historiaV .hiFoto .capasR{top:50%;translate:0 -50%;border-radius:0}
 #panel .hiCap{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 6px;font-size:17px;font-weight:600;color:#5a2e17}
 #panel .hiCap b{font-weight:700;color:var(--mar)}
 #panel .hiCap button{width:38px;height:38px;border:0;border-radius:50%;background:var(--g-turq);color:#fff;font-size:24px;line-height:34px;font-weight:700;padding:0;cursor:pointer}
@@ -159,7 +170,9 @@ html.tableta .letreroC{zoom:1.35}
 #panel .hiPremio small{font-size:15px;font-weight:600;color:#a07a55}
 #panel .hiPremio .pic{width:32px;height:32px;font-size:26px}
 #panel .historiaV .hacer{display:flex;justify-content:center;width:80%;margin:10px auto 2px;font-size:23px;border-radius:22px}
-@media (max-height:620px){#panel .historiaV .hiFoto{display:none}#panel .hiPaso{width:33px;height:33px}#panel .hiPaso .pic{inset:4px;font-size:15px}#panel .hiPaso.hoy{width:42px;height:42px}#panel .hiCap{font-size:15.5px;line-height:1.15}#panel .hiCap button{width:32px;height:32px;line-height:28px}#panel .historiaV .retrato{width:66px;height:66px}#panel .historiaV .globo{font-size:14.5px;padding:8px 10px}#panel .hiCap{margin:4px 0 2px}#panel .historiaV .hiCamino{margin:0 0 6px}#panel .historiaV .hiQue{margin:5px 0;padding:5px 10px 7px;font-size:16px}#panel .historiaV .hacer{margin-top:6px;padding:7px;font-size:20px}}
+/* v3.86: en el iPhone SE y parecidos la foto cede lo justo para que la ventana quepa sin deslizar */
+@media (max-height:780px){#panel .historiaV .hiFoto:not(.principioH){height:clamp(72px,100vh - 600px,21vh)}#panel .historiaV .hiCap{margin:5px 0 3px}#panel .historiaV .hiQue{margin:5px 0;padding:6px 12px 8px}#panel .historiaV .hacer{margin-top:5px}}
+@media (max-height:655px){#panel .historiaV .hiFoto:not(.principioH){display:none}#panel .hiPaso{width:33px;height:33px}#panel .hiPaso .pic{inset:4px;font-size:15px}#panel .hiPaso.hoy{width:42px;height:42px}#panel .hiCap{font-size:15.5px;line-height:1.15}#panel .hiCap button{width:32px;height:32px;line-height:28px}#panel .historiaV .retrato{width:66px;height:66px}#panel .historiaV .globo{font-size:14.5px;padding:8px 10px}#panel .hiCap{margin:4px 0 2px}#panel .historiaV .hiCamino{margin:0 0 6px}#panel .historiaV .hiQue{margin:5px 0;padding:5px 10px 7px;font-size:16px}#panel .historiaV .hacer{margin-top:6px;padding:7px;font-size:20px}}
 @media (max-height:620px){#panel .tareasV .hiCap{margin:0 0 2px}#panel .tareasV .hiCamino{margin:0 0 3px}#panel .tareasV .retrato{width:62px;height:62px}#panel .tareasV .hiPremio{min-height:28px}#panel .tareasV .hiPremio .pic{width:26px;height:26px}#panel .tareasV .hacer{margin-top:4px;padding:3px;font-size:20px}#panel .tareasV .monTarea{margin-top:5px;height:26px}#panel .tareasV .dia{margin-top:4px;padding:3px 8px}#panel .tareasV .premioDia{width:40px;height:40px}}
 /* La misión en la barra de abajo del tablero: la cara de quien la pide */
 #info .yaCasi.mision>.pic{position:relative;width:50px;height:50px;border-radius:50%;background:radial-gradient(#fff,#cfeffb);border:3px solid #f5b544;box-sizing:border-box;overflow:hidden}

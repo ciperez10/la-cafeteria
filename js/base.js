@@ -12,10 +12,6 @@ let S;
 const DIA_PRUEBA = new URLSearchParams(location.search).get('dia');
 if (DIA_PRUEBA) { const D = Date, corre = new D(DIA_PRUEBA + 'T12:00') - D.now();
   window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + corre); } static now() { return D.now() + corre; } }; }
-// La página de ensayo (v3.79): el mismo juego en otra dirección, para probar un cambio en el teléfono antes de publicarlo. Su partida es aparte
-// y la nube solo se lee (pedirNube() en js/nube.js): se trae una copia de la partida de verdad y nada de lo que se haga ahí la cambia
-const ENSAYO = location.hostname.startsWith('la-cafeteria-ensayo');
-if (ENSAYO) document.documentElement.classList.add('ensayo');
 
 // ---------- Imágenes con emoji de respaldo ----------
 // Qué dibujos hay lo dice DIBUJOS (dibujos.js): así no se prueba si existen y no parpadea el emoji

@@ -54,7 +54,7 @@ function hacerTarea() {
   if (++S.diaProg >= TAREAS_POR_DIA) { S.diaProg = 0; S.dia++; S.regalos.push({ t: 'esp', id: 'cofre_dorado' }); extra = '<br>¡Completaste el día! +1 cofre dorado'; }
   const abre = (t.abre || []).map(id => MUEBLES[id].nombre).join(', ');
   $('panel').classList.remove('ver');
-  if (cuenta) { SON.nivel(); sumarXP(t.xp); guardar(); return contarTarea(k, () => { dibujar(); if (enCafe()) dibujarCafe(); if (extra || abre) aviso(`Tus premios están en la caja 🎁${extra}${abre ? `<br>${iconoT('abierto')} Nuevo en Muebles: ${abre}` : ''}`); }); }   // v3.85: primero su cuento
+  if (cuenta) { SON.nivel(); sumarXP(t.xp); guardar(); return contarTarea(k, () => { dibujar(); if (enCafe()) dibujarCafe(); if (extra || abre) aviso(`Tus premios están en la caja 🎁${extra}${abre ? `<br>${iconoT('abierto')} Nuevo en Muebles: ${abre}` : ''}`); }); }   // v3.88: primero su cuento
   chispas(-1, r); xpVuela(r); SON.nivel(); sumarXP(t.xp); guardar(); dibujar(); dibujarCafe();
   aviso(`¡${t.que}: listo! ✨${extra}${abre ? `<br>${iconoT('abierto')} Nuevo en Muebles: ${abre}` : ''}<br>Tus premios están en la caja 🎁`);
 }

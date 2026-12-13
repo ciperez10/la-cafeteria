@@ -1,4 +1,4 @@
-/* La Cafetería · Cartas de la bahía (v3.85): una carta, la ventana de la colección, la capa de abrir un sobre y el botón (diseño propio) */
+/* La Cafetería · Cartas de la bahía (v3.88): una carta, la ventana de la colección, la capa de abrir un sobre y el botón (diseño propio) */
 /* ---------- Una carta ---------- */
 /* --cw = su ancho. El marco va de fondo y el dibujo en su hueco; las estrellas van debajo, nunca encima */
 .carta{--cw:92px;position:relative;width:var(--cw);text-align:center;isolation:isolate}

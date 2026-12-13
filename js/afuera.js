@@ -1,4 +1,4 @@
-// La Cafetería · lo de afuera (v3.85): el caminito de piedras de la calle a la puerta, la gente que pasa, lo que hay a cada hora, el clima y los lugares de la historia. Números en AFUERA (config.js).
+// La Cafetería · lo de afuera (v3.88): el caminito de piedras de la calle a la puerta, la gente que pasa, lo que hay a cada hora, el clima y los lugares de la historia. Números en AFUERA (config.js).
 // js/cafeteria.js lo llama al pintar con «m», sus herramientas: { c, P, dMundo, foto, traer, quieto, calma }. Aquí se decide qué se ve; nada de esto da premios ni se guarda (solo cuánto va del caminito).
 // ---------- El caminito ----------
 // Por dónde va lo dice OBRA.camino() (casillas de la calle a la puerta: se busca solo cada vez que cambia la cafetería). S.vivo.camino = cuántos tramos puso (3 = terminado)

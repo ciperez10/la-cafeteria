@@ -1,4 +1,4 @@
-// La Cafetería · «Los recuerdos de la casa» (v3.87): el molde «arma» de los eventos (js/eventos.js). Una caja da piezas sin gastar energía, se unen en el banco y cada objeto viejo de la familia lleva tres.
+// La Cafetería · «Los recuerdos de la casa» (v3.88): el molde «arma» de los eventos (js/eventos.js). Una caja da piezas sin gastar energía, se unen en el banco y cada objeto viejo de la familia lleva tres.
 // Números y cuentos en EVENTO.arma (config.js), estilo en css/arma.css, dibujos arma_* y arreglo_1…8. S.arma se arma sola y no se borra al irse el evento: { k: qué objeto va, p: qué piezas lleva puestas, b: el banco (nivel o 0), caja: piezas que quedan, t: cuándo se abrió }
 const PIEZAS_A = ['Tornillo', 'Tuerca', 'Resorte', 'Engranaje', 'Perilla', 'Aguja', 'Tren de engranajes', 'Mecanismo'];
 const bancoNuevo = () => ({ p: [0, 0, 0], b: Array(EVENTO.arma.col * EVENTO.arma.fil).fill(0), caja: EVENTO.arma.caja, t: 0 });

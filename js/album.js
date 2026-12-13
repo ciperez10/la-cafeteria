@@ -1,4 +1,4 @@
-// La Cafetería · Cartas de la bahía (v3.85; hasta v3.84, el álbum de cromos): colecciones por temporada, la ventana y la animación de abrir un sobre.
+// La Cafetería · Cartas de la bahía (v3.88; hasta v3.84, el álbum de cromos): colecciones por temporada, la ventana y la animación de abrir un sobre.
 // Los datos (temporadas, temas, cartas, premios) están en ALBUM de config.js. S.album = { c: { <carta>: cuántas }, sobres, t: temporada puesta, hechos: [temas cobrados y 'gran'], vista }
 const MES_DIA = (s, a) => { const [m, d] = s.split('-'); return new Date(a, m - 1, d); };
 // La temporada que toca en una fecha, o la próxima (hay: false): { T, clave, ini, fin, hay }

@@ -69,7 +69,7 @@ html.tableta #panel .caja.bolsoV,html.tableta #panel .caja.estrellasV{max-width:
 .esPremio{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:12px;font-size:18px;font-weight:600;color:#5a2e17}
 .esPremio b{font-size:24px}.esPremio .pic{width:32px;height:32px;font-size:24px}
 @media (prefers-reduced-motion:reduce){#pedidosCafe .vivoB.avisa .globo,.esFila>span.si .pic,.banoV.brilla .bnBrillo{animation:none}}
-/* v3.85: lo de afuera (js/afuera.js): el caminito y lo que dice quien pasa */
+/* v3.88: lo de afuera (js/afuera.js): el caminito y lo que dice quien pasa */
 #pedidosCafe .camino .pic{width:34px;height:34px;object-fit:contain}
 #pedidosCafe .diceA .globo{padding:4px 9px;border-radius:12px;animation:diceA .34s cubic-bezier(.2,1.5,.4,1) both;transform-origin:50% 100%}
 #pedidosCafe .diceA b{font-size:11px;line-height:1.15;font-weight:700;color:var(--tinta);white-space:nowrap}

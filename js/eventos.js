@@ -7,7 +7,7 @@ function eventoDel(fecha) {
   const dia = (hoy.getDay() + 6) % 7, mas = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return +x; };
   const f = EVENTO.lista.find(e => e.desde && hoy >= new Date(e.desde + 'T00:00') && hoy <= new Date(e.hasta + 'T00:00'));
   if (f) return { ev: f, clave: f.id + f.desde, fin: mas(new Date(f.hasta + 'T00:00'), 1) };
-  // Las fechas de cada año (v3.87)
+  // Las fechas de cada año (v3.88)
   const anual = d => EVENTO.lista.find(e => { const q = e.cada && e.cada(d.getFullYear()); return q && d >= q[0] && d <= q[1]; }), an = anual(hoy);
   if (an) return { ev: an, clave: an.id + hoy.getFullYear(), fin: mas(an.cada(hoy.getFullYear())[1], 1) };
   const h = Object.keys(EVENTO.huecos).find(k => dia >= EVENTO.huecos[k][0] && dia < EVENTO.huecos[k][1]); if (!h) return null;
@@ -127,7 +127,7 @@ function htmlPieEvento(M) {
 function abrirEvento() {
   const M = miEvento(); if (!M) return;
   if (M.ev.id === 'cometas') return abrirFeria(M);   // tiene su ventana por capas (js/feria.js)
-  if (M.ev.molde === 'cava') return abrirCava(M); if (M.ev.molde === 'arma') return abrirArma(M);   // js/cava.js y js/arma.js (v3.87)
+  if (M.ev.molde === 'cava') return abrirCava(M); if (M.ev.molde === 'arma') return abrirArma(M);   // js/cava.js y js/arma.js (v3.88)
   const ev = M.ev, entrega = ev.molde === 'entrega';
   $('panel').innerHTML = `<div class="caja grandeV eventoV m_${ev.molde} ${ev.clase || ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${ev.nombre}</h2>
     <div class="evEsc" style="${fondoEv(ev)}"><span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
@@ -145,7 +145,7 @@ function pintarVentanaEvento() {
   if (M.ev.molde === 'entrega') { parchar(v.querySelector('.evCajas'), htmlCajas(M)); v.querySelector('.evDice').textContent = fin ? '' : M.ev.dice; v.classList.toggle('fin', fin); }
   else parchar(v.querySelector('.evCielo'), htmlCielo(M));
 }
-// La mesa de mamá (v3.87): cada ronda completa pone algo en la mesa; lo que falta se ve en sombra
+// La mesa de mamá (v3.88): cada ronda completa pone algo en la mesa; lo que falta se ve en sombra
 function pintarMesaF(v, M) {
   const m = v.querySelector('.evMesa>div'), antes = new Set([...m.querySelectorAll('.ya')].map(x => x.dataset.f)), n = m.childElementCount;
   parchar(m, M.ev.figuras.map((f, k) => `<span class="mT t${k + 1}${M.E.n >= M.ev.mesa[k] ? ' ya' : ''}" data-f="${k}">${pic(f, '💐')}</span>`));

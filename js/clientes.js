@@ -10,7 +10,7 @@ const agradece = {}, GRACIAS = ['¡Gracias!', '¡Qué rico!', '¡Delicioso!', '�
 // Quién llega: uno del elenco que no atienda (clientesPosibles) y que no esté ya en la fila; si se puede, tampoco el que se está yendo (v3.65:
 // contaba igual que los que esperan y con 5 puestos casi siempre llegaba un repetido). Con más puestos que personas vuelve quien menos veces esté
 function quienLlega() {
-  const estan = S.pedidos.filter(Boolean).map(p => p.q), seVan = Object.values(saliendo), puede = clientesPosibles(), dueno = quienHora(), otros = puede.filter(k => CLIENTES[k].id !== dueno), pueden = otros.length > S.pedidos.length ? otros : puede;   // v3.85: quien está afuera con lo de la hora (js/afuera.js) no llega a la fila
+  const estan = S.pedidos.filter(Boolean).map(p => p.q), seVan = Object.values(saliendo), puede = clientesPosibles(), dueno = quienHora(), otros = puede.filter(k => CLIENTES[k].id !== dueno), pueden = otros.length > S.pedidos.length ? otros : puede;   // v3.88: quien está afuera con lo de la hora (js/afuera.js) no llega a la fila
   const veces = k => estan.filter(q => q === k).length * 10 + seVan.filter(q => q === k).length, menos = Math.min(...pueden.map(veces)), libres = pueden.filter(k => veces(k) === menos);
   return libres[azar(0, libres.length - 1)];
 }
@@ -80,7 +80,7 @@ function sumarXP(x) {
   S.xp += x; contar('caritas', x); sumarPase(x);
   let subio = 0;
   while (S.xp >= xpNecesaria()) { S.xp -= xpNecesaria(); S.nivel++; subio++; }
-  if (subio) { S.premios += subio; ajustarFila(true); setTimeout(function ve() { enCuento() ? setTimeout(ve, 600) : mostrarPremio(); }, 900); }   // v3.85: la ventana del nivel espera a que termine el cuento
+  if (subio) { S.premios += subio; ajustarFila(true); setTimeout(function ve() { enCuento() ? setTimeout(ve, 600) : mostrarPremio(); }, 900); }   // v3.88: la ventana del nivel espera a que termine el cuento
 }
 function servir(k) {
   const p = S.pedidos[k]; if (!p) return;

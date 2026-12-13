@@ -1,4 +1,4 @@
-// La Cafetería · La gente de la bahía (v3.85): la amistad con cada persona. Textos, regalos y números en AMISTAD (config.js).
+// La Cafetería · La gente de la bahía (v3.88): la amistad con cada persona. Textos, regalos y números en AMISTAD (config.js).
 // S.amigos = { r: { ramo: cuántos… }, p: { <id>: { pts, cob: [niveles cobrados], dia, fav: 1 = ya se sabe su favorito } }, visto } · se arma solo (no cambia el formato)
 // Sube atendiendo a esa persona (una vez al día) y con regalos. Cada nivel da un premio o abre un momento, que después se puede ver las veces que quiera.
 const DETALLES = Object.keys(AMISTAD.regalos);

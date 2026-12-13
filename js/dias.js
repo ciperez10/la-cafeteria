@@ -213,7 +213,7 @@ function pagarOlvidados(premios, titulo, ico) {
 }
 // Al abrir: los logros que ya se habían cumplido antes de que existieran (se dieron al leer la partida), en un solo letrero
 function logrosAtrasados() {
-  const A = S.album && S.album.pago; if (A) { delete S.album.pago; guardar(); letreroLogro('Tu álbum de antes, pagado', A, '¡Ahora son cartas!', sobreP()); }   // v3.85
+  const A = S.album && S.album.pago; if (A) { delete S.album.pago; guardar(); letreroLogro('Tu álbum de antes, pagado', A, '¡Ahora son cartas!', sobreP()); }   // v3.88
   const a = S.logros && S.logros.atrasados; if (!a) return;
   delete S.logros.atrasados; guardar();
   letreroLogro(`Ya cumpliste ${a.n} ${a.n === 1 ? 'logro' : 'logros'} jugando`, a.d, '¡Logros!');
