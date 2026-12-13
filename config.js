@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.78 · 13 dic 2026';
+const VERSION = '3.82 · 13 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -498,8 +498,9 @@ const MASCOTA = {
   llena: l => Math.min(80, 6 + 10 * l),         // cuánto llena una comida de nivel l (las croquetas sueltas poco; el pastel casi todo)
   felizComer: 3,                                // felicidad que sube al comer
   mimo: { sube: 5, energiaCada: 2, frote: 70 }, // felicidad por mimo; 1 ⚡ cada 2 mimos; px de dedo por mimo al frotar
-  banio: { energia: 5, frote: 1600, feliz: 8 }, // bañarla: energía, px de dedo para dejarla limpia y felicidad que sube
-  // v3.79, sin costo: el agua, el cepillo (px de dedo, cuánto limpia y hasta dónde: para quedar brillante hace falta el baño), la pelota y el paseo
+  // bañarla: energía, px de dedo en total (repartidos en sus 3 pasos: jabón, enjuague y toalla) y felicidad que sube
+  banio: { energia: 5, frote: 1600, pasos: [700, 500, 400], feliz: 8 },
+  // v3.82, sin costo: el agua, el cepillo (px de dedo, cuánto limpia y hasta dónde: para quedar brillante hace falta el baño), la pelota y el paseo
   // (gastan energía de ella y la ensucian; no suben el cariño, para no cambiar lo que cuestan los mimos)
   beber: 35, cepillo: { frote: 900, sube: 35, tope: 80 },
   pelota: { energia: 8, higiene: 6 }, paseo: { energia: 5, higiene: 8 }, cansada: 10,   // con menos de `cansada` de energía no juega: pide dormir
@@ -509,10 +510,34 @@ const MASCOTA = {
     metas: { 3: { diamantes: 2 }, 7: { diamantes: 4, energia: 6 }, 14: { diamantes: 8, monedas: 120 }, 30: { diamantes: 16, monedas: 300 } } },
   noche: [23, 6],                               // de 23:00 a 6:00 duerme (no se le hacen mimos ni se baña)
   juguete: { sube: 12, horas: 1 },              // jugar con un juguete sube la felicidad (cada juguete una vez por hora)
-  tienda: {                                     // id: [nombre, emoji mientras no esté el dibujo, precio en monedas]; dibujos perro_ropa_<id>, perro_juguete_<id>, perro_<id>
+  tienda: {                                     // id: [nombre, emoji mientras no esté el dibujo, precio en monedas]; dibujos: la ropa, la suya animada (js/nani.js); lo demás, perro_juguete_<id> y perro_<id>
     ropa: { sueter: ['Suéter rosado', '🧶', 300], vestido: ['Vestido de florecitas', '👗', 450], impermeable: ['Impermeable amarillo', '🧥', 400], bandana: ['Bandana', '🧣', 200] },
     juguetes: { dona: ['Dona rosada', '🍩', 150], elefante: ['Elefantito azul', '🐘', 250], estrella: ['Estrellita', '⭐', 120], pelota: ['Pelota', '⚽', 180] },
     cosas: { camita: ['Camita peluda', '🛏️', 500], platito: ['Platito de comida', '🥣', 150] } },   // van en la cafetería: duerme en su camita y come en su platito
+};
+// Lo del segundo paquete de dibujos de Nani (v3.82): cómo se llama cada cosa. Nada de aquí tiene precio: es gratis hasta que el dueño diga otra cosa
+// (para vender algo, ponlo en MASCOTA.tienda.ropa con su precio). Los bocaditos son gustitos: no llenan ninguna barra
+const NANI_COSAS = {
+  prendas: { rosa: 'Vestido de lunares', lila: 'Vestido de estrellas', azul: 'Vestido de cerezas', playa: 'Traje de playa' },
+  alas: { alas: 'Alas' }, tocado: { corona: 'Corona', flores: 'Diadema de flores' },
+  collar: { collar_coral: 'Collar coral', collar_mar: 'Collar de mar', collar_uva: 'Collar uva' },
+  camas: { rosa: ['Cama rosa', 'accesorios/cama'], luna: ['Cama luna', 'extra/descanso/cama_luna'], flores: ['Cama de flores', 'extra/descanso/cama_flores'] },
+  mantas: { corazones: 'Mantita de corazones', estrellas: 'Mantita de estrellas', cuadros: 'Mantita de cuadros' },
+  colores: { rosa: 'rosa', turquesa: 'turquesa', lila: 'lila' },
+  bocados: { croqueta: ['Croquetas', '🍘'], galleta: ['Galleta', '🦴'], pollo: ['Pollito', '🍗'], zanahoria: ['Zanahoria', '🥕'] },
+  juguetes: { pelota: ['Pelota', '🏐', 'accesorios/pelota', 0], cuerda: ['Cuerda', '🪢', 'extra/juguetes/cuerda', 9], hueso: ['Hueso', '🦴', 'extra/juguetes/hueso', 7], pato: ['Patito', '🦆', 'extra/juguetes/pato', 2] },   // el número: cuánto baja para apoyarse en el piso
+};
+// Los cuartos de Nani (v3.82). El precio es en monedas: cámbialo aquí (precio 0 = viene incluido). No cambies la palabra de la izquierda (nani_bosque…): es
+// con la que se guarda lo comprado. `fondo` = su dibujo en imagenes/nani/cuartos/; `tono` = el color de los lados en pantallas anchas; `ventanas` = dónde cae la ventana en el dibujo (480 × 480), para el atardecer y la noche
+const NANI_CUARTOS = {
+  nani_playa:  { nombre: 'Brisa del Caribe',    precio: 0,    fondo: 'playa',  tono: '#deb18f', ventanas: [[38, 28, 88, 194]] },
+  nani_bosque: { nombre: 'Casa del árbol',      precio: 300,  fondo: 'bosque', tono: '#b2b567', ventanas: [[-6, 66, 96, 162]] },
+  nani_fresa:  { nombre: 'Dulce fresa',         precio: 500,  fondo: 'fresa',  tono: '#f2b99b', ventanas: [[42, 78, 74, 132]] },
+  nani_nieve:  { nombre: 'Chalet nevado',       precio: 750,  fondo: 'nieve',  tono: '#d77a51', ventanas: [[38, 28, 58, 206]] },
+  nani_paris:  { nombre: 'Atardecer en París',  precio: 1000, fondo: 'paris',  tono: '#c8a089', ventanas: [[38, 28, 66, 232]] },
+  nani_coral:  { nombre: 'Palacio de coral',    precio: 1300, fondo: 'coral',  tono: '#c8beb6', ventanas: [[10, 50, 62, 180], [408, 50, 62, 180]] },
+  nani_luna:   { nombre: 'Noche de estrellas',  precio: 1600, fondo: 'luna',   tono: '#b080a7', ventanas: [] },   // ahí siempre es de noche
+  nani_hadas:  { nombre: 'Jardín de hadas',     precio: 2000, fondo: 'hadas',  tono: '#c19ab7', ventanas: [[4, 6, 82, 236]] },
 };
 // v3.41: lo que alumbra al atardecer y de noche: [alto de la luz en m (desde donde se apoya), radio en casillas, fuerza (0–1), color].
 // Adentro, la luz se queda en su cuarto (no pasa las paredes); con varias lámparas cerca, el cuarto se ve como de día

@@ -190,15 +190,17 @@ Todo lo de la perrita está en `MASCOTA`, en `config.js`:
 - **Su comida:** la cadena `perro` en `CADENAS` y su Bolsa de croquetas `croquetas` en `GEN_UNE` (nombres y `cuantos`: qué tan rico sale de cada nivel de la bolsa). Se hace en su cocina (un tablerito aparte: cada toque a la bolsa gasta 1 ⚡). Cuánto llena cada nivel: `llena`.
 - **Mimos:** `mimo` (cuánto sube la felicidad, cada cuántos mimos cuesta 1 ⚡ y cuánto hay que frotar).
 - **Popó:** `popoCada` (horas), `popoMax`, `moscas` (horas hasta que salen moscas) y `limpiar`.
-- **Baño:** `banio` (energía, cuánto frotar y cariño que sube).
+- **Baño:** `banio` (energía, cuánto frotar en total, `pasos` = cuánto con la esponja, la ducha y la toalla, y cariño que sube).
 - **Lo que no cuesta nada:** `beber` (cuánto llena el agua), `cepillo` (cuánto frotar, cuánto limpia y hasta dónde), `pelota` y `paseo` (la energía de ella que gastan y cuánto la ensucian) y `cansada` (con menos energía no juega).
 - **Regalo:** `regalo` (cada cuántas horas como mucho y qué premios pueden salir).
 - **Racha:** `racha` (premio de cada día y de los días 3, 7, 14 y 30).
 - **De noche duerme:** `noche` (de qué hora a qué hora).
 - **Su tienda:** `tienda` (ropa, juguetes y sus cosas, con nombre, emoji y precio en monedas). La ropa necesita sus hojas en `imagenes/nani/` (una por movimiento, ver abajo).
 - **Tamaño en la cafetería:** `alto` (metros).
+- **Sus cuartos:** `NANI_CUARTOS`, también en `config.js`. Para cambiar un precio, cambia el número de `precio` (en monedas); lo que ya se compró no se vuelve a cobrar. El nombre se puede cambiar; la palabra de la izquierda (`nani_bosque`…) no, porque con ella se guarda la compra.
+- **Adornos, camas, mantas, platos y favoritos:** `NANI_COSAS` (sus nombres; por ahora son gratis).
 
-Sus dibujos (v3.79) son hojas de cuadros en `imagenes/nani/png/<movimiento>/`: `base`, `barro` y una por prenda, todas con 4 columnas de 242×384, así la ropa le queda puesta en cualquier movimiento. Los `nani_*` sueltos de `imagenes/` son lo quieto (Tamagotchi, perchero, tienda) y sus accesorios. Todos salen del paquete original con `python "taller/personajes/nani/animada/pasar_al_juego.py" .` (no los pases por `dibujos.py`, que los achicaría; después corre `python herramientas/dibujos.py` sin nada). Los `perro_feliz`, `perro_camina`, `perro_ropa_…` de antes siguen en `imagenes/`, pero el juego ya no los usa ni los baja. El Tamagotchi es `tamagotchi.webp`. La foto de la pared de su cuarto usa los bustos `jugadora` y `christian` (para cambiarla: `cuadroC` en `js/mascota.js`).
+Sus dibujos (v3.82) son hojas de cuadros en `imagenes/nani/png/<movimiento>/`: `base`, `barro` y una por prenda o adorno, todas con 4 columnas de 242×384, así la ropa le queda puesta en cualquier movimiento. Los `nani_*` sueltos de `imagenes/` son lo quieto (Tamagotchi, tienda). Los cuartos están en `imagenes/nani/cuartos/`. Todos salen del paquete original con `python "taller/personajes/nani/animada/pasar_al_juego.py" .` (no los pases por `dibujos.py`, que los achicaría; después corre `python herramientas/dibujos.py` sin nada). Los `perro_feliz`, `perro_camina`, `perro_ropa_…` de antes siguen en `imagenes/`, pero el juego ya no los usa ni los baja. El Tamagotchi es `tamagotchi.webp`. La foto de la pared de su cuarto usa los bustos `jugadora` y `christian` (para cambiarla: `cuadroC` en `js/mascota.js`).
 
 ### Cambiar tamaños en el teléfono o el iPad
 En `css/clientes.css`, busca **«Teléfono:»** o **«iPad:»**. Ahí están juntas las medidas de clientes, bandejas y tarjetas de cada aparato. El tablero se ajusta solo (`medir()` en `js/nivel.js`).

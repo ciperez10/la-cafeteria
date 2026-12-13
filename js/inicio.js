@@ -25,7 +25,7 @@ const LUEGO = [];
 function esLuego(u) {
   const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
   return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
-    || !S.mascota && /^(perro|nani|croquetas)_|^fondo_cuarto/.test(id) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
+    || !S.mascota && /^(perro|nani|croquetas)_/.test(id) || /^nani_(sentada|triste|dormida)_(?!barro)/.test(id) && !ropaNani().some(r => id.endsWith('_' + r)) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
     || /^hi_/.test(id) && !(S.tuto >= 0 && ['hi_casita', 'hi_llave', 'hi_postal'].includes(id))   // la historia: solo el principio, si la partida es nueva
     || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso|letrero_e)/.test(id) && nv <= SUCESOS.desde;
 }
@@ -90,7 +90,7 @@ async function pintadoListo() {
 async function cargarResto() {
   if (!navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
   const ya = new Set(archivosDelJuego());
-  await bajarNani();   // sus movimientos, para que también estén sin internet
+  await bajarNani(true);   // sus movimientos y todo su vestidor, para que también estén sin internet
   for (const id in DIBUJOS) {
     if (NANI_DE_ANTES.test(id)) continue;
     const u = new URL(archivoDe(id), location.href).href; if (ya.has(u) || await caches.match(u)) continue;
@@ -133,7 +133,7 @@ setInterval(() => {
   ofrecerEvento(); presentaEncargo(); ofrecerPaquete();   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
   vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
   vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)
-  pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV:not(.adopta)')) refrescarPerro();   // el perrito (js/mascota.js)
+  pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV:not(.adopta)')) refrescarPerro(); soltarNani();   // el perrito (js/mascota.js)
   document.querySelectorAll('[data-cofre]').forEach(el => { const o = S.b[+el.dataset.cofre]; if (esCofre(o)) el.textContent = etqCofre(o); });
 }, 1000);
 setInterval(() => { pista(); vidaGuia(); }, 250);  // la pista (js/toques.js) y la guía de la primera vez (js/guia.js)

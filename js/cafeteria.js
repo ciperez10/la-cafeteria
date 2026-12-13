@@ -533,7 +533,7 @@ const OBRA = (() => {
   // Si está en el piso de la cafetería, se queda adentro; triste o dormida no se mueve. De noche va a su camita y, después de comer, a su
   // platito (si los compró y los puso). Su popó y su regalo salen en las casillas de al lado. Sin su dibujo todavía, se ve el emoji
   let perro = null;   // { u, v, de: [u, v] (de dónde viene), t0 (cuándo salió), dur (lo que tarda), sig (próximo paso), mira (1 a la derecha, -1 a la izquierda) }
-  // v3.79: su cuerpo animado, con su ropa y su barro (js/nani.js). Aquí tiene el suyo; nunca empieza a caminar sin la hoja de caminar lista
+  // v3.82: su cuerpo animado, con su ropa y su barro (js/nani.js). Aquí tiene el suyo; nunca empieza a caminar sin la hoja de caminar lista
   const PASO_P = 1000;   // ms por casilla: un ciclo de caminar
   let naniAqui = null; const cuerpoP = () => naniAqui || (naniAqui = cuerpoNani());
   const perroImgs = {};
@@ -1199,7 +1199,7 @@ const OBRA = (() => {
     if (S.mascota && ag > 0) {   // la perrita y sus cosas
       horasPerro();
       const x = pasoPerro(ahora);
-      if (x) perroMov = [x.u, x.v, x.h, x.pose, prendaNani()].join();
+      if (x) perroMov = [x.u, x.v, x.h, x.pose, ropaNani()].join();
       if (x) lista.push({ k: Math.max(x.u + x.v + .01, x.k || 0), o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; dPerro(x, ahora); c.globalAlpha = g0; }, g: { tipo: 'perro', pol: polPerro(x) } });
       cosasPerro(lista, ahora, ag);
     }
