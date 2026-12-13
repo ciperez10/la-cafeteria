@@ -1968,7 +1968,7 @@ def p_economia(b, url):
     r = pg.evaluate("""() => { guardar = () => {}; const W = { c: {}, hechos: [] }, sube = [0, 1, 2, 3, 4, 5, 6].every(d => SEMANA_RETOS[d].every(([t, m], k) => retoDe(W, d, k)[1] === m && retoDe({ ...W, nv: 17 }, d, k)[1] >= m));
       S.semana = null; S.nivel = 17; semanaActual(); return { sube, nv: S.semana.nv, pide: [retoDe(S.semana, 6, 3)[1], retoDe(S.semana, 6, 0)[1]],
         rebajas: [PAQUETES.bienvenida, ...PAQUETES.lista].map(rebajaPaq), muebles: Object.values(MUEBLES).filter(m => !m.recuerdo).every(m => m.precio >= m.antes && m.antes > 0), basicos: ['silla', 'mesa', 'caja'].map(x => MUEBLES[x].precio - MUEBLES[x].antes) }; }""")
-    assert r['sube'] and r['nv'] == 17 and r['pide'] == [140, 7] and r['muebles'] and r['basicos'] == [0, 0, 0], r
+    assert r['sube'] and r['nv'] == 17 and r['pide'] == [125, 7] and r['muebles'] and r['basicos'] == [0, 0, 0], r
     assert all(20 <= x <= 55 for x in r['rebajas']), r
     # Vender: el de antes (sin p) devuelve su precio viejo; el comprado ahora, lo que costó
     r = pg.evaluate("""() => { const E = S.obra, o = MUEBLES.sofa; E.cosas.push({ n: 9001, id: 'sofa', u: 40, v: 40, g: 0, e: 0 }, { n: 9002, id: 'sofa', u: 44, v: 40, g: 0, e: 0, p: o.precio }); OBRA.prueba.rehacer();
@@ -1980,14 +1980,15 @@ def p_economia(b, url):
 
 def p_dificultad(b, url):
     """v3.42: más reto. La energía se recarga 1 cada 2 minutos y las burbujas dan la mitad; quien tenía más de 150 guardada queda en 150
-    una sola vez (formato 10). Y en Tesoros y la cocina el tablero no salta al levantar una pieza (antes la clase chocaba con Tareas)."""
+    una sola vez (formato 10, y otra vez en el 15, v3.72); después puede pasar. Y en Tesoros y la cocina el tablero no salta al levantar una pieza (antes la clase chocaba con Tareas)."""
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR)
     r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 9; g.energia = 700; const h = leerPartida(JSON.stringify(g));
       const g2 = JSON.parse(JSON.stringify(S)); g2.formato = 9; g2.energia = 90; const h2 = leerPartida(JSON.stringify(g2));
       const g3 = JSON.parse(JSON.stringify(h)); g3.energia = 400; const h3 = leerPartida(JSON.stringify(g3));
-      return [h.energia, h.formato === FORMATO_PARTIDA, h2.energia, h3.energia, SEGUNDOS_POR_ENERGIA, textoRecarga(), ESPECIALES.energia_1.energia, ESPECIALES.energia_4.energia]; }""")
-    assert r == [150, True, 90, 400, 120, '1 cada 2 minutos', 5, 75], r
+      const g4 = JSON.parse(JSON.stringify(h)); g4.formato = 14; g4.energia = 320; g4.diamantes = 999; g4.monedas = 8888; const h4 = leerPartida(JSON.stringify(g4));   // solo se toca la energía
+      return [h4.energia, h4.diamantes, h4.monedas, h.energia, h.formato === FORMATO_PARTIDA, h2.energia, h3.energia, SEGUNDOS_POR_ENERGIA, textoRecarga(), ESPECIALES.energia_1.energia, ESPECIALES.energia_4.energia]; }""")
+    assert r == [150, 999, 8888, 150, True, 90, 400, 120, '1 cada 2 minutos', 5, 75], r
     for abre, tab in (('abrirMini()', 'mTab'), ('abrirCocina()', 'pTab')):
         pg.evaluate(f"() => {{ S.nivel = 14; S.gotas = 40; if (!S.mascota) S.mascota = perritaNueva('Nani'); MASCOTA.noche = [24, 0]; {abre}; }}")
         pg.wait_for_timeout(600)
@@ -2295,7 +2296,7 @@ def p_pase(b, url):
           const c2 = [p.querySelectorAll('.vipOp').length, p.scrollHeight - p.clientHeight <= 2];
           p.querySelector('[data-pasevolver]').click();
           return [a, b2, c2, !!p.querySelector('.paseLista'), nueva]; }""")
-        assert r == [[30, 30, 2, 3, True], ['1,2', 20 + 2 * 5], [2, True], True, [True, True, True]], r   # v3.66: el costo sale del nivel y el primer premio ya viene ganado
+        assert r == [[30, 30, 2, 3, True], ['1,2', 20 + 2 * 3], [2, True], True, [True, True, True]], r   # v3.66: el costo sale del nivel y el primer premio ya viene ganado
         c.close()
 
 
