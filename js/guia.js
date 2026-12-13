@@ -1,6 +1,6 @@
 // La Cafetería · la guía de la primera vez, los consejos de una sola vez y «¡Ya casi!» (lo que está por cumplirse). Textos: GUIA y CONSEJOS en config.js.
 // ---------- Guía de la primera vez (v3.67) ----------
-// Majo (o el suplente, si la jugadora es Majo) enseña jugando: un paso a la vez, con lo que hay que tocar iluminado y una manita que lo hace primero.
+// Majo, la dueña (o Christian, si juegas con ella), enseña jugando: un paso a la vez, con lo que hay que tocar iluminado y una manita que lo hace primero.
 // S.tuto = por qué paso va (-1 = terminada, o una partida de antes). S.consejos = los que ya vio: solo lo tienen las partidas que empezaron con la guía
 let consejo = null, luzDe = '';
 $('manoG').innerHTML = MANO_SVG;
@@ -58,7 +58,7 @@ function dibujarGuia() {
   el.dataset.paso = id; el.classList.toggle('ver', !!g); luzDe = ''; document.body.classList.toggle('conGuia', S.tuto >= 0);
   if (!g) return ubicarGuia();
   const quien = CLIENTES[(S.pedidos.find(Boolean) || { q: 14 }).q].nombre;
-  el.innerHTML = `<div class="gMajo">${caraH(papel('ami'), true)}</div><div class="gGlobo"><span>${g.txt.replace('{quien}', quien)}</span>${g.ok ? `<button class="ok">${g.ok}</button>` : ''}${S.tuto === 0 ? '<button class="gSaltar">Ya sé jugar</button>' : ''}</div>`;
+  el.innerHTML = `<div class="gMajo">${caraH(guiaH(), true)}</div><div class="gGlobo"><span>${g.txt.replace('{quien}', quien)}</span>${g.ok ? `<button class="ok">${g.ok}</button>` : ''}${S.tuto === 0 ? '<button class="gSaltar">Ya sé jugar</button>' : ''}</div>`;
   el.querySelector('.gGlobo').animate([{ scale: '.6', opacity: 0 }, { scale: '1.04', opacity: 1, offset: .7 }, { scale: '1' }], { duration: 340, easing: 'ease-out' });
   el.querySelector('.gMajo').animate([{ translate: '-20px 12px', opacity: 0 }, { translate: '0 -5px', opacity: 1, offset: .6 }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' });
   ubicarGuia();

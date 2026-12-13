@@ -107,7 +107,7 @@ La cafetería se construye (v2.68). Todo está en `config.js`:
 - `CATEGORIAS`: las tarjetas del catálogo de Muebles, en orden (nombre, el mueble que sale en la tarjeta (`muestra`) y la lista `ids`). **Un mueble nuevo va en la lista de su categoría**; si no está en ninguna, sale en Decoración. Para una categoría nueva, agrega una fila.
 - `RACHA` (los 7 premios del Regalo del día) y `DIAS_TOTAL` (la caja a los 7, 15, 22 y 30 días de entrar; una sola cosa en cada una).
 - `ELIGE` (v3.60): qué sale en la Caja tú eliges (`tope` y `niveles` de los objetos, y la lista de `ayudas`).
-- `SEMANA_RETOS` (v3.45): los 5 retos de cada día de la semana, `[qué se cuenta, cuánto, puntos]`; `SEMANA_PREMIOS`: los premios de la barra (puntos que piden y qué dan). Para que sea más fácil, baja los «cuánto»; para dar más, sube los premios.
+- `SEMANA_RETOS` (v3.45): los 5 retos de cada día de la semana, `[qué se cuenta, cuánto, puntos]`; `SEMANA_PREMIOS`: los premios de la barra (puntos que piden y qué dan); `SEMANA_MONEDAS`: monedas por cada punto de un reto. Para que sea más fácil, baja los «cuánto»; para dar más, sube los premios.
 - `CONCURSO` (v3.45): cada cuántos días hay concurso y cuántos dura, los 4 rivales (`meta` = sus puntos al final, más o menos) y el premio de cada lugar (`premios`, del 1.º al 5.º).
 - `BURBUJA` (v3.46): la copia en burbuja que sale a veces al unir. `prob` = qué tan seguido (0,05 = 5 de cada 100), `desde` = nivel mínimo del objeto, `nivel` = nivel de la jugadora, `segundos` = cuánto dura, `por` = diamantes por nivel del objeto para reventarla.
 - `ALBUM` (v3.46): el álbum de recuerdos. Cada grupo con su nombre, su premio y sus cromos (`quien` = un cliente, `obj: 'cadena_nivel'` = una comida u objeto, `est` = estrellas de 1 a 5). `suerte` dice qué tan seguido sale cada cantidad de estrellas. Para dar sobres en un premio, ponle `sobre: 1`. Nunca cambies el `id` de un cromo; los grupos nuevos van al final.
@@ -134,16 +134,18 @@ Todo está en `config.js`:
 - **Mirar uno antes de tiempo:** abre el juego con `?dia=2026-12-16` al final de la dirección. Es solo para mirar: no guarda nada.
 - **Crear uno nuevo:** en `config.js`, en `EVENTO` › `lista`, copia el renglón de uno que se parezca y cambia su `id`, nombre, textos y dibujos. Hay dos moldes: `entrega` (llevar cajas de comida) y `carrera` (juntar puntos sirviendo o uniendo). Su tarjeta se llama `imagenes/tarjeta_ev_<id>` y su recuerdo es un mueble de `MUEBLES` con `recuerdo: '<id>'`. `node herramientas/eventos.js` dice qué le falta.
 - **Que salga en una fecha fija** (un cumpleaños, por ejemplo): en vez de `hueco` ponle `desde: '2027-05-30', hasta: '2027-06-01'`.
-- **Qué cambia en la cafetería:** `efecto` (`caja`, `propina` o `sucesos`). **Premios y cuánto cuesta:** `EVENTO.entrega` y `EVENTO.carrera` (servir da 1 punto por cada 9 de energía del pedido, `GOTAS_PEDIDO`). El día antes, su tarjeta ya sale en la cafetería con «Mañana». Después corre `node herramientas/simular.js`.
+- **Qué cambia en la cafetería:** `efecto` (`caja`, `propina` o `sucesos`). **Premios y cuánto cuesta:** `EVENTO.entrega` y `EVENTO.carrera` (servir da 1 punto por cada 8 de energía del pedido, `GOTAS_PEDIDO`). El día antes, su tarjeta ya sale en la cafetería con «Mañana». Después corre `node herramientas/simular.js`.
 
 ### La historia y sus misiones
 Todo está en `config.js`, en `HISTORIA`: 4 capítulos de 6 misiones. Cada misión tiene:
 - `pide`: lo que hay que hacer. `servir`, `unir`, `resenas`, `sobres` y `caja` cuentan desde que empieza la misión; `nivel: 8` es llegar a ese nivel; `perrita: 1`, adoptarla; `tarea: 3`, terminar la tarea 3 de construir; y con una comida (`cafe: 4`), tenerla de ese nivel o más.
 - `dice` y `quien`: lo que se lee en la libreta y quién lo dice. `premio`: monedas, diamantes o `sobre` (cromos).
-- `escena`: lo que se cuenta al cumplirla, un renglón por toque: `ami: texto` (alguien habla), `ami cel: texto` (mensaje de celular), `* texto` (narración), `[hi_llave]` (un dibujo cruzado) y `# Título | hi_postal | texto` (un recuerdo).
+- `escena`: lo que se cuenta al cumplirla, un renglón por toque: `majo: texto` (alguien habla), `laura cel: texto` (mensaje de celular), `* texto` (narración), `[hi_llave]` (un dibujo cruzado) y `# Título | hi_postal | texto` (un recuerdo).
 
-Nadie se llama por su nombre en los textos: se usan los papeles (`ami`, `doc`, `coc`, `foto`, `mar`, `cri` y `yo`, que es quien juega) y `{doc}` escribe el nombre. Quién hace cada papel está en `reparto`; si a quien juega le toca uno, lo hace el `suplente`. Por eso la historia sirve para cualquiera: escribe sin decir «él» ni «ella» de quien juega.
+Cada persona habla con su nombre: `majo`, `christian`, `mary`, `heriberto`, `mayer`, `odilio`, `laura`, `fiorella`, `sasha`, `gabriella` y `yaneth`. Dentro de un texto, `{mary}` escribe su nombre y `{cafe}`, el de la cafetería. La historia siempre es la de Majo; quien escoge otra cara es su gerente y la ve desde su lado. En `quien` se puede poner `guia`: es Majo o, si juegas con ella, Christian. Lo que se lee al escoger cada cara está en `quienes`.
 - **Seguir la historia:** agrega capítulos **al final** (la partida guarda en qué misión va cada quien). Los dibujos van en `imagenes/hi_<nombre>.webp` (900×600). Si algo está mal escrito, la prueba del modo historia dice en qué misión.
+- **Poner un dibujo nuevo en una escena:** el pedido con las referencias y los textos está en `taller/pedidos/historia_escenas`. Guarda la imagen como `taller/linea_grafica/fuentes/historia/hi_<nombre>.png`, corre `taller/linea_grafica/historia_capas.py` y después `python herramientas/dibujos.py`, y quita su nombre de `porLlegar` en `HISTORIA`. Mientras un dibujo no llega, ese renglón se lee como texto. Para que la gente respire aparte del fondo hay que darle su contorno en `historia_capas.py`; sin él, la escena va entera.
+- **El nombre de la cafetería:** se escribe en el juego (al empezar y tocando el letrero de la entrada). Las ideas que salen, cuántas letras caben y lo que dicen los clientes están en `CAFE`, en `config.js`.
 
 ### Cambiar qué piden los clientes
 En `config.js` → `PEDIDOS_POR_NIVEL`:

@@ -401,8 +401,8 @@ def p_mini(b, url):
       const sobra = libreCercaMini(0); M.b[sobra] = { c: MINI_SERIE, l: 1 };
       mSoltar(a, b2); faseLista();
       const tras = [M.fase, M.reserva.length > 0];
-      mGenerar(); const e0 = S.energia; cobrarLibroMini(porCobrarLibro().map(idMini));
-      return { gasto, tras, libro: S.energia > e0, gotasPedido: S.pedidos.filter(Boolean).every(p => p.gotas >= 1 && p.gotas <= 3) }; }""")
+      mGenerar(); const e0 = S.monedas; cobrarLibroMini(porCobrarLibro().map(idMini));
+      return { gasto, tras, libro: S.monedas > e0, gotasPedido: S.pedidos.filter(Boolean).every(p => p.gotas >= 1 && p.gotas <= 3) }; }""")
     assert r['gasto'] == 2, f'×2 no gastó 2 gotas: {r}'
     assert r['tras'] == [2, True], f'al sacar la llave no pasó de fase o no guardó la reserva: {r}'
     assert r['libro'], 'el libro no dio su premio'
@@ -470,14 +470,14 @@ def p_mini(b, url):
     pg.wait_for_selector('.mrVuela', state='attached', timeout=3000); pg.wait_for_selector('.mrAlmeja.abierta', timeout=5000)
     assert pg.evaluate("[S.mini.fase, document.querySelectorAll('.mrVuela').length]") == [3, 0], 'la llave no abrió la almeja'
     pg.wait_for_timeout(2600)   # los premios ya saltaron a la tabla
-    # v3.58: los premios quedan en la tabla, la ventana cabe en todas las pantallas y al seguir los diamantes vuelan a su contador
+    # v3.58: los premios quedan en la tabla, la ventana cabe en todas las pantallas y al seguir los premios vuelan a su contador
     for an, al in ((320, 568), (390, 664), (430, 932)):
         pg.set_viewport_size({'width': an, 'height': al}); pg.wait_for_timeout(300)
         r = pg.evaluate("""() => { const p = $('panel'), t = p.querySelector('.mrTabla').getBoundingClientRect(), l = [...p.querySelectorAll('.premioFase .pic')].map(e => e.getBoundingClientRect());
           return [p.scrollHeight - p.clientHeight <= 0, l.length, l.every(r => r.width > 30 && r.left > t.left && r.right < t.right), p.querySelectorAll('.mrBoyas .ya').length]; }""")
         assert r == [True, 3, True, 2], f'«Fase lista» en {an}x{al}: {r}'
     pg.click('.faseM .mrBoton', force=True); pg.wait_for_timeout(250)
-    assert pg.evaluate("[!!$('mTab'), document.querySelectorAll('.vuela.recurso').length, !!document.querySelector('.pill.asoma')]") == [True, pg.evaluate('MINI_FASES[1].premio.diamantes'), True], 'los premios de la fase no vuelan a su contador'
+    assert pg.evaluate("[!!$('mTab'), document.querySelectorAll('.vuela.recurso').length > 0, !!document.querySelector('.pill.asoma')]") == [True, True, True], 'los premios de la fase no vuelan a su contador'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -707,7 +707,7 @@ def p_logros(b, url):
     pg.evaluate(CERRAR)
     r = pg.evaluate("() => { const d = S.diamantes; S.logros.pedidos = 0; S.logros.hechos.pedidos = 0; sumarLogro('pedidos'); sumarLogro('pedidos');"
                     " return { d: S.diamantes - d, hechos: S.logros.hechos.pedidos, letrero: !!document.querySelector('.logro'), guardado: JSON.parse(localStorage.getItem(GUARDADO)).logros.hechos.pedidos }; }")
-    assert r == {'d': 2, 'hechos': 1, 'letrero': True, 'guardado': 1}, r
+    assert r == {'d': pg.evaluate('LOGRO_DIAMANTES[0]'), 'hechos': 1, 'letrero': True, 'guardado': 1}, r
     assert pg.evaluate("() => S.logros.dias >= 1 && S.logros.hechos.dias >= 1"), 'el día de hoy cuenta'
     # Partida de antes: 6 muebles y 3 tareas → logros de muebles (1 y 5) y de tareas (1 y 3), con un solo letrero al abrir
     pg.evaluate("""() => { const g = JSON.parse(localStorage.getItem(GUARDADO)); g.formato = 5; delete g.logros; g.tarea = 3; g.diamantes = 0;
@@ -715,7 +715,7 @@ def p_logros(b, url):
     pg.reload(); pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=60000)
     pg.wait_for_timeout(1500)
     r = pg.evaluate("() => ({ f: S.formato, m: S.logros.hechos.muebles, t: S.logros.hechos.tareas, d: S.diamantes, txt: [...document.querySelectorAll('.logro')].map(x => x.textContent).join(' | ') })")
-    assert r['f'] == pg.evaluate('FORMATO_PARTIDA') and r['m'] == 2 and r['t'] == 2 and r['d'] >= 2 * 2 + 2 * 3, r
+    assert r['f'] == pg.evaluate('FORMATO_PARTIDA') and r['m'] == 2 and r['t'] == 2 and r['d'] >= pg.evaluate('2 * (LOGRO_DIAMANTES[0] + LOGRO_DIAMANTES[1])'), r
     assert 'Ya cumpliste 4 logros' in r['txt'] or 'Entra a jugar' in r['txt'], r
     assert not pg.errores, pg.errores
     c.close()
@@ -1312,8 +1312,8 @@ def p_cafe_viva(b, url):
         r = pg.evaluate("[S.monedas, vivo().suc, S.regalos.length, vivo().sigue > Date.now() + 1.9 * 3600e3]")
         assert r[1] is None and r[3] and (r[2] == m[2] + 1 if t == 'camioneta' else r[0] > m[0]), (t, m, r); pg.evaluate(CERRAR)
     # Estrellas: con lo que pide, se gana una vez, da sus diamantes y la caja guarda más
-    r = pg.evaluate("() => { const d = S.diamantes; abrirEstrellas(); const antes = [!!document.querySelector('[data-estrella]'), bonoCaja()]; ESTRELLAS.niveles[0].pide = { asientos: 4 }; vidaCafe(); abrirEstrellas(); const b = document.querySelector('[data-estrella]'); b.click(); b.click(); return [...antes, S.diamantes - d, vivo().estrellas, bonoCaja()]; }")
-    assert r == [False, 1, 5, 1, 1.1], r; pg.wait_for_timeout(900); pg.screenshot(path=str(CAPTURAS / 'viva_estrellas.png'))
+    r = pg.evaluate("() => { const d = S.diamantes; abrirEstrellas(); const antes = [!!document.querySelector('.hacer[data-estrella]'), bonoCaja()]; ESTRELLAS.niveles[0].pide = { asientos: 4 }; vidaCafe(); abrirEstrellas(); const b = document.querySelector('.hacer[data-estrella]'); b.click(); b.click(); return [...antes, S.diamantes - d, vivo().estrellas, bonoCaja()]; }")
+    assert r == [False, 1, pg.evaluate('ESTRELLAS.niveles[0].diamantes'), 1, 1.1], r; pg.wait_for_timeout(900); pg.screenshot(path=str(CAPTURAS / 'viva_estrellas.png'))
     # Abrir ya: dos toques seguidos
     r = pg.evaluate("""() => { $('panel').classList.remove('ver'); S.nivel = 17; const id = Object.keys(NIVEL_MUEBLE).find(x => NIVEL_MUEBLE[x] > 17), n = ABRIR_YA(NIVEL_MUEBLE[id] - 17), d = S.diamantes, cat = CATEGORIAS.find(x => x.ids && x.ids.includes(id)); OBRA.entrar('muebles');
         const atras = document.querySelector('#obraPanel .volver'); if (atras) atras.click(); document.querySelector(`#obraPanel [data-cat="${cat.id}"]`).click(); const t = () => document.querySelector(`#obraPanel [data-mu="${id}"]`).click(); t(); const a = d - S.diamantes; t(); return [a, d - S.diamantes === n, S.abiertos, id]; }""")
@@ -1328,19 +1328,20 @@ PON_EVENTO = """([ev, nivel]) => { EVENTO.desde = 5; EVENTO.lista.forEach(e => {
 
 def p_historia(b, url):
     """v3.70, pedido del dueño: se crea el personaje con su nombre (o se entra a la cuenta), el principio se cuenta, y al cumplir cada misión sale su pedacito y paga.
-    La historia sirve para cualquiera: quien juega nunca sale hablando consigo mismo. Una partida de antes ve el principio y sigue con todo lo suyo."""
+    v3.80: la historia siempre es la de Majo; con otra cara eres su gerente, la ves desde tu lado y nadie te pide algo a ti mismo. Al terminar el principio se le pone
+    nombre a la cafetería. Una partida de antes empieza la historia nueva una vez y sigue con todo lo suyo."""
     def pasa(pg):   # toca hasta el final del cuento
         pg.wait_for_function("() => cuento && !cuento.ocupado", timeout=8000)
         for _ in range(30):
             if pg.evaluate("() => !cuento || cuento.acabo"): break
             pg.click('#cuento .cuLista', position={'x': 40, 'y': 150}); pg.wait_for_timeout(430)
         pg.wait_for_selector('#cuento .cuFin', timeout=4000); pg.wait_for_timeout(600)
-    # Los datos: cada renglón se entiende, los dibujos están, las misiones se pueden hacer y todos tienen quien haga su papel
+    # Los datos: cada renglón se entiende, los dibujos están, las misiones se pueden hacer y cada quien es alguien del elenco
     c, pg = abrir(b, url)
     r = pg.evaluate("""() => { const mal = []; HISTORIA.activa = true; S.historia = { m: 0, n: 0 };
-        const mira = (txt, de) => { try { leerEscena(txt).forEach(f => { if (f.img && !archivoDe(f.img)) mal.push([de, f.img]); if (f.t === 'glo' && f.rol !== 'yo' && !HISTORIA.reparto[f.rol]) mal.push([de, f.rol]); if (f.txt && f.txt.length > 110) mal.push([de, 'largo', f.txt]); }); } catch (e) { mal.push([de, String(e)]); } };
-        mira(HISTORIA.inicio, 'inicio'); MISIONES.forEach((m, k) => { mira(m.escena, k); if (!textoMision(m)) mal.push([k, 'sin texto']); if (!(progresoMision(m).total > 0)) mal.push([k, 'sin cuenta']); if (m.pide.tarea > TAREAS.length) mal.push([k, 'tarea']); });
-        ELENCO.forEach(id => { S.perfil.avatar = AVATARES.findIndex(a => a.id === id); const p = Object.keys(HISTORIA.reparto).map(papel); if (p.includes(encargado()) || new Set(p).size !== p.length) mal.push([id, p]); });
+        const gente = ['majo', ...ELENCO.filter(x => x !== 'jugadora')], mira = (txt, de) => { for (const [, r] of txt.matchAll(/\{(\w+)\}/g)) if (r !== 'cafe' && !gente.includes(r)) mal.push([de, r]); for (const [, x] of txt.matchAll(/^# .*? \| (\w+) \|/gm)) if (!!archivoDe(x) === HISTORIA.porLlegar.includes(x)) mal.push([de, x, 'HISTORIA.porLlegar']); try { leerEscena(txt).forEach(f => { if (f.img && !archivoDe(f.img)) mal.push([de, f.img]); if (f.t === 'glo' && !gente.includes(f.rol)) mal.push([de, f.rol]); if (f.txt && f.txt.length > 110) mal.push([de, 'largo', f.txt]); }); } catch (e) { mal.push([de, String(e)]); } };
+        mira(HISTORIA.contexto, 'contexto'); mira(HISTORIA.inicio, 'inicio'); MISIONES.forEach((m, k) => { mira(m.escena, k); if (!textoMision(m)) mal.push([k, 'sin texto']); if (!(progresoMision(m).total > 0)) mal.push([k, 'sin cuenta']); if (m.pide.tarea > TAREAS.length) mal.push([k, 'tarea']); if (m.quien !== 'guia' && !gente.includes(m.quien)) mal.push([k, m.quien]); });
+        ELENCO.forEach(id => { S.perfil.avatar = AVATARES.findIndex(a => a.id === id); if (!HISTORIA.quienes[id] || !HISTORIA.colores[id] || MISIONES.some(m => pideH(m) === id || !personaH(pideH(m)))) mal.push(id); });
         return [mal, MISIONES.length]; }""")
     assert r == [[], 24], r
     c.close()
@@ -1357,8 +1358,11 @@ def p_historia(b, url):
         pg.click('[data-cu=entrar]'); pg.wait_for_selector('#panel.ver'); pg.locator('#panel .cerrar').click(); pg.wait_for_timeout(500); assert pg.evaluate("creando() && !$('panel').classList.contains('ver')"), 'al cerrar la sesión no vuelve a elegir personaje'
         pg.click('[data-cr]:nth-child(2)'); pg.fill('#crNombre', 'Ana <b>'); pg.screenshot(path=str(CAPTURAS / f'historia_crea_{nom}.png')); pg.click('[data-cu=crear]')
         pasa(pg); assert pg.evaluate("[S.perfil.nombre, encargado(), S.historia, document.querySelectorAll('#cuento .cuLista b b').length]") == ['Ana <b>', 'christian', {'m': 0, 'n': 0}, 0], pg.evaluate("S.perfil")
-        pg.screenshot(path=str(CAPTURAS / f'historia_inicio_{nom}.png')); pg.click('[data-cu=empezar]'); pg.wait_for_function("() => !enCuento() && $('guia').classList.contains('ver')", timeout=6000)
-        assert pg.evaluate("document.querySelector('#info .mision') !== null"), 'la misión no sale en la barra de abajo'
+        pg.screenshot(path=str(CAPTURAS / f'historia_inicio_{nom}.png')); pg.click('[data-cu=bautizar]'); pg.wait_for_timeout(500)
+        assert pg.evaluate("() => { const L = $('cuento').querySelector('.cuLista'), p = $('cuento').querySelector('.cuPie').getBoundingClientRect(); return [L.scrollHeight - L.clientHeight <= 1, $('caNombre').getBoundingClientRect().bottom <= p.top + 1, document.querySelector('.leT b').textContent]; }") == [True, True, 'Café Majo']
+        pg.click('[data-idea]:nth-child(2)'); assert pg.evaluate("document.querySelector('.leT b').textContent") == 'Dulce Marea'
+        pg.fill('#caNombre', ' Sol  <i>'); pg.screenshot(path=str(CAPTURAS / f'historia_nombre_{nom}.png')); pg.click('[data-cu=nombrar]'); pg.wait_for_function("() => !enCuento() && $('guia').classList.contains('ver')", timeout=6000)
+        assert pg.evaluate('[S.cafe, JSON.parse(localStorage.getItem(GUARDADO)).cafe]') == ['Sol <i>'] * 2; assert pg.evaluate("document.querySelector('#info .mision') !== null"), 'la misión no sale en la barra de abajo'
         # La misión se cumple sirviendo; el cuento sale solo, paga una vez y enseña la que sigue
         pg.evaluate("() => { S.tuto = -1; S.consejos = CONSEJOS.map(x => x.id); consejo = null; dibujarGuia(); contarSemana('servir', 2); dibujar(); }"); d = pg.evaluate('[S.monedas, MISIONES[0].premio.monedas]')
         pg.wait_for_function("() => enCuento()", timeout=9000); pasa(pg); pg.screenshot(path=str(CAPTURAS / f'historia_fin_{nom}.png'))
@@ -1375,13 +1379,32 @@ def p_historia(b, url):
         assert pg.evaluate("() => { S.historia = { m: 2, n: 0 }; S.b.fill(null); const a = misionLista(); contarHistoria('cafe', 3); const b = misionLista(); contarHistoria('cafe', 4); return [a, b, misionLista()]; }") == [False, False, True]
         assert not pg.errores, pg.errores
         c.close()
-    # Una partida de antes: nada de elegir personaje; al rato sale el principio y lo suyo queda igual
+    # Una partida de antes (con la historia de antes a medias): nada de elegir personaje; al rato sale el principio nuevo, una sola vez, y lo suyo queda igual
     c, pg = abrir(b, url, TELEFONO, historia=True)
     assert pg.evaluate("[enCuento(), S.tuto]") == [False, -1]
-    pg.evaluate("() => { S.nivel = 17; S.tarea = 12; S.diamantes = 50; S.historia = null; $('panel').classList.remove('ver'); revisarRacha = ofrecerEvento = () => {}; paqDesde = Date.now() - 4000; }")
+    pg.evaluate("() => { S.nivel = 17; S.tarea = 12; S.diamantes = 50; delete S.cuento; S.historia = { m: 7, n: 2 }; S.cafe = 'Brisa y Canela'; $('panel').classList.remove('ver'); revisarRacha = ofrecerEvento = () => {}; paqDesde = Date.now() - 4000; }")
     pg.wait_for_function("() => enCuento()", timeout=12000); pasa(pg); pg.click('[data-cu=empezar]'); pg.wait_for_function("() => !enCuento()", timeout=6000)
-    assert pg.evaluate("[S.historia.m, S.tarea, S.diamantes, S.nivel]") == [0, 12, 50, 17] and not pg.errores, pg.errores
+    assert pg.evaluate("[S.historia.m, S.tarea, S.diamantes, S.nivel, S.cuento, S.cafe]") == [0, 12, 50, 17, 2, 'Brisa y Canela'] and not pg.errores, pg.errores
     c.close()
+
+
+def p_nombre(b, url):
+    """v3.80, el dueño: «que se pueda poner nombre a la cafetería». El letrero de la entrada está desde el principio con el nombre escrito, se alumbra de noche y al tocarlo
+    se cambia; el nombre sale en el telón, en la historia, en la foto y en la ventana de las estrellas, y lo que se escriba nunca se lee como código."""
+    for aparato in ({**TELEFONO, 'viewport': {'width': 375, 'height': 553}, 'screen': {'width': 375, 'height': 553}}, IPAD):
+        c, pg = abrir(b, url, aparato)
+        pg.evaluate("() => { S.nivel = 1; S.cafe = ''; if (!enCafe()) cambiarModo(); }"); pg.wait_for_timeout(500)
+        assert pg.evaluate("[nombreCafe(), cosasVivas(Date.now()).some(x => x.pieza === 'letrero')]") == ['Café Majo', True]
+        pg.wait_for_function('() => !cambiando'); pg.evaluate("tocaVivo('letrero')"); pg.wait_for_selector('#caNombre'); pg.wait_for_timeout(700)
+        pg.fill('#caNombre', 'El Rinconcito de Majo y de todos'); assert pg.evaluate("[$('caNombre').value, document.querySelector('.leT b').scrollWidth <= document.querySelector('.leT').clientWidth]") == ['El Rinconcito de Majo ', True]
+        pg.screenshot(path=str(CAPTURAS / f'nombre_{aparato["viewport"]["width"]}.png')); pg.click('[data-cu=nombrar]'); pg.wait_for_function('() => !enCuento()', timeout=6000)
+        assert pg.evaluate("[S.cafe, conNombres('{cafe}')]") == ['El Rinconcito de Majo', '<b>El Rinconcito de Majo</b>']
+        # «Dejarlo como está» no cambia nada; desde el nivel de las estrellas, se cambia con el lápiz de su ventana
+        pg.evaluate("() => { S.nivel = 9; tocaVivo('letrero'); }"); pg.wait_for_selector('#panel.ver .esNombre'); pg.wait_for_timeout(500); assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight + 1"), 'la ventana de las estrellas no cabe'
+        pg.click('.esNombre'); pg.wait_for_selector('#caNombre'); pg.wait_for_timeout(700); pg.fill('#caNombre', 'Otro'); pg.click('[data-cu=dejar]'); pg.wait_for_function('() => !enCuento()', timeout=6000); assert pg.evaluate('S.cafe') == 'El Rinconcito de Majo'
+        # El telón lo lleva, y una etiqueta escrita como nombre sale tal cual
+        assert pg.evaluate("() => { S.cafe = '<img src=x>'; cambiarModo(); return [document.querySelector('#telonN b').textContent, document.querySelectorAll('#telonN img').length]; }") == ['<img src=x>', 0]
+        pg.wait_for_function('() => !cambiando'); assert not pg.errores, pg.errores; c.close()
 
 
 def p_eventos(b, url):
@@ -1417,7 +1440,7 @@ def p_eventos(b, url):
     pg.evaluate(CERRAR); pg.evaluate(PON_EVENTO, ['faroles', 17]); r = pg.evaluate("() => { sumarEvento('servir', 3); const a = S.evento.n; sumarEvento('unir', 1); return [a, S.evento.n]; }"); assert r == [0, 1], r
     r = pg.evaluate("() => { const P = pasosEvento(miEvento().ev, S.evento); S.evento.n = P[2]; abrirEvento(); const m = S.monedas; cobrarEvento(0); cobrarEvento(0); cobrarEvento(4); return [P.length, S.monedas - m, S.evento.cob]; }")
     assert r == [6, pg.evaluate('EVENTO.carrera.premios[0].monedas'), [0]], r
-    pg.evaluate(CERRAR); r = pg.evaluate("() => { const d = S.diamantes, s = S.album.sobres; EVENTO.desde = 999; miEvento(); return [S.evento, S.diamantes - d, S.album.sobres - s]; }"); assert r == [None, pg.evaluate('EVENTO.carrera.premios[2].diamantes'), 1], r
+    pg.evaluate(CERRAR); r = pg.evaluate("() => { const d = S.monedas, s = S.album.sobres; EVENTO.desde = 999; miEvento(); return [S.evento, S.monedas - d, S.album.sobres - s]; }"); assert r == [None, pg.evaluate('EVENTO.carrera.premios[2].monedas'), 1], r
     # La Feria de cometas (v3.74) tiene su ventana por capas: la cinta dice qué hacer, la que sigue va despejada y las demás tras su nube; cada canasta paga una vez,
     # ningún hilo se cruza con otro y, con movimiento reducido, nada se mueve
     VE = """() => { const q = [...document.querySelectorAll('.feCom')].sort((a, b) => a.dataset.evcob - b.dataset.evcob); return { como: q.map(x => ['ya', 'lista', 'sig', 'falta'].find(c => x.classList.contains(c))).join(' '), cinta: document.querySelector('.feCinta').innerText, cuenta: document.querySelector('.feCuenta').innerText.trim(),
@@ -2191,9 +2214,10 @@ def p_noche(b, url):
     assert pg.evaluate("OBRA.prueba.luzVisible()") is False, 'al mediodía no debería haber capa de luz'
     pg.evaluate("() => OBRA.prueba.hora(22)"); pg.wait_for_timeout(900)
     r = pg.evaluate("""() => ({ visible: OBRA.prueba.luzVisible(), mezcla: getComputedStyle($('luzLienzo')).mixBlendMode, lampara: OBRA.prueba.luz(13.5, 19.5),
-        rincon: OBRA.prueba.luz(10.5, 20.5), pared: OBRA.prueba.luz(12.5, 18, 1.2), afuera: OBRA.prueba.luz(13.5, 25), vidrio: OBRA.prueba.luz(11.5, 18.06, 1.45) })""")
+        rincon: OBRA.prueba.luz(10.5, 20.5), pared: OBRA.prueba.luz(12.5, 18, 1.2), afuera: OBRA.prueba.luz(18.5, 25), letrero: OBRA.prueba.luz(LETRERO[0], LETRERO[1], 1.9), vidrio: OBRA.prueba.luz(11.5, 18.06, 1.45) })""")
     assert r['visible'] and r['mezcla'] == 'multiply', f'de noche la capa de luz no se ve: {r}'
     assert sum(r['lampara']) > sum(r['afuera']) + 250, f'la lámpara no alumbra el piso: {r}'
+    assert sum(r['letrero']) > sum(r['afuera']) + 150, f'el letrero con el nombre no se lee de noche (v3.80): {r}'
     assert sum(r['pared']) > sum(r['afuera']) + 150, f'la lámpara no alumbra la pared: {r}'
     assert sum(r['lampara']) > sum(r['rincon']) + 150, f'lejos de la lámpara debería verse más oscuro: {r}'
     assert sum(r['rincon']) > sum(r['afuera']) + 40, f'un cuarto con lámparas se aclara entero un poco: {r}'
@@ -2262,7 +2286,7 @@ def p_economia(b, url):
 
 
 def p_dificultad(b, url):
-    """v3.42: más reto. La energía se recarga 1 cada 2 minutos y las burbujas dan la mitad; quien tenía más de 150 guardada queda en 150
+    """v3.42: más reto. La energía se recarga 1 cada 3 minutos (v3.81; antes 2) y las burbujas dan la mitad; quien tenía más de 150 guardada queda en 150
     una sola vez (formato 10, y otra vez en el 15, v3.72); después puede pasar. Y en Tesoros y la cocina el tablero no salta al levantar una pieza (antes la clase chocaba con Tareas)."""
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR)
@@ -2271,7 +2295,7 @@ def p_dificultad(b, url):
       const g3 = JSON.parse(JSON.stringify(h)); g3.energia = 400; const h3 = leerPartida(JSON.stringify(g3));
       const g4 = JSON.parse(JSON.stringify(h)); g4.formato = 14; g4.energia = 320; g4.diamantes = 999; g4.monedas = 8888; const h4 = leerPartida(JSON.stringify(g4));   // solo se toca la energía
       return [h4.energia, h4.diamantes, h4.monedas, h.energia, h.formato === FORMATO_PARTIDA, h2.energia, h3.energia, SEGUNDOS_POR_ENERGIA, textoRecarga(), ESPECIALES.energia_1.energia, ESPECIALES.energia_4.energia]; }""")
-    assert r == [150, 999, 8888, 150, True, 90, 400, 120, '1 cada 2 minutos', 5, 75], r
+    assert r == [150, 999, 8888, 150, True, 90, 400, 180, '1 cada 3 minutos', 5, 75], r
     for abre, tab in (('abrirMini()', 'mTab'), ('abrirCocina()', 'pTab')):
         pg.evaluate(f"() => {{ S.nivel = 14; S.gotas = 40; if (!S.mascota) S.mascota = perritaNueva('Nani'); MASCOTA.noche = [24, 0]; {abre}; }}")
         pg.wait_for_timeout(600)
@@ -2305,7 +2329,7 @@ def p_retos(b, url):
     assert r == [12, 1, True, True], r
     pg.click('#panel [data-sr="1"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.semana.pts, S.monedas, S.semana.hechos.includes(1), $('panel').scrollHeight - $('panel').clientHeight, document.querySelectorAll('#panel .sDia.cerrado').length, diaSemana()]")
-    assert r[:3] == [10, 20, True], r
+    assert r[:3] == [10, pg.evaluate('10 * SEMANA_MONEDAS + METAS.servir.premio.monedas'), True], r   # el reto y la meta del día de servir
     assert r[3] <= 4, f'hay que deslizar los retos de la semana ({r[3]} px)'
     assert r[4] == 6 - r[5], r
     # v3.59: al cobrar cae el sello, el boleto baja al final y la ventana no se arma de nuevo (Christian y los faroles siguen en lo suyo)
@@ -2465,7 +2489,7 @@ def p_album(b, url):
     pg.screenshot(path=str(CAPTURAS / 'album.png'))
     pg.click('#panel [data-acob="0"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.diamantes, S.energia, S.album.hechos, !!$('panel').querySelector('[data-acob]')]")
-    assert r == [15, 20, ['vecinos'], False], r
+    assert r == [8, 12, ['vecinos'], False], r
     # Subir de nivel da un sobre (vuela al álbum)
     pg.evaluate(CERRAR)
     r = pg.evaluate("() => { S.album.sobres = 0; S.nivel = 9; S.premios = 1; mostrarPremio(); return !!$('premio').querySelector('.nvSobre'); }")
@@ -2582,7 +2606,7 @@ def p_pase(b, url):
           const c2 = [p.querySelectorAll('.vipOp').length, p.scrollHeight - p.clientHeight <= 2];
           p.querySelector('[data-pasevolver]').click();
           return [a, b2, c2, !!p.querySelector('.paseLista'), nueva]; }""")
-        assert r == [[30, 30, 2, 3, True], ['1,2', 20 + 2 * 3], [2, True], True, [True, True, True]], r   # v3.66: el costo sale del nivel y el primer premio ya viene ganado
+        assert r == [[30, 30, 2, 3, True], ['1,2', 10 + 2 * 2], [2, True], True, [True, True, True]], r   # v3.66: el costo sale del nivel y el primer premio ya viene ganado
         c.close()
 
 
@@ -2679,7 +2703,7 @@ def p_revision(b, url):
         const [t, m, pts] = SEMANA_RETOS[0][0]; S.monedas = 0; S.energia = 0;
         S.semana = { id: 'vieja', c: { [t]: m }, hechos: [], pts: 40 - pts, cob: [], hoy: '' }; semanaActual(); const sem = [S.monedas, S.energia];
         await new Promise(r => setTimeout(r, 1700)); return { pase, sem, pts, n: letreros.length, paseNuevo: S.pase.pts - S.pase.costo, semNueva: S.semana.pts }; }""")
-    otros = [k for k in (r['sem'][0] - r['pts'] * 2,) if k < 0]
+    otros = [k for k in (r['sem'][0] - r['pts'] * pg.evaluate('SEMANA_MONEDAS'),) if k < 0]
     assert r['pase'] == [pg.evaluate('PASE[1].monedas'), 0, pg.evaluate('PASE[3].diamantes'), pg.evaluate('PASE[2].gotas')] and not otros and r['sem'][1] == pg.evaluate('SEMANA_PREMIOS[0].premio.energia') and r['n'] == 2 and r['paseNuevo'] == r['semNueva'] == 0, r
     # Los números de los premios van debajo del dibujo, nunca encima (el dueño), y el dibujo no se sale de su cuadrito
     r = pg.evaluate("""async () => { const mal = [], mira = (caja, sel) => { for (const q of $('panel').querySelectorAll(sel)) { const d = q.querySelector('.pic').getBoundingClientRect(), n = q.querySelector('b').getBoundingClientRect(), c = (caja ? q : q.parentElement).getBoundingClientRect();
@@ -2744,7 +2768,7 @@ def p_ensayo(b, url):
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Los números del juego: cuánto da al día y cuánto dura cada cosa', p_economia),
-    ('Más reto: energía cada 2 min, tope 150 una vez y tableritos quietos', p_dificultad),
+    ('Más reto: energía cada 3 min, tope 150 una vez y tableritos quietos', p_dificultad),
     ('Retos de la semana, concurso (ranking por nivel) y botones de la cafetería', p_retos),
     ('La ventana de Retos de la semana: cabe en todas las pantallas y movimiento reducido', p_semana),
     ('Regalo del día: casilleros en la playa, nada montado sobre nada y la caja de los días en total', p_regalo),
@@ -2795,6 +2819,7 @@ PRUEBAS = [
     ('La cafetería viva: imprevistos, estrellas y abrir ya un mueble', p_cafe_viva),
     ('La fábrica de eventos: calendario, los cuatro eventos y sus recuerdos', p_eventos),
     ('El modo historia: crear personaje, el principio, las misiones y volver a verlas', p_historia),
+    ('El nombre de la cafetería: el letrero, el telón y la historia', p_nombre),
     ('¡Ya casi!, «Tenerlo ya» con diamantes y qué hacer sin energía', p_ya_casi),
     ('Avisos bonitos: los premios vuelan, el cliente da las gracias y la nube no avisa al abrir', p_avisos),
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),

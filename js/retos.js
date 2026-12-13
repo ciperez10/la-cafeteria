@@ -17,7 +17,7 @@ function semanaActual() {
 function semanaOlvidada(W) {
   let pts = 0;
   SEMANA_RETOS.forEach((dia, d) => dia.forEach((x, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) pts += x[2]; }));
-  pagarOlvidados([...(pts ? [{ monedas: pts * 2 }] : []), ...SEMANA_PREMIOS.filter((p, k) => W.pts + pts >= p.pts && !W.cob.includes(k)).map(p => p.premio)], '¡Terminó la semana!', icono('copa'));
+  pagarOlvidados([...(pts ? [{ monedas: pts * SEMANA_MONEDAS }] : []), ...SEMANA_PREMIOS.filter((p, k) => W.pts + pts >= p.pts && !W.cob.includes(k)).map(p => p.premio)], '¡Terminó la semana!', icono('copa'));
 }
 // Qué día de la semana es (0 = lunes … 6 = domingo): hasta ahí están abiertos
 const diaSemana = () => 6 - Math.floor((periodo(7).fin - Date.now()) / 864e5);
@@ -128,7 +128,7 @@ function cobrarReto(k, el) {
   const W = semanaActual(), d = diaVisto, [, , pts] = SEMANA_RETOS[d][k];
   if (retoHecho(W, d, k) || !retoCumplido(W, d, k) || d > diaSemana()) return;
   const antesPts = W.pts; W.hechos.push(d * 10 + k); W.pts += pts;
-  const fila = el.closest('.sReto'), r = el.getBoundingClientRect(), mon = pts * 2; S.monedas += mon;
+  const fila = el.closest('.sReto'), r = el.getBoundingClientRect(), mon = pts * SEMANA_MONEDAS; S.monedas += mon;
   chispas(-1, r); recursoVuela('monedas', mon, fila.querySelector('.sIco').getBoundingClientRect());   // las monedas salen del platillo: así se ve caer el sello
   SON.une(); guardar(); pintarRetos();
   // v3.46 (video del original): la medalla vuela a los puntos y después el boleto baja al final. v3.59: antes, el sello cae y lo marca

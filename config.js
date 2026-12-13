@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.82 · 13 dic 2026';
+const VERSION = '3.83 · 13 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -105,9 +105,9 @@ const PEDIDOS_POR_NIVEL = [
 ];
 // Monedas que paga cada comida según su nivel. v3.78: la segunda parte sigue lo que cuesta hacerla (el doble por nivel); antes una de nivel 8 pagaba,
 // por cada energía, cuatro veces menos que una de nivel 4 y lo difícil no valía la pena
-const MONEDAS_COMIDA = l => 1.05 * Math.pow(l, 1.7) + .22 * Math.pow(2, l - 1);
-// Diamantes que paga cada comida: solo las de nivel 8 en adelante (v3.66; antes desde la 6). El reto y la prisa dan además los suyos
-const DIAMANTES_COMIDA = l => l >= 8 ? l - 7 : 0;   // v3.72: antes l - 6
+const MONEDAS_COMIDA = l => .5 * Math.pow(l, 1.7) + .105 * Math.pow(2, l - 1);   // v3.81: la mitad (antes 1,05 y 0,22)
+// Diamantes que paga cada comida: solo las de nivel 9 en adelante. El reto da además el suyo
+const DIAMANTES_COMIDA = l => l >= 9 ? l - 8 : 0;   // v3.81: antes desde la 8
 // Pedido especial: desde este nivel, 1 de cada 4 clientes pide algo más alto de lo normal y paga diamantes
 const ESPECIAL_DESDE = 6;
 // ---------- Dificultad: que no sea ni muy fácil ni imposible ----------
@@ -140,7 +140,7 @@ const RINDE_TOQUE = nv => nv < 18 ? 1 + nv * 0.07 : Math.min(3.2, 2.2 + (nv - 17
 // platos: qué pide en cada nivel, empezando por `desde` (después del último, vuelven a salir los 10 de más arriba). Suben y bajan a propósito: los de los
 // niveles redondos son los más grandes. paga: por cada energía que cuesta; xp: qué parte del nivel da
 const ENCARGO = {
-  desde: 16, paga: { monedas: 2.3, diamantes: 1 / 70, minimo: 2 }, xp: .2, gotas: 40, resenas: 3,
+  desde: 16, paga: { monedas: 1.1, diamantes: 1 / 120, minimo: 1 }, xp: .2, gotas: 40, resenas: 3,
   platos: ['pan_8', 'mariscos_8', 'cafe_9', 'concha_9', 'pan_10',
     'flotador_9', 'cafe_8 mariscos_8', 'cafe_10', 'mariscos_9', 'concha_10', 'pan_9 flotador_8', 'flotador_10', 'concha_8 cafe_9', 'mariscos_10', 'pan_11',
     'mariscos_9 cafe_8', 'concha_10 pan_8', 'cafe_11', 'flotador_9 pan_9', 'concha_11', 'cafe_10 mariscos_8', 'flotador_11', 'pan_10 concha_9', 'mariscos_10 cafe_9', 'pan_12',
@@ -170,7 +170,7 @@ const TURBO_DESDE = 10, TURBO4_DESDE = 13, TURBOS = [1, 2, 4];
 const INVENTARIO_DESDE = 2, INV_GRATIS = 5, INV_MAX = 32;
 const INV_PRECIOS = [25, 28, 33, 40, 50, 65, 83, 113, 153, 210, 290, 403, 563, 790, 1108, 1563, 2200, 3105, 4385, 6175, 8755, 12375, 17495, 24735, 34975, 34975, 34975];
 // Hora feliz (se gana con el cofre de las metas del día y el 7.º día de la racha): cada pedido servido da energía extra
-const FELIZ_MINUTOS = 20, FELIZ_ENERGIA = 1;   // por cada cosa del pedido (v3.42: antes 5; hasta v3.65, 2)
+const FELIZ_MINUTOS = 10, FELIZ_ENERGIA = 1;   // por cada cosa del pedido (v3.42: antes 5; hasta v3.65, 2). v3.81: 10 minutos, antes 20
 // Ronda de reseñas 😊 (desde RESENA_DESDE): algunos pedidos traen reseñas (la carita morada en sus premios). Se llenan en el botón de la carita.
 // Al llenar la ronda se cobra cuando quieras: trae cosas de lo que piden los clientes en ese momento (llegan a la caja de regalos).
 // Cada ronda pide 1 reseña más (de 6 a 12) y trae 1 cosa más (de 7 a 12). Cada 3.ª ronda es súper: si se llena a tiempo, trae 60 % más.
@@ -180,36 +180,36 @@ const RESENA_META = r => Math.min(12, 6 + r);
 const RESENA_PREMIO = r => Math.min(12, 7 + r);
 const RESENA_SUPER = { cada: 3, minutos: 120, extra: 1.6 };
 // Cliente con prisa ⏰ (desde PRISA_DESDE): a veces llega uno con reloj (uno a la vez). Paga más y trae 2 reseñas; si se acaba el tiempo, se va.
-const PRISA_DESDE = 11, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { monedas: 1.5, diamantes: 1, resenas: 2 };
+const PRISA_DESDE = 11, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { monedas: 1.5, diamantes: 0, resenas: 2 };
 // Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar. Una sola serie (los flotadores) en 4 fases:
 // cada fase pide un flotador más alto (llave); lo que sobra pasa a la reserva 🎒 de la fase siguiente.
 const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, MINI_COMPRA = { gotas: 10, diamantes: 3 };
 const MINI_SERIE = 'flotador';
 // Multiplicador del generador: ×N gasta N gotas y saca de una vez la pieza que valen (×8 = una de nivel 4)
 const MINI_MULTI = [1, 2, 4, 8];
-// Gotas que trae cada pedido: 1 por cada 9 de energía que cuesta armarlo (se ven en la tarjeta del cliente). v3.78: antes eran 1, 2 o 3 según el tipo
+// Gotas que trae cada pedido: 1 por cada 8 de energía que cuesta armarlo (se ven en la tarjeta del cliente). v3.78: antes eran 1, 2 o 3 según el tipo
 // y, como en los niveles altos se sirven menos pedidos, desde el 20 Tesoros no se podía terminar en sus 3 días. También son los puntos de los eventos de servir
-const GOTAS_PEDIDO = e => Math.max(1, Math.round(e / 9));
+const GOTAS_PEDIDO = e => Math.max(1, Math.round(e / 8));
 // Cada fase: llave = nivel del flotador que la abre; en la arena salen sus cosas propias (extra); atrapadas = niveles de las piezas medio enterradas
 const MINI_FASES = [
-  { llave: 4, gen: 'acuatico_4', extra: [],                                   atrapadas: [1, 2, 2],    premio: { energia: 6, monedas: 30 } },
-  { llave: 5, gen: 'acuatico_5', extra: ['moneda_1', 'moneda_1', 'moneda_2'], atrapadas: [2, 3, 3],    premio: { diamantes: 1, gotas: 10, id: 'cofre_sencillo' } },
-  { llave: 6, gen: 'acuatico_6', extra: ['energia_1', 'moneda_2', 'cofre_1'], atrapadas: [3, 3, 4],    premio: { energia: 10, diamantes: 1 } },
-  { llave: 8, gen: 'acuatico_7', extra: ['diamante_1', 'moneda_3', 'gema_arcoiris'], atrapadas: [4, 5, 5, 6], premio: { id: 'cofre_lazo', diamantes: 2, feliz: true } },
+  { llave: 4, gen: 'acuatico_4', extra: [],                                   atrapadas: [1, 2, 2],    premio: { energia: 4, monedas: 15 } },
+  { llave: 5, gen: 'acuatico_5', extra: ['moneda_1', 'moneda_1', 'moneda_2'], atrapadas: [2, 3, 3],    premio: { monedas: 20, gotas: 10, id: 'cofre_sencillo' } },
+  { llave: 6, gen: 'acuatico_6', extra: ['energia_1', 'moneda_2', 'cofre_1'], atrapadas: [3, 3, 4],    premio: { energia: 6, monedas: 20 } },
+  { llave: 8, gen: 'acuatico_7', extra: ['diamante_1', 'moneda_3', 'gema_arcoiris'], atrapadas: [4, 5, 5, 6], premio: { id: 'cofre_lazo', diamantes: 1, feliz: true } },
 ];
 // Segunda colección: las conchas. Al unir un flotador de nivel 3 o más, a veces sale una concha; se unen hasta la Concha con perla.
 // MINI_CONCHAS = qué concha es cada paso (de las 12 de la cadena se usan 6)
-const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { diamantes: 2, id: 'cofre_dorado' };
+const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { diamantes: 1, id: 'cofre_dorado' };
 // Libro: cada cosa nueva que descubres se cobra una vez
-const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 10 * k } : { energia: Math.ceil(k / 4) };
+const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 5 * k } : { monedas: 2 * k };
 // Pase de temporada: dura PASE_DIAS; cada tanta experiencia (PASE_COSTO según el nivel con que empieza la temporada) abre el premio siguiente.
 // v3.66: antes eran 25 siempre y en el nivel 17 se llenaba en 3 días; ahora dura casi toda la temporada. Una empezada antes sigue con 25 (PASE_ANTES)
-const PASE_DIAS = 14, PASE_COSTO = nv => Math.min(85, 30 + 5 * nv), PASE_ANTES = 25;
+const PASE_DIAS = 14, PASE_COSTO = nv => Math.min(80, 30 + 5 * nv), PASE_ANTES = 25;
 const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
-  if (n === 30) return { id: 'cofre_girasol', diamantes: 8, feliz: true };
-  if (n % 10 === 0) return { id: 'cofre_dorado', diamantes: 3, feliz: true };
-  if (n % 5 === 0) return { id: n < 15 ? 'cofre_sencillo' : 'cofre_lazo', diamantes: 1 };
-  return [{ energia: 4 + Math.ceil(n / 4) }, { monedas: 20 + n * 3 }, { gotas: 5 + Math.floor(n / 4) * 2 }, { diamantes: 1 }][(n - 1) % 4];
+  if (n === 30) return { id: 'cofre_girasol', diamantes: 4, feliz: true };
+  if (n % 10 === 0) return { id: 'cofre_dorado', diamantes: 1, feliz: true };
+  if (n % 5 === 0) return { id: n < 25 ? 'cofre_sencillo' : 'cofre_lazo' };
+  return [{ energia: 2 + Math.ceil(n / 6) }, { monedas: 10 + n * 2 }, { gotas: 5 + Math.floor(n / 4) * 2 }, { diamantes: 1 }][(n - 1) % 4];
 });
 // Pase VIP (v3.54, pedido del dueño: «ir preparando todo para cuando tenga cosas de paga»): la segunda columna del pase, un premio
 // más grande en cada escalón. Todavía no se puede comprar (se ve con candado y «Desbloquear» avisa que llega pronto); cuando haya
@@ -223,22 +223,22 @@ const PASE_VIP = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
 // Metas del día: cada día salen 5 (servir y unir siempre, las otras 3 al azar); crecen con el nivel.
 // Cada meta cumplida se paga sola (v3.60: baja un letrerito y el premio vuela a su contador); con las 5 llegan el cofre y la hora feliz
 const METAS = {
-  servir:  { txt: n => `Sirve ${n} pedidos`,              pic: ['cafe_8', '☕'],          meta: nv => Math.min(18, 4 + Math.floor(nv / 2)),           premio: { energia: 2 } },
-  unir:    { txt: n => `Haz ${n} uniones`,                pic: ['boton_batidor', '🥄'],   meta: nv => Math.min(150, 20 + nv * 5),                     premio: { monedas: 20 } },
+  servir:  { txt: n => `Sirve ${n} pedidos`,              pic: ['cafe_8', '☕'],          meta: nv => Math.min(18, 4 + Math.floor(nv / 2)),           premio: { monedas: 15 } },
+  unir:    { txt: n => `Haz ${n} uniones`,                pic: ['boton_batidor', '🥄'],   meta: nv => Math.min(150, 20 + nv * 5),                     premio: { monedas: 10 } },
   generar: { txt: n => `Genera ${n} cosas`,           pic: ['espresso_9', '☕'],       meta: nv => Math.min(200, 30 + nv * 5),                     premio: { energia: 2 } },
-  monedas: { txt: n => `Gana ${n} monedas en pedidos`, pic: ['icono_moneda', '🪙'],    meta: nv => Math.min(950, Math.round((30 + nv * 25) / 10) * 10), premio: { diamantes: 1 } },
+  monedas: { txt: n => `Gana ${n} monedas en pedidos`, pic: ['icono_moneda', '🪙'],    meta: nv => Math.min(460, Math.round((20 + nv * 12) / 10) * 10), premio: { diamantes: 1 } },
   caritas: { txt: n => `Gana ${n} de experiencia`,        pic: 'xp',    meta: nv => Math.min(220, 12 + nv * 6),                     premio: { energia: 2 } },
-  cofres:  { txt: n => `Abre ${n} cofres`,                pic: ['cofre_sencillo', '🧰'],  meta: () => 2,                                              premio: { monedas: 20 } },
+  cofres:  { txt: n => `Abre ${n} cofres`,                pic: ['cofre_sencillo', '🧰'],  meta: () => 2,                                              premio: { monedas: 10 } },
 };
 const METAS_FIJAS = ['servir', 'unir'];
 const COFRE_METAS = { id: 'cofre_dorado', feliz: true };
 // Regalo por entrar cada día seguido (después del 7.º vuelve a empezar; si falta un día, vuelve al 1.º)
-const RACHA = [{ energia: 6 }, { monedas: 40 }, { id: 'caja_elige' }, { diamantes: 1 }, { id: 'regalo_2' }, { energia: 12 }, { id: 'cofre_girasol', diamantes: 2, feliz: true }];
+const RACHA = [{ energia: 4 }, { monedas: 20 }, { id: 'caja_elige' }, { diamantes: 1 }, { id: 'regalo_1' }, { energia: 8 }, { id: 'cofre_lazo', diamantes: 1, feliz: true }];
 // Cajas por los días que ha entrado en total, aunque falte alguno (v3.60; S.logros.dias). Después de la última vuelve a empezar.
 // pic: el dibujo de la caja; cada una trae una sola cosa (al abrirse ocupa el sitio de la caja)
 const DIAS_TOTAL = [
   { dia: 7,  pic: 'regalo_1',     premio: { id: 'caja_elige' } },
-  { dia: 15, pic: 'regalo_2',     premio: { diamantes: 6 } },
+  { dia: 15, pic: 'regalo_2',     premio: { diamantes: 3 } },
   { dia: 22, pic: 'regalo_3',     premio: { id: 'gema_arcoiris' } },
   { dia: 30, pic: 'cofre_dorado', premio: { id: 'cofre_girasol' } },
 ];
@@ -273,15 +273,15 @@ const ESPECIALES = {
   diamante_2: { nombre: 'Par de diamantes',    emo: '💎', diamantes: 2, une: 'diamante_3' },
   diamante_3: { nombre: 'Puñado de diamantes', emo: '💎', diamantes: 5 },
   // Cofres que sueltan sus cosas toque a toque, sin gastar energía, hasta vaciarse (suelta.usos = cuántas cosas trae)
-  cofre_lazo:     { nombre: 'Cofre de lazo', emo: '🎀', suelta: { usos: 7, tabla: [{ id: 'diamante_1', p: 25 }, { id: 'diamante_2', p: 10 }, { id: 'energia_1', p: 42 }, { id: 'energia_2', p: 11 }, { id: 'moneda_2', p: 12 }] } },
+  cofre_lazo:     { nombre: 'Cofre de lazo', emo: '🎀', suelta: { usos: 7, tabla: [{ id: 'diamante_1', p: 22 }, { id: 'diamante_2', p: 8 }, { id: 'energia_1', p: 32 }, { id: 'energia_2', p: 6 }, { id: 'moneda_2', p: 32 }] } },
   regalo_1:       { nombre: 'Cofre regalo', emo: '🎁', une: 'regalo_2', suelta: { usos: 4, tabla: [{ id: 'energia_1', p: 50 }, { id: 'moneda_1', p: 50 }] } },
   regalo_2:       { nombre: 'Cofre regalo', emo: '🎁', une: 'regalo_3', suelta: { usos: 8, tabla: [{ id: 'energia_1', p: 25 }, { id: 'energia_2', p: 12 }, { id: 'moneda_1', p: 28 }, { id: 'moneda_2', p: 20 }, { id: 'diamante_1', p: 10 }, { id: 'diamante_2', p: 5 }] } },
   regalo_3:       { nombre: 'Cofre regalo', emo: '🎁', suelta: { usos: 15, tabla: [{ id: 'energia_1', p: 20.3 }, { id: 'energia_2', p: 20 }, { id: 'energia_3', p: 6.6 }, { id: 'moneda_1', p: 20 }, { id: 'moneda_2', p: 13.3 }, { id: 'moneda_3', p: 6.6 }, { id: 'diamante_2', p: 6.6 }, { id: 'diamante_3', p: 6.6 }] } },
-  cofre_girasol:  { nombre: 'Cofre girasol', emo: '🌻', suelta: { usos: 10, tabla: [{ id: 'diamante_1', p: 20 }, { id: 'diamante_2', p: 11 }, { id: 'diamante_3', p: 2 }, { id: 'energia_1', p: 40 }, { id: 'energia_2', p: 14 }, { id: 'moneda_3', p: 13 }] } },
-  cofre_sencillo: { nombre: 'Cofre sencillo', emo: '🧰', suelta: { usos: 3, tabla: [{ id: 'moneda_1', p: 37.5 }, { id: 'moneda_2', p: 12.5 }, { id: 'energia_1', p: 37.5 }, { id: 'energia_2', p: 12.5 }] } },
+  cofre_girasol:  { nombre: 'Cofre girasol', emo: '🌻', suelta: { usos: 10, tabla: [{ id: 'diamante_1', p: 20 }, { id: 'diamante_2', p: 9 }, { id: 'diamante_3', p: 1 }, { id: 'energia_1', p: 34 }, { id: 'energia_2', p: 9 }, { id: 'moneda_3', p: 27 }] } },
+  cofre_sencillo: { nombre: 'Cofre sencillo', emo: '🧰', suelta: { usos: 3, tabla: [{ id: 'moneda_1', p: 52 }, { id: 'moneda_2', p: 20 }, { id: 'energia_1', p: 24 }, { id: 'energia_2', p: 4 }] } },
   cofre_energia:  { nombre: 'Cofre de energía', emo: '⚡', suelta: { usos: 5, tabla: [{ id: 'energia_1', p: 40 }, { id: 'energia_2', p: 30 }, { id: 'energia_3', p: 20 }, { id: 'energia_4', p: 10 }] } },
   // Cofre dorado: al tocarlo muestra lo que trae; al abrirlo da energía, monedas y diamantes de una vez
-  cofre_dorado: { nombre: 'Cofre dorado', emo: '🧰', trae: { energia: 6, monedas: 30, diamantes: 2 } },
+  cofre_dorado: { nombre: 'Cofre dorado', emo: '🧰', trae: { energia: 4, monedas: 15, diamantes: 1 } },
 };
 // Los 3 premios de la Caja tú eliges: lo más alto que pidan los clientes (hasta el nivel `tope`), un objeto de otra cadena de nivel `niveles`
 // [desde, hasta] y una de las `ayudas`
@@ -450,31 +450,31 @@ const LOGROS = [
   { cuenta: 'muebles', texto: 'Pon {n} mueble en tu cafetería|Pon {n} muebles en tu cafetería', metas: [1, 5, 15, 30, 60, 100] },
   { cuenta: 'tareas', texto: 'Termina {n} tarea de la cafetería|Termina {n} tareas de la cafetería', metas: [1, 3, 6, 10, 15, 20, 30] },
 ];
-const LOGRO_DIAMANTES = [2, 3, 4, 5, 6, 8, 10, 12];   // por el 1.º, 2.º, 3.º… logro de cada fila (el último se repite)
+const LOGRO_DIAMANTES = [1, 1, 2, 2, 3, 4, 5, 6];   // por el 1.º, 2.º, 3.º… logro de cada fila (el último se repite)
 // Caja de la cafetería (v2.71): la cafetería junta monedas sola, aunque no estés jugando, hasta llenarse en `horas`.
 // Le caben base + porAsiento por cada asiento 🪑 (más asientos, más monedas). Se cobran tocando la burbuja que sale sobre Majo
-const CAJA_CAFE = { base: 10, porAsiento: 3, horas: 6 };   // v3.72: antes 4
+const CAJA_CAFE = { base: 10, porAsiento: 2, horas: 6 };   // v3.81: antes 3
 // ---------- La cafetería viva (v3.68, js/vivo.js; pedido del dueño: «que sea más divertido la tienda, no solo atiende cliente») ----------
 // Baño: un cuarto cerrado de hasta `max` casillas con inodoro, lavamanos y una puerta. Los clientes lo usan (uno cada `cada` segundos, se demora `dura`)
 // y cada `horas` se ensucia: se limpia frotando con el dedo y da `premio` y `resenas`. Sucio no quita nada, solo deja de dar.
 // ayuda: alguien lo limpia por ti esos días (el premio se cobra igual, con un toque)
-const BANO = { max: 12, horas: 6, premio: { monedas: 20 }, resenas: 1, cada: 70, dura: 16, ayuda: { dias: 3, diamantes: 5 } };
+const BANO = { max: 12, horas: 6, premio: { monedas: 10 }, resenas: 1, cada: 70, dura: 16, ayuda: { dias: 3, diamantes: 5 } };
 // Imprevistos: cosas chiquitas que pasan en la cafetería, una a la vez, cada `horas` (al azar entre las dos) desde que se atendió la anterior.
 // No gastan energía ni se vencen. Salen desde el nivel `desde` y con `asientos` puestos
 const SUCESOS = { desde: 4, asientos: 2, horas: [2, 4], tipos: {
-  derrame: { dice: '¡Se derramó un cafecito!', premio: { monedas: 15 } },       // se seca con el trapeador (3 toques)
+  derrame: { dice: '¡Se derramó un cafecito!', premio: { monedas: 8 } },        // se seca con el trapeador (3 toques)
   camioneta: { dice: '¡Llegó la camioneta!', premio: {} },                      // trae una comida de las que piden los clientes (a la caja de regalos)
-  foto: { dice: '¡Una foto!', premio: { monedas: 10 }, resenas: 1 },            // un cliente quiere una foto
-  bolso: { dice: 'Alguien olvidó su bolso', premio: { monedas: 25 } },          // hay que adivinar de quién es por lo que pidió
+  foto: { dice: '¡Una foto!', premio: { monedas: 5 }, resenas: 1 },             // un cliente quiere una foto
+  bolso: { dice: 'Alguien olvidó su bolso', premio: { monedas: 12 } },          // hay que adivinar de quién es por lo que pidió
 } };
 // Estrellas de la cafetería: lo que pide cada una (como las tareas: lo que hay ahora), sus diamantes (una sola vez) y `caja`: cada estrella hace
 // que la caja guarde ese pedazo más. Las ganadas no se pierden. Se ven en el letrero de la entrada; tocarlo abre su ventana
 const ESTRELLAS = { desde: 4, caja: .1, niveles: [
-  { pide: { asientos: 4, encanto: 10, luces: 1 }, diamantes: 5 },
-  { pide: { banos: 1, asientos: 6, plantas: 3 }, diamantes: 8 },
-  { pide: { limpiezas: 5, asientos: 10, encanto: 35 }, diamantes: 12 },
-  { pide: { sucesos: 12, terrenos: 3, encanto: 60 }, diamantes: 18 },
-  { pide: { banos: 2, asientos: 20, encanto: 100 }, diamantes: 30 },
+  { pide: { asientos: 4, encanto: 10, luces: 1 }, diamantes: 3 },
+  { pide: { banos: 1, asientos: 6, plantas: 3 }, diamantes: 4 },
+  { pide: { limpiezas: 5, asientos: 10, encanto: 35 }, diamantes: 6 },
+  { pide: { sucesos: 12, terrenos: 3, encanto: 60 }, diamantes: 9 },
+  { pide: { banos: 2, asientos: 20, encanto: 100 }, diamantes: 15 },
 ] };
 // Abrir ya un mueble que pide más nivel: diamantes según cuántos niveles faltan (se abre para siempre)
 const ABRIR_YA = niveles => Math.min(30, 3 + 2 * niveles);
@@ -505,9 +505,9 @@ const MASCOTA = {
   beber: 35, cepillo: { frote: 900, sube: 35, tope: 80 },
   pelota: { energia: 8, higiene: 6 }, paseo: { energia: 5, higiene: 8 }, cansada: 10,   // con menos de `cansada` de energía no juega: pide dormir
   regalo: { horas: 4, premios: [                // con la felicidad al tope deja uno (cada 4 h como mucho); sale uno al azar
-    { p: 40, premio: { monedas: 25 } }, { p: 30, premio: { energia: 4 } }, { p: 20, premio: { monedas: 50 } }, { p: 10, premio: { diamantes: 1 } }] },
-  racha: { diaria: { monedas: 10 },             // cada día cuidado; y en los días de la lista, un premio más grande
-    metas: { 3: { diamantes: 2 }, 7: { diamantes: 4, energia: 6 }, 14: { diamantes: 8, monedas: 120 }, 30: { diamantes: 16, monedas: 300 } } },
+    { p: 45, premio: { monedas: 12 } }, { p: 25, premio: { energia: 3 } }, { p: 22, premio: { monedas: 25 } }, { p: 8, premio: { diamantes: 1 } }] },
+  racha: { diaria: { monedas: 5 },              // cada día cuidado; y en los días de la lista, un premio más grande
+    metas: { 3: { diamantes: 1 }, 7: { diamantes: 2, energia: 4 }, 14: { diamantes: 4, monedas: 60 }, 30: { diamantes: 8, monedas: 150 } } },
   noche: [23, 6],                               // de 23:00 a 6:00 duerme (no se le hacen mimos ni se baña)
   juguete: { sube: 12, horas: 1 },              // jugar con un juguete sube la felicidad (cada juguete una vez por hora)
   tienda: {                                     // id: [nombre, emoji mientras no esté el dibujo, precio en monedas]; dibujos: la ropa, la suya animada (js/nani.js); lo demás, perro_juguete_<id> y perro_<id>
@@ -595,14 +595,14 @@ for (const [id, m] of Object.entries(MUEBLES)) {
   m.precio = Math.round(m.precio * (NIVEL_MUEBLE[id] ? 3 + (NIVEL_MUEBLE[id] - 16) / 6 : m.precio <= 35 || id === 'mostrador' || id === 'cafetera' ? 1 : 2.5) / 5) * 5 || m.precio;
 }
 // Retos de la semana (v3.45, idea del juego original; diseño propio, js/retos.js): cada día de la semana (lunes = día 1) abre 5 retos.
-// Cada reto: [qué se cuenta, cuánto, puntos]. Lo que se cuenta es de toda la semana. Cada reto da sus puntos y el doble en monedas.
+// Cada reto: [qué se cuenta, cuánto, puntos]. Lo que se cuenta es de toda la semana. Cada reto da sus puntos y otras tantas monedas (SEMANA_MONEDAS).
 // Qué se cuenta: 'dias' (días que entras), 'servir', 'unir', 'generar', 'monedas', 'caritas' (experiencia), 'cofres', 'resenas', 'tareas',
 // 'sobres' (sobres del álbum abiertos) y 'cromos' (cromos sacados, repetidos también)
 // v3.66: lo de jugar pide más según el nivel con que empezó la semana (S.semana.nv), para que la semana dure la semana: por cuánto se multiplica cada cosa.
-// Mientras más nivel, menos pedidos se sirven al día (cuestan más), por eso baja (v3.78: desde el 26 pide menos que la tabla)
-const SEMANA_CRECE = (t, nv) => t === 'unir' || t === 'generar' ? nv < 6 ? 1 : 3 : t === 'servir' || t === 'resenas' ? nv < 6 ? 1 : nv < 16 ? 1.4 : nv < 26 ? 1 : nv < 36 ? .8 : .6
-  : t === 'caritas' ? Math.max(1, Math.min(5, nv / 4)) : t === 'monedas' ? Math.max(1, Math.min(3.2, nv / 6)) : 1;   // (monedas, v3.72: los pedidos pagan menos)
-const SEMANA_DESDE = 3;
+// Mientras más nivel, menos pedidos se sirven al día (cuestan más), por eso baja (desde el 20 pide menos que la tabla)
+const SEMANA_CRECE = (t, nv) => t === 'unir' || t === 'generar' ? nv < 6 ? 1 : 3 : t === 'servir' || t === 'resenas' ? nv < 6 ? 1 : nv < 16 ? 1.4 : nv < 20 ? 1 : nv < 36 ? .8 : .6
+  : t === 'caritas' ? Math.max(1, Math.min(5, nv / 4)) : t === 'monedas' ? Math.max(1, Math.min(1.5, nv / 12)) : 1;   // (monedas, v3.81: los pedidos pagan la mitad)
+const SEMANA_DESDE = 3, SEMANA_MONEDAS = 1;   // monedas por cada punto de un reto (v3.81: antes 2)
 const SEMANA_RETOS = [
   [['dias', 1, 10], ['servir', 8, 10], ['unir', 30, 10], ['generar', 50, 10], ['monedas', 200, 15]],
   [['dias', 2, 10], ['servir', 20, 15], ['caritas', 60, 15], ['cofres', 2, 10], ['resenas', 6, 15]],
@@ -618,8 +618,8 @@ const SEMANA_TXT = { dias: n => n === 1 ? 'Entra al juego' : `Entra ${n} días`,
   sobres: n => n === 1 ? 'Abre 1 sobre' : `Abre ${n} sobres`, cromos: n => `Saca ${n} cromos` };
 // La barra de premios de la semana: con tantos puntos, este premio (el último es el grande)
 const SEMANA_PREMIOS = [
-  { pts: 40, premio: { energia: 6 } }, { pts: 100, premio: { monedas: 60, sobre: 1 } }, { pts: 180, premio: { id: 'cofre_1', energia: 6 } },
-  { pts: 280, premio: { diamantes: 2, sobre: 1 } }, { pts: 380, premio: { id: 'tijeras', energia: 10 } }, { pts: 500, premio: { id: 'cofre_dorado', diamantes: 5, feliz: true } },
+  { pts: 40, premio: { energia: 4 } }, { pts: 100, premio: { monedas: 30, sobre: 1 } }, { pts: 180, premio: { id: 'cofre_1', energia: 4 } },
+  { pts: 280, premio: { diamantes: 1, sobre: 1 } }, { pts: 380, premio: { id: 'tijeras', energia: 6 } }, { pts: 500, premio: { id: 'cofre_dorado', diamantes: 3, feliz: true } },
 ];
 // Lo que dice Christian en la ventana cuando no hay nada para cobrar (si hay, avisa cuántos)
 const SEMANA_DICE = '¡Cada día te traigo retos nuevos!';
@@ -675,12 +675,12 @@ const EVENTO = {
   desde: 5, huecos: { media: [2, 5], finde: [5, 7] },   // días de la semana: lunes = 0
   entrega: {
     rondas: [['facil', 'facil', 'normal'], ['facil', 'normal', 'normal'], ['normal', 'normal', 'normal'], ['normal', 'normal', 'reto']],
-    premios: [{ monedas: 40 }, { sobre: 1 }, { diamantes: 1 }, { diamantes: 2 }],   // uno por ronda; con el último va el recuerdo
+    premios: [{ monedas: 20 }, { sobre: 1 }, { monedas: 30 }, { diamantes: 2 }],   // uno por ronda; con el último va el recuerdo
   },
   carrera: {
     pasos: [.08, .2, .36, .55, .76, 1],   // en qué parte de la meta está cada premio
     meta: { servir: nv => nv < 30 ? 60 : 50, unir: nv => nv < 10 ? 200 : 300 },   // se fija al empezar el evento (v3.78: servir da puntos según el esfuerzo, GOTAS_PEDIDO)
-    premios: [{ monedas: 30 }, { sobre: 1 }, { diamantes: 1 }, { monedas: 60 }, { sobre: 1 }, { diamantes: 2 }],
+    premios: [{ monedas: 15 }, { sobre: 1 }, { monedas: 20 }, { monedas: 30 }, { sobre: 1 }, { diamantes: 2 }],
   },
   lista: [
     { id: 'guagua', hueco: 'media', molde: 'entrega', nombre: '¡Llegó la guagua!', dice: 'Prepárales la merienda a los viajeros', gracias: '¡Todos comieron rico!', entra: 'rodando',
@@ -700,23 +700,23 @@ const EVENTO = {
   ],
 };
 const ALBUM = {
-  desde: 3, porSobre: 3, porNivel: 1, repetida: 10,
+  desde: 3, porSobre: 3, porNivel: 1, repetida: 5,
   suerte: [42, 30, 17, 8, 3],
   grupos: [
     // Antes eran los vecinos que salieron en v3.63: los id siguen siendo los suyos para que nadie pierda los cromos (ni el premio) que ya tenía
-    { id: 'vecinos', nombre: 'Picnic en la playa', premio: { diamantes: 15, energia: 20 }, cromos: [
+    { id: 'vecinos', nombre: 'Picnic en la playa', premio: { diamantes: 8, energia: 12 }, cromos: [
       { id: 'c_mariela', obj: 'papas_3', est: 1 }, { id: 'c_nico', obj: 'tefrio_4', est: 1 }, { id: 'c_nina', obj: 'pan_7', est: 1 },
       { id: 'c_dona_ines', obj: 'papas_6', nombre: 'Papas rústicas', est: 2 }, { id: 'c_capitan', obj: 'naranja_4', est: 2 }, { id: 'c_yaneth', obj: 'cafe_11', est: 2 },
       { id: 'c_fiorella', obj: 'pan_14', nombre: 'Hamburguesa', est: 3 }, { id: 'c_laura', obj: 'papas_7', nombre: 'Cubeta de papas', est: 4 }, { id: 'c_sasha', obj: 'pan_15', nombre: 'Gran combo', est: 5 } ] },
-    { id: 'dulces', nombre: 'Cafecitos y dulces', premio: { diamantes: 15, id: 'cofre_sencillo' }, cromos: [
+    { id: 'dulces', nombre: 'Cafecitos y dulces', premio: { diamantes: 8, id: 'cofre_sencillo' }, cromos: [
       { id: 'c_cafe_2', obj: 'cafe_2', est: 1 }, { id: 'c_pan_4', obj: 'pan_4', est: 1 }, { id: 'c_tefrio_2', obj: 'tefrio_2', est: 1 },
       { id: 'c_naranja_3', obj: 'naranja_3', est: 2 }, { id: 'c_cafe_7', obj: 'cafe_7', est: 2 }, { id: 'c_pan_12', obj: 'pan_12', est: 3 },
       { id: 'c_tefrio_7', obj: 'tefrio_7', est: 3 }, { id: 'c_naranja_7', obj: 'naranja_7', est: 4 }, { id: 'c_cafe_14', obj: 'cafe_14', est: 5 } ] },
-    { id: 'mar', nombre: 'Tesoros del mar', premio: { diamantes: 20, id: 'cofre_dorado' }, cromos: [
+    { id: 'mar', nombre: 'Tesoros del mar', premio: { diamantes: 10, id: 'cofre_dorado' }, cromos: [
       { id: 'c_concha_1', obj: 'concha_1', est: 1 }, { id: 'c_flotador_1', obj: 'flotador_1', est: 1 }, { id: 'c_buceo_1', obj: 'buceo_1', est: 1 },
       { id: 'c_mariscos_3', obj: 'mariscos_3', est: 2 }, { id: 'c_flotador_6', obj: 'flotador_6', est: 2 }, { id: 'c_buceo_5', obj: 'buceo_5', est: 3 },
       { id: 'c_mariscos_10', obj: 'mariscos_10', est: 4 }, { id: 'c_flotador_10', obj: 'flotador_10', est: 4 }, { id: 'c_concha_12', obj: 'concha_12', est: 5 } ] },
-    { id: 'familia', nombre: 'La familia', premio: { diamantes: 30, energia: 30, feliz: true }, cromos: [
+    { id: 'familia', nombre: 'La familia', premio: { diamantes: 15, energia: 15, feliz: true }, cromos: [
       { id: 'c_majo', quien: 'jugadora', nombre: 'Majo', est: 4 }, { id: 'c_christian', quien: 'christian', est: 4 }, { id: 'c_mary', quien: 'mary', est: 4 },
       { id: 'c_gabriella', quien: 'mayer', est: 3 }, { id: 'c_odilio', quien: 'odilio', est: 3 }, { id: 'c_heriberto', quien: 'heriberto', est: 3 },
       { id: 'c_valeria', quien: 'laura', nombre: 'Laura', est: 3 }, { id: 'c_fiore', quien: 'fiorella', est: 3 }, { id: 'c_yane', quien: 'yaneth', est: 3 },
@@ -743,34 +743,34 @@ const TAREAS = [
   { quien: 'christian', dice: '¡Sin cafetera no hay cafecito! Ponla en el mostrador.', que: 'Una cafetera', pide: { cafetera: 1 }, cuesta: 60, xp: 10, premios: ['energia_2'], abre: ['florero', 'puesta'] },
   { quien: 'mayer',     dice: 'La gente quiere sentarse: 2 mesas con sus sillas.', que: '2 mesas con sillas', pide: { mesas: 2, asientos: 2 }, cuesta: 90, xp: 12, premios: ['cofre_1', 'caja_sorpresa'], abre: ['mesa_cuadrada', 'silla_cuero'] },
   { quien: 'laura',     dice: 'Un rincón verde: pon 2 plantas, las que más te gusten.', que: '2 plantas', pide: { plantas: 2 }, cuesta: 50, xp: 15, premios: ['cofre_2'], abre: ['lampara', 'monstera'] },
-  { quien: 'christian', dice: '¡Esas paredes están muy simples! Píntalas de colores.', que: 'Pintar 8 m de pared', pide: { pintada: 8 }, cuesta: 30, xp: 18, premios: ['energia_3'], abre: ['estante', 'columna'] },
+  { quien: 'christian', dice: '¡Esas paredes están muy simples! Píntalas de colores.', que: 'Pintar 8 m de pared', pide: { pintada: 8 }, cuesta: 30, xp: 18, premios: ['energia_2'], abre: ['estante', 'columna'] },
   { quien: 'odilio',    dice: 'Cada día viene más gente: hacen falta 4 asientos.', que: '4 asientos', pide: { asientos: 4 }, cuesta: 100, xp: 22, premios: ['cofre_2', 'moneda_3'], abre: ['sofa', 'banqueta'] },
   { quien: 'yaneth',    dice: '¡Que haya más luz! Pon 2 luces, las que tú quieras.', que: '2 luces', pide: { luces: 2 }, cuesta: 90, xp: 26, premios: ['cofre_3'], abre: ['alfombra'] },
-  { quien: 'sasha',     dice: 'Que se sienta acogedor: llega a 15 de encanto ✨.', que: '15 de encanto', pide: { encanto: 15 }, cuesta: 300, xp: 30, premios: ['cofre_3', 'energia_3'], abre: ['palma', 'estante_botellas'] },
+  { quien: 'sasha',     dice: 'Que se sienta acogedor: llega a 15 de encanto ✨.', que: '15 de encanto', pide: { encanto: 15 }, cuesta: 300, xp: 30, premios: ['cofre_3', 'energia_2'], abre: ['palma', 'estante_botellas'] },
   { quien: 'mayer',     dice: '¡Ya no cabemos! Compra el terreno de al lado.', que: 'Comprar un terreno', pide: { terrenos: 2 }, cuesta: 800, xp: 32, premios: ['cofre_2', 'caja_sorpresa'] },
-  { quien: 'fiorella',  dice: 'Con más espacio, haz el salón más grande.', que: '40 m² de piso', pide: { piso: 40 }, cuesta: 150, xp: 34, premios: ['energia_3'] },
+  { quien: 'fiorella',  dice: 'Con más espacio, haz el salón más grande.', que: '40 m² de piso', pide: { piso: 40 }, cuesta: 150, xp: 34, premios: ['energia_2'] },
   { quien: 'odilio',    dice: 'Más ventanas, para que entre la brisa del mar.', que: '5 ventanas', pide: { ventanas: 5 }, cuesta: 80, xp: 36, premios: ['cofre_3'] },
   { quien: 'heriberto', dice: 'Que quepan todos: llega a 8 asientos.', que: '8 asientos', pide: { asientos: 8 }, cuesta: 400, xp: 38, premios: ['cofre_2', 'moneda_3'] },
   { quien: 'laura',     dice: 'Súbele el encanto a 30 ✨, que dé gusto venir.', que: '30 de encanto', pide: { encanto: 30 }, cuesta: 900, xp: 40, premios: ['cofre_3', 'energia_2'] },
-  { quien: 'heriberto', dice: '¡Más terreno para jugar! Compra otro.', que: 'Otro terreno', pide: { terrenos: 3 }, cuesta: 1500, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_3'] },
-  { quien: 'gabriella', dice: 'Un salón tan grande necesita 12 asientos.', que: '12 asientos', pide: { asientos: 12 }, cuesta: 900, xp: 44, premios: ['cofre_3'], diamantes: 4 },
+  { quien: 'heriberto', dice: '¡Más terreno para jugar! Compra otro.', que: 'Otro terreno', pide: { terrenos: 3 }, cuesta: 1500, xp: 42, premios: ['caja_sorpresa', 'caja_sorpresa', 'energia_2'] },
+  { quien: 'gabriella', dice: 'Un salón tan grande necesita 12 asientos.', que: '12 asientos', pide: { asientos: 12 }, cuesta: 900, xp: 44, premios: ['cofre_3'], diamantes: 2 },
   { quien: 'yaneth',    dice: 'Llega a 45 de encanto ✨: la más linda de la playa.', que: '45 de encanto', pide: { encanto: 45 }, cuesta: 1500, xp: 46, premios: ['cofre_3', 'moneda_4'] },
-  { quien: 'gabriella', dice: '¡Con 16 asientos no cabe nadie más!', que: '16 asientos', pide: { asientos: 16 }, cuesta: 1200, xp: 48, premios: ['cofre_3', 'energia_3'], diamantes: 4 },
-  { quien: 'fiorella',  dice: '¡60 de encanto ✨! Que se sienta el Caribe de verdad.', que: '60 de encanto', pide: { encanto: 60 }, cuesta: 2000, xp: 50, premios: ['cofre_3', 'energia_4'], diamantes: 5 },
-  { quien: 'mary',      dice: 'Un terreno más y media playa es tuya.', que: 'El cuarto terreno', pide: { terrenos: 4 }, cuesta: 2200, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 6 },
+  { quien: 'gabriella', dice: '¡Con 16 asientos no cabe nadie más!', que: '16 asientos', pide: { asientos: 16 }, cuesta: 1200, xp: 48, premios: ['cofre_3', 'energia_2'], diamantes: 2 },
+  { quien: 'fiorella',  dice: '¡60 de encanto ✨! Que se sienta el Caribe de verdad.', que: '60 de encanto', pide: { encanto: 60 }, cuesta: 2000, xp: 50, premios: ['cofre_3', 'energia_3'], diamantes: 2 },
+  { quien: 'mary',      dice: 'Un terreno más y media playa es tuya.', que: 'El cuarto terreno', pide: { terrenos: 4 }, cuesta: 2200, xp: 55, premios: ['cofre_3', 'cofre_3'], diamantes: 3 },
   // v3.41: más deseos por tipo, al final (así no se corre el número de la tarea de nadie)
-  { quien: 'fiorella',  dice: 'Las paredes se ven solas: pon 3 cosas bonitas en la pared.', que: '3 cosas en la pared', pide: { pared: 3 }, cuesta: 200, xp: 58, premios: ['cofre_3'], diamantes: 5 },
-  { quien: 'gabriella', dice: '¡Que de noche se vea como de día! Pon 6 luces donde quieras.', que: '6 luces', pide: { luces: 6 }, cuesta: 400, xp: 60, premios: ['cofre_3', 'energia_3'], diamantes: 5 },
-  { quien: 'sasha',     dice: 'Un café lleno de verde: llega a 8 plantas.', que: '8 plantas', pide: { plantas: 8 }, cuesta: 450, xp: 62, premios: ['cofre_3', 'caja_sorpresa'], diamantes: 6 },
+  { quien: 'fiorella',  dice: 'Las paredes se ven solas: pon 3 cosas bonitas en la pared.', que: '3 cosas en la pared', pide: { pared: 3 }, cuesta: 200, xp: 58, premios: ['cofre_3'], diamantes: 2 },
+  { quien: 'gabriella', dice: '¡Que de noche se vea como de día! Pon 6 luces donde quieras.', que: '6 luces', pide: { luces: 6 }, cuesta: 400, xp: 60, premios: ['cofre_3', 'energia_2'], diamantes: 2 },
+  { quien: 'sasha',     dice: 'Un café lleno de verde: llega a 8 plantas.', que: '8 plantas', pide: { plantas: 8 }, cuesta: 450, xp: 62, premios: ['cofre_3', 'caja_sorpresa'], diamantes: 3 },
   // v3.68: los baños y la cafetería viva. cuesta 0 = no es de comprar: el botón lleva a hacerlo
-  { quien: 'mayer',     dice: '¡Aquí hace falta un baño! Un cuartico con puerta, inodoro y lavamanos.', que: 'Un baño', pide: { banos: 1 }, cuesta: 720, xp: 64, premios: ['cofre_3', 'energia_3'], diamantes: 6 },
-  { quien: 'sasha',     dice: 'Un baño sin espejo no es baño. ¡Pon uno!', que: 'Un espejo', pide: { espejo_bano: 1 }, cuesta: 160, xp: 66, premios: ['cofre_3'], diamantes: 5 },
-  { quien: 'heriberto', dice: 'El baño, siempre limpiecito: límpialo 3 veces.', que: 'Limpiar el baño', pide: { limpiezas: 3 }, cuesta: 0, xp: 68, premios: ['cofre_3', 'caja_elige'], diamantes: 5 },
-  { quien: 'mary',      dice: '¡Que se note! Consigue 2 estrellas en el letrero.', que: '2 estrellas', pide: { estrellas: 2 }, cuesta: 0, xp: 70, premios: ['cofre_3', 'energia_3'], diamantes: 6 },
-  { quien: 'odilio',    dice: 'Aquí siempre pasa algo: atiende 6 imprevistos.', que: '6 imprevistos', pide: { sucesos: 6 }, cuesta: 0, xp: 72, premios: ['cofre_dorado'], diamantes: 6 },
-  { quien: 'christian', dice: 'La fila del baño no termina… ¡hace falta otro!', que: 'Otro baño', pide: { banos: 2 }, cuesta: 720, xp: 74, premios: ['cofre_3', 'energia_4'], diamantes: 6 },
-  { quien: 'laura',     dice: '¡80 de encanto ✨! La más linda de toda la costa.', que: '80 de encanto', pide: { encanto: 80 }, cuesta: 3000, xp: 76, premios: ['cofre_dorado', 'caja_elige'], diamantes: 7 },
-  { quien: 'yaneth',    dice: '4 estrellas: ¡van a venir de todas partes!', que: '4 estrellas', pide: { estrellas: 4 }, cuesta: 0, xp: 80, premios: ['cofre_dorado', 'cofre_dorado'], diamantes: 8 },
+  { quien: 'mayer',     dice: '¡Aquí hace falta un baño! Un cuartico con puerta, inodoro y lavamanos.', que: 'Un baño', pide: { banos: 1 }, cuesta: 720, xp: 64, premios: ['cofre_3', 'energia_2'], diamantes: 3 },
+  { quien: 'sasha',     dice: 'Un baño sin espejo no es baño. ¡Pon uno!', que: 'Un espejo', pide: { espejo_bano: 1 }, cuesta: 160, xp: 66, premios: ['cofre_3'], diamantes: 2 },
+  { quien: 'heriberto', dice: 'El baño, siempre limpiecito: límpialo 3 veces.', que: 'Limpiar el baño', pide: { limpiezas: 3 }, cuesta: 0, xp: 68, premios: ['cofre_3', 'caja_elige'], diamantes: 2 },
+  { quien: 'mary',      dice: '¡Que se note! Consigue 2 estrellas en el letrero.', que: '2 estrellas', pide: { estrellas: 2 }, cuesta: 0, xp: 70, premios: ['cofre_3', 'energia_2'], diamantes: 3 },
+  { quien: 'odilio',    dice: 'Aquí siempre pasa algo: atiende 6 imprevistos.', que: '6 imprevistos', pide: { sucesos: 6 }, cuesta: 0, xp: 72, premios: ['cofre_dorado'], diamantes: 3 },
+  { quien: 'christian', dice: 'La fila del baño no termina… ¡hace falta otro!', que: 'Otro baño', pide: { banos: 2 }, cuesta: 720, xp: 74, premios: ['cofre_3', 'energia_3'], diamantes: 3 },
+  { quien: 'laura',     dice: '¡80 de encanto ✨! La más linda de toda la costa.', que: '80 de encanto', pide: { encanto: 80 }, cuesta: 3000, xp: 76, premios: ['cofre_dorado', 'caja_elige'], diamantes: 3 },
+  { quien: 'yaneth',    dice: '4 estrellas: ¡van a venir de todas partes!', que: '4 estrellas', pide: { estrellas: 4 }, cuesta: 0, xp: 80, premios: ['cofre_dorado', 'cofre_dorado'], diamantes: 4 },
 ];
 const tareaActual = () => TAREAS[S.tarea] || null;
 // Número de la tarea que abre un mueble (-1: se compra desde el principio)
@@ -842,14 +842,14 @@ document.documentElement.classList.toggle('tableta', TABLETA);
 const COLS = 7, FILAS = 9;
 const rc = (r, c) => r * COLS + c;  // número de casilla según fila y columna
 const ENERGIA_MAX = 100;
-// v3.42 (más reto, como el juego original): 1 de energía cada 2 minutos (gratis), se llena en 3 h 20 min. Antes era 1 por minuto
-const SEGUNDOS_POR_ENERGIA = 120;
+// 1 de energía cada 3 minutos (gratis): se llena en 5 horas. v3.81 (el dueño: «ajusta demasiado más la dificultad»); antes cada 2, y hasta v3.42 cada 1
+const SEGUNDOS_POR_ENERGIA = 180;
 // La energía guardada de más se dejó en este tope dos veces, para emparejar a todos: en v3.42 (había quien tenía 700) y en v3.72. No es un límite:
 // después se puede pasar de 100 y de 150 como siempre
 const ENERGIA_TOPE_AJUSTE = 150;
-const PRECIO_ENERGIA = 20;         // la tienda vende 20 de energía (en monedas cuesta 50, y sube con cada compra del día)
+const PRECIO_ENERGIA = 20;         // la tienda vende 20 de energía (en monedas cuesta 80, y sube con cada compra del día)
 // Energía y diamantes que regala cada nivel nuevo (antes 50 y 3: sobraba mucho y el juego era muy fácil)
-const ENERGIA_POR_NIVEL = 8, DIAMANTES_POR_NIVEL = 2;   // v3.42: antes 15
+const ENERGIA_POR_NIVEL = 5, DIAMANTES_POR_NIVEL = 1;   // v3.81: antes 8 y 2
 // Los generadores sueltan más de lo que piden los clientes en la fila: cada cadena pedida pesa esto (1 = parejo)
 const PEDIDO_PESA = 3;
 const maxNivel = c => CADENAS[c].niveles.length;
@@ -880,223 +880,261 @@ const CONSEJOS = [
   { id: 'lleno', txt: '¿Sin espacio? Guarda algo en el <b>armario</b> o véndelo.', senala: 'inventario', ok: '¡Entendido!' },
   { id: 'energia', txt: 'Te queda poca <b>energía</b>. Vuelve sola; mientras, pasa a ver tu cafetería.', senala: 'energia', ok: '¡Entendido!' },
 ];
-// ---------- Modo historia (v3.70, js/historia.js) ----------
-// Cada misión se cumple jugando y después cuenta un pedacito de la historia. Los textos no dicen si quien juega es él o ella: sirve para cualquier personaje.
+// ---------- El nombre de la cafetería (v3.80, js/historia.js) ----------
+// largo: cuántas letras caben · ideas: las que salen para tocar, además de «Café» y el nombre de Majo
+const CAFE = { largo: 22, ideas: ['Dulce Marea', 'Sol y Café', 'Brisa y Canela'],
+  frases: ['¡Ya extrañaba {cafe}!', '¡Todos hablan de {cafe}!', '¡Qué lindo es {cafe}!'] };   // lo que a veces dicen los clientes al llegar
+// ---------- Modo historia (v3.70; historia de amor desde v3.80, js/historia.js) ----------
+// La historia siempre es la de Majo: cómo abrió La Perla y cómo se enamoraron ella y Christian. Quien juega puede escoger cualquier cara: si no es la de Majo,
+// es quien le lleva la cafetería (la gerencia) y mira la historia desde su lado (sus renglones salen a la derecha; si no habla en esa escena, los de Majo).
+// Cada misión se cumple jugando y después cuenta un pedacito de la historia.
 //   pide    qué hay que hacer: servir, unir, resenas, sobres o caja (cuentan desde que empieza la misión); tarea: cuántas tareas de construir lleva;
 //           nivel; perrita: 1 (tenerla); una cadena y su nivel ({ cafe: 4 } = haber hecho esa comida); o lo mismo que pide una tarea (estrellas, banos…)
-//   quien   quién la pide y dice: con qué palabras · premio: como cualquier premio (monedas, diamantes, sobre, id)
-//   escena  un renglón por globito:   ami: texto      lo dice ese papel (reparto) · yo: quien juega
-//                                     foto cel: texto  un mensaje por el celular
-//                                     * texto          lo que se cuenta · [dibujo] una viñeta · # Título | dibujo | texto   un recuerdo grande
-//           {ami}, {doc}, {yo}… se cambian por el nombre de esa persona
-// reparto: quién hace cada papel. Si a quien le toca es el personaje que eligió la jugadora, lo hace el suplente (y el de suple.<id>, si hay que mover dos)
+//   quien   quién la pide y dice: con qué palabras (guia = Majo, la dueña; si juegas con Majo, Christian) · premio: como cualquier premio
+//   escena  un renglón por globito:   majo: texto       lo dice esa persona (majo, christian, mary, heriberto, mayer, odilio, laura, fiorella, sasha, gabriella, yaneth)
+//                                     laura cel: texto  un mensaje por el celular
+//                                     * texto           lo que se cuenta · [dibujo] una viñeta · # Título | dibujo | texto   un recuerdo grande
+//           {majo}, {christian}… se cambian por el nombre de esa persona (el de quien juega es el que escribió en su perfil) y {cafe} por el de la cafetería
+// version: súbela solo si la historia cambia tanto que haya que empezarla otra vez. quienes: lo que se lee al escoger cada cara
 const HISTORIA = {
   activa: !window.SIN_HISTORIA,   // las pruebas la apagan
-  reparto: { ami: 'jugadora', doc: 'heriberto', coc: 'mary', foto: 'laura', mar: 'odilio', cri: 'mayer' }, suplente: 'christian', suple: { heriberto: { doc: 'odilio', mar: 'christian' } },
+  version: 2,
   colores: { jugadora: '#e0559a', christian: '#2f8fd6', mary: '#8a5bd0', mayer: '#e07a2f', odilio: '#3a9d5d', heriberto: '#b5563a', laura: '#16a39a', fiorella: '#5b6ee0', yaneth: '#c9285f', gabriella: '#b8860b', sasha: '#9b3f86' },
+  quienes: {
+    jugadora: 'Llega con una maleta y una llave.', christian: 'Pinta la casita todos los años.',
+    mary: 'Mamá de Christian. Se entera de todo.', heriberto: 'Papá de Christian. Guarda un secreto.',
+    mayer: 'Mamá de Majo. Todo lo cronometra.', odilio: 'Papá de Majo. Vino por dos días.',
+    laura: 'Amiga de Majo. Siempre con la cámara.', fiorella: 'Amiga de Majo. Todo lo publica.',
+    sasha: 'Amiga de Majo. Pregunta de más.', gabriella: 'Amiga de Majo. Se fija en todo.', yaneth: 'Reparte las cartas. Casi no las lee.',
+  },
+  // Escenas que todavía no tienen dibujo: mientras tanto ese renglón se lee como los de «*». Al llegar uno, quítalo de aquí (pedido: taller/pedidos/historia_escenas)
+  porLlegar: ['hi_guagua', 'hi_fila', 'hi_ventana', 'hi_selfi', 'hi_maletas', 'hi_perrita', 'hi_amigas', 'hi_receta', 'hi_tornillo', 'hi_elias', 'hi_correo', 'hi_llegan', 'hi_apuesta', 'hi_mesa', 'hi_caracola', 'hi_muelle'],
+  puesto: ['La protagonista', 'Gerente de la cafetería'],   // lo que eres si juegas con Majo, y con cualquier otra cara
+  // Antes del principio, si no juegas con Majo
+  contexto: `
+* Esta cafetería es de {majo}. Y tú eres su gerente: quien la lleva cada día.
+* Pero antes de atender, tienes que saber cómo empezó todo. Esta es su historia.`,
   inicio: `
-* Una guagua, una maleta y una llave que no sabes qué abre.
+# La parada | hi_guagua | Un autobús viejo, una maleta y una llave que nadie pidió.
 [hi_llave]
-* El sobre llegó sin nombre. Adentro, la llave y una postal.
+* El sobre no decía quién lo mandaba. Solo traía la llave y una postal.
 # La postal | hi_postal | «Esta casita lleva años callada. Ábrela, y que vuelva a oler a café.»
-ami: ¡Ey! ¿Te bajaste aquí? Nadie se baja en esta parada.
-yo: Busco una casita cerrada, frente al mar. Tengo la llave.
-ami: ¿La casita? ¿LA casita? Espérate… ven conmigo.
-# La casita de la bahía | hi_casita | Treinta años con la puerta cerrada.
-ami: Soy {ami}. Paso por aquí todos los días y jamás vi esa puerta abierta.
-yo: Pues hoy se abre.
-ami: ¡Entonces hoy hay café! Yo te enseño cómo se hace.`,
+christian: ¿Te ayudo con esa maleta?
+majo: Busco una casita cerrada, frente al mar.
+christian: Esa la pinto yo todos los años. Y nunca la he visto abierta.
+majo: ¿Y por qué pintas una casa que nadie abre?
+christian: Mi papá dice que un día va a llegar alguien.
+# La casita de la bahía | hi_llegada | Veinte años con la puerta cerrada.
+* La llave dio la vuelta a la primera.
+christian: Pues llegaste. ¿Y cómo se va a llamar?`,
   capitulos: [
     { nombre: 'La llave', foto: 'hi_casita', misiones: [
-      { pide: { servir: 2 }, quien: 'ami', dice: 'Ya hay gente asomada a la puerta. ¡Vamos a servirles!', premio: { monedas: 30 }, escena: `
-ami: ¡Mira eso! Treinta años cerrada y ya hay fila.
-yo: ¿De dónde salió tanta gente?
-ami: El olor a café camina solo, {yo}.
-cri: Buenas. ¿Esto es una cafetería o una mudanza?
-yo: Todavía… las dos cosas.
-cri: Ajá. Vuelvo mañana. Y quiero ver un mostrador.
-ami: Ay, {cri}. Si le gusta, lo sabe toda la bahía. Si no le gusta… también.` },
-      { pide: { tarea: 1 }, quien: 'coc', dice: 'Para cobrar hace falta un mostrador y su caja. ¡Vamos a ponerlos!', premio: { monedas: 40 }, escena: `
-coc: ¡Ahora sí parece un negocio!
-yo: Al correr la tabla del fondo, encontré algo en la pared.
+      { pide: { servir: 2 }, quien: 'guia', dice: 'Ya hay gente asomada a la puerta. ¡Vamos a servirles!', premio: { monedas: 30 }, escena: `
+# La primera mañana | hi_fila | La puerta no terminaba de abrirse y ya tocaban.
+mary: ¡Veinte años cerrada y ya hay fila!
+majo: ¿De dónde salió tanta gente?
+mary: El olor a café camina solo. Yo soy {mary}, la mamá de {christian}.
+christian: Mami…
+mary: Soltero, por si preguntan.
+majo: Nadie preguntó.
+mary: Todavía.` },
+      { pide: { tarea: 1 }, quien: 'mary', dice: 'Para cobrar hace falta un mostrador y su caja. ¡Vamos a ponerlos!', premio: { monedas: 40 }, escena: `
+majo: Quedó precioso. ¿Cuánto te debo?
+christian: Un café. Uno por cada cosa que arregle.
+majo: Trato hecho. Oye… ¿y eso que salió detrás de la tabla?
 [hi_pared]
-yo: Es una conchita… igual a la de la postal.
-coc: ¿Qué postal?
-yo: La que vino con la llave. Nadie la firmó. Solo traía ese dibujo.
-coc: Qué raro… esa concha yo la he visto. ¿Dónde fue?` },
-      { pide: { cafe: 4 }, quien: 'ami', dice: 'Alguien espera afuera desde temprano. Prepárale un café en taza.', premio: { diamantes: 2 }, escena: `
-doc: Permiso… ¿ese olor sale de aquí?
-yo: De aquí mismo. ¿Le sirvo uno?
-doc: Hace mucho que no me siento en esta casa.
-yo: ¿Usted conoció este sitio?
-doc: Mejor dame el café bien caliente. Esa es una historia larga.
-* Se lo tomó despacio, mirando la ventana. Y se fue sin contarla.
-ami: ¿Viste? {doc} sabe algo.` },
-      { pide: { tarea: 2 }, quien: 'ami', dice: 'Esa cafeterita prestada ya no da más. ¡Pon una de verdad!', premio: { monedas: 50 }, escena: `
-ami: ¡Suena como una guagua subiendo la loma, pero cuela!
-foto cel: Hola, soy {foto}. Vi la luz prendida desde la playa. ¿¿Abrieron LA casita??
-yo cel: Sí. ¿La conoces?
-foto cel: En mi casa hay una foto de ahí. De hace muuuchos años.
-foto cel: La busco y te la llevo. Vas a querer verla.` },
-      { pide: { servir: 6 }, quien: 'cri', dice: 'Vine a ver si lo de ayer fue suerte. Sírveles a 6 y hablamos.', premio: { monedas: 60 }, escena: `
-cri: Tres minutos y medio. Eso tardó mi pedido.
-yo: ¿Los contó?
-cri: Yo lo cuento todo. …El café estaba bueno. No se lo digas a nadie.
-ami: ¡{cri} dijo «bueno»! Anota la fecha.
-cri: Pero de pie no se disfruta. Aquí faltan mesas.` },
-      { pide: { tarea: 3 }, quien: 'foto', dice: '¡Encontré la foto! Pon 2 mesas, que esto hay que verlo con calma.', premio: { sobre: 1, diamantes: 3 }, escena: `
-foto: Estaba escondida detrás de otra foto.
-# Cafetería La Conchita | hi_foto | Una mesa larga, globos y una silla vacía.
-ami: ¡Esa es la misma ventana! ¡Es aquí!
-yo: Aquí hubo una cafetería… y se llamaba La Conchita.
-foto: Dale la vuelta. Tiene algo escrito.
-* «La silla vacía es de quien tomó la foto. Guárdensela.»
-yo: ¿Y quién tomó la foto?
-* {doc} miró la foto desde la puerta… y se fue sin pedir nada.` } ] },
+majo: ¡Es el mismo dibujo de la postal!
+christian: Yo lo he visto antes. Pero no me acuerdo dónde.` },
+      { pide: { cafe: 4 }, quien: 'guia', dice: 'Alguien espera afuera desde temprano. Prepárale un café en taza.', premio: { diamantes: 2 }, escena: `
+heriberto: Permiso… ¿ese olor sale de aquí?
+majo: De aquí mismo. ¿Le sirvo uno?
+heriberto: Hace mucho que no me siento en esta casa.
+majo: ¿Usted la conoció abierta?
+heriberto: Dame ese café bien caliente. Esa es una historia larga.
+# La mesa de la ventana | hi_ventana | Se lo tomó despacio, mirando el mar. Y se fue sin contarla.
+christian: Qué raro. Papi nunca deja una historia a la mitad.` },
+      { pide: { tarea: 2 }, quien: 'mary', dice: 'Esa cafeterita prestada ya no da más. ¡Pon una de verdad!', premio: { monedas: 50 }, escena: `
+laura cel: ¡Amiga! ¡Cuéntalo todo! ¿Cómo es ese sitio?
+majo cel: Se llama {cafe}. Viejo, salado y precioso. Les mando fotos.
+sasha cel: Precioso, sí. ¿Y el de los lentes?
+majo cel: ¿Cuál de los lentes?
+gabriella cel: El que sale en TODAS las fotos.
+# En todas las fotos | hi_selfi | {majo} las miró otra vez. Salía en todas.` },
+      { pide: { servir: 6 }, quien: 'mayer', dice: 'Vine a ver si lo de ayer fue suerte. Sírveles a 6 y hablamos.', premio: { monedas: 60 }, escena: `
+# Visita de dos días | hi_maletas | {mayer} llegó con el reloj en la mano.
+mayer: Tres minutos y medio. Eso tardó mi pedido.
+majo: ¡Mami! ¿Cuándo llegaron?
+mayer: Hace tres minutos y medio.
+odilio: Venimos por dos días. Trajo cinco maletas.
+mayer: El café está bueno. ¿Y ese muchacho, qué tanto arregla en la ventana?
+majo: Es que se daña mucho, la ventana.
+mayer: Ajá.` },
+      { pide: { tarea: 3 }, quien: 'mary', dice: '¡Encontré una foto! Pon 2 mesas, que esto hay que verlo con calma.', premio: { sobre: 1, diamantes: 3 }, escena: `
+mary: Estaba en mi casa, escondida detrás de otra.
+# Cafetería La Perla | hi_foto | Una mesa larga, globos y una silla vacía.
+majo: ¡Es esta misma ventana! Antes de {cafe} hubo otra cafetería.
+christian: Dale la vuelta. Tiene algo escrito.
+* «La silla vacía es de quien tomó la foto. Siempre se la guardo. Perla»
+majo: ¿Y quién tomó la foto?
+* {heriberto} la miró desde la puerta… y se fue sin pedir nada.` } ] },
     { nombre: 'El cuaderno', foto: 'hi_cuaderno', misiones: [
-      { pide: { unir: 40 }, quien: 'ami', dice: 'Hoy quieren de todo. ¡Une 40 veces y llena esa barra!', premio: { monedas: 60 }, escena: `
-ami: Moviendo el estante se cayó esto.
+      { pide: { unir: 40 }, quien: 'guia', dice: 'Hoy quieren de todo. ¡Une 40 veces y llena esa barra!', premio: { monedas: 60 }, escena: `
+christian: Arreglando el estante, se cayó esto.
+majo: ¿Otra vez se dañó el estante?
 [hi_cuaderno]
-yo: Un cuaderno de recetas… ¡lleno de manchas de café!
-coc: Las recetas buenas siempre están manchadas.
-yo: Le falta una hoja. La última.
-coc: Mira el borde: no se cayó. La arrancaron con cuidado.
-yo: Arriba dice: «La especial de la casa».` },
-      { pide: { perrita: 1 }, quien: 'mar', dice: 'Alguien rasca la puerta de atrás. ¡Ve a ver quién es!', premio: { diamantes: 2 }, escena: `
-yo: Llevaba rato sentada afuera, como si esperara algo.
-ami: ¡Pero qué cosita! ¿De quién es?
-mar: De nadie y de todos. Duerme en el muelle.
-mar: Su abuela también cuidaba esta puerta.
-yo: ¿Su abuela? ¿La de la foto?
-mar: Las mismas orejas. Esa familia no se muda.` },
-      { pide: { nivel: 4 }, quien: 'foto', dice: 'Que se entere la bahía entera: ¡llega al nivel 4!', premio: { monedas: 70 }, escena: `
-foto cel: Subí la foto vieja y la nueva, lado a lado. ¡Mira los comentarios!
-foto cel: «Yo comí ahí el día que me casé».
-foto cel: «¿Todavía hacen LA especial?»
-yo cel: ¿Cuál especial?
-foto cel: Nadie recuerda qué llevaba. Solo dicen que sabía a domingo.` },
-      { pide: { sobres: 1 }, quien: 'ami', dice: 'Dejaron un sobre debajo de la puerta. ¡Ábrelo en tu álbum!', premio: { monedas: 60 }, escena: `
-* Entre los cromos venía algo que no era un cromo.
+majo: ¡El cuaderno de Perla! Le falta la última hoja: la especial de la casa.
+christian: Mira los bordes. Escribía notitas.
+* «Hoy vino otra vez. Pidió el café sin azúcar. Se lo endulcé igual.»
+christian: Eso no es una receta.
+majo: No. Eso es otra cosa.` },
+      { pide: { perrita: 1 }, quien: 'odilio', dice: 'Alguien rasca la puerta de atrás. ¡Ve a ver quién es!', premio: { diamantes: 2 }, escena: `
+odilio: Llevaba rato sentada afuera, como si esperara a alguien.
+majo: ¡Pero qué cosita! ¿De quién es?
+christian: De nadie y de todos. Duerme en el muelle.
+# La que escogió | hi_perrita | Olió a {majo}. Olió a {christian}. Y se acostó en el medio de los dos.
+odilio: Esa ya decidió.
+majo: ¡Papi!` },
+      { pide: { nivel: 4 }, quien: 'laura', dice: 'Que se entere la bahía entera: ¡llega al nivel 4!', premio: { monedas: 70 }, escena: `
+# Las cuatro amigas | hi_amigas | Una foto vieja, un teléfono y cuatro cabezas encima.
+fiorella cel: Subí la foto vieja y la gente no para de comentar.
+fiorella cel: «Yo me enamoré en esa cafetería».
+fiorella cel: «¿Todavía hacen LA especial?»
+majo cel: ¿Qué llevaba la especial?
+laura cel: Nadie se acuerda. Solo dicen que sabía a domingo.
+sasha cel: ¿Y nadie va a hablar de lo de «me enamoré»?` },
+      { pide: { sobres: 1 }, quien: 'yaneth', dice: 'Te traje un sobre para el álbum. ¡Ábrelo, que pesa poquito!', premio: { monedas: 60 }, escena: `
+yaneth: Y otra cosa: esta postal. Tampoco dice quién la manda.
 [hi_postal2]
 * «Vas bien. La hoja que falta no está perdida: la guarda quien nunca dejó de venir.»
-ami: ¡La conchita otra vez! ¿Quién te escribe?
-yo: Alguien que nos está mirando.
-ami: No me digas eso de noche.` },
-      { pide: { tarea: 5 }, quien: 'cri', dice: 'Esas paredes pálidas dan sueño. Ponles plantas y color.', premio: { monedas: 80 }, escena: `
-cri: Pintaste. Se nota.
-yo: Al raspar salió el color de antes: turquesa.
-doc: Turquesa mar picado. Lo mezclábamos en una cubeta, a mano.
-yo: ¿«Mezclábamos»?
-doc: …Mezclaban. Dije mezclaban.
-* Se le cayó la cucharita. Nadie dijo nada.` },
-      { pide: { naranja: 5 }, quien: 'coc', dice: 'Creo que la especial llevaba naranja. ¡Hornea un bizcocho glaseado!', premio: { sobre: 1, diamantes: 4 }, escena: `
-coc: Prueben. Me dejé llevar por la nariz.
-yo: ¡Está increíble!
-cri: Le falta canela.
-coc: ¿Perdón?
-cri: Una pizca, al final. Así era la especial.
-yo: ¿Y cómo lo sabes?
-* {cri} abrió su libreta y sacó una hoja doblada en cuatro.
+majo: ¡El mismo dibujo! ¿Quién me escribe?
+yaneth: Yo solo las reparto. No las leo.
+christian: ¿Nunca?
+yaneth: …La de la semana pasada, un poquito.` },
+      { pide: { tarea: 5 }, quien: 'mayer', dice: 'Esas paredes pálidas dan sueño. Ponles plantas y color.', premio: { monedas: 80 }, escena: `
+heriberto: Turquesa mar picado. Lo mezclábamos en una cubeta, a mano.
+christian: ¿«Mezclábamos», papi?
+heriberto: …Mezclaban. Dije mezclaban.
+# Una mancha de pintura | hi_pintura | A {majo} le quedó turquesa en la nariz.
+* {christian} tardó una hora en decírselo.
+majo: ¿¿Una hora??
+christian: Es que te quedaba bien.` },
+      { pide: { naranja: 5 }, quien: 'mayer', dice: 'Según el cuaderno, llevaba naranja. ¡Hornea un bizcocho glaseado!', premio: { sobre: 1, diamantes: 4 }, escena: `
+mayer: Seguí el cuaderno al pie de la letra. Prueben.
+majo: ¡Mami, está increíble!
+mary: Le falta canela.
+mayer: ¿Perdón?
+mary: Una pizca, al final.
+# La hoja que faltaba | hi_receta | {mary} abrió la cartera y sacó una hoja doblada en cuatro.
 [hi_hoja]
-cri: Mi mamá la guardó treinta años. «Devuélvela cuando vuelva a abrir», me dijo.
-* Detrás de la hoja, otra conchita. Y una pista: «Busca donde duerme la luz».` } ] },
+mary: Vengo todos los domingos a barrer la entrada. Perla me pidió que la guardara.
+* Detrás de la receta decía: «Lo que no se dijo, duerme donde duerme la luz».` } ] },
     { nombre: 'Donde duerme la luz', foto: 'hi_faro', misiones: [
-      { pide: { tarea: 7 }, quien: 'mar', dice: '¿Donde duerme la luz? Pon 2 lámparas, que a oscuras no se piensa.', premio: { monedas: 90 }, escena: `
-ami: Donde duerme la luz… ¿una lámpara? ¿Un farol?
-mar: El faro.
-yo: ¿Cuál faro? Aquí no hay faro.
-mar: Encendido, no. Pero sigue ahí, detrás de las palmas.
-# El faro viejo | hi_faro | Se apagó la misma noche que cerró La Conchita.
-mar: Yo voy los domingos, a darle cuerda al reloj.
-yo: ¿Por qué?
-mar: Porque me lo pidieron.` },
-      { pide: { servir: 15 }, quien: 'foto', dice: 'Voy a ver el faro. Tú atiende a 15 y te cuento.', premio: { monedas: 100 }, escena: `
-foto: La puerta tiene un candado de cinco letras.
-yo: ¿Cinco? ¿PLAYA? ¿BAHÍA?
-foto: Ya las probé. ¿Y si es NARANJA?
-ami: Esa tiene siete, {foto}.
-foto: ¡Estaba con emoción!` },
-      { pide: { caja: 3 }, quien: 'coc', dice: 'La cafetería junta monedas solita. ¡Recoge la caja 3 veces!', premio: { diamantes: 3 }, escena: `
-coc: Cuadré la caja. ¡Nos alcanza para arreglar el techo!
-yo: Y para invitar a quien quiera sentarse.
-coc: Hablando de sentarse… {doc} nunca usa la silla de la ventana.
-yo: Será que no le gusta.
-coc: O será que la está guardando.
-yo: …La silla vacía. ¡SILLA tiene cinco letras!` },
-      { pide: { nivel: 8 }, quien: 'mar', dice: 'Al faro se sube cuando uno está listo. Llega al nivel 8.', premio: { monedas: 120 }, escena: `
+      { pide: { tarea: 7 }, quien: 'guia', dice: '¿Donde duerme la luz? Pon 2 lámparas, que a oscuras no se piensa.', premio: { monedas: 90 }, escena: `
+majo: Donde duerme la luz… ¿una lámpara? ¿Un farol?
+heriberto: El faro.
+# El faro viejo | hi_faro | Se apagó la misma noche que cerró La Perla.
+heriberto: Yo voy los domingos, a darle cuerda al reloj.
+christian: ¿Desde cuándo?
+heriberto: Desde que me lo pidieron.` },
+      { pide: { servir: 15 }, quien: 'odilio', dice: 'Vayan a ver ese faro. Pero antes, ¡hay que atender a 15!', premio: { monedas: 100 }, escena: `
+# Camino al faro | hi_camino | Era cerca. Los dos caminaron despacio.
+christian: La puerta tiene un candado de cinco letras.
+majo: ¿PLAYA? ¿BAHÍA?
+christian: Ya las probé. ¿Y si es NARANJA?
+majo: Esa tiene siete.
+christian: Es que estoy nervioso.
+majo: ¿Por el candado?
+christian: …Sí. Por el candado.` },
+      { pide: { caja: 3 }, quien: 'mary', dice: 'La cafetería junta monedas solita. ¡Recoge la caja 3 veces!', premio: { diamantes: 3 }, escena: `
+mary: ¡Ya alcanza para arreglar el techo!
+christian: Y la ventana.
+odilio: Muchacho, esa ventana está buena. Te vi aflojarle el tornillo.
+# El tornillo | hi_tornillo | {christian} se puso del color de las cayenas.
+majo: ¿La dañas… para venir?
+christian: El café también me gusta.
+* {majo} se quedó pensando en ese «también».` },
+      { pide: { nivel: 8 }, quien: 'heriberto', dice: 'Al faro se sube cuando uno está listo. Llega al nivel 8.', premio: { monedas: 120 }, escena: `
+majo: La silla vacía de la foto… ¡SILLA tiene cinco letras!
 * S. I. L. L. A. El candado cayó al piso.
 # Donde duerme la luz | hi_lata | Una lata de galletas, llena de cartas sin mandar.
-ami: ¡Todas tienen la conchita!
-yo: Son invitaciones. Hay una para cada persona de la foto.
-foto: Lee una, lee una.
-* «Volvemos a abrir el día que se enciendan otra vez los faroles. Te guardo tu silla.»
-yo: Nunca las mandaron.` },
-      { pide: { tarea: 8 }, quien: 'ami', dice: 'Que se sienta como casa: llega a 15 de encanto.', premio: { monedas: 130 }, escena: `
-doc: Así que subieron al faro.
-yo: Las cartas son suyas, ¿verdad?
-doc: Mías no. Yo solo prometí cuidarlas.
-yo: ¿A quién?
-doc: A quien tomaba las fotos. A quien no salía en ninguna.
-* Por primera vez, {doc} se sentó junto a la ventana. Pero no en esa silla.` },
-      { pide: { unir: 120 }, quien: 'coc', dice: 'Esas cartas merecen comida de verdad. ¡Une 120 veces!', premio: { sobre: 1, diamantes: 5 }, escena: `
-mar: Yo digo que las mandemos.
-coc: ¡Treinta años tarde!
-ami: Más tarde es nunca.
-yo: Las mandamos todas. Esta semana.
-foto cel: ¡¡Ya contestaron tres!! ¡¡VIENEN!!
-cri: Habrá que hacer más café.
+christian: Todas dicen «Para Perla». Hay más de cien.
+majo: Léeme una.
+* «Hoy tampoco te lo dije. Mañana sí.»
+majo: ¿Y la de abajo?
+* «Hoy tampoco. Mañana sí.»` },
+      { pide: { tarea: 8 }, quien: 'mary', dice: 'Que se sienta como casa: llega a 15 de encanto.', premio: { monedas: 130 }, escena: `
+heriberto: Así que subieron.
+majo: ¿Quién escribió esas cartas?
+heriberto: Elías, el que cuidaba el faro. Y el que tomaba las fotos.
+# Elías | hi_elias | Cada noche, desde arriba, miraba encenderse la ventana de La Perla.
+christian: ¿Y nunca se lo dijo?
+heriberto: Él creía que se notaba. Ella creía que no le importaba.
+* {majo} y {christian} miraron para lados distintos. A la misma vez.` },
+      { pide: { unir: 120 }, quien: 'guia', dice: 'Esas cartas merecen comida de verdad. ¡Une 120 veces!', premio: { sobre: 1, diamantes: 5 }, escena: `
+majo: Yo digo que las mandemos.
+mary: ¡Veinte años tarde!
+christian: Más tarde es nunca.
+yaneth: Dámelas. Yo sé dónde vive Perla: le llevo el correo todos los meses.
+majo: ¿¿Y por qué no lo dijiste??
+yaneth: Nadie preguntó.
+# Más de cien cartas | hi_correo | {yaneth} las guardó en su bolso, una por una, sin doblarlas.
+yaneth: Ah, y esta llegó hoy.
 [hi_carta]
-* En el fondo de la lata quedaba una carta. Tenía tu nombre.` } ] },
+* Era para {majo}.` } ] },
     { nombre: 'La noche de los faroles', foto: 'hi_fiesta', misiones: [
-      { pide: { tarea: 9 }, quien: 'cri', dice: 'Viene mucha gente y aquí no cabe un alfiler. ¡Compra el terreno!', premio: { monedas: 150 }, escena: `
-ami: ¿Ya abriste la carta?
-yo: Afuera dice: «Ábrela cuando esté puesta la mesa larga».
-ami: ¿¿Y vas a ESPERAR??
-yo: Ella esperó treinta años. Yo puedo esperar una mesa.
-ami: Yo no puedo. Pero te respeto.` },
-      { pide: { servir: 25 }, quien: 'cri', dice: 'Hay que practicar para la gran noche. ¡Atiende a 25!', premio: { monedas: 180 }, escena: `
-cri: Hice una lista. Cuarenta y dos personas, nueve niños y un perico.
-coc: ¿Un perico?
-cri: Confirmó por escrito.
-mar: Yo traigo los faroles. Los tengo secos y guardados.
-yo: ¿Cuántas cosas guarda la gente de esta bahía?
-mar: Las que valen la pena.` },
-      { pide: { tarea: 12 }, quien: 'doc', dice: 'La mesa larga era de ocho. Pon 8 asientos, por favor.', premio: { diamantes: 4 }, escena: `
-* La mesa larga quedó puesta. Te sentaste en la punta y abriste la carta.
+      { pide: { tarea: 9 }, quien: 'mayer', dice: 'Viene mucha gente y aquí no cabe un alfiler. ¡Compra el terreno!', premio: { monedas: 150 }, escena: `
+# Llegaron las cuatro | hi_llegan | El abrazo no cupo por la puerta.
+laura: ¡Llegamos! Las cuatro, con nueve maletas.
+fiorella: ¡Ay, el de los lentes! Te conocemos de todas las fotos.
+majo: ¡{fiorella}!
+sasha: ¿Ya abriste la carta?
+majo: Dice: «Ábrela cuando esté puesta la mesa larga». Puedo esperar.
+gabriella: Elías también podía esperar. Y mira.` },
+      { pide: { servir: 25 }, quien: 'mayer', dice: 'Hay que practicar para la gran noche. ¡Atiende a 25!', premio: { monedas: 180 }, escena: `
+mayer: Hice la lista. Cuarenta y dos personas, nueve niños y un perico.
+mary: ¿Un perico?
+mayer: Confirmó por escrito.
+mary: Consuegra… digo, {mayer}. ¿Y a estos dos cuándo les decimos?
+mayer: ¿Decirles qué? Si lo sabe hasta el perico.
+# La apuesta | hi_apuesta | {odilio} y {heriberto} apostaron un café. Uno dijo que esa noche. El otro, que nunca.` },
+      { pide: { tarea: 12 }, quien: 'heriberto', dice: 'La mesa larga era de ocho. Pon 8 asientos, por favor.', premio: { diamantes: 4 }, escena: `
+# La mesa larga | hi_mesa | La mesa larga quedó puesta. {majo} se sentó en la punta y abrió la carta.
 [hi_carta]
-* «Si lees esto, creciste. No te acuerdas, pero ya estuviste aquí.»
-yo: …¿Qué?
+* «No te acuerdas, pero ya estuviste aquí. Un verano, cuando tenías cinco años.»
+majo: …¿Mami?
+mayer: Reconocí la ventana apenas entré. Quería que te acordaras tú.
 * «Mira bien la foto. Debajo de la mesa.»
-yo: ¡{foto}! ¡La foto! ¿Dónde está la foto?` },
-      { pide: { resenas: 12 }, quien: 'foto', dice: 'Voy a ampliar la foto. Mientras, ¡gánate 12 reseñas!', premio: { monedas: 200 }, escena: `
-foto: Le subí la luz. Mira.
-# Debajo de la mesa | hi_foto2 | Unos zapatitos llenos de harina… y una concha.
-yo: Esa concha la tengo en mi casa. Desde siempre.
-foto: {yo}… esos zapatitos son tuyos.
-ami: ¡¡AY!! Se me pararon los pelos.` },
-      { pide: { nivel: 14 }, quien: 'doc', dice: 'Ya casi es la noche. Llega al nivel 14 y te lo cuento todo.', premio: { monedas: 250 }, escena: `
-yo: Usted lo sabía. Desde el primer café.
-doc: Desde antes. La llave te la mandé yo.
-yo: ¿Y las postales?
-doc: Las eché al correo, una por una, a su tiempo. Pero no las escribí.
-yo: ¿Quién fue?
-doc: Quien te enseñó a colar café antes de que supieras leer.
-yo: …Mi abuela.
-doc: La dueña de La Conchita.` },
-      { pide: { servir: 30 }, quien: 'ami', dice: '¡Es hoy! ¡Es HOY! Atiende a 30 y encendemos los faroles.', premio: { sobre: 2, diamantes: 8 }, escena: `
+majo: ¡{laura}! ¿Tú puedes acercar esa foto?` },
+      { pide: { resenas: 12 }, quien: 'laura', dice: 'Voy a ampliar la foto. Mientras, ¡gánate 12 reseñas!', premio: { monedas: 200 }, escena: `
+laura: Le subí la luz. Mira.
+# Debajo de la mesa | hi_foto2 | Unos zapatitos llenos de harina… y una caracola.
+majo: Esa caracola la tengo yo. Me la dio un niño, para que no llorara cuando nos fuimos.
+laura: ¿Qué niño?
+majo: No me acuerdo. Tenía los zapatos llenos de harina.
+# El niño de la harina | hi_caracola | Se la puso en la mano y salió corriendo. Dejó las huellas blancas por todo el piso.
+* A {christian} se le cayó la bandeja.
+mary: Con razón en mi casa nunca duraba la harina.` },
+      { pide: { nivel: 14 }, quien: 'heriberto', dice: 'Ya casi es la noche. Llega al nivel 14 y te lo cuento todo.', premio: { monedas: 250 }, escena: `
+heriberto: La llave la mandé yo. Las postales las escribe Perla.
+heriberto: Le mandé una foto de tu letrero. Leyó «{cafe}»… y lloró bonito.
+majo: ¿Y por qué a mí?
+heriberto: Porque nadie lloró tanto por irse de aquí.
+christian: Papi… ¿y por qué me pusiste a pintar la casita todos los años?
+heriberto: Para que estuvieras ahí cuando ella llegara.
+# Un poco de aire | hi_muelle | {christian} salió a tomar aire. {majo} salió detrás.` },
+      { pide: { servir: 30 }, quien: 'guia', dice: '¡Es hoy! ¡Es HOY! Atiende a 30 y encendemos los faroles.', premio: { sobre: 2, diamantes: 8 }, escena: `
 * Se fue la luz del día. Y uno por uno, se encendieron los faroles.
-# La noche de los faroles | hi_fiesta | La misma casita. La misma gente. Treinta años después.
-cri: Una hora y doce minutos sin que nadie mire el reloj.
-coc: La especial se acabó. ¡Tres veces!
-doc: Queda una silla vacía.
-yo: Esa no se toca. Es de quien tomó la foto.
-ami: ¡Pues foto! ¡Todo el mundo junto!
-* Clic.
-* A la mañana siguiente, debajo de la puerta, había otra postal.
+# La noche de los faroles | hi_fiesta | La misma casita, la misma mesa. Veinte años después.
+christian: Llevo cuarenta tornillos aflojados. Ya no me queda nada que dañar.
+majo: {christian}… hay cien cartas que dicen «mañana sí».
+christian: Hoy. Me gustas, {majo}. Desde que te bajaste de ese autobús. O desde los cinco años.
+majo: Y tú a mí. Y la ventana siempre estuvo buena.
+# Hoy sí | hi_hoy | No hizo falta esperar a mañana.
+* {odilio} pagó el café sin decir nada.
+* A la mañana siguiente, debajo de la puerta, había otra postal. Sin caracola.
 [hi_postal3]
-* No traía una concha. Traía una estrella de mar.
-* «Guárdenme una silla a mí también.»
-doc: Esa… esa no la mandé yo.
+majo: ¿Una estrella de mar? ¿De quién es?
+heriberto: Esa es la firma de Elías.
 * Continuará…` } ] },
   ],
 };
@@ -1109,7 +1147,7 @@ const PRECIO_YA = l => Math.ceil(Math.pow(2, l - 1) / 11);
 const OFERTAS = { cant: 6, quedan: 5, rara: 4 };
 const TIENDA = [
   // La energía sube de precio con cada compra del mismo día; al día siguiente vuelve al primero
-  { energia: PRECIO_ENERGIA, monedas: PRECIO_ENERGIA, escalera: [50, 100, 200, 400, 800, 1500] },
+  { energia: PRECIO_ENERGIA, monedas: PRECIO_ENERGIA, escalera: [80, 160, 320, 640, 1280, 2500] },
   { energia: 100, diamantes: 10, escalera: [10, 20, 40, 80] },   // v3.66: antes 120 por 5 💎
   { id: 'caja_sorpresa', diamantes: 4 },
   { id: 'cofre_1', monedas: 300 },
@@ -1121,12 +1159,12 @@ const TIENDA = [
   // Uno gratis al día, el de energía una vez al día, y los dos grandes cuando quiera
   { id: 'cofre_sencillo', gratis: true, porDia: 1 },
   { id: 'cofre_energia', diamantes: 10, porDia: 1 },
-  { id: 'cofre_lazo', diamantes: 7 },
-  { id: 'cofre_girasol', diamantes: 12 },
+  { id: 'cofre_lazo', diamantes: 6 },
+  { id: 'cofre_girasol', diamantes: 10 },
   { id: 'caja_elige', diamantes: 6 },
 ];
 // Lo que vale suelto lo que trae un paquete, en diamantes: los precios de arriba (el primero del día), 60 monedas = 1 💎, un sobre = 5 💎
-const DORADO_VALE = 3, SOBRE_VALE = 5, MONEDAS_VALE = 60;
+const DORADO_VALE = 2, SOBRE_VALE = 5, MONEDAS_VALE = 60;
 const valorSuelto = t => (t.energia || 0) / 10 + (t.monedas || 0) / MONEDAS_VALE + (t.diamantes || 0) + (t.sobre || 0) * SOBRE_VALE
   + (t.id === 'cofre_dorado' ? DORADO_VALE : t.id ? TIENDA.find(x => x.id === t.id && x.diamantes).diamantes : 0);
 for (const p of [PAQUETES.bienvenida, ...PAQUETES.lista]) p.valor = Math.round(valorSuelto(p.trae) * (p.monedas ? MONEDAS_VALE : 1));
