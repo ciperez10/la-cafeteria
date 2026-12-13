@@ -140,10 +140,11 @@ const GANCHOS_N = {
 // ---------- Un cuerpo ----------
 // Dos copias que se turnan. La que no se ve prepara lo siguiente y entra fundiéndose cuando ya está lista, así nunca parpadea ni se
 // queda en blanco, y solo hay dos poses en la memoria. nodo: dónde va en la página (sin nodo se pinta con dibujar(), en la cafetería)
-function cuerpoNani(nodo) {
+function cuerpoNani(nodo, recien) {   // recien = como llegó: sin ropa y limpia (js/llegada.js)
+  const ropaC = () => recien ? 'sin' : ropaNani().join('+') || 'sin', limpiaC = () => recien ? 100 : limpiaNani();
   const lados = [null, null]; let act = -1, quiere = '', t0 = -1e9, vivo = true, error = 0, malaHasta = 0, vez = null;
   const alDia = l => {   // su ropa, su barro y su cama, sin cortar lo que está haciendo
-    const r = ropaNani().join('+') || 'sin', h = limpiaNani(), c = camaNani();
+    const r = ropaC(), h = limpiaC(), c = camaNani();
     if (l.r !== r) { l.r = r; l.n.vestir(r).catch(() => {}); }
     if (l.h !== h) { l.h = h; l.n.higiene(h).catch(() => {}); }
     if (l.c !== c) { l.c = c; l.n.acostar(c).catch(() => {}); }
@@ -152,7 +153,7 @@ function cuerpoNani(nodo) {
     if (lados[k]) return lados[k];
     let caja = null;
     if (nodo) { caja = document.createElement('div'); caja.className = 'naniC'; caja.style.opacity = 0; nodo.appendChild(caja); }
-    const r = ropaNani().join('+') || 'sin', h = limpiaNani(), c = camaNani();
+    const r = ropaC(), h = limpiaC(), c = camaNani();
     return lados[k] = { caja, r, h, c, pose: '', listo: false, n: NaniCuidados242.crear({ nodo: caja, ruta: NANI_RUTA, extension: 'webp', animar: !quietaP.matches, umbralTriste: -1, alFin() {}, ...(nodo ? GANCHOS_N : {}),
       estado: { comida: 100, agua: 100, carino: 100, energia: 100, higiene: h, prenda: r, cama: c }, alError: () => {} }) };   // si una hoja no llega, carga() insiste
   }
