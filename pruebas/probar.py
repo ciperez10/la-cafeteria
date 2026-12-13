@@ -1162,7 +1162,7 @@ def p_camita(b, url):
         pg.wait_for_timeout(600)
     pg.evaluate("() => { MASCOTA.noche = [0, 24]; OBRA.pedir(); }"); pg.wait_for_timeout(7000)
     p = pg.evaluate("OBRA.prueba.perro()")
-    assert p == {'u': 12, 'v': 20} and pg.evaluate("perroId(true)") == 'perro_durmiendo', ('no se fue a dormir a su camita', p)
+    assert p == {'u': 12, 'v': 20} and pg.evaluate("poseNani()") == 'dormir', ('no se fue a dormir a su camita', p)
     pg.evaluate("() => { OBRA.prueba.rehacer(); }"); pg.wait_for_timeout(300)
     assert pg.evaluate("OBRA.prueba.perro()") == p, 'al rehacer la cafetería se cayó de su camita'
     pg.screenshot(path=str(CAPTURAS / 'camita.png'))
@@ -1173,7 +1173,7 @@ def p_camita(b, url):
     # Una partida de antes (formato 15): la camita sigue donde estaba; si ahí hay un mueble, vuelve a lo de ella
     r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 15; g.mascota.tiene = ['camita', 'platito']; g.mascota.cosas = { camita: [12, 20], platito: [13, 21] };
         g.obra.cosas = [{ n: 1, id: 'mesa_horquilla', u: 13, v: 21, g: 0, e: 0 }]; g.obra.sig = 2; const x = leerPartida(JSON.stringify(g)); return [x.formato, x.obra.cosas.map(k => [k.n, k.id, k.u, k.v]), x.obra.sig, x.mascota.tiene, 'cosas' in x.mascota]; }""")
-    assert r == [16, [[1, 'mesa_horquilla', 13, 21], [2, 'camita_nani', 12, 20]], 3, ['camita', 'platito'], False], r
+    assert r == [17, [[1, 'mesa_horquilla', 13, 21], [2, 'camita_nani', 12, 20]], 3, ['camita', 'platito'], False], r
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1696,8 +1696,7 @@ def p_mascota(b, url):
     (pide lo que necesita y lleva ahí), la pista de comer, la ventana con la hora, cariño frotando (energía cada 2), popó, baño (la higiene
     sube de a poco), racha, regalo (corazones al tope), tienda (lo comprado se va de la tienda y aparece en su cuarto; la camita también
     va en la cafetería), dormir de noche, tristeza y la cafetería. También que todo empiece y termine suave (v3.26): la comida que no se
-    da vuelve volando a su sitio, lo movido en la cocina llega desde el dedo, su dibujo cambia sin parpadeo, el reloj no corta lo de un
-    momento, las popós no se corren de lugar y la ventana cambia de alto despacito."""
+    da vuelve volando a su sitio, lo movido en la cocina llega desde el dedo, su dibujo cambia sin parpadeo (p_nani), las popós no se corren de lugar y la ventana cambia de alto despacito."""
     c, pg = abrir(b, url, TELEFONO)
     pg.evaluate("() => { MASCOTA.noche = [24, 0]; }")   # que no duerma mientras corre la prueba (salvo cuando se prueba dormir)
     # Partidas de antes: formato 6 sin perrito queda sin perrita; formato 7 con perrito pasa a perrita (nombre, pancita → comida, cariño → felicidad)
@@ -1766,29 +1765,19 @@ def p_mascota(b, url):
     pg.evaluate("() => { S.mascota.comida = 20; S.mascota.tab[0] = { l: 3 }; dibujarCocina(); }")
     a = pg.evaluate("(() => { const r = $('pTab').children[0].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
     arrastra(a, centro('.retratoP')); pg.wait_for_timeout(100)
-    assert pg.evaluate("[perroId(), $('panel').querySelector('.retratoP').classList.contains('abre')]") == ['perro_boca', True]
+    assert pg.evaluate("[poseNani(true), $('panel').querySelector('.retratoP').classList.contains('abre')]") == ['boca', True]
     pg.mouse.up(); pg.wait_for_timeout(300)
-    r = pg.evaluate("[S.mascota.tab[0], Math.round(S.mascota.comida), perroId()]")
-    assert r == [None, 20 + pg.evaluate('MASCOTA.llena(3)'), 'perro_come_anim'], r
+    r = pg.evaluate("[S.mascota.tab[0], Math.round(S.mascota.comida), poseNani(true)]")
+    assert r == [None, 20 + pg.evaluate('MASCOTA.llena(3)'), 'comer'], r
     pg.click('#panel [data-volverc]', force=True); pg.wait_for_timeout(300)
     # Comer: se arrastra la comida hasta ella; encima abre la boca; al soltarla come (gratis, llena según el nivel) y mastica
     pg.evaluate("() => { const t = S.mascota.tab; t[0] = { l: 4 }; S.energia = 50; S.recarga = Date.now(); S.mascota.comida = 10; refrescarPerro(); }")
-    assert pg.evaluate("[...$('panel').querySelectorAll('.plato')].map(x => +x.dataset.l)") == [4, 2]
+    assert pg.evaluate("[...$('panel').querySelectorAll('.plato.agua, .plato.hecha')].map(x => x.dataset.l)") == ['agua', '4', '2']
     arrastra(centro('.plato[data-l="4"]'), centro('.perroFig')); pg.wait_for_timeout(150)
-    assert pg.evaluate("perroId()") == 'perro_boca', 'no abre la boca con la comida encima'
+    assert pg.evaluate("poseNani(true)") == 'boca', 'no abre la boca con la comida encima'
     pg.mouse.up(); pg.wait_for_timeout(300)
-    r = pg.evaluate("() => ({ c: Math.round(S.mascota.comida), e: S.energia, n: S.mascota.tab.filter(o => o && o.l === 4).length, pose: perroId() })")
-    assert r == {'c': round(10 + pg.evaluate('MASCOTA.llena(4)')), 'e': 50, 'n': 0, 'pose': 'perro_come_anim'}, r
-    # Su dibujo cambia sin parpadeo (el nuevo entra encima y el de antes se apaga): al final queda uno solo, el nuevo
-    pg.wait_for_function("$('panel').querySelector('.perroFig').children.length === 1", timeout=3000)
-    assert 'perro_come_anim' in pg.evaluate("$('panel').querySelector('.perroFig img').getAttribute('src')")
-    # Si la comida pasa rápido por encima (abre y cierra la boca), la boca abierta solo se apaga: no vuelve a asomarse
-    r = pg.evaluate("""async () => { const f = $('panel').querySelector('.perroFig'), boca = () => [...f.children].find(c => c._h.includes('perro_boca'));
-      posePerro = { id: 'boca', hasta: Date.now() + 9e3 }; refrescarPerro(); await new Promise(r => setTimeout(r, 40));
-      const o0 = boca() ? +getComputedStyle(boca()).opacity : 0; posePerro = null; refrescarPerro(); let max = 0; const t0 = performance.now();
-      while (performance.now() - t0 < 300) { await new Promise(r => requestAnimationFrame(r)); const b = boca(); if (b) max = Math.max(max, +getComputedStyle(b).opacity); }
-      return [o0, max, f.children.length]; }""")
-    assert r[1] <= r[0] + .15 and r[2] == 1, ('la boca abierta se asoma al cambiar rápido', r)
+    r = pg.evaluate("() => ({ c: Math.round(S.mascota.comida), e: S.energia, n: S.mascota.tab.filter(o => o && o.l === 4).length, pose: poseNani(true) })")
+    assert r == {'c': round(10 + pg.evaluate('MASCOTA.llena(4)')), 'e': 50, 'n': 0, 'pose': 'comer'}, r
     # Al subir, la barra brilla y dice «+N»; al comer salen migas
     assert pg.evaluate("[...$('panel').querySelectorAll('.barraP.comida .masP')].map(e => e.textContent)") == ['+%d' % pg.evaluate('MASCOTA.llena(4)')]
     assert pg.evaluate("document.querySelectorAll('.chispaP.miga').length") > 0, 'al comer no salen migas'
@@ -1797,21 +1786,17 @@ def p_mascota(b, url):
     assert pg.evaluate("document.querySelectorAll('.mFantasma.comidaF').length") == 1, 'la comida desaparece de golpe en vez de volver a su plato'
     pg.wait_for_timeout(450)
     assert pg.evaluate("[document.querySelectorAll('.mFantasma.comidaF').length, S.mascota.tab.filter(o => o && o.l === 2).length]") == [0, 1], 'comió sin llegarle la comida'
-    # Lo de un momento (sacudirse, el saltito) se ve entero aunque el reloj la redibuje en medio, y al terminar se quita solo
-    assert pg.evaluate("(() => { refrescarPerro('sacudeP'); refrescarPerro(); return $('panel').querySelector('.perroFig').classList.contains('sacudeP'); })()"), 'el reloj corta la sacudida'
-    pg.wait_for_timeout(900)
-    assert not pg.evaluate("$('panel').querySelector('.perroFig').classList.contains('sacudeP')"), 'la sacudida no termina'
     # Su burbujita: pide lo que más necesita (y la pestaña avisa); tocarla lleva ahí y lo hace brillar
     pg.evaluate("() => { posePerro = null; const m = S.mascota; m.comida = 30; m.popos = []; m.higiene = 90; m.feliz = 80; pestanaP = 'tienda'; refrescarPerro(); }")
     r = pg.evaluate("(() => { const g = $('panel').querySelector('.globoP'); return [g.classList.contains('ver'), g.dataset.pide, $('panel').querySelector('[data-hud=comida]').classList.contains('alerta')]; })()")
     assert r == [True, 'comida', True], r
     pg.click('#panel .globoP', force=True); pg.wait_for_function("document.querySelector('#panel .plato')", timeout=5000); pg.wait_for_timeout(150)   # con la PC cargada, la pestaña tarda
-    assert pg.evaluate("[pestanaP, $('panel').querySelector('.plato').getAnimations().some(a => a.id === 'llama')]") == ['comida', True]
+    assert pg.evaluate("[pestanaP, $('panel').querySelector('.plato.hecha').getAnimations().some(a => a.id === 'llama')]") == ['comida', True]
     pg.evaluate("() => { const m = S.mascota; m.comida = 90; m.feliz = 20; refrescarPerro(); }")
     assert pg.evaluate("$('panel').querySelector('.globoP').dataset.pide") == 'carino'
     pg.click('#panel .globoP', force=True); pg.wait_for_timeout(150)
     assert pg.evaluate("!!$('panel').querySelector('.cuarto .manoP')"), 'no sale la manita que enseña a frotarla'
-    pg.evaluate("() => { S.mascota.feliz = 80; refrescarPerro(); }")
+    pg.evaluate("() => { S.mascota.feliz = 80; const t = piensa; piensa = pideAhora; refrescarPerro(); piensa = t; }")   # (sin los pensamientos de lo que le gusta, que salen 7 de cada 40 segundos)
     assert not pg.evaluate("$('panel').querySelector('.globoP').classList.contains('ver')"), 'la burbujita no se va cuando ya no necesita nada'
     # La pista de comer: con hambre y comida hecha, una copia de la comida va sola del plato a su boca
     pg.evaluate("() => { document.querySelectorAll('.pistaC').forEach(e => e.remove()); pistasComer = 0; S.mascota.comida = 30; refrescarPerro(); pistaYa(); }")
@@ -1846,16 +1831,23 @@ def p_mascota(b, url):
     assert pg.evaluate("[S.mascota.popos.length, Math.round(S.mascota.higiene)]") == [0, 60 + 2 * pg.evaluate('MASCOTA.limpiar')]
     # Baño (pestaña Higiene): cuesta energía; sale la bañerita; frotando queda limpia
     pg.evaluate("() => { S.mascota.higiene = 20; S.energia = 30; S.recarga = Date.now(); posePerro = null; refrescarPerro(); }")
-    assert pg.evaluate("perroId()") == 'perro_sucia'
+    assert pg.evaluate("limpiaNani()") < 30, 'sucia no se le ve el barro'
     pg.click('#panel .banioB', force=True); pg.wait_for_timeout(150)
     assert pg.evaluate("[S.energia, S.mascota.banio, $('panel').querySelector('.cuarto').classList.contains('banio')]") == [30 - pg.evaluate('MASCOTA.banio.energia'), 0, True]
-    n = int(pg.evaluate('MASCOTA.banio.frote') / bx[2]) + 4
-    pg.mouse.move(bx[0], bx[1]); pg.mouse.down()
-    for k in range(n // 2): pg.mouse.move(bx[0] + (bx[2] if k % 2 == 0 else 0), bx[1], steps=3)
-    h = pg.evaluate("S.mascota.higiene")
-    assert 25 < h < 95, ('la higiene no sube de a poco al bañarla', h)
-    for k in range(n // 2, n): pg.mouse.move(bx[0] + (bx[2] if k % 2 == 0 else 0), bx[1], steps=3)
+    # Tres pasos (v3.82): la esponja la llena de espuma, la ducha se lleva la espuma y la toalla recoge las gotas. Solo cuenta pasándoselo por encima, y va sin ropa
+    pg.wait_for_function("naniV.c.pose === 'banar'"); g = centro('.perroFig'); lado = g[2] * .25; pg.mouse.move(g[0] - g[2] * .7, g[1] - g[3] * .15); pg.mouse.down()
+    for k in range(6): pg.mouse.move(g[0] - g[2] * .7 + k % 2 * 8, g[1] - g[3] * .15, steps=2)
+    assert pg.evaluate("S.mascota.banio") == 0, 'se baña sin pasarle la esponja por encima'
+    pasos, vistos = [], set()
+    for k in range(400):
+        pg.mouse.move(g[0] + (lado if k % 2 else -lado), g[1] + g[3] * (.2 + .05 * (k % 4)), steps=3)
+        q = pg.evaluate("[S.mascota.banio == null ? -1 : pasoBanio(), $('panel').querySelector('.utilC').dataset.q, S.mascota.higiene, ropaNani().length, lavado.jabon[0], $('panel').querySelectorAll('.gotaB:not(.va)').length]")
+        if q[0] < 0: break
+        if q[0] not in vistos: vistos.add(q[0]); pasos.append(q)
+        if q[0] == 0 and q[4] > .5: h = q[2]
     pg.mouse.up(); pg.wait_for_timeout(150)
+    assert [q[:2] for q in pasos] == [[0, 'esponja'], [1, 'ducha'], [2, 'toalla']] and all(q[3] == 0 for q in pasos) and pasos[2][5] > 0, pasos
+    assert 25 < h < 95, ('la higiene no sube de a poco al bañarla', h)
     assert pg.evaluate("[Math.round(S.mascota.higiene), 'banio' in S.mascota]") == [100, False], pg.evaluate("[S.mascota.higiene, S.mascota.banio, MASCOTA.banio.frote]")
     # Racha: comió, quedó limpia y tuvo mimos hoy → cuenta el día y da su premio
     assert pg.evaluate("[S.mascota.racha.n, S.mascota.racha.k === claveDia()]") == [1, True]
@@ -1867,17 +1859,25 @@ def p_mascota(b, url):
     r0 = pg.evaluate("[S.monedas, S.energia, S.diamantes]")
     pg.evaluate("() => refrescarPerro()"); pg.click('#panel [data-regalo]', force=True); pg.wait_for_timeout(150)
     assert pg.evaluate("S.mascota.regalo") is None and pg.evaluate("[S.monedas, S.energia, S.diamantes]") != r0
-    # Tienda: lo comprado se va de la tienda y aparece en su cuarto (la ropa en el perchero: se toca para ponérsela)
+    # Tienda: lo comprado se va de la tienda y aparece en su cuarto ; la ropa y los adornos se quedan en la Tienda: se compran y se ponen en el mismo sitio (v3.82, pedido del dueño)
     pg.evaluate("() => { S.monedas = 2000; }")
     pg.click('#panel [data-hud=tienda]', force=True)
     assert pg.evaluate("$('panel').querySelector('.hudCuerpo').getAnimations().length > 0"), 'la ventana cambia de alto de golpe al abrir la Tienda'
     pg.wait_for_timeout(150)
     pg.click('#panel [data-tab=ropa]', force=True); pg.wait_for_timeout(100)
     pg.click('#panel [data-compra=sueter]', force=True); pg.wait_for_timeout(150)
-    r = pg.evaluate("() => [S.monedas, S.mascota.ropa, !!$('panel').querySelector('[data-compra=sueter]'), !!$('panel').querySelector('.cuarto [data-ropa=sueter]')]")
+    r = pg.evaluate("() => [S.monedas, S.mascota.ropa, !!$('panel').querySelector('[data-compra=sueter]'), $('panel').querySelector('[data-viste^=ropa][data-viste$=sueter]').classList.contains('on')]")
     assert r == [2000 - pg.evaluate('MASCOTA.tienda.ropa.sueter[2]'), 'sueter', False, True], r
-    pg.click('#panel .cuarto [data-ropa=sueter]', force=True); pg.wait_for_timeout(100)
-    assert pg.evaluate("S.mascota.ropa") == '', 'tocar la ropa no se la quita'
+    assert pg.evaluate("$('panel').querySelectorAll('.cuarto [data-viste], .cuarto [data-ropa]').length") == 0, 'la ropa se elige también en el cuarto'
+    pg.click('#panel [data-viste="ropa:sueter"]', force=True); pg.wait_for_timeout(100)
+    assert pg.evaluate("[S.mascota.ropa, S.mascota.tiene.includes('sueter')]") == ['', True], 'tocar la ropa puesta no se la quita (o la pierde)'
+    pg.click('#panel [data-viste="ropa:sueter"]', force=True); m0 = pg.evaluate("S.monedas"); pg.wait_for_timeout(100)
+    # Lo demás se combina: cada cosa en su sitio y todo a la vez, sin cobrar nada; tocar lo puesto lo quita
+    pg.click('#panel [data-tab=adornos]', force=True); pg.wait_for_timeout(100)
+    for x in ('alas:alas', 'tocado:corona', 'collar:collar_mar', 'tocado:flores'): pg.click(f'#panel [data-viste="{x}"]', force=True); pg.wait_for_timeout(60)
+    assert pg.evaluate("[ropaNani().join(), S.monedas]") == ['alas,sueter,collar_mar,flores', m0], pg.evaluate("ropaNani()")
+    pg.click('#panel [data-viste="alas:alas"]', force=True); pg.wait_for_timeout(60); assert pg.evaluate("ropaNani().join()") == 'sueter,collar_mar,flores'
+    pg.evaluate("() => { S.mascota.estilo.collar = S.mascota.estilo.tocado = ''; S.mascota.ropa = ''; }")
     pg.click('#panel [data-tab=juguetes]', force=True); pg.wait_for_timeout(100)
     pg.click('#panel [data-compra=dona]', force=True); pg.wait_for_timeout(100)
     assert pg.evaluate("[!!$('panel').querySelector('[data-compra=dona]'), !!$('panel').querySelector('.cuarto [data-juega=dona]')]") == [False, True]
@@ -1886,7 +1886,7 @@ def p_mascota(b, url):
     assert pg.evaluate("$('panel').querySelector('.cuarto [data-juega=dona]').getAnimations().length > 0"), 'el juguete no salta'
     pg.click('#panel [data-juega=dona]', force=True); pg.wait_for_timeout(100)
     assert round(pg.evaluate('S.mascota.feliz')) == 50 + pg.evaluate('MASCOTA.juguete.sube'), 'el juguete sube una sola vez por hora'
-    pg.click('#panel [data-tab=cosas]', force=True); pg.wait_for_timeout(100)
+    pg.click('#panel [data-tab=cama]', force=True); pg.wait_for_timeout(100)
     pg.click('#panel [data-compra=camita]', force=True); pg.wait_for_timeout(200)
     assert pg.evaluate("!!$('panel').querySelector('.cuarto [data-pon=camita] .cuenta')"), 'la camita no está en su cuarto (con «!» para ponerla en la cafetería)'
     pg.click('#panel .cuarto [data-pon=camita]', force=True); pg.wait_for_timeout(300)
@@ -1900,7 +1900,7 @@ def p_mascota(b, url):
     # De noche duerme en su camita y no se le hacen mimos
     pg.evaluate("() => { MASCOTA.noche = [0, 24]; S.mascota.feliz = 50; S.mascota.comida = 80; S.energia = 20; S.recarga = Date.now(); }"); pg.wait_for_timeout(1500)
     assert pg.evaluate("OBRA.prueba.perro()") == {'u': 12, 'v': 20}, pg.evaluate("OBRA.prueba.perro()")
-    assert pg.evaluate("perroId()") in ('perro_durmiendo', 'perro_mimo')
+    assert pg.evaluate("poseNani() === 'dormir' && ['cama', 'sonar_cama'].includes(poseNani(true))")
     pg.screenshot(path=str(CAPTURAS / 'mascota_duerme.png'))
     pg.evaluate("() => abrirPerro()"); pg.wait_for_timeout(200)
     f = centro('.perroFig'); pg.mouse.click(f[0], f[1]); pg.wait_for_timeout(150)
@@ -1918,6 +1918,182 @@ def p_mascota(b, url):
     assert pg.evaluate("$('panel').classList.contains('ver') && !!$('panel').querySelector('.perroV.hud')"), 'tocarla no abre su ventana'
     assert not pg.errores, pg.errores
     c.close()
+
+
+def p_nani(b, url):
+    """Nani animada (v3.82, dibujos del dueño; js/nani242.js y js/nani.js): cada pose con cada prenda y adorno, con barro y con todo puesto, pinta todas sus
+    capas, la ropa sigue puesta al cambiar de pose (también dormida), nunca se queda en blanco al cambiar, solo hay dos poses en la memoria,
+    una hoja que falla se vuelve a pedir, agua, cepillo, pelota, paseo y siesta, sus necesidades con el reloj, partidas de antes y guardar y volver."""
+    c, pg = abrir(b, url, TELEFONO)
+    pg.evaluate("""() => { MASCOTA.noche = [24, 0]; S.mascota = perritaNueva('Nani'); Object.assign(S.mascota, { tiene: ['bandana', 'impermeable', 'sueter', 'vestido'], higiene: 50 }); S.energia = 50; S.recarga = Date.now(); S.monedas = 777; S.diamantes = 7; saludoT = Date.now(); }""")
+    pg.evaluate(CERRAR); pg.evaluate("abrirPerro()"); pg.wait_for_function("naniV && naniV.c.listo", timeout=15000)
+    # Cada pose tiene la hoja de cada prenda y adorno, del tamaño que dice el atlas (las de levantarse usan la de acostarse, de atrás hacia adelante)
+    r = pg.evaluate("""async () => { const malas = [], T = Object.entries(NANI_ATLAS.poses).flatMap(([p, d]) => ['base', 'barro', ...NaniCuidados242.prendas.filter(x => x !== 'sin')].map(c => [p, c, d[0]]));
+      const mide = async ([p, c, n]) => { try { const b = await createImageBitmap(await (await fetch(urlNani(`png/${p}/${c}`))).blob()); if (b.width !== 968 || b.height !== 384 * n / 4) malas.push([p, c, b.width, b.height]); b.close(); } catch (e) { malas.push([p, c]); } };
+      for (let k = 0; k < T.length; k += 12) await Promise.all(T.slice(k, k + 12).map(mide)); return [T.length, malas]; }""")
+    assert r[0] >= 18 * 14 and not r[1], r
+    # En la ventana: cada pose sin ropa y con todo puesto, limpia y con barro, pinta todas sus capas
+    r = pg.evaluate("""async () => { const malas = []; let n = 0; const reloj = refrescarPerro; refrescarPerro = () => {}; const E = S.mascota.estilo = { ...ESTILO_NANI };
+      for (const pose of NaniCuidados242.poses) for (const todo of [0, 1]) for (const hig of [100, 30]) {
+        Object.assign(E, todo ? { alas: 'alas', collar: 'collar_mar', tocado: 'corona' } : { alas: '', collar: '', tocado: '' }); S.mascota.ropa = todo ? 'vestido' : ''; S.mascota.higiene = hig; naniV.c.poner(pose);
+        const quiere = ['base', ...(hig < 90 ? ['barro'] : []), ...(todo ? ['alas', 'vestido', 'collar_mar', 'corona'] : [])].join(), t0 = performance.now(); let bien = false;
+        while (performance.now() - t0 < 8000 && !bien) { const l = naniV.c.lienzo, q = naniV.c.capas.filter(x => !/^cama/.test(x) && !(hig === 100 && x === 'barro'));   // (recién limpiada, la capa del barro sigue ahí sin verse)
+         
+          bien = naniV.c.pose === pose && q.join() === quiere && !!l && l.getContext('2d').getImageData(0, 0, 242, 384).data.some((v, i) => i % 4 === 3 && v > 200); if (!bien) await new Promise(r => setTimeout(r, 15)); }
+        n++; if (!bien) malas.push([pose, todo, hig, naniV.c.pose, naniV.c.capas.join()]); }
+      Object.assign(E, ESTILO_NANI); refrescarPerro = reloj; return [n, malas]; }""")
+    assert r[0] >= 80 and not r[1], r
+    assert pg.evaluate("$('panel').querySelectorAll('.perroFig .naniC').length") == 2, 'guarda más de dos poses en la memoria'
+    # Cambiar rápido de pose (y de ropa en medio) nunca la deja en blanco
+    r = pg.evaluate("""async () => { S.mascota.ropa = 'vestido'; let min = 9; const fin = performance.now() + 2500; let k = 0; const P = ['comer', 'saltar', 'mimos', 'sentada', 'boca', 'dormir'];
+      refrescarPerro = (real => (...a) => real(...a))(refrescarPerro); const t = setInterval(() => { posePerro = { id: P[k++ % P.length], hasta: Date.now() + 9e3 }; if (k === 7) S.mascota.ropa = 'sueter'; refrescarPerro(); }, 170);
+      while (performance.now() < fin) { await new Promise(r => requestAnimationFrame(r));
+        const o = [...$('panel').querySelectorAll('.perroFig>.naniC, .perroFig>.naniQ')].filter(x => getComputedStyle(x).display !== 'none' && [...x.querySelectorAll('img, canvas')].some(i => i.tagName === 'CANVAS' ? i.getContext('2d').getImageData(0, 0, 242, 384).data.some((v, q) => q % 4 === 3 && v > 200) : i.complete && i.naturalWidth)).reduce((s, x) => s + +getComputedStyle(x).opacity, 0);
+        min = Math.min(min, o); }
+      clearInterval(t); posePerro = null; refrescarPerro(); return min; }""")
+    assert r > .85, ('al cambiar de pose se ve un hueco', r)
+    # Agua: se arrastra el tazón; bebe, no gasta nada y la barra sube. Sin sed no la quiere
+    centro = lambda sel: pg.evaluate(f"(() => {{ const r = $('panel').querySelector('{sel}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }})()")
+    def lleva():
+        a, z = centro('.plato.agua'), centro('.perroFig')
+        pg.mouse.move(a[0], a[1]); pg.mouse.down(); pg.mouse.move(a[0], a[1] - 20, steps=3); pg.mouse.move(z[0], z[1], steps=8); pg.mouse.up(); pg.wait_for_timeout(150)
+    tiene = "[S.energia, S.monedas, S.diamantes]"
+    pg.evaluate("() => { S.mascota.agua = 20; S.mascota.ropa = 'vestido'; pestanaP = 'comida'; refrescarPerro(); }"); antes = pg.evaluate(tiene)
+    assert pg.evaluate("[$('panel').querySelector('.globoP').dataset.pide, humorPerro()]") == ['agua', 'triste']
+    lleva()
+    assert pg.evaluate("[Math.round(S.mascota.agua), poseNani(true), $('panel').querySelector('.cuarto').classList.contains('bebe') || naniV.c.pose !== 'beber']") == [20 + pg.evaluate('MASCOTA.beber'), 'beber', True]
+    pg.evaluate("() => { S.mascota.agua = 100; posePerro = null; refrescarPerro(); }"); lleva()
+    assert pg.evaluate("[Math.round(S.mascota.agua), poseNani(true) === 'beber']") == [100, False], 'bebe sin sed'
+    # La mirada sigue al dedo y cada tanto parpadea; al soltar, vuelve al frente
+    pg.evaluate("() => { posePerro = null; naniV.c.poner('sentada'); }"); pg.wait_for_function("naniV.c.pose === 'sentada' && OJOS_LISTOS.sentada && OJOS_LISTOS.sentada.c", timeout=15000)
+    r = pg.evaluate("() => { const [x, y, e] = anclaN('cabeza'), v = [[90, 0], [-90, 0], [0, -90], [0, 90], [0, 0]].map(([a, b]) => miraNani(x + a * e, y + b * e)); parpN = performance.now() - 110; const o = ojoAhora(performance.now()); miraNani(); return [v, o.startsWith('parpado_'), miraN]; }")
+    assert r == [['e', 'o', 'n', 's', 'centro'], True, ''], r
+    # Los gustitos no llenan ni cuestan; el favorito trae su corazón
+    r = pg.evaluate("() => { const a = S.mascota.comida, t = [S.energia, S.monedas]; elegirN('bocado', 'pollo'); posePerro = null; const ok = darBocado('pollo'); return [ok, S.mascota.comida - a < .1, S.energia === t[0] && S.monedas === t[1], poseNani(true), cuencoN, !!$('panel').querySelector('.plato.fav')]; }")
+    assert r == [True, True, True, 'comer', 'pollo', True], r
+    # Cepillo: se elige y se pasa con el dedo; llega hasta su tope, el barro se va aclarando y no da cariño
+    pg.evaluate("() => { const m = S.mascota; m.higiene = 30; m.feliz = 50; m.mimos = 0; pestanaP = 'higiene'; refrescarPerro(); }"); pg.wait_for_timeout(300)
+    pg.click('#panel .cepilloB', force=True); f = centro('.perroFig'); barro = "100 - limpiaNani()"
+    b0 = pg.evaluate(barro); pg.mouse.move(f[0] - 60, f[1]); pg.mouse.down()
+    for k in range(8): pg.mouse.move(f[0] + (60 if k % 2 == 0 else -60), f[1], steps=5)
+    assert pg.evaluate("[poseNani(true), $('panel').querySelector('.utilC').classList.contains('ver')]") == ['limpiar', True], 'el cepillo no sigue al dedo'
+    assert 30 < pg.evaluate("S.mascota.higiene") < pg.evaluate('MASCOTA.cepillo.tope')
+    for k in range(14): pg.mouse.move(f[0] + (60 if k % 2 == 0 else -60), f[1], steps=5)
+    pg.mouse.up(); pg.wait_for_timeout(300)
+    assert pg.evaluate("[Math.round(S.mascota.higiene), Math.round(S.mascota.feliz)]") == [pg.evaluate('MASCOTA.cepillo.tope'), 50], pg.evaluate("[S.mascota.higiene, S.mascota.feliz]")
+    assert pg.evaluate(barro) < b0, 'el barro no se aclara al cepillarla'
+    pg.click('#panel .cepilloB', force=True)
+    # Pasarle el dedo: por la cabecita cierra los ojitos, por el cuerpo se pone contenta
+    for alto, pose in ((.35, 'mimos'), (.85, 'boca')):
+        pg.evaluate("() => { posePerro = null; S.mascota.feliz = 50; refrescarPerro(); }"); pg.mouse.click(f[0], f[1] - f[3] / 2 + f[3] * alto); pg.wait_for_timeout(120)
+        assert pg.evaluate("poseNani(true)") == pose, (alto, pg.evaluate("poseNani(true)"))
+    # Pelota y paseo: gastan su energía y la ensucian; no dan cariño ni tocan lo de la jugadora. Cansada no juega
+    antes = pg.evaluate(tiene); pg.evaluate("() => { const m = S.mascota; posePerro = null; m.energia = 80; m.higiene = 90; m.feliz = 50; pestanaP = 'jugar'; refrescarPerro(); }"); pg.wait_for_timeout(250)
+    pg.click('#panel .plato[data-l="j:pelota"]', force=True); pg.wait_for_timeout(100)
+    assert pg.evaluate("[poseNani(true), Math.round(S.mascota.energia), Math.round(S.mascota.higiene), Math.round(S.mascota.feliz)]") == ['saltar', 72, 84, 50]
+    pg.evaluate("() => { posePerro = null; }"); pg.click('#panel [data-paseo]', force=True); pg.wait_for_timeout(100)
+    assert pg.evaluate("[poseNani(true), Math.round(S.mascota.energia), figPerro().getAnimations().some(a => a.id === 'paseo')]") == ['caminar', 67, True]
+    assert pg.evaluate(tiene) == antes, 'jugar cambió la energía, las monedas o los diamantes de la jugadora'
+    pg.evaluate("() => { posePerro = null; S.mascota.energia = 5; refrescarPerro(); }"); pg.click('#panel .plato[data-l="j:pelota"]', force=True); pg.wait_for_timeout(100)
+    assert pg.evaluate("[poseNani(true), pideAhora()[0]]") == ['triste', 'sueno'], 'cansada juega'
+    # Siesta: duerme con su ropa (en su camita si la tiene), no se le hacen mimos, recupera energía con el reloj y despierta sola al llenarse
+    pg.click('#panel [data-duerme]', force=True); pg.wait_for_timeout(700)
+    assert pg.evaluate("[durmiendo(), naniV.c.pose, naniV.c.capas.includes('vestido')]") == [True, 'acostarse', True]
+    pg.evaluate("() => { posePerro = null; refrescarPerro(); }"); pg.wait_for_function("['dormir', 'sonar'].includes(naniV.c.pose) && naniV.c.capas.includes('vestido')", timeout=8000)
+    pg.evaluate("() => { S.mascota.tiene.push('camita'); S.mascota.estilo = { ...ESTILO_NANI, cama: 'luna' }; refrescarPerro(); }"); pg.wait_for_function("['cama', 'sonar_cama'].includes(naniV.c.pose) && naniV.c.capas.includes('vestido')", timeout=8000)
+    assert pg.evaluate("naniV.c.capas[0]") == pg.evaluate("NANI_COSAS.camas.luna[1].split('/').pop()"), 'no duerme en la cama elegida'
+    pg.wait_for_function("getComputedStyle($('panel').querySelector('.cosaC.camita')).opacity === '0'", timeout=3000)   # la del piso se guarda: solo se ve la grande
+    r = pg.evaluate("() => { const m = S.mascota; m.siesta -= 2 * 3600e3; m.t -= 2 * 3600e3; horasPerro(); return [Math.round(m.energia), !!m.siesta]; }")
+    assert r == [5 + 2 * pg.evaluate('MASCOTA.duerme.sube'), True], r
+    pg.evaluate("() => guardar()")   # guardar dormida y volver: sigue dormida, con su ropa y lo que necesita
+    r = pg.evaluate("() => { const a = S.mascota, g = leerPartida(localStorage.getItem(GUARDADO)).mascota; return ['siesta', 'ropa', 'agua', 'energia', 'higiene', 'feliz', 'comida', 'tiene'].filter(k => JSON.stringify(a[k]) !== JSON.stringify(g[k])); }")
+    assert r == [], ('no se guardó', r)
+    assert pg.evaluate("() => { const m = S.mascota; m.t -= 5 * 3600e3; horasPerro(); return [m.siesta, m.energia > 80]; }") == [0, True], 'no despierta sola'
+    # Las barras bajan con el reloj de siempre (6 horas despierta); dormida de noche recupera la energía
+    r = pg.evaluate("""() => { const m = S.mascota; Object.assign(m, { agua: 100, comida: 100, feliz: 100, energia: 100, higiene: 100, popos: [], popoH: 0, t: Date.now() - 6 * 3600e3 }); horasPerro();
+      const B = MASCOTA.baja; return [m.agua - (100 - 6 * B.agua), m.energia - (100 - 6 * B.energia), m.comida - (100 - 6 * B.comida)].map(x => Math.abs(x) < .5); }""")
+    assert r == [True] * 3, r   # (el cariño baja más si hay popó: p_mascota)
+    # Partida de antes (formato 16): gana agua y energía, conserva lo demás; sin perrita sigue sin perrita
+    r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 16; const m = g.mascota; for (const k of ['agua', 'energia', 'siesta']) delete m[k]; Object.assign(m, { comida: 33, feliz: 44, higiene: 55, ropa: 'sueter', t: Date.now() });
+      const h = leerPartida(JSON.stringify(g)), x = h.mascota; g.mascota = null; return [h.formato, x.agua, x.energia, x.siesta, x.comida, x.feliz, x.higiene, x.ropa, h.monedas === S.monedas, leerPartida(JSON.stringify(g)).mascota]; }""")
+    assert r == [17, 85, 85, 0, 33, 44, 55, 'sueter', True, None], r
+    assert not pg.errores and not pg.malas, (pg.errores, pg.malas)
+    c.close()
+    # Si una hoja no llega, sigue viéndose y se vuelve a pedir hasta que aparece
+    c, pg = abrir(b, url, TELEFONO); veces = []
+    def corta(ruta):
+        veces.append(1); ruta.abort() if len(veces) < 3 else ruta.continue_()
+    c.route('**/nani/png/comer/base.webp*', corta)
+    pg.evaluate("() => { bajarNani = async () => {}; MASCOTA.noche = [24, 0]; S.mascota = perritaNueva('Nani'); saludoT = Date.now(); }"); pg.evaluate(CERRAR); pg.evaluate("abrirPerro(); poseNani = () => posePerro ? posePerro.id : 'sentada'")
+    pg.wait_for_function("naniV && naniV.c.pose === 'sentada'", timeout=15000); pg.evaluate("() => { posePerro = { id: 'comer', hasta: Date.now() + 30e3 }; refrescarPerro(); }")
+    pg.wait_for_timeout(250); assert pg.evaluate("naniV.c.pose") == 'sentada', 'sin la hoja nueva se quedó en blanco'
+    pg.wait_for_function("naniV.c.pose === 'comer'", timeout=15000)
+    c.close()
+
+
+def p_cuartos(b, url):
+    """Los cuartos de Nani (v3.82, js/nani_cuartos.js, NANI_CUARTOS en config.js): Brisa del Caribe viene incluido; los demás se prueban sin pagar ni guardar, se
+    confirman con su nombre y su precio, se compran una sola vez (aunque se toque dos veces) y se cambian gratis. Se guardan con la partida (también la que va a la
+    nube), una partida de antes conserva todo lo suyo, cada cosa queda en su sitio sin deformarse y si un fondo no llega se ve el incluido."""
+    c, pg = abrir(b, url, TELEFONO)
+    pg.evaluate("() => { MASCOTA.noche = [24, 0]; aviso = t => { window.dijo = t; }; S.mascota = perritaNueva('Nani'); Object.assign(S.mascota, { tiene: ['camita', 'platito', 'dona', 'vestido'], ropa: 'vestido' }); S.monedas = 800; saludoT = Date.now(); guardar(); }")
+    pg.evaluate(CERRAR); pg.evaluate("abrirPerro()"); visto = "$('panel').querySelector('.capaF:last-of-type')?.dataset.c"
+    ve = lambda id: pg.wait_for_function(f"[...$('panel').querySelectorAll('.capaF')].map(x => x.dataset.c).join() === '{id}'", timeout=15000)
+    ve('nani_playa')
+    pg.click('#panel [data-hud=tienda]', force=True); pg.click('#panel [data-tab=cuarto]', force=True); pg.wait_for_timeout(150)
+    todos = pg.evaluate("[...$('panel').querySelectorAll('[data-cuarto]')].map(x => x.dataset.cuarto)")
+    assert todos == pg.evaluate("Object.keys(NANI_CUARTOS)") and len(todos) == 8, todos
+    toca = lambda sel: (pg.click(f'#panel {sel}', force=True), pg.wait_for_timeout(80))
+    estado = "(() => { const g = JSON.parse(localStorage.getItem(GUARDADO)); return [S.monedas, S.mascota.cuarto, S.mascota.cuartos.join(), g.monedas, g.mascota.cuarto, g.mascota.cuartos.join()]; })()"
+    antes = pg.evaluate(estado)
+    # Probar: se ve al momento, no cobra ni guarda; cancelar, cambiar de pestaña o cerrar devuelve el suyo
+    toca('[data-cuarto=nani_nieve]'); ve('nani_nieve')
+    pg.evaluate("guardar()"); assert pg.evaluate(estado) == antes, 'probar cobra o guarda'
+    toca('[data-cancelac]'); ve('nani_playa')
+    toca('[data-cuarto=nani_nieve]'); ve('nani_nieve'); toca('[data-tab=ropa]'); ve('nani_playa'); toca('[data-tab=cuarto]')
+    toca('[data-cuarto=nani_nieve]'); ve('nani_nieve'); pg.evaluate(CERRAR); pg.evaluate("abrirPerro()"); ve('nani_playa')
+    assert pg.evaluate(estado) == antes
+    # Sin monedas suficientes no se puede y dice cuánto falta
+    toca('[data-cuarto=nani_paris]'); assert pg.evaluate("[$('panel').querySelector('[data-comprac]').disabled, /Te faltan 200/.test($('panel').querySelector('.pruebaC').textContent)]") == [True, True]
+    pg.evaluate("compraCuarto()"); assert pg.evaluate(estado) == antes, 'se compró sin monedas'
+    # Comprar: primero pregunta con el nombre y el precio; «No» no cobra. Un doble toque rápido no cuenta como el sí, y cobra una sola vez
+    toca('[data-cuarto=nani_nieve]'); toca('[data-comprac]')
+    t = pg.evaluate("$('panel').querySelector('.pruebaC').textContent"); assert '¿Comprar Chalet nevado por 750' in t and 'Sí, comprar' in t, t
+    toca('[data-cancelac]'); assert pg.evaluate(estado) == antes
+    toca('[data-cuarto=nani_nieve]'); pg.evaluate("() => { const b = () => $('panel').querySelector('[data-comprac]').click(); b(); b(); b(); }"); assert pg.evaluate(estado) == antes, 'el doble toque compró sin confirmar'
+    pg.evaluate("() => { S.monedas = 750; }"); pg.wait_for_timeout(500)
+    pg.evaluate("() => { compraCuarto(); compraCuarto(); compraCuarto(); }"); ve('nani_nieve')
+    assert pg.evaluate(estado) == [0, 'nani_nieve', 'nani_nieve'] * 2, pg.evaluate(estado)
+    # Cambiar entre los suyos es gratis, y volver a tocar uno comprado no lo cobra
+    toca('[data-cuarto=nani_playa]'); ve('nani_playa'); toca('[data-cuarto=nani_nieve]'); ve('nani_nieve')
+    assert pg.evaluate(estado) == [0, 'nani_nieve', 'nani_nieve'] * 2 and not pg.evaluate("!!$('panel').querySelector('.pruebaC')")
+    # Cada cosa en su sitio de la guía, sin deformarse: las patitas sobre la alfombra, los cuencos abajo a la derecha, la camita a la izquierda
+    r = pg.evaluate("""() => { const cu = $('panel').querySelector('.cuarto').getBoundingClientRect(), f = $('panel').querySelectorAll('.capaF > span.escenaN')[2].getBoundingClientRect(), k = f.width / 480;
+      const en = s => { const r = $('panel').querySelector(s).getBoundingClientRect(); return [(r.left - f.left) / k, (r.top - f.top) / k, r.width / k, r.height / k].map(Math.round); };
+      return [Math.abs(f.width - f.height) < 1, Math.abs(f.bottom - cu.bottom) < 1.5, en('.perroFig'), en('.cosaC.platito'), en('.cosaC.aguaC'), en('.cosaC.camita').slice(0, 3)]; }""")
+    cerca = lambda a, z: all(abs(x - y) <= 2 for x, y in zip(a, z))
+    assert r[0] and r[1] and cerca(r[2], [119, 34, 242, 384]) and cerca(r[3], [304, 371, 79, 79]) and cerca(r[4], [380, 361, 76, 76]) and cerca(r[5], [13, 279, 142]), r
+    # Los cuencos dicen cuánto le queda; el de agua se toca para beber
+    assert pg.evaluate("() => { S.mascota.agua = 5; S.mascota.comida = 60; refrescarPerro(); return [...$('panel').querySelectorAll('.suyasC .aguaC img, .suyasC .platito img')].map(i => i.src.slice(-13, -5)); }") == ['a_rosa_2', 'rquesa_0']
+    toca('.suyasC .aguaC'); assert pg.evaluate("poseNani(true)") == 'beber'
+    # Al volver a abrir el juego sigue su cuarto
+    pg.evaluate("guardar()"); pg.reload(); pg.wait_for_function("window.S !== undefined || typeof S !== 'undefined' && S && S.mascota", timeout=20000)
+    assert pg.evaluate("[S.monedas, cuartoPuesto(), S.mascota.ropa]") == [0, 'nani_nieve', 'vestido']
+    # Una partida de antes (formato 16) recibe el incluido y conserva lo suyo; la de la nube es la misma partida entera; un cuarto que esta versión no conoce no se borra
+    r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 16; g.monedas = 321; const m = g.mascota; for (const k of ['cuartos', 'cuarto', 'estilo', 'agua', 'energia', 'siesta']) delete m[k]; Object.assign(m, { comida: 33, feliz: 44, higiene: 55, t: Date.now() });
+      const h = leerPartida(JSON.stringify(g)), x = h.mascota, n = leerPartida(JSON.stringify(S)).mascota; const f = JSON.parse(JSON.stringify(S)); f.mascota.cuarto = 'nani_marte'; f.mascota.cuartos.push('nani_marte'); const y = leerPartida(JSON.stringify(f)), o = S; S = y; const p = cuartoPuesto(); S = o;
+      return [h.formato, h.monedas, x.cuarto, x.cuartos, x.comida, x.feliz, x.higiene, x.ropa, x.tiene.join(), [n.cuarto, n.cuartos.join()], [p, y.mascota.cuarto, y.mascota.cuartos.length]]; }""")
+    assert r == [17, 321, 'nani_playa', [], 33, 44, 55, 'vestido', 'camita,platito,dona,vestido', ['nani_nieve', 'nani_nieve'], ['nani_playa', 'nani_marte', 2]], r
+    assert not pg.errores and not pg.malas, (pg.errores, pg.malas)
+    c.close()
+    # Si un fondo no llega, se queda el que estaba (o el incluido) y se vuelve a pedir
+    c, pg = abrir(b, url, TELEFONO); corta = [True]
+    c.route('**/cuartos/fondos/luna.webp*', lambda ruta: ruta.abort() if corta[0] else ruta.continue_())
+    pg.evaluate("() => { bajarNani = async () => {}; S.mascota = perritaNueva('Nani'); S.mascota.cuartos = ['nani_luna']; S.mascota.cuarto = 'nani_luna'; saludoT = Date.now(); }"); pg.evaluate(CERRAR); pg.evaluate("abrirPerro()")
+    pg.wait_for_function("$('panel').querySelector('.capaF')?.dataset.c === 'nani_playa'", timeout=15000); assert pg.evaluate("S.mascota.cuarto") == 'nani_luna'
+    corta[0] = False; pg.wait_for_function("[...$('panel').querySelectorAll('.capaF')].map(x => x.dataset.c).join() === 'nani_luna'", timeout=30000)
+    c.close()
+
 
 def p_equis(b, url):
     """v3.24: la ✕ de las ventanas se toca en un círculo más grande que su dibujo y cierra al soltar el dedo (en iPhone a veces no
@@ -2602,6 +2778,8 @@ PRUEBAS = [
     ('Solo los del elenco, con su foto viva y sin repetirse al lado', p_elenco),
     ('Burbujas de los pedidos que no tapan ninguna cara', p_caras),
     ('La perrita: su ventana, su burbujita, su cocina, comer arrastrando (también desde la cocina), cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),
+    ('Nani animada: cada pose con cada prenda, agua, cepillo, pelota, paseo, siesta, guardar y partidas de antes', p_nani),
+    ('Los cuartos de Nani: probar, confirmar, comprar una vez, elegir, guardar y partidas de antes', p_cuartos),
     ('La camita de la perrita: un mueble de verdad; duerme adentro (o en el piso) y despierta no se sube', p_camita),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),

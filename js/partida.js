@@ -232,7 +232,9 @@ function leerPartida(texto) {
       for (const [id, p] of Object.entries(g.mascota.cosas || {})) if (p && !llena(...p)) g.obra.cosas.push({ n: g.obra.sig++, id: id + '_nani', u: p[0], v: p[1], g: 0, e: 0, p: 0 });
       delete g.mascota.cosas;
     }
-    // if (g.formato < 17) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 17 (v3.82): Nani también tiene sed y sueño, lo que se le elige en su Tienda (estilo) y su cuarto. A la de antes se le suman el agua y la energía (casi llenas) y lo demás queda igual
+    if (g.formato < 17 && g.mascota) { const m = g.mascota; m.agua = m.agua ?? 85; m.energia = m.energia ?? 85; m.siesta = m.siesta || 0; m.estilo = { ...ESTILO_NANI, ...m.estilo }; m.cuartos = m.cuartos || []; m.cuarto = m.cuarto || CUARTO_INICIAL; }
+    // if (g.formato < 18) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;

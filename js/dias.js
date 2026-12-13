@@ -232,7 +232,7 @@ function mientrasVuelve() {
   const l = [];
   if (S.album.sobres && S.nivel >= ALBUM.desde) l.push(['sobre', icono('libro'), `Abrir ${S.album.sobres === 1 ? 'tu sobre' : 'tus sobres'}`]);
   if (estadoTarea()) l.push(['tarea', pic('icono_tareas', '📋'), estadoTarea() === 'cobrar' ? 'Cobrar tu tarea' : 'Hacer una tarea']);
-  if (S.mascota) l.push(['perro', pic('perro_feliz', '🐶'), `Cuidar a ${S.mascota.nombre}`]);
+  if (S.mascota) l.push(['perro', pic('nani_sentada', '🐶'), `Cuidar a ${S.mascota.nombre}`]);
   l.push(['cafe', pic('boton_taladro', '🛠️'), 'Ver tu cafetería']);
   return l.slice(0, 3).map(x => `<button data-mientras="${x[0]}">${x[1]}<span>${x[2]}</span></button>`).join('');
 }
