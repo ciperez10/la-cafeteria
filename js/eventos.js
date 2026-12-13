@@ -131,7 +131,7 @@ function abrirEvento() {
   const ev = M.ev, entrega = ev.molde === 'entrega';
   $('panel').innerHTML = `<div class="caja grandeV eventoV m_${ev.molde} ${ev.clase || ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${ev.nombre}</h2>
     <div class="evEsc" style="${fondoEv(ev)}"><span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
-      ${ev.vida ? `<div class="feVida">${'<i></i>'.repeat(ev.vida)}</div>` : ''}${ev.mesa ? '<div class="evFig evMesa"><div></div></div>' : entrega ? `<div class="evFig">${pic(ev.figuras[0], '🚌')}</div><i class="evSombra"></i>` : '<div class="evCielo"></div>'}</div>
+      ${ev.vida ? `<div class="fsVida">${'<i></i>'.repeat(ev.vida)}</div>` : ''}${ev.mesa ? '<div class="evFig evMesa"><div></div></div>' : entrega ? `<div class="evFig">${pic(ev.figuras[0], '🚌')}</div><i class="evSombra"></i>` : '<div class="evCielo"></div>'}</div>
     <div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div>
     <div class="evPie"></div>${entrega ? '<div class="evCajas"></div><p class="evDice"></p>' : ''}</div>`;
   $('panel').classList.add('ver'); pintarVentanaEvento();

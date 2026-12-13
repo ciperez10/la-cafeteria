@@ -132,14 +132,24 @@ Todo está en `config.js`:
 ### Los eventos de cada semana (la fábrica de eventos)
 - **El calendario corre solo:** uno de miércoles a viernes y otro el fin de semana. Para ver los próximos: `node herramientas/eventos.js` (el número de semanas va al final: `… 20`).
 - **Mirar uno antes de tiempo:** abre el juego con `?dia=2026-12-16` al final de la dirección. Es solo para mirar: no guarda nada.
-- **Crear uno nuevo:** en `config.js`, en `EVENTO` › `lista`, copia el renglón de uno que se parezca y cambia su `id`, nombre, textos y dibujos. Hay dos moldes: `entrega` (llevar cajas de comida) y `carrera` (juntar puntos sirviendo o uniendo). Su tarjeta se llama `imagenes/tarjeta_ev_<id>` y su recuerdo es un mueble de `MUEBLES` con `recuerdo: '<id>'`. `node herramientas/eventos.js` dice qué le falta.
+- **Crear uno nuevo:** en `config.js`, en `EVENTO` › `lista`, copia el renglón de uno que se parezca y cambia su `id`, nombre, textos y dibujos. Para uno nuevo sirven dos moldes: `entrega` (llevar cajas de comida) y `carrera` (juntar puntos sirviendo o uniendo). Los otros dos, `cava` (Nani en la playa) y `arma` (los recuerdos de la casa), son de un solo evento. Su tarjeta se llama `imagenes/tarjeta_ev_<id>` y su recuerdo es un mueble de `MUEBLES` con `recuerdo: '<id>'`. `node herramientas/eventos.js` dice qué le falta.
 - **Que salga en una fecha fija** (un cumpleaños, por ejemplo): en vez de `hueco` ponle `desde: '2027-05-30', hasta: '2027-06-01'`.
 - **Qué cambia en la cafetería:** `efecto` (`caja`, `propina` o `sucesos`). **Premios y cuánto cuesta:** `EVENTO.entrega` y `EVENTO.carrera` (servir da 1 punto por cada 8 de energía del pedido, `GOTAS_PEDIDO`). El día antes, su tarjeta ya sale en la cafetería con «Mañana». Después corre `node herramientas/simular.js`.
 
+- **Que salga todos los años** (San Valentín, Carnaval, Día de las Madres): `cada: año => [primer día, último día]`.
+- **La playa y el banco:** en `EVENTO.cava` están las cuatro playas, sus tesoros y con cuántas palas empieza; en `EVENTO.arma`, cuántas piezas da la caja, cada cuántas horas y qué pide cada objeto. `node herramientas/simular.js` dice cuántas palas y piezas hacen falta.
+
+### La gente de la bahía, las cartas y lo de afuera
+Todo está en `config.js`:
+- `AMISTAD`: cuánto sube cada regalo, el favorito de cada persona, sus frases, sus dos momentos y qué paga cada nivel.
+- `ALBUM` › `temporadas`: cada colección con sus fechas, 6 temas de 6 cartas y sus premios. Para una nueva hacen falta 36 dibujos.
+- `AFUERA`: cuánta gente pasa, qué hay a cada hora y cada cuánto llueve.
+- `CONCURSO` › `puntos`: cuánto vale en el ranking servir, un premio de evento y construir.
+
 ### La historia y sus misiones
-Todo está en `config.js`, en `HISTORIA`: 4 capítulos de 6 misiones. Cada misión tiene:
+Todo está en `config.js`, en `HISTORIA`: 4 capítulos de 6 misiones. Van en una sola fila con las tareas de construir: una a la vez. Cada misión tiene:
 - `pide`: lo que hay que hacer. `servir`, `unir`, `resenas`, `sobres` y `caja` cuentan desde que empieza la misión; `nivel: 8` es llegar a ese nivel; `perrita: 1`, adoptarla; `tarea: 3`, terminar la tarea 3 de construir; y con una comida (`cafe: 4`), tenerla de ese nivel o más.
-- `dice` y `quien`: lo que se lee en la libreta y quién lo dice. `premio`: monedas, diamantes o `sobre` (cromos).
+- `dice` y `quien`: lo que se lee en la libreta y quién lo dice. `premio`: monedas, diamantes o `sobre` (cartas).
 - `escena`: lo que se cuenta al cumplirla, un renglón por toque: `majo: texto` (alguien habla), `laura cel: texto` (mensaje de celular), `* texto` (narración), `[hi_llave]` (un dibujo cruzado) y `# Título | hi_postal | texto` (un recuerdo).
 
 Cada persona habla con su nombre: `majo`, `christian`, `mary`, `heriberto`, `mayer`, `odilio`, `laura`, `fiorella`, `sasha`, `gabriella` y `yaneth`. Dentro de un texto, `{mary}` escribe su nombre y `{cafe}`, el de la cafetería. La historia siempre es la de Majo; quien escoge otra cara es su gerente y la ve desde su lado. En `quien` se puede poner `guia`: es Majo o, si juegas con ella, Christian. Lo que se lee al escoger cada cara está en `quienes`.

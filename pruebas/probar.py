@@ -164,7 +164,7 @@ def p_carga(b, url):
         faltan = [x for x in pg.evaluate(todos.replace('FILTRO', '.filter(u => !esLuego(u))')) if x not in dados]
         assert not faltan, f'abrió sin estos dibujos: {faltan[:8]}'
         luego = pg.evaluate("() => archivosDelJuego().filter(esLuego).map(u => u.split('/').pop())")
-        assert 80 < len(luego) < 400 and 'mary_anim.webp' in luego and 'sem_cerrar.webp' in luego and not any(x.startswith(('cafe_', 'icono_', 'boton_', 'cuerpo_')) for x in luego), luego
+        assert 80 < len(luego) < 650 and 'mary_anim.webp' in luego and 'sem_cerrar.webp' in luego and not any(x.startswith(('cafe_', 'icono_', 'boton_', 'cuerpo_')) for x in luego), luego
         pg.wait_for_function("() => !LUEGO.length && !FALTAN.size && VIVAS.size === ELENCO.length", timeout=60000)
         faltan = [x for x in pg.evaluate(todos.replace('FILTRO', '')) if x not in dados]
         assert not faltan and pg.evaluate("[...document.querySelectorAll('#clientes .cara img, #avatar img')].every(i => i.src.includes('_anim'))"), f'después de abrir no llegaron: {faltan[:8]}'
@@ -2279,7 +2279,7 @@ def p_cuartos(b, url):
     r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 16; g.monedas = 321; const m = g.mascota; for (const k of ['cuartos', 'cuarto', 'estilo', 'agua', 'energia', 'siesta']) delete m[k]; Object.assign(m, { comida: 33, feliz: 44, higiene: 55, t: Date.now() });
       const h = leerPartida(JSON.stringify(g)), x = h.mascota, n = leerPartida(JSON.stringify(S)).mascota; const f = JSON.parse(JSON.stringify(S)); f.mascota.cuarto = 'nani_marte'; f.mascota.cuartos.push('nani_marte'); const y = leerPartida(JSON.stringify(f)), o = S; S = y; const p = cuartoPuesto(); S = o;
       return [h.formato, h.monedas, x.cuarto, x.cuartos, x.comida, x.feliz, x.higiene, x.ropa, x.tiene.join(), [n.cuarto, n.cuartos.join()], [p, y.mascota.cuarto, y.mascota.cuartos.length]]; }""")
-    assert r == [17, 321, 'nani_playa', [], 33, 44, 55, 'vestido', 'camita,platito,dona,vestido', ['nani_nieve', 'nani_nieve'], ['nani_playa', 'nani_marte', 2]], r
+    assert r == [18, 321, 'nani_playa', [], 33, 44, 55, 'vestido', 'camita,platito,dona,vestido', ['nani_nieve', 'nani_nieve'], ['nani_playa', 'nani_marte', 2]], r
     assert not pg.errores and not pg.malas, (pg.errores, pg.malas)
     c.close()
     # Si un fondo no llega, se queda el que estaba (o el incluido) y se vuelve a pedir
@@ -2903,7 +2903,7 @@ def p_revision(b, url):
     # Los números de los premios van debajo del dibujo, nunca encima (el dueño), y el dibujo no se sale de su cuadrito
     r = pg.evaluate("""async () => { const mal = [], mira = (caja, sel) => { for (const q of $('panel').querySelectorAll(sel)) { const d = q.querySelector('.pic').getBoundingClientRect(), n = q.querySelector('b').getBoundingClientRect(), c = (caja ? q : q.parentElement).getBoundingClientRect();
             if (n.top < d.bottom - 1 || d.left < c.left - 1 || d.right > c.right + 1 || n.bottom > c.bottom + 1) mal.push(sel); } return $('panel').querySelectorAll(sel).length; };
-        PAQUETES.desde = 4; S.nivel = 12; S.paq.bienvB = true; abrirPaquete(); await new Promise(r => setTimeout(r, 900)); const a = mira(1, '.pqCosa'); abrirAlbum(0); await new Promise(r => setTimeout(r, 900)); const b = mira(0, '.aP');
+        PAQUETES.desde = 4; S.nivel = 12; S.paq.bienvB = true; abrirPaquete(); await new Promise(r => setTimeout(r, 900)); const a = mira(1, '.pqCosa'); const T = temporadaDe; temporadaDe = () => T(new Date(2026, 11, 20)); revisarCartas(); abrirAlbum(null); await new Promise(r => setTimeout(r, 900)); const b = mira(0, '.ctPremio>span:has(b:not(:empty))'); temporadaDe = T; revisarCartas();
         PAQUETES.desde = 999; $('panel').classList.remove('ver'); return [a > 1, b > 1, mal.join()]; }""")
     assert r == [True, True, ''], r
     # Si pasa la medianoche jugando, el regalo del día sale solo

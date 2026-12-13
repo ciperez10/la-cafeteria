@@ -724,7 +724,7 @@ odilio: Quería terminarlo contigo.` },
     { id: 'cumple', hueco: 'media', molde: 'entrega', nombre: 'Fiesta sorpresa', dice: 'Sirve la mesa antes de que llegue', gracias: '¡Qué fiesta más linda!', clase: 'ev_fiesta',
       ficha: 'ev_fiesta', fondo: 'ev_calle', figuras: ['ev_fiesta'], mundo: [['evento', 'fiesta', 19.4, 25.1, 1]], recuerdo: 'globos',
       efecto: { propina: 1.15, ico: ['icono_moneda', '🪙'], dice: 'De fiesta: los pedidos pagan 15 % más' }, frases: ['¡Shhh, es sorpresa!', '¿Ya llegó el pastel?', '¡Que viva la fiesta!'] },
-    { id: 'arma', hueco: 'media', molde: 'arma', nombre: 'Recuerdos de la casa', gracias: '¡Quedó como nuevo!',
+    { id: 'arma', hueco: 'media', molde: 'arma', nombre: 'Recuerdos de casa', gracias: '¡Quedó como nuevo!',
       ficha: 'arma_caja_abierta', fondo: 'arma_mesa', figuras: ['arma_caja'], mundo: [['radio_vieja', 'unico', 19.6, 25, 1]], recuerdo: 'radio_vieja',
       efecto: { caja: 1.5, ico: ['icono_moneda', '🪙'], dice: 'Vienen a mirar: la caja junta 50 % más' }, frases: ['¿Eso todavía sirve?', '¡Mi abuela tenía uno igual!', '¡Qué recuerdos!'] },
     { id: 'cometas', hueco: 'finde', molde: 'carrera', cuenta: 'servir', nombre: 'Feria de cometas', como: 'Sirve pedidos: los más difíciles dan más puntos', gracias: '¡Todas las cometas volaron!',
@@ -755,7 +755,7 @@ const ALBUM = {
   suerte: [42, 30, 17, 8, 3],
   ayuda: .25, guarda: 5, sobra: 25,
   temporadas: [
-    { id: 'nav', nombre: 'Navidad en la bahía', desde: '12-18', dias: 20, premio: { diamantes: 5, monedas: 500, id: 'cofre_girasol', mueble: 'bici_majo' }, temas: [
+    { id: 'nav', nombre: 'Navidad en la bahía', desde: '12-18', dias: 20, premio: { diamantes: 5, monedas: 800, id: 'cofre_dorado', mueble: 'bici_majo' }, temas: [
       { id: 'cena', nombre: 'La cena de Nochebuena', tono: '#f3b25a', premio: { monedas: 40 }, est: '111223',
         cartas: ['Pernil asado', 'Pastelitos en hoja', 'Pan de telera', 'Ensalada rusa', 'Moro humeante', 'Ponche de canela'] },
       { id: 'tazas', nombre: 'Tacitas de invierno', tono: '#8fd3e8', premio: { det: 'coco' }, est: '112233',
@@ -769,7 +769,7 @@ const ALBUM = {
       { id: 'noches', nombre: 'Noches de la bahía', tono: '#9aa8ee', premio: { id: 'cofre_sencillo' }, est: '233445',
         cartas: ['La casita encendida', 'El faro de regalo', 'La sorpresa', 'El botecito', 'La fogata', 'Estrella fugaz'] },
     ] },
-    { id: 'car', nombre: 'Bahía de Carnaval', desde: '02-08', dias: 20, premio: { diamantes: 5, monedas: 500, id: 'cofre_girasol', mueble: 'cajita_musica' }, temas: [
+    { id: 'car', nombre: 'Bahía de Carnaval', desde: '02-08', dias: 20, premio: { diamantes: 5, monedas: 800, id: 'cofre_dorado', mueble: 'cajita_musica' }, temas: [
       { id: 'mascaras', nombre: 'Caras de carnaval', tono: '#f3a6d0', premio: { monedas: 40 }, est: '111223',
         cartas: ['Cuernos de colores', 'Antifaz de plumas', 'Pez brillante', 'Sol de fiesta', 'Mariposa', 'Espejitos de oro'] },
       { id: 'comparsa', nombre: 'La comparsa', tono: '#f0a25f', premio: { det: 'pulsera' }, est: '112233',
