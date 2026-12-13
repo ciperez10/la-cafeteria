@@ -38,12 +38,14 @@ const personaH = id => id === 'jugadora' ? JUGADORA : CLIENTES.find(c => c.id ==
 const nombreH = rol => { const id = papel(rol); return (id === encargado() ? S.perfil.nombre : personaH(id).nombre).split(' ')[0]; };
 const sinHtml = t => t.replace(/</g, '&lt;');
 const conNombres = t => t.replace(/\{(\w+)\}/g, (_, r) => `<b>${sinHtml(r === 'cafe' ? nombreCafe() : nombreH(r))}</b>`);
+// Dónde pisa la gente en cada escena de dos capas: desde ahí crecen y respiran (si no, sus pies se despegarían del piso). Sin nada: salen cortados por abajo
+const PIES = { hi_llegada: '77% 84.5%', hi_camino: '41% 95%' };
 // Un renglón del cuento (ver HISTORIA en config.js)
 function leerEscena(txt) {
   return txt.trim().split('\n').map(r => { let x;
     if (x = /^\* (.*)/.exec(r)) return { t: 'nar', txt: x[1] };
     if (x = /^\[(\w+)\]/.exec(r)) return { t: 'vin', img: x[1] };
-    if (x = /^# (.*?) \| (\w+) \| (.*)/.exec(r)) return { t: 'rec', tit: x[1], img: x[2], txt: x[3] };
+    if (x = /^# (.*?) \| (\w+) \| (.*)/.exec(r)) return archivoDe(x[2]) ? { t: 'rec', tit: x[1], img: x[2], txt: x[3] } : { t: 'nar', txt: x[3] };   // sin su dibujo todavía (HISTORIA.porLlegar), se cuenta y ya
     x = /^(\w+)( cel)?: (.*)/.exec(r); return { t: 'glo', rol: x[1], cel: !!x[2], txt: x[3] }; });
 }
 
@@ -81,7 +83,7 @@ const caraH = (id, viva) => { const p = personaH(id); return (viva ? picViva : p
 function filaCuento(f) {
   if (f.t === 'nar') return `<p class="cuNar">${conNombres(f.txt)}</p>`;
   if (f.t === 'vin') return `<div class="cuVin"><div>${pic(f.img, '✨')}${f.img === 'hi_carta' ? `<em>${sinHtml(nombreH('majo'))}</em>` : ''}</div></div>`;   // la carta es para Majo
-  if (f.t === 'rec') return `<div class="cuRec"><b>${conNombres(f.tit)}</b><div>${pic(f.img, '🖼️')}${archivoDe(f.img + '_gente') ? pic(f.img + '_gente', '') : ''}</div><p>${conNombres(f.txt)}</p></div>`;
+  if (f.t === 'rec') return `<div class="cuRec"><b>${conNombres(f.tit)}</b><div><span class="capasR" style="--pie:${PIES[f.img] || '50% 100%'}">${pic(f.img, '🖼️')}${archivoDe(f.img + '_gente') ? pic(f.img + '_gente', '') : ''}</span></div><p>${conNombres(f.txt)}</p></div>`;
   const id = papel(f.rol), yo = id === cuento.lado;
   return `<div class="cuFila${yo ? ' yo' : ''}${f.cel ? ' cel' : ''}" style="--c:${HISTORIA.colores[id]}" data-quien="${id}"><div class="cuCara">${caraH(id, true)}<em>${nombreH(f.rol).replace(/</g, '&lt;')}</em></div><div class="cuGlobo">${f.cel ? '<i class="cuCel"><i></i><i></i><i></i></i>' : ''}<span>${conNombres(f.txt)}</span></div></div>`;
 }

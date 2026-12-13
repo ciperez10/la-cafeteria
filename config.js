@@ -877,13 +877,15 @@ const HISTORIA = {
     laura: 'Amiga de Majo. Siempre con la cámara.', fiorella: 'Amiga de Majo. Todo lo publica.',
     sasha: 'Amiga de Majo. Pregunta de más.', gabriella: 'Amiga de Majo. Se fija en todo.', yaneth: 'Reparte las cartas. Casi no las lee.',
   },
+  // Escenas que todavía no tienen dibujo: mientras tanto ese renglón se lee como los de «*». Al llegar uno, quítalo de aquí (pedido: taller/pedidos/historia_escenas)
+  porLlegar: ['hi_guagua', 'hi_fila', 'hi_ventana', 'hi_selfi', 'hi_maletas', 'hi_perrita', 'hi_amigas', 'hi_receta', 'hi_tornillo', 'hi_elias', 'hi_correo', 'hi_llegan', 'hi_apuesta', 'hi_mesa', 'hi_caracola', 'hi_muelle'],
   puesto: ['La protagonista', 'Gerente de la cafetería'],   // lo que eres si juegas con Majo, y con cualquier otra cara
   // Antes del principio, si no juegas con Majo
   contexto: `
 * Esta cafetería es de {majo}. Y tú eres su gerente: quien la lleva cada día.
 * Pero antes de atender, tienes que saber cómo empezó todo. Esta es su historia.`,
   inicio: `
-* Un autobús viejo, una maleta y una llave que nadie pidió.
+# La parada | hi_guagua | Un autobús viejo, una maleta y una llave que nadie pidió.
 [hi_llave]
 * El sobre no decía quién lo mandaba. Solo traía la llave y una postal.
 # La postal | hi_postal | «Esta casita lleva años callada. Ábrela, y que vuelva a oler a café.»
@@ -898,6 +900,7 @@ christian: Pues llegaste. ¿Y cómo se va a llamar?`,
   capitulos: [
     { nombre: 'La llave', foto: 'hi_casita', misiones: [
       { pide: { servir: 2 }, quien: 'guia', dice: 'Ya hay gente asomada a la puerta. ¡Vamos a servirles!', premio: { monedas: 30 }, escena: `
+# La primera mañana | hi_fila | La puerta no terminaba de abrirse y ya tocaban.
 mary: ¡Veinte años cerrada y ya hay fila!
 majo: ¿De dónde salió tanta gente?
 mary: El olor a café camina solo. Yo soy {mary}, la mamá de {christian}.
@@ -918,7 +921,7 @@ majo: De aquí mismo. ¿Le sirvo uno?
 heriberto: Hace mucho que no me siento en esta casa.
 majo: ¿Usted la conoció abierta?
 heriberto: Dame ese café bien caliente. Esa es una historia larga.
-* Se lo tomó despacio, mirando la ventana. Y se fue sin contarla.
+# La mesa de la ventana | hi_ventana | Se lo tomó despacio, mirando el mar. Y se fue sin contarla.
 christian: Qué raro. Papi nunca deja una historia a la mitad.` },
       { pide: { tarea: 2 }, quien: 'mary', dice: 'Esa cafeterita prestada ya no da más. ¡Pon una de verdad!', premio: { monedas: 50 }, escena: `
 laura cel: ¡Amiga! ¡Cuéntalo todo! ¿Cómo es ese sitio?
@@ -926,8 +929,9 @@ majo cel: Se llama {cafe}. Viejo, salado y precioso. Les mando fotos.
 sasha cel: Precioso, sí. ¿Y el de los lentes?
 majo cel: ¿Cuál de los lentes?
 gabriella cel: El que sale en TODAS las fotos.
-* {majo} las miró otra vez. Salía en todas.` },
+# En todas las fotos | hi_selfi | {majo} las miró otra vez. Salía en todas.` },
       { pide: { servir: 6 }, quien: 'mayer', dice: 'Vine a ver si lo de ayer fue suerte. Sírveles a 6 y hablamos.', premio: { monedas: 60 }, escena: `
+# Visita de dos días | hi_maletas | {mayer} llegó con el reloj en la mano.
 mayer: Tres minutos y medio. Eso tardó mi pedido.
 majo: ¡Mami! ¿Cuándo llegaron?
 mayer: Hace tres minutos y medio.
@@ -957,10 +961,11 @@ majo: No. Eso es otra cosa.` },
 odilio: Llevaba rato sentada afuera, como si esperara a alguien.
 majo: ¡Pero qué cosita! ¿De quién es?
 christian: De nadie y de todos. Duerme en el muelle.
-* Olió a {majo}. Olió a {christian}. Y se acostó en el medio de los dos.
+# La que escogió | hi_perrita | Olió a {majo}. Olió a {christian}. Y se acostó en el medio de los dos.
 odilio: Esa ya decidió.
 majo: ¡Papi!` },
       { pide: { nivel: 4 }, quien: 'laura', dice: 'Que se entere la bahía entera: ¡llega al nivel 4!', premio: { monedas: 70 }, escena: `
+# Las cuatro amigas | hi_amigas | Una foto vieja, un teléfono y cuatro cabezas encima.
 fiorella cel: Subí la foto vieja y la gente no para de comentar.
 fiorella cel: «Yo me enamoré en esa cafetería».
 fiorella cel: «¿Todavía hacen LA especial?»
@@ -989,7 +994,7 @@ majo: ¡Mami, está increíble!
 mary: Le falta canela.
 mayer: ¿Perdón?
 mary: Una pizca, al final.
-* {mary} abrió la cartera y sacó una hoja doblada en cuatro.
+# La hoja que faltaba | hi_receta | {mary} abrió la cartera y sacó una hoja doblada en cuatro.
 [hi_hoja]
 mary: Vengo todos los domingos a barrer la entrada. Perla me pidió que la guardara.
 * Detrás de la receta decía: «Lo que no se dijo, duerme donde duerme la luz».` } ] },
@@ -1014,7 +1019,7 @@ christian: …Sí. Por el candado.` },
 mary: ¡Ya alcanza para arreglar el techo!
 christian: Y la ventana.
 odilio: Muchacho, esa ventana está buena. Te vi aflojarle el tornillo.
-* {christian} se puso del color de las cayenas.
+# El tornillo | hi_tornillo | {christian} se puso del color de las cayenas.
 majo: ¿La dañas… para venir?
 christian: El café también me gusta.
 * {majo} se quedó pensando en ese «también».` },
@@ -1031,6 +1036,7 @@ majo: ¿Y la de abajo?
 heriberto: Así que subieron.
 majo: ¿Quién escribió esas cartas?
 heriberto: Elías, el que cuidaba el faro. Y el que tomaba las fotos.
+# Elías | hi_elias | Cada noche, desde arriba, miraba encenderse la ventana de La Perla.
 christian: ¿Y nunca se lo dijo?
 heriberto: Él creía que se notaba. Ella creía que no le importaba.
 * {majo} y {christian} miraron para lados distintos. A la misma vez.` },
@@ -1040,11 +1046,14 @@ mary: ¡Veinte años tarde!
 christian: Más tarde es nunca.
 yaneth: Dámelas. Yo sé dónde vive Perla: le llevo el correo todos los meses.
 majo: ¿¿Y por qué no lo dijiste??
-yaneth: Nadie preguntó. Ah, y esta llegó hoy.
+yaneth: Nadie preguntó.
+# Más de cien cartas | hi_correo | {yaneth} las guardó en su bolso, una por una, sin doblarlas.
+yaneth: Ah, y esta llegó hoy.
 [hi_carta]
 * Era para {majo}.` } ] },
     { nombre: 'La noche de los faroles', foto: 'hi_fiesta', misiones: [
       { pide: { tarea: 9 }, quien: 'mayer', dice: 'Viene mucha gente y aquí no cabe un alfiler. ¡Compra el terreno!', premio: { monedas: 150 }, escena: `
+# Llegaron las cuatro | hi_llegan | El abrazo no cupo por la puerta.
 laura: ¡Llegamos! Las cuatro, con nueve maletas.
 fiorella: ¡Ay, el de los lentes! Te conocemos de todas las fotos.
 majo: ¡{fiorella}!
@@ -1057,9 +1066,9 @@ mary: ¿Un perico?
 mayer: Confirmó por escrito.
 mary: Consuegra… digo, {mayer}. ¿Y a estos dos cuándo les decimos?
 mayer: ¿Decirles qué? Si lo sabe hasta el perico.
-* {odilio} y {heriberto} apostaron un café. Uno dijo que esa noche. El otro, que nunca.` },
+# La apuesta | hi_apuesta | {odilio} y {heriberto} apostaron un café. Uno dijo que esa noche. El otro, que nunca.` },
       { pide: { tarea: 12 }, quien: 'heriberto', dice: 'La mesa larga era de ocho. Pon 8 asientos, por favor.', premio: { diamantes: 4 }, escena: `
-* La mesa larga quedó puesta. {majo} se sentó en la punta y abrió la carta.
+# La mesa larga | hi_mesa | La mesa larga quedó puesta. {majo} se sentó en la punta y abrió la carta.
 [hi_carta]
 * «No te acuerdas, pero ya estuviste aquí. Un verano, cuando tenías cinco años.»
 majo: …¿Mami?
@@ -1072,6 +1081,7 @@ laura: Le subí la luz. Mira.
 majo: Esa caracola la tengo yo. Me la dio un niño, para que no llorara cuando nos fuimos.
 laura: ¿Qué niño?
 majo: No me acuerdo. Tenía los zapatos llenos de harina.
+# El niño de la harina | hi_caracola | Se la puso en la mano y salió corriendo. Dejó las huellas blancas por todo el piso.
 * A {christian} se le cayó la bandeja.
 mary: Con razón en mi casa nunca duraba la harina.` },
       { pide: { nivel: 14 }, quien: 'heriberto', dice: 'Ya casi es la noche. Llega al nivel 14 y te lo cuento todo.', premio: { monedas: 250 }, escena: `
@@ -1081,7 +1091,7 @@ majo: ¿Y por qué a mí?
 heriberto: Porque nadie lloró tanto por irse de aquí.
 christian: Papi… ¿y por qué me pusiste a pintar la casita todos los años?
 heriberto: Para que estuvieras ahí cuando ella llegara.
-* {christian} salió a tomar aire. {majo} salió detrás.` },
+# Un poco de aire | hi_muelle | {christian} salió a tomar aire. {majo} salió detrás.` },
       { pide: { servir: 30 }, quien: 'guia', dice: '¡Es hoy! ¡Es HOY! Atiende a 30 y encendemos los faroles.', premio: { sobre: 2, diamantes: 8 }, escena: `
 * Se fue la luz del día. Y uno por uno, se encendieron los faroles.
 # La noche de los faroles | hi_fiesta | La misma casita, la misma mesa. Veinte años después.
