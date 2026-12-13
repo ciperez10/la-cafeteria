@@ -28,6 +28,7 @@ function abrirPerfil() {
   const b = borrador = borrador || { ...S.perfil, tab: 'avatar', globo: false };
   const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
   const premios = [pic('icono_energia', '⚡'), pic('icono_diamante', '💎'), ...regalosDeNivel(S.nivel + 1).map(picDe)].join('');
+  const porFila = TABLETA ? Math.ceil(ELENCO.length / 2) : 4;
   const opciones = b.tab === 'avatar'
     ? ordenFotos().map(k => `<button class="${personaDe(b.avatar) === AVATARES[k] ? 'on' : ''}" data-av="${k}">${fotoDe(k)}</button>`).join('')
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
@@ -40,12 +41,14 @@ function abrirPerfil() {
       <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}<i class="info">!</i></button>
       ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}<button class="verCamino" data-p="camino">Ver camino de niveles ›</button></div>` : ''}</div>
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
-    <div class="avs${b.tab === 'avatar' ? '' : ' marcos'}" style="--n:${b.tab === 'avatar' ? Math.ceil(ELENCO.length / 2) : MARCOS.length}">${opciones}</div>
+    <div class="avs${b.tab === 'avatar' ? '' : ' marcos'}" style="--n:${b.tab === 'avatar' ? porFila : MARCOS.length};--f:${Math.ceil(ELENCO.length / porFila)}">${opciones}</div>
     <div class="seccion">Ajustes</div>
     <div class="filaAj">${interruptor('sonido', 'Sonido', !mudo, icono(mudo ? 'mudo' : 'sonido'))}${interruptor('musica', 'Música', MUSICA.quiere(), icono('musica'))}${interruptor('vibrar', 'Vibración', !sinVibrar, icono('vibrar'))}${botonSesion()}</div>
     <button class="guardar" data-p="guardar">Guardar</button>
     <div class="pieP"><button class="borrarP" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button><span class="version">Versión ${VERSION}</span></div></div>`;
   $('panel').classList.add('ver');
+  // pantallas bajitas: si con tantas filas hay que deslizar, las fotos van en dos (más chicas)
+  if ($('panel').scrollHeight > $('panel').clientHeight + 4) { const a = $('panel').querySelector('.avs').style; a.setProperty('--f', 2); if (b.tab === 'avatar') a.setProperty('--n', Math.ceil(ELENCO.length / 2)); }
 }
 // Ventana de la sesión (desde Ajustes): entrar o crear cuenta, o ver que ya está iniciada y cerrarla
 function abrirSesion() {

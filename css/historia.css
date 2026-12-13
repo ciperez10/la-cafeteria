@@ -82,12 +82,12 @@
 /* ---------- Quién eres ---------- */
 #cuento.crea .cuLista{justify-content:center;align-items:center;gap:min(2.2cqh,18px);padding:calc(14px + env(safe-area-inset-top)) 14px 6px}
 #cuento.crea h2{margin:0;font-size:clamp(23px,4cqh,32px);font-weight:700;text-align:center;text-shadow:0 2px 0 #0b3c58,0 3px 8px #000a}
-#cuento .crFoto{position:relative;width:min(36cqh,66cqw);aspect-ratio:4/5;isolation:isolate}
+#cuento .crFoto{position:relative;width:min(45cqh - 105px,66cqw);aspect-ratio:4/5;isolation:isolate}
 #cuento .crFoto::before{content:'';position:absolute;z-index:-1;left:50%;top:46%;width:128%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff6d8b5,#ffd98a55 45%,#ffd98a00 68%)}
 #cuento .crFoto .pic{width:100%;height:100%;display:block;font-size:150px}
 #cuento .crFoto img{width:100%;height:100%;object-fit:contain}
-#cuento .crFila{display:flex;justify-content:center;gap:min(1.8cqw,10px);width:100%}
-#cuento .crFila button{position:relative;flex:0 1 66px;min-width:0;aspect-ratio:1;padding:0;border:3px solid #ffffffb0;border-radius:50%;background:radial-gradient(#fff,#cfeffb);overflow:hidden;cursor:pointer;transition:scale .2s,border-color .2s}
+#cuento .crFila{--g:min(1.8cqw,10px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g);width:min(100%,396px + 5*var(--g))}
+#cuento .crFila button{position:relative;flex:0 0 min(66px,(100% - 5*var(--g))/6);min-width:0;aspect-ratio:1;padding:0;border:3px solid #ffffffb0;border-radius:50%;background:radial-gradient(#fff,#cfeffb);overflow:hidden;cursor:pointer;transition:scale .2s,border-color .2s}
 #cuento .crFila button.on{border-color:#ffc93c;scale:1.14;box-shadow:0 0 0 3px #ffc93c66}
 #cuento .crFila .pic{position:absolute;inset:0;font-size:30px}
 #cuento .crFila .pic img{inset:auto;left:50%;top:-2px;width:auto;height:116%;max-width:none;transform:translateX(-50%)}

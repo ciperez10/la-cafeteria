@@ -31,7 +31,13 @@ const OBRA = (() => {
     // Heriberto (v3.64): dibujado a la misma distancia que Odilio; de espaldas (dibujo nuevo, v3.65: se le ve la cara), un poquito más cerca
     { id: 'heriberto', frente: { id: 'heriberto_sentado', pxm: 460, x: 306, y: 669 }, espalda: { id: 'heriberto_espalda', pxm: 500, x: 170, y: 780 } },
     // Laura (v3.67): la dibujaron un 5 % más cerca que la plantilla
-    { id: 'laura', frente: { id: 'laura_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'laura_espalda', pxm: 472, x: 190, y: 716 } }];
+    { id: 'laura', frente: { id: 'laura_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'laura_espalda', pxm: 472, x: 190, y: 716 } },
+    // Fiorella y Yaneth (v3.73): dibujadas a la misma distancia que Laura
+    { id: 'fiorella', frente: { id: 'fiorella_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'fiorella_espalda', pxm: 472, x: 193, y: 710 } },
+    { id: 'yaneth', frente: { id: 'yaneth_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'yaneth_espalda', pxm: 472, x: 190, y: 716 } },
+    // Gabriella y Sasha (v3.73): a la misma distancia; Gabriella es más ancha y se apoya un poquito más afuera
+    { id: 'gabriella', frente: { id: 'gabriella_sentada', pxm: 428, x: 280, y: 668 }, espalda: { id: 'gabriella_espalda', pxm: 472, x: 180, y: 712 } },
+    { id: 'sasha', frente: { id: 'sasha_sentada', pxm: 428, x: 276, y: 660 }, espalda: { id: 'sasha_espalda', pxm: 472, x: 192, y: 722 } }];
   // De pie (v2.79): los clientes de la fila de unir que no encuentran silla esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [
     { id: 'christian', ojos: .1405, grande: 1.12 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo); v3.12: 12 % más grande, así su cara mide lo mismo que la de Majo (pedido del dueño)
@@ -40,7 +46,11 @@ const OBRA = (() => {
     { id: 'mayer', ojos: .1640 },   // Mayer (v3.60)
     { id: 'odilio', ojos: .1497 },   // Odilio (v3.64)
     { id: 'heriberto', ojos: .1197 },   // Heriberto (v3.64)
-    { id: 'laura', ojos: .1552 }];   // Laura (v3.67)
+    { id: 'laura', ojos: .1552 },   // Laura (v3.67)
+    { id: 'fiorella', ojos: .1520 },   // Fiorella (v3.73)
+    { id: 'yaneth', ojos: .1625 },   // Yaneth (v3.73)
+    { id: 'gabriella', ojos: .1616 },   // Gabriella (v3.73)
+    { id: 'sasha', ojos: .1453 }];   // Sasha (v3.73)
   const MAJO = { id: 'jugadora', ojos: .1673 }, OJOS = 1.44;
   // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil
   const atiende = () => { const id = encargado(); return id === 'jugadora' ? MAJO : DE_PIE.find(x => x.id === id); };
