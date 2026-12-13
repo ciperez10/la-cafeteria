@@ -329,7 +329,7 @@ function faseLista() {
   M.b[k] = null;
   // Lo que sobra a la vista pasa a la reserva (lo más alto sale primero)
   const pasa = M.b.filter(o => o && !o.arena && !o.atr).sort((x, y) => (y.e ? 0 : y.l) - (x.e ? 0 : x.l));
-  darPremio(F.premio); M.fase++;
+  darPremio(F.premio); sumarPuntos('ev'); M.fase++;
   const ultima = M.fase > MINI_FASES.length, P = { ...F.premio }, notas = [];
   if (ultima) { const r = cobrarExtrasMini([...pasa, ...M.reserva]); M.reserva = []; M.b = []; for (const k in r) P[k] = (P[k] || 0) + r[k]; }   // lo que quedó en el tablero se suma al premio
   else { M.reserva.push(...pasa); M.b = tableroMini(M.fase); if (M.reserva.length) notas.push(`Tus ${M.reserva.length} piezas sueltas salen primero ${iconoT('bolso')}`); }

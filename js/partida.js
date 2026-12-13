@@ -72,7 +72,7 @@ let nube = (() => { try { return NUBE_URL && !DIA_PRUEBA && JSON.parse(localStor
 let recargando = false, tSubir = 0;  // recargando: se está cambiando a la partida de la nube; no se guarda encima
 function guardar() {
   if (recargando || DIA_PRUEBA) return;   // con ?dia= solo se mira
-  try { S.formato = FORMATO_PARTIDA; localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {}
+  try { S.formato = FORMATO_PARTIDA; puntosSemana(); localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {}
   // Con cuenta: se sube a los 15 s (así se juntan muchos cambios en una sola subida) y también al salir de la app
   if (nube && nube.token) { if (!nube.sucio) { nube.sucio = true; guardarNube(); } if (!tSubir) tSubir = setTimeout(() => { tSubir = 0; subirNube(); }, 15000); }
 }

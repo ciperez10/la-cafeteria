@@ -127,7 +127,7 @@ function servir(k) {
   if (p.sobre) { S.album.sobres += p.sobre; setTimeout(() => { if (!$('premio').classList.contains('ver')) avisoPremio('¡Gran encargo cumplido!', { sobre: p.sobre }); }, 1500); }
   S.pedidos[k] = null; saliendo[k] = p.q; if (p.extra) extrasVan.add(k); agradece[k] = p.extra === 'encargo' ? '¡Quedó perfecto!' : propina ? '¡Propina sorpresa!' : GRACIAS[azar(0, GRACIAS.length - 1)];
   SON.sirve();
-  contar('servir'); sumarEvento('servir', Math.min(15, p.gotas || 1), band); contar('monedas', p.monedas); sumarLogro('pedidos');
+  contar('servir'); sumarPuntos('cl'); sumarEvento('servir', Math.min(15, p.gotas || 1), band); contar('monedas', p.monedas); sumarLogro('pedidos');
   sumarXP(p.xp);
   guia('sirve');
   // El que se fue deja el puesto libre un ratito y llega otra persona; el puesto de uno de más se va con él (cuando nadie más se esté despidiendo)

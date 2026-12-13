@@ -2399,13 +2399,16 @@ def p_retos(b, url):
     pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.energia, S.semana.cob]")
     assert r == [pg.evaluate('SEMANA_PREMIOS[0].premio.energia'), [0]], r
-    # Concurso (v3.49): ranking de las cuentas de la nube por nivel; tu fila va con tu nivel de este aparato
+    # Concurso (v3.85): ranking de la semana por puntos (clientes, eventos y construcciones). Quien no ha jugado esta semana va con 0; tu fila va con los de este aparato
     pg.evaluate(CERRAR)
-    r = pg.evaluate("""() => { rankingT = Date.now(); rankingNube = { filas: [{ id: 'A', nom: 'Ana', foto: 0, nv: 30 }, { id: S.perfil.id, nom: 'Vieja', foto: 0, nv: 5 }, { id: 'B', nom: 'Bea', foto: 1, nv: 2 }] };
-      S.nivel = 12; const sin = tablaConcurso(); nube = { token: 'x' }; const con = tablaConcurso(); nube = null; abrirConcurso(); pintarRetos();
-      return [sin.filas.length, sin.lugar, con.filas.length, con.lugar, con.filas.find(f => f.yo).nv, document.querySelectorAll('#panel .cFila').length,
-        !!$('panel').querySelector('.cFila.yo'), $('concursoBtnT').textContent]; }""")
-    assert r == [4, 2, 3, 2, 12, 4, True, '2.º'], r
+    r = pg.evaluate("""() => { const sem = periodo(7).id; S.puntos = null; const cero = puntosSemana().t; rankingT = Date.now();
+      rankingNube = { filas: [{ id: 'A', nom: 'Ana', foto: 0, nv: 3, sem, pts: 500 }, { id: S.perfil.id, nom: 'Vieja', foto: 0, nv: 5, sem, pts: 900 }, { id: 'B', nom: 'Bea', foto: 1, nv: 40, sem: sem - 1, pts: 9999 }] };
+      S.nivel = 12; for (let k = 0; k < 12; k++) sumarPuntos('cl'); sumarPuntos('ev'); S.obra.cosas.push({ n: 999991 }, { n: 999992 }); const con2 = puntosSemana().t; S.obra.cosas.splice(-2); const sin2 = puntosSemana().t;
+      const sin = tablaConcurso(); nube = { token: 'x' }; const con = tablaConcurso(); nube = null; abrirConcurso(); pintarRetos();
+      const v = [cero, con2, sin2, sin.filas.map(f => f.pts), sin.lugar, con.filas.length, con.lugar, document.querySelectorAll('#panel .cFila').length, !!$('panel').querySelector('.cFila.yo'), $('concursoBtnT').textContent, $('panel').scrollHeight <= $('panel').clientHeight + 1];
+      // Lunes: vuelve a cero y guarda cómo le fue
+      S.puntos.sem--; S.puntos.lugar = 2; const N = puntosSemana(); return [...v, N.t, N.antes]; }""")
+    assert r == [0, 210, 180, [900, 500, 180, 0], 3, 3, 2, 4, True, '3.º', True, 0, {'pts': 180, 'lugar': 2}], r
     pg.screenshot(path=str(CAPTURAS / 'concurso_ranking.png'))
     # Un premio del concurso viejo (v3.45–3.48) que quedó sin cobrar se cobra una vez
     r = pg.evaluate("() => { S.diamantes = 0; S.regalos = []; S.concurso = { id: 1, pts: 50, fin: 1 }; abrirConcurso(); return !!$('panel').querySelector('[data-cc]'); }")
@@ -2823,7 +2826,7 @@ PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Los números del juego: cuánto da al día y cuánto dura cada cosa', p_economia),
     ('Más reto: energía cada 3 min, tope 150 una vez y tableritos quietos', p_dificultad),
-    ('Retos de la semana, concurso (ranking por nivel) y botones de la cafetería', p_retos),
+    ('Retos de la semana, concurso (ranking de la semana) y botones de la cafetería', p_retos),
     ('La ventana de Retos de la semana: cabe en todas las pantallas y movimiento reducido', p_semana),
     ('Regalo del día: casilleros en la playa, nada montado sobre nada y la caja de los días en total', p_regalo),
     ('Caja tú eliges: 1 de 3 premios con el segundo toque', p_elige),

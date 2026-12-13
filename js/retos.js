@@ -1,4 +1,4 @@
-// La Cafetería · retos de la semana y concurso de cocina (v3.45; v3.49: el concurso es el ranking de las cuentas por nivel y ya no hay regalo de nivel).
+// La Cafetería · retos de la semana y concurso de cocina (v3.45; v3.85: el concurso es el ranking de la semana por puntos).
 // ---------- Retos de la semana ----------
 // La semana empieza el lunes (periodo(7)). Cada día se abre un grupo de 5 retos (SEMANA_RETOS); lo que se cuenta es de
 // toda la semana (S.semana.c), así que un reto de un día que todavía no se abre puede estar ya cumplido: se cobra al abrirse.
@@ -154,35 +154,46 @@ function cobrarPremioSemana(k, el) {
   if (queda) avisoPremio('¡Premio de la semana!', p.premio, true);
 }
 
-// ---------- Concurso de cocina (v3.49: ranking de las cuentas por nivel) ----------
-// Pedido del dueño: «básicamente será un ranking … según cada cuenta que tengamos registro, los lugares se medirán por el nivel».
-// La lista sale de la nube (GET /ranking: nombre, foto y nivel del perfil de cada cuenta, nunca el correo). Tu fila va con tu nivel
-// de este aparato (la nube puede ir atrás); sin cuenta o sin internet sales tú solita con un aviso.
-let rankingNube = null, pidiendoRanking = false, rankingT = 0;   // { filas: [{ id, nom, foto, nv }] }; rankingT: cuándo se pidió
+// ---------- Concurso de cocina (v3.85: ranking de la semana por puntos; antes, por nivel) ----------
+// Pedido del dueño: «empieza de cero cada lunes y es por puntos: suma cuántos clientes se atendieron, cuántos eventos se lograron y construcciones en el local».
+// S.puntos = { sem, cl, ev, base, ob, t, antes }: se arma solo. base = cuántas cosas había en la cafetería al empezar la semana; ob = cuántas hay de más ahora
+// (comprar y vender lo mismo no suma); t = el total, que es lo que lee la nube; antes = { pts, lugar } de la semana pasada.
+// La lista sale de la nube (GET /ranking: nombre, foto, nivel y puntos de cada cuenta, nunca el correo). Tu fila va con los puntos de este aparato.
+const cosasHechas = () => { const O = S.obra; return O ? O.cosas.length + O.parcelas.length + Object.values(O.paredes).filter(w => w.a).length : 0; };
+function puntosSemana() {
+  const id = periodo(7).id, hay = cosasHechas(); let P = S.puntos;
+  if (!P || P.sem !== id) P = S.puntos = { sem: id, cl: 0, ev: 0, base: hay, ob: 0, t: 0, ...(P && P.t ? { antes: { pts: P.t, lugar: P.lugar || 0 } } : {}) };
+  P.ob = Math.max(0, hay - P.base); P.t = P.cl * CONCURSO.puntos.cl + P.ev * CONCURSO.puntos.ev + P.ob * CONCURSO.puntos.ob;
+  return P;
+}
+const sumarPuntos = k => { puntosSemana()[k]++; puntosSemana(); };   // 'cl' (servir) o 'ev' (un premio de evento)
+let rankingNube = null, pidiendoRanking = false, rankingT = 0;   // { filas: [{ id, nom, foto, nv, sem, pts }] }; rankingT: cuándo se pidió
 function pedirRanking(luego) {
   if (!NUBE_URL || pidiendoRanking || Date.now() - rankingT < 120000) return;   // (v3.61: cuenta el intento aunque falle; sin internet lo pedía cada segundo)
   pidiendoRanking = true; rankingT = Date.now();
   fetch(NUBE_URL + '/ranking', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => { rankingNube = { filas: Array.isArray(d.filas) ? d.filas : [] }; pintarRetos(); if (luego) luego(); })
+    .then(d => { rankingNube = { filas: Array.isArray(d.filas) ? d.filas : [] }; if (conCuenta()) puntosSemana().lugar = tablaConcurso().lugar; pintarRetos(); if (luego) luego(); })
     .catch(() => {}).finally(() => { pidiendoRanking = false; });
 }
 const conCuenta = () => !!(nube && nube.token);
-// La tabla: las cuentas de la nube con la tuya al día, de más nivel a menos; lugar = el tuyo
+// La tabla: las cuentas de la nube con la tuya al día, de más puntos a menos (si empatan, el nivel); lugar = el tuyo. Quien no ha jugado esta semana va con 0
 function tablaConcurso() {
-  const yo = { yo: true, id: S.perfil.id, nom: S.perfil.nombre || 'Tú', foto: S.perfil.avatar, nv: S.nivel };
-  const filas = (rankingNube ? rankingNube.filas : []).filter(f => !(conCuenta() && f.id === S.perfil.id)).map(f => ({ ...f }));
-  filas.push(yo); filas.sort((a, b) => b.nv - a.nv || (a.yo ? -1 : b.yo ? 1 : 0));
+  const P = puntosSemana(), yo = { yo: true, id: S.perfil.id, nom: S.perfil.nombre || 'Tú', foto: S.perfil.avatar, nv: S.nivel, pts: P.t };
+  const filas = (rankingNube ? rankingNube.filas : []).filter(f => !(conCuenta() && f.id === S.perfil.id)).map(f => ({ ...f, pts: f.sem === P.sem ? +f.pts || 0 : 0 }));
+  filas.push(yo); filas.sort((a, b) => b.pts - a.pts || b.nv - a.nv || (a.yo ? -1 : b.yo ? 1 : 0));
   return { filas, lugar: filas.indexOf(yo) + 1 };
 }
 const lugarTxt = n => `${n}.º`;
 const fotoRanking = f => pic(personaDe(f.foto).id, '🙂');
 function abrirConcurso() {
   if (S.concurso && S.concurso.fin && !S.concurso.cob) return resultadoConcurso();   // un premio del concurso de antes sin cobrar
-  const tb = tablaConcurso(), filas = tb.filas.map((f, k) => `<div class="cFila${f.yo ? ' yo' : ''}"><span class="cLugar l${Math.min(k + 1, 4)}">${k + 1}</span>
-    <span class="cFoto">${fotoRanking(f)}</span><b class="cNom">${String(f.nom).replace(/</g, '&lt;')}${f.yo ? ' <small>(tú)</small>' : ''}</b><span class="cNv">Nv <b>${f.nv}</b></span></div>`).join('');
-  const nota = !NUBE_URL ? '' : !conCuenta() ? 'Entra con tu cuenta (Perfil › Ajustes) para salir en el ranking.' : !rankingNube ? 'Sin internet: no se ven las demás.' : `Vas de ${lugarTxt(tb.lugar)}. ¡Sube de nivel para pasar adelante!`;
+  const P = puntosSemana(), V = CONCURSO.puntos, tb = tablaConcurso(), arriba = tb.filas[tb.lugar - 2];
+  const filas = tb.filas.map((f, k) => `<div class="cFila${f.yo ? ' yo' : ''}"><span class="cLugar l${Math.min(k + 1, 4)}">${k + 1}</span>
+    <span class="cFoto">${fotoRanking(f)}</span><b class="cNom">${String(f.nom).replace(/</g, '&lt;')}${f.yo ? ' <small>(tú)</small>' : ''}<small>Nivel ${+f.nv || 1}</small></b><span class="cNv"><b>${f.pts}</b></span></div>`).join('');
+  const de = [['cl', pic('cafe_3', '☕'), 'Clientes'], ['ev', icono('copa'), 'Eventos'], ['ob', icono('martillo'), 'Construir']].map(([k, d, n]) => `<div>${d}<b>${P[k]}</b><small>${n}<br>${V[k]} puntos c/u</small></div>`).join('');
+  const nota = !NUBE_URL ? '' : !conCuenta() ? 'Entra con tu cuenta (Perfil › Ajustes) para salir en el ranking.' : !rankingNube ? 'Sin internet: no se ven las demás.' : arriba ? `Te faltan <b>${arriba.pts - P.t + 1}</b> puntos para pasar a ${String(arriba.nom).replace(/</g, '&lt;')}.` : P.t ? '¡Vas de primer lugar!' : 'La semana empieza de cero. ¡Sirve tu primer pedido!';
   $('panel').innerHTML = `<div class="caja concursoV"><button class="cerrar" title="Cerrar">✕</button>${tituloV('concurso', 'Concurso de cocina')}${arteV('concurso')}
-    <div class="sub">Gana quien tenga más nivel ${iconoT('copa')}</div>
+    <div class="sub">Termina en ${tiempoCorto(periodo(7).fin - Date.now())}</div><div class="cDe">${de}</div>
     <div class="cTabla">${filas}</div><div class="nota">${nota}</div></div>`;
   $('panel').classList.add('ver');
 }

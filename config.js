@@ -625,7 +625,7 @@ const SEMANA_PREMIOS = [
 const SEMANA_DICE = '¡Cada día te traigo retos nuevos!';
 // Concurso de cocina (v3.49, js/retos.js): el ranking de todas las cuentas de la nube por nivel, desde el nivel `desde`.
 // CONCURSO_VIEJO = los premios del concurso de antes (v3.45–3.48, por lugar), solo para cobrar uno que haya quedado pendiente.
-const CONCURSO = { desde: 5 };
+const CONCURSO = { desde: 5, puntos: { cl: 10, ev: 60, ob: 15 } };   // v3.85: ranking de la semana. cl = por cliente servido, ev = por premio de evento, ob = por cosa construida
 const CONCURSO_VIEJO = [{ diamantes: 15, id: 'cofre_dorado', sobre: 2 }, { diamantes: 8, id: 'cofre_1', sobre: 1 }, { diamantes: 4, energia: 10 }, { energia: 10 }, { monedas: 60 }];
 // Álbum de recuerdos (v3.47, js/album.js): cromos que salen en sobres de ALBUM.porSobre. est = estrellas (1 común … 5 muy rara).
 // Un cromo es un cliente (quien), la perrita (perro) o un objeto de una cadena (obj: 'cadena_nivel'). Al juntar todos los de un grupo

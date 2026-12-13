@@ -67,7 +67,7 @@ function entregarCaja(k) {
   guardar(); dibujar(); pintarVentanaEvento();
 }
 function finRonda(M) {
-  const k = M.E.n, p = premiosEvento(M.ev)[k]; M.E.n++; darPremio(p); rondaEvento(); pasandoRonda = true;
+  const k = M.E.n, p = premiosEvento(M.ev)[k]; M.E.n++; darPremio(p); sumarPuntos('ev'); rondaEvento(); pasandoRonda = true;
   setTimeout(() => {
     const r = $('panel').querySelectorAll('.evRonda')[k], rect = r && ventanaAbierta('.eventoV') ? r.getBoundingClientRect() : null;
     SON.nivel(); premioVuela(p, rect); pasandoRonda = false; dibujar();
@@ -86,7 +86,7 @@ function sumarEvento(t, n, de) {
 }
 function cobrarEvento(k) {
   const M = miEvento(); if (!M || !porCobrarEvento(M).includes(k)) return;
-  const p = premiosEvento(M.ev)[k]; M.E.cob.push(k); darPremio(p);
+  const p = premiosEvento(M.ev)[k]; M.E.cob.push(k); darPremio(p); sumarPuntos('ev');
   if (ventanaAbierta('.feriaV')) { guardar(); dibujar(); return ganaFeria(M, k, p); }
   const el = $('panel').querySelectorAll('.evCosa')[k], r = el.querySelector('.evPremio').getBoundingClientRect(); SON.une(6); premioVuela(p, r); chispas(-1, r);
   animaP(el.querySelector('.evCol'), [{ scale: '1' }, { scale: '1.14' }, { scale: '1' }], 420);
