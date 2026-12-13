@@ -1344,6 +1344,7 @@ def p_eventos(b, url):
       hilos: [...document.querySelectorAll('.feHilos svg')].map(x => +x.dataset.k).sort().join('') }; }"""
     pg.evaluate("() => { EVENTO.desde = 1; }"); pg.evaluate(PON_EVENTO, ['cometas', 17]); pg.evaluate('abrirEvento()'); r = pg.evaluate(VE); P = pg.evaluate('pasosEvento(miEvento().ev, S.evento)')
     assert r['como'] == 'sig falta falta falta falta falta' and r['cinta'].startswith('Sirve pedidos y gana el premio') and r['cuenta'] == f'0/{P[0]}' and r['hilos'] == '0', r
+    assert pg.evaluate("premiosEvento(miEvento().ev).every((p, k) => !p.diamantes || document.querySelectorAll(`[data-evcob='${k}'] .fePila img`).length === Math.min(p.diamantes, 2) + (p.mueble ? 1 : 0))")   # «+1» enseña un solo diamante
     pg.evaluate("document.querySelector('[data-evcob=\"3\"]').click()"); r = pg.evaluate(VE); assert f'le faltan {P[3]} puntos' in r['cinta'] and pg.evaluate('S.evento.cob') == [], r
     pg.evaluate('n => { S.evento.n = n; pintarVentanaEvento(); }', P[1]); r = pg.evaluate(VE); assert r['como'] == 'lista lista falta falta falta falta' and 'Toca la canasta' in r['cinta'], r
     m = pg.evaluate("() => { const m = S.monedas, b = document.querySelector('[data-evcob=\"0\"]'); b.click(); b.click(); return S.monedas - m; }"); assert m == pg.evaluate('EVENTO.carrera.premios[0].monedas'), m

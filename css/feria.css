@@ -85,7 +85,7 @@
 .feBrazo{left:calc(var(--q)*26.78);top:calc(var(--q)*-1.91);width:calc(var(--q)*22.12);height:calc(var(--q)*35.17);background-image:var(--ui-feria_brazo);transform-origin:22% 74%}
 .feCuerpo{transform-origin:50% 100%;animation:feRespira 3.3s ease-in-out infinite alternate}@keyframes feRespira{to{transform:scale(1.006,1.013)}}
 .feCuerpo i{left:calc(var(--q)*2.59);top:calc(var(--q)*1.76);width:calc(var(--q)*33.9);height:calc(var(--q)*48.1);background-image:var(--ui-feria_heriberto)}.feCuerpo .feOjos{left:calc(var(--q)*15.8);top:calc(var(--q)*6.37);width:calc(var(--q)*8.39);height:calc(var(--q)*4.57);background-image:var(--ui-feria_ojos);opacity:0;animation:smParpadea 5.3s linear infinite}
-.feCelebra{left:calc(var(--q)*.96);bottom:0;width:calc(var(--q)*54.3);height:calc(var(--q)*52.6);background-image:var(--ui-feria_celebra);opacity:0;transform-origin:50% 100%}
+.feCelebra{left:calc(var(--q)*-4);bottom:0;width:calc(var(--q)*54.3);height:calc(var(--q)*52.6);background-image:var(--ui-feria_celebra);opacity:0;transform-origin:50% 100%}
 .feNani{position:absolute;left:calc(var(--u)*(63.4 - (1 - var(--c))*9));bottom:calc(var(--q)*.6);width:calc(var(--q)*18.2);height:calc(var(--q)*26.7)}.feSentada{position:absolute;inset:0;transform-origin:50% 100%;animation:feRespira 1.5s ease-in-out infinite alternate}
 .feSentada i{inset:0;background-image:var(--ui-feria_nani)}.feSentada .feRabo{inset:auto;left:calc(var(--q)*12.2);top:calc(var(--q)*13.2);width:calc(var(--q)*4.8);height:calc(var(--q)*7.5);background-image:var(--ui-feria_nani_cola);transform-origin:10% 92%;animation:feRabea .3s ease-in-out infinite alternate}
 @keyframes feRabea{from{transform:rotate(-13deg)}to{transform:rotate(20deg)}}

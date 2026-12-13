@@ -24,7 +24,7 @@ const feColumpio = (k, t) => { const w = Math.PI * 2 * t, f = k * 1.9; return 2.
 // Heriberto jala el hilo: tres tirones seguidos, descansa, y dos más
 const feTiron = t => 1.5 * Math.sin(Math.PI * 4 * t) - [.3, .345, .39, .78, .825].reduce((s, g) => s + 5.5 * Math.exp(-(((t - g) / .016) ** 2)), 0);
 
-const fePremio = p => { const q = picsPremio(p), n = p.monedas ? 3 : p.diamantes ? 2 : 1; return `<span class="fePila n${n}${p.mueble ? ' con' : ''}">${q[0][0].repeat(n)}${p.mueble ? q[1][0] : ''}</span>`; };
+const fePremio = p => { const q = picsPremio(p), n = p.monedas ? 3 : Math.min(p.diamantes || 1, 2); return `<span class="fePila n${n}${p.mueble ? ' con' : ''}">${q[0][0].repeat(n)}${p.mueble ? q[1][0] : ''}</span>`; };
 const feCometa = (q, p, k) => `<button class="feCom ${q.f}" data-evcob="${k}" aria-label="Premio ${k + 1}" style="--x:${q.x};--y:${q.y};--w:${q.w};--h:${q.h};--kx:${q.nudo[0]};--ky:${q.nudo[1]};--can:${q.can}"><span class="feO">
   <i class="feBrilla"></i><span class="feV"><span class="feSalto"><span class="feGiro"><i class="feCola" style="--cola:var(--ui-feria_cola_${q.cola[0]});left:calc(var(--q)*${q.cola[1]});top:calc(var(--q)*${q.cola[2]});rotate:${q.cola[3]}deg${q.cola[4] ? `;scale:${q.cola[4]}` : ''}"><i><i></i></i></i><i class="feK a"></i><i class="feK b"></i></span></span></span>
   <i class="feNube n${q.nube[3]}" style="--nx:${q.nube[0]};--ny:${q.nube[1]};--nw:${q.nube[2]};--k:${k}"></i>
@@ -124,10 +124,11 @@ function vientoFeria(v) {
 }
 // Heriberto levanta los brazos y Nani salta, los dos durante ms; los hilos que él sostiene esperan
 function celebraFeria(v, ms, brincos) {
-  const s = (a, b) => [{ opacity: a }, { opacity: b, offset: 110 / ms }, { opacity: b, offset: 1 - 130 / ms }, { opacity: a }], { u } = v._m, hop = (alto, n) => { const l = [{ translate: '0 0', scale: '1 1' }]; for (let k = 0; k < n; k++) l.push({ translate: '0 0', scale: '1.05 .93', offset: (k + .12) / n }, { translate: `0 ${-alto * u}px`, scale: '.97 1.04', offset: (k + .5) / n }, { translate: '0 0', scale: '1.03 .96', offset: (k + .92) / n }); return [...l, { translate: '0 0', scale: '1 1' }]; };
+  // la pose cambia de golpe, en un solo cuadro y en pleno aplastadito, como en los dibujos animados: si una se funde con la otra se ven dos cabezas
+  const cambia = (a, b) => [{ opacity: a }, { opacity: a, offset: 50 / ms }, { opacity: b, offset: 50 / ms }, { opacity: b, offset: 1 - 50 / ms }, { opacity: a, offset: 1 - 50 / ms }, { opacity: a }], sale = cambia(1, 0), entra = cambia(0, 1), { u } = v._m, hop = (alto, n) => { const l = [{ translate: '0 0', scale: '1 1' }]; for (let k = 0; k < n; k++) l.push({ translate: '0 0', scale: '1.05 .93', offset: (k + .12) / n }, { translate: `0 ${-alto * u}px`, scale: '.97 1.04', offset: (k + .5) / n }, { translate: '0 0', scale: '1.03 .96', offset: (k + .92) / n }); return [...l, { translate: '0 0', scale: '1 1' }]; };
   if (quietaP.matches) return; const c = v.querySelector('.feCelebra'), j = v.querySelector('.feSalta');
-  animaP(v.querySelector('.feNormal'), s(1, 0), ms); animaP(c, s(0, 1), ms); animaP(c, hop(1.6, brincos), ms, { easing: 'ease-in-out' }); v.querySelectorAll('.feHilos .suyo').forEach(x => animaP(x, s(1, 0), ms));
-  animaP(v.querySelector('.feSentada'), s(1, 0), ms); animaP(j, s(0, 1), ms); animaP(j, hop(9, brincos), ms, { easing: 'ease-in-out' }); SON.guau(Math.min(3, brincos));
+  animaP(v.querySelector('.feNormal'), sale, ms); animaP(c, entra, ms); animaP(c, hop(1.6, brincos), ms, { easing: 'ease-in-out' }); v.querySelectorAll('.feHilos .suyo').forEach(x => animaP(x, sale, ms));
+  animaP(v.querySelector('.feSentada'), sale, ms); animaP(j, entra, ms); animaP(j, hop(9, brincos), ms, { easing: 'ease-in-out' }); SON.guau(Math.min(3, brincos));
 }
 // Cobrar una: el tirón, el premio salta de la canasta y vuela a su contador, el viento se lleva la nube, la cometa sube contenta y celebran. Ya está todo guardado
 function ganaFeria(M, k, p) {
