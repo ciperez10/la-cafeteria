@@ -1,6 +1,6 @@
 // La Cafetería · la perrita (v3.19; ventana nueva y cocina en v3.21; más vida en v3.26): se cuida como un Tamagotchi (números en MASCOTA, config.js). No crece (por ahora).
 // S.mascota = { nombre, nace, t, comida, higiene, feliz, popos: [cuándo], popoH, banio?, regalo, regaloT, racha: { n, k, hoy }, mimos,
-//               tiene: [ids comprados], ropa, jugo: { juguete: cuándo }, cosas: { camita: [u, v], platito: [u, v] }, comioT,
+//               tiene: [ids comprados], ropa, jugo: { juguete: cuándo }, comioT,
 //               tab: su cocina (tablerito de 6×7, formato 9), vista: lo más rico que ya hizo }   (null hasta que se adopta)
 // Las barras bajan solas con las horas (se calcula al mirar, con S.mascota.t; dormida bajan a la mitad). Su comida (cadena 'perro') se hace
 // en su cocina (un tablerito aparte con su Bolsa de croquetas) y se arrastra hasta ella; cariño frotando con el dedo, popó que se limpia
@@ -9,7 +9,7 @@
 function perritaNueva(nombre, comida = 70, feliz = 70, nace = Date.now()) {
   const t = Date.now();
   return { nombre, nace, t, comida: Math.round(comida), higiene: 90, feliz: Math.round(feliz), popos: [], popoH: 0, regalo: null, regaloT: 0,
-    racha: { n: 0, k: '', hoy: null }, mimos: 0, tiene: [], ropa: '', jugo: {}, cosas: {}, comioT: 0, tab: cocinaNueva(1, [{ l: 1 }, { l: 1 }, { l: 2 }]), vista: 2 };
+    racha: { n: 0, k: '', hoy: null }, mimos: 0, tiene: [], ropa: '', jugo: {}, comioT: 0, tab: cocinaNueva(1, [{ l: 1 }, { l: 1 }, { l: 2 }]), vista: 2 };
 }
 
 // ---------- Sus dibujos 2D ----------
@@ -343,8 +343,10 @@ function refrescarPerro(anim) {
   v.querySelector('.espuma').style.opacity = m.banio != null ? Math.min(1, .25 + m.banio / MASCOTA.banio.frote).toFixed(2) : 0;
   // Lo suyo en el cuarto
   const cosas = [];
-  if (m.tiene.includes('camita')) cosas.push(`<button class="cosaC camita" data-pon="camita" title="Ponerla en la cafetería">${pic('perro_camita', '🛏️')}${m.cosas.camita ? '' : '<i class="cuenta">!</i>'}</button>`);
-  if (m.tiene.includes('platito')) cosas.push(`<button class="cosaC platito" data-pon="platito" title="Ponerlo en la cafetería">${pic('perro_platito', '🥣')}${m.cosas.platito ? '' : '<i class="cuenta">!</i>'}</button>`);
+  for (const [id, emo] of [['camita', '🛏️'], ['platito', '🥣']]) if (m.tiene.includes(id)) {   // v3.77: del color que tienen en la cafetería
+    const k = OBRA.deNani(id), color = k && k.e ? '_' + FOTOS[id + '_nani'].colores[k.e] : '';
+    cosas.push(`<button class="cosaC ${id}" data-pon="${id}" title="Ponerlo en la cafetería">${pic(`perro_${id}${color}`, emo)}${k ? '' : '<i class="cuenta">!</i>'}</button>`);
+  }
   m.tiene.filter(j => MASCOTA.tienda.juguetes[j]).forEach((j, k) => { const [x, y] = SITIO_JUG[k % SITIO_JUG.length];
     cosas.push(`<button class="cosaC jug" data-juega="${j}" title="Jugar" style="left:${x}%;bottom:${y}%">${pic('perro_juguete_' + j, MASCOTA.tienda.juguetes[j][1])}</button>`); });
   const ropa = m.tiene.filter(r => MASCOTA.tienda.ropa[r]);
@@ -483,11 +485,10 @@ function comprarPerro(id) {
   if (el) { animaP(el, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: .6 }, { transform: 'none' }], 450);   // aparece con un pop
     const r = el.getBoundingClientRect(); chispasP(r.left + r.width / 2, r.top + r.height / 2, 8, 'brillo', '✨', 42); }
 }
-// La camita o el platito en la cafetería: se cierra la ventana y el próximo toque en la cafetería dice dónde va
+// La camita o el platito en la cafetería: se cierra la ventana y se abre Construir con el suyo en la mano (v3.77: es un mueble como los demás)
 function colocarCosa(id) {
   $('panel').classList.remove('ver');
-  OBRA.colocar && OBRA.colocar(id);
-  avisoLuego(`Toca en tu cafetería dónde va ${id === 'camita' ? 'su camita' : 'su platito'}`);
+  if (enCafe()) OBRA.colocar(id); else cambiarModo().then(() => OBRA.colocar(id));   // (a su ventana también se llega desde el tablero, sin energía)
 }
 
 // ---------- La cocina: su tablerito ----------

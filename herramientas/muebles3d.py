@@ -31,10 +31,10 @@ def main():
     datos = json.load(open(os.path.join(SALIDA, 'muebles.json'), encoding='utf-8'))
     mundo = json.load(open(os.path.join(SALIDA, 'mundo.json'), encoding='utf-8'))
     # Solo pasan las piezas que usa algún mueble (foto: '<pieza>' en MUEBLES); las demás se quedan en el taller. Las del mundo, todas
-    usadas = set(re.findall(r"foto: '(\w+)'", open(CONFIG, encoding='utf-8').read())) | set(mundo)
+    usadas = set(re.findall(r"foto: '(\w+)'", open(CONFIG, encoding='utf-8').read().split('const HISTORIA')[0])) | set(mundo)   # (las `foto` de la historia son otros dibujos)
     datos = {**datos, **mundo}
     # v3.39: los cuadros de una pieza que gira (gira en MUEBLES: <pieza>_c1…_cN) pasan con su pieza
-    usadas |= {p for p in datos if re.sub(r'_c\d+$', '', p) in usadas}
+    usadas |= {p for p in datos if re.sub(r'_(c\d+|frente)$', '', p) in usadas}   # v3.77: y el borde de adelante de la camita
     faltan = usadas - set(datos)
     if faltan:
         sys.exit(f'config.js usa piezas que no están en muebles.json: {", ".join(sorted(faltan))}')

@@ -1065,35 +1065,60 @@ def p_playa(b, url):
 
 
 def p_camita(b, url):
-    """La camita de la perrita (v3.38, pedido del dueño): se compra y se pone desde Construir › Muebles › «De Nani»; despierta no se sube
-    a ella; de noche va a su camita y se ve su dibujo de dormida; sin camita duerme en el piso de la cafetería."""
+    """La camita y el platito de la perrita (v3.77, el dueño: «la cama de Nani está en muebles y hay que ponerla»): son muebles de verdad.
+    Se compran una vez, se ven al construir, se giran, se pintan, se mueven y se guardan (no se venden). Nani duerme adentro, despierta no se
+    sube, y las partidas de antes conservan su camita donde estaba."""
     c, pg = abrir(b, url, TELEFONO)
-    pg.evaluate("() => { S.mascota = perritaNueva('Nani'); S.monedas = 5000; MASCOTA.noche = [24, 0]; }")
+    pg.evaluate("() => { S.mascota = null; S.monedas = 100; MASCOTA.noche = [24, 0]; }")
     pg.evaluate(CERRAR); pg.evaluate("() => enCafe() || cambiarModo()"); pg.wait_for_timeout(2500)
-    pg.evaluate("() => OBRA.entrar('muebles')"); pg.wait_for_timeout(400)
-    pg.evaluate("() => document.querySelector('#obraHerr [data-h=muebles]').click()"); pg.wait_for_timeout(300)
+    muebles = "() => { OBRA.entrar('muebles'); $('panel').classList.remove('ver'); document.querySelector('#obraHerr [data-h=muebles]').click(); }"
+    pg.evaluate(muebles); pg.wait_for_timeout(300)
+    assert not pg.evaluate("() => !!document.querySelector('#obraPanel [data-cat=nani]')"), 'sin perrita no sale su categoría'
+    pg.evaluate("() => { S.mascota = perritaNueva('Nani'); }"); pg.evaluate(muebles); pg.wait_for_timeout(300)
+    assert 'De Nani' in pg.evaluate("() => document.querySelector('#obraPanel [data-cat=nani]').textContent")
+    carta = "() => document.querySelector('#obraPanel [data-mu=camita_nani] .p').textContent.trim()"
+    boton = "a => { document.querySelector(`#anillo [data-a=${a}]`).click(); }"
+    estado = "() => [S.monedas, S.mascota.tiene, S.obra.cosas.filter(k => k.id === 'camita_nani').map(k => [k.g, k.e, k.p]), !!OBRA.prueba.mano()]"
+    tomar = "() => { document.querySelector('#obraPanel [data-mu=camita_nani]').click(); }"
     pg.evaluate("() => document.querySelector('#obraPanel [data-cat=nani]').click()"); pg.wait_for_timeout(300)
-    pg.evaluate("() => document.querySelector('#obraPanel [data-np=camita]').click()"); pg.wait_for_timeout(300)
-    r = pg.evaluate("() => [S.mascota.tiene.includes('camita'), S.monedas, OBRA.prueba.colocando()]")
-    assert r == [True, 5000 - 500, 'camita'], r
-    pg.evaluate(CERRAR); pg.wait_for_timeout(200)
-    xy = pg.evaluate("""() => { const h = innerHeight - $('obraAbajo').offsetHeight; let m = null;
-      for (const k of Object.keys(S.obra.pisos)) { const [u, v] = k.split(',').map(Number), q = OBRA.prueba.casillaEn(u, v), d = Math.abs(q[1] - h * .55) + Math.abs(q[0] - innerWidth / 2);
-        if (q[1] > 120 && q[1] < h - 30 && (!m || d < m[0])) m = [d, q]; } return m[1]; }""")
-    pg.mouse.click(xy[0], xy[1]); pg.wait_for_timeout(400)
-    cama = pg.evaluate("() => S.mascota.cosas.camita")
-    assert cama and pg.evaluate("OBRA.prueba.colocando()") is None, 'la camita no quedó puesta'
-    pg.evaluate("() => OBRA.salir()"); pg.wait_for_timeout(600)
-    for _ in range(10):   # despierta no se para en su camita
+    assert '500' in pg.evaluate(carta), pg.evaluate(carta)
+    # Sin monedas no se compra
+    pg.evaluate(tomar); pg.wait_for_timeout(300); pg.evaluate(boton, 'poner')
+    assert pg.evaluate(estado) == [100, [], [], True], pg.evaluate(estado)
+    # Se gira, se pinta y con ✓ se compra
+    pg.evaluate("() => { S.monedas = 5000; }"); pg.evaluate(boton, 'girar'); pg.evaluate(boton, 'color'); pg.evaluate(boton, 'poner'); pg.wait_for_timeout(300)
+    assert pg.evaluate(estado) == [4500, ['camita'], [[1, 1, 0]], False], pg.evaluate(estado)
+    assert pg.evaluate(carta) == 'Mover', pg.evaluate(carta)
+    # Tocarla otra vez la levanta a ella misma (hay una sola); quitarla la guarda; deshacer la devuelve a su sitio sin tocar las monedas
+    pg.evaluate(tomar); pg.wait_for_timeout(300)
+    assert pg.evaluate("() => OBRA.prueba.mano().n === OBRA.deNani('camita').n")
+    assert 'se guarda' in pg.evaluate("() => document.querySelector('#anillo [data-a=vender]').title")
+    for _ in range(2): pg.evaluate(boton, 'girar')   # solo tiene 2 giros: vuelve al de antes
+    pg.evaluate(boton, 'vender'); pg.wait_for_timeout(300)
+    assert pg.evaluate(estado) == [4500, ['camita'], [], False] and pg.evaluate(carta) == 'Poner', (pg.evaluate(estado), pg.evaluate(carta))
+    pg.evaluate("() => OBRA.deshacer()"); pg.wait_for_timeout(200)
+    assert pg.evaluate(estado) == [4500, ['camita'], [[1, 1, 0]], False], pg.evaluate(estado)
+    # En la foto de construir se ve (antes la camita desaparecía al construir)
+    assert pg.evaluate("() => OBRA.fotosPuestas().filter(x => /camita_nani/.test(x))") == ['m3d_camita_nani_lila_g1', 'm3d_camita_nani_frente_lila_g1']
+    pg.evaluate("() => { const k = OBRA.deNani('camita'); [k.u, k.v] = [12, 20]; OBRA.prueba.rehacer(); OBRA.salir(); OBRA.centrar(); }"); pg.wait_for_timeout(600)
+    for _ in range(10):   # despierta no se sube a su camita
         p = pg.evaluate("OBRA.prueba.perro()")
-        assert not p or [p['u'], p['v']] != cama, 'despierta se subió a la camita'
+        assert not p or [p['u'], p['v']] != [12, 20], 'despierta se subió a la camita'
         pg.wait_for_timeout(600)
     pg.evaluate("() => { MASCOTA.noche = [0, 24]; OBRA.pedir(); }"); pg.wait_for_timeout(7000)
     p = pg.evaluate("OBRA.prueba.perro()")
-    assert [p['u'], p['v']] == cama and pg.evaluate("perroId(true)") == 'perro_durmiendo', ('no se fue a dormir a su camita', p, cama)
+    assert p == {'u': 12, 'v': 20} and pg.evaluate("perroId(true)") == 'perro_durmiendo', ('no se fue a dormir a su camita', p)
+    pg.evaluate("() => { OBRA.prueba.rehacer(); }"); pg.wait_for_timeout(300)
+    assert pg.evaluate("OBRA.prueba.perro()") == p, 'al rehacer la cafetería se cayó de su camita'
     pg.screenshot(path=str(CAPTURAS / 'camita.png'))
-    pg.evaluate("() => { delete S.mascota.cosas.camita; OBRA.pedir(); }"); pg.wait_for_timeout(3000)
+    pg.evaluate("() => { MASCOTA.noche = [24, 0]; OBRA.pedir(); }"); pg.wait_for_timeout(4000)   # primero se levanta (2 s)
+    assert pg.evaluate("OBRA.prueba.perro()") != p, 'al despertar no se baja de su camita'
+    pg.evaluate("() => { MASCOTA.noche = [0, 24]; OBRA.prueba.vender(OBRA.deNani('camita').n); OBRA.pedir(); }"); pg.wait_for_timeout(3000)
     assert pg.evaluate("() => { const p = OBRA.prueba.perro(); return !!S.obra.pisos[p.u + ',' + p.v]; }"), 'sin camita no duerme en el piso'
+    # Una partida de antes (formato 15): la camita sigue donde estaba; si ahí hay un mueble, vuelve a lo de ella
+    r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 15; g.mascota.tiene = ['camita', 'platito']; g.mascota.cosas = { camita: [12, 20], platito: [13, 21] };
+        g.obra.cosas = [{ n: 1, id: 'mesa_horquilla', u: 13, v: 21, g: 0, e: 0 }]; g.obra.sig = 2; const x = leerPartida(JSON.stringify(g)); return [x.formato, x.obra.cosas.map(k => [k.n, k.id, k.u, k.v]), x.obra.sig, x.mascota.tiene, 'cosas' in x.mascota]; }""")
+    assert r == [16, [[1, 'mesa_horquilla', 13, 21], [2, 'camita_nani', 12, 20]], 3, ['camita', 'platito'], False], r
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1810,9 +1835,13 @@ def p_mascota(b, url):
     pg.click('#panel [data-compra=camita]', force=True); pg.wait_for_timeout(200)
     assert pg.evaluate("!!$('panel').querySelector('.cuarto [data-pon=camita] .cuenta')"), 'la camita no está en su cuarto (con «!» para ponerla en la cafetería)'
     pg.click('#panel .cuarto [data-pon=camita]', force=True); pg.wait_for_timeout(300)
-    assert pg.evaluate("[$('panel').classList.contains('ver'), OBRA.prueba.colocando()]") == [False, 'camita']
-    pp = pg.evaluate("OBRA.prueba.casillaEn(12, 20)"); pg.mouse.click(pp[0], pp[1]); pg.wait_for_timeout(300)
-    assert pg.evaluate("[S.mascota.cosas.camita, OBRA.prueba.colocando()]") == [[12, 20], None], pg.evaluate("[S.mascota.cosas, OBRA.prueba.colocando()]")
+    assert pg.evaluate("[$('panel').classList.contains('ver'), (OBRA.prueba.mano() || {}).id]") == [False, 'camita_nani']   # v3.77: se abre Construir con ella en la mano
+    m = pg.evaluate("S.monedas"); pg.evaluate("() => { document.querySelector('#anillo [data-a=poner]').click(); const k = OBRA.deNani('camita'); [k.u, k.v] = [12, 20]; OBRA.prueba.rehacer(); OBRA.salir(); }"); pg.wait_for_timeout(300)
+    assert pg.evaluate("[!!OBRA.deNani('camita'), OBRA.prueba.mano(), S.monedas]") == [True, None, m], 'la camita no quedó puesta (o se cobró dos veces)'
+    # Desde el tablero (a su ventana se llega sin energía) primero pasa a la cafetería
+    pg.evaluate("() => { $('app').classList.remove('cafe'); abrirPerro(); $('panel').querySelector('.cuarto [data-pon=camita]').click(); }"); pg.wait_for_timeout(1500)
+    assert pg.evaluate("[enCafe(), $('panel').classList.contains('ver'), (OBRA.prueba.mano() || {}).id]") == [True, False, 'camita_nani']
+    pg.evaluate("() => OBRA.salir()"); pg.wait_for_timeout(300)
     # De noche duerme en su camita y no se le hacen mimos
     pg.evaluate("() => { MASCOTA.noche = [0, 24]; S.mascota.feliz = 50; S.mascota.comida = 80; S.energia = 20; S.recarga = Date.now(); }"); pg.wait_for_timeout(1500)
     assert pg.evaluate("OBRA.prueba.perro()") == {'u': 12, 'v': 20}, pg.evaluate("OBRA.prueba.perro()")
@@ -1990,7 +2019,7 @@ def p_economia(b, url):
     c, pg = abrir(b, url); pg.evaluate(CERRAR)
     r = pg.evaluate("""() => { guardar = () => {}; const W = { c: {}, hechos: [] }, sube = [0, 1, 2, 3, 4, 5, 6].every(d => SEMANA_RETOS[d].every(([t, m], k) => retoDe(W, d, k)[1] === m && retoDe({ ...W, nv: 17 }, d, k)[1] >= m));
       S.semana = null; S.nivel = 17; semanaActual(); return { sube, nv: S.semana.nv, pide: [retoDe(S.semana, 6, 3)[1], retoDe(S.semana, 6, 0)[1]],
-        rebajas: [PAQUETES.bienvenida, ...PAQUETES.lista].map(rebajaPaq), muebles: Object.values(MUEBLES).filter(m => !m.recuerdo).every(m => m.precio >= m.antes && m.antes > 0), basicos: ['silla', 'mesa', 'caja'].map(x => MUEBLES[x].precio - MUEBLES[x].antes) }; }""")
+        rebajas: [PAQUETES.bienvenida, ...PAQUETES.lista].map(rebajaPaq), muebles: Object.values(MUEBLES).filter(m => !m.recuerdo && !m.nani).every(m => m.precio >= m.antes && m.antes > 0), basicos: ['silla', 'mesa', 'caja'].map(x => MUEBLES[x].precio - MUEBLES[x].antes) }; }""")
     assert r['sube'] and r['nv'] == 17 and r['pide'] == [125, 7] and r['muebles'] and r['basicos'] == [0, 0, 0], r
     assert all(20 <= x <= 55 for x in r['rebajas']), r
     # Vender: el de antes (sin p) devuelve su precio viejo; el comprado ahora, lo que costó
@@ -2365,12 +2394,12 @@ def p_revision(b, url):
     # Cafetería: una lámpara de techo no carga con lo de la mesa; nada encima de la camita; las monedas de la caja no vuelven al deshacer
     r = pg.evaluate("""() => { guardar = () => {}; const E = obraNueva(), r = {}; S.monedas = 900;
         E.cosas.push({ n: 1, id: 'mesa_horquilla', u: 12, v: 20, g: 0, e: 0 }, { n: 2, id: 'vela_mesa', u: 12, v: 20, g: 0, e: 0 }, { n: 3, id: 'colgante_mimbre', u: 12, v: 20, g: 0, e: 0 });
-        E.sig = 9; E.intro = 1; E.cajaT = 1000; S.obra = E; S.mascota = S.mascota || perritaNueva('Nani'); S.mascota.cosas = { camita: [13, 21] };
+        E.sig = 9; E.intro = 1; E.cajaT = 1000; S.obra = E; S.mascota = S.mascota || perritaNueva('Nani'); E.cosas.push({ n: 5, id: 'camita_nani', u: 13, v: 21, g: 0, e: 0, p: 0 });
         OBRA.prueba.cabe('mesa_horquilla', 0, 0, 0); r.mesa = OBRA.prueba.tieneEncima(1); r.lamp = OBRA.prueba.tieneEncima(3);
         r.camita = OBRA.prueba.cabe('mesa_horquilla', 13, 21, 0); r.alfombra = OBRA.prueba.cabe(Object.keys(MUEBLES).find(k => MUEBLES[k].piso && MUEBLES[k].tam[0] === 1 && MUEBLES[k].tam[1] === 1) || 'piedras', 13, 21, 0);
         $('app').classList.add('cafe'); dibujarCafe(); OBRA.centrar(); r.burbuja = $('cajaCafe').classList.contains('ver') || (OBRA.caja(), $('cajaCafe').classList.contains('ver'));
         OBRA.entrar('quitar'); $('panel').classList.remove('ver'); return r; }""")
-    assert r['mesa'] and not r['lamp'] and r['camita'] == 'Ahí está su camita' and not r['alfombra'].startswith('Ahí está') and r['burbuja'], r
+    assert r['mesa'] and not r['lamp'] and r['camita'] == 'Ahí no cabe' and r['alfombra'] != 'Ahí no cabe' and r['burbuja'], r
     # Quitar la pared de un cuarto con algo colgado del techo avisa y la pared se queda
     antes = pg.evaluate("() => Object.keys(S.obra.paredes).length")
     pg.wait_for_timeout(500)
@@ -2380,7 +2409,7 @@ def p_revision(b, url):
     pg.touchscreen.tap(x, y); pg.wait_for_timeout(200)
     r = pg.evaluate("() => [Object.keys(S.obra.paredes).length, S.monedas, $('aviso').textContent]")
     assert r[0] == antes and r[1] == 900 and 'techo' in r[2], (ref, antes, r)
-    r = pg.evaluate("""() => { OBRA.entrar('muebles'); OBRA.colocar('platito'); OBRA.salir(); const suelto = OBRA.prueba.colocando();
+    r = pg.evaluate("""() => { OBRA.entrar('muebles'); OBRA.colocar('platito'); OBRA.salir(); const suelto = OBRA.prueba.mano();
         $('bDeshacer').disabled = false; return { suelto, caja: S.obra.cajaT }; }""")
     assert r['suelto'] is None, r
     # Después de arrastrar el mapa se pinta otra vez unas 20 veces por segundo (antes, 60: cada cuadro dejaba su propio reloj)
@@ -2477,7 +2506,7 @@ PRUEBAS = [
     ('Solo los del elenco, con su foto viva y sin repetirse al lado', p_elenco),
     ('Burbujas de los pedidos que no tapan ninguna cara', p_caras),
     ('La perrita: su ventana, su burbujita, su cocina, comer arrastrando (también desde la cocina), cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),
-    ('La camita de la perrita: se pone construyendo, duerme ahí (o en el piso) y despierta no se sube', p_camita),
+    ('La camita de la perrita: un mueble de verdad; duerme adentro (o en el piso) y despierta no se sube', p_camita),
     ('Cafetería para construir: tareas, deshacer y partidas viejas', p_construir),
     ('Caja de la cafetería: junta monedas sola y se cobran tocando la burbuja', p_caja),
     ('Mapa de la cafetería con el dedo: un dedo lo mueve sin zoom', p_gestos),

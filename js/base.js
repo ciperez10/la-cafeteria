@@ -6,7 +6,7 @@ const GUARDADO = 'cafeteria_v2';
 // Número de formato de la partida guardada. Si cambias cómo se guarda algo, súbelo y agrega al final de
 // leerPartida() su paso:  if (g.formato < 2) { …pasar lo viejo a lo nuevo… }
 // Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
-const FORMATO_PARTIDA = 15;
+const FORMATO_PARTIDA = 16;
 let S;
 // ?dia=2026-12-16 en la dirección: el juego cree que es ese día, solo para mirar un evento antes de tiempo (v3.69). No guarda ni toca la nube
 const DIA_PRUEBA = new URLSearchParams(location.search).get('dia');

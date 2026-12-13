@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.76 · 13 dic 2026';
+const VERSION = '3.77 · 13 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -349,6 +349,9 @@ const MUEBLES = {
   globos: { nombre: 'Globos de fiesta', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.9, foto: 'globos', recuerdo: 'cumple' },
   cometa_poste: { nombre: 'Cometa de la feria', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.9, foto: 'cometa_poste', recuerdo: 'cometas' },
   farolito: { nombre: 'Farolito de papel', precio: 0, tam: [1, 1], giros: 1, encanto: 4, alto: 1.75, foto: 'farolito', recuerdo: 'faroles' },
+  // Lo de la perrita (v3.77): nani = cuál de MASCOTA.tienda.cosas es (de ahí sale su precio). Hay una sola; al quitarla se guarda, no se vende
+  camita_nani: { nombre: 'Camita peluda', precio: 0, tam: [1, 1], giros: 2, encanto: 0, alto: .3, foto: 'camita_nani', nani: 'camita' },
+  platito_nani: { nombre: 'Platito', precio: 0, tam: [1, 1], giros: 1, encanto: 0, alto: .13, foto: 'platito_nani', nani: 'platito' },
   // De pared (v2.79): van colgadas en una pared alta (sin puerta ni ventana), una cosa por pared. pared: 1; cuelga = a qué alto queda su centro (m).
   // El giro lo da la pared: 0 = la del fondo que se ve a la derecha (paredes 'a'), 1 = la que se ve a la izquierda (paredes 'b')
   bocina: { nombre: 'Bocina', precio: 40, tam: [1, 1], giros: 1, pared: 1, cuelga: 2, encanto: 1, alto: .3, foto: 'bocina' },
@@ -483,7 +486,7 @@ const MASCOTA = {
   tienda: {                                     // id: [nombre, emoji mientras no esté el dibujo, precio en monedas]; dibujos perro_ropa_<id>, perro_juguete_<id>, perro_<id>
     ropa: { sueter: ['Suéter rosado', '🧶', 300], vestido: ['Vestido de florecitas', '👗', 450], impermeable: ['Impermeable amarillo', '🧥', 400], bandana: ['Bandana', '🧣', 200] },
     juguetes: { dona: ['Dona rosada', '🍩', 150], elefante: ['Elefantito azul', '🐘', 250], estrella: ['Estrellita', '⭐', 120], pelota: ['Pelota', '⚽', 180] },
-    cosas: { camita: ['Camita rosada peluda', '🛏️', 500], platito: ['Platito de comida', '🥣', 150] } },   // van en la cafetería: duerme en su camita y come en su platito
+    cosas: { camita: ['Camita peluda', '🛏️', 500], platito: ['Platito de comida', '🥣', 150] } },   // van en la cafetería: duerme en su camita y come en su platito
 };
 // v3.41: lo que alumbra al atardecer y de noche: [alto de la luz en m (desde donde se apoya), radio en casillas, fuerza (0–1), color].
 // Adentro, la luz se queda en su cuarto (no pasa las paredes); con varias lámparas cerca, el cuarto se ve como de día
@@ -515,6 +518,7 @@ const CATEGORIAS = [
   { id: 'afuera', nombre: 'Entrada y jardín', muestra: 'fuente', ids: ['alero_paja', 'techito_tablas', 'alero_curvo', 'tapete', 'losa_luz', 'poste_tallado',
     'atril', 'escultura', 'gavion', 'baranda_metal', 'arbusto', 'cantero', 'farol', 'banco', 'piedras', 'fuente'] },
   { id: 'recuerdos', nombre: 'Recuerdos', muestra: 'globos', ids: ['maletas', 'globos', 'cometa_poste', 'farolito'] },   // v3.69: los de los eventos
+  { id: 'nani', nombre: 'De la perrita', muestra: 'camita_nani', ids: ['camita_nani', 'platito_nani'] },   // v3.77: sale cuando ya la adoptaron, con su nombre
   { id: 'especiales', nombre: 'Navidad', muestra: 'arbol_navidad', ids: ['arbol_navidad', 'regalos_navidad', 'nochebuena', 'corona_navidad', 'guirnalda_navidad'] },   // v3.33
 ];
 // v3.42 (pedido del dueño: «después del nivel 15 no se abre nada nuevo»): muebles que se compran desde cierto nivel, un grupo cada 3 niveles.

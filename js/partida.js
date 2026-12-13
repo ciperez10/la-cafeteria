@@ -225,7 +225,14 @@ function leerPartida(texto) {
     }
     // Formato 15 (v3.72, el dueño: «los que tienen más de 150 energías que tengan 150, no como regla, si no para ajustar a todos»): otra vez, una sola vez
     if (g.formato < 15 && g.energia > ENERGIA_TOPE_AJUSTE) g.energia = ENERGIA_TOPE_AJUSTE;
-    // if (g.formato < 16) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 16 (v3.77): la camita y el platito de la perrita son muebles como los demás (antes iban aparte, en S.mascota.cosas).
+    // Se quedan donde estaban; si ahí ya hay otro mueble, vuelven a lo de ella para ponerlos otra vez
+    if (g.formato < 16 && g.mascota) {
+      const llena = (u, v) => g.obra.cosas.some(k => { const d = MUEBLES[k.id]; if (!d || d.piso || d.pared || d.techo || d.encima) return false; const [a, b] = k.g % 2 ? [d.tam[1], d.tam[0]] : d.tam; return u >= k.u && u < k.u + a && v >= k.v && v < k.v + b; });
+      for (const [id, p] of Object.entries(g.mascota.cosas || {})) if (p && !llena(...p)) g.obra.cosas.push({ n: g.obra.sig++, id: id + '_nani', u: p[0], v: p[1], g: 0, e: 0, p: 0 });
+      delete g.mascota.cosas;
+    }
+    // if (g.formato < 17) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;
