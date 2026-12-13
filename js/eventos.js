@@ -84,8 +84,9 @@ function sumarEvento(t, n, de) {
 }
 function cobrarEvento(k) {
   const M = miEvento(); if (!M || !porCobrarEvento(M).includes(k)) return;
-  const el = $('panel').querySelectorAll('.evCosa')[k], p = premiosEvento(M.ev)[k], r = el.querySelector('.evPremio').getBoundingClientRect();
-  M.E.cob.push(k); darPremio(p); SON.une(6); premioVuela(p, r); chispas(-1, r);
+  const p = premiosEvento(M.ev)[k]; M.E.cob.push(k); darPremio(p);
+  if (ventanaAbierta('.feriaV')) { guardar(); dibujar(); return ganaFeria(M, k, p); }
+  const el = $('panel').querySelectorAll('.evCosa')[k], r = el.querySelector('.evPremio').getBoundingClientRect(); SON.une(6); premioVuela(p, r); chispas(-1, r);
   animaP(el.querySelector('.evCol'), [{ scale: '1' }, { scale: '1.14' }, { scale: '1' }], 420);
   guardar(); dibujar(); pintarVentanaEvento(); avisoRecuerdo(p);
 }
@@ -116,6 +117,7 @@ function htmlPieEvento(M) {
 }
 function abrirEvento() {
   const M = miEvento(); if (!M) return;
+  if (M.ev.id === 'cometas') return abrirFeria(M);   // tiene su ventana por capas (js/feria.js)
   const ev = M.ev, entrega = ev.molde === 'entrega';
   $('panel').innerHTML = `<div class="caja grandeV eventoV m_${ev.molde} ${ev.clase || ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${ev.nombre}</h2>
     <div class="evEsc" style="${fondoEv(ev)}"><span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
@@ -127,6 +129,7 @@ function abrirEvento() {
 }
 function pintarVentanaEvento() {
   const v = $('panel').querySelector('.eventoV'), M = v && miEvento(); if (!M) return;
+  if (v.matches('.feriaV')) return pintarFeria(M);
   parchar(v.querySelector('.evPie'), htmlPieEvento(M)); const fin = acaboEvento(M);
   if (M.ev.molde === 'entrega') { parchar(v.querySelector('.evCajas'), htmlCajas(M)); v.querySelector('.evDice').textContent = fin ? '' : M.ev.dice; v.classList.toggle('fin', fin); }
   else parchar(v.querySelector('.evCielo'), htmlCielo(M));
@@ -136,7 +139,7 @@ $('panel').addEventListener('click', e => {
   if (t.dataset.evdar) return entregarCaja(+t.dataset.evdar);
   if (t.dataset.evcob) { const k = +t.dataset.evcob, M = miEvento(); if (!M) return;
     if (porCobrarEvento(M).includes(k)) return cobrarEvento(k);
-    if (M.E.n < pasosEvento(M.ev, M.E)[k]) { SON.toc(); animaP(t.querySelector('.evPremio'), [0, -7, 7, -4, 0].map(g => ({ rotate: g + 'deg' })), 360); } return; }
+    if (M.E.n < pasosEvento(M.ev, M.E)[k]) { if (t.closest('.feriaV')) return faltaFeria(M, k); SON.toc(); animaP(t.querySelector('.evPremio'), [0, -7, 7, -4, 0].map(g => ({ rotate: g + 'deg' })), 360); } return; }
   if (!t.classList.contains('ok')) { const [c, l] = t.dataset.evcom.split('_'); SON.toc(); abrirCadena(c, +l, true); }   // de dónde sale, y «Tenerlo ya»
 });
 

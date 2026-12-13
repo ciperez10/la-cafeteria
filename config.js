@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.73 · 13 dic 2026';
+const VERSION = '3.74 · 13 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -634,8 +634,8 @@ const EVENTO = {
     { id: 'cumple', hueco: 'media', molde: 'entrega', nombre: 'Fiesta sorpresa', dice: 'Sirve la mesa antes de que llegue', gracias: '¡Qué fiesta más linda!', clase: 'ev_fiesta',
       ficha: 'ev_fiesta', fondo: 'ev_calle', figuras: ['ev_fiesta'], mundo: [['evento', 'fiesta', 19.4, 25.1, 1]], recuerdo: 'globos',
       efecto: { propina: 1.15, ico: ['icono_moneda', '🪙'], dice: 'De fiesta: los pedidos pagan 15 % más' }, frases: ['¡Shhh, es sorpresa!', '¿Ya llegó el pastel?', '¡Que viva la fiesta!'] },
-    { id: 'cometas', hueco: 'finde', molde: 'carrera', cuenta: 'servir', nombre: 'Feria de cometas', como: 'Sirve pedidos: cada uno suma de 1 a 3', gracias: '¡Todas las cometas volaron!',
-      ficha: 'ev_cometa_1', fondo: 'ev_dia', figuras: ['ev_cometa_1', 'ev_cometa_2', 'ev_cometa_3'], clase: 'ev_cometas', recuerdo: 'cometa_poste',
+    { id: 'cometas', hueco: 'finde', molde: 'carrera', cuenta: 'servir', nombre: 'Feria de cometas', como: 'Sirve pedidos: cada uno suma de 1 a 3 puntos', gracias: '¡Todas las cometas volaron!',
+      ficha: 'feria_rombo', fondo: 'feria_paisaje', figuras: ['feria_rombo', 'feria_chichigua', 'feria_pez', 'feria_cayena', 'feria_taza', 'feria_sol'], recuerdo: 'cometa_poste',
       vuelan: [['sol', 10.2, 21.3, 3.2, 0], ['mar', 10.3, 18.3, 4.2, 2.1], ['flor', 12.9, 17.7, 3.4, 4], ['mar', 22, 8, 4.6, 1.2], ['sol', 27, 12, 4.4, 3.3], ['flor', 3, 24, 4.2, 5.2]],
       efecto: { sucesos: 2, ico: ['icono_confeti', '🎉'], dice: 'Día de feria: el doble de sorpresas' }, frases: ['¡Mira esa cometa!', '¡Qué viento más rico!', '¡Yo quiero volar una!'] },
     { id: 'faroles', hueco: 'finde', molde: 'carrera', cuenta: 'unir', nombre: 'Noche de faroles', como: 'Une en el tablero: cada unión suma 1', gracias: '¡Encendiste todos los faroles!',

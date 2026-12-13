@@ -119,6 +119,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `mascota.js` | La perrita: su ventana (`abrirPerro()`, cuarto y pestañas), su burbujita (`pideAhora()`), su cocina (`abrirCocina()`), comer arrastrando, cariño, popó, baño, regalo, racha, pistas (`pistaYa()`) y su tienda (`MASCOTA` en `config.js`) |
 | `vivo.js` | La cafetería viva (v3.68): el baño que se limpia, los imprevistos, las estrellas del letrero y lo que de eso se ve en el mundo (`cosasVivas()`, `globosVivos()`) |
 | `eventos.js` | La fábrica de eventos (v3.69): qué evento toca hoy (`eventoDel()`), su ventana (los dos moldes), su tarjeta y lo que cambia en la cafetería (`efectoEvento()`, `mundoEvento()`) |
+| `feria.js` | La ventana de la Feria de cometas por capas (v3.74): el viento, los hilos, Heriberto y Nani, y el momento de ganar un premio |
 | `historia.js` | El modo historia (v3.70): crear el personaje, la pantalla del cuento, las misiones y su pestaña en la libreta (`HISTORIA` en `config.js`) |
 | `guia.js` | La guía de la primera vez, los consejos de una sola vez y «¡Ya casi!» (`yaCasi()`) |
 | `inicio.js` | Precarga (`archivosDelJuego`, `cargarTodo`), arranque, `revisarVersion()`, pantalla de carga |
@@ -152,6 +153,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 | `mascota.css` | La perrita: botón del Tamagotchi, su ventana (cuarto, barras, pestañas) y su cocina |
 | `vivo.css` | Burbujas del baño y los imprevistos, y sus ventanas (baño, bolso, foto, estrellas) |
 | `eventos.css` | La ventana de los eventos: un solo css para los dos moldes |
+| `feria.css` | La ventana de la Feria de cometas por capas (v3.74) y sus movimientos |
 | `guia.css` | La guía (Majo, la luz y la manita), «¡Ya casi!», «Tenerlo ya» y lo que se puede hacer sin energía |
 | `historia.css` | Crear el personaje, el cuento (burbujas, dibujos, recuerdos, la ola) y la ventana de misiones |
 | `inicio.css` | Dedicatoria, portada y barra de carga |
@@ -192,6 +194,11 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
   - Dos moldes: **entrega** (4 rondas de 3 cajas, cada una pide comidas como un cliente, `armarComidas()`; la guagua y la fiesta sorpresa) y **carrera** (6 premios que cuelgan del cielo; se avanza sirviendo o uniendo, `cuenta`; las cometas y los faroles).
   - Cada evento cambia la cafetería mientras dura: `efecto` (la caja junta más, los pedidos pagan más o hay el doble de imprevistos), `mundo` y `vuelan` (lo que se ve afuera: la guagua parada, la mesa de la fiesta, los farolitos que alumbran de noche, las cometas) y `frases` (los clientes hablan de eso).
   - El último premio es un **recuerdo**: un mueble que solo se gana ahí (`recuerdo: '<evento>'` en `MUEBLES`, precio 0, categoría Recuerdos). `S.recuerdos` = cuántos ganó; los que quedan son esos menos los puestos. Quitar uno lo guarda.
+  - **La Feria de cometas por capas (v3.74, dibujos del dueño; `js/feria.js`, `css/feria.css`):** sigue siendo un evento de carrera (premios, cuentas y cobrar están en `js/eventos.js`), pero con su propia ventana. Cada premio va en la canasta de una cometa, de abajo hacia arriba. Que se entienda de un vistazo fue pedido suyo: la cinta dice qué hacer, la barra termina en el dibujo de lo que se gana, la cometa que toca va despejada y con resplandor, las demás detrás de su nube, la lista brilla y la ganada lleva su ✓.
+    - **Los hilos** (el dueño: «¿es lógico tantos hilos?»): es un tren de cometas. Solo tres llegan al suelo (las dos estacas y la mano de Heriberto) y las de arriba van enganchadas a la de abajo (`ata` en `FERIA`), así ninguno se cruza. `hilosFeria()` los dibuja quietos y los estira para seguir a sus dos puntas.
+    - **Un solo viento** mueve todo (`feVuelo()`, `feRafaga()`: vuelta de 12 s que entra por la izquierda): cometas, canastas, hilos y grama, con `el.animate()` (`moverFeria()`). Lo que tiene su propio ritmo (colas, molinetes, banderines, vapor, Nani) va en el css.
+    - La ventana se arma una sola vez y `pintarFeria()` solo cambia clases y textos. `ajustarFeria()` reparte el alto entre el cielo (`--E`) y la mesa (`--M`); `--c` achica las cometas y la gente en pantallas bajitas.
+    - Las piezas `feria_*` las corta `taller/linea_grafica/armar_feria.py` de `fuentes/feria/` y solo se esperan al abrir el juego si toca ese evento (`esLuego()`).
   - No dan energía (ya está al tope de `META`) y lo ganado sin cobrar llega solo al terminar. `S.evento` se arma solo (no cambia el formato).
   - En el tablero su tarjeta ocupa el sitio del Pase mientras dura; en la cafetería va primera. Se abre sola una vez, como la oferta.
   - `node herramientas/eventos.js` enseña el calendario y dice si a un evento le falta algo. Para mirar uno antes de tiempo: `?dia=2026-12-16` en la dirección (no guarda ni toca la nube, `DIA_PRUEBA`). Las pruebas los apagan con `EVENTO.desde = 999` en `abrir()`. Prueba `p_eventos`.

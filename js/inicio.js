@@ -25,7 +25,7 @@ const LUEGO = [];
 function esLuego(u) {
   const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
   return /_anim$/.test(id) && !/^perro_/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
-    || !S.mascota && /^(perro|croquetas)_|^fondo_cuarto/.test(id) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^(cartel|arte)_/.test(id) && nv <= 3
+    || !S.mascota && /^(perro|croquetas)_|^fondo_cuarto/.test(id) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
     || /^hi_/.test(id) && !(S.tuto >= 0 && ['hi_casita', 'hi_llave', 'hi_postal'].includes(id))   // la historia: solo el principio, si la partida es nueva
     || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso|letrero_e)/.test(id) && nv <= SUCESOS.desde;
 }
@@ -116,7 +116,7 @@ $('modoBtn').innerHTML = pic('boton_taladro', '🛠️');
 $('batidorBtn').innerHTML = pic('boton_batidor', '🥄');
 document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue al dedo en coordenadas de pantalla
 document.documentElement.style.setProperty('--cols', COLS);
-escalar(); addEventListener('resize', () => { escalar(); ajustarMini(); ajustarSemana(); ajustarRegalo(); });   // ajustarMini: Tesoros y la cocina de la perrita caben sin desplazarse
+escalar(); addEventListener('resize', () => { escalar(); ajustarMini(); ajustarSemana(); ajustarRegalo(); ajustarFeria(); });   // ajustarMini: Tesoros y la cocina de la perrita caben sin desplazarse
 new ResizeObserver(medir).observe($('zona'));
 new ResizeObserver(medirEventos).observe($('eventos'));  // los clientes empiezan donde terminan las tarjetas (js/clientes.js)
 if (document.fonts) document.fonts.ready.then(medir);

@@ -105,6 +105,7 @@ const SON = {
   sale: () => nota(380, { f2: 620, d: .09, tipo: 'triangle', vol: .1 }),
   // "Pop" al unir: más agudo mientras más alto el nivel que sale
   une: (l = 2) => { const s = Math.pow(2, (Math.min(l, 9) - 2) / 6); nota(260 * s, { f2: 820 * s, d: .1, vol: .18 }); nota(980 * s, { d: .16, tipo: 'triangle', vol: .07, ret: .07 }); },
+  viento: () => [0, .14, .3].forEach((r, k) => ruido({ d: .8, vol: .05, f: 480 + k * 240, q: .5, ret: r })),   // una ráfaga (la Feria de cometas)
   sirve: () => { campana(1318); campana(1760, .14); [2093, 2637, 3136].forEach((f, k) => nota(f, { d: .07, tipo: 'triangle', vol: .05, ret: .3 + k * .05 })); },
   toc: () => { nota(200, { f2: 120, d: .06, tipo: 'triangle', vol: .12 }); nota(240, { f2: 140, d: .06, tipo: 'triangle', vol: .1, ret: .1 }); },
   cofre: () => { nota(110, { f2: 70, d: .35, tipo: 'sawtooth', vol: .05 }); [784, 988, 1175, 1568, 1976].forEach((f, k) => nota(f, { d: .25, tipo: 'triangle', vol: .08, ret: .3 + k * .07 })); campana(2093, .7, .07); },

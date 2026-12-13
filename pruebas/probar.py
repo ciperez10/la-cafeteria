@@ -1338,6 +1338,23 @@ def p_eventos(b, url):
     r = pg.evaluate("() => { const P = pasosEvento(miEvento().ev, S.evento); S.evento.n = P[2]; abrirEvento(); const m = S.monedas; cobrarEvento(0); cobrarEvento(0); cobrarEvento(4); return [P.length, S.monedas - m, S.evento.cob]; }")
     assert r == [6, pg.evaluate('EVENTO.carrera.premios[0].monedas'), [0]], r
     pg.evaluate(CERRAR); r = pg.evaluate("() => { const d = S.diamantes, s = S.album.sobres; EVENTO.desde = 999; miEvento(); return [S.evento, S.diamantes - d, S.album.sobres - s]; }"); assert r == [None, pg.evaluate('EVENTO.carrera.premios[2].diamantes'), 1], r
+    # La Feria de cometas (v3.74) tiene su ventana por capas: la cinta dice qué hacer, la que sigue va despejada y las demás tras su nube; cada canasta paga una vez,
+    # ningún hilo se cruza con otro y, con movimiento reducido, nada se mueve
+    VE = """() => { const q = [...document.querySelectorAll('.feCom')].sort((a, b) => a.dataset.evcob - b.dataset.evcob); return { como: q.map(x => ['ya', 'lista', 'sig', 'falta'].find(c => x.classList.contains(c))).join(' '), cinta: document.querySelector('.feCinta').innerText, cuenta: document.querySelector('.feCuenta').innerText.trim(),
+      hilos: [...document.querySelectorAll('.feHilos svg')].map(x => +x.dataset.k).sort().join('') }; }"""
+    pg.evaluate("() => { EVENTO.desde = 1; }"); pg.evaluate(PON_EVENTO, ['cometas', 17]); pg.evaluate('abrirEvento()'); r = pg.evaluate(VE); P = pg.evaluate('pasosEvento(miEvento().ev, S.evento)')
+    assert r['como'] == 'sig falta falta falta falta falta' and r['cinta'].startswith('Sirve pedidos y gana el premio') and r['cuenta'] == f'0/{P[0]}' and r['hilos'] == '0', r
+    pg.evaluate("document.querySelector('[data-evcob=\"3\"]').click()"); r = pg.evaluate(VE); assert f'le faltan {P[3]} puntos' in r['cinta'] and pg.evaluate('S.evento.cob') == [], r
+    pg.evaluate('n => { S.evento.n = n; pintarVentanaEvento(); }', P[1]); r = pg.evaluate(VE); assert r['como'] == 'lista lista falta falta falta falta' and 'Toca la canasta' in r['cinta'], r
+    m = pg.evaluate("() => { const m = S.monedas, b = document.querySelector('[data-evcob=\"0\"]'); b.click(); b.click(); return S.monedas - m; }"); assert m == pg.evaluate('EVENTO.carrera.premios[0].monedas'), m
+    pg.evaluate("document.querySelector('[data-evcob=\"1\"]').click()"); pg.wait_for_timeout(700); r = pg.evaluate(VE); assert r['como'] == 'ya ya sig falta falta falta' and r['hilos'] == '012' and pg.evaluate('S.evento.cob') == [0, 1], r
+    pg.evaluate('n => { S.evento.n = n; pintarVentanaEvento(); for (let k = 2; k < 6; k++) cobrarEvento(k); }', P[5]); pg.wait_for_timeout(4300); r = pg.evaluate(VE); pg.screenshot(path=str(CAPTURAS / 'feria_fin.png'))
+    assert r['como'] == 'ya ya ya ya ya ya' and r['cinta'].startswith('¡Todas las cometas volaron!') and r['hilos'] == '012345' and pg.evaluate("[S.recuerdos.cometa_poste, acaboEvento(miEvento())]") == [1, True], r
+    assert pg.evaluate("""() => { const v = document.querySelector('.feriaV'), { u, E, c } = v._m, L = [...v.querySelectorAll('.feHilos svg')].map(x => { const n = x.lastElementChild.getAttribute('d').match(/-?[\\d.]+/g).map(Number), a = parseFloat(x.style.left) / u, b = parseFloat(x.style.top) / u; return [a, b, a + n[4], b + n[5]]; });
+      const g = (a, b, c, d, e, f) => Math.sign((c - a) * (f - b) - (d - b) * (e - a)), cruza = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > .1 && g(...p, q[0], q[1]) !== g(...p, q[2], q[3]) && g(...q, p[0], p[1]) !== g(...q, p[2], p[3]); return L.some((p, i) => L.some((q, j) => j > i && cruza(p, q))); }""") is False
+    pg.evaluate(CERRAR); pg.emulate_media(reduced_motion='reduce'); pg.evaluate('abrirEvento()'); pg.wait_for_timeout(300)
+    assert pg.evaluate("document.getAnimations().filter(a => a.effect.target?.closest('.feriaV') && a.effect.getTiming().iterations === Infinity && a.playState === 'running').length") == 0; pg.emulate_media(reduced_motion='no-preference')
+    pg.evaluate(CERRAR); pg.evaluate("() => { EVENTO.desde = 999; miEvento(); }")
     # El recuerdo se pone gratis, se gasta, vuelve al quitarlo y no da monedas
     r = pg.evaluate("""() => { S.recuerdos = { maletas: 1 }; const E = S.obra, m = S.monedas; E.cosas.push({ n: 9001, id: 'maletas', u: 40, v: 40, g: 0, e: 0, p: 0 }); OBRA.prueba.rehacer(); const a = MUEBLES.maletas.precio;
       OBRA.prueba.vender(9001); return [a, S.monedas - m, S.recuerdos.maletas, E.cosas.some(k => k.n === 9001)]; }"""); assert r == [0, 0, 1, False], r

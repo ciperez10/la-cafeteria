@@ -66,10 +66,6 @@ html.tableta #panel .eventoV.m_carrera{--H:560px}
 html.tableta .evPremio{height:56px;min-width:76px}html.tableta .evPremio .pic{width:46px;height:46px}html.tableta .evPremio b{font-size:19px}
 .evCosa.lista .evPremio{background:#eefbe6;box-shadow:0 0 0 3px #6cc957,0 4px 0 2px #0003;animation:late .7s infinite alternate}
 .evCosa.ya .evPremio>.pic,.evCosa.ya .evPremio>b{opacity:.35}
-.ev_cometas .evCol{width:100%}.ev_cometas .evCosa.falta .evCol{opacity:.62;filter:saturate(.45)}
-.ev_cometas .evCosa.falta{translate:0 2%}
-.ev_cometas .evCosa:not(.falta) .evCol .pic{animation:evVuela 3.4s calc(var(--k) * -.9s) ease-in-out infinite alternate;transform-origin:50% 90%}
-@keyframes evVuela{0%{transform:rotate(-7deg) translateY(2%)}100%{transform:rotate(8deg) translateY(-3%)}}
 .ev_faroles .evCol{position:relative;padding:0 0 12%;width:100%;box-sizing:border-box}
 .ev_faroles .evCol::after{content:'';position:absolute;left:50%;bottom:-3px;width:2px;height:15%;margin-left:-1px;background:#ffe9b8b0}
 .ev_faroles .evCosa.falta .evCol .pic{filter:brightness(.5) saturate(.55)}
