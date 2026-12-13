@@ -5,8 +5,10 @@
 const LLEGA_POSES = ['boca', 'saltar', 'girar', 'feliz', 'mimos'], LLEGA_CAPAS = ['fondo', 'canasta_atras', 'canasta', 'manta', 'lazo'];
 // ¿Ya se sabe de ella? Sin la historia (o con la partida a medias de antes) se puede adoptar como siempre
 const llegoNani = () => !!S.mascota || !HISTORIA.activa || !!S.historia && S.historia.m >= MISIONES.findIndex(m => m.pide.perrita);
-let bajadaL = null;
-const bajarLlegada = () => bajadaL || (bajadaL = Promise.all([...LLEGA_CAPAS.map(c => archivoDe('llega_' + c)), ...hojasNani(LLEGA_POSES, ['base'])].map(u => llega(u))));
+// Las capas se bajan una vez y se montan esas mismas imágenes: así nunca falta una al abrir, y la que falla se vuelve a pedir sola (insiste())
+const CAPA_L = {}; let bajadaL = null;
+const bajaCapa = c => new Promise(f => { const i = CAPA_L[c] = new Image(); i.className = 'll_' + c; i.alt = ''; i.draggable = false; i.onload = () => f(); i.onerror = () => insiste(i); i.src = archivoDe('llega_' + c); });
+const bajarLlegada = () => bajadaL || (bajadaL = Promise.all([...LLEGA_CAPAS.map(bajaCapa), ...hojasNani(LLEGA_POSES, ['base']).map(u => llega(u))]));
 
 let escenaL = null;   // { paso, toques, frote, c: su cuerpo, v: su pose de vuelta } mientras se ve
 const enL = sel => $('cuento').querySelector(sel);
@@ -16,12 +18,13 @@ async function abrirLlegada() {
   await olaCuento(montarLlegada); if (escenaL === L) L.paso = L.paso || 'canasta';
 }
 function montarLlegada() {
-  const capa = c => `<img class="ll_${c}" src="${archivoDe('llega_' + c)}" alt="" draggable="false">`, mari = (c, k) => `<span class="llMari${k}">${pic(`m3d_mariposa_${c}_abierta_g0`, '🦋')}</span>`;
+  const capa = c => `<i data-capa="${c}"></i>`, mari = (c, k) => `<span class="llMari${k}">${pic(`m3d_mariposa_${c}_abierta_g0`, '🦋')}</span>`;
   $('panel').classList.remove('ver'); $('cuento').className = 'ver llegaN';
   $('cuento').innerHTML = `<div class="llTodo"><div class="llEsc">${capa('fondo')}<i class="llSol"></i>${mari('amarilla', 1)}${mari('azul', 2)}<i class="llRayos"></i>
     <div class="llCan"><div class="llBulto">${capa('canasta_atras')}<div class="llHueco"><i class="llSombra"></i><div class="llNani"></div></div>${capa('canasta')}${capa('manta')}${capa('lazo')}</div></div>
     <b class="llRas">ras, ras…</b><b class="llRas otro">ras…</b><div class="llMano">${MANO_SVG}</div></div>
     <h2 class="llTit">¿Quién está ahí?</h2><span class="cuSigue">Toca la canasta</span><button class="cuSalta" title="Saltar">⏭</button></div>`;
+  for (const h of $('cuento').querySelectorAll('[data-capa]')) { const i = CAPA_L[h.dataset.capa]; i.getAnimations().forEach(a => a.cancel()); h.replaceWith(i); }
   escenaL.c = cuerpoNani(enL('.llNani')); escenaL.c.poner('boca');
   const t = enL('.llTodo'); let ant = null;
   enL('.llBulto').addEventListener('animationiteration', e => { if (e.animationName === 'rascaL' && !document.hidden) SON.cepilla(); });

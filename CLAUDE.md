@@ -413,9 +413,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 Decisión del dueño (8 dic 2026), para que cada cambio salga rápido:
 1. **Cambios normales: directo a `main`** (commit y push). GitHub Pages publica en unos 40 s. Las pruebas de GitHub corren igual después del push: revisa que salgan en verde y, si fallan, arregla o deshaz (`git revert`) enseguida.
 2. **Cambios grandes** (la forma de guardar la partida / `FORMATO_PARTIDA`, la nube, migraciones): rama nueva + pull request, esperar las pruebas en verde y después unirlo.
-   - **Página de ensayo (v3.79, pedida por el dueño para probar en su teléfono antes de que le llegue a Majo):** https://la-cafeteria-ensayo.uego--afeteria-nube.workers.dev. Se sube con `python "../Juego Cafeteria-nube/ensayo.py"` desde la carpeta del juego o desde un worktree (solo en la PC: usa la sesión personal de Cloudflare). Sube lo que haya en la carpeta, sin commit. Hay un solo ensayo a la vez: el último.
-   - Los cambios grandes (guardado, economía, ventanas nuevas) pasan primero por ahí: se le avisa al dueño y se publica cuando él diga que está bien.
-   - Va en otra dirección a propósito: todas las páginas de `ciperez10.github.io` comparten el mismo `localStorage`. `ENSAYO` (`js/base.js`) pone la tirita «ENSAYO» y deja la nube solo de lectura: `pedirNube()` no sube ni crea nada, y `bajarNube()` no cambia la partida sola. Ahí se entra con la cuenta y se trae una copia (`copiarNube()`). Si agregas una ruta nueva al servidor que escriba, pasa por `pedirNube()`. Prueba `p_ensayo`.
+   - La página de ensayo (v3.79) se borró para siempre en v3.85, pedido del dueño («publica directo»): no la vuelvas a hacer.
 3. Ya no se actualiza el artefacto de claude.ai: Majo juega en la página de GitHub.
 4. Si la publicación se queda trabada en GitHub (en la pestaña Actions, "pages build and deployment" en cola mucho tiempo), un commit nuevo en `main` la vuelve a lanzar.
 
