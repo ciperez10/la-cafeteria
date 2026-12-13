@@ -238,6 +238,13 @@ Las capturas quedan en `pruebas/capturas/`. Si agregas algo nuevo, agrega su pru
 
 Para verlo a mano: `python -m http.server 8766` y abre http://localhost:8766/
 
+## Ensayar en el teléfono antes de publicar (v3.79)
+
+1. En la PC, desde la carpeta del juego: `python "../Juego Cafeteria-nube/ensayo.py"`. Sube lo que hay en la carpeta, aunque no esté en GitHub.
+2. En el teléfono abre https://la-cafeteria-ensayo.uego--afeteria-nube.workers.dev (lleva una tirita «ENSAYO» arriba).
+3. «Ya tengo cuenta» trae una copia de tu partida. Lo que hagas ahí no cambia la de verdad. Para traerla otra vez: Perfil › Sesión iniciada.
+4. Si está bien, se publica como siempre.
+
 ## Publicar
 
 1. Sube el número `VERSION` en `config.js`. Nunca se repite: mira cuál tiene `main`.
