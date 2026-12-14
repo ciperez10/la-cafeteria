@@ -2254,7 +2254,8 @@ def p_cuartos(b, url):
     pg.evaluate(CERRAR); pg.evaluate("abrirPerro()"); visto = "$('panel').querySelector('.capaF:last-of-type')?.dataset.c"
     ve = lambda id: pg.wait_for_function(f"[...$('panel').querySelectorAll('.capaF')].map(x => x.dataset.c).join() === '{id}'", timeout=15000)
     ve('nani_playa')
-    pg.click('#panel [data-hud=tienda]', force=True); pg.click('#panel [data-tab=cuarto]', force=True); pg.wait_for_timeout(150)
+    for x in ('[data-hud=tienda]', '[data-tab=cuarto]', '[data-cuarto]'):   # con la PC lenta la ventana todavía viene entrando y el toque caía en otro lado
+        pg.wait_for_selector(f'#panel {x}', timeout=8000); x == '[data-cuarto]' or pg.evaluate("x => $('panel').querySelector(x).click()", x)
     todos = pg.evaluate("[...$('panel').querySelectorAll('[data-cuarto]')].map(x => x.dataset.cuarto)")
     assert todos == pg.evaluate("Object.keys(NANI_CUARTOS)") and len(todos) == 8, todos
     toca = lambda sel: (pg.click(f'#panel {sel}', force=True), pg.wait_for_timeout(80))
