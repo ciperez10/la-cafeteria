@@ -21,7 +21,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright && python -m playwright install --with-deps chromium
+      # Sin la lista de paquetes de Microsoft (no se usa y a veces rechaza la conexión) y con un segundo intento: si una máquina no puede instalar, todo sale en rojo
+      - run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft*
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium || (sleep 15 && python -m playwright install --with-deps chromium)
       - run: for f in config.js sw.js js/*.js; do node --check "$f"; done
       - run: python pruebas/probar.py --parte ${{ matrix.parte }}/10
       - if: always()
