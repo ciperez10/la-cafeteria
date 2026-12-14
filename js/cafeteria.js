@@ -21,8 +21,7 @@ const OBRA = (() => {
   // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad).
   // Todos salen de la misma plantilla, por eso llevan las mismas medidas
   const SENTADOS = [
-    { id: 'christian', frente: { id: 'christian_sentado', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'christian_espalda', pxm: 456, x: 182.7, y: 678.6 } },
-    { id: 'majo' },   // v3.95: en 3D, con sus propias hojas (js/majo.js)
+    { id: 'christian' }, { id: 'majo' },   // v3.98: en 3D, con sus propias hojas (js/gente3d.js)
     { id: 'mary', frente: { id: 'mary_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mary_espalda', pxm: 456, x: 182.7, y: 678.6 } },
     // Mayer (v3.60): de frente, las medidas de todos; de espaldas la dibujaron un poquito más grande y más abajo
     { id: 'mayer', frente: { id: 'mayer_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mayer_espalda', pxm: 472, x: 190, y: 716 } },
@@ -40,8 +39,7 @@ const OBRA = (() => {
     { id: 'sasha', frente: { id: 'sasha_sentada', pxm: 428, x: 276, y: 660 }, espalda: { id: 'sasha_espalda', pxm: 472, x: 192, y: 722 } }];
   // De pie (v2.79): los clientes de la fila de unir que no encuentran silla esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [
-    { id: 'christian', ojos: .1405, grande: 1.12 },   // v3.09: Christian de pie (ojos medidos en su dibujo nuevo); v3.12: 12 % más grande, así su cara mide lo mismo que la de Majo (pedido del dueño)
-    { id: 'majo' },   // Majo clienta: en 3D (js/majo.js)
+    { id: 'christian' }, { id: 'majo' },   // en 3D (js/gente3d.js)
     { id: 'mary', ojos: .1661 },   // Mary (v3.18): ojos medidos en su dibujo de pie
     { id: 'mayer', ojos: .1640 },   // Mayer (v3.60)
     { id: 'odilio', ojos: .1497 },   // Odilio (v3.64)
@@ -336,7 +334,7 @@ const OBRA = (() => {
     });
   }
   function persona(s, uc, vc) {
-    if (esMajo(s.id)) return majoDePie(pincel, uc, vc, s === MAJO);
+    if (en3D(s.id)) return dePie3D(pincel, s.id, uc, vc);
     if (!s.img) s.img = traer('cuerpo_' + s.id);
     if (!s.img.complete || !s.img.naturalWidth) return;
     const alt = OJOS * M / (1 - s.ojos) * (s.grande || 1), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
@@ -754,7 +752,7 @@ const OBRA = (() => {
   function sentar(k) {
     const s = SENTADOS[k.sentado - 1], vacia = { ...k, sentado: 0 }, atras = k.g >= 2, d = atras ? s.espalda : s.frente, cu = k.u + k.du / 2, cv2 = k.v + k.dv / 2, espejo = k.g === 1 || k.g === 3;   // giros 1 y 3: el dibujo en espejo
     dFoto(vacia);
-    if (esMajo(s.id)) { if (!majoSentada(pincel, cu, cv2, atras, espejo)) return; }
+    if (en3D(s.id)) { if (!sentado3D(pincel, s.id, cu, cv2, FRENTE[k.g], atras, espejo)) return; }
     else {
       if (!d.img) d.img = traer('cuerpo_' + d.id);
       if (!d.img.complete || !d.img.naturalWidth) return;
@@ -764,7 +762,7 @@ const OBRA = (() => {
     }
     if (atras) {   // el respaldo (de .44 a 1.05 m, a .24 m del centro hacia atrás) se vuelve a pintar encima
       const Q = k.g === 2 ? (a, hh) => P(cu + a, cv2 + .24, hh) : (a, hh) => P(cu + .24, cv2 + a, hh);
-      c.save(); c.beginPath(); [Q(-.3, .44), Q(.3, .44), Q(.3, 1.05), Q(-.3, 1.05)].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.clip();
+      c.save(); c.beginPath(); [Q(-.24, .44), Q(.24, .44), Q(.24, 1.05), Q(-.24, 1.05)].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.clip();
       dFoto(vacia); c.restore();
     }
   }
@@ -1310,7 +1308,9 @@ const OBRA = (() => {
         const v = cambioSilla(k.n, sienta, ahora), a = (ahora - v.desde) / CRUZA;
         if (a < 1 && v.antes !== v.s) {
           funde = true;
-          f = () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - a); dibujarCosa({ ...kk, sentado: v.antes }); c.globalAlpha = g0 * a; dibujarCosa(kk); c.globalAlpha = g0; };
+          const llega = v.s && andando.get(SENTADOS[v.s - 1].id), va = v.antes && andando.get(SENTADOS[v.antes - 1].id);
+          // v3.98: en 3D se sienta y se para de verdad, así que no se desvanece: al llegar está entero desde el principio y al irse se queda hasta que el que camina lo tapa
+          if (!(llega && llega.sento)) f = va && va.sube ? () => dibujarCosa({ ...kk, sentado: a < .5 ? v.antes : v.s }) : () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * (1 - a); dibujarCosa({ ...kk, sentado: v.antes }); c.globalAlpha = g0 * a; dibujarCosa(kk); c.globalAlpha = g0; };
         }
         // Construyendo, la silla se ve vacía (el dibujo del sentado trae su silla: se funde con la silla sola)
         if (ag === 0) f = () => dibujarCosa({ ...kk, sentado: 0 });
@@ -1318,7 +1318,7 @@ const OBRA = (() => {
       }
       lista.push({ k: clv, o, dentro: interior.has(k.u + ',' + k.v), f, g: { tipo: 'cosa', ref: k.n, pol: golpeCosa(k) } });
     }
-    const yo = atiende(), firmaR = [], fuera = pasoRonda(pincel, majo, ahora, ag, lista, hayGente, firmaR), g0yo = gestoAhora(ahora);   // v3.95: a veces sale a hablarle a un cliente (js/majo.js)
+    const yo = atiende(), firmaR = [], fuera = pasoRonda(pincel, majo, ahora, ag, lista, hayGente, firmaR), g0yo = gestoAhora(ahora);   // v3.95: a veces sale a hablarle a un cliente (js/gente3d.js)
     if (fuera) esta.mueve = true;
     if (majo && yo && ag > 0 && !fuera) hayGente.push([majo[0] + .5, majo[1] + .5, 1]);
     if (majo && yo && ag > 0 && !fuera) { const [x, y] = P(majo[0] + .5, majo[1] + .5);
@@ -1353,7 +1353,7 @@ const OBRA = (() => {
     if (tiempo.llueve) lluvia(tiempo, ahora);
     if (tono) {
       const gente = [ag, funde || (brota && performance.now() - brota.t0 < 500) ? ahora : 0, majo, yo && yo.id, [...esta.sillas].join(), esta.pie.map(([s]) => s.id).join(),
-        perroMov, esta.firma, firmaR.join(), yo && esMajo(yo.id) && g0yo >= 0 ? Math.floor(g0yo * 16) : '', abre ? [abre.clave, abre.a, abre.de].join() : '', vistaP].join('|');
+        perroMov, esta.firma, firmaR.join(), yo && g0yo >= 0 ? Math.floor(g0yo * 16) : '', abre ? [abre.clave, abre.a, abre.de].join() : '', vistaP].join('|');
       luzDeNoche(tono, lista, ahora, gente);
     } else { verLuz(false); verSol(0); }
     // Paredes nuevas que se están dibujando
@@ -1538,7 +1538,7 @@ const OBRA = (() => {
     al(); const n = enCaja(), t = topeCaja();
     if (!n) { SON.toc(); aviso(`La caja se llena sola: ${t} ${monedaT()} cada ${CAJA_CAFE.horas} horas.<br>Más asientos ${iconoT('silla')}, más monedas.`); return; }
     E.cajaT = n >= t ? Date.now() : E.cajaT + n * msMoneda();   // si estaba llena, el tiempo de más no cuenta
-    contarHistoria('caja'); S.monedas += n; SON.monedas(); if (esMajo(encargado())) gestoMajo('contenta'); recursoVuela('monedas', n, burbuja.querySelector('.pic').getBoundingClientRect());
+    contarHistoria('caja'); S.monedas += n; SON.monedas(); gesto3D('contenta'); recursoVuela('monedas', n, burbuja.querySelector('.pic').getBoundingClientRect());
     burbuja.classList.remove('cobra'); void burbuja.offsetWidth; burbuja.classList.add('cobra');
     guardar(); ponerCaja();
   });
@@ -2294,7 +2294,7 @@ const OBRA = (() => {
     const k = reciente && porN[reciente]; reciente = 0;
     herr = null; sel = null; fant = null; abre = null; arrastre = null; mostrarCosto(); verNoche(false);
     $('app').classList.remove('obra'); pedir(); revisarTarea();
-    if (k) { verNuevo(k.id, alLado(k)); if (esMajo(encargado())) gestoMajo('contenta', 500); }   // v3.92: alguien va a ver lo que se puso
+    if (k) { verNuevo(k.id, alLado(k)); gesto3D('contenta', 500); }   // v3.92: alguien va a ver lo que se puso
   }
   // Una casilla libre al lado de un mueble, para pararse a verlo: mejor donde no lo tape (adelante) y adentro si él está adentro
   function alLado(k) {
@@ -2409,7 +2409,7 @@ const OBRA = (() => {
     noche: verNoche, yaNoche: () => (tonoMundo() || { noche: 0 }).noche > .6, miniatura,
   };
   return {
-    hora: () => ({ h: horaAhora(), ...(tonoMundo() || { tarde: 0, noche: 0 }) }), ruta, alLadoDe: n => porN[n] ? alLado(porN[n]) : null, oscuro, sentado: i => SENTADOS[i - 1].id, asiento: n => { const k = porN[n]; if (!k) return null; const [u, v] = centroSilla(k); return { u, v: v + .05 }; }, abrirCat: cat => { entrar('muebles'); opcion.cat = cat; pintarPanel(); },   // v3.92 (js/pasos.js)
+    hora: () => ({ h: horaAhora(), ...(tonoMundo() || { tarde: 0, noche: 0 }) }), ruta, alLadoDe: n => porN[n] ? alLado(porN[n]) : null, oscuro, sentado: i => SENTADOS[i - 1].id, asiento: n => { const k = porN[n]; if (!k) return null; const [u, v] = centroSilla(k); return { u, v: v + .05, mira: FRENTE[k.g] }; }, abrirCat: cat => { entrar('muebles'); opcion.cat = cat; pintarPanel(); },   // v3.92 (js/pasos.js)
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
     camino: () => { al(); return camino; }, puerta: () => puertaC, sitioLibre, aPantalla,   // v3.88 (js/afuera.js)
     otra: () => { perro = null; vistoSilla.clear(); vistoPie.clear(); olvidaPasos(); olvidaRonda(); olvidaCalle(); olvidaLimpieza(); },   // cambió de cafetería (js/visita.js): nadie se queda de la de antes

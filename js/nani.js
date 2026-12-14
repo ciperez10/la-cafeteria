@@ -3,8 +3,6 @@
 // Las hojas (imagenes/nani/png/<pose>/<capa>.webp) tienen 4 columnas de 242×384. Todas las capas llevan el mismo encuadre: por eso la ropa va
 // pegada en cualquier movimiento. Los objetos sueltos van en la misma ruta del paquete (objN). Los dibujos nani_<pose> (un solo cuadro) son para lo quieto.
 const NANI_RUTA = 'imagenes/nani/';
-// Los dibujos de antes de la perrita: siguen en imagenes/, pero el juego ya no los usa ni los baja
-const NANI_DE_ANTES = /^perro_(feliz|triste|sucia|boca|come|mimo|durmiendo|camina|come_anim|mimo_anim|ropa_\w+)$/;
 const objN = (ruta, emo = '', cls = '') => `<span class="pic hasimg ${cls}"><span class="emo">${emo}</span><img src="${NANI_RUTA}${ruta}.webp" draggable="false" onerror="picFalla(this)"></span>`;
 // Lo que eligió la jugadora (S.mascota.estilo): se guardan solo los nombres
 const ESTILO_NANI = { alas: '', collar: '', tocado: '', cama: 'rosa', manta: '', comedero: 'rosa', bebedero: 'turquesa', bocado: '', juguete: '' };

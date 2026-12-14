@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.97 · 14 dic 2026';
+const VERSION = '3.98 · 14 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1154,8 +1154,8 @@ const CLASES = {
 //   clima   cada: cada cuántas horas puede llover; suerte: qué tan seguido; llueve, seca y arco: minutos de llovizna, charcos y arcoíris
 const AFUERA = {
   desde: 2,
-  // entra: lo rápido que caminan los clientes (m/s) · llega: a cuántos metros del caminito aparecen
-  gente: { max: 2, cada: [7, 16], paso: 1.15, entra: 1.75, llega: 6.5, zancada: .31, lejos: 11, despide: ['¡Estaba riquísimo!', '¡Gracias!', '¡Hasta mañana!', '¡Nos vemos!', '¡Vuelvo pronto!'], saludos: ['¡Hola!', '¡Buenas!', '¡Hola, {majo}!', '¡Qué bonito!', '¡Huele a café!', '¡Ahorita paso!'] },
+  // entra: lo rápido que caminan los clientes (m/s); entra3D: Majo y Christian, a su paso natural · llega: a cuántos metros del caminito aparecen
+  gente: { max: 2, cada: [7, 16], paso: 1.15, entra: 1.75, entra3D: 1.4, llega: 6.5, zancada: .31, lejos: 11, despide: ['¡Estaba riquísimo!', '¡Gracias!', '¡Hasta mañana!', '¡Nos vemos!', '¡Vuelvo pronto!'], saludos: ['¡Hola!', '¡Buenas!', '¡Hola, {majo}!', '¡Qué bonito!', '¡Huele a café!', '¡Ahorita paso!'] },
   horas: [
     { id: 'coco', de: 6, a: 12.5, quien: 'heriberto', lado: [-1.25, .25], dice: ['¡Coco frío!', '¡Bien frío!', '¿Uno con pitillo?', '¡Agua de coco!'] },
     { id: 'juegos', de: 12.5, a: 18.5 },   // el castillo de arena, sin nadie (el dueño: «borra el niño»)
@@ -1165,7 +1165,7 @@ const AFUERA = {
   // v3.92, la calle (js/brisa.js): cada cuántos segundos sale algo, dónde aparece y se pierde (u) y lo rápido que va cada uno (m/s)
   calle: { cada: [6, 15], de: -24, a: 56, tipos: { bici: { vel: 2.6 }, motor: { vel: 5 }, guagua: { vel: 4.2 } }, busca: '¡Vengo por un pedido!', gracias: '¡Va calientico!' },
 };
-// v3.95: quien atiende sale a una mesa (js/majo.js). primera y cada: segundos · paso: m/s · habla: segundos en la mesa · lejos: metros de camino, como mucho
+// v3.95: quien atiende sale a una mesa (js/gente3d.js). primera y cada: segundos · paso: m/s · habla: segundos en la mesa · lejos: metros de camino, como mucho
 const RONDA = { primera: 9, cada: [24, 48], paso: 1.15, habla: 3.4, lejos: 16, dice: ['¡Buen provecho!', '¿Todo bien?', '¿Está rico?', '¿Algo más?', '¡Qué bueno verte!'], responde: ['¡Riquísimo!', '¡Gracias!', '¡Todo perfecto!', '¡Me encanta!'], hola: ['¡Hola!', '¡Ya voy!', '¡Qué bonito día!'] };
 // v3.92: lo que dicen los clientes cuando falta algo (js/pasos.js): es una pista, no quita nada. desde y bano: niveles · asientos: cuántos tiene que haber para pedir baño ·
 // cada, dura: segundos · descansa: minutos que callan al tocar el globito

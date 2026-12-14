@@ -53,9 +53,9 @@ function nuevoPaseo(ocupados, ahora) {
 const PARADA = 2600;
 function dondeVa(p, ahora) {   // { u, v, du, dv, s (metros andados), quieta, al }
   const V = AFUERA.gente.paso; let s = (ahora - p.t0) / 1000 * V, quieta = false;
-  if (p.para >= 0 && s > p.para) { const x = (s - p.para) / V * 1000; if (x < PARADA) { s = p.para; quieta = true; } else s -= PARADA / 1000 * V; }
+  if (p.para >= 0 && s > p.para) { const x = (s - p.para) / V * 1000; if (x < PARADA) { s = p.para; quieta = ahora - x; } else s -= PARADA / 1000 * V; }
   if (s >= p.largo) return null;
-  const x = enRuta(p.ruta, s); return x && { ...x, s, quieta, al: Math.min(1, s / .5, (p.largo - s) / .5) };
+  const x = enRuta(p.ruta, s); return x && { ...x, s, quieta: !!quieta, gesto: 'saluda', desde: quieta, al: Math.min(1, s / .5, (p.largo - s) / .5) };
 }
 // Una persona de una hoja de dibujos: hoja (id), su cuadro [x, y, ancho, alto] en px, alto (m de mundo que mide el cuadro en px del mundo) y dónde tiene los pies (0 a 1)
 function pintaGente(m, hoja, [sx, sy, sw, sh], u, v, alto, pies, espejo, salto = 0) {
@@ -67,7 +67,7 @@ function pintaGente(m, hoja, [sx, sy, sw, sh], u, v, alto, pies, espejo, salto =
 // Alguien de su hoja de caminar: para dónde va (du, dv) dice si se le ve la espalda y si va en espejo; s (metros andados), qué pierna va adelante
 function dibujaPaso(m, id, x, s, alto, brinco) {
   const atras = x.dv < -.01 || (Math.abs(x.dv) <= .01 && x.du < 0), espejo = Math.abs(x.du) > Math.abs(x.dv), cuadro = x.quieta ? 1 : Math.floor(s / AFUERA.gente.zancada) % 4;
-  if (esMajo(id)) return x.quieta ? majoDePie(m, x.u, x.v) : majoCamina(m, x.u, x.v, s, atras, espejo, brinco);   // v3.95: en 3D (js/majo.js)
+  if (en3D(id)) return x.quieta ? dePie3D(m, id, x.u, x.v, x) : camina3D(m, id, x.u, x.v, s, atras, espejo);   // v3.98: en 3D (js/gente3d.js)
   pintaGente(m, 'camina_' + id, [cuadro * 192, atras && !x.quieta ? 256 : 0, 192, 256], x.u, x.v, alto, .95, espejo && !(x.quieta && atras), brinco);
 }
 const ALTO_PASO = 76;   // px del mundo que mide el cuadro entero (los ojos, a la altura de todos)

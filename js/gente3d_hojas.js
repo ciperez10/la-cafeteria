@@ -1,0 +1,19 @@
+// La Cafetería · las hojas de cuadros de Majo y Christian en 3D: dónde está cada movimiento (no se edita a mano: la escribe taller/personajes/pareja_3d/armar.py)
+const HOJAS3D = {
+  majo: {
+    pie: {"f": "majo_pie", "w": 115, "h": 289, "c": 10, "x": 56, "y": 281, "e": 0.2487, "de": {"pie": [0, 20, 3900, 1]}, "mira": 1},
+    gestos: {"f": "majo_gestos", "w": 129, "h": 289, "c": 12, "x": 70, "y": 281, "e": 0.2487, "de": {"saluda": [0, 39, 2600], "habla": [39, 30, 2500], "contenta": [69, 20, 1700]}},
+    paso: {"f": "majo_paso", "w": 148, "h": 298, "c": 11, "x": 74, "y": 281, "e": 0.2487, "de": {"frente": [0, 22, 1.059], "atras": [22, 22, 1.059]}},
+    silla: {"f": "majo_silla", "w": 176, "h": 263, "c": 10, "x": 88, "y": 229, "e": 0.2487, "de": {"frente": [0, 20, 4600, 1], "atras": [20, 20, 4600, 1]}, "alto": 0.04},
+    caras: {"f": "majo_caras", "w": 131, "h": 261, "c": 12, "x": 88, "y": 227, "e": 0.2487, "de": {"habla": [0, 12, 4600, 1], "risa": [12, 12, 4600, 1], "duda": [24, 12, 4600, 1], "guino": [36, 12, 4600, 1]}},
+    sienta: {"f": "majo_sienta", "w": 204, "h": 327, "c": 12, "x": 102, "y": 293, "e": 0.2487, "de": {"sienta": [0, 24, 2000], "sienta_atras": [24, 24, 2000], "para": [48, 22, 1830], "para_atras": [70, 22, 1830]}},
+  },
+  christian: {
+    pie: {"f": "christian_pie", "w": 102, "h": 302, "c": 10, "x": 52, "y": 293, "e": 0.2487, "de": {"pie": [0, 20, 3900, 1]}, "mira": -1},
+    gestos: {"f": "christian_gestos", "w": 129, "h": 302, "c": 12, "x": 54, "y": 293, "e": 0.2487, "de": {"saluda": [0, 39, 2600], "habla": [39, 30, 2500], "contenta": [69, 20, 1700]}},
+    paso: {"f": "christian_paso", "w": 150, "h": 314, "c": 11, "x": 75, "y": 296, "e": 0.2487, "de": {"frente": [0, 22, 1.058], "atras": [22, 22, 1.058]}},
+    silla: {"f": "christian_silla", "w": 166, "h": 280, "c": 10, "x": 83, "y": 245, "e": 0.2487, "de": {"frente": [0, 20, 4600, 1], "atras": [20, 20, 4600, 1]}, "alto": 0.04},
+    caras: {"f": "christian_caras", "w": 114, "h": 276, "c": 12, "x": 83, "y": 241, "e": 0.2487, "de": {"habla": [0, 12, 4600, 1], "risa": [12, 12, 4600, 1], "duda": [24, 12, 4600, 1], "guino": [36, 12, 4600, 1]}},
+    sienta: {"f": "christian_sienta", "w": 189, "h": 343, "c": 12, "x": 95, "y": 308, "e": 0.2487, "de": {"sienta": [0, 24, 2000], "sienta_atras": [24, 24, 2000], "para": [48, 22, 1830], "para_atras": [70, 22, 1830]}},
+  },
+};
