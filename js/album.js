@@ -72,11 +72,11 @@ function abrirAlbum(k = temaAlbum) {
   revisarCartas();
   const t = temporadaDe(), T = t.T, A = S.album; temaAlbum = t.hay ? k : null;
   if (t.hay && A.vista !== t.clave) { A.vista = t.clave; guardar(); }
-  const listos = t.hay ? listosAlbum(T) : [], reloj = `<span class="ctReloj">${icono('reloj_arena')}<b>${tiempoCorto((t.hay ? t.fin : t.ini) - Date.now())}</b></span>`;
-  const sobre = !A.sobres ? '<p class="nota">Ganas sobres al subir de nivel, en los retos y en los eventos</p>'
+  const listos = t.hay ? listosAlbum(T) : [], reloj = `<span class="esReloj ctReloj">${icono('reloj_arena')}<b>${tiempoCorto((t.hay ? t.fin : t.ini) - Date.now())}</b></span>`;
+  const sobre = !A.sobres ? '<p class="nota">Ganas sobres al subir de nivel, en retos y eventos</p>'
     : t.hay ? `<button class="ajuste ctAbrir" data-asob>${sobreP()}<span>Abrir sobre</span><b>${A.sobres}</b></button>` : `<button class="ajuste ctAbrir" data-acam>${sobreP()}<span>Cambiar 1 por ${ALBUM.sobra}</span>${monedaT()}</button>`;
   let dentro;
-  if (!t.hay) dentro = `<div class="ctViene"><div class="ctAbanico">${[0, 3, 5].map((x, i) => htmlCarta(cartasDe(T, T.temas[x])[i * 2], { clase: 'f' + i })).join('')}</div><p class="sub">Empieza en</p>${reloj}
+  if (!t.hay) dentro = `<div class="ctViene"><div class="ctAbanico">${[0, 3, 5].map((x, i) => htmlCarta(cartasDe(T, T.temas[x])[i * 2], { clase: 'f' + i })).join('')}</div><p class="ctCuando">Empieza en${reloj}</p>
       <div class="ctGran">${pic('carta_cofre', '🎁', 'ctCofre')}<div><b>El premio mayor</b>${premioCarta(T.premio)}</div></div>
       ${A.sobres ? `<p class="nota">Tienes ${A.sobres} ${A.sobres > 1 ? 'sobres' : 'sobre'}. Guarda hasta ${ALBUM.guarda} para empezar: los demás se cambian por monedas</p>` : ''}</div>${sobre}`;
   else if (temaAlbum == null) {
@@ -87,12 +87,13 @@ function abrirAlbum(k = temaAlbum) {
   } else {
     const x = T.temas[temaAlbum], l = cartasDe(T, x), n = cuantasDe(l), hecho = A.hechos.includes(x.id);
     dentro = `<div class="ctNav"><button class="ctFl" data-ag="${(temaAlbum + 5) % 6}" title="Anterior">‹</button><b>${x.nombre}</b><button class="ctFl" data-ag="${(temaAlbum + 1) % 6}" title="Siguiente">›</button></div>
-      <div class="ctHoja" style="--ct:${x.tono}"><span class="ctAnillas">${pic('carta_anillas', '')}${pic('carta_anillas', '')}</span><div class="ctCartas">${l.map(c => htmlCarta(c, tengoCarta(c.id) ? { rep: A.c[c.id] } : { falta: true })).join('')}</div></div>
+      <div class="ctHoja" style="--ct:${x.tono}"><div class="ctCartas">${l.map(c => htmlCarta(c, tengoCarta(c.id) ? { rep: A.c[c.id] } : { falta: true })).join('')}</div></div>
       ${listos.includes(temaAlbum) ? `<button class="ajuste" data-acob="${temaAlbum}">¡Cobrar premio!</button>` : `<div class="ctMeta">${hecho ? `${icono('tarea_lista')}<b>¡Tema completo!</b>` : `${barraCartas(n, 6)}${premioCarta(x.premio)}`}</div>`}
       <button class="ajuste ctTodo" data-ag="">Ver la colección</button>`;
   }
-  $('panel').innerHTML = `<div class="caja albumV grandeV${temaAlbum == null ? '' : ' ctDeTema'}"><button class="cerrar" title="Cerrar">✕</button>${tituloV('album', T.nombre)}${t.hay ? reloj : ''}${dentro}</div>`;
-  $('panel').classList.add('ver');
+  // v3.89 (dibujos del dueño, css/album.css): el álbum abierto en la arena; al cambiar de tema se pasa la página
+  const antes = $('panel').querySelector('.albumV .ctPag')?.dataset.k, v = abrirLugar('cartas', `albumV${temaAlbum == null ? '' : ' ctDeTema'}`, ['cartel_album', T.nombre], `${t.hay ? reloj : ''}<div class="ctPag" data-k="${temaAlbum}">${dentro}</div>`), pag = v.querySelector('.ctPag');
+  if (antes !== undefined && antes !== pag.dataset.k) animaP(pag, [{ transform: 'perspective(900px) rotateY(-70deg)', opacity: 0 }, { transform: 'perspective(900px) rotateY(0deg)', opacity: 1 }], 380, { easing: 'ease-out' });
 }
 function cobrarAlbum(k, el) {
   const t = temporadaDe(); if (!t.hay || !listosAlbum(t.T).includes(k)) return;

@@ -1844,14 +1844,14 @@ const OBRA = (() => {
     if (t) {
       const p = progresoTarea(t);
       b.classList.toggle('lista', p.lista);
-      b.innerHTML = p.lista ? `${iconoT('tarea_lista')} <i>¡Tarea lista! </i>Cobrar` : `📋 <b>${p.hay}/${p.total}</b> ${t.que}`;   // el avance primero: en el teléfono el nombre se corta
+      b.innerHTML = p.lista ? `${iconoT('tarea_lista')} <i>¡Tarea lista! </i>Cobrar` : `<b>${p.hay}/${p.total}</b><span>${t.que}</span>`;   // el avance primero y el nombre en dos renglones juntos: antes, en el teléfono, se cortaba («Mostr…»)
     }
   }
   // Si con lo que se construyó se cumplió la tarea, se avisa una vez
   function revisarTarea() {
     dibujarBarra(); if (typeof dibujarColIzq === 'function') dibujarColIzq();
     const t = tareaActual();
-    if (t && avisada !== S.tarea && progresoTarea(t).lista) { avisada = S.tarea; SON.une(); aviso(`${iconoT('tarea_lista')} ¡Tarea lista: ${t.que}!<br>Toca 📋 arriba para cobrar tu premio`); }
+    if (t && avisada !== S.tarea && progresoTarea(t).lista) { avisada = S.tarea; SON.une(); aviso(`${iconoT('tarea_lista')} ¡Tarea lista: ${t.que}!<br>Toca «Cobrar» arriba`); }
   }
   $('obraHerr').innerHTML = HERR.map(([id, i, t]) => `<button data-h="${id}"><span class="i">${icono(i)}</span><span class="t">${t}</span></button>`).join('');
   // Botón de las paredes (v3.08): cada toque pasa a la siguiente vista y cambia su dibujo (un cuartico con las paredes así; dibujo propio)
@@ -2187,15 +2187,9 @@ const OBRA = (() => {
     if (!E.intro && S.consejos) { E.intro = 1; guardar(); }   // quien empezó con la guía lo aprende haciéndolo, con los consejos (js/guia.js)
     if (!E.intro) {   // la primera vez: cómo se construye (y, si venía de las tareas viejas, las monedas que se le devolvieron)
       E.intro = 1; guardar();
-      $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>${iconoT('martillo')} ¡A construir!</h2>
-        <div class="sub">Ahora la cafetería la armas tú, con tus monedas.</div>
-        <div class="nota" style="text-align:left;line-height:1.4">
-        ${iconoT('sofa')} <b>Muebles:</b> pon el mostrador, la caja, mesas y sillas. Los clientes se sientan en las sillas que miran a una mesa.<br>
-        ${iconoT('ladrillos')} Levanta paredes, pon puertas y ventanas, pinta y cambia el piso. Toca un ${iconoT('cartel')} para comprar más terreno.<br>
-        ${iconoT('encanto')} Lo lindo suma <b>encanto</b>: cada punto es 1 % más de monedas en los pedidos (hasta ${ENCANTO_MAX} %).<br>
-        📋 Las tareas te dicen qué construir y te dan premios.<br>
-        ${E.devuelto ? `${monedaT()} Te devolví las <b>${E.devuelto}</b> monedas de los adornos que ya habías puesto, para que la armes a tu gusto.<br>` : ''}
-        Toca ${iconoT('poner')} arriba cuando termines.</div><button class="hacer" data-cerrar="1">¡A construir!</button></div>`;
+      $('panel').innerHTML = `<div class="caja grandeV"><button class="cerrar" title="Cerrar">✕</button><h2>¡A construir!</h2>
+        <div class="construyeV">${[['Muebles', 'Sienta a tus clientes'], ['Paredes', 'Pinta y pon puertas'], ['Encanto', 'Lo lindo paga más'], ['Tareas', 'Te dan premios']].map(([t, d], k) => `<div><span class="sueltaV s${k + 1}">${pz('suelta_' + (k + 1))}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+        ${E.devuelto ? `<div class="nota">${monedaT()} Te devolví las <b>${E.devuelto}</b> monedas de tus adornos de antes.</div>` : ''}<button class="hacer" data-cerrar="1">¡A construir!</button></div>`;
       $('panel').classList.add('ver'); $('construirBtn').classList.remove('nuevo');
     }
   }

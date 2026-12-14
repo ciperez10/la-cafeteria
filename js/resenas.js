@@ -20,23 +20,25 @@ function cosasParaPedidos(cant) {
 }
 // Ventana de la carita. Llena: fiesta con la carita que se ríe y lo que trae el premio saltando alrededor
 let premioVisto = null;  // lo que se mostró en la ventana: es lo mismo que se cobra
+// v3.89 (dibujos del dueño, css/lugares.css): cada reseña es una notica en el corcho; las que faltan están en blanco. Llena: del buzón salta todo lo que trae
 function abrirResenas() {
-  const R = S.res, m = RESENA_META(R.r), llena = R.n >= m, pct = Math.min(100, Math.round(100 * R.n / m));
-  const sup = superActiva() ? `<div class="superR">${icono('cronometro')}<div><b>¡Súper reseñas!</b>Llénala en ${tiempoCorto(R.sup - Date.now())} y el premio trae 60 % más.</div></div>`
-    : R.supOk ? `<div class="superR">${picEmo('🌟')}<div><b>¡La llenaste a tiempo!</b>Tu premio trae 60 % más.</div></div>` : '';
-  const barra = `<div class="barraRes">${llena ? caritaRie() : pic('icono_carita', '😊')}<div class="barraR"><i style="width:${pct}%"></i><b>${Math.min(R.n, m)}/${m}</b></div>${pic('regalo_1', '🎁')}${llena ? '<i class="excl">!</i>' : ''}</div>`;
-  let cuerpo;
-  if (llena) {
-    premioVisto = cosasParaPedidos(premioRonda());
-    const n = premioVisto.length, saltan = premioVisto.map((o, k) => { const a = (k / n) * 360 - 90;
-      return `<span class="salta" style="--a:${a}deg;--t:${(k * .9 / n).toFixed(2)}s">${picDe(o)}</span>`; }).join('');
-    cuerpo = `${barra}${sup}<div class="fiestaR"><span class="rayos"></span>${saltan}<span class="grande">${caritaRie()}</span><i class="ch c1">✦</i><i class="ch c2">✦</i><i class="ch c3">✦</i><i class="ch c4">✦</i></div>
-      <div class="premioR">¡A tus clientes les encantó! Tu premio: <b>${n} cosas</b> listas para lo que piden ahora.</div>
-      <button class="cobrar" data-res="1">¡Cobrar!</button>`;
-  } else cuerpo = `<div class="sub">Sirve pedidos con ${caritaT()} para llenar la ronda.</div>${barra}${sup}
-      <div class="premioR">Premio: <b>${premioRonda()} cosas</b> de lo que piden tus clientes. Cóbralo cuando te convenga: trae lo que pidan en ese momento.</div>`;
-  $('panel').innerHTML = `<div class="caja grandeV resenas${llena ? ' llena' : ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${llena ? '¡Reseñas completas!' : 'Reseñas'}</h2>${cuerpo}</div>`;
-  $('panel').classList.add('ver');
+  const R = S.res, m = RESENA_META(R.r), llena = R.n >= m, n = Math.min(R.n, m), estaba = ventanaAbierta('.resenas.llena');
+  const sup = superActiva() ? `¡Súper! ${tiempoCorto(R.sup - Date.now())} · +60 %` : R.supOk ? '¡A tiempo! +60 %' : '';
+  const notas = Array.from({ length: m }, (_, k) => `<span class="rsNota" style="--g:${(k * 47 % 9) - 4}deg;--t:${k * -.7}s">${pz(k < n ? 'resena_1' : 'resena_2')}</span>`).join('');
+  if (llena) premioVisto = cosasParaPedidos(premioRonda());
+  const trae = llena ? premioVisto.length : premioRonda();
+  const v = abrirLugar('resenas', `resenas${llena ? ' llena' : ''}`, ['resena_6', llena ? '¡Reseñas completas!' : 'Reseñas'], `<div class="rsCorcho" style="--n:${Math.ceil(m / 2)}">${notas}</div>${sup ? `<span class="esReloj rsSup">${icono('cronometro')}${sup}</span>` : ''}
+    ${llena ? `<div class="rsTrae" style="--w:${trae > 12 ? 33 : trae > 8 ? 42 : 48}px">${premioVisto.map((o, k) => `<span class="salta" style="--t:${k * -.4}s">${picDe(o)}</span>`).join('')}</div><span class="rsRie">${caritaRie()}</span><button class="cobrar" data-res="1">¡Cobrar!</button>`
+      : `<div class="rsPared"><b class="rsCuenta">${pic('icono_carita', '😊')}${n}/${m}</b><p>Sirve pedidos con ${caritaT()}</p></div><span class="rsRegalo">${pic('regalo_1', '🎁')}</span><p class="rsPremio">Premio: <b>${trae} cosas</b> de lo que te pidan</p>`}`,
+    `<span class="rsBuzon">${pz('resena_3')}</span>`);
+  if (llena && !estaba) saleDelBuzon(v);
+}
+// Cada cosa sale del buzón y cae en su sitio en la pared
+function saleDelBuzon(v) {
+  const R = v.querySelector('.rsBuzon').getBoundingClientRect(), z = R.width / v.querySelector('.rsBuzon').offsetWidth || 1;
+  v.querySelectorAll('.salta').forEach((x, k) => { const r = x.getBoundingClientRect(), dx = (R.left + R.width * .52 - r.left - r.width / 2) / z, dy = (R.top + R.height * .6 - r.top - r.height / 2) / z;
+    animaP(x, [{ translate: `${dx}px ${dy}px`, scale: '.15', opacity: 0 }, { translate: `${dx * .55}px ${dy * .35 - 50}px`, scale: '1.25', opacity: 1, offset: .5 }, { translate: '0 0', scale: '1' }], 620, { delay: 520 + k * 90, fill: 'backwards', easing: 'ease-in-out' }); });
+  animaP(v.querySelector('.rsBuzon'), [{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '4deg' }, { rotate: '-3deg' }, { rotate: '3deg' }, { rotate: '0deg' }], 900, { delay: 420 });
 }
 // Cobrar: cada cosa sale volando de la carita a una casilla libre (lo que no cabe, a la caja de regalos); luego empieza otra ronda
 function cobrarResenas() {

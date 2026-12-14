@@ -20,23 +20,34 @@ const azarFijo = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; r
 const precioPaq = p => p.monedas ? [p.monedas, pic('icono_moneda', '🪙')] : [p.diamantes, pic('icono_diamante', '💎')];
 const rebajaPaq = p => Math.round((1 - (p.monedas || p.diamantes) / p.valor) * 100);
 
-// La ventana del paquete: rayos, el dibujo grande, la cinta con la rebaja, lo que trae, el reloj y el botón con el precio
+// La ventana del paquete (v3.89, dibujos del dueño, css/paquetes.css): el macuto en la estera, la etiqueta con la rebaja, lo que trae en sus platitos y el botón con el precio
 let paqMostrado = '';   // el de la ventana: si ya salió otro, primero se enseña (v3.61)
 function abrirPaquete() {
   const A = paqueteAhora(); if (!A) return;
   paqMostrado = A.clave;
   const { p } = A, [n, ico] = precioPaq(p), alcanza = p.monedas ? S.monedas >= p.monedas : S.diamantes >= p.diamantes;
-  const trae = picsPremio(p.trae).map(([h, q], k) => `<div class="pqCosa" style="--k:${k}">${h}<b>${q || '×1'}</b></div>`).join('');
-  $('panel').innerHTML = `<div class="caja paqV${A.clave === 'bienvenida' ? ' bienv' : ''}"><button class="cerrar" title="Cerrar">✕</button>${tituloV('paquete', p.nombre)}
-    <div class="pqReloj">${iconoT('cronometro')} Termina en ${tiempoCorto(A.fin - Date.now())}</div>
-    <div class="pqEscena"${fondoPaq()}><i class="pqRayos"></i>${artePaq(p)}<span class="pqRebaja">-${rebajaPaq(p)}%</span></div>
+  const trae = picsPremio(p.trae).map(([h, q]) => `<div class="pqCosa">${pz('paquete_6', 'pqPlato')}${h}<b>${q || '×1'}</b></div>`).join('');
+  const estaba = ventanaAbierta('.e-paquete'), v = abrirLugar('paquete', `paqV${A.clave === 'bienvenida' ? ' bienv' : ''}`, ['paquete_1', p.nombre], `<div class="esReloj pqReloj">${iconoT('cronometro')} Termina en ${tiempoCorto(A.fin - Date.now())}</div>
+    <i class="pqRayos"></i><div class="pqCan">${pz('paquete_3')}${artePaq(p)}${pz('paquete_2', 'pqCerrado')}${pz('paquete_4', 'pqTapa')}</div>
+    <span class="pqRebaja">${pz('paquete_5')}<b>-${rebajaPaq(p)}%</b></span>
     <div class="pqTrae">${trae}</div>
-    ${A.comprado ? `<p class="nota">¡Ya lo compraste! El próximo sale en ${tiempoCorto(A.fin - Date.now())}</p>`
-      : `<button class="ajuste pqComprar${alcanza ? '' : ' no'}" data-pq="1">${n} ${ico}</button>`}</div>`;
-  $('panel').classList.add('ver');
+    ${A.comprado ? `<p class="pqYa">¡Ya lo compraste!<br>El próximo sale en ${tiempoCorto(A.fin - Date.now())}</p>`
+      : `<button class="pqComprar${alcanza ? '' : ' no'}" data-pq="1">${n} ${ico}</button>`}`);
+  if (!estaba) destapaPaquete(v);
 }
-// Línea gráfica: con el dibujo arte_paquete (o el de un tema) la escena lo lleva de fondo, detrás de los rayos y lo que trae
-const fondoPaq = () => { const f = archivoDe('arte_paquete'); return f ? ` style="background:url('${new URL(f, location.href).href}') center/cover"` : ''; };
+// v3.89: el macuto tiembla, salta la tapa y cada cosa sale volando hasta su platito
+function destapaPaquete(v) {
+  const $v = s => v.querySelector(s), can = $v('.pqCan'), R = can.getBoundingClientRect(), z = R.width / can.offsetWidth || 1;
+  animaP(can, [{ translate: '0 -150px', opacity: 0 }, { translate: '0 0', opacity: 1, offset: .34 }, { scale: '1.07 .9', offset: .42 }, { scale: '1', offset: .5 }, { rotate: '-4deg', offset: .58 }, { rotate: '4deg', offset: .66 }, { rotate: '-5deg', offset: .74 }, { rotate: '5deg', offset: .82 }, { rotate: '0deg', scale: '1.06 .92', offset: .92 }, { scale: '1' }], 1150, { fill: 'backwards' });
+  animaP($v('.pqCerrado'), [{ opacity: 1 }, { opacity: 1, offset: .99 }, { opacity: 0 }], 1150, { fill: 'backwards' });
+  animaP($v('.pqTapa'), [{ opacity: 1, translate: '0 0' }, { opacity: 1, translate: '46px -120px', rotate: '50deg', offset: .55 }, { opacity: 0, translate: '120px 40px', rotate: '150deg' }], 760, { delay: 1150 });
+  for (const s of ['.pqArte', '.pqRebaja', '.pqComprar']) animaP($v(s), [{ scale: '0' }, { scale: '1.15', offset: .7 }, { scale: '1' }], 420, { delay: s === '.pqArte' ? 1180 : 1750, fill: 'backwards' });
+  v.querySelectorAll('.pqCosa').forEach((x, k) => {
+    const r = x.getBoundingClientRect(), dx = (R.left + R.width / 2 - r.left - r.width / 2) / z, dy = (R.top + R.height * .25 - r.top - r.height * .4) / z;
+    animaP(x.querySelector(':scope>.pic'), [{ translate: `${dx}px ${dy}px`, scale: '.2', opacity: 0 }, { translate: `${dx * .6}px ${dy - 70}px`, scale: '1.3', opacity: 1, offset: .45 }, { translate: '0 0', scale: '1' }], 620, { delay: 1200 + k * 110, fill: 'backwards', easing: 'ease-in-out' });
+    animaP(x.querySelector('b'), [{ scale: '0' }, { scale: '1' }], 220, { delay: 1780 + k * 110, fill: 'backwards' });
+  });
+}
 // El dibujo grande: lo más valioso que trae
 const artePaq = p => `<span class="pqArte">${p.trae.id ? picDe({ t: 'esp', id: p.trae.id }) : p.trae.sobre ? sobreP() : p.trae.energia ? pic('icono_energia', '⚡') : pic('icono_moneda', '🪙')}</span>`;
 

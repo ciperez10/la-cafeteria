@@ -1,11 +1,1 @@
 /* La Cafetería · días: falta energía (el regalo diario va en regalo.css). */
-/* Sin energía */
-#panel .sinE{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
-/* v3.43: Falta energía como la maqueta M09: tarjetas con el rayo grande, «+20 de energía» y el precio en botón grande */
-#panel .sinEV .sinE{gap:12px;margin-top:10px}
-#panel .sinEV .art{padding:10px 0 2px;gap:6px}
-#panel .sinEV .art .pic{width:80px;height:80px;font-size:60px}
-#panel .sinEV .art small{font-size:17px;min-height:0;color:#6b3a1f}
-#panel .sinEV .art .compra{height:50px;font-size:24px;border-width:12px 13px 14px}
-#panel .sinEV .art .compra .pic{width:26px;height:26px;font-size:22px}
-#panel .sinEV .ajuste{width:94%;margin-top:14px;padding:12px;font-size:24px;border-radius:22px}

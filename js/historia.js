@@ -267,27 +267,29 @@ const volverSesion = () => { if (!creando()) return abrirPerfil(); borrador = nu
 // Arriba el capítulo y su camino (un ✓ vuelve a contar esa parte); abajo, la de ahora: una tarea de construir (js/tareas.js) o una de la historia. ver = otro capítulo ya empezado (‹ ›)
 function caminoFila(c, va) {
   const ahora = pasoDe(), pasos = FILA.map((p, k) => [p, k]).filter(([p]) => p.cap === c), cap = CAPITULOS[c], es = c < HISTORIA.capitulos.length;
-  return `<div class="hiCap"><button data-cap="${c - 1}">‹</button><span>${es ? `Capítulo ${c + 1}` : 'La historia sigue pronto'}<br><b>${cap.nombre}</b></span><button data-cap="${c + 1}"${c < va ? '' : ' disabled'}>›</button></div>
-    <div class="hiCamino${pasos.length > 7 ? ' muchos' : ''}">${pasos.map(([p, k], i) => { const ya = pasoHecho(p), hoy = p === ahora; return `${i ? `<u class="${ya || hoy ? 'ya' : ''}"></u>` : ''}<button class="hiPaso${ya ? ' ya' : hoy ? ' hoy' : ''}" data-rep="${k}" title="${ya ? 'Volver a ver' : ''}"${ya ? '' : ' disabled'}>${ya ? icono('tarea_lista') : hoy ? caraH(quienPaso(p)) : icono('candado')}</button>`; }).join('')}</div>`;
+  return `<div class="miCab">${fotoMis(cap.foto || CAPITULOS[0].foto)}<div class="hiCap"><button data-cap="${c - 1}">‹</button><span>${es ? `Capítulo ${c + 1}` : 'La historia sigue pronto'}<br><b>${cap.nombre}</b></span><button data-cap="${c + 1}"${c < va ? '' : ' disabled'}>›</button></div></div>
+    <div class="hiCamino${pasos.length > 7 ? ' muchos' : ''}">${pasos.map(([p, k], i) => { const ya = pasoHecho(p), hoy = p === ahora; return `${i ? `<u class="${ya || hoy ? 'ya' : ''}"></u>` : ''}<button class="hiPaso${ya ? ' ya' : hoy ? ' hoy' : ''}" data-rep="${k}" title="${ya ? 'Volver a ver' : ''}"${ya ? '' : ' disabled'}>${ya ? pz('misiones_3') : hoy ? caraH(quienPaso(p)) + pz('misiones_4', 'aro') : pz('misiones_5')}</button>`; }).join('')}</div>`;
+}
+// La ventana es la libreta de Majo sobre su mesa (v3.89, dibujos del dueño, css/lugares.css): la foto del capítulo pegada con cinta, un sello por paso y el aro de flores en el de hoy
+const fotoMis = f => `<div class="hiFoto">${escenaH(f)}${pz('misiones_2')}</div>`;
+function hojaMisiones(clase, dentro) {
+  const v = abrirLugar('misiones', 'grandeV ' + clase, ['misiones_1', 'Misiones'], `<div class="miHoja">${dentro}</div>`, '<i class="esVapor"></i><i class="esVapor"></i><i class="esVapor"></i>'); cabeE(v, '.miHoja');
 }
 // El principio también tiene su página (v3.86): una partida de antes empieza ahí la historia cuando quiera, y después se vuelve a ver
 function abrirPrincipio() {
   const falta = faltaPrincipio();
-  $('panel').innerHTML = `<div class="caja grandeV historiaV"><button class="cerrar" title="Cerrar">✕</button><h2>Misiones</h2>
-    <div class="hiFoto principioH">${escenaH('hi_guagua')}</div><div class="hiCap"><button disabled>‹</button><span>El principio<br><b>Cómo empezó todo</b></span><button data-cap="0"${falta ? ' disabled' : ''}>›</button></div>
-    ${falta ? `<div class="pide"><div class="retrato">${caraH(guiaH(), true)}</div><div class="globo">¿Te cuento cómo empezó todo? Tu cafetería se queda igualita.</div></div>` : ''}<button class="hacer" data-mis="principio">${falta ? '¡Cuéntame!' : 'Volver a ver'}</button></div>`;
-  $('panel').classList.add('ver');
+  hojaMisiones('historiaV principioV', `<div class="miCab">${fotoMis('hi_guagua')}<div class="hiCap"><button disabled>‹</button><span>El principio<br><b>Cómo empezó todo</b></span><button data-cap="0"${falta ? ' disabled' : ''}>›</button></div></div>
+    ${falta ? `<div class="pide"><div class="retrato">${caraH(guiaH(), true)}</div><div class="globo">¿Te cuento cómo empezó todo? Tu cafetería se queda igualita.</div></div>` : ''}<button class="hacer" data-mis="principio">${falta ? '¡Cuéntame!' : 'Volver a ver'}</button>`);
 }
 function abrirMisiones(ver) {
   if (ver === -1 || faltaPrincipio()) return abrirPrincipio();
   const paso = pasoDe(), va = paso ? paso.cap : CAPITULOS.length - 1, c = ver ?? va, mira = enFila() && c !== va, t = !mira && tareaActual(), m = !mira && misionDe(), p = m && progresoMision(m), camino = enFila() ? caminoFila(c, va) : '';
-  $('panel').innerHTML = t || !enFila() ? htmlTareas(t, camino) : `<div class="caja grandeV historiaV"><button class="cerrar" title="Cerrar">✕</button><h2>Misiones</h2>
-    <div class="hiFoto">${escenaH(CAPITULOS[c].foto)}</div>${camino}
-    ${m ? `<div class="pide"><div class="retrato">${caraH(pideH(m), true)}</div><div class="globo">${conNombres(m.dice)}</div></div>
-      <div class="hiQue"><b>${textoMision(m)}</b><div class="barraR"><i style="width:${Math.round(100 * p.hay / p.total)}%"></i><b>${p.lista ? '¡Lista!' : `${p.hay}/${p.total}`}</b></div></div>
-      <div class="hiPremio"><small>Premio</small>${premiosH(m.premio)}</div><button class="hacer" data-mis="${p.lista ? 'contar' : 'ir'}">${p.lista ? '¡Ver qué pasa!' : 'Ir'}</button>`
-      : `<div class="nota">${c === va ? '¡Hiciste todas las misiones!<br>La historia sigue pronto.<br>' : ''}Toca un ✓ para volver a ver esa parte.</div>`}</div>`;
-  $('panel').classList.add('ver');
+  if (t || !enFila()) return hojaMisiones('tareasV', htmlTareas(t, camino));
+  hojaMisiones('historiaV', `${camino}
+    ${m ? `<div class="pide"><div class="retrato">${caraH(pideH(m), true)}</div><div class="globo">${conNombres(m.dice)}${pz('misiones_6', 'clip')}</div></div>
+      <div class="hiQue">${pz('misiones_7', p.lista ? 'lista' : '')}<b>${textoMision(m)}</b><div class="barraR"><i style="width:${Math.round(100 * p.hay / p.total)}%"></i><b>${p.lista ? '¡Lista!' : `${p.hay}/${p.total}`}</b></div></div>
+      <div class="hiPremio">${pz('misiones_8')}<small>Premio</small>${premiosH(m.premio)}</div><button class="hacer" data-mis="${p.lista ? 'contar' : 'ir'}">${p.lista ? '¡Ver qué pasa!' : 'Ir'}</button>`
+      : `<div class="nota">${c === va ? '¡Hiciste todas las misiones!<br>La historia sigue pronto.<br>' : ''}Toca un sello para volver a ver esa parte.</div>`}`);
 }
 // «Ir»: al sitio donde se hace
 function irMision(m) {

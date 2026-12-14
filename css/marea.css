@@ -111,7 +111,7 @@
 .mareaV .mc.atr .pic{translate:0 -9%;scale:.92;filter:drop-shadow(1px 2px 1px #0005)}
 .mareaV .mc.atr::after{left:2%;right:2%;bottom:5%;height:40%;border-radius:0;background:var(--ui-marea_arena) center/100% 100% no-repeat}
 /* El texto de ayuda: siempre 2 renglones, entre los corales */
-#panel .mareaV .mInfo{position:relative;z-index:3;flex:0 0 auto;display:grid;place-items:center;-webkit-line-clamp:none;width:calc(var(--u)*66);height:calc(var(--u)*8.6);margin:calc(var(--u)*1) auto 0;overflow:hidden;text-align:center;text-wrap:balance;font-size:calc(var(--u)*3.45);line-height:1.22;color:#fff6dc;text-shadow:0 1px 2px #0009}
+#panel .mareaV .mInfo{position:relative;z-index:3;flex:0 0 auto;display:grid;place-items:center;-webkit-line-clamp:none;width:calc(var(--u)*66);height:calc(var(--u)*8.6);margin:calc(var(--u)*1) auto 0;overflow:hidden;text-align:center;text-wrap:balance;font-size:calc(var(--u)*3.45);line-height:var(--ren);color:#fff6dc;text-shadow:0 1px 2px #0009}
 #panel .mareaV .mInfo .pic{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);font-size:calc(var(--u)*3.4)}
 /* La arena de abajo con los tres controles */
 .mareaV .mrBase{position:relative;z-index:3;flex:0 0 auto;display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*1.8);height:calc(var(--u)*23.1);margin:calc(var(--u)*-6.7) calc(var(--u)*-.5) 0;padding:calc(var(--u)*7) calc(var(--u)*3) 0 calc(var(--u)*5);box-sizing:border-box;background:var(--ui-marea_base) center/100% 100%;pointer-events:none}
@@ -142,7 +142,7 @@
 #panel .avisoM{--L:60;--bar:13}
 #panel .caja.avisoM>h2.cartelV{position:absolute;z-index:6;left:50%;top:0;translate:-50% 0;width:calc(var(--u)*74);margin:0;font-size:calc(var(--u)*6)}
 #panel .avisoM .mrCaleta{height:calc(var(--u)*44);--al:40}
-#panel .avisoM .mrCarta{position:relative;z-index:3;margin:calc(var(--u)*-2) calc(var(--u)*7) calc(var(--u)*6);padding:calc(var(--u)*4);border-radius:calc(var(--u)*4);background:#fff8e6;box-shadow:0 0 0 calc(var(--u)*.8) #d9a765,0 calc(var(--u)*1) calc(var(--u)*2) #0006;color:#7a4a1c;font-weight:600;font-size:calc(var(--u)*4);line-height:1.3}
+#panel .avisoM .mrCarta{position:relative;z-index:3;margin:calc(var(--u)*-2) calc(var(--u)*7) calc(var(--u)*6);padding:calc(var(--u)*4);border-radius:calc(var(--u)*4);background:#fff8e6;box-shadow:0 0 0 calc(var(--u)*.8) #d9a765,0 calc(var(--u)*1) calc(var(--u)*2) #0006;color:#7a4a1c;font-weight:600;font-size:calc(var(--u)*4);line-height:var(--ren)}
 #panel .avisoM .mrCarta:last-child{margin-bottom:calc(var(--u)*13)}
 #panel .avisoM .mrCarta>b{display:block;margin-bottom:calc(var(--u)*1);font-size:calc(var(--u)*5);color:#c4412f}
 /* Fase lista (v3.58): la almeja se abre, los premios saltan de adentro a la tabla y abajo, en la arena, el botón */
@@ -179,11 +179,11 @@
 #panel .avisoM.libro .lGrid{gap:calc(var(--u)*1.6)}
 #panel .avisoM.libro .lItem{background:#fff8e6;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*.6);gap:calc(var(--u)*.5);box-shadow:0 calc(var(--u)*.7) 0 #d9a765}
 #panel .avisoM.libro .lItem>.pic{width:calc(var(--u)*12);height:calc(var(--u)*12);font-size:calc(var(--u)*9)}
-#panel .avisoM.libro .lItem small{font-size:calc(var(--u)*2.75);min-height:calc(var(--u)*6.2);color:#7a4a1c}
+#panel .avisoM.libro .lItem small{font-size:calc(var(--u)*3.15);min-height:calc(var(--u)*6.5);color:#7a4a1c}
 #panel .avisoM.libro .lItem :is(.cobrar,.lPremio){font-size:calc(var(--u)*3.4);padding:calc(var(--u)*.4) calc(var(--u)*1.8)}
 #panel .avisoM.libro .lItem :is(.cobrar,.lPremio) .pic{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)}
 #panel .avisoM.libro .lItem .cobrar{border:2px solid #fff;background:var(--g-verde)}
-#panel .avisoM.libro .lItem .hecho{font-size:calc(var(--u)*4.4);line-height:1.2}
+#panel .avisoM.libro .lItem .hecho{font-size:calc(var(--u)*4.4);line-height:var(--renL)}
 #panel .avisoM.libro .mrBoton{margin-top:calc(var(--u)*4)}
 #panel .avisoM.libro .mrBoton.todo{height:calc(var(--u)*11);margin:calc(var(--u)*1) 0 0;font-size:calc(var(--u)*4.6)}
 @media (prefers-reduced-motion:reduce){.mareaV *,.mareaV *::before,.mareaV *::after{animation:none!important}.mareaV .mrPez,.mareaV .mrBurb{display:none}}

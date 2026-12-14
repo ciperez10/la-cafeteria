@@ -2,10 +2,10 @@
 // Todo lo que el juego dibuja: objetos, generadores, especiales, clientes, ventanas, las personas de la cafetería (cuerpo_*), la grama, el mar y la arena del mundo, lo del mundo de playa (m3d_palmera…),
 // los fondos de css/ y lo que ya está en pantalla
 function archivosDelJuego() {
-  const ev = (eventoAhora() || {}).ev, dibujosEvento = { cava: /^cava_/, arma: /^(arma|arreglo)_/ }[ev?.id] || new RegExp(`^fe_${ev?.id}_`);   // v3.88: los de un evento, solo mientras está (si no, se piden al abrirlo)
+  const ev = (eventoAhora() || {}).ev, dibujosEvento = new RegExp(`^(${{ cava: 'cava', arma: 'arma|arreglo', guagua: 'es_odilio', cumple: 'es_mary', faroles: 'es_(farol|farola|sasha)' }[ev?.id] || 'fe_' + ev?.id}|es_${ev?.id}|es_kit_${ev?.id})_`);   // v3.88: los de un evento, solo mientras está (si no, se piden al abrirlo)
   const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|nani_|cartel_|arte_|tamagotchi$|hi_|ev_|tarjeta_ev_|amigo|detalle_|rincon_|mo_|recuerdo_|icono_|camina_|hora_|cava_|fe_|arma_|arreglo_|carta_[a-z]+$|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|hora|lugar|farolito|letrero_e\d)_)/.test(id) && !NANI_DE_ANTES.test(id) && (!/^(cava|fe|arma|arreglo)_/.test(id) || dibujosEvento.test(id))), ...OBRA.fotosPuestas(), ...todasCartas(temporadaDe().T).map(c => 'carta_' + c.id),
-    'ventana_marco', 'ventana_estrella', 'ventana_aviso', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => /^(cuerpo_|perro_|nani_|cartel_|arte_|tamagotchi$|hi_|ev_|tarjeta_ev_|amigo|detalle_|rincon_|mo_|recuerdo_|icono_|camina_|hora_|cava_|fe_|arma_|arreglo_|es_|carta_[a-z]+$|grama$|mar$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|hora|lugar|farolito|letrero_e\d)_)/.test(id) && !NANI_DE_ANTES.test(id) && (!/^(cava|fe|arma|arreglo|es_(kit|guagua|odilio|cumple|mary|farol|farola|faroles|sasha))_/.test(id) || dibujosEvento.test(id))), ...OBRA.fotosPuestas(), ...todasCartas(temporadaDe().T).map(c => 'carta_' + c.id),
+    'ventana_marco', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
   const css = [];
   for (const h of document.styleSheets) {
     let reglas; try { reglas = h.cssRules; } catch (e) { continue; }  // la hoja de la letra viene de Google: no se puede leer, y no hace falta
@@ -25,10 +25,10 @@ const FALTAN = new Set();
 const LUEGO = [];
 function esLuego(u) {
   const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
-  return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
+  return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_fondo_ipad') ? 'portada_fondo' : 'portada_fondo_ipad')
     || !S.mascota && /^(perro|nani|croquetas)_/.test(id) || /^nani_(sentada|triste|dormida)_(?!barro)/.test(id) && !ropaNani().some(r => id.endsWith('_' + r)) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
     || /^hi_/.test(id) && !(S.tuto >= 0 && /^hi_(guagua|casita|llave|postal|llegada)(_gente)?$/.test(id))   // la historia: solo el principio, si la partida es nueva
-    || /^(rincon|mo|detalle|amigo|carta|camina|hora|cava|fe|arma|arreglo)_/.test(id)   // la gente de la bahía y las cartas: llegan con el juego ya abierto
+    || /^(rincon|mo|detalle|amigo|carta|camina|hora|cava|fe|arma|arreglo|es)_/.test(id)   // la gente de la bahía, las cartas y las ventanas como lugares (es_*): llegan con el juego ya abierto
     || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso|letrero_e)/.test(id) && nv <= SUCESOS.desde && !id.startsWith('m3d_letrero_e' + vivo().estrellas);
 }
 // Los que ya tiene guardados este aparato (la copia de sw.js)
@@ -120,7 +120,7 @@ $('modoBtn').innerHTML = pic('boton_taladro', '🛠️');
 $('batidorBtn').innerHTML = pic('boton_batidor', '🥄');
 document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue al dedo en coordenadas de pantalla
 document.documentElement.style.setProperty('--cols', COLS);
-escalar(); addEventListener('resize', () => { escalar(); ajustarMini(); ajustarSemana(); ajustarRegalo(); ajustarFeria(); });   // ajustarMini: Tesoros y la cocina de la perrita caben sin desplazarse
+escalar(); addEventListener('resize', () => { escalar(); ajustarMini(); ajustarSemana(); ajustarRegalo(); ajustarFeria(); ajustarEscena(); ajustarEscena($('premio')); });   // ajustarMini: Tesoros y la cocina de la perrita caben sin desplazarse
 new ResizeObserver(medir).observe($('zona'));
 new ResizeObserver(medirEventos).observe($('eventos'));  // los clientes empiezan donde terminan las tarjetas (js/clientes.js)
 if (document.fonts) document.fonts.ready.then(medir);
@@ -176,7 +176,7 @@ function recargarFresco() {
   Promise.race([Promise.all(archivos.map(u => fetch(u, { cache: 'reload' }).catch(() => {}))), tope]).then(() => { sigueCarga(); location.reload(); });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { revisarVersion(); ponerTema(temaDeHoy()); paqDesde = Date.now(); } });
-// ---------- Pantalla de inicio: la dedicatoria, la portada (dibujo de la usuaria) con la barra de carga y luego se abre en la cafetería (como el original) ----------
+// ---------- Pantalla de inicio: la dedicatoria, la portada viva (v3.89, css/inicio.css) con la barra de carga y luego se abre en la cafetería (como el original) ----------
 (async () => {
   const c = $('carga'), barra = c.querySelector('.barraC i'), txt = c.querySelector('.barraC b'),
     lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -192,7 +192,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   cargarTodo(f => { real = f * .96; }).then(() => alDia).then(() => cambiaVersion || recargando ? new Promise(() => {}) : pintadoListo()).catch(() => {}).then(() => { real = 1; });
   const ded = c.querySelector('.estudio');
   if (ded) {
-    await Promise.all([espera(lento ? 300 : 1700), Promise.race([c.querySelector('.arteP img').decode().catch(() => {}), espera(6000)])]);  // la dedicatoria a Majo, hasta que la portada esté lista
+    await Promise.all([espera(lento ? 300 : 1700), Promise.race([Promise.all([...c.querySelectorAll('.arteP img')].map(i => i.decode().catch(() => {}))), espera(6000)])]);  // la dedicatoria a Majo, hasta que la portada esté lista
     ded.classList.add('fuera');
   }
   await new Promise(fin => (function paso() {

@@ -55,7 +55,7 @@ Lo que no tiene dibujo se ve con su emoji.
   3. En `config.js`, agrega en `TEMAS` el evento con sus fechas.
   - **Con un kit completo** (el pedido está en `taller/pedidos/kits/`): en vez de los pasos 1 y 2, pon las imágenes en una carpeta con su nombre (`navidad_cinta.png`…) y corre `python herramientas/dibujos.py --kit navidad carpeta`. Navidad ya está en `TEMAS`: se enciende sola al publicar sus dibujos.
   4. Para verlo antes de tiempo, abre el juego con `?tema=carnaval` al final de la dirección.
-- **Cartel y dibujo de cada ventana de evento:** agrega `cartel_tienda.png` o `arte_concurso.png` como cualquier dibujo nuevo (`python herramientas/dibujos.py cartel_tienda.png`). La ventana los toma sola.
+- **El lugar de cada ventana** (tienda, pase, perfil…): es un dibujo entero, `imagenes/es_<ventana>_lugar.webp`, de 864×1872. Si lo cambias por otro con las cosas en el mismo sitio, la ventana lo toma sola.
 
 ### Paquetes de oferta
 `PAQUETES` en `config.js`:
@@ -142,7 +142,7 @@ Todo está en `config.js`:
 ### La gente de la bahía, las cartas y lo de afuera
 Todo está en `config.js`:
 - `AMISTAD`: cuánto sube cada regalo, el favorito de cada persona, sus frases, sus dos momentos y qué paga cada nivel.
-- `ALBUM` › `temporadas`: cada colección con sus fechas, 6 temas de 6 cartas y sus premios. Para una nueva hacen falta 36 dibujos.
+- `ALBUM` › `temporadas`: cada colección con sus fechas, 6 temas de 6 cartas y sus premios. Hoy hay cinco al año (diciembre, febrero, abril, julio y octubre) y vuelven solas cada año. Para una nueva hacen falta 36 dibujos.
 - `AFUERA`: cuánta gente pasa, qué hay a cada hora y cada cuánto llueve.
 - `CONCURSO` › `puntos`: cuánto vale en el ranking servir, un premio de evento y construir.
 

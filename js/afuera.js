@@ -94,12 +94,12 @@ const GENTE_H = { coco: [0, 1, 0, 0], guitarra: [3, 4, 3, 4] };   // cuadros de 
 function loDeLaHora(m, ahora, esta, ag, lista) {
   const h = m.hora, x = AFUERA.horas.find(q => h >= q.de && h < q.a), sitio = x && !$('carga') && S.nivel >= AFUERA.desde && OBRA.sitioLibre();
   if (horaYa && x && horaYa.id !== x.id) hechoHora = 0;
-  horaYa = sitio ? { ...x, u: sitio[0], v: sitio[1] } : null; if (!horaYa || !ag) return;
+  // Si esa persona está adentro (esperando un pedido o atendiendo), el puesto se queda solo: nadie está en dos sitios
+  horaYa = sitio ? { ...x, u: sitio[0], v: sitio[1], solo: !x.quien || encargado() === x.quien || esta.caras.some(q => q.id === x.quien) } : null; if (!horaYa || !ag) return;
   const { u, v, id } = horaYa, pinta = f => () => { m.c.save(); m.c.globalAlpha *= ag; f(); m.c.restore(); }, t = m.quieto ? 0 : ahora / 1000;
   const im = (q => [[q[0] - 34, q[1] - 70], [q[0] + 34, q[1] - 70], [q[0] + 34, q[1] + 18], [q[0] - 34, q[1] + 18]])(m.P(u, v));
   lista.push({ k: u + v, o: 1, mundo: 1, f: pinta(() => m.dMundo('hora', id, 0, u, v)), g: { tipo: 'vivo', ref: 'hora', pol: im } });
-  // Si esa persona está adentro (esperando un pedido o atendiendo), el puesto se queda solo: nadie está en dos sitios
-  if (!horaYa.quien || encargado() === horaYa.quien || esta.caras.some(q => q.id === horaYa.quien)) { horaYa.solo = true; return; }
+  if (horaYa.solo) return;
   const saluda = ahora < hechoHora, [du, dv] = horaYa.lado, pu = u + du, pv = v + dv;
   let k = GENTE_H[id][Math.floor(t / (id === 'guitarra' ? 1.6 : 3.4)) % 4], salto = 0;
   if (saluda) { k = id === 'coco' ? 2 : 5; salto = id === 'guitarra' ? 0 : Math.abs(Math.sin(ahora / 170)) * 4; }

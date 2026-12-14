@@ -21,7 +21,7 @@ html.tableta #panel .eventoV.m_carrera{--H:560px}
 @keyframes evFiesta{0%{transform:skewX(-.8deg)}100%{transform:skewX(.9deg)}}
 .ev_fiesta .evSombra{bottom:2%;width:calc(var(--H) * .72);margin-left:calc(var(--H) * -.36)}
 /* Lo que el evento cambia en la cafetería */
-.evEfecto{display:flex;align-items:center;justify-content:center;gap:6px;width:fit-content;max-width:100%;margin:-13px auto 8px;position:relative;z-index:3;padding:5px 14px 5px 9px;border-radius:999px;background:var(--g-oro);color:#5a2d0c;font-size:14px;font-weight:700;line-height:1.15;box-shadow:0 0 0 2px #fff,0 3px 0 2px #d99a2f66}
+.evEfecto{display:flex;align-items:center;justify-content:center;gap:6px;width:fit-content;max-width:100%;margin:-13px auto 8px;position:relative;z-index:3;padding:5px 14px 5px 9px;border-radius:999px;background:var(--g-oro);color:#5a2d0c;font-size:14px;font-weight:700;line-height:var(--ren);box-shadow:0 0 0 2px #fff,0 3px 0 2px #d99a2f66}
 .evEfecto .pic{flex:0 0 auto;width:22px;height:22px;font-size:17px}
 /* Las rondas: el premio de cada una con su cuenta al lado; la de ahora, encendida */
 .evRondas{display:flex;align-items:center;justify-content:center;margin:0 0 9px}
@@ -78,8 +78,8 @@ html.tableta .evPremio{height:56px;min-width:76px}html.tableta .evPremio .pic{wi
 /* La víspera: qué llega mañana y qué se gana */
 #panel .visperaV{--H:clamp(150px,calc(100dvh - 470px),250px)}
 .viFig{position:absolute;inset:9% 0 6%;display:flex;align-items:flex-end;justify-content:center}
-.viFig .pic{width:72%;height:100%;font-size:90px;transform-origin:50% 100%;animation:evFiesta 2.6s ease-in-out infinite alternate}.viFig .pic img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-.viNom{display:block;margin:12px 0 9px;font-size:24px;line-height:1.1;color:#5a2e17}
+.sueltaV.viCal{position:absolute;z-index:1;left:3%;bottom:4%;width:34%;margin:0;animation:suMece 2.8s ease-in-out infinite alternate;transform-origin:50% 0}.viFig .pic{width:72%;height:100%;font-size:90px;transform-origin:50% 100%;animation:evFiesta 2.6s ease-in-out infinite alternate}.viFig .pic img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.viNom{display:block;margin:12px 0 9px;font-size:24px;line-height:var(--ren);color:#5a2e17}
 .visperaV .evEfecto{margin:0 auto 14px}
 .viGana{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 12px;border-radius:17px;background:#fffaf2;box-shadow:inset 0 0 0 2px #f0dcbd,0 3px 0 #ecd6b8;text-align:left;font-size:14px;color:#7a4a28}
 .viGana .pic{flex:0 0 auto;width:62px;height:62px;font-size:44px}.viGana .pic img{object-fit:contain}.viGana b{display:block;font-size:18px;color:#5a2e17}

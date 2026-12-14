@@ -16,18 +16,18 @@ let aArr = null, aFin = false, aDice = 0;   // lo que se arrastra · celebrando 
 
 function abrirArma(M) {
   const ev = M.ev; aArr = null; aFin = false; aDice = 0;
-  $('panel').innerHTML = `<div class="caja grandeV eventoV armaV"><button class="cerrar" title="Cerrar">✕</button><h2>${ev.nombre}</h2>
+  $('panel').innerHTML = `<div class="caja grandeV eventoV armaV kitV kit_${ev.id}"><button class="cerrar" title="Cerrar">✕</button>${kitE(ev)}
     <div class="evEsc" style="${fondoEv(ev)}"><i class="arSol"></i><i class="arPolvo"></i><i class="arPolvo"></i><i class="arPolvo"></i><i class="arPolvo"></i>
-      <span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
+      ${relojKit(ev, M.fin - Date.now())}
       <div class="arObj"></div><div class="arLleva"></div><div class="arBanco"></div>
       <div class="arPie"><button class="arCaja" title="Sacar una pieza"></button><b class="arN"></b><p></p></div></div>
     <div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div><div class="evPie"></div></div>`;
-  $('panel').classList.add('ver'); ajustarArma(); pintarArma(M);
+  $('panel').classList.add('ver'); encajaCartel($('panel')); ajustarArma(); pintarArma(M);
 }
 // Reparte la escena: el tapete verde del dibujo (de 130 a 730 a lo ancho y de 330 a 645 a lo alto, de 860×1290) queda justo encima del banco
 function ajustarArma() {
   const v = $('panel').querySelector('.armaV'), e = v.querySelector('.evEsc'), an = e.clientWidth, al = e.clientHeight, esc = Math.max(an / 860, al / 1290), { col, fil } = EVENTO.arma, pie = al < 400 ? 48 : 62;
-  const c = Math.floor(Math.min((an - 18) / col, al * .43 / fil, TABLETA ? 98 : 74)), banco = al - pie - 14 - c * fil, y = Math.max(al - 1290 * esc, Math.min(0, banco - 14 - 645 * esc)), x = (an - 860 * esc) / 2;
+  const c = Math.floor(Math.min((an - 18) / col, al * (al < 400 ? .37 : .43) / fil, TABLETA ? 98 : 74)), banco = al - pie - 14 - c * fil, y = Math.max(al - 1290 * esc, Math.min(0, banco - 14 - 645 * esc)), x = (an - 860 * esc) / 2;
   Object.entries({ '--c': c + 'px', '--col': col, '--banco': banco + 'px', '--mx': x + 130 * esc + 'px', '--my': y + 330 * esc + 'px', '--mw': 600 * esc + 'px', '--mh': 315 * esc + 'px' }).forEach(([k, n]) => v.style.setProperty(k, n));
   e.style.backgroundSize = 860 * esc + 'px auto'; e.style.backgroundPosition = `50% ${y}px`;
 }

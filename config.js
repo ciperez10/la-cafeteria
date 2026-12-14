@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.88 · 13 dic 2026';
+const VERSION = '3.89 · 13 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -373,6 +373,9 @@ const MUEBLES = {
   // v3.88: los de las fechas especiales, los recuerdos de la casa, la playa de Nani y las cartas (gana = dónde se consigue, si no es un evento)
   bici_majo: { nombre: 'La bici de Majo', precio: 0, tam: [2, 1], giros: 4, encanto: 8, alto: 1.1, foto: 'bici_majo', recuerdo: 'cartas', gana: 'Completa las cartas de «Navidad en la bahía»' },
   cajita_musica: { nombre: 'Cajita de música', precio: 0, tam: [1, 1], giros: 1, encanto: 8, alto: 1.2, foto: 'cajita_musica', recuerdo: 'cartas', gana: 'Completa las cartas de «Bahía de Carnaval»' },
+  carretilla_flores: { nombre: 'Carretilla florida', precio: 0, tam: [1, 1], giros: 1, encanto: 8, alto: .9, foto: 'carretilla_flores', recuerdo: 'cartas', gana: 'Completa las cartas de «Flores de la bahía»' },
+  carrito_helados: { nombre: 'Carrito de helados', precio: 0, tam: [1, 1], giros: 1, encanto: 8, alto: 1.5, foto: 'carrito_helados', recuerdo: 'cartas', gana: 'Completa las cartas de «Verano en la bahía»' },
+  molino_cafe: { nombre: 'Molino de la abuela', precio: 0, tam: [1, 1], giros: 1, encanto: 8, alto: 1.2, foto: 'molino_cafe', recuerdo: 'cartas', gana: 'Completa las cartas de «La cosecha del café»' },
   arco_amor: { nombre: 'Arco de cayenas', precio: 0, tam: [1, 1], giros: 1, encanto: 6, alto: 2.1, foto: 'arco_amor', recuerdo: 'amor' },
   mascara_carnaval: { nombre: 'Máscara de carnaval', precio: 0, tam: [1, 1], giros: 1, encanto: 6, alto: 1.8, foto: 'mascara_carnaval', recuerdo: 'carnaval' },
   butaca_mama: { nombre: 'Mecedora de mamá', precio: 0, tam: [1, 1], giros: 4, encanto: 6, alto: 1.2, foto: 'butaca_mama', recuerdo: 'madres' },
@@ -578,7 +581,7 @@ const CATEGORIAS = [
   // v3.31: la entrada (los aleros y el techito van sobre una puerta); v3.34: junto con el jardín
   { id: 'afuera', nombre: 'Entrada y jardín', muestra: 'fuente', ids: ['alero_paja', 'techito_tablas', 'alero_curvo', 'tapete', 'losa_luz', 'poste_tallado',
     'atril', 'escultura', 'gavion', 'baranda_metal', 'arbusto', 'cantero', 'farol', 'banco', 'piedras', 'fuente'] },
-  { id: 'recuerdos', nombre: 'Recuerdos', muestra: 'globos', ids: ['maletas', 'globos', 'cometa_poste', 'farolito', 'arco_amor', 'mascara_carnaval', 'butaca_mama', 'casita_nani', 'radio_vieja', 'camara_vieja', 'barquito_odilio', 'bici_majo', 'cajita_musica'] },   // v3.69: los de los eventos
+  { id: 'recuerdos', nombre: 'Recuerdos', muestra: 'globos', ids: ['maletas', 'globos', 'cometa_poste', 'farolito', 'arco_amor', 'mascara_carnaval', 'butaca_mama', 'casita_nani', 'radio_vieja', 'camara_vieja', 'barquito_odilio', 'bici_majo', 'cajita_musica', 'carretilla_flores', 'carrito_helados', 'molino_cafe'] },   // v3.69: los de los eventos
   { id: 'nani', nombre: 'De la perrita', muestra: 'camita_nani', ids: ['camita_nani', 'platito_nani'] },   // v3.77: sale cuando ya la adoptaron, con su nombre
   { id: 'especiales', nombre: 'Navidad', muestra: 'arbol_navidad', ids: ['arbol_navidad', 'regalos_navidad', 'nochebuena', 'corona_navidad', 'guirnalda_navidad'] },   // v3.33
 ];
@@ -782,6 +785,48 @@ const ALBUM = {
         cartas: ['Trompeta con confeti', 'La conga', 'Bocina con luces', 'Tocadiscos rojo', 'El silbato', 'Micrófono de oro'] },
       { id: 'desfile', nombre: 'El desfile', tono: '#8fd9cf', premio: { id: 'cofre_sencillo' }, est: '233445',
         cartas: ['Carroza pelícano', 'Guagua de flores', 'Con antifaz', 'Lluvia de confeti', 'Globo ballena', 'Fuegos sobre el faro'] },
+    ] },
+    { id: 'flo', nombre: 'Flores de la bahía', desde: '04-05', dias: 20, premio: { diamantes: 5, monedas: 800, id: 'cofre_dorado', mueble: 'carretilla_flores' }, temas: [
+      { id: 'jardin', nombre: 'El jardín de Mary', tono: '#f3a6c4', premio: { monedas: 40 }, est: '111223',
+        cartas: ['Cayena en tiesto', 'Orquídea en coco', 'Girasol en taza', 'Rosa de Bayahíbe', 'Buganvilla en arco', 'Regadera dorada'] },
+      { id: 'bichitos', nombre: 'Bichitos con alas', tono: '#9fdc9a', premio: { det: 'ramo' }, est: '112233',
+        cartas: ['Mariposa naranja', 'Mariquita con botas', 'Abejita y su miel', 'Libélula turquesa', 'Colibrí verde', 'Mariposa de vidrio'] },
+      { id: 'dulces', nombre: 'Dulces de Semana Santa', tono: '#f3b25a', premio: { monedas: 60 }, est: '112334',
+        cartas: ['Habichuelas con dulce', 'Pan de batata', 'Majarete', 'Arroz con leche', 'Torrijas con miel', 'Bandeja de dulces'] },
+      { id: 'sombreros', nombre: 'Sombreros de paseo', tono: '#f7cf62', premio: { monedas: 80 }, est: '122334',
+        cartas: ['Sombrero de paja', 'Pamela rosada', 'Gorrita con concha', 'Sombrero pescador', 'Diadema de flores', 'Corona dorada'] },
+      { id: 'pajaros', nombre: 'Cantan temprano', tono: '#8fd3e8', premio: { det: ['coco', 'pulsera'] }, est: '123344',
+        cartas: ['Cigüita amarilla', 'Cotorra glotona', 'Pelícano con pez', 'Nido con huevitos', 'Jaula con flores', 'Flamenco elegante'] },
+      { id: 'picnic', nombre: 'Picnic en la loma', tono: '#f09a8e', premio: { id: 'cofre_sencillo' }, est: '233445',
+        cartas: ['Canasta tejida', 'Mantel y sandía', 'Termo y tacitas', 'Cometa con lazos', 'Bici con flores', 'Árbol y columpio'] },
+    ] },
+    { id: 'ver', nombre: 'Verano en la bahía', desde: '07-05', dias: 20, premio: { diamantes: 5, monedas: 800, id: 'cofre_dorado', mueble: 'carrito_helados' }, temas: [
+      { id: 'helados', nombre: 'Helados de la esquina', tono: '#f7bcc9', premio: { monedas: 40 }, est: '111223',
+        cartas: ['Paleta de tamarindo', 'Cono de coco', 'Frío frío', 'Helado en piña', 'Sándwich de concha', 'Copa gigante'] },
+      { id: 'orilla', nombre: 'La orilla', tono: '#f7cf62', premio: { det: 'coco' }, est: '112233',
+        cartas: ['Baldecito y palita', 'Pelota de playa', 'Toalla y sandalias', 'Nevera con frutas', 'Sombrilla de rayas', 'Castillo de arena'] },
+      { id: 'fondo', nombre: 'Bajo el mar', tono: '#8fd3e8', premio: { monedas: 60 }, est: '112334',
+        cartas: ['Pez globo', 'Caballito de mar', 'Pulpo con lentes', 'Tortuga florida', 'Medusa brillante', 'Ballenita arcoíris'] },
+      { id: 'frutas', nombre: 'Frutas de aquí', tono: '#9fdc9a', premio: { monedas: 80 }, est: '122334',
+        cartas: ['Mango en cuadritos', 'Lechosa abierta', 'Guineítos', 'Limoncillos', 'Piña con lentes', 'Canasta y cotorra'] },
+      { id: 'botes', nombre: 'Todos a bordo', tono: '#8fd9cf', premio: { det: ['pulsera', 'libro'] }, est: '123344',
+        cartas: ['Botecito de remos', 'Velero de rayas', 'Bote banana', 'Kayak turquesa', 'Yola florida', 'Barco de fiesta'] },
+      { id: 'fogata', nombre: 'Noche de fogata', tono: '#9aa8ee', premio: { id: 'cofre_sencillo' }, est: '233445',
+        cartas: ['Malvaviscos', 'Linterna', 'Manta y almohadas', 'Luciérnagas', 'Casa de campaña', 'Fogata y estrellas'] },
+    ] },
+    { id: 'cos', nombre: 'La cosecha del café', desde: '10-05', dias: 20, premio: { diamantes: 5, monedas: 800, id: 'cofre_dorado', mueble: 'molino_cafe' }, temas: [
+      { id: 'grano', nombre: 'Del grano a la taza', tono: '#e0a06a', premio: { monedas: 40 }, est: '111223',
+        cartas: ['Cerezas de café', 'Canasto de granos', 'Saco de yute', 'Molinillo', 'Colador de tela', 'Greca dorada'] },
+      { id: 'finca', nombre: 'La finca de la loma', tono: '#9fdc9a', premio: { det: 'libro' }, est: '112233',
+        cartas: ['Casita de madera', 'Burrito cargado', 'Gallo en la cerca', 'Puente del río', 'Tractorcito rojo', 'Loma al amanecer'] },
+      { id: 'pan', nombre: 'Pan caliente', tono: '#f3b25a', premio: { monedas: 60 }, est: '112334',
+        cartas: ['Pan sobao', 'Quipe', 'Hojaldre', 'Bizcocho de maíz', 'Rosquitas', 'Horno de leña'] },
+      { id: 'abuela', nombre: 'Cosas de la abuela', tono: '#f3a6c4', premio: { monedas: 80 }, est: '122334',
+        cartas: ['Mecedora y tejido', 'Radio antigua', 'Plancha de hierro', 'Baúl con mantas', 'Máquina de coser', 'Cajita con bailarina'] },
+      { id: 'lluvia', nombre: 'Cuando llueve', tono: '#8fd3e8', premio: { det: ['ramo', 'coco'] }, est: '123344',
+        cartas: ['Botas en el charco', 'Paraguas coral', 'Capita turquesa', 'Barquito de papel', 'Ventana con gotas', 'Nube contenta'] },
+      { id: 'noche', nombre: 'Cuentos de noche', tono: '#9aa8ee', premio: { id: 'cofre_sencillo' }, est: '233445',
+        cartas: ['Vela en su plato', 'Libro de cuentos', 'Búho con lentes', 'Pijama de estrellas', 'Luna en hamaca', 'Dulces sueños'] },
     ] },
   ],
   // El álbum de antes (v3.46 a v3.84): premio de cada grupo y estrellas de cada cromo, solo para pagarle lo suyo a quien lo tenía (formato 18)

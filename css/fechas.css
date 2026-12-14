@@ -40,3 +40,27 @@
 .ev_madres .fsVida i:nth-child(2){left:52%;width:16%;animation-delay:-2s}.ev_madres .fsVida i:nth-child(3){left:26%;width:10%;animation-delay:-3.4s}
 @media (max-height:620px){#panel .ev_madres{--H:clamp(128px,calc(100dvh - 412px),176px)}}
 @media (prefers-reduced-motion:reduce){.fsVida i{animation:none!important}.ev_amor .fsVida,.ev_carnaval .fsVida{display:none}.ev_fecha .evCol,.ev_fecha .evCol .pic,.ev_fecha .evCol::before,.mT .pic{animation:none!important}}
+/* ---- El marco propio de los cinco eventos nuevos (v3.89, dibujos del dueño; kitE() en js/escena.js): tira alrededor (--fr), placa del premio grande (--pl), --a2 y --a3 = ancho de los adornos ---- */
+#panel .caja.kitV{border-image:none;background:none;--ma:21px}
+.kit_cava{--fr:var(--ui-es_kit_cava_franja);--pl:var(--ui-es_kit_cava_5);--a2:78px;--a3:80px;--ca:224px}.kit_arma{--fr:var(--ui-es_kit_arma_franja);--pl:var(--ui-es_kit_arma_5);--a2:64px;--a3:78px;--ca:232px}
+.kit_amor{--fr:var(--ui-es_kit_amor_franja);--pl:var(--ui-es_kit_amor_5);--a2:56px;--a3:80px;--ca:226px}.kit_carnaval{--fr:var(--ui-es_kit_carnaval_franja);--pl:var(--ui-es_kit_carnaval_5);--a2:74px;--a3:72px;--ca:206px}
+.kit_madres{--fr:var(--ui-es_kit_madres_franja);--pl:var(--ui-es_kit_madres_5);--a2:74px;--a3:64px;--ca:238px;--ma:26px}
+.kiMarco{position:absolute;z-index:-2;inset:-42px -23px -35px;container-type:size;border-radius:12px}
+.kiMarco i{position:absolute;left:0;height:var(--ma);width:100%;background:var(--fr) 0 0/auto 100% repeat-x}
+.kiMarco i:nth-child(1){inset:5px;width:auto;height:auto;border-radius:10px;background:linear-gradient(#fffaf0,#fdf0da);box-shadow:0 0 0 5px #fffaf0}
+.kiMarco i:nth-child(2),.kiMarco i:nth-child(3){top:100%;width:100cqh;transform-origin:0 0;transform:rotate(-90deg)}.kiMarco i:nth-child(3){left:100%;transform:scaleX(-1) rotate(-90deg)}
+.kiMarco i:nth-child(4){top:0}.kiMarco i:nth-child(5){bottom:0;transform:scaleY(-1)}
+.kiAd{position:absolute;z-index:-1;pointer-events:none}.kiAd .pz{position:static;width:100%;animation:kiBrisa 3.6s ease-in-out infinite alternate;transform-origin:50% 0}
+.kiAd.ar{left:-32px;top:-52px;width:var(--a2);z-index:4}.kiAd.ab{left:-32px;bottom:-44px;width:var(--a3)}.kiAd.ab .pz{transform-origin:50% 100%;animation-name:kiPie}
+.kiAd.der{left:auto;right:-32px;scale:-1 1}.kiAd.der .pz{animation-delay:-1.9s}
+@keyframes kiBrisa{from{transform:rotate(-2.6deg)}to{transform:rotate(3deg)}}@keyframes kiPie{from{transform:scale(1.015,.985)}to{transform:scale(.99,1.015)}}
+#panel .kitV>.cerrar{z-index:8}
+#panel .kitV .esT{width:var(--ca);margin-left:calc(var(--ca)/-2);top:-76px;font-weight:700;line-height:1}
+.kitV .evEsc{margin-top:32px}
+.kitV .evReloj{display:flex;align-items:center;gap:4px;padding:3px 11px 3px 4px;font-size:14px}#panel .kitV .evReloj .pic{width:27px;height:27px;margin:-5px 0;font-size:19px}#panel .kitV .evReloj .pic img{object-fit:contain}
+/* La placa del premio grande */
+.kitV .evRonda:last-child,.kitV .c6 .evPremio{min-width:76px;height:56px;margin:-6px 0;background:var(--pl) center/contain no-repeat;box-shadow:none}.kitV .c6 .evPremio{margin:0}
+.kitV .evRonda:last-child.hoy,.kitV .c6.lista .evPremio{animation:late .8s infinite alternate}
+.kit_madres .evRonda:last-child,.kit_carnaval .c6 .evPremio{background-size:auto 124%}
+@media (max-height:620px){.kitV .evEsc{margin-top:24px}.kitV :is(.cvPie,.arPie){bottom:17px}.kitV :is(.cvPie,.arPie) p{font-size:12px;line-height:1.05}#panel .caja.kitV{--ma:17px;--a2:54px;--a3:56px}#panel .kitV .esT{width:calc(var(--ca)*.8);margin-left:calc(var(--ca)*-.4);top:-62px}#panel .kitV .evReloj{font-size:12px}.kitV .evRonda:last-child,.kitV .c6 .evPremio{min-width:62px;height:46px}}
+@media (prefers-reduced-motion:reduce){.kiAd .pz{animation:none}}

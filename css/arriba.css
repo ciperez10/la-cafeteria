@@ -46,7 +46,7 @@
 /* Llena: la carita se ríe, el anillo brilla verde y sale un «!» rojo que late */
 #nivelBtn.alerta{filter:drop-shadow(0 0 5px #8cff6a) drop-shadow(0 2px 2px #0004)}
 #nivelBtn.alerta>b{background:#2f9e44}
-#nivelBtn .excl,.barraRes .excl{display:none;position:absolute;right:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--ui-globito) center/100% 100%;border:0;color:#fff;font:900 11px/16px inherit;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005}
+#nivelBtn .excl{display:none;position:absolute;right:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--ui-globito) center/100% 100%;border:0;color:#fff;font:900 11px/16px inherit;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005}
 #nivelBtn.alerta .excl{display:block;animation:excl .9s ease-in-out infinite}
 @keyframes excl{0%,100%{transform:scale(1)}50%{transform:scale(1.25) rotate(-8deg)}}
 .pic.rie svg{width:100%;height:100%;overflow:visible}
@@ -69,7 +69,7 @@
 #rondaNueva .cara{position:relative;width:120px;height:120px;margin-top:-10%;animation:rnCara 1.5s cubic-bezier(.2,.9,.3,1.3) both}
 #rondaNueva .cara .pic{width:100%;height:100%}
 #rondaNueva .tit{position:relative;margin-top:12px;color:#fff;font-size:26px;font-weight:700;-webkit-text-stroke:5px #b8620f;paint-order:stroke fill;text-shadow:0 3px 0 #7a3b06;animation:rnTit 1.5s ease-out both}
-#rondaNueva .ch,#panel .fiestaR .ch{position:absolute;color:#fff6a8;font-style:normal;text-shadow:0 0 8px #ffd84a;animation:titila 1.1s ease-in-out infinite}
+#rondaNueva .ch{position:absolute;color:#fff6a8;font-style:normal;text-shadow:0 0 8px #ffd84a;animation:titila 1.1s ease-in-out infinite}
 #rondaNueva .c1{left:30%;top:34%;font-size:22px}#rondaNueva .c2{right:28%;top:38%;font-size:16px;animation-delay:-.4s}#rondaNueva .c3{left:34%;top:56%;font-size:14px;animation-delay:-.7s}#rondaNueva .c4{right:32%;top:54%;font-size:20px;animation-delay:-.2s}
 @keyframes rnEntra{from{opacity:0}}
 @keyframes rnSol{0%{transform:scale(.1);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1.6);opacity:.35}}
@@ -94,7 +94,7 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 #eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) * .62)}
 #app:not(.cafe) #eventos{transform:translateX(calc(var(--corre, 0) * -1px))}
 #app.cafe #eventos{left:auto;right:2px;top:54px;bottom:auto;flex-direction:column;gap:8px;pointer-events:auto;--h:77.5px}
-.tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:432/540;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
+.tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:3/4;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
 #tarjSemana{background-image:var(--ui-tarjeta_metas)}
 #app.cafe #tarjSemana{display:none}  /* v3.60 (pedido del dueño): los retos de la semana solo se ven al unir */
 #tarjMini{background-image:var(--ui-tarjeta_tesoros)}
@@ -103,7 +103,8 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 #paqueteBtn{background-image:var(--ui-tarjeta_paquete)}
 #paqueteBtn .cuenta{background:var(--coral)}
 .tarjeta[hidden],#app:not(.cafe) #paqueteBtn{display:none}
-.tarjeta .tiempo{position:absolute;left:10.65%;width:78.7%;top:77.8%;height:13.5%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--h) * .136);font-weight:700;line-height:1;-webkit-text-stroke:2.5px #0006;paint-order:stroke fill;white-space:nowrap}
+/* v3.89: el reloj va en su papelito, sobre el filo de abajo, y no encima del dibujo */
+.tarjeta .tiempo{position:absolute;left:50%;bottom:calc(var(--h) * -.05);translate:-50% 0;height:calc(var(--h) * .2);padding:0 calc(var(--h) * .07);border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fffaf0;box-shadow:0 0 0 1.5px #d9a441;color:#5a2e17;font-size:calc(var(--h) * .14);font-weight:700;line-height:1;white-space:nowrap}
 .tarjeta .cuenta{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 .tarjeta .cuenta:empty{display:none}
 .tarjeta.alerta{animation:late .8s infinite alternate}

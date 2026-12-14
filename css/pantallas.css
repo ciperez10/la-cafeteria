@@ -13,7 +13,7 @@
   .redondo,#turboBtn{width:28px;height:28px;margin-top:3px}.redondo .ico{width:20px;height:20px;font-size:16px}#turboBtn{font-size:12px}
   .cliente .cara .emo{margin-bottom:0}
   #info{height:70px;padding:7px 12px 7px 14px}#tareasBtn{width:50px;font-size:24px}
-  #info .tit{font-size:14px}#info .txt span{font-size:11px;line-height:1.15}
+  #info .tit{font-size:14px}#info .txt span{font-size:11px;line-height:var(--ren)}
   #inventario{width:50px}
 }
 @media (prefers-reduced-motion:reduce){.cliente .solX{animation:none}}
@@ -22,4 +22,4 @@
 @media (prefers-reduced-motion:reduce){#cajaCafe .globo{animation:none}}
 @media (prefers-reduced-motion:reduce){.logro{animation:none;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){#pedidosCafe .listo .globo,.cliente.senalado .bandeja,.celda.senala{animation:none}}
-@media (prefers-reduced-motion:reduce){#panel.abre,#panel.abre>.caja,#premio.ver,#premio .caja,#premio .estrella,#premio .rayosNv,#premio .nvEtq,#premio h2,#premio .sub,#premio .nvAviso,#premio .nvTit,#premio .nvPremio,#premio .recoger{animation:none}#premio .confetiNv{display:none}}
+@media (prefers-reduced-motion:reduce){#panel.abre,#panel.abre>.caja,#premio.ver,#premio .estrella,#premio .rayosNv,#premio .esT,#premio .sub,#premio .nvAviso,#premio .nvTelon,#premio .nvCanon,#premio .nvPremio,#premio .recoger{animation:none!important}#premio .nvTiro{display:none}}

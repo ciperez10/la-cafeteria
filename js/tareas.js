@@ -24,17 +24,16 @@ function htmlTareas(t, camino) {
   if (!t) cuerpo = `<div class="nota">¡Hiciste todas las tareas! ${iconoT('confeti')}<br>Sigue construyendo tu cafetería a tu gusto.</div>`;
   else {
     const cl = t.quien === encargado() ? JUGADORA : CLIENTES.find(c => c.id === t.quien), p = progresoTarea(t), abre = (t.abre || []).map(id => MUEBLES[id].nombre).join(', ');
-    cuerpo = `<div class="pide"><div class="retrato">${picViva(cl.id, cl.emo)}</div><div class="globo">${t.dice}</div></div>
+    cuerpo = `<div class="pide"><div class="retrato">${picViva(cl.id, cl.emo)}</div><div class="globo">${t.dice}${pz('misiones_6', 'clip')}</div></div>
       <div class="lleva">${p.partes.map(([n, hay, falta]) => `<div class="${hay >= falta ? 'ok' : ''}"><i class="caja">${hay >= falta ? icono('tarea_lista') : ''}</i><span>${n}</span><b>${hay}/${falta}</b></div>`).join('')}</div>
-      <div class="hiPremio"><small>Premio</small>${premiosTarea(t)}</div>
+      <div class="hiPremio">${pz('misiones_8')}<small>Premio</small>${premiosTarea(t)}</div>
       ${abre ? `<div class="abreT">${icono('abierto')}<span>Se abre en Muebles: <b>${abre}</b></span></div>` : ''}
       ${p.lista ? '<button class="hacer">¡Listo! Cobrar</button>' : `<button class="hacer construir">${t.cuesta ? iconoT('martillo') + ' Construir' : 'Ir a la cafetería'}</button>
         ${t.cuesta ? monedasTarea(t.cuesta) : ''}`}`;
   }
   const barra = Array.from({ length: TAREAS_POR_DIA }, (_, k) => `<i class="${k < S.diaProg ? 'lleno' : ''}"></i>`).join('');
-  return `<div class="caja tareasV"><button class="cerrar" title="Cerrar">✕</button>
-    <h2>${camino ? 'Misiones' : 'Tareas'}</h2>${camino || `<div class="sub">${t ? `Construye tu cafetería · ${S.tarea} de ${TAREAS.length}` : '¡Cafetería completa!'}</div>`}${cuerpo}
-    <div class="dia"><div class="cal">Día<b>${S.dia}</b></div><div class="barraDia">${barra}</div><div class="premioDia">${pic('cofre_dorado', '🧰')}</div></div></div>`;
+  return `${camino || `<div class="sub">${t ? `Construye tu cafetería · ${S.tarea} de ${TAREAS.length}` : '¡Cafetería completa!'}</div>`}${cuerpo}
+    <div class="dia"><div class="cal">Día<b>${S.dia}</b></div><div class="barraDia">${barra}</div><div class="premioDia">${pic('cofre_dorado', '🧰')}</div></div>`;
 }
 // v3.43: las monedas que tienes y las que cuesta la tarea, en una barrita que se llena (se ve de un vistazo cuánto falta)
 const monedasTarea = c => `<div class="monTarea${S.monedas >= c ? ' llena' : ''}"><i style="width:${Math.min(100, Math.round(S.monedas / c * 100))}%"></i>${monedaT()}<b>${Math.min(S.monedas, c)}/${c}</b></div>`;

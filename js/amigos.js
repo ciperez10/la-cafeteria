@@ -42,19 +42,19 @@ function sumaAmistad(id, n) {
 // ---------- La ventana: todos ----------
 function abrirAmigos() {
   const A = amigosS(); if (!A.visto) { A.visto = 1; guardar(); }
-  $('panel').innerHTML = `<div class="caja grandeV amigosV"><button class="cerrar" title="Cerrar">✕</button><h2 class="amLetrero">${pic('amigo_letrero', '')}<span>La gente<br>de la bahía</span></h2>
-    <div class="amLista">${gentePueblo().map((id, k) => { const n = nivelAmigo(id), hay = listosAmigo(id).length;
+  // v3.89 (dibujos del dueño, css/amigos.css): la calle al atardecer; las tarjetas en la pared y los regalos en el banco
+  abrirLugar('amigos', 'amigosV', ['amigo_letrero', 'La gente<br>de la bahía'], `<div class="amLista">${gentePueblo().map((id, k) => { const n = nivelAmigo(id), hay = listosAmigo(id).length;
       return `<button class="amTarj${hay ? ' hay' : ''}" data-amigo="${id}" style="--k:${k};--c:${HISTORIA.colores[papel(id)]}"><span class="amCara">${fotoAmigo(id)}</span><span class="amDe"><b>${nombreH(id)}</b><span class="amSu">${corazonA(n)}<span class="barraR"><i style="width:${avanceAmigo(id).por}%"></i></span></span></span></button>`; }).join('')}</div>
-    <div class="amMios">${DETALLES.map(d => `<span>${picDetalle(d)}<b>${A.r[d] || 0}</b></span>`).join('')}<button class="amLibro" data-ammom title="Momentos">${pic('amigo_libro', '📖')}<b>${momentosVistos().length}/${gentePueblo().length * 2}</b></button></div></div>`;
-  $('panel').classList.add('ver'); pintarAmigosBtn();
+    <div class="amMios">${DETALLES.map(d => `<span>${picDetalle(d)}<b>${A.r[d] || 0}</b></span>`).join('')}<button class="amLibro" data-ammom title="Momentos">${pic('amigo_libro', '📖')}<b>${momentosVistos().length}/${gentePueblo().length * 2}</b></button></div>`, CALLE_A);
+  pintarAmigosBtn();
 }
+const CALLE_A = '<i class="amFarol"></i><i class="amFarol dos"></i>';
 // El librito: todos los momentos en sus marcos; los que ya abrió se ven otra vez
 const momentosVistos = () => gentePueblo().flatMap(id => Object.keys(AMISTAD.momentos).filter(nv => amigoDe(id).cob.includes(+nv)).map(nv => [id, +nv]));
 function abrirMomentos() {
-  $('panel').innerHTML = `<div class="caja grandeV momentosV"><button class="cerrar" title="Cerrar">✕</button><h2>Momentos</h2><button class="amVolver" data-amvolver title="Todos">‹</button>
+  abrirLugar('amigos', 'momentosV', ['amigo_letrero', 'Momentos'], `<button class="amVolver" data-amvolver title="Todos">‹</button>
     <div class="amGaleria">${gentePueblo().flatMap(id => Object.entries(AMISTAD.momentos).map(([nv, m]) => { const M = AMISTAD.gente[id].momentos[m], ya = amigoDe(id).cob.includes(+nv);
-      return `<button class="amMom${ya ? ' ya' : ''}" data-ammomento="${id}|${nv}" style="--c:${HISTORIA.colores[papel(id)]}">${marcoFoto(pic(M.dib, '') , ya)}<small>${nombreH(id)}</small></button>`; })).join('')}</div></div>`;
-  $('panel').classList.add('ver');
+      return `<button class="amMom${ya ? ' ya' : ''}" data-ammomento="${id}|${nv}" style="--c:${HISTORIA.colores[papel(id)]}">${marcoFoto(pic(M.dib, '') , ya)}<small>${nombreH(id)}</small></button>`; })).join('')}</div>`, CALLE_A);
 }
 // Cuánto lleva del nivel de ahora al que sigue: { n, hay, pide, por }
 function avanceAmigo(id) {

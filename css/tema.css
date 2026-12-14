@@ -23,6 +23,8 @@
   --g-caja:linear-gradient(var(--caja1),var(--caja2));
   /* Letras: tres tamaños (título de ventana, texto, letra chica) */
   --t-titulo:22px;--t-texto:15px;--t-chico:12px;
+  /* Qué tan juntos van los renglones (v3.89, el dueño: «no me gusta texto con tanto ancho entre las dos filas»): título, texto y lo que se lee largo (cuento y guía). No escribas otro número en un css */
+  --renT:.94;--ren:1.03;--renL:1.12;
   /* Piezas dibujadas: --ui-<nombre del dibujo>. Un evento las cambia solas si trae ese dibujo */
 
   --ui-copete_marco:none;--ui-base_marco:none;--ui-esquina:none;--ui-esquina_d:none;   /* solo las trae el kit de un evento (v3.56) */
@@ -34,7 +36,6 @@
 
   --ui-barra_info:url(../imagenes/barra_info.webp);
   --ui-barra_relleno:url(../imagenes/barra_relleno.webp);
-  --ui-barra_relleno_verde:url(../imagenes/barra_relleno_verde.webp);
   --ui-barra_riel:url(../imagenes/barra_riel.webp);
 
   --ui-bolita:url(../imagenes/bolita.webp);
@@ -145,7 +146,6 @@
   --ui-feria_nani_salta:url(../imagenes/feria_nani_salta.webp);
   --ui-feria_nube_1:url(../imagenes/feria_nube_1.webp);
   --ui-feria_nube_2:url(../imagenes/feria_nube_2.webp);
-  --ui-feria_nube_3:url(../imagenes/feria_nube_3.webp);
   --ui-feria_nube_4:url(../imagenes/feria_nube_4.webp);
   --ui-feria_ojos:url(../imagenes/feria_ojos.webp);
   --ui-feria_paisaje:url(../imagenes/feria_paisaje.webp);
@@ -225,9 +225,9 @@
 
   --ui-pestana_volver:url(../imagenes/pestana_volver.webp);
 
-  --ui-portada:url(../imagenes/portada.webp);
+  --ui-portada_fondo:url(../imagenes/portada_fondo.webp);
 
-  --ui-portada_ipad:url(../imagenes/portada_ipad.webp);
+  --ui-portada_fondo_ipad:url(../imagenes/portada_fondo_ipad.webp);
 
   --ui-rayo_generador:url(../imagenes/rayo_generador.webp);
 
@@ -246,19 +246,37 @@
 
   --ui-toldo:url(../imagenes/toldo.webp);
 
-  --ui-ventana_aviso:url(../imagenes/ventana_aviso.webp);
 
   --ui-ventana_casilla:url(../imagenes/ventana_casilla.webp);
 
   --ui-ventana_cinta:url(../imagenes/ventana_cinta.webp);
 
-  --ui-ventana_estrella:url(../imagenes/ventana_estrella.webp);
 
   --ui-ventana_marco:url(../imagenes/ventana_marco.webp);
-  --ui-ventana_marco_coral:url(../imagenes/ventana_marco_coral.webp);
   --ui-ventana_marco_morado:url(../imagenes/ventana_marco_morado.webp);
   --ui-amigo_tarjeta:url(../imagenes/amigo_tarjeta.webp);
   --ui-carta_marco:url(../imagenes/carta_marco.webp);
+  --ui-es_casa_3:url(../imagenes/es_casa_3.webp);
+  --ui-es_casa_5:url(../imagenes/es_casa_5.webp);
+  --ui-es_energia_4:url(../imagenes/es_energia_4.webp);
+  --ui-es_pase_2:url(../imagenes/es_pase_2.webp);
+  --ui-es_pase_3:url(../imagenes/es_pase_3.webp);
+  --ui-es_pase_9:url(../imagenes/es_pase_9.webp);
+  --ui-es_kit_cava_franja:url(../imagenes/es_kit_cava_franja.webp);
+  --ui-es_kit_cava_5:url(../imagenes/es_kit_cava_5.webp);
+  --ui-es_kit_arma_franja:url(../imagenes/es_kit_arma_franja.webp);
+  --ui-es_kit_arma_5:url(../imagenes/es_kit_arma_5.webp);
+  --ui-es_kit_amor_franja:url(../imagenes/es_kit_amor_franja.webp);
+  --ui-es_kit_amor_5:url(../imagenes/es_kit_amor_5.webp);
+  --ui-es_kit_carnaval_franja:url(../imagenes/es_kit_carnaval_franja.webp);
+  --ui-es_kit_carnaval_5:url(../imagenes/es_kit_carnaval_5.webp);
+  --ui-es_kit_madres_franja:url(../imagenes/es_kit_madres_franja.webp);
+  --ui-es_kit_madres_5:url(../imagenes/es_kit_madres_5.webp);
+  --ui-es_energia_6:url(../imagenes/es_energia_6.webp);
+  --ui-es_concurso_6:url(../imagenes/es_concurso_6.webp);
+  --ui-es_concurso_7:url(../imagenes/es_concurso_7.webp);
+  --ui-es_concurso_8:url(../imagenes/es_concurso_8.webp);
+  --ui-es_cumple_9:url(../imagenes/es_cumple_9.webp);
   --ui-cava_hoyo:url(../imagenes/cava_hoyo.webp);
   --ui-cava_arena:url(../imagenes/cava_arena.webp);
   --ui-cava_huella:url(../imagenes/cava_huella.webp);
