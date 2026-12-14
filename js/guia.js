@@ -2,7 +2,7 @@
 // ---------- Guía de la primera vez (v3.67) ----------
 // Majo, la dueña (o Christian, si juegas con ella), enseña jugando: un paso a la vez, con lo que hay que tocar iluminado y una manita que lo hace primero.
 // S.tuto = por qué paso va (-1 = terminada, o una partida de antes). S.consejos = los que ya vio: solo lo tienen las partidas que empezaron con la guía
-// v3.94: las clases de construir (js/clases.js) usan la misma Majo, la misma luz y la misma manita; van antes que los consejos
+// v3.96: las clases de construir (js/clases.js) usan la misma Majo, la misma luz y la misma manita; van antes que los consejos
 let consejo = null, luzDe = '', corrido = ''; const conCalma = {};   // conCalma: consejos que cerró tocándolos, hasta cuándo esperan
 $('manoG').innerHTML = MANO_SVG;
 const pasoGuia = () => S.tuto >= 0 ? GUIA[S.tuto] : pasoL || consejo;
@@ -110,7 +110,7 @@ $('guia').addEventListener('click', e => {
   if (e.target.closest('.gSaltar')) { S.tuto = GUIA.length - 1; delete S.consejos; return sigueGuia(GUIA[S.tuto]); }   // ya sabe: el regalo de monedas igual, y sin consejos
   if (g.leccion) return tocaLeccion(e, g);
   if (e.target.closest('.ok') || g.ok && S.tuto < 0) sigueGuia(g);
-  else if (S.tuto < 0) { conCalma[g.id] = Date.now() + CONSEJO_VUELVE; consejo = null; dibujarGuia(); }   // v3.94: tocarlo lo esconde un rato; antes se perdía para siempre sin haberlo hecho
+  else if (S.tuto < 0) { conCalma[g.id] = Date.now() + CONSEJO_VUELVE; consejo = null; dibujarGuia(); }   // v3.96: tocarlo lo esconde un rato; antes se perdía para siempre sin haberlo hecho
 });
 
 // ---------- ¡Ya casi! (v3.67) ----------

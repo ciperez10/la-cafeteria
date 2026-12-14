@@ -747,7 +747,7 @@ def p_guia(b, url):
         pg.mouse.move(a['x'], a['y']); pg.mouse.down(); pg.mouse.move(d['x'], d['y'], steps=8); pg.mouse.up()
         assert en() == 2, en()
         toca(); pg.wait_for_timeout(200); assert en() == 3, en()
-        pg.wait_for_timeout(400); pg.click('#guia .ok'); assert en() == 4, en()   # v3.94: para qué son las monedas y las estrellas
+        pg.wait_for_timeout(400); pg.click('#guia .ok'); assert en() == 4, en()   # v3.96: para qué son las monedas y las estrellas
         for _ in range(4): toca()
         assert en() == 5 and pg.evaluate('S.energia') == 96, en()
         # Majo no tapa lo que señala
@@ -755,7 +755,7 @@ def p_guia(b, url):
         pg.evaluate('() => { window.regaloDia = revisarRacha; revisarRacha = () => {}; }')   # el regalo del día llega a los 9 s: aquí se guarda para el final, que no caiga en medio
         m = pg.evaluate('S.monedas'); pg.click('#guia .ok'); pg.wait_for_timeout(400)
         assert pg.evaluate('[S.tuto, S.monedas]') == [-1, m + 80] and not pg.evaluate("document.body.classList.contains('conGuia')")
-        # la clase (v3.94): la libreta, el mostrador, la caja y cobrar; después los consejos, hasta volver al tablero
+        # la clase (v3.96): la libreta, el mostrador, la caja y cobrar; después los consejos, hasta volver al tablero
         ya = lambda paso: pg.wait_for_function("p => S.tuto < 0 && (pasoL ? pasoL.id.split(':')[1] : consejo && consejo.id) === p", arg=paso, timeout=9000)
         ya('libreta'); toca(); pg.wait_for_timeout(500); pg.click('#panel .hacer')
         ya('carta'); toca(); ya('arrastra'); pg.wait_for_timeout(700)
@@ -785,7 +785,7 @@ def p_guia(b, url):
 
 
 def p_clases(b, url):
-    """Las clases de construir (v3.94): un robot que solo hace lo que señala Majo arma la cafetería. Salen cuando la tarea pide algo que nunca ha hecho (no a quien ya lo hizo),
+    """Las clases de construir (v3.96): un robot que solo hace lo que señala Majo arma la cafetería. Salen cuando la tarea pide algo que nunca ha hecho (no a quien ya lo hizo),
     «Ahora no» las esconde y a la tercera ya no salen solas, y el botón «?» enseña lo que ella escoja. Con toques de verdad."""
     PON = """([tarea, mon, mas]) => { guardar = () => {}; S.tuto = -1; S.consejos = CONSEJOS.map(x => x.id); S.clases = undefined; leccion = null; leccionNo = false; S.tarea = tarea; S.monedas = mon; S.nivel = 5; S.xp = 0; const E = obraNueva(); E.intro = 1;
         E.cosas = [['mostrador', 11, 19], ['caja', 11, 19], ['cafetera', 12, 19]].map(([id, u, v], k) => ({ n: k + 1, id, u, v, g: 0, e: 0, p: MUEBLES[id].precio })); E.sig = 9; mas && eval('(' + mas + ')')(E); S.obra = E; vivo().camino = 3; sumarXP = () => {}; letreroLogro = () => {}; $('app').classList.add('cafe'); dibujarCafe(); OBRA.centrar(); }"""

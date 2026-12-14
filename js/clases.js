@@ -1,4 +1,4 @@
-// La Cafetería · las clases de construir (v3.94, pedido del dueño: «enseñar a construir, mover muebles, ponerlos, cómo comprar, las luces… a todos, a no ser que ya hayan construido»).
+// La Cafetería · las clases de construir (v3.96, pedido del dueño: «enseñar a construir, mover muebles, ponerlos, cómo comprar, las luces… a todos, a no ser que ya hayan construido»).
 // No son una lista fija: cada cuarto de segundo se mira cómo está todo y de ahí sale el paso que sigue. Así nunca se traban: si ella se adelanta, se devuelve o toca otra cosa,
 // Majo le dice lo que toca desde donde está. La dibuja js/guia.js (Majo, la luz y la manita). Textos y cuándo salen: CLASES en config.js. Prueba p_clases.
 // leccion = la de ahora: { tema, k: la tarea que la pidió (null = la pidió ella con «?» o hay que cerrar las paredes), t: esa tarea, antes: cómo estaba todo, libre }

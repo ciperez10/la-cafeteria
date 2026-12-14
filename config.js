@@ -1101,7 +1101,7 @@ const CONSEJOS = [
   { id: 'energia', txt: 'Te queda poca <b>energía</b>. Vuelve sola; mientras, pasa a ver tu cafetería.', senala: 'energia', ok: '¡Entendido!' },
   { id: 'encanto', txt: 'Cada cosa linda suma <b>encanto</b> ✨, y con más encanto te pagan más. Mira el numerito de cada tarjeta.', senala: 'encanto', ok: '¡Entendido!' },
 ];
-// ---------- Clases (v3.94, js/clases.js): cómo se construye, paso a paso ----------
+// ---------- Clases (v3.96, js/clases.js): cómo se construye, paso a paso ----------
 // Salen solas la primera vez que una tarea pide algo que la jugadora nunca ha hecho, y con el botón «?» mientras se construye.
 //   no        a las cuántas veces de «Ahora no» dejan de salir solas
 //   abierta   hasta qué tarea se ofrece cerrar las paredes si no hay ningún cuarto cerrado

@@ -23,7 +23,7 @@
 body.conGuia #eventos{visibility:hidden}
 body.conGuia #filaClientes{--anchoEv:6px!important}   /* el primer minuto, solo lo que se está aprendiendo */
 @media (max-height:640px){#guia{bottom:calc(74px + env(safe-area-inset-bottom))}#guia .gMajo{width:92px;height:116px}#guia .gGlobo{font-size:14.5px;padding:9px 12px 9px 18px}}
-/* Construyendo (v3.94, js/clases.js): Majo más chica, encima del panel de abajo (o arriba, debajo de los botones, si ahí está lo que se toca). No atrapa los toques del mapa:
+/* Construyendo (v3.96, js/clases.js): Majo más chica, encima del panel de abajo (o arriba, debajo de los botones, si ahí está lo que se toca). No atrapa los toques del mapa:
    solo sus botones; y mientras el dedo mueve algo, casi no se ve */
 #guia button{pointer-events:auto}
 #guia{transition:opacity .15s}

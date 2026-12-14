@@ -1758,7 +1758,7 @@ const OBRA = (() => {
   const deCalle = w => { const [p, q] = ladosPared(w); return w.endsWith('a') && interior.has(p.join()) && !interior.has(q.join()); };   // da a la calle
   function sacarAbre(a) {   // una nueva sale en la pared más cercana al medio de la pantalla donde se pueda poner (si no hay, la más cercana)
     const cx = ancho / 2, cy = (alto - $('obraAbajo').offsetHeight) / 2; let mejor = null, md = Infinity;
-    const b = esPuerta(a) && banoAMano(), suyas = b && !b.partes[1][2] && b.paraPuerta.length ? b.paraPuerta : esPuerta(a) && !puertaC && interior.size ? Object.keys(E.paredes).filter(deCalle) : [];   // v3.94: si a la cafetería no se puede entrar, en la pared de la calle   // v3.70: si hay un baño sin puerta, sale en su pared
+    const b = esPuerta(a) && banoAMano(), suyas = b && !b.partes[1][2] && b.paraPuerta.length ? b.paraPuerta : esPuerta(a) && !puertaC && interior.size ? Object.keys(E.paredes).filter(deCalle) : [];   // v3.96: si a la cafetería no se puede entrar, en la pared de la calle   // v3.70: si hay un baño sin puerta, sale en su pared
     for (const clave of Object.keys(E.paredes)) {
       const [x, y] = aPantalla(...centroPared(clave), 1), d = Math.hypot(x - cx, y - cy) + (porQueNoAbre({ a, clave, de: null }) ? 1e6 : 0) - (suyas.includes(clave) ? 1e5 : 0);
       if (d < md) { md = d; mejor = clave; }
@@ -2116,7 +2116,7 @@ const OBRA = (() => {
   }
   const deMesa = id => MUEBLES[id].asiento && MUEBLES[id].giros === 4 && MUEBLES[id].tam.join() === '1,1';   // una silla: cuenta si mira a una mesa
   const pisaPuerta = (u, v) => puertaC && Math.hypot(u + .5 - puertaC[0], v + .5 - puertaC[1]) < 1.6 ? 6 : 0;
-  function sitioSilla(f) {   // v3.94: la silla nueva sale al lado de la mesa que menos sillas tiene (la más cerca) y mirándola
+  function sitioSilla(f) {   // v3.96: la silla nueva sale al lado de la mesa que menos sillas tiene (la más cerca) y mirándola
     let mejor = null, md = Infinity;
     for (const m of E.cosas) if (MUEBLES[m.id].mesa) for (const [a, b] of celdas(m.id, m.u, m.v, m.g)) FRENTE.forEach(([du, dv], g) => {
       const u = a - du, v = b - dv; if (paredEntre(u, v, a, b) || cabe(f.id, u, v, g, f.n)) return;
@@ -2128,8 +2128,8 @@ const OBRA = (() => {
   function buscarSitio(f) {   // el mueble nuevo sale en el sitio libre más cercano, mejor adentro (sobre piso) que afuera
     let mejor = deMesa(f.id) ? sitioSilla(f) : null, md = Infinity;
     if (mejor) { [f.u, f.v, f.g] = mejor; return pedir(); }
-    const x = MUEBLES[f.id], suelto = !x.pared && !x.techo && !x.encima && !x.piso;   // v3.94: lo que va en el piso sale donde se vea (antes, detrás del mostrador) y sin tapar la puerta
-    const suCuarto = /^(inodoro|lavamanos)$/.test(f.id) ? banoAMano().cs : [];   // v3.94: si ya hay un cuartico para el baño, adentro
+    const x = MUEBLES[f.id], suelto = !x.pared && !x.techo && !x.encima && !x.piso;   // v3.96: lo que va en el piso sale donde se vea (antes, detrás del mostrador) y sin tapar la puerta
+    const suCuarto = /^(inodoro|lavamanos)$/.test(f.id) ? banoAMano().cs : [];   // v3.96: si ya hay un cuartico para el baño, adentro
     for (const g of MUEBLES[f.id].pared ? [0, 1] : [f.g]) for (let du = -8; du <= 8; du++) for (let dv = -8; dv <= 8; dv++) {
       const u = f.u + du, v = f.v + dv;
       if (cabe(f.id, u, v, g, f.n)) continue;
@@ -2307,7 +2307,7 @@ const OBRA = (() => {
     const k = porN[n], t = tonoMundo(); if (!k || !t || t.noche < .6) return false;
     const q = cuartos.get(k.u + ',' + k.v), l = fuentesDeLuz(); return q != null ? !l.some(f => f.cuarto === q) : !l.some(f => f.cuarto == null && Math.hypot(f.u - k.u - .5, f.v - k.v - .5) < f.R * 1.15);
   }
-  // ---------- Para las clases de construir (v3.94, js/clases.js) ----------
+  // ---------- Para las clases de construir (v3.96, js/clases.js) ----------
   // La primera luz se estrena de noche: anochece en un momento y después vuelve la hora de verdad
   let deDia = null, cuadroNoche = 0;
   function verNoche(si) {
