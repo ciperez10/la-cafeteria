@@ -2940,11 +2940,11 @@ def p_revision(b, url):
     r = pg.evaluate("""() => { OBRA.entrar('muebles'); OBRA.colocar('platito'); OBRA.salir(); const suelto = OBRA.prueba.mano();
         $('bDeshacer').disabled = false; return { suelto, caja: S.obra.cajaT }; }""")
     assert r['suelto'] is None, r
-    # Después de arrastrar el mapa se pinta otra vez unas 20 veces por segundo (antes, 60: cada cuadro dejaba su propio reloj)
+    # Después de arrastrar el mapa se pinta otra vez unas 20 veces por segundo, 30 si alguien camina o pasa la guagua (antes, 60: cada cuadro dejaba su propio reloj)
     pg.evaluate("() => { window.cuadros = 0; const f = requestAnimationFrame; window.requestAnimationFrame = g => { cuadros++; return f(g); }; for (let k = 0; k < 40; k++) setTimeout(() => OBRA.pedir(), k * 16); }")
     pg.wait_for_timeout(1500)
     r = pg.evaluate("async () => { const a = cuadros; await new Promise(r => setTimeout(r, 2000)); return (cuadros - a) / 2; }")
-    assert r < 30, f'{r} cuadros por segundo con la cafetería quieta'
+    assert r < 42, f'{r} cuadros por segundo con la cafetería quieta'
     # La llamita de la perrita no cierra su ventana
     r = pg.evaluate("() => { abrirPerro(); $('panel').querySelector('.rachaC').click(); return $('panel').classList.contains('ver'); }")
     assert r, 'la llamita cerró la ventana de la perrita'
@@ -3085,7 +3085,7 @@ def p_calle_y_mar(b, url):
     pg.evaluate("() => { OBRA.prueba.hora(12); climaFijo = { llueve: 0, charcos: 0, arco: 0 }; return cambiarModo(); }"); pg.wait_for_timeout(1500)
     pg.evaluate("() => { proximaRueda = Date.now() + 8e5; rodando.length = 0; const r = ponerEnCalle('motor', -1, Date.now()); r.u = r.para + 4; }"); pg.wait_for_function("() => rodando[0] && rodando[0].parado", timeout=15000)
     pg.wait_for_selector("#pedidosCafe [data-k='rueda:motor']", timeout=5000); pg.wait_for_function("() => rodando[0] && rodando[0].hizo", timeout=9000); pg.screenshot(path=str(CAPTURAS / 'pasola.png')); pg.wait_for_function("() => !rodando.length", timeout=40000)
-    pg.evaluate("() => { paseo.length = 0; const r = ponerEnCalle('guagua', -1, Date.now()); r.u = r.para + 4; }"); pg.wait_for_function("() => rodando[0] && rodando[0].hizo", timeout=15000); assert pg.evaluate("paseo.some(p => p.ruta[0][1] > 24.9)")
+    pg.evaluate("() => { paseo.length = 0; proximoPaseo = Date.now() + 8e5; const r = ponerEnCalle('guagua', -1, Date.now()); r.u = r.para + 4; }"); pg.wait_for_function("() => rodando[0] && rodando[0].hizo", timeout=15000); assert pg.evaluate("paseo.some(p => p.ruta[0][1] > 24.9) || ELENCO.map(idPaseo).every(id => id === idPaseo(encargado()) || andando.has(id) || quienHora() === id)")   # si todos están ocupados, no baja nadie
     # Al poner un mueble cae y levanta polvo; al construir la calle se queda quieta
     pg.evaluate("() => { S.monedas = 5000; S.tarea = 25; OBRA.abrirCat('mesas'); document.querySelector('#obraPanel [data-mu=mesa_cuadrada]').click(); }"); pg.wait_for_timeout(500); assert pg.evaluate("!rodando.length")
     pg.click('#anillo [data-a="poner"]'); pg.wait_for_function("() => polvos.length > 0", timeout=3000); pg.wait_for_function("() => !polvos.length", timeout=5000); assert not errores, errores[:3]; c.close()
