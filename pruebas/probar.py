@@ -3168,17 +3168,25 @@ PRUEBAS = [
 ]
 
 if __name__ == '__main__':
+    # Sin nada, todas · `p_bano p_caja`: solo esas (para revisar rápido lo que se tocó) · `--parte 3/10`: una de cada 10 (así las reparte GitHub)
+    args = sys.argv[1:]
+    if args[:1] == ['--parte']:
+        k, n = map(int, args[1].split('/')); PRUEBAS = PRUEBAS[k - 1::n]
+    elif args:
+        falta = set(args) - {f.__name__ for _, f in PRUEBAS}; assert not falta, f'no existe: {falta}'
+        PRUEBAS = [x for x in PRUEBAS if x[1].__name__ in args]
     srv, url = servir()
     fallas = 0
     with sync_playwright() as p:
         b = p.chromium.launch()
         for nombre, f in PRUEBAS:
+            t = time.time()
             try:
                 f(b, url)
-                print('OK    ', nombre)
+                print('OK    ', nombre, f'({time.time() - t:.0f} s)', flush=True)
             except Exception as e:
                 fallas += 1
-                print('FALLA ', nombre, '->', e if isinstance(e, AssertionError) else traceback.format_exc(limit=2))
+                print('FALLA ', nombre, '->', e if isinstance(e, AssertionError) else traceback.format_exc(limit=2), flush=True)
         b.close()
     srv.shutdown()
     print(f'\n{len(PRUEBAS) - fallas} de {len(PRUEBAS)} pruebas bien')

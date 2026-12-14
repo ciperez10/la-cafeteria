@@ -470,8 +470,9 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 - Clientes (v2.52): ¡Servir! va en el centro y las fichas de premio a la derecha, asomando sobre el cliente de al lado, para que se vea la cara.
 
 ## Cómo probar
-- **Pruebas automáticas:** `python pruebas/probar.py` (la primera vez: `python -m pip install playwright` y `python -m playwright install chromium`). Abre el juego, juega 500 jugadas al azar y revisa pedidos, guardado, partida vieja, tarjetas y bandejas en teléfono y iPad. Las capturas quedan en `pruebas/capturas/`.
+- **Pruebas automáticas:** `python pruebas/probar.py` son todas (unos 25 minutos en fila); `python pruebas/probar.py p_bano p_caja`, solo las de lo que tocaste (la primera vez: `python -m pip install playwright` y `python -m playwright install chromium`). Abre el juego, juega 500 jugadas al azar y revisa pedidos, guardado, partida vieja, tarjetas y bandejas en teléfono y iPad. Las capturas quedan en `pruebas/capturas/`.
   - `p_revision` (v3.61) junta los errores que salieron en la revisión a fondo: si arreglas uno que no tiene prueba propia, súmalo ahí.
+  - **Para publicar rápido** (el dueño: «eso tiene que ser rápido»): corre en la PC solo las de lo que cambiaste y `p_nombres`; GitHub las corre todas repartidas en 10 máquinas (`--parte k/10`, unos minutos).
   - GitHub las corre solo en cada pull request y en cada cambio de `main` (`.github/workflows/pruebas.yml`); si fallan, sale en rojo. Si agregas algo nuevo al juego, agrega su prueba en `pruebas/probar.py`.
 1. Para verlo a mano: sirve la carpeta con `python3 -m http.server 8766` y abre `http://localhost:8766/`.
 2. Revisa la sintaxis antes de publicar: `for f in config.js sw.js js/*.js; do node --check $f; done` (en bash).
