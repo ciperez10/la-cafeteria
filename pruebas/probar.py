@@ -2596,7 +2596,7 @@ def p_retos(b, url):
       rankingNube = { filas: [{ id: 'A', nom: 'Ana', foto: 0, nv: 3, sem, pts: 500 }, { id: S.perfil.id, nom: 'Vieja', foto: 0, nv: 5, sem, pts: 900 }, { id: 'B', nom: 'Bea', foto: 1, nv: 40, sem: sem - 1, pts: 9999 }] };
       S.nivel = 12; for (let k = 0; k < 12; k++) sumarPuntos('cl'); sumarPuntos('ev'); S.obra.cosas.push({ n: 999991 }, { n: 999992 }); const con2 = puntosSemana().t; S.obra.cosas.splice(-2); const sin2 = puntosSemana().t;
       const sin = tablaConcurso(); nube = { token: 'x' }; const con = tablaConcurso(); nube = null; abrirConcurso(); pintarRetos();
-      const v = [cero, con2, sin2, sin.filas.map(f => f.pts), sin.lugar, con.filas.length, con.lugar, document.querySelectorAll('#panel .cFila').length, [...document.querySelectorAll('#panel .cFila')].map(x => x.querySelector('.cEst').textContent).join(), $('concursoBtnT').textContent, $('panel').scrollHeight <= $('panel').clientHeight + 1];
+      const v = [cero, con2, sin2, sin.filas.map(f => f.pts), sin.lugar, con.filas.length, con.lugar, document.querySelectorAll('#panel .cFila:not(.libre)').length, [...document.querySelectorAll('#panel .cFila:not(.libre)')].map(x => x.querySelector('.cEst').textContent).join(), $('concursoBtnT').textContent, $('panel').scrollHeight <= $('panel').clientHeight + 1];
       // Lunes: vuelve a cero y guarda cómo le fue
       S.puntos.sem--; S.puntos.lugar = 2; const N = puntosSemana(); return [...v, N.t, N.antes]; }""")
     assert r == [0, 210, 180, [900, 500, 180, 0], 3, 3, 2, 4, '5,3,12,40', '3.º', True, 0, {'pts': 180, 'lugar': 2}], r

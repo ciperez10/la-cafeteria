@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.92 · 14 dic 2026';
+const VERSION = '3.93 · 14 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1389,8 +1389,10 @@ heriberto: Esa es la firma de Elías.
 // Ofertas del día en la tienda (v2.73): comida de las cadenas que dan tus generadores, de 1 a 3 niveles más alta que lo que dan, por diamantes.
 // cant: cuántas hay; quedan: cuántas se pueden comprar de cada una; rara: la última es rara (rara niveles más alta y solo 1)
 // PRECIO_YA (v3.67): diamantes por tener ya una comida de ese nivel: lo que le falta a un pedido, en la ventana de su cadena («Tenerlo ya»).
-// Cuesta el doble que hacerla con energía comprada (10 ⚡ = 1 💎). Las ofertas, que salen al azar, un poco menos (precioOferta() en js/tienda.js)
-const PRECIO_YA = l => Math.ceil(Math.pow(2, l - 1) / 11);
+// v3.93 (el dueño: «según la dificultad»): sube con lo que cuesta hacerla, y siempre sale más caro que la energía para hacerla uno mismo (10 ⚡ = 1 💎):
+// 1, 2, 4, 6, 9, 13, 19, 29, 48, 82, 148… (antes 1, 1, 1, 1, 2, 3, 6, 12, 24, 47, 94…: con los diamantes de un día se saltaban varios pedidos).
+// Las ofertas, que salen al azar, un poco menos (precioOferta() en js/tienda.js)
+const PRECIO_YA = l => Math.round(.9 * Math.pow(l, 1.3) + Math.pow(2, l - 1) / 8);
 const OFERTAS = { cant: 6, quedan: 5, rara: 4 };
 const TIENDA = [
   // La energía sube de precio con cada compra del mismo día; al día siguiente vuelve al primero
@@ -1408,7 +1410,7 @@ const TIENDA = [
   { id: 'cofre_energia', diamantes: 10, porDia: 1 },
   { id: 'cofre_lazo', diamantes: 6 },
   { id: 'cofre_girasol', diamantes: 10 },
-  { id: 'caja_elige', diamantes: 6 },
+  { id: 'caja_elige', diamantes: 15 },   // v3.93: antes 6; trae lo más alto que piden (hasta el nivel 8): no puede salir más barata que «Tenerlo ya»
 ];
 // Lo que vale suelto lo que trae un paquete, en diamantes: los precios de arriba (el primero del día), 60 monedas = 1 💎, un sobre = 5 💎
 const DORADO_VALE = 2, SOBRE_VALE = 5, MONEDAS_VALE = 60;
