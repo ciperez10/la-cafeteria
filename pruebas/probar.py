@@ -2764,10 +2764,10 @@ def p_tema(b, url):
     assert r[0] == ['prueba', 'imagenes/temas/../boton_verde.webp', True, '#ff00ff', 'imagenes/ventana_marco.webp'], r
     assert r[1] == ['imagenes/ventana_cinta.webp', True, '#37c3b4'], r
     # v3.48: con cartel_<v> y arte_<v> la ventana lleva su cartel y su dibujo grande, y sigue cabiendo sin deslizar; sin ellos, como siempre (v3.89: la mayoría ya son lugares; se mira en una de las que quedan)
-    r = pg.evaluate("""async () => { guardar = () => {}; S.nivel = 10; S.concurso = { fin: 1 }; const suyo = [DIBUJOS.cartel_concurso, DIBUJOS.arte_concurso]; DIBUJOS.cartel_concurso = 'ventana_estrella.webp'; DIBUJOS.arte_concurso = 'fondo_marina.webp';
+    r = pg.evaluate("""async () => { guardar = () => {}; S.nivel = 10; S.concurso = { fin: 1 }; const suyo = [DIBUJOS.cartel_concurso, DIBUJOS.arte_concurso]; DIBUJOS.cartel_concurso = 'boton_verde.webp'; DIBUJOS.arte_concurso = 'fondo_marina.webp';
       resultadoConcurso(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
       const p = $('panel'), h = p.querySelector('h2'), a = p.querySelector('.arteV');
-      const con = [h.className, getComputedStyle(h).backgroundImage.includes('ventana_estrella'), !!a && a.querySelector('img').src.includes('fondo_marina'), p.scrollHeight - p.clientHeight <= 2];
+      const con = [h.className, getComputedStyle(h).backgroundImage.includes('boton_verde'), !!a && a.querySelector('img').src.includes('fondo_marina'), p.scrollHeight - p.clientHeight <= 2];
       delete DIBUJOS.cartel_concurso; delete DIBUJOS.arte_concurso; resultadoConcurso(); const sin = [p.querySelector('h2').className, !!p.querySelector('.arteV')]; [DIBUJOS.cartel_concurso, DIBUJOS.arte_concurso] = suyo;
       return [con, sin]; }""")
     assert r == [['cartelV', True, True, True], ['', False]], r
@@ -2783,19 +2783,19 @@ def p_kit(b, url):
         c, pg = abrir(b, url, vista)
         pg.evaluate(CERRAR); pg.evaluate('() => { guardar = () => {}; S.nivel = 10; ponerTema(""); }')
         r = pg.evaluate("""async () => { const p = $('panel'), espera = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
-          const mira = async () => { $('panel').classList.remove('ver'); abrirSemana(); await espera(); const lista = getComputedStyle(p.querySelector('.smFondo')).backgroundImage.includes('ventana_estrella'); S.concurso = { fin: 1 }; resultadoConcurso(); await espera(); const k = p.querySelector('.caja'), f = q => getComputedStyle(k, q).backgroundImage;
+          const mira = async () => { $('panel').classList.remove('ver'); abrirSemana(); await espera(); const lista = getComputedStyle(p.querySelector('.smFondo')).backgroundImage.includes('boton_verde'); S.concurso = { fin: 1 }; resultadoConcurso(); await espera(); const k = p.querySelector('.caja'), f = q => getComputedStyle(k, q).backgroundImage;
             return { alto: p.scrollHeight - p.clientHeight, cinta: !!p.querySelector('h2.cintaV'), copete: f('::before') !== 'none', base: f('::after') !== 'none', lista, h: k.offsetHeight }; };
           const antes = await mira();
           TEMAS.unshift({ id: 'pruebaKit', desde: '2000-01-01', hasta: '2999-01-01' }); const vacio = temaDeHoy() !== 'pruebaKit';
-          const x = '../ventana_estrella.webp'; DIBUJOS_TEMA.pruebaKit = { cinta: x, copete_marco: x, base_marco: x, esquina: x, esquina_d: x, patron: x };
+          const x = '../boton_verde.webp'; DIBUJOS_TEMA.pruebaKit = { cinta: x, copete_marco: x, base_marco: x, esquina: x, esquina_d: x, patron: x };
           const hoy = temaDeHoy(); ponerTema(hoy); const con = await mira(); ponerTema(''); return { antes, vacio, hoy, con, luego: await mira() }; }""")
         assert r['vacio'] and r['hoy'] == 'pruebaKit', r
         assert all(r['con'][k] for k in ('cinta', 'copete', 'base', 'lista')) and r['con']['alto'] <= 2 and r['con']['h'] <= r['antes']['h'] + 4, r
         assert r['luego'] == r['antes'] and not any(r['antes'][k] for k in ('cinta', 'copete', 'base', 'lista')), r
         # La portada del evento también cambia la de la pantalla de carga
         r = pg.evaluate("""() => { const d = document.createElement('div'); d.id = 'carga'; d.innerHTML = '<div class="arteP"><picture><source media="(min-width:9999px)"><img src="imagenes/portada_fondo.webp"></picture></div>'; document.body.append(d);
-          DIBUJOS_TEMA.pruebaKit.portada_fondo = '../ventana_estrella.webp'; const i = d.querySelector('img'); ponerTema('pruebaKit'); const con = i.src; ponerTema(''); const sin = i.src; d.remove(); return [con, sin]; }""")
-        assert 'ventana_estrella' in r[0] and r[1].endswith('imagenes/portada_fondo.webp'), r
+          DIBUJOS_TEMA.pruebaKit.portada_fondo = '../boton_verde.webp'; const i = d.querySelector('img'); ponerTema('pruebaKit'); const con = i.src; ponerTema(''); const sin = i.src; d.remove(); return [con, sin]; }""")
+        assert 'boton_verde' in r[0] and r[1].endswith('imagenes/portada_fondo.webp'), r
         assert not pg.errores, pg.errores
         c.close()
 

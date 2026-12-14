@@ -34,7 +34,6 @@
 
   --ui-barra_info:url(../imagenes/barra_info.webp);
   --ui-barra_relleno:url(../imagenes/barra_relleno.webp);
-  --ui-barra_relleno_verde:url(../imagenes/barra_relleno_verde.webp);
   --ui-barra_riel:url(../imagenes/barra_riel.webp);
 
   --ui-bolita:url(../imagenes/bolita.webp);
@@ -145,7 +144,6 @@
   --ui-feria_nani_salta:url(../imagenes/feria_nani_salta.webp);
   --ui-feria_nube_1:url(../imagenes/feria_nube_1.webp);
   --ui-feria_nube_2:url(../imagenes/feria_nube_2.webp);
-  --ui-feria_nube_3:url(../imagenes/feria_nube_3.webp);
   --ui-feria_nube_4:url(../imagenes/feria_nube_4.webp);
   --ui-feria_ojos:url(../imagenes/feria_ojos.webp);
   --ui-feria_paisaje:url(../imagenes/feria_paisaje.webp);
@@ -246,16 +244,13 @@
 
   --ui-toldo:url(../imagenes/toldo.webp);
 
-  --ui-ventana_aviso:url(../imagenes/ventana_aviso.webp);
 
   --ui-ventana_casilla:url(../imagenes/ventana_casilla.webp);
 
   --ui-ventana_cinta:url(../imagenes/ventana_cinta.webp);
 
-  --ui-ventana_estrella:url(../imagenes/ventana_estrella.webp);
 
   --ui-ventana_marco:url(../imagenes/ventana_marco.webp);
-  --ui-ventana_marco_coral:url(../imagenes/ventana_marco_coral.webp);
   --ui-ventana_marco_morado:url(../imagenes/ventana_marco_morado.webp);
   --ui-amigo_tarjeta:url(../imagenes/amigo_tarjeta.webp);
   --ui-carta_marco:url(../imagenes/carta_marco.webp);
