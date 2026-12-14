@@ -21,26 +21,15 @@ const OBRA = (() => {
   // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad).
   // Todos salen de la misma plantilla, por eso llevan las mismas medidas
   const SENTADOS = [
-    { id: 'christian' }, { id: 'majo' }, { id: 'mary' }, { id: 'heriberto' },   // v3.98 y v3.99: en 3D, con sus propias hojas (js/gente3d.js)
-    // Mayer (v3.60): de frente, las medidas de todos; de espaldas la dibujaron un poquito más grande y más abajo
-    { id: 'mayer', frente: { id: 'mayer_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mayer_espalda', pxm: 472, x: 190, y: 716 } },
-    // Odilio (v3.64): sentado lo dibujaron un 10 % más cerca que en la plantilla; medido contra los demás
-    { id: 'odilio', frente: { id: 'odilio_sentado', pxm: 460, x: 320, y: 655 }, espalda: { id: 'odilio_espalda', pxm: 470, x: 190, y: 726 } },
-    // Laura (v3.67): la dibujaron un 5 % más cerca que la plantilla
-    { id: 'laura', frente: { id: 'laura_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'laura_espalda', pxm: 472, x: 190, y: 716 } },
-    // Fiorella y Yaneth (v3.73): dibujadas a la misma distancia que Laura
-    { id: 'fiorella', frente: { id: 'fiorella_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'fiorella_espalda', pxm: 472, x: 193, y: 710 } },
+    { id: 'christian' }, { id: 'majo' }, { id: 'mary' }, { id: 'heriberto' }, { id: 'odilio' }, { id: 'mayer' }, { id: 'fiorella' }, { id: 'laura' },   // desde v3.98: en 3D, con sus propias hojas (js/gente3d.js)
+    // Yaneth (v3.73): la dibujaron un 5 % más cerca que la plantilla
     { id: 'yaneth', frente: { id: 'yaneth_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'yaneth_espalda', pxm: 472, x: 190, y: 716 } },
     // Gabriella y Sasha (v3.73): a la misma distancia; Gabriella es más ancha y se apoya un poquito más afuera
     { id: 'gabriella', frente: { id: 'gabriella_sentada', pxm: 428, x: 280, y: 668 }, espalda: { id: 'gabriella_espalda', pxm: 472, x: 180, y: 712 } },
     { id: 'sasha', frente: { id: 'sasha_sentada', pxm: 428, x: 276, y: 660 }, espalda: { id: 'sasha_espalda', pxm: 472, x: 192, y: 722 } }];
   // De pie (v2.79): los clientes de la fila de unir que no encuentran silla esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [
-    { id: 'christian' }, { id: 'majo' }, { id: 'mary' }, { id: 'heriberto' },   // en 3D (js/gente3d.js)
-    { id: 'mayer', ojos: .1640 },   // Mayer (v3.60)
-    { id: 'odilio', ojos: .1497 },   // Odilio (v3.64)
-    { id: 'laura', ojos: .1552 },   // Laura (v3.67)
-    { id: 'fiorella', ojos: .1520 },   // Fiorella (v3.73)
+    { id: 'christian' }, { id: 'majo' }, { id: 'mary' }, { id: 'heriberto' }, { id: 'odilio' }, { id: 'mayer' }, { id: 'fiorella' }, { id: 'laura' },   // en 3D (js/gente3d.js)
     { id: 'yaneth', ojos: .1625 },   // Yaneth (v3.73)
     { id: 'gabriella', ojos: .1616 },   // Gabriella (v3.73)
     { id: 'sasha', ojos: .1453 }];   // Sasha (v3.73)

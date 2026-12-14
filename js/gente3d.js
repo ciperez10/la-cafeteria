@@ -1,4 +1,4 @@
-// La Cafetería · la gente en 3D: Majo y Christian (v3.98), Mary y Heriberto (v3.99). En el mundo salen de cuadros hechos en Blender con sus movimientos y sus caras originales (taller/personajes/pareja_3d).
+// La Cafetería · la gente en 3D: Majo y Christian (v3.98), Mary y Heriberto (v3.99), Odilio, Mayer, Fiorella y Laura (v4.01). En el mundo salen de cuadros hechos en Blender con sus movimientos y sus caras originales (taller/personajes/pareja_3d).
 // Respiran, parpadean, caminan sin resbalar, se sientan y se levantan de verdad, saludan, conversan y ponen cara de lo que pasa. Solo en el mundo: nunca en fotos, portada ni ventanas (regla del dueño)
 // También la ronda: quien atiende sale del mostrador, le habla a un cliente en su mesa y vuelve (RONDA en config.js). Nada de esto da premios ni se guarda
 // HOJAS3D (js/gente3d_hojas.js, la escribe armar.py): quién → hoja → f = su dibujo, w y h = un cuadro, c = cuántos por fila, x e y = dónde pisa, e = px del mundo por px del dibujo,
