@@ -42,26 +42,20 @@ const idPaseo = id => id === 'jugadora' ? 'majo' : id;
 function nuevoPaseo(ocupados, ahora) {
   const cs = OBRA.camino(), quienes = ELENCO.map(idPaseo).filter(id => !ocupados.has(id) && !paseo.some(p => p.id === id) && DIBUJOS['camina_' + id] !== undefined); if (!quienes.length) return;
   const llega = caminitoHecho() && cs.length, r = Math.random(), id = quienes[azar(0, quienes.length - 1)], lado = Math.random() < .5 ? 1 : -1, pu = cs.length ? cs[0][0] + .5 : 12.5;
-  const tipo = estrena ? 'entra' : !llega ? (r < .6 ? 'pasa' : 'saluda') : r < .36 ? 'pasa' : r < .6 ? 'entra' : r < .78 ? 'sale' : 'saluda';
+  const tipo = estrena && llega ? 'entra' : r < .6 ? 'pasa' : 'saluda';   // v3.92: los que entran y salen de verdad son los clientes (js/pasos.js)
   estrena = false;
   const dentro = cs.map(([u, v]) => [u + .5, v + .5]), lejos = [pu - lado * AFUERA.gente.lejos, ACERA], otro = [pu + lado * AFUERA.gente.lejos, ACERA];
-  let ruta = tipo === 'entra' ? [lejos, [pu, ACERA], ...dentro] : tipo === 'sale' ? [...dentro.reverse(), [pu, ACERA], otro] : [lejos, otro];
+  let ruta = tipo === 'entra' ? [lejos, [pu, ACERA], ...dentro] : [lejos, otro];
   if (tipo === 'pasa' && Math.random() < .5) ruta = ruta.map(([u]) => [u, ENFRENTE]);
-  if (tipo === 'entra' || tipo === 'sale') { const p = OBRA.puerta(); if (p) tipo === 'entra' ? ruta.push(p) : ruta.unshift(p); }
-  let largo = 0; ruta.forEach((q, i) => { if (i) largo += Math.hypot(q[0] - ruta[i - 1][0], q[1] - ruta[i - 1][1]); });
-  paseo.push({ id, tipo, ruta, largo, t0: 0, para: tipo === 'saluda' ? AFUERA.gente.lejos - 1.2 : -1, dice: tipo === 'saluda' ? AFUERA.gente.saludos[azar(0, AFUERA.gente.saludos.length - 1)].replace('{majo}', nombreH('majo')) : '' });
+  if (tipo === 'entra') { const p = OBRA.puerta(); if (p) ruta.push(p); }
+  paseo.push({ id, tipo, ruta, largo: largoDe(ruta), t0: 0, para: tipo === 'saluda' ? AFUERA.gente.lejos - 1.2 : -1, dice: tipo === 'saluda' ? AFUERA.gente.saludos[azar(0, AFUERA.gente.saludos.length - 1)].replace('{majo}', nombreH('majo')) : '' });
 }
 const PARADA = 2600;
 function dondeVa(p, ahora) {   // { u, v, du, dv, s (metros andados), quieta, al }
   const V = AFUERA.gente.paso; let s = (ahora - p.t0) / 1000 * V, quieta = false;
   if (p.para >= 0 && s > p.para) { const x = (s - p.para) / V * 1000; if (x < PARADA) { s = p.para; quieta = true; } else s -= PARADA / 1000 * V; }
   if (s >= p.largo) return null;
-  let r = s; for (let i = 1; i < p.ruta.length; i++) {
-    const [a, b] = p.ruta[i - 1], [e, f] = p.ruta[i], l = Math.hypot(e - a, f - b);
-    if (r <= l) return { u: a + (e - a) * r / l, v: b + (f - b) * r / l, du: e - a, dv: f - b, s, quieta, al: Math.min(1, s / .5, (p.largo - s) / .5) };
-    r -= l;
-  }
-  return null;
+  const x = enRuta(p.ruta, s); return x && { ...x, s, quieta, al: Math.min(1, s / .5, (p.largo - s) / .5) };
 }
 // Una persona de una hoja de dibujos: hoja (id), su cuadro [x, y, ancho, alto] en px, alto (m de mundo que mide el cuadro en px del mundo) y dónde tiene los pies (0 a 1)
 function pintaGente(m, hoja, [sx, sy, sw, sh], u, v, alto, pies, espejo, salto = 0) {
@@ -70,19 +64,23 @@ function pintaGente(m, hoja, [sx, sy, sw, sh], u, v, alto, pies, espejo, salto =
   c.beginPath(); c.ellipse(x, y, w * .27 * (1 - salto * .02), w * .1, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(40,40,20,.2)'; c.fill();
   c.save(); c.translate(x, y - salto); if (espejo) c.scale(-1, 1); c.drawImage(im, sx, sy, sw, sh, -w / 2, -alto * pies, w, alto); c.restore();
 }
+// Alguien de su hoja de caminar: para dónde va (du, dv) dice si se le ve la espalda y si va en espejo; s (metros andados), qué pierna va adelante
+function dibujaPaso(m, id, x, s, alto, brinco) {
+  const atras = x.dv < -.01 || (Math.abs(x.dv) <= .01 && x.du < 0), espejo = Math.abs(x.du) > Math.abs(x.dv), cuadro = x.quieta ? 1 : Math.floor(s / AFUERA.gente.zancada) % 4;
+  pintaGente(m, 'camina_' + id, [cuadro * 192, atras && !x.quieta ? 256 : 0, 192, 256], x.u, x.v, alto, .95, espejo && !(x.quieta && atras), brinco);
+}
 const ALTO_PASO = 76;   // px del mundo que mide el cuadro entero (los ojos, a la altura de todos)
 function gentePasando(m, ahora, esta, ag, lista) {
   if (m.quieto || $('carga') || !ag) { if (!ag) paseo.length = 0; return; }
-  const ocupados = new Set([...esta.caras.map(q => idPaseo(q.id)), idPaseo(encargado()), quienHora()]);
+  const ocupados = new Set([...esta.ids, idPaseo(encargado()), quienHora()]);
   if (!proximoPaseo) proximoPaseo = ahora + 1500;
   if (ahora > proximoPaseo && paseo.length < AFUERA.gente.max) { nuevoPaseo(ocupados, ahora); const [a, b] = AFUERA.gente.cada; proximoPaseo = ahora + (a + Math.random() * (b - a)) * 1000; }
   for (let i = paseo.length - 1; i >= 0; i--) {
     const p = paseo[i]; if (!p.t0) { if (m.foto('camina_' + p.id)) p.t0 = ahora; else continue; }
     const x = p.x = dondeVa(p, ahora); if (!x) { paseo.splice(i, 1); continue; }
-    const atras = x.dv < -.01 || (Math.abs(x.dv) <= .01 && x.du < 0), espejo = Math.abs(x.du) > Math.abs(x.dv), alto = ALTO_PASO;
-    const cuadro = x.quieta ? 1 : Math.floor(x.s / AFUERA.gente.zancada) % 4, fila = atras && !x.quieta ? 1 : 0, brinco = x.quieta ? Math.abs(Math.sin((ahora - p.t0) / 190)) * 2.2 : 0;
+    const alto = ALTO_PASO, brinco = x.quieta ? Math.abs(Math.sin((ahora - p.t0) / 190)) * 2.2 : 0;
     const [px, py] = m.P(x.u, x.v);
-    lista.push({ k: x.u + x.v + .01, o: 2, mundo: 1, f: () => { m.c.save(); m.c.globalAlpha *= ag * x.al; pintaGente(m, 'camina_' + p.id, [cuadro * 192, fila * 256, 192, 256], x.u, x.v, alto, .95, espejo && !(x.quieta && atras), brinco); m.c.restore(); },
+    lista.push({ k: x.u + x.v + .01, o: 2, mundo: 1, f: () => { m.c.save(); m.c.globalAlpha *= ag * x.al; dibujaPaso(m, p.id, x, x.s, alto, brinco); m.c.restore(); },
       g: { tipo: 'vivo', ref: 'paso:' + p.id, pol: [[px - 15, py - alto], [px + 15, py - alto], [px + 15, py + 4], [px - 15, py + 4]] } });
   }
 }
@@ -95,7 +93,7 @@ function loDeLaHora(m, ahora, esta, ag, lista) {
   const h = m.hora, x = AFUERA.horas.find(q => h >= q.de && h < q.a), sitio = x && !$('carga') && S.nivel >= AFUERA.desde && OBRA.sitioLibre();
   if (horaYa && x && horaYa.id !== x.id) hechoHora = 0;
   // Si esa persona está adentro (esperando un pedido o atendiendo), el puesto se queda solo: nadie está en dos sitios
-  horaYa = sitio ? { ...x, u: sitio[0], v: sitio[1], solo: !x.quien || encargado() === x.quien || esta.caras.some(q => q.id === x.quien) } : null; if (!horaYa || !ag) return;
+  horaYa = sitio ? { ...x, u: sitio[0], v: sitio[1], solo: !x.quien || encargado() === x.quien || esta.ids.has(x.quien) } : null; if (!horaYa || !ag) return;
   const { u, v, id } = horaYa, pinta = f => () => { m.c.save(); m.c.globalAlpha *= ag; f(); m.c.restore(); }, t = m.quieto ? 0 : ahora / 1000;
   const im = (q => [[q[0] - 34, q[1] - 70], [q[0] + 34, q[1] - 70], [q[0] + 34, q[1] + 18], [q[0] - 34, q[1] + 18]])(m.P(u, v));
   lista.push({ k: u + v, o: 1, mundo: 1, f: pinta(() => m.dMundo('hora', id, 0, u, v)), g: { tipo: 'vivo', ref: 'hora', pol: im } });

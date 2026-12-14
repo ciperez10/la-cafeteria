@@ -31,6 +31,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/tema.css">
 <link rel="stylesheet" href="css/arriba.css">
+<link rel="stylesheet" href="css/mar.css">
 <link rel="stylesheet" href="css/clientes.css">
 <link rel="stylesheet" href="css/tablero.css">
 <link rel="stylesheet" href="css/ventanas.css">
@@ -83,6 +84,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <script>try { if (window.sigueEn = +sessionStorage.getItem('cafeteria_sigue')) { sessionStorage.removeItem('cafeteria_sigue'); document.querySelector('#carga .estudio').remove(); document.querySelector('#carga .barraC i').style.width = sigueEn + '%'; } } catch (e) {}</script>
 <div id="app">
   <div id="escena">
+    <div id="marE" aria-hidden="true"></div>
     <div id="mostrador"></div>
     <div id="barra">
       <div id="avatar"></div>
@@ -180,7 +182,11 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <script src="js/nani_cuartos.js"></script>
 <script src="js/mascota.js"></script>
 <script src="js/vivo.js"></script>
+<script src="js/limpieza.js"></script>
 <script src="js/afuera.js"></script>
+<script src="js/pasos.js"></script>
+<script src="js/brisa.js"></script>
+<script src="js/mar.js"></script>
 <script src="js/eventos.js"></script>
 <script src="js/feria.js"></script>
 <script src="js/fiestas.js"></script>

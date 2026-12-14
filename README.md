@@ -143,7 +143,8 @@ Todo está en `config.js`:
 Todo está en `config.js`:
 - `AMISTAD`: cuánto sube cada regalo, el favorito de cada persona, sus frases, sus dos momentos y qué paga cada nivel.
 - `ALBUM` › `temporadas`: cada colección con sus fechas, 6 temas de 6 cartas y sus premios. Hoy hay cinco al año (diciembre, febrero, abril, julio y octubre) y vuelven solas cada año. Para una nueva hacen falta 36 dibujos.
-- `AFUERA`: cuánta gente pasa, qué hay a cada hora y cada cuánto llueve.
+- `AFUERA`: cuánta gente pasa, qué hay a cada hora y cada cuánto llueve. Desde v3.92 también lo rápido que caminan los clientes y lo que dicen al irse (`gente`), y cada cuánto pasan la guagua, la bicicleta y la pasola (`calle`).
+- `QUEJAS` (v3.92): lo que dicen los clientes cuando falta un baño o hay poca luz, desde qué nivel y cada cuánto.
 - `CONCURSO` › `puntos`: cuánto vale en el ranking servir, un premio de evento y construir.
 
 ### La historia y sus misiones

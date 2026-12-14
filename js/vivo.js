@@ -18,6 +18,7 @@ const hayVivo = () => !!vivo().suc || /sucio|cobrar/.test(estadoBano()) || estre
 function vidaCafe() {
   const V = vivo(), e = proximaEstrella(); estrellaLista = !!e && progresoTarea(e).lista;
   if (!V.suc && Date.now() > V.sigue && S.nivel >= SUCESOS.desde && S.tuto < 0 && !OBRA.construyendo() && OBRA.cuanto('asientos') >= SUCESOS.asientos) nuevoSuceso();
+  asomarSuceso();
 }
 const calleOcupada = () => mundoEvento().some(x => x[3] > 25);   // la guagua o la fiesta están donde llega la camioneta
 function nuevoSuceso(t) {
@@ -40,7 +41,8 @@ function cosasVivas(ahora, construye) {
   r.push({ pieza: 'letrero', color: 'e' + V.estrellas, u: LETRERO[0], v: LETRERO[1], mundo: 1, toca: 'letrero' });   // v3.80: desde el principio, con el nombre de la cafetería
   for (const [pieza, color, u, v, toca] of mundoEvento()) r.push({ pieza, color, u: u + (v > 25 && s && s.t === 'camioneta' ? 6.5 : 0), v, mundo: 1, toca: toca ? 'evento' : '' });   // v3.69 (si ya estaba la camioneta, le deja su sitio)
   const b = estadoBano() === 'sucio' && OBRA.bano(); if (b) r.push({ pieza: 'suceso', color: 'charco', u: b.libre[0] + .5, v: b.libre[1] + .5, k: -.9, toca: 'bano' });
-  if (s && !construye && (s.t === 'derrame' || s.t === 'bolso')) r.push({ pieza: 'suceso', color: s.t, u: s.u + .5, v: s.v + .5, k: s.t === 'derrame' ? -.9 : 0, esc: s.t === 'derrame' ? 1 - s.n * .27 : 1, toca: 'suceso' });
+  if (s && !construye && s.t === 'bolso') r.push({ pieza: 'suceso', color: 'bolso', u: s.u + .5, v: s.v + .5, toca: 'suceso' });
+  r.push(...cosasSucias(ahora, construye));   // v3.92 (js/limpieza.js): el derrame, el piso mojado y lo que se barre
   if (s && s.t === 'camioneta' && !construye && !camion) camion = { t0: ahora };
   if (camion && !construye) {
     const x = pocoMovimiento.matches ? 1 : Math.min(1, (ahora - camion.t0) / CALLE.dur);
@@ -54,17 +56,18 @@ function globosVivos(esta) {
   const V = vivo(), r = [], e = estadoBano(), b = OBRA.bano(), s = V.suc, hay = (ico, cls = '') => ({ html: `<span class="globo">${ico}<i class="excl">!</i></span>`, cls: 'avisa ' + cls });
   if (b && (e !== 'limpio' || esta.ocupado)) r.push({ k: 'bano', u: b.u, v: b.v, h: 1.25, cuello: .2, ...(e === 'limpio' ? { html: '<span class="globo"><b>Ocupado</b></span>', cls: 'ocupado' } : hay(e === 'cobrar' ? pic('icono_moneda', '🪙') : icono('esponja'))) });
   if (s && s.t === 'camioneta' && camion && !camion.sale && Date.now() - camion.t0 >= CALLE.dur) r.push({ k: 'suceso', u: CALLE.u, v: CALLE.v, h: 2.15, cuello: 0, ...hay(icono('entrega')) });
-  if (s && (s.t === 'derrame' || s.t === 'bolso')) r.push({ k: 'suceso', u: s.u + .5, v: s.v + .5, h: s.t === 'bolso' ? .7 : .25, cuello: -.2, ...hay(icono(s.t === 'bolso' ? 'bolso' : 'trapeador')) });
+  if (s && s.t === 'bolso') r.push({ k: 'suceso', u: s.u + .5, v: s.v + .5, h: .7, cuello: -.2, ...hay(icono('bolso')) });
+  const gd = s && s.t === 'derrame' && globoDerrame(s); if (gd) r.push(gd);
   if (s && s.t === 'foto') { const q = quienFoto(esta.caras); if (q) r.push({ k: 'suceso', quien: q.id, u: q.u, v: q.v, h: q.h, cuello: q.cuello, ...hay(icono('camara')) }); }
   const ev = mundoEvento().find(x => x[4]), M = ev && miEvento(); if (M && avisaEvento(M)) r.push({ k: 'evento', u: ev[2], v: ev[3], h: 2.2, cuello: 0, ...hay(pic('icono_tareas', '📋')) });
   if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 2.5, cuello: 0, ...hay(icono('estrella')) });
-  r.push(...globosAfuera());   // v3.88
+  r.push(...globosAfuera(), ...globosPasos(esta), ...globosCalle());   // v3.88; v3.92
   return r;
 }
 const quienFoto = caras => { const l = caras.filter(x => x.ve && x.id && x.id !== encargado()); return l.find(x => x.id === vivo().suc.id) || l[0]; };
 // Se tocó algo (en el mundo o su burbuja). rect: dónde, en la pantalla
 function tocaVivo(que, rect) {
-  if (tocaAfuera(que, rect)) return;   // v3.88
+  if (tocaAfuera(que, rect) || tocaPasos(que, rect) || tocaCalle(que)) return;   // v3.88; v3.92
   if (que === 'evento') { SON.toc(); return abrirEvento(); }
   if (que === 'letrero' || que === 'estrella') { SON.toc(); return S.nivel < ESTRELLAS.desde ? cambiarNombreCafe() : abrirEstrellas(); }
   if (que === 'bano') return estadoBano() === 'cobrar' ? cobrarBano(rect) : (SON.toc(), abrirBano());
@@ -73,16 +76,6 @@ function tocaVivo(que, rect) {
   if (s.t === 'camioneta') return recibirEntrega(rect);
   if (s.t === 'foto') return tomarFoto();
   SON.toc(); abrirBolso();
-}
-// El derrame: cada toque es una pasada del trapeador; la mancha se achica y a la tercera brilla
-function trapear(s, rect) {
-  const [x, y] = centro(rect), el = document.createElement('div'); el.className = 'trapeo'; el.innerHTML = icono('trapeador'); el.style.left = x + 'px'; el.style.top = y + 'px';
-  document.body.appendChild(el); SON.sacude();
-  const a = animaP(el.firstChild, [{ translate: '-70% -60%', rotate: '24deg', opacity: 0 }, { translate: '-20% -74%', rotate: '-14deg', opacity: 1, offset: .2 }, { translate: '-76% -70%', rotate: '20deg', offset: .5 }, { translate: '-18% -74%', rotate: '-16deg', offset: .78 }, { translate: '-50% -90%', rotate: '0deg', opacity: 0 }], 620, { easing: 'ease-in-out' });
-  (a ? a.finished : espera(0)).then(() => el.remove(), () => el.remove());
-  chispasP(x, y, 6, 'gota', '', 46); s.n++; OBRA.pedir();
-  if (s.n < 3) return guardar();
-  setTimeout(() => { if (vivo().suc !== s) return; SON.nivel(); chispasP(x, y, 8, 'brillo', '✨', 60); finSuceso(rect); }, 420);
 }
 // La camioneta: la caja vuela a los regalos (o al batidor) con una comida de las que piden, y se va
 function recibirEntrega(rect) {
@@ -158,7 +151,7 @@ function banoLimpio(esc) {
   cobrarBano(new DOMRect(x - 24, y - 24, 48, 48)); const pie = v.querySelector('.bnPie'); pie.innerHTML = pieBano('limpio'); animaP(pie, [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], 320);
 }
 function cobrarBano(rect) {
-  const V = vivo(); V.limpio = Date.now(); V.limpiezas++; darPremio(BANO.premio); premioVuela(BANO.premio, rect); SON.monedas(); sumarResenas(BANO.resenas, rect);
+  const V = vivo(), b = OBRA.bano(); if (b && estadoBano() === 'sucio') mojar(b.libre[0] + .5, b.libre[1] + .5); V.limpio = Date.now(); V.limpiezas++; darPremio(BANO.premio); premioVuela(BANO.premio, rect); SON.monedas(); sumarResenas(BANO.resenas, rect);
   vidaCafe(); guardar(); dibujar(); OBRA.pedir();
 }
 // ---------- Estrellas de la cafetería ----------
