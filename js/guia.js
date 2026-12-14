@@ -3,7 +3,7 @@
 // Majo, la dueña (o Christian, si juegas con ella), enseña jugando: un paso a la vez, con lo que hay que tocar iluminado y una manita que lo hace primero.
 // S.tuto = por qué paso va (-1 = terminada, o una partida de antes). S.consejos = los que ya vio: solo lo tienen las partidas que empezaron con la guía
 // v3.94: las clases de construir (js/clases.js) usan la misma Majo, la misma luz y la misma manita; van antes que los consejos
-let consejo = null, luzDe = ''; const conCalma = {};   // conCalma: consejos que cerró tocándolos, hasta cuándo esperan
+let consejo = null, luzDe = '', corrido = ''; const conCalma = {};   // conCalma: consejos que cerró tocándolos, hasta cuándo esperan
 $('manoG').innerHTML = MANO_SVG;
 const pasoGuia = () => S.tuto >= 0 ? GUIA[S.tuto] : pasoL || consejo;
 // Qué se ilumina: devuelve uno o dos elementos (dos = la manita arrastra del primero al segundo). Las clases traen los suyos, también puntos del mapa (enMapa())
@@ -90,7 +90,10 @@ function sobreGuia(y) {
   const a = $('app').getBoundingClientRect(), g = $('guia'), alto = g.offsetHeight, panel = $('obraAbajo').offsetHeight, rs = y ? [y] : []; g.style.setProperty('--altoObra', panel + 'px');
   if (!$('anillo').hidden) for (const b of $('anillo').querySelectorAll('[data-a]')) { const r = b.getBoundingClientRect(); if (r.width) rs.push([(r.top - a.top) / ESC, (r.bottom - a.top) / ESC]); }
   const tapa = y0 => rs.reduce((s, [p, q]) => s + Math.max(0, Math.min(q + 6, y0 + alto) - Math.max(p - 6, y0)), 0);
-  return tapa(a.height / ESC - panel - 16 - alto) > tapa(($('comoBtn').getBoundingClientRect().top - a.top) / ESC + 54);
+  const y0 = a.height / ESC - panel - 16 - alto, abajo = tapa(y0), arriba = tapa(($('comoBtn').getBoundingClientRect().top - a.top) / ESC + 54);
+  // pantalla chiquita: no cabe en ninguno de los dos sitios; se corre el mapa, una vez por paso
+  if (abajo && arriba && pasoL && corrido !== pasoL.id) { corrido = pasoL.id; OBRA.clase.correr(y0 - 8 - Math.max(...rs.map(r => r[1]))); return false; }
+  return abajo > arriba;
 }
 // Desde el reloj de inicio.js: la luz sigue a lo suyo y sale el consejo que toque (uno a la vez, nunca con una ventana abierta)
 function vidaGuia() {

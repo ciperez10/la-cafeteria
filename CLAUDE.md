@@ -243,7 +243,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
     - El botón «?» (`#comoBtn`, construyendo, debajo del ✓) abre «¿Cómo se hace?» con los 8 temas y las miniaturas del catálogo. Con él la clase sale siempre, aunque ya sepa.
     - Lo que mira y los sitios del mapa que señala la manita los da `OBRA.clase` (en casillas `[u, v, alto]`; dos puntos = se arrastra, con la raya punteada `#rayaG`). `ver()` corre el mapa para que se vean y `tocable()` busca dónde tocar un mueble para que no responda el de adelante.
     - La primera luz se estrena de noche: anochece en un momento y vuelve la hora de verdad (`verNoche()`).
-    - Construyendo, Majo es más chica, va encima del panel (o arriba si taparía lo que se toca: `sobreGuia()`), no atrapa los toques del mapa y casi no se ve mientras el dedo mueve algo.
+    - Construyendo, Majo es más chica, va encima del panel (o arriba si taparía lo que se toca, y en pantallas chiquitas corre el mapa un poco: `sobreGuia()`), no atrapa los toques del mapa y casi no se ve mientras el dedo mueve algo.
     - Desde aquí, un mueble nuevo sale donde se vea y sin tapar la puerta, la silla sale al lado de la mesa que menos sillas tiene y mirándola (`sitioSilla()`), y el inodoro y el lavamanos, dentro del cuartico del baño si ya está.
     - Prueba `p_clases`: un robot que solo hace lo que señala Majo arma la cafetería.
   - La luz se mide siempre (reloj de 250 ms): para señalar algo nuevo basta agregarlo a `SENALA`. El globito se pone arriba si lo señalado está abajo, para no taparlo. Las pruebas la apagan con `window.SIN_GUIA`. Prueba `p_guia`.

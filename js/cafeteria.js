@@ -2398,12 +2398,13 @@ const OBRA = (() => {
     bano: () => banoAMano().partes,
     // Que se vea lo que se señala: si está tapado o fuera, el mapa se corre (y se aleja si no cabe)
     ver(pts) {
-      if (!pts || !pts.length) return; const y0 = ($('obraArriba').getBoundingClientRect().bottom - $('cafe').getBoundingClientRect().top) / ESC + 40, y1 = alto - $('obraAbajo').offsetHeight - 40;
+      if (!pts || !pts.length) return; const y0 = ($('obraArriba').getBoundingClientRect().bottom - $('cafe').getBoundingClientRect().top) / ESC + 40, y1 = alto - $('obraAbajo').offsetHeight - 110;   // lo de abajo del todo es de Majo y su globito
       let q = pts.map(p => aPantalla(...p)); const alcance = () => [Math.max(...q.map(p => p[0])) - Math.min(...q.map(p => p[0])), Math.max(...q.map(p => p[1])) - Math.min(...q.map(p => p[1]))], [w, h] = alcance(), z = Math.min(1, (ancho - 90) / (w || 1), (y1 - y0) / (h || 1));
       if (z < 1) { zoomEn(ancho / 2, (y0 + y1) / 2, cam.z * z); q = pts.map(p => aPantalla(...p)); }
       if (q.every(([x, y]) => x > 40 && x < ancho - 40 && y > y0 && y < y1)) return;
       cam.x += ancho / 2 - q.reduce((s, p) => s + p[0], 0) / q.length; cam.y += (y0 + y1) / 2 - q.reduce((s, p) => s + p[1], 0) / q.length; pedir();
     },
+    correr(y) { cam.y += y; pedir(); },
     verTerrenos() { centrar(); zoomEn(ancho / 2, (alto - $('obraAbajo').offsetHeight) / 2, Math.min(cam.z, .62)); },
     noche: verNoche, yaNoche: () => (tonoMundo() || { noche: 0 }).noche > .6, miniatura,
   };
