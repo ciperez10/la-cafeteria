@@ -59,7 +59,7 @@ $('regalos').addEventListener('click', () => {
   if (k < 0) { SON.error(); return aviso('El tablero está lleno.<br>Une o vende algo'); }
   const r0 = $('regalos').getBoundingClientRect();
   S.b[k] = S.regalos.shift(); enVuelo.add(k);
-  SON.sale(); dibujar();
+  SON.sale(); dibujar(); guia('regalo');
   $('regalos').animate([{ scale: '1' }, { scale: '.8' }, { scale: '1.1' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
   // Sale volando de la caja hasta su casilla y aterriza
   vuela(picDe(S.b[k]), r0, celdaEl(k).getBoundingClientRect(), { dur: 520, arco: 60 }).then(() => {

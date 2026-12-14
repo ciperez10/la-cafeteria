@@ -100,7 +100,7 @@ def p_lento(b, url):
         def do_GET(self):
             ruta = self.path.split('?')[0].lstrip('/')
             if ruta in orden:
-                time.sleep(.12 * (orden.index(ruta) + 1))
+                time.sleep(.09 * (orden.index(ruta) + 1))   # con 49 archivos son unos 18 s en total; si crecen mucho más, bajarlo: la página tiene 30 s para abrir
             return super().do_GET()
     srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), partial(Lento, directory=str(CARPETA)))
     srv.handle_error = lambda *a: None
@@ -726,15 +726,15 @@ def p_logros(b, url):
 
 def p_guia(b, url):
     """La primera vez (v3.67): abre en el tablero y Majo enseña jugando (unir, servir, sacar), sin el regalo del día ni las tarjetas en medio; después, los
-    consejos llevan a poner el primer mueble y a volver. Todo con toques de verdad donde apunta la luz. Una partida de antes nunca la ve."""
+    clase lleva a poner el primer mueble y los consejos, a volver. Todo con toques de verdad donde apunta la luz. Una partida de antes nunca la ve."""
     for aparato in (TELEFONO, IPAD):
         c, pg = abrir(b, url, aparato, guia=True)
-        en = lambda: pg.evaluate("() => S.tuto >= 0 ? S.tuto : consejo ? consejo.id : ''")
+        en = lambda: pg.evaluate("() => S.tuto >= 0 ? S.tuto : pasoL ? pasoL.id.split(':')[1] : consejo ? consejo.id : ''")
         # el centro de lo que señala (con una ventana puesta o un movimiento a medias, espera)
         def senal(n=0):
             pg.wait_for_function("() => $('luzG').classList.contains('ver')", timeout=6000); pg.wait_for_timeout(700)
             for _ in range(12):   # la luz llega deslizándose: con la PC cargada tarda más (v3.79)
-                p = pg.evaluate("n => { const g = pasoGuia(), r = SENALA[g.senala]()[n].getBoundingClientRect(), l = $('luzG').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, dentro: x > l.left && x < l.right && y > l.top && y < l.bottom }; }", n)
+                p = pg.evaluate("n => { const g = pasoGuia(), r = senalados(g)[n].getBoundingClientRect(), l = $('luzG').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, dentro: x > l.left && x < l.right && y > l.top && y < l.bottom }; }", n)
                 if p['dentro']: break
                 pg.wait_for_timeout(250)
             return p
@@ -747,34 +747,85 @@ def p_guia(b, url):
         pg.mouse.move(a['x'], a['y']); pg.mouse.down(); pg.mouse.move(d['x'], d['y'], steps=8); pg.mouse.up()
         assert en() == 2, en()
         toca(); pg.wait_for_timeout(200); assert en() == 3, en()
+        pg.wait_for_timeout(400); pg.click('#guia .ok'); assert en() == 4, en()   # v3.96: para qué son las monedas y las estrellas
         for _ in range(4): toca()
-        assert en() == 4 and pg.evaluate('S.energia') == 96, en()
+        assert en() == 5 and pg.evaluate('S.energia') == 96, en()
         # Majo no tapa lo que señala
         r = pg.evaluate("() => { const g = $('guia').getBoundingClientRect(), l = $('luzG').getBoundingClientRect(); return g.top > l.bottom || g.bottom < l.top; }"); assert r, 'el globito tapa lo que señala'
+        pg.evaluate('() => { window.regaloDia = revisarRacha; revisarRacha = () => {}; }')   # el regalo del día llega a los 9 s: aquí se guarda para el final, que no caiga en medio
         m = pg.evaluate('S.monedas'); pg.click('#guia .ok'); pg.wait_for_timeout(400)
         assert pg.evaluate('[S.tuto, S.monedas]') == [-1, m + 80] and not pg.evaluate("document.body.classList.contains('conGuia')")
-        # los consejos: la libreta, el mostrador, la caja, cobrar y volver al tablero
-        vistos = []
-        for paso in ('tarea', 'mostrador', 'poner', 'caja'):
-            pg.wait_for_function("p => consejo && consejo.id === p", arg=paso, timeout=6000); vistos.append(paso); toca()
-            if paso == 'tarea': pg.wait_for_timeout(500); pg.click('#panel .hacer')
-        pg.wait_for_timeout(900); pg.click('#anillo [data-a=poner]')
-        pg.wait_for_function("() => consejo && consejo.id === 'cobrar'", timeout=6000); toca(); pg.wait_for_timeout(500); pg.click('#panel .hacer')
-        pg.wait_for_function("() => consejo && consejo.id === 'listo'", timeout=8000); toca()
-        pg.wait_for_function("() => consejo && consejo.id === 'camino'", timeout=8000)
+        # la clase (v3.96): la libreta, el mostrador, la caja y cobrar; después los consejos, hasta volver al tablero
+        ya = lambda paso: pg.wait_for_function("p => S.tuto < 0 && (pasoL ? pasoL.id.split(':')[1] : consejo && consejo.id) === p", arg=paso, timeout=9000)
+        ya('libreta'); toca(); pg.wait_for_timeout(500); pg.click('#panel .hacer')
+        ya('carta'); toca(); ya('arrastra'); pg.wait_for_timeout(700)
+        (x, y), (u, v) = pg.evaluate("senalados(pasoL).map(e => e.getBoundingClientRect()).map(r => [r.left + r.width / 2, r.top + r.height / 2])")
+        pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(u, v, steps=8); pg.mouse.up()
+        ya('poner'); toca(); ya('carta'); toca(); ya('encima'); toca()
+        ya('cobrar'); toca(); pg.wait_for_timeout(500); pg.click('#panel .hacer')
+        ya('vista'); pg.wait_for_timeout(500); pg.click('#guia .ok'); ya('listo'); toca(); ya('camino')
         for k in range(3): pg.click('[data-k=camino]', force=True); pg.wait_for_function('n => S.vivo.camino === n', arg=k + 1); pg.wait_for_timeout(900)   # tres toques: el caminito
-        pg.wait_for_function("() => consejo && consejo.id === 'volver'", timeout=8000); toca()
+        ya('volver'); toca()
         pg.wait_for_function('() => !enCafe() && !cambiando', timeout=6000)
-        assert pg.evaluate("[S.tarea, OBRA.cuanto('caja'), S.consejos.slice(0, 8)]") == [1, 1, ['tarea', 'mostrador', 'poner', 'caja', 'cobrar', 'listo', 'camino', 'volver']], pg.evaluate('S.consejos')
+        assert pg.evaluate("[S.tarea, OBRA.cuanto('caja'), S.consejos.slice(0, 2), S.clases]") == [1, 1, ['camino', 'volver'], {'sabe': {'muebles': 1, 'vista': 1}, 'no': 0}], pg.evaluate('[S.consejos, S.clases]')
+        # tocar un consejo lo esconde un rato, no para siempre
+        r = pg.evaluate("() => { S.clases.no = 3; leccion = null; S.consejos = CONSEJOS.map(x => x.id).filter(x => x !== 'regalos'); S.regalos = [{ t: 'esp', id: 'cofre_1' }]; dibujar(); vidaGuia(); const a = consejo && consejo.id; $('guia').querySelector('.gGlobo').click(); vidaGuia(); const b = consejo; conCalma.regalos = 1; vidaGuia(); const d = consejo && consejo.id; $('regalos').click(); return [a, b, d, S.consejos.includes('regalos')]; }")
+        assert r == ['regalos', None, 'regalos', True], (r, pg.evaluate("[S.clases, leccion, pasoL && pasoL.id, consejo && consejo.id, $('panel').className, $('premio').className, enCuento(), !!cambiando, S.regalos.length, S.b.filter(o => !o).length, $('regalos').offsetWidth, enCafe()]"))
         # el regalo del día esperó a que terminara
-        pg.evaluate("() => { S.consejos = CONSEJOS.map(x => x.id); consejo = null; dibujarGuia(); revisarRacha(); }"); assert pg.evaluate("$('panel').querySelector('.regaloV') !== null"), 'no llegó el regalo del día'
+        pg.evaluate("() => { S.consejos = CONSEJOS.map(x => x.id); consejo = null; dibujarGuia(); regaloDia(); }"); assert pg.evaluate("$('panel').querySelector('.regaloV') !== null"), 'no llegó el regalo del día'
         assert not pg.errores, pg.errores
         c.close()
-    # «Ya sé jugar»: da las monedas y no enseña más. Una partida de antes no tiene guía ni consejos
+    # «Ya sé jugar»: da las monedas y no enseña a unir ni da consejos (las clases de construir sí: en otros juegos no es igual). Una partida de antes no tiene guía ni consejos
     c, pg = abrir(b, url, TELEFONO, guia=True)
     pg.click('#guia .gSaltar'); pg.wait_for_timeout(700)
-    assert pg.evaluate("[S.tuto, S.monedas, !!S.consejos, $('guia').classList.contains('ver')]") == [-1, 80, False, False]
+    assert pg.evaluate("[S.tuto, S.monedas, !!S.consejos, pasoL && pasoL.id]") == [-1, 80, False, 'muebles:libreta:']
     assert pg.evaluate("() => { const g = JSON.parse(JSON.stringify(S)); g.tuto = -1; const a = leerPartida(JSON.stringify(g)); return [a.tuto, a.consejos === undefined]; }") == [-1, True]
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_clases(b, url):
+    """Las clases de construir (v3.96): un robot que solo hace lo que señala Majo arma la cafetería. Salen cuando la tarea pide algo que nunca ha hecho (no a quien ya lo hizo),
+    «Ahora no» las esconde y a la tercera ya no salen solas, y el botón «?» enseña lo que ella escoja. Con toques de verdad."""
+    PON = """([tarea, mon, mas]) => { guardar = () => {}; S.tuto = -1; S.consejos = CONSEJOS.map(x => x.id); S.clases = undefined; leccion = null; leccionNo = false; S.tarea = tarea; S.monedas = mon; S.nivel = 5; S.xp = 0; const E = obraNueva(); E.intro = 1;
+        E.cosas = [['mostrador', 11, 19], ['caja', 11, 19], ['cafetera', 12, 19]].map(([id, u, v], k) => ({ n: k + 1, id, u, v, g: 0, e: 0, p: MUEBLES[id].precio })); E.sig = 9; mas && eval('(' + mas + ')')(E); S.obra = E; vivo().camino = 3; sumarXP = () => {}; letreroLogro = () => {}; $('app').classList.add('cafe'); dibujarCafe(); OBRA.centrar(); }"""
+    MIRA = """() => ({ id: pasoL && pasoL.id.split(':').slice(0, 2).join(':'), ok: !!(pasoL && pasoL.ok), panel: $('panel').classList.contains('ver'), pts: pasoL ? senalados(pasoL).map(e => e.getBoundingClientRect()).map(r => [r.left + r.width / 2, r.top + r.height / 2]) : [] })"""
+    def sigue(pg, hasta, max=45):   # hace lo que señala la guía hasta que se cumpla
+        pasos = []
+        for _ in range(max):
+            pg.wait_for_timeout(550); e = pg.evaluate(MIRA)
+            if pg.evaluate(hasta): return pasos
+            if e['panel']: pg.click('#panel .hacer'); continue
+            if not e['id']: continue
+            pasos.append(e['id'])
+            # Majo no tapa lo que señala
+            if e['pts']: assert pg.evaluate("ps => { const g = $('guia').querySelector('.gGlobo').getBoundingClientRect(); return ps.every(([x, y]) => x < g.left || x > g.right || y < g.top || y > g.bottom); }", e['pts']), ('el globito tapa', e)
+            if e['ok']: pg.click('#guia .ok')
+            elif len(e['pts']) == 2: (x, y), (u, v) = e['pts']; pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(u, v, steps=10); pg.mouse.up()
+            elif e['pts']: pg.mouse.click(*e['pts'][0])
+        raise AssertionError(('la guía no llegó', hasta, pasos[-12:]))
+    c, pg = abrir(b, url, TELEFONO, guia=True)
+    for tarea, mon, mas, hasta, pide in (
+            (2, 200, None, 'S.tarea === 3 && !enObra()', ['mesas:mover', 'mesas:silla', 'mesas:cobrar', 'mesas:vista']),
+            (4, 60, None, 'S.tarea === 5 && !enObra()', ['pintar:construir', 'pintar:pinta']),
+            (6, 400, None, 'S.tarea === 7 && !enObra()', ['luces:noche']),
+            (9, 400, "E => { E.parcelas.push('2,2'); E.compras = 1; }", 'S.tarea === 10 && !enObra()', ['piso:ponPiso', 'piso:cierra']),
+            (3, 300, "E => { for (const k in E.paredes) if (k.endsWith(',22,a') || k.startsWith('15,')) delete E.paredes[k]; }", 'OBRA.clase.cerrado()', ['paredes:construir', 'paredes:cierra'])):
+        pg.evaluate(PON, [tarea, mon, mas]); pasos = sigue(pg, hasta)
+        assert all(x in pasos for x in pide), (tarea, pasos)
+    # a quien ya puso mesas no le sale; «Ahora no» la esconde, y a la tercera ya no sale sola
+    pg.evaluate("() => { OBRA.salir(); }"); pg.evaluate(PON, [2, 200, "E => { E.cosas.push({ n: 20, id: 'mesa', u: 13, v: 20, g: 0, e: 0, p: 30 }, { n: 21, id: 'silla', u: 12, v: 20, g: 1, e: 0, p: 15 }); }"])
+    assert pg.evaluate('() => { vidaGuia(); return leccion; }') is None, 'le salió a quien ya sabe'
+    pg.evaluate(PON, [2, 200, None]); pg.wait_for_function("() => pasoL && pasoL.id === 'mesas:construir:'"); pg.wait_for_timeout(500); pg.click('#guia .gNo'); pg.wait_for_timeout(600)
+    r = pg.evaluate("() => { const a = [leccion, S.clases.no]; leccionNo = false; S.clases.no = 3; vidaGuia(); return [...a, leccion]; }"); assert r == [None, 1, None], r
+    # el botón «?»: los ocho temas, sin nada cortado, y la clase que escoja
+    for aparato in (TELEFONO, dict(TELEFONO, viewport={'width': 320, 'height': 568}), IPAD):
+        if aparato is not TELEFONO: c.close(); c, pg = abrir(b, url, aparato, guia=True); pg.evaluate(PON, [3, 900, None]); pg.evaluate('S.clases = { sabe: {}, no: 3 }')
+        pg.evaluate("OBRA.entrar('mirar')"); pg.wait_for_timeout(400); pg.click('#comoBtn'); pg.wait_for_timeout(700)
+        r = pg.evaluate("() => { const k = $('panel').querySelector('.caja').getBoundingClientRect(), bs = [...document.querySelectorAll('[data-clase]')]; const t = document.createRange(); t.selectNodeContents($('panel').querySelector('h2')); return [t.getClientRects().length === 1 && bs.length, bs.every(b => { const t = b.querySelector('b'); return t.scrollWidth <= t.clientWidth + 1 && b.getBoundingClientRect().bottom < k.bottom; }), $('panel').scrollHeight <= $('panel').clientHeight + 1]; }")
+        assert r == [8, True, True], (aparato['viewport'], r)
+        pg.click('[data-clase="puertas"]'); pasos = sigue(pg, "!leccion"); assert pasos[-1] == 'puertas:sabe' and 'puertas:llevaPuerta' in pasos, pasos
+        pg.click('#comoBtn'); pg.wait_for_timeout(400); pg.click('[data-clase="mover"]'); pasos = sigue(pg, "!leccion"); assert pasos[-1] == 'mover:sabe', pasos
     assert not pg.errores, pg.errores
     c.close()
 
@@ -2219,8 +2270,8 @@ def p_nani(b, url):
     pg.wait_for_function("getComputedStyle($('panel').querySelector('.cosaC.camita')).opacity === '0'", timeout=3000)   # la del piso se guarda: solo se ve la grande
     r = pg.evaluate("() => { const m = S.mascota; m.siesta -= 2 * 3600e3; m.t -= 2 * 3600e3; horasPerro(); return [Math.round(m.energia), !!m.siesta]; }")
     assert r == [5 + 2 * pg.evaluate('MASCOTA.duerme.sube'), True], r
-    pg.evaluate("() => guardar()")   # guardar dormida y volver: sigue dormida, con su ropa y lo que necesita
-    r = pg.evaluate("() => { const a = S.mascota, g = leerPartida(localStorage.getItem(GUARDADO)).mascota; return ['siesta', 'ropa', 'agua', 'energia', 'higiene', 'feliz', 'comida', 'tiene'].filter(k => JSON.stringify(a[k]) !== JSON.stringify(g[k])); }")
+    # guardar dormida y volver: sigue dormida, con su ropa y lo que necesita (todo de una vez: con el reloj en medio cambiaban los números)
+    r = pg.evaluate("() => { guardar(); const a = S.mascota, g = leerPartida(localStorage.getItem(GUARDADO)).mascota; return ['siesta', 'ropa', 'agua', 'energia', 'higiene', 'feliz', 'comida', 'tiene'].filter(k => JSON.stringify(a[k]) !== JSON.stringify(g[k])); }")
     assert r == [], ('no se guardó', r)
     assert pg.evaluate("() => { const m = S.mascota; m.t -= 5 * 3600e3; horasPerro(); return [m.siesta, m.energia > 80]; }") == [0, True], 'no despierta sola'
     # Las barras bajan con el reloj de siempre (6 horas despierta); dormida de noche recupera la energía
@@ -3174,6 +3225,7 @@ PRUEBAS = [
     ('Caja registradora que se levanta y gira, sillas junto a la mesa y carteles en el medio', p_muebles_ajuste),
     ('Logros: letrero, diamantes y partidas de antes', p_logros),
     ('La guía de la primera vez: Majo enseña a unir, servir y poner el primer mueble', p_guia),
+    ('Las clases de construir: siguiendo la manita se arma la cafetería, y el botón «?»', p_clases),
     ('Los baños: poner, usar, ensuciar, limpiar frotando y ayudante', p_bano),
     ('La cafetería viva: imprevistos, estrellas y abrir ya un mueble', p_cafe_viva),
     ('La fábrica de eventos: calendario, los eventos de cada semana y sus recuerdos', p_eventos),

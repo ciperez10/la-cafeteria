@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.95 · 14 dic 2026';
+const VERSION = '3.96 · 14 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1083,24 +1083,70 @@ const GUIA = [
   { txt: 'La primera tanda la hacemos a medias. ¿Empezamos?', ok: '¡Vamos!' },
   { txt: '<b>Arrastra</b> un vaso encima del otro y se vuelven algo mejor.', espera: 'une', senala: 'par' },
   { txt: '¡Eso es lo que quiere <b>{quien}</b>! Toca <b>¡Servir!</b>', espera: 'sirve', senala: 'servir' },
+  { txt: 'Con las <b>monedas</b> construyes tu cafetería. Con las <b>estrellas</b> subes de nivel.', ok: '¡Qué bien!', senala: 'ganas' },
   { txt: 'La <b>cafetera</b> da más. Tócala unas veces: cada toque gasta un poquito de <b>energía</b>.', espera: 'genera', veces: 4, senala: 'cafetera' },
   { txt: 'Arriba ves qué quieren. <b>Saca, une y sirve.</b> Toma estas monedas para empezar a construir.', ok: '¡Gracias!', senala: 'fila', premio: { monedas: 80 } },
 ];
-// Consejos: salen una sola vez, cuando hacen falta (CUANDO en js/guia.js), solo a quien empezó con la guía. Se cierran haciéndolo o tocándolos
+// Consejos: salen una sola vez, cuando hacen falta (CUANDO en js/guia.js), solo a quien empezó con la guía. Se cierran haciéndolo; tocándolos se van un rato
+// (CONSEJO_VUELVE) y vuelven si siguen haciendo falta. Cómo se construye lo enseñan las CLASES de abajo
+const CONSEJO_VUELVE = 5 * 60e3;
 const CONSEJOS = [
-  { id: 'tarea', txt: '¡Ya te alcanza para tu primer mueble! Toca la <b>libreta</b>.', senala: 'libreta' },
-  { id: 'mostrador', txt: 'Toca el <b>mostrador</b> para sacarlo.', senala: 'mostrador' },
-  { id: 'poner', txt: 'Llévalo con el dedo a donde te guste y toca <b>✓</b>', senala: 'poner', claro: 1 },
-  { id: 'caja', txt: 'Ahora la <b>caja</b>: va encima del mostrador.', senala: 'caja' },
-  { id: 'cobrar', txt: '¡Quedó precioso! Toca la tarea y <b>cobra tu premio</b>.', senala: 'hacer' },
-  { id: 'listo', txt: 'Toca <b>✓</b> cuando termines de construir.', senala: 'listo' },
   { id: 'camino', txt: 'Falta cómo llegar. Toca las <b>piedras</b> y haz el caminito hasta la puerta.', senala: 'camino' },
   { id: 'volver', txt: 'Falta la <b>cafetera</b>. ¡Vamos a ganar monedas! Toca el batidor.', senala: 'batidor' },
+  { id: 'receta', txt: '¿No sabes cómo se hace? Toca la <b>comida</b> que pide y te lo enseño.', senala: 'receta', espera: 'receta' },
+  { id: 'regalos', txt: 'Tus premios esperan en esta <b>caja</b>. Tócala y caen en el tablero.', senala: 'regalos', espera: 'regalo' },
   { id: 'envuelto', txt: 'Lo que tiene <b>telaraña</b> se suelta poniéndole uno igual encima.', senala: 'envuelto' },
   { id: 'reto', txt: 'Este pedido cuesta más, pero paga <b>diamantes</b>.', senala: 'reto', ok: '¡A por él!' },
   { id: 'lleno', txt: '¿Sin espacio? Guarda algo en el <b>armario</b> o véndelo.', senala: 'inventario', ok: '¡Entendido!' },
   { id: 'energia', txt: 'Te queda poca <b>energía</b>. Vuelve sola; mientras, pasa a ver tu cafetería.', senala: 'energia', ok: '¡Entendido!' },
+  { id: 'encanto', txt: 'Cada cosa linda suma <b>encanto</b> ✨, y con más encanto te pagan más. Mira el numerito de cada tarjeta.', senala: 'encanto', ok: '¡Entendido!' },
 ];
+// ---------- Clases (v3.96, js/clases.js): cómo se construye, paso a paso ----------
+// Salen solas la primera vez que una tarea pide algo que la jugadora nunca ha hecho, y con el botón «?» mientras se construye.
+//   no        a las cuántas veces de «Ahora no» dejan de salir solas
+//   abierta   hasta qué tarea se ofrece cerrar las paredes si no hay ningún cuarto cerrado
+//   de        lo que pide la tarea → qué clase lo enseña · trae: lo que ya viene con la cafetería nueva (si tiene más, ya sabe)
+//   temas     los del botón «?»: [clase, nombre, miniatura del catálogo]
+//   txt       lo que dice Majo. Cortos: que quepan en 3 renglones
+const CLASES = {
+  no: 3, abierta: 8,
+  de: { mostrador: 'muebles', caja: 'muebles', cafetera: 'muebles', mesas: 'mesas', asientos: 'mesas', pintada: 'pintar', luces: 'luces', terrenos: 'terreno', piso: 'piso', ventanas: 'puertas', banos: 'bano' },
+  trae: { piso: 20, ventanas: 3, terrenos: 1 },
+  temas: [
+    ['muebles', 'Comprar y poner', 'mostrador'], ['mover', 'Mover y girar', 'silla'],
+    ['paredes', 'Levantar paredes', 'ac:crema'], ['puertas', 'Puertas y ventanas', 'ab:puerta'],
+    ['pintar', 'Pintar', 'ac:coral'], ['piso', 'Agrandar el piso', 'pi:madera'],
+    ['luces', 'Poner luces', 'lampara'], ['bano', 'Hacer un baño', 'inodoro'],
+  ],
+  // por qué vale la pena, al tocar Construir
+  porque: { muebles: '¡Vamos a armar tu cafetería!', mesas: 'Con mesas, la gente se queda.', pintar: 'Con color se ve otra.', luces: 'De noche también tiene que brillar.', terreno: 'Más terreno, más cafetería.',
+    piso: 'Con más piso caben más mesas.', puertas: 'Que entre la brisa del mar.', bano: 'Un baño trae más clientes.', paredes: 'Tu cafetería está abierta: hay que cerrarla.' },
+  txt: {
+    libreta: '¡Ya te alcanza! Toca la <b>libreta</b> y mira qué hace falta.', cobraL: '¡Lo lograste! Toca la <b>libreta</b> y cobra tu premio.',
+    construir: '{porque} Toca <b>Construir</b>.', faltan: 'Te faltan <b>{n}</b> {monedas}. Se ganan sirviendo pedidos.',
+    muebles: 'Toca <b>Muebles</b>: aquí se compra todo.', volver: 'Eso está en otro grupo. Toca <b>‹</b> para volver.', grupo: 'Toca <b>{grupo}</b>.', cualGrupo: 'Escoge un <b>grupo</b>, el que quieras.',
+    carta: 'Toca <b>{cosa}</b>. Abajo dice cuánto cuesta.', cualCarta: 'Toca lo que más te guste. Abajo dice cuánto <b>cuesta</b>.',
+    arrastra: 'Ponle el dedo encima y <b>llévalo</b> a donde te guste.', poner: 'Si se ve <b>verde</b>, cabe. Toca <b>✓</b> y se queda ahí.', encima: 'Va <b>encima</b> de un mostrador o una mesa. Toca <b>✓</b>',
+    techo: 'Cuelga del <b>techo</b>. Llévalo y toca <b>✓</b>', pared: 'Va colgado en una <b>pared</b>. Llévalo y toca <b>✓</b>',
+    silla: 'La silla tiene que <b>mirar a la mesa</b>. Así está bien: toca <b>✓</b>', girar: 'Gírala con <b>↻</b> hasta que mire a la mesa.', junto: 'Arrástrala <b>al lado de una mesa</b>.',
+    suelta: 'Esta silla no mira a la mesa. <b>Tócala</b> y gírala con <b>↻</b>',
+    rojo: '{por}. <b>Arrastra</b> hasta que se ponga verde.',
+    mover: '¿No te gusta ahí? <b>Tócala</b> y se mueve.', cualMover: '<b>Toca</b> un mueble que ya pusiste.',
+    lleva: 'Ya está en tu mano: <b>llévala</b> a otro sitio.', deja: 'La <b>papelera</b> te devuelve sus monedas. Si te gusta ahí, toca <b>✓</b>', dejaG: '<b>↻</b> gira. La <b>papelera</b> te devuelve sus monedas. Si te gusta ahí, <b>✓</b>',
+    obra: 'Toca <b>Obra</b>: paredes, puertas, pintura y piso.', parte: 'Toca <b>{parte}</b>.',
+    pinta: 'Escoge un color abajo y <b>pasa el dedo</b> por la pared.', ponPiso: '<b>Arrastra</b> sobre la grama y se llena de piso.',
+    cierra: 'Aquí falta pared. <b>Arrastra</b> de una esquina a la otra.', levanta: '<b>Arrastra</b> por las rayas del piso y sube la pared.',
+    entrada: 'Falta la <b>puerta</b> de la calle: sin ella nadie entra. Tócala.',
+    quitar: 'A ese lado no se puede entrar. Toca <b>Quitar</b>.', paso: 'Pasa el dedo por la <b>pared del medio</b> y se abre el paso.',
+    cualPuerta: 'Toca la <b>puerta</b> o la <b>ventana</b> que quieras.', ventana: 'Toca <b>Ventana</b>.', puerta: 'Toca <b>Puerta</b>.', llevaPuerta: '<b>Arrástrala</b> por las paredes y toca <b>✓</b>',
+    mirar: 'Toca <b>Mirar</b>.', cartel: 'Toca el <b>cartel</b> del terreno que quieras.',
+    cuartico: 'Un baño es un <b>cuartico cerrado</b>. Levanta sus paredes, pegadas a las tuyas.',
+    noche: 'Así se ve <b>de noche</b> con tu luz.', yaNoche: '¡Mira cómo <b>alumbra</b>! De noche hace falta en cada cuarto.',
+    vista: 'Las paredes de adelante se ven <b>bajitas</b> para mirar adentro. Con este botón suben.',
+    cobrar: '¡Quedó precioso! Toca aquí y <b>cobra tu premio</b>.', listo: 'Toca <b>✓</b> cuando termines de construir.',
+    ir: 'Tu cafetería está <b>abierta</b>. Toca aquí y la cerramos.', sabe: '¡Ya sabes! Puedes hacerlo las veces que quieras.',
+  },
+};
 // ---------- Afuera de la cafetería (v3.88, js/afuera.js): solo se ve, no da premios ----------
 //   desde   nivel desde el que hay algo a cada hora y llueve
 //   gente   max: cuántos a la vez; cada: segundos entre uno y otro; paso: metros por segundo; zancada: metros por cuadro; lejos: desde dónde vienen; saludos

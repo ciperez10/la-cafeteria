@@ -243,7 +243,7 @@ const OBRA = (() => {
     const chicos = [...por.values()].filter(cs => cs.length <= BANO.max).sort((a, b) => a.length - b.length), cs = chicos.find(cs => cs.some(c0 => suyo(de(c0)))) || chicos.find(cs => !cs.some(de)), cerrado = !!cs, es = (u, v) => cerrado && cs.includes(u + ',' + v);
     const tiene = id => E.cosas.some(x => x.id === id && (cerrado ? es(x.u, x.v) : !enBano(x.u, x.v)));
     const alSalon = w => { const [p, q] = ladosPared(w); return es(...p) !== es(...q) && interior.has(p.join()) && interior.has(q.join()); };   // las que dan al salón: ahí va su puerta
-    return { empezo: cerrado || E.cosas.some(x => suyo(x) && !enBano(x.u, x.v)), paraPuerta: cerrado ? Object.keys(E.paredes).filter(alSalon) : [], partes: [['pared', 'Paredes', cerrado], ['puertas', 'Puerta', cerrado && Object.keys(E.paredes).some(w => esPuerta(E.paredes[w].a) && ladosPared(w).some(([a, b]) => es(a, b)))],
+    return { cs: cs || [], empezo: cerrado || E.cosas.some(x => suyo(x) && !enBano(x.u, x.v)), paraPuerta: cerrado ? Object.keys(E.paredes).filter(alSalon) : [], partes: [['pared', 'Paredes', cerrado], ['puertas', 'Puerta', cerrado && Object.keys(E.paredes).some(w => esPuerta(E.paredes[w].a) && ladosPared(w).some(([a, b]) => es(a, b)))],
       ['inodoro', 'Inodoro', tiene('inodoro')], ['lavamanos', 'Lavamanos', tiene('lavamanos')]] };
   }
   // Al terminar cada paso: avisa cuando ya es un baño y, al poner el inodoro, el lavamanos, las paredes o la puerta, lo que le falta
@@ -1596,7 +1596,7 @@ const OBRA = (() => {
     return o && o2 && o.normal && o.normal === o2.normal;
   }
   function preguntarTerreno(k, f) {
-    $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>¿Comprar este terreno?</h2>
+    $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Terreno nuevo</h2>
       <div class="sub">Mide 8 × 8 m. Ahí podrás construir lo que quieras.</div>
       <button class="hacer" data-terreno="${k},${f}">Comprar ${pic('icono_moneda', '🪙')} ${precioTerreno()}</button>
       ${S.monedas < precioTerreno() ? `<div class="nota">Te faltan ${precioTerreno() - S.monedas} ${monedaT()}. Gánalas sirviendo pedidos.</div>` : ''}</div>`;
@@ -1755,9 +1755,10 @@ const OBRA = (() => {
   }
   const centroPared = clave => { const [a, b, e] = clave.split(','); return e === 'a' ? [+a + .5, +b] : [+a, +b + .5]; };
   function llevarAbre(x, y) { const g = golpe(x, y, ['pared']); if (g) abre.clave = g.ref; pedir(); }   // se pega a la pared que se señala
+  const deCalle = w => { const [p, q] = ladosPared(w); return w.endsWith('a') && interior.has(p.join()) && !interior.has(q.join()); };   // da a la calle
   function sacarAbre(a) {   // una nueva sale en la pared más cercana al medio de la pantalla donde se pueda poner (si no hay, la más cercana)
     const cx = ancho / 2, cy = (alto - $('obraAbajo').offsetHeight) / 2; let mejor = null, md = Infinity;
-    const b = esPuerta(a) && banoAMano(), suyas = b && !b.partes[1][2] ? b.paraPuerta : [];   // v3.70: si hay un baño sin puerta, sale en su pared
+    const b = esPuerta(a) && banoAMano(), suyas = b && !b.partes[1][2] && b.paraPuerta.length ? b.paraPuerta : esPuerta(a) && !puertaC && interior.size ? Object.keys(E.paredes).filter(deCalle) : [];   // v3.96: si a la cafetería no se puede entrar, en la pared de la calle   // v3.70: si hay un baño sin puerta, sale en su pared
     for (const clave of Object.keys(E.paredes)) {
       const [x, y] = aPantalla(...centroPared(clave), 1), d = Math.hypot(x - cx, y - cy) + (porQueNoAbre({ a, clave, de: null }) ? 1e6 : 0) - (suyas.includes(clave) ? 1e5 : 0);
       if (d < md) { md = d; mejor = clave; }
@@ -1951,8 +1952,8 @@ const OBRA = (() => {
     for (const b of $('obraHerr').children) b.classList.toggle('si', b.dataset.h === (deObra(h) ? 'obra' : h));
     pintarPanel(); pedir();
     // Cómo se quita o se cambia lo que ya está puesto (una vez por visita)
-    if (h === 'muebles' && E.cosas.length && !dijoQuitar) { dijoQuitar = true; aviso(`Toca un mueble que ya pusiste<br>para moverlo, girarlo o quitarlo ${iconoT('papelera')}`); }
-    if (h === 'puertas' && Object.values(E.paredes).some(w => w.a) && !dijoPuerta) { dijoPuerta = true; aviso(`Toca una puerta o ventana que ya pusiste<br>para moverla o quitarla ${iconoT('papelera')}`); }
+    if (h === 'muebles' && E.cosas.length && !dijoQuitar && !leccion) { dijoQuitar = true; aviso(`Toca un mueble que ya pusiste<br>para moverlo, girarlo o quitarlo ${iconoT('papelera')}`); }
+    if (h === 'puertas' && Object.values(E.paredes).some(w => w.a) && !dijoPuerta && !leccion) { dijoPuerta = true; aviso(`Toca una puerta o ventana que ya pusiste<br>para moverla o quitarla ${iconoT('papelera')}`); }
   }
   const NOMBRE_ABRE = { puerta: 'Puerta', puerta_vidrio: 'Puerta de vidrio', ventana: 'Ventana', ventanal: 'Ventanal' };
   function pintarPanel() {
@@ -2113,12 +2114,26 @@ const OBRA = (() => {
     }, { passive: false });
     pn.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { pn.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   }
-  function buscarSitio(f) {   // el mueble nuevo sale en el sitio libre más cercano, mejor adentro (sobre piso) que afuera
+  const deMesa = id => MUEBLES[id].asiento && MUEBLES[id].giros === 4 && MUEBLES[id].tam.join() === '1,1';   // una silla: cuenta si mira a una mesa
+  const pisaPuerta = (u, v) => puertaC && Math.hypot(u + .5 - puertaC[0], v + .5 - puertaC[1]) < 1.6 ? 6 : 0;
+  function sitioSilla(f) {   // v3.96: la silla nueva sale al lado de la mesa que menos sillas tiene (la más cerca) y mirándola
     let mejor = null, md = Infinity;
+    for (const m of E.cosas) if (MUEBLES[m.id].mesa) for (const [a, b] of celdas(m.id, m.u, m.v, m.g)) FRENTE.forEach(([du, dv], g) => {
+      const u = a - du, v = b - dv; if (paredEntre(u, v, a, b) || cabe(f.id, u, v, g, f.n)) return;
+      const d = asientos.filter(k => Math.abs(k.u - m.u) + Math.abs(k.v - m.v) < 3 && (ocup[(k.u + FRENTE[k.g][0]) + ',' + (k.v + FRENTE[k.g][1])] || {}).normal === m).length * 100 + Math.hypot(u - f.u, v - f.v) + (g > 1 ? 2 : 0) + estorbo(u, v) + pisaPuerta(u, v);
+      if (d < md) { md = d; mejor = [u, v, g]; }
+    });
+    return mejor;
+  }
+  function buscarSitio(f) {   // el mueble nuevo sale en el sitio libre más cercano, mejor adentro (sobre piso) que afuera
+    let mejor = deMesa(f.id) ? sitioSilla(f) : null, md = Infinity;
+    if (mejor) { [f.u, f.v, f.g] = mejor; return pedir(); }
+    const x = MUEBLES[f.id], suelto = !x.pared && !x.techo && !x.encima && !x.piso;   // v3.96: lo que va en el piso sale donde se vea (antes, detrás del mostrador) y sin tapar la puerta
+    const suCuarto = /^(inodoro|lavamanos)$/.test(f.id) ? banoAMano().cs : [];   // v3.96: si ya hay un cuartico para el baño, adentro
     for (const g of MUEBLES[f.id].pared ? [0, 1] : [f.g]) for (let du = -8; du <= 8; du++) for (let dv = -8; dv <= 8; dv++) {
       const u = f.u + du, v = f.v + dv;
       if (cabe(f.id, u, v, g, f.n)) continue;
-      const d = du * du + dv * dv + (celdas(f.id, u, v, g).every(([a, b]) => E.pisos[a + ',' + b]) ? 0 : 1000);
+      const d = du * du + dv * dv + (celdas(f.id, u, v, g).every(([a, b]) => E.pisos[a + ',' + b]) ? 0 : 1000) - (suCuarto.includes(u + ',' + v) ? 1e4 : 0) + (suelto ? celdas(f.id, u, v, g).reduce((s, [a, b]) => Math.max(s, estorbo(a, b) * 4 + pisaPuerta(a, b) * 4), 0) : 0);
       if (d < md) { md = d; mejor = [u, v, g]; }
     }
     if (mejor) [f.u, f.v, f.g] = mejor;
@@ -2266,7 +2281,7 @@ const OBRA = (() => {
       else if (tipo) { opcion.cat = TIPOS_PIDE[tipo].cat; pintarPanel(); }
       else if (t && t.pide.banos) { opcion.cat = 'bano'; pintarPanel(); }
     }
-    if (!E.intro && S.consejos) { E.intro = 1; guardar(); }   // quien empezó con la guía lo aprende haciéndolo, con los consejos (js/guia.js)
+    if (!E.intro && GUIA_ACTIVA && !E.devuelto) { E.intro = 1; guardar(); }   // se aprende haciéndolo, con las clases (js/clases.js)
     if (!E.intro) {   // la primera vez: cómo se construye (y, si venía de las tareas viejas, las monedas que se le devolvieron)
       E.intro = 1; guardar();
       $('panel').innerHTML = `<div class="caja grandeV"><button class="cerrar" title="Cerrar">✕</button><h2>¡A construir!</h2>
@@ -2277,7 +2292,7 @@ const OBRA = (() => {
   }
   function salir() {
     const k = reciente && porN[reciente]; reciente = 0;
-    herr = null; sel = null; fant = null; abre = null; arrastre = null; mostrarCosto();
+    herr = null; sel = null; fant = null; abre = null; arrastre = null; mostrarCosto(); verNoche(false);
     $('app').classList.remove('obra'); pedir(); revisarTarea();
     if (k) { verNuevo(k.id, alLado(k)); if (esMajo(encargado())) gestoMajo('contenta', 500); }   // v3.92: alguien va a ver lo que se puso
   }
@@ -2292,12 +2307,113 @@ const OBRA = (() => {
     const k = porN[n], t = tonoMundo(); if (!k || !t || t.noche < .6) return false;
     const q = cuartos.get(k.u + ',' + k.v), l = fuentesDeLuz(); return q != null ? !l.some(f => f.cuarto === q) : !l.some(f => f.cuarto == null && Math.hypot(f.u - k.u - .5, f.v - k.v - .5) < f.R * 1.15);
   }
+  // ---------- Para las clases de construir (v3.96, js/clases.js) ----------
+  // La primera luz se estrena de noche: anochece en un momento y después vuelve la hora de verdad
+  let deDia = null, cuadroNoche = 0;
+  function verNoche(si) {
+    if (si === !!deDia) return;
+    if (si) deDia = { fija: horaFija, h: horaAhora() };
+    const { fija, h } = deDia, desde = performance.now(), de = horaAhora(), a = si ? 21 : h, dura = pocoMovimiento.matches ? 1 : si ? 1700 : 900; if (!si) deDia = null;
+    cancelAnimationFrame(cuadroNoche);
+    const paso = t => { const p = Math.min(1, (t - desde) / dura), q = p * p * (3 - 2 * p); horaFija = p < 1 || si ? de + (a - de) * q : fija; pedir(); if (p < 1) cuadroNoche = requestAnimationFrame(paso); };
+    cuadroNoche = requestAnimationFrame(paso);
+  }
+  function tramoLargo(claves) {   // de esas paredes, el pedazo derecho más largo, en orden
+    const filas = {}; let mejor = [];
+    for (const k of claves) { const [a, b, e] = k.split(','), [i, f] = e === 'a' ? [+a, b] : [+b, a]; (filas[e + f] = filas[e + f] || []).push([i, k]); }
+    for (const l of Object.values(filas)) { let va = []; for (const x of l.sort((p, q) => p[0] - q[0])) { if (va.length && x[0] !== va[va.length - 1][0] + 1) va = []; va.push(x); if (va.length > mejor.length) mejor = [...va]; } }
+    return mejor.map(x => x[1]);
+  }
+  const puntas = l => { if (!l.length) return null; const [a, b] = l[0].split(',').map(Number), [p, q, e] = l[l.length - 1].split(','); return [[a, b, 0], e === 'a' ? [+p + 1, +q, 0] : [+p, +q + 1, 0]]; };   // de esquina a esquina, por el piso
+  const sePuede = w => !E.paredes[w] && paredPermitida(w) && !paredCruzaMueble(w), alcanzan = p => Math.max(1, Math.floor(S.monedas / p));
+  function tocable(k) {   // dónde tocar ese mueble para que le llegue a él y no al de adelante (null = no se le llega)
+    const pol = golpeCosa(k), xs = pol.map(p => p[0]), ys = pol.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, l = [];
+    for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { const x = x0 + w * i / 8, y = y0 + h * j / 8, g = golpe(x * cam.z + cam.x, y * cam.z + cam.y, ['cosa']); if (g && g.ref === k.n) l.push([x, y]); }
+    if (l.length < 5) return null; const mx = l.reduce((s, p) => s + p[0], 0) / l.length, my = l.reduce((s, p) => s + p[1], 0) / l.length;
+    const [x, y] = l.sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my))[0]; return [(x / W + y / H) / 2, (y / H - x / W) / 2, 0];
+  }
+  const CLASE = {
+    // qué herramienta hay y qué tiene en la mano (por = por qué no cabe ahí; junto y mira: una silla al lado de una mesa y mirándola)
+    estado() {
+      al(); const m = fant, mesa = (u, v, g) => { const a = u + FRENTE[g][0], b = v + FRENTE[g][1], o = (ocup[a + ',' + b] || {}).normal; return !!o && !!MUEBLES[o.id].mesa && !paredEntre(u, v, a, b); };
+      return { herr, cat: opcion.cat, abre: abre && { por: porQueNoAbre(abre) }, mano: m && { id: m.id, n: m.n, en: m.u + ',' + m.v, nueva: !m.n, por: cabe(m.id, m.u, m.v, m.g, m.n), silla: !!deMesa(m.id), junto: [0, 1, 2, 3].some(g => mesa(m.u, m.v, g)), mira: mesa(m.u, m.v, m.g) } };
+    },
+    // cómo está todo, para saber si ya hizo lo que se le enseña
+    cuenta() { al(); const w = Object.entries(E.paredes); return { cosas: E.cosas.length, paredes: w.length, puertas: w.filter(x => x[1].a).map(x => x[0] + x[1].a).join(), colores: w.map(x => x[1].c).join(), piso: Object.keys(E.pisos).length, luces: cuanto('luces'), banos: banos.length, terrenos: E.parcelas.length }; },
+    cerrado: () => { al(); return interior.size > 0; }, entrada: () => { al(); return !interior.size || !!puertaC; },
+    precio: id => precioDe(id), abierto: id => abierto(id), terreno: precioTerreno,
+    // Los sitios por donde pasa la manita, en casillas [u, v, alto]: uno = se toca; dos = se arrastra del primero al segundo
+    llevar() {   // lo que tiene en la mano, a un sitio libre cerca
+      const f = fant, d = MUEBLES[f.id], [du, dv] = huella(f.id, f.g), c0 = (u, v) => [u + du / 2, v + dv / 2, d.pared || d.techo ? d.cuelga : (d.encima ? altoBase({ ...f, u, v }) : 0) + Math.min(d.alto, 1) / 2]; let mejor = null, md = 1e9;
+      for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const q = Math.abs(Math.hypot(a, b) - 2) + (interior.has((f.u + a) + ',' + (f.v + b)) ? 0 : 5) + estorbo(f.u + a, f.v + b) / 2; if ((a || b) && q < md && !cabe(f.id, f.u + a, f.v + b, f.g, f.n)) { md = q; mejor = [f.u + a, f.v + b]; } }
+      return mejor ? [c0(f.u, f.v), c0(...mejor)] : null;
+    },
+    orilla() {   // el borde del piso donde falta pared
+      const l = new Set(); for (const k of Object.keys(E.pisos)) { const [u, v] = k.split(',').map(Number);
+        for (const [w, a, b] of [[`${u},${v},a`, u, v - 1], [`${u},${v + 1},a`, u, v + 1], [`${u},${v},b`, u - 1, v], [`${u + 1},${v},b`, u + 1, v]]) if (!E.pisos[a + ',' + b] && sePuede(w)) l.add(w); }
+      return puntas(tramoLargo([...l]).slice(0, alcanzan(PRECIO_OBRA.pared)));
+    },
+    rayas() {   // tres metros libres cerca del medio de la pantalla, para probar
+      const [u0, v0] = aCasilla(ancho / 2, (alto - $('obraAbajo').offsetHeight) / 2 + 20).map(Math.round); let mejor = null, md = 1e9;
+      for (let u = u0 - 6; u < u0 + 5; u++) for (let v = v0 - 6; v < v0 + 7; v++) { const l = [0, 1, 2].map(i => `${u + i},${v},a`), d = Math.hypot(u + 1.5 - u0, v - v0); if (d < md && l.every(sePuede)) { md = d; mejor = l; } }
+      return mejor && puntas(mejor);
+    },
+    pintar() {   // una pared alta de otro color
+      const l = Object.keys(E.paredes).filter(k => E.paredes[k].c !== opcion.acabado), altas = l.filter(k => !bajita(k)), t = tramoLargo(altas.length ? altas : l).slice(0, Math.min(6, alcanzan(PRECIO_OBRA.pintura)));
+      return t.length ? [t[0], t[t.length - 1]].map(k => [...centroPared(k), bajita(k) ? .3 : 1.5]) : null;
+    },
+    piso() {   // un pedazo de tu terreno pegado al piso que ya hay
+      const ks = Object.keys(E.pisos).map(k => k.split(',').map(Number)); if (!ks.length) return null;
+      const us = ks.map(x => x[0]), vs = ks.map(x => x[1]), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs); let mejor = null, mc = 0;
+      for (let d = 1; d <= 4; d++) for (const [a, b, p, q] of [[u1 + 1, v0, u1 + d, v1], [u0, v1 + 1, u1, v1 + d], [u0 - d, v0, u0 - 1, v1], [u0, v0 - d, u1, v0 - 1]]) {
+        let n = 0, bien = true; for (let u = a; u <= p && bien; u++) for (let v = b; v <= q; v++) { if (!mia(u, v) || E.pisos[u + ',' + v] || (ocup[u + ',' + v] || {}).normal) { bien = false; break; } n++; }
+        if (bien && n > mc && n * PRECIO_OBRA.piso <= S.monedas) { mc = n; mejor = [[a + .5, b + .5, 0], [p + .5, q + .5, 0]]; }
+      }
+      return mejor;
+    },
+    sinPaso() {   // la pared del medio, cuando a uno de los dos cuartos no hay por dónde entrar
+      const con = new Set(); for (const [k, w] of Object.entries(E.paredes)) if (esPuerta(w.a)) for (const q of ladosPared(k)) con.add(cuartos.get(q.join()));
+      const t = tramoLargo(Object.keys(E.paredes).filter(k => { const [p, q] = ladosPared(k).map(x => cuartos.get(x.join())); return p != null && q != null && p !== q && !(con.has(p) && con.has(q)) && !colgado(k); }));
+      return t.length ? [t[0], t[t.length - 1]].map(k => [...centroPared(k), bajita(k) ? .3 : 1.2]) : null;
+    },
+    rincon() {   // dónde queda bien un baño: un rincón de 2 × 2 adentro; la pared que le falta
+      let mejor = null, mp = -1e9;
+      for (const k of interior) { const [u, v] = k.split(',').map(Number), cs = [[u, v], [u + 1, v], [u, v + 1], [u + 1, v + 1]]; if (cs.some(([a, b]) => cuartos.get(a + ',' + b) !== cuartos.get(k) || (ocup[a + ',' + b] || {}).normal)) continue;
+        const borde = [`${u},${v},a`, `${u + 1},${v},a`, `${u},${v + 2},a`, `${u + 1},${v + 2},a`, `${u},${v},b`, `${u},${v + 1},b`, `${u + 2},${v},b`, `${u + 2},${v + 1},b`], no = borde.filter(w => !E.paredes[w]);
+        const p = (8 - no.length) * 3 - borde.filter(w => esPuerta((E.paredes[w] || {}).a)).length * 20; if (no.length && no.every(sePuede) && p > mp) { mp = p; mejor = no; } }
+      return mejor && puntas(tramoLargo(mejor));
+    },
+    mueble(mesa) {   // uno que se pueda levantar y que reciba el toque ahí mismo, sin nada delante (mesa: una mesa)
+      const deEncima = k => !!MUEBLES[k.id].encima;   // lo que va sobre el mostrador, de último
+      for (const k of [...E.cosas].reverse().sort((a, b) => deEncima(a) - deEncima(b))) {
+        const d = MUEBLES[k.id]; if (tieneEncima(k) || d.piso || (mesa && !d.mesa)) continue;
+        const q = tocable(k); if (q) return [q];
+      }
+      return null;
+    },
+    sillaSuelta() { const k = E.cosas.find(x => deMesa(x.id) && !asientos.includes(x)), q = k && tocable(k); return q ? [q] : null; },   // una silla que no mira a ninguna mesa
+    cartel() {   // el cartel de un terreno que se puede comprar, el más cerca del medio: [x, y] en la pantalla
+      const r = cv.getBoundingClientRect(), l = [...letreros].sort((a, b) => Math.hypot(a.x - ancho / 2, a.y - alto / 2) - Math.hypot(b.x - ancho / 2, b.y - alto / 2))[0]; return l ? [r.left + l.x * ESC, r.top + l.y * ESC] : null;
+    },
+    bano: () => banoAMano().partes,
+    // Que se vea lo que se señala: si está tapado o fuera, el mapa se corre (y se aleja si no cabe)
+    ver(pts) {
+      if (!pts || !pts.length) return; const y0 = ($('obraArriba').getBoundingClientRect().bottom - $('cafe').getBoundingClientRect().top) / ESC + 40, y1 = alto - $('obraAbajo').offsetHeight - 110;   // lo de abajo del todo es de Majo y su globito
+      let q = pts.map(p => aPantalla(...p)); const alcance = () => [Math.max(...q.map(p => p[0])) - Math.min(...q.map(p => p[0])), Math.max(...q.map(p => p[1])) - Math.min(...q.map(p => p[1]))], [w, h] = alcance(), z = Math.min(1, (ancho - 90) / (w || 1), (y1 - y0) / (h || 1));
+      if (z < 1) { zoomEn(ancho / 2, (y0 + y1) / 2, cam.z * z); q = pts.map(p => aPantalla(...p)); }
+      if (q.every(([x, y]) => x > 40 && x < ancho - 40 && y > y0 && y < y1)) return;
+      cam.x += ancho / 2 - q.reduce((s, p) => s + p[0], 0) / q.length; cam.y += (y0 + y1) / 2 - q.reduce((s, p) => s + p[1], 0) / q.length; pedir();
+    },
+    correr(y) { cam.y += y; pedir(); },
+    verTerrenos() { centrar(); zoomEn(ancho / 2, (alto - $('obraAbajo').offsetHeight) / 2, Math.min(cam.z, .62)); },
+    noche: verNoche, yaNoche: () => (tonoMundo() || { noche: 0 }).noche > .6, miniatura,
+  };
   return {
     hora: () => ({ h: horaAhora(), ...(tonoMundo() || { tarde: 0, noche: 0 }) }), ruta, alLadoDe: n => porN[n] ? alLado(porN[n]) : null, oscuro, sentado: i => SENTADOS[i - 1].id, asiento: n => { const k = porN[n]; if (!k) return null; const [u, v] = centroSilla(k); return { u, v: v + .05 }; }, abrirCat: cat => { entrar('muebles'); opcion.cat = cat; pintarPanel(); },   // v3.92 (js/pasos.js)
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
     camino: () => { al(); return camino; }, puerta: () => puertaC, sitioLibre, aPantalla,   // v3.88 (js/afuera.js)
     otra: () => { perro = null; vistoSilla.clear(); vistoPie.clear(); olvidaPasos(); olvidaRonda(); olvidaCalle(); olvidaLimpieza(); },   // cambió de cafetería (js/visita.js): nadie se queda de la de antes
-    centrar, cuanto, enMano: () => !!fant, construyendo: () => !!herr,
+    clase: CLASE, centrar, cuanto, enMano: () => !!fant, construyendo: () => !!herr,
     // Para la cafetería viva (v3.68, js/vivo.js): el primer baño, las caras que se ven, una casilla libre adentro (cerca de una silla) y el retrato de alguien
     bano: () => { al(); return banos[0] || null; }, caras: () => { al(); return quienEsta(Date.now()).caras; },
     estorbo, enPantalla: (u, v, h) => { const r = cv.getBoundingClientRect(), [x, y] = aPantalla(u, v, h); return [r.left + x * ESC, r.top + y * ESC]; },   // v3.92 (js/limpieza.js)

@@ -124,6 +124,8 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
     <div id="obraAbajo"><div id="obraPanel"></div><div id="obraHerr"></div></div>
     <!-- Botones alrededor del mueble que se pone o se mueve: poner, no poner, color, quitar y girar -->
     <div id="anillo" hidden></div>
+    <!-- «¿Cómo se hace?» (v3.96, js/clases.js): solo construyendo -->
+    <button id="comoBtn" title="¿Cómo se hace?">?</button>
     <!-- El perrito (v3.13): su Tamagotchi arriba a la izquierda (v3.49) -->
     <button id="perroBtn" title="Tu perrito"></button>
     <div id="costo"></div>
@@ -139,7 +141,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
   <div id="panel"></div>
   <div id="masAbajo"></div>
   <!-- La guía de la primera vez (js/guia.js): la luz sobre lo que hay que tocar, Majo con su globito y la manita -->
-  <div id="luzG"></div><div id="guia"></div><div id="manoG"></div>
+  <div id="luzG"></div><div id="rayaG"></div><div id="guia"></div><div id="manoG"></div>
   <div id="premio"></div>
   <!-- El modo historia (js/historia.js): el principio, los cuentos y la ola con que entran y salen -->
   <div id="cuento"></div><div id="olaH"><i></i><i></i><i></i></div>
@@ -199,6 +201,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <script src="js/amigos.js"></script>
 <script src="js/visita.js"></script>
 <script src="js/guia.js"></script>
+<script src="js/clases.js"></script>
 <script src="js/inicio.js"></script>
 </body>
 </html>

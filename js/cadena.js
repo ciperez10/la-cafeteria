@@ -11,6 +11,7 @@ function resaltar(id) {
 }
 // falta = se abrió tocando algo que le falta a un pedido: con «Tenerlo ya» se paga con diamantes y sale en el tablero (v3.67)
 function abrirCadena(c, actual = 0, falta = false) {
+  guia('receta');   // ya sabe que tocando la comida se ve cómo se hace (js/guia.js)
   const cad = CADENAS[c];
   const pasos = cad.niveles.map(([nombre, emo], k) => {
     const l = k + 1, id = `${c}_${l}`;

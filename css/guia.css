@@ -23,6 +23,37 @@
 body.conGuia #eventos{visibility:hidden}
 body.conGuia #filaClientes{--anchoEv:6px!important}   /* el primer minuto, solo lo que se está aprendiendo */
 @media (max-height:640px){#guia{bottom:calc(74px + env(safe-area-inset-bottom))}#guia .gMajo{width:92px;height:116px}#guia .gGlobo{font-size:14.5px;padding:9px 12px 9px 18px}}
+/* Construyendo (v3.96, js/clases.js): Majo más chica, encima del panel de abajo (o arriba, debajo de los botones, si ahí está lo que se toca). No atrapa los toques del mapa:
+   solo sus botones; y mientras el dedo mueve algo, casi no se ve */
+#guia button{pointer-events:auto}
+#guia{transition:opacity .15s}
+#app.obra #guia{bottom:calc(var(--altoObra,200px) + 6px)}
+#app.obra #guia.arriba{bottom:auto;top:calc(var(--bajoBarra,64px) + 106px)}
+#app.obra #guia .gMajo{width:76px;height:95px;margin-right:-10px}
+#app.obra #guia .gGlobo{margin-bottom:10px;padding:9px 13px 9px 18px;max-width:262px;font-size:15px;pointer-events:none}
+#app.obra #guia .ok{margin-top:6px;padding:5px 20px;font-size:15.5px}
+html.tableta #app.obra #guia .gMajo{width:104px;height:130px}html.tableta #app.obra #guia .gGlobo{max-width:340px;font-size:17.5px}
+body.conDedoG #app.obra #guia{opacity:.16}body.conDedoG #app.obra :is(#manoG,#rayaG){opacity:0}
+/* «Ahora no» al principio de una clase; después, una ✕ en la esquina */
+#guia .gNo{position:absolute;right:-9px;top:-11px;min-width:27px;height:27px;padding:0 7px;border:2px solid #fff;border-radius:999px;background:#fff3dc;color:#a07a55;font:inherit;font-weight:700;font-size:13px;box-shadow:0 2px 5px #0004;cursor:pointer}
+#guia .gNo::after{content:"";position:absolute;inset:-9px}
+/* En el mapa, una raya punteada dice de dónde a dónde se arrastra */
+#rayaG{position:absolute;z-index:61;height:0;border-top:5px dashed #fff;filter:drop-shadow(0 0 2px #0a3d4c);transform-origin:0 50%;margin-top:-2px;pointer-events:none;opacity:0;transition:opacity .2s}
+#rayaG.ver{opacity:.95}
+#app.visita :is(#guia,#luzG,#rayaG,#manoG){display:none}
+/* El botón «?» (a la derecha, debajo del ✓) y su ventana */
+#comoBtn{display:none}
+#app.obra #comoBtn{display:block;position:absolute;z-index:5;right:max(8px, env(safe-area-inset-right));top:calc(var(--bajoBarra,64px) + 52px);width:50px;height:50px;padding:0;border:0;border-radius:50%;background:var(--ui-bolita) 0 0/100% 100%;color:var(--mar);font:inherit;font-weight:700;font-size:28px;filter:drop-shadow(0 2px 3px #0003);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#comoBtn:active{scale:.92}
+html.tableta #app.obra #comoBtn{width:56px;height:56px;font-size:32px}
+.clasesL{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.clasesL button{position:relative;display:flex;align-items:center;gap:6px;min-width:0;height:72px;padding:4px 8px 4px 5px;border:2px solid #fff;border-radius:16px;background:var(--papel2);color:var(--tinta);font:inherit;text-align:left;box-shadow:0 2px 5px #0003;cursor:pointer}
+.clasesL button:active{scale:.96}
+.clasesL canvas{flex:0 0 auto;width:54px;height:54px}
+.clasesL b{flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:700;line-height:var(--ren)}
+.clasesL .pic{position:absolute;right:-5px;top:-6px;width:24px;height:24px}
+html.tableta .clasesL button{height:94px}html.tableta .clasesL canvas{width:64px;height:64px}html.tableta .clasesL b{font-size:17.5px}
+@media (max-width:340px){#panel .clasesV h2{font-size:18.5px;white-space:nowrap}.clasesL{gap:6px}.clasesL button{height:60px;gap:4px;padding-right:5px}.clasesL canvas{width:38px;height:38px}.clasesL b{font-size:13px}}
 /* ¡Ya casi!: lo que está por cumplirse, en la barra de abajo del tablero */
 #info .yaCasi{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;font:inherit;text-align:left;color:inherit;cursor:pointer}
 #info .yaCasi>.pic{flex:0 0 auto;width:40px;height:40px}
