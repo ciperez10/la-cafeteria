@@ -752,6 +752,7 @@ def p_guia(b, url):
         assert en() == 5 and pg.evaluate('S.energia') == 96, en()
         # Majo no tapa lo que señala
         r = pg.evaluate("() => { const g = $('guia').getBoundingClientRect(), l = $('luzG').getBoundingClientRect(); return g.top > l.bottom || g.bottom < l.top; }"); assert r, 'el globito tapa lo que señala'
+        pg.evaluate('() => { window.regaloDia = revisarRacha; revisarRacha = () => {}; }')   # el regalo del día llega a los 9 s: aquí se guarda para el final, que no caiga en medio
         m = pg.evaluate('S.monedas'); pg.click('#guia .ok'); pg.wait_for_timeout(400)
         assert pg.evaluate('[S.tuto, S.monedas]') == [-1, m + 80] and not pg.evaluate("document.body.classList.contains('conGuia')")
         # la clase (v3.94): la libreta, el mostrador, la caja y cobrar; después los consejos, hasta volver al tablero
@@ -769,9 +770,9 @@ def p_guia(b, url):
         assert pg.evaluate("[S.tarea, OBRA.cuanto('caja'), S.consejos.slice(0, 2), S.clases]") == [1, 1, ['camino', 'volver'], {'sabe': {'muebles': 1, 'vista': 1}, 'no': 0}], pg.evaluate('[S.consejos, S.clases]')
         # tocar un consejo lo esconde un rato, no para siempre
         r = pg.evaluate("() => { S.clases.no = 3; leccion = null; S.consejos = CONSEJOS.map(x => x.id).filter(x => x !== 'regalos'); S.regalos = [{ t: 'esp', id: 'cofre_1' }]; dibujar(); vidaGuia(); const a = consejo && consejo.id; $('guia').querySelector('.gGlobo').click(); vidaGuia(); const b = consejo; conCalma.regalos = 1; vidaGuia(); const d = consejo && consejo.id; $('regalos').click(); return [a, b, d, S.consejos.includes('regalos')]; }")
-        assert r == ['regalos', None, 'regalos', True], r
+        assert r == ['regalos', None, 'regalos', True], (r, pg.evaluate("[S.clases, leccion, pasoL && pasoL.id, consejo && consejo.id, $('panel').className, $('premio').className, enCuento(), !!cambiando, S.regalos.length, S.b.filter(o => !o).length, $('regalos').offsetWidth, enCafe()]"))
         # el regalo del día esperó a que terminara
-        pg.evaluate("() => { S.consejos = CONSEJOS.map(x => x.id); consejo = null; dibujarGuia(); revisarRacha(); }"); assert pg.evaluate("$('panel').querySelector('.regaloV') !== null"), 'no llegó el regalo del día'
+        pg.evaluate("() => { S.consejos = CONSEJOS.map(x => x.id); consejo = null; dibujarGuia(); regaloDia(); }"); assert pg.evaluate("$('panel').querySelector('.regaloV') !== null"), 'no llegó el regalo del día'
         assert not pg.errores, pg.errores
         c.close()
     # «Ya sé jugar»: da las monedas y no enseña a unir ni da consejos (las clases de construir sí: en otros juegos no es igual). Una partida de antes no tiene guía ni consejos
@@ -2269,8 +2270,8 @@ def p_nani(b, url):
     pg.wait_for_function("getComputedStyle($('panel').querySelector('.cosaC.camita')).opacity === '0'", timeout=3000)   # la del piso se guarda: solo se ve la grande
     r = pg.evaluate("() => { const m = S.mascota; m.siesta -= 2 * 3600e3; m.t -= 2 * 3600e3; horasPerro(); return [Math.round(m.energia), !!m.siesta]; }")
     assert r == [5 + 2 * pg.evaluate('MASCOTA.duerme.sube'), True], r
-    pg.evaluate("() => guardar()")   # guardar dormida y volver: sigue dormida, con su ropa y lo que necesita
-    r = pg.evaluate("() => { const a = S.mascota, g = leerPartida(localStorage.getItem(GUARDADO)).mascota; return ['siesta', 'ropa', 'agua', 'energia', 'higiene', 'feliz', 'comida', 'tiene'].filter(k => JSON.stringify(a[k]) !== JSON.stringify(g[k])); }")
+    # guardar dormida y volver: sigue dormida, con su ropa y lo que necesita (todo de una vez: con el reloj en medio cambiaban los números)
+    r = pg.evaluate("() => { guardar(); const a = S.mascota, g = leerPartida(localStorage.getItem(GUARDADO)).mascota; return ['siesta', 'ropa', 'agua', 'energia', 'higiene', 'feliz', 'comida', 'tiene'].filter(k => JSON.stringify(a[k]) !== JSON.stringify(g[k])); }")
     assert r == [], ('no se guardó', r)
     assert pg.evaluate("() => { const m = S.mascota; m.t -= 5 * 3600e3; horasPerro(); return [m.siesta, m.energia > 80]; }") == [0, True], 'no despierta sola'
     # Las barras bajan con el reloj de siempre (6 horas despierta); dormida de noche recupera la energía
