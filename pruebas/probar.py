@@ -797,7 +797,7 @@ def p_ya_casi(b, url):
     r = pg.evaluate("[S.diamantes, S.b.filter(o => o && o.c === 'pan' && o.l === 6).length, $('panel').classList.contains('ver'), !!document.querySelector('#clientes .servir')]")
     assert r == [20 - precio, 1, False, True], r
     # sin diamantes, lleva a la tienda; con el tablero lleno, va a la caja de regalos; tocando lo que ya está, no se ofrece
-    r = pg.evaluate("""() => { const n = S.regalos.length; S.b = S.b.map(o => o || { t: 'obj', c: 'cafe', l: 1 }); abrirCadena('pan', 5, true); let b = document.querySelector('[data-ya]'); b.click(); b.click();
+    r = pg.evaluate("""() => { const n = S.regalos.length; S.diamantes = 99; S.b = S.b.map(o => o || { t: 'obj', c: 'cafe', l: 1 }); abrirCadena('pan', 5, true); let b = document.querySelector('[data-ya]'); b.click(); b.click();
         const caja = S.regalos.length - n; S.diamantes = 0; abrirCadena('pan', 5, true); document.querySelector('[data-ya]').click(); const tienda = !!document.querySelector('#panel [data-tt]');
         abrirCadena('pan', 5); return [caja, tienda, document.querySelector('[data-ya]') === null]; }""")
     assert r == [1, True, True], r
