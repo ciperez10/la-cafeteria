@@ -553,12 +553,13 @@ def p_perfil(b, url):
         r = pg.evaluate("""() => { const p = $('panel'), alto = () => p.querySelector('.caja').offsetHeight, foto = alto(); borrador.tab = 'marco'; abrirPerfil(); const marco = alto(); borrador.tab = 'avatar'; abrirPerfil();
           const fila = [...p.querySelectorAll('.avs button')];   // offset…: la ventana todavía entra con rebote
           return { sobra: p.scrollHeight - p.clientHeight, igual: foto === marco, fila: fila.length === ELENCO.length && new Set(fila.map(x => x.offsetTop)).size <= 3 && fila.every(x => x.offsetWidth >= 44 && Math.abs(x.offsetWidth - x.offsetHeight) <= 1),
-            viejos: !!p.querySelector('[data-p=copiarP],[data-p=pegarP],.falta'), sesion: !!p.querySelector('[data-p=sesion]') } }""")
+            viejos: !!p.querySelector('[data-p=copiarP],[data-p=pegarP],.falta'), aros: p.querySelectorAll('.foto .fotoM').length === 1 && !p.querySelector('.foto .pz'), sesion: !!p.querySelector('[data-p=sesion]') } }""")
         pg.screenshot(path=str(CAPTURAS / f'perfil_{aparato["viewport"]["width"]}.png'))
         assert r['sobra'] <= 4, f'hay que deslizar el perfil ({r["sobra"]} px de más)'
         assert r['igual'], 'la ventana cambia de alto entre Foto y Marco'
         assert r['fila'], 'las fotos no van en 2 o 3 filas, cuadradas y cómodas de tocar (v3.73)'
         assert not r['viejos'], 'quedan copiar/pegar partida o el texto de «te faltan»'
+        assert r['aros'], 'la foto grande lleva un marco cuadrado además de su aro (v3.90, el dueño: «o uno o el otro»)'
         assert r['sesion'], 'falta el botón de iniciar sesión'
         pg.click('[data-p=sesion]'); pg.wait_for_timeout(200)
         assert pg.evaluate("!!document.querySelector('#panel.ver .sesionV #nubeCorreo')"), 'no abrió la ventana de sesión'
@@ -2393,7 +2394,7 @@ def p_nombres(b, url):
     assert not repetidos, ('nombres repetidos', repetidos)
     # v3.89: una clase suelta con tamaño o sitio, usada también por otro css, le cambia la forma a la ventana ajena: los globos de la fiesta dejaron en
     # 58 px los globitos de la historia, con el texto por fuera. Estas se comparten a propósito (y las ev…, de los eventos); una nueva lleva otro nombre
-    A_PROPOSITO = set('arPie bsBolso capasR carta celda cvPie esG esReloj gotaB mFantasma mc pic pill pz redondo sueltaV vuela'.split()); sueltas, usan = {}, {}
+    A_PROPOSITO = set('arPie bsBolso capasR carta cEst celda cvPie esG esReloj gotaB letreroC mFantasma mc pic pill pz redondo sueltaV vuela'.split()); sueltas, usan = {}, {}
     for f in sorted((CARPETA / 'css').glob('*.css')):
         if f.name in ('vida.css', 'pantallas.css'): continue
         for sel, cuerpo in re.findall(r'([^{}]+)\{([^{}]*)\}', re.sub(r'/\*.*?\*/', '', f.read_text(encoding='utf-8'), flags=re.S)):
@@ -2517,6 +2518,48 @@ def p_dificultad(b, url):
 
 
 
+def p_visita(b, url):
+    """v3.91: desde el concurso se toca a alguien, sale su ficha (con sus horas jugadas) y se visita su cafetería. La partida propia no se toca."""
+    c, pg = abrir(b, url); pg.evaluate(CERRAR)
+    # Su cafetería, con cosas que el juego no conoce y un nombre con código: nada de eso puede entrar
+    suya = pg.evaluate("""() => { const E = obraNueva(); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 }, { n: 2, id: 'mesa_cuadrada', u: 12, v: 20, g: 0 }, { n: 3, id: 'silla', u: 12, v: 21, g: 2 },
+      { n: 4, id: 'no_existe', u: 13, v: 20, g: 0 }, { n: 5, id: 'constructor', u: 13, v: 20, g: 0 }, { n: 6, id: 'silla', u: 'x', v: 1, g: 0 }, null]; E.paredes['rara'] = { c: 'crema' }; E.paredes['12,18,a'] = { c: 'nada', a: 'hueco' };
+      return { id: 'A', nom: 'Ana<b>', foto: AVATARES.findIndex(a => a.id === 'mary'), nv: 20, jug: 151200, cafe: 'Dulce <i>Marea', hist: 2, estrellas: 3, camino: 3, mascota: { nombre: 'Luna', ropa: 'bandana', tiene: ['bandana', 7], estilo: { cama: 3, otra: 'x' } }, obra: E }; }""")
+    cab = {'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json'}; falla = [False]
+    c.route('**/visita?*', lambda r: r.fulfill(status=404 if falla[0] else 200, headers=cab, body=json.dumps({} if falla[0] else suya)))
+    pg.evaluate("""() => { S.nivel = 12; S.monedas = 77; S.perfil.nombre = 'Yo'; S.perfil.avatar = 0; S.logros.pedidos = 10; S.logros.dias = 2; delete S.jugado; rankingT = Date.now() + 1e9;
+      rankingNube = { filas: [{ id: 'A', nom: 'Ana<b>', foto: 13, nv: 20, sem: periodo(7).id, pts: 500, jug: 151200, cafe: '' }, { id: 'B', nom: 'Bea', foto: 1, nv: 4, sem: 0, pts: 0 }] }; guardar(); window.mia = S; }""")
+    # Las horas: lo de antes se calcula (10 pedidos y 2 días) y desde ahí cada segundo tocando cuenta; sin tocar un rato, no
+    r = pg.evaluate("() => { ultimoToque = Date.now(); const a = jugadoYa(); contarJugado(); contarJugado(); const b = S.jugado; ultimoToque = Date.now() - JUGADO.pausa * 1000 - 1; contarJugado(); const c = S.jugado; ultimoToque = Date.now(); delete S.jugado; nube = { rev: 4000 }; const d = jugadoYa(); nube = null; S.jugado = c; return [a, b - a, c - b, d, horasT(40), horasT(1500), horasT(151200)]; }")
+    assert r == [10 * 90 + 2 * 300, 2, 0, 60000, '1 min', '25 min', '42 h'], r
+    pg.evaluate('() => abrirConcurso()'); pg.wait_for_timeout(600)
+    assert pg.evaluate("[...document.querySelectorAll('#panel [data-jug]')].map(x => !!x.querySelector('.vjCasa')).join()") == 'true,false,true', 'la casita va en las demás, no en la tuya'
+    pg.evaluate("() => document.querySelector('#panel .cFila.yo').click()")
+    assert pg.evaluate("[!!document.querySelector('.vjFicha .vjDatos'), document.querySelector('.vjIr')]") == [True, None], 'tu ficha sale sin el botón de visitar'
+    pg.evaluate("() => { document.querySelector('.vjFicha [data-vj=atras]').click(); document.querySelector('#panel [data-jug=\"0\"]').click(); }"); pg.wait_for_timeout(500)
+    r = pg.evaluate("[document.querySelector('.vjFicha h2').textContent, document.querySelector('.vjDatos b').textContent, document.querySelector('.vjFicha .letreroC b').textContent, $('panel').scrollHeight <= $('panel').clientHeight]")
+    assert r == ['Ana<b>', '42 h', 'Café Ana<b>', True], r
+    pg.screenshot(path=str(CAPTURAS / 'visita_ficha.png'))
+    # Si no contesta, se queda donde estaba y se puede intentar otra vez
+    falla[0] = True; pg.evaluate("() => document.querySelector('.vjIr').click()"); pg.wait_for_function("() => document.querySelector('.vjIr') && !document.querySelector('.vjIr').disabled"); assert pg.evaluate('!VISITA && S === window.mia')
+    falla[0] = False; pg.evaluate("() => document.querySelector('.vjIr').click()"); pg.wait_for_function('() => VISITA && !cambiando')
+    r = pg.evaluate("""() => { const antes = localStorage.getItem(GUARDADO); S.monedas = 5; guardar(); const barra = getComputedStyle($('monedas')).visibility, q = OBRA.prueba.quienEsta();
+      return [S !== window.mia, VISITA.mia === window.mia, antes === localStorage.getItem(GUARDADO), S.obra.cosas.map(k => k.n).join(), 'rara' in S.obra.paredes, S.obra.paredes['12,18,a'].a, S.mascota.nombre, S.mascota.tiene.join(), S.mascota.estilo.cama, nadaAbierto(), barra,
+        encargado(), q.globos.length, document.querySelector('.vjDe>b').textContent, document.querySelectorAll('#pedidosCafe.ver, #cajaCafe.ver').length]; }""")
+    assert r == [True, True, True, '1,2,3', False, None, 'Luna', 'bandana', 'rosa', False, 'hidden', 'mary', 1, 'Dulce <i>Marea', 0], r
+    pg.evaluate("() => { dibujar(); dispatchEvent(new Event('resize')); }")
+    pg.wait_for_timeout(1300); pg.screenshot(path=str(CAPTURAS / 'visita.png'))   # (y el reloj de cada segundo corre sin tocar nada)
+    assert pg.evaluate("() => { const a = window.mia.jugado; ultimoToque = Date.now(); contarJugado(); return window.mia.jugado - a; }") == 1, 'de visita también se está jugando'
+    pg.click('[data-vj=volver]'); pg.wait_for_function('() => !VISITA && !cambiando'); pg.wait_for_timeout(300)
+    r = pg.evaluate("[S === window.mia, S.monedas, $('app').classList.contains('visita'), ventanaAbierta('.concursoV') && 1, $('visitaV').innerHTML, getComputedStyle($('monedas')).visibility]")
+    assert r == [True, 77, False, 1, '', 'visible'], r
+    # Si se va a otra app estando de visita, tu partida vuelve antes que nada
+    pg.evaluate("() => { document.querySelector('#panel [data-jug=\"0\"]').click(); document.querySelector('.vjIr').click(); }"); pg.wait_for_function('() => VISITA && !cambiando')
+    assert pg.evaluate("() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); const r = !VISITA && S === window.mia; delete document.hidden; return r; }")
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_retos(b, url):
     """v3.45: retos de la semana (7 días, cada uno abre 5 retos; puntos que llenan una barra de premios). v3.49: el concurso de cocina
     es el ranking de las cuentas por nivel, ya no hay regalo de nivel y estos botones solo se ven en la cafetería. Formato 11 (S.regNv)."""
@@ -2547,16 +2590,16 @@ def p_retos(b, url):
     pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.energia, S.semana.cob]")
     assert r == [pg.evaluate('SEMANA_PREMIOS[0].premio.energia'), [0]], r
-    # Concurso (v3.88): ranking de la semana por puntos (clientes, eventos y construcciones). Quien no ha jugado esta semana va con 0; tu fila va con los de este aparato
+    # Concurso (v3.88): ranking de la semana por puntos (clientes, eventos y construcciones). Cada foto lleva su nivel en la estrella (v3.90). Quien no ha jugado esta semana va con 0; tu fila va con los de este aparato
     pg.evaluate(CERRAR)
     r = pg.evaluate("""() => { const sem = periodo(7).id; S.puntos = null; const cero = puntosSemana().t; rankingT = Date.now();
       rankingNube = { filas: [{ id: 'A', nom: 'Ana', foto: 0, nv: 3, sem, pts: 500 }, { id: S.perfil.id, nom: 'Vieja', foto: 0, nv: 5, sem, pts: 900 }, { id: 'B', nom: 'Bea', foto: 1, nv: 40, sem: sem - 1, pts: 9999 }] };
       S.nivel = 12; for (let k = 0; k < 12; k++) sumarPuntos('cl'); sumarPuntos('ev'); S.obra.cosas.push({ n: 999991 }, { n: 999992 }); const con2 = puntosSemana().t; S.obra.cosas.splice(-2); const sin2 = puntosSemana().t;
       const sin = tablaConcurso(); nube = { token: 'x' }; const con = tablaConcurso(); nube = null; abrirConcurso(); pintarRetos();
-      const v = [cero, con2, sin2, sin.filas.map(f => f.pts), sin.lugar, con.filas.length, con.lugar, document.querySelectorAll('#panel .cFila').length, !!$('panel').querySelector('.cFila.yo'), $('concursoBtnT').textContent, $('panel').scrollHeight <= $('panel').clientHeight + 1];
+      const v = [cero, con2, sin2, sin.filas.map(f => f.pts), sin.lugar, con.filas.length, con.lugar, document.querySelectorAll('#panel .cFila').length, [...document.querySelectorAll('#panel .cFila')].map(x => x.querySelector('.cEst').textContent).join(), $('concursoBtnT').textContent, $('panel').scrollHeight <= $('panel').clientHeight + 1];
       // Lunes: vuelve a cero y guarda cómo le fue
       S.puntos.sem--; S.puntos.lugar = 2; const N = puntosSemana(); return [...v, N.t, N.antes]; }""")
-    assert r == [0, 210, 180, [900, 500, 180, 0], 3, 3, 2, 4, True, '3.º', True, 0, {'pts': 180, 'lugar': 2}], r
+    assert r == [0, 210, 180, [900, 500, 180, 0], 3, 3, 2, 4, '5,3,12,40', '3.º', True, 0, {'pts': 180, 'lugar': 2}], r
     pg.screenshot(path=str(CAPTURAS / 'concurso_ranking.png'))
     # Un premio del concurso viejo (v3.45–3.48) que quedó sin cobrar se cobra una vez
     r = pg.evaluate("() => { S.diamantes = 0; S.regalos = []; S.concurso = { id: 1, pts: 50, fin: 1 }; abrirConcurso(); return !!$('panel').querySelector('[data-cc]'); }")
@@ -2766,6 +2809,9 @@ def p_tema(b, url):
     # v3.89 (el dueño: «no me gusta texto con tanto ancho entre las dos filas»): lo que separa los renglones sale de --renT, --ren y --renL, nunca de un número suelto
     anchos = [(n, x) for n, t in css.items() for x in re.findall(r'line-height:(\d*\.?\d+)(?=[;}])', t) if 1.05 < float(x) < 4]
     assert not anchos, f'renglones separados a mano (usa var(--ren)): {anchos}'
+    # v3.90: debajo de un dibujo que se estira va su color; sin él, en las uniones de sus pedazos se ve una rayita del fondo
+    solas = [(n, x.split('{')[0].strip()[-50:]) for n, t in css.items() for x in re.findall(r'[^{}]*\{[^{}]*border-image:[^;}]*\bfill[^{}]*\}', t) if re.search(r'background:(none|transparent|#0000)[;}]', x)]
+    assert not solas, f'dibujos estirados sin su color debajo: {solas}'
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR); pg.wait_for_timeout(300)
     # Los dibujos de los css se encuentran (la ruta de la variable se lee bien desde cualquier css)
@@ -2956,6 +3002,7 @@ PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Los números del juego: cuánto da al día y cuánto dura cada cosa', p_economia),
     ('Más reto: energía cada 3 min, tope 150 una vez y tableritos quietos', p_dificultad),
+    ('Visitar la cafetería de otra jugadora y las horas jugadas', p_visita),
     ('Retos de la semana, concurso (ranking de la semana) y botones de la cafetería', p_retos),
     ('La ventana de Retos de la semana: cabe en todas las pantallas y movimiento reducido', p_semana),
     ('Regalo del día: casilleros en la playa, nada montado sobre nada y la caja de los días en total', p_regalo),

@@ -1,5 +1,5 @@
 /* La Cafetería · tienda: el botón de precio y el de «ajuste». El colmadito entero está en css/lugares.css (v3.89). */
 /* Botón de precio (misma forma que el verde de «Recoger») */
-#panel .compra{box-sizing:border-box;background:none;border:solid transparent;border-width:10px 11px 12px;border-image:var(--ui-boton_precio) 36 fill / 10px 11px 12px stretch;color:#fff;font-weight:700;padding:0;cursor:pointer;text-shadow:0 1px 0 #0b6b70;display:flex;align-items:center;justify-content:center;gap:2px}
+#panel .compra{box-sizing:border-box;border-radius:14px;background:linear-gradient(#58c734,#41b227 76%,#1c6d10 84%) 50%/calc(100% - 8px) calc(100% - 8px) no-repeat border-box;border:solid transparent;border-width:10px 11px 12px;border-image:var(--ui-boton_precio) 36 fill / 10px 11px 12px stretch;color:#fff;font-weight:700;padding:0;cursor:pointer;text-shadow:0 1px 0 #0b6b70;display:flex;align-items:center;justify-content:center;gap:2px}
 #panel .compra.no{filter:grayscale(.8);opacity:.7}
 #panel .ajuste{display:block;width:85%;margin:12px auto 0;background:var(--g-turq);color:#fff;border:3px solid #fff;border-radius:16px;padding:10px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #12786e;cursor:pointer}

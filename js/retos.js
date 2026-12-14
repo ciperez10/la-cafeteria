@@ -193,20 +193,20 @@ function pagarConcurso() {
 }
 const lugarTxt = n => `${n}.º`;
 const fotoRanking = f => pic(personaDe(f.foto).id, '🙂');
+const nivelFoto = f => `<span class="cEst">${estrellaSVG}<b>${+f.nv || 1}</b></span>`;   // su nivel en la estrella, junto a la foto, como en la de arriba (v3.90, el dueño)
 function abrirConcurso() {
   if (S.concurso && S.concurso.fin && !S.concurso.cob) return resultadoConcurso();   // un premio del concurso de antes sin cobrar
   const P = puntosSemana(), V = CONCURSO.puntos, tb = tablaConcurso(), arriba = tb.filas[tb.lugar - 2];
   const nomT = f => String(f.nom).replace(/</g, '&lt;');
   // v3.89: la feria de cocina de noche (dibujos del dueño, css/lugares.css): los tres primeros en el podio, con su medalla y el gorro en el primero; los demás, en el tablero
-  const podio = tb.filas.slice(0, 3).map((f, k) => `<div class="cFila coPod p${k + 1}${f.yo ? ' yo' : ''}"><span class="cFoto">${pz('concurso_' + (k + 2))}<i>${fotoRanking(f)}</i>${k ? '' : pz('concurso_5', 'gorro')}</span><b class="cNom">${nomT(f)}</b><span class="cNv"><b>${f.pts}</b></span></div>`).join('');
-  const filas = tb.filas.slice(3).map((f, k) => `<div class="cFila${f.yo ? ' yo' : ''}"><span class="cLugar">${k + 4}</span><span class="cFoto">${fotoRanking(f)}</span><b class="cNom">${nomT(f)}</b><small>Nivel ${+f.nv || 1}</small><span class="cNv"><b>${f.pts}</b></span></div>`).join('');
+  const podio = tb.filas.slice(0, 3).map((f, k) => `<div data-jug="${k}" class="cFila coPod p${k + 1}${f.yo ? ' yo' : ''}"><span class="cFoto">${pz('concurso_' + (k + 2))}<i>${fotoRanking(f)}</i>${k ? '' : pz('concurso_5', 'gorro')}${nivelFoto(f)}</span><b class="cNom">${nomT(f)}</b><span class="cNv"><b>${f.pts}</b></span>${casaV(f)}</div>`).join('');
+  const filas = tb.filas.slice(3).map((f, k) => `<div data-jug="${k + 3}" class="cFila${f.yo ? ' yo' : ''}"><span class="cLugar">${k + 4}</span><span class="cCara"><span class="cFoto">${fotoRanking(f)}</span>${nivelFoto(f)}</span><b class="cNom">${nomT(f)}</b><span class="cNv"><b>${f.pts}</b></span>${casaV(f)}</div>`).join('');
   const de = [['cl', pic('cafe_3', '☕'), 'Clientes'], ['ev', icono('copa'), 'Eventos'], ['ob', icono('martillo'), 'Construir']].map(([k, d, n]) => `<div>${d}<b>${P[k]}</b><small>${n}<br>${V[k]} c/u</small></div>`).join('');
   const nota = !NUBE_URL ? '' : !conCuenta() ? 'Entra con tu cuenta (Perfil › Ajustes) para salir en el ranking.' : !rankingNube ? 'Sin internet: no se ven las demás.' : arriba ? `Te faltan <b>${arriba.pts - P.t + 1}</b> puntos para pasar a ${nomT(arriba)}.` : P.t ? '¡Vas de primer lugar!' : 'La semana empieza de cero. ¡Sirve tu primer pedido!';
   abrirLugar('concurso', 'concursoV', ['concurso_1', 'Concurso<br>de cocina'], `${podio}<div class="coTermina">${pz('concurso_9')}Termina en ${tiempoCorto(periodo(7).fin - Date.now())}</div>
     <div class="coTabla"><div class="nota">${nota || 'Gana puntos toda la semana.'}</div><div class="cDe">${de}</div></div><div class="cTabla coLista">${filas}</div>
-    ${hayAmigos() ? `<div class="cGana">${AMISTAD.semana.map((n, k, l) => `<span>${k < l.length - 1 ? lugarTxt(k + 1) : 'Los demás'} ${picDetalle(DETALLES[k % 4])}<b>×${n}</b></span>`).join('')}</div>` : ''}`,
-    `<div class="coLuces">${'<i></i>'.repeat(8)}</div><div class="coConf">${'<i></i>'.repeat(7)}</div>${personaE('mayer')}`);
-  if (tb.lugar === 1 && P.t) { const g = $('panel').querySelector('.g-mayer'); if (g) g.classList.add('feliz'); }
+    <div class="cGana">${hayAmigos() ? AMISTAD.semana.map((n, k, l) => `<span>${k < l.length - 1 ? lugarTxt(k + 1) : 'Los demás'} ${picDetalle(DETALLES[k % 4])}<b>×${n}</b></span>`).join('') : '¡Que gane la mejor sazón!'}</div>`,
+    `<div class="coLuces">${'<i></i>'.repeat(8)}</div><div class="coConf">${'<i></i>'.repeat(7)}</div>${personaE('mayer', 'feliz')}`);   // Mayer prueba la comida detrás del mostrador de los premios: de medio cuerpo, flotando, se le veía el corte
 }
 // Partidas de antes (v3.45–3.48) con un premio del concurso viejo sin cobrar: se cobra una vez y listo
 function resultadoConcurso() {

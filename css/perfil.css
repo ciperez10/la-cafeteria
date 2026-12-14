@@ -1,13 +1,12 @@
 /* La Cafetería · perfil de jugador, muy buenas reseñas y la sesión en la nube. */
 /* Muy buenas reseñas (al tocar la foto de arriba) */
-/* Barras de progreso (v3.52): el riel azul del dueño (barra_riel) y el relleno dorado (barra_relleno) en su canal.
-   Todo se mide con --hR (el alto): el canal empieza a 1,11 alturas de cada punta y ocupa del 23 % al 77 % del alto,
-   así el borde de la barra es el canal y «width:N%» del relleno llena el canal justo. Para otro alto, cambia --hR, no height */
-#panel .barraR{--hR:24px;position:relative;flex:1 1 auto;box-sizing:border-box;height:var(--hR);border:solid transparent;border-width:calc(var(--hR)*.227) calc(var(--hR)*1.11) calc(var(--hR)*.232)}
-#panel .barraR::before{content:"";position:absolute;inset:calc(var(--hR)*-.227) calc(var(--hR)*-1.11) calc(var(--hR)*-.232);border:solid transparent;border-width:0 calc(var(--hR)*1.24);border-image:var(--ui-barra_riel) 0 99 fill / 0 calc(var(--hR)*1.24) stretch;pointer-events:none}
-#panel .barraR i{position:absolute;left:0;top:0;bottom:0;box-sizing:border-box;min-width:calc(var(--hR)*.54);border:solid transparent;border-width:0 calc(var(--hR)*.27);border-image:var(--ui-barra_relleno) 0 40 fill / 0 calc(var(--hR)*.27) stretch}
+/* Barras de progreso: riel azul, canal hundido y relleno dorado, hechos con css (v3.90). Antes eran dos dibujos estirados: las puntas
+   quedaban muy gruesas, el canal corto y en las uniones se veía una rayita. Todo se mide con --hR (el alto): para otro alto cambia --hR, no height.
+   El borde de la barra es el riel y «width:N%» del relleno llena el canal justo */
+#panel .barraR{--hR:24px;--bR:calc(var(--hR)*.19);position:relative;flex:1 1 auto;box-sizing:border-box;height:var(--hR);border:var(--bR) solid transparent;border-radius:99px;background:var(--g-canal) padding-box,var(--g-riel) border-box;box-shadow:0 0 0 1px #0b2250,inset 0 calc(var(--hR)*.08) calc(var(--hR)*.08) #050f2c99}
+#panel .barraR i{position:absolute;left:0;top:0;bottom:0;min-width:calc(var(--hR)*.62);border-radius:99px;background:var(--g-lleno);box-shadow:inset 0 calc(var(--hR)*.07) 0 #fff0b0,inset 0 calc(var(--hR)*-.08) 0 #c27a14}
 #panel .barraR i[style^="width:0%"]{display:none}
-#panel .barraR b{position:relative;display:block;margin:calc(var(--hR)*-.227) calc(var(--hR)*-1.11) 0;text-align:center;line-height:var(--hR);font-size:15px;color:#fff;-webkit-text-stroke:3px #9a5c31;paint-order:stroke fill}
+#panel .barraR b{position:relative;display:block;margin:calc(var(--bR)*-1) 0 0;text-align:center;line-height:var(--hR);font-size:15px;color:#fff;-webkit-text-stroke:3px #12306c;paint-order:stroke fill}
 /* Foto redonda con el aro dibujado (igual que la de arriba); --marco = fondo, --marcoF = color del aro */
 .fotoM{position:relative;display:block;width:100%;height:100%;padding:12%;box-sizing:border-box;filter:drop-shadow(0 3px 2px #0003)}
 .fotoM>.pic{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,var(--marco))}
@@ -59,29 +58,29 @@
 #panel .sesionV .nubeYa{font-size:17px}
 /* ---- El perfil (v3.89, dibujos del dueño): el tablero de corcho y la repisa. Medidas en px del diseño de 390 (css/escena.css) ---- */
 .e-perfil .perfil{position:absolute;z-index:2;left:0;right:0;top:66px}
-.e-perfil .perfil .foto{position:absolute;left:122px;top:0;width:126px;height:137px;transform-origin:52% 7%;animation:peMece 4.2s ease-in-out infinite alternate}.e-perfil .foto>.pz{inset:0;width:100%}.e-perfil .foto::before{content:'';position:absolute;inset:14% 6% 4%;border-radius:10px;background:linear-gradient(#fffdf4,#ffeecb);box-shadow:0 6px 9px #7a4a1e66}
+.e-perfil .perfil .foto{position:absolute;left:129px;top:4px;width:132px;height:132px;transform-origin:50% 2%;animation:peMece 4.2s ease-in-out infinite alternate}.e-perfil .foto::before{content:'';position:absolute;inset:3%;border-radius:50%;box-shadow:0 6px 10px #7a4a1e80}
 @keyframes peMece{from{transform:rotate(-2.4deg)}to{transform:rotate(1.8deg)}}
-.e-perfil .foto .fotoM{position:absolute;left:15%;right:15%;top:20.5%;width:auto;height:auto;aspect-ratio:1;padding:8.4%;filter:none}
+.e-perfil .foto .fotoM{filter:none}
 .e-perfil .datos{position:absolute;left:44px;right:44px;top:146px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
 #panel .e-perfil .campo{min-width:0;padding:3px 3px 3px 10px;border-radius:12px;background:#fffaf0;box-shadow:0 2px 0 #c98a4a;font-size:17px}#panel .e-perfil .campo+.campo{font-size:12.5px;padding-left:8px;gap:2px}#panel .e-perfil .campo span{overflow:visible;white-space:nowrap}#panel .e-perfil .campo button{width:32px;height:32px}
-#panel .e-perfil .nivelP{position:absolute;z-index:3;left:44px;right:44px;top:252px;margin:0}#panel .e-perfil .nivelP .est{width:40px;height:40px}#panel .e-perfil .nivelP .est b{line-height:42px;font-size:16px}#panel .e-perfil .nivelP .regaloN{width:46px;height:46px}
+#panel .e-perfil .nivelP{position:absolute;z-index:3;left:44px;right:54px;top:253px;margin:0}#panel .e-perfil .nivelP .est{width:40px;height:40px}#panel .e-perfil .nivelP .est b{line-height:42px;font-size:16px}#panel .e-perfil .nivelP .regaloN{width:43px;height:43px}
 #panel .e-perfil .globoR{z-index:6;max-width:250px}
 #panel .e-perfil .tabs{position:absolute;z-index:2;left:44px;right:44px;top:303px;margin:0;display:flex;gap:7px}
-#panel .e-perfil .tabs button{flex:1;height:44px;box-sizing:border-box;background:none;border:solid transparent;border-width:12px;border-image:var(--ui-pestana_off) 36 fill/12px stretch;padding:0;font-weight:700;font-size:18px;line-height:18px;color:#8a6a45;cursor:pointer}
-#panel .e-perfil .tabs button.on{border-image-source:var(--ui-pestana_on);color:#fff;text-shadow:0 2px 0 #071d4d}
-.e-perfil .avs{position:absolute;z-index:2;left:44px;right:44px;top:360px;display:grid;grid-template-columns:repeat(4,68px);justify-content:space-between;gap:13px 0}
+#panel .e-perfil .tabs button{flex:1;height:44px;box-sizing:border-box;border-radius:15px;background:linear-gradient(#f9e7c9,#f5e4c1 76%,#d1a063 82%) 50%/calc(100% - 4px) calc(100% - 4px) no-repeat border-box;border:solid transparent;border-width:12px;border-image:var(--ui-pestana_off) 36 fill/12px stretch;padding:0;font-weight:700;font-size:18px;line-height:18px;color:#8a6a45;cursor:pointer}
+#panel .e-perfil .tabs button.on{border-image-source:var(--ui-pestana_on);background-image:linear-gradient(#1d498e,#153674 76%,#0a1d42 84%);color:#fff;text-shadow:0 2px 0 #071d4d}
+.e-perfil .avs{position:absolute;z-index:2;left:50px;right:50px;top:360px;display:grid;grid-template-columns:repeat(4,68px);justify-content:space-between;gap:13px 0}
 #panel .e-perfil .avs button{position:relative;width:68px;height:68px;padding:0;border:0;background:none;font-size:34px;cursor:pointer}
 #panel .e-perfil .avs button>.pic{position:absolute;inset:9%;width:auto;height:auto;border-radius:8px;overflow:hidden;background:linear-gradient(#e9fbff,#bfe9f5)}.e-perfil .avs button>.pz{left:0;bottom:0;width:100%}
 .e-perfil .avs button.on::before{content:'';position:absolute;inset:-5px;border-radius:15px;background:#ffd84a;box-shadow:0 0 0 2px #fff,0 0 14px 5px #fff3a8}
 .e-perfil .avs button.on::after{content:'';position:absolute;right:-8px;bottom:-8px;width:28px;height:28px;background:var(--ui-icono_tarea_lista) center/contain no-repeat}
-.e-perfil .avs.marcos{grid-template-columns:repeat(2,112px);justify-content:space-evenly;gap:12px 0}#panel .e-perfil .avs.marcos button{width:112px;height:112px}#panel .e-perfil .avs.marcos button.on::before{border-radius:50%;inset:-3px}
+.e-perfil .avs.marcos{grid-template-columns:repeat(2,118px);justify-content:space-evenly;gap:14px 0}#panel .e-perfil .avs.marcos button{width:118px;height:118px}#panel .e-perfil .avs.marcos button.on::before{border-radius:50%;inset:-3px}
 #panel .e-perfil .guardar{position:absolute;z-index:2;left:50%;top:calc(var(--y-repisa) - 130px);width:200px;height:50px;margin:0 0 0 -100px;padding:0 0 4px;border:0;border-radius:0;background:var(--ui-boton_verde) center/100% 100% no-repeat;box-shadow:none;font-size:23px;text-shadow:0 2px 0 #0c5a22}
 /* Los ajustes, parados en la repisa; en su tabla, lo chiquito */
 #panel .e-perfil .filaAj{position:absolute;z-index:3;left:32px;right:32px;top:calc(var(--y-repisa) - 46px);margin:0;align-items:flex-end;gap:8px}
 #panel .e-perfil .filaAj .ajuste{height:52px;margin:0;padding:0 4px;border-radius:16px;font-size:15.5px;min-width:0;white-space:nowrap}#panel .e-perfil .filaAj .ajuste.interr{flex:0 0 52px;width:52px;padding:0}#panel .e-perfil .filaAj .interr .pic{width:36px;height:36px;font-size:28px}
 .e-perfil .pieP{position:absolute;z-index:3;left:30px;right:30px;top:calc(var(--y-repisa) + 15px);display:flex;align-items:center;justify-content:space-between}
 #panel .e-perfil .borrarP{padding:4px 11px 5px;border:0;background:#fffaf0;box-shadow:0 2px 0 #b9692c;font-size:13.5px}.e-perfil .version{font-size:12.5px;font-weight:700;color:#fff;-webkit-text-stroke:3px #8a4a16;paint-order:stroke fill}
-@container lugar (max-height:775px){.e-perfil .perfil{top:40px}.e-perfil .perfil .foto{left:134px;width:102px;height:111px}.e-perfil .datos{top:117px}#panel .e-perfil .nivelP{top:197px}#panel .e-perfil .tabs{top:243px}#panel .e-perfil .tabs button{height:38px}.e-perfil .avs{top:293px;grid-template-columns:repeat(4,62px);gap:11px 0}#panel .e-perfil .avs button{width:62px;height:62px}
+@container lugar (max-height:775px){.e-perfil .perfil{top:40px}.e-perfil .perfil .foto{left:141px;width:108px;height:108px}.e-perfil .datos{top:117px}#panel .e-perfil .nivelP{top:197px}#panel .e-perfil .tabs{top:243px}#panel .e-perfil .tabs button{height:38px}.e-perfil .avs{top:293px;grid-template-columns:repeat(4,62px);gap:11px 0}#panel .e-perfil .avs button{width:62px;height:62px}
   .e-perfil .avs.marcos{grid-template-columns:repeat(2,100px)}#panel .e-perfil .avs.marcos button{width:100px;height:100px}#panel .e-perfil .guardar{height:44px;top:calc(var(--y-repisa) - 116px);font-size:20px}}
 /* ---- Los dibujos de las ventanas que eran solo letras (es_suelta_*): cada uno hace su gesto ---- */
 .sueltaV{position:relative;display:block;width:150px;margin:0 auto 8px;transform-origin:50% 100%}.sueltaV .pz{position:relative;width:100%}
