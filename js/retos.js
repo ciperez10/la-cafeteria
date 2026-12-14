@@ -205,9 +205,8 @@ function abrirConcurso() {
   const nota = !NUBE_URL ? '' : !conCuenta() ? 'Entra con tu cuenta (Perfil › Ajustes) para salir en el ranking.' : !rankingNube ? 'Sin internet: no se ven las demás.' : arriba ? `Te faltan <b>${arriba.pts - P.t + 1}</b> puntos para pasar a ${nomT(arriba)}.` : P.t ? '¡Vas de primer lugar!' : 'La semana empieza de cero. ¡Sirve tu primer pedido!';
   abrirLugar('concurso', 'concursoV', ['concurso_1', 'Concurso<br>de cocina'], `${podio}<div class="coTermina">${pz('concurso_9')}Termina en ${tiempoCorto(periodo(7).fin - Date.now())}</div>
     <div class="coTabla"><div class="nota">${nota || 'Gana puntos toda la semana.'}</div><div class="cDe">${de}</div></div><div class="cTabla coLista">${filas}</div>
-    ${hayAmigos() ? `<div class="cGana">${AMISTAD.semana.map((n, k, l) => `<span>${k < l.length - 1 ? lugarTxt(k + 1) : 'Los demás'} ${picDetalle(DETALLES[k % 4])}<b>×${n}</b></span>`).join('')}</div>` : ''}`,
-    `<div class="coLuces">${'<i></i>'.repeat(8)}</div><div class="coConf">${'<i></i>'.repeat(7)}</div>${personaE('mayer')}`);
-  if (tb.lugar === 1 && P.t) { const g = $('panel').querySelector('.g-mayer'); if (g) g.classList.add('feliz'); }
+    <div class="cGana">${hayAmigos() ? AMISTAD.semana.map((n, k, l) => `<span>${k < l.length - 1 ? lugarTxt(k + 1) : 'Los demás'} ${picDetalle(DETALLES[k % 4])}<b>×${n}</b></span>`).join('') : '¡Que gane la mejor sazón!'}</div>`,
+    `<div class="coLuces">${'<i></i>'.repeat(8)}</div><div class="coConf">${'<i></i>'.repeat(7)}</div>${personaE('mayer', 'feliz')}`);   // Mayer prueba la comida detrás del mostrador de los premios: de medio cuerpo, flotando, se le veía el corte
 }
 // Partidas de antes (v3.45–3.48) con un premio del concurso viejo sin cobrar: se cobra una vez y listo
 function resultadoConcurso() {
