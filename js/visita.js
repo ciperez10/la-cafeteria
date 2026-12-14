@@ -4,7 +4,7 @@
 // ---------- Horas jugadas ----------
 // S.jugado = segundos con el juego a la vista y tocándolo (tras JUGADO.pausa sin un toque deja de contar). Se arma solo, no cambia el formato.
 // Antes de v3.91 no se contaba: esas partidas empiezan con un cálculo de lo que ya habían hecho. El servidor hace la misma cuenta para quien no ha vuelto a entrar
-const jugadoYa = () => { const g = miS(); return g.jugado ?? Math.round(g.logros.pedidos * JUGADO.pedido + g.logros.dias * JUGADO.dia); };
+const jugadoYa = () => { const g = miS(); return g.jugado ?? Math.max((nube && nube.rev || 0) * JUGADO.guardado, Math.round(g.logros.pedidos * JUGADO.pedido + g.logros.dias * JUGADO.dia)); };
 function contarJugado() { if (!document.hidden && !$('carga') && Date.now() - ultimoToque < JUGADO.pausa * 1000) miS().jugado = jugadoYa() + 1; }   // (lo guarda el próximo guardar())
 const horasT = s => s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : `${Math.round(s / 3600)} h`;
 

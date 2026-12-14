@@ -2530,8 +2530,8 @@ def p_visita(b, url):
     pg.evaluate("""() => { S.nivel = 12; S.monedas = 77; S.perfil.nombre = 'Yo'; S.perfil.avatar = 0; S.logros.pedidos = 10; S.logros.dias = 2; delete S.jugado; rankingT = Date.now() + 1e9;
       rankingNube = { filas: [{ id: 'A', nom: 'Ana<b>', foto: 13, nv: 20, sem: periodo(7).id, pts: 500, jug: 151200, cafe: '' }, { id: 'B', nom: 'Bea', foto: 1, nv: 4, sem: 0, pts: 0 }] }; guardar(); window.mia = S; }""")
     # Las horas: lo de antes se calcula (10 pedidos y 2 días) y desde ahí cada segundo tocando cuenta; sin tocar un rato, no
-    r = pg.evaluate("() => { ultimoToque = Date.now(); const a = jugadoYa(); contarJugado(); contarJugado(); const b = S.jugado; ultimoToque = Date.now() - JUGADO.pausa * 1000 - 1; contarJugado(); const c = S.jugado; ultimoToque = Date.now(); return [a, b - a, c - b, horasT(40), horasT(1500), horasT(151200)]; }")
-    assert r == [10 * 90 + 2 * 300, 2, 0, '1 min', '25 min', '42 h'], r
+    r = pg.evaluate("() => { ultimoToque = Date.now(); const a = jugadoYa(); contarJugado(); contarJugado(); const b = S.jugado; ultimoToque = Date.now() - JUGADO.pausa * 1000 - 1; contarJugado(); const c = S.jugado; ultimoToque = Date.now(); delete S.jugado; nube = { rev: 4000 }; const d = jugadoYa(); nube = null; S.jugado = c; return [a, b - a, c - b, d, horasT(40), horasT(1500), horasT(151200)]; }")
+    assert r == [10 * 90 + 2 * 300, 2, 0, 60000, '1 min', '25 min', '42 h'], r
     pg.evaluate('() => abrirConcurso()'); pg.wait_for_timeout(600)
     assert pg.evaluate("[...document.querySelectorAll('#panel [data-jug]')].map(x => !!x.querySelector('.vjCasa')).join()") == 'true,false,true', 'la casita va en las demás, no en la tuya'
     pg.evaluate("() => document.querySelector('#panel .cFila.yo').click()")

@@ -639,8 +639,9 @@ const SEMANA_DICE = '¡Cada día te traigo retos nuevos!';
 // Concurso de cocina (v3.49, js/retos.js): el ranking de todas las cuentas de la nube por nivel, desde el nivel `desde`.
 // CONCURSO_VIEJO = los premios del concurso de antes (v3.45–3.48, por lugar), solo para cobrar uno que haya quedado pendiente.
 // Horas jugadas (v3.91, js/visita.js), en segundos: tras `pausa` sin tocar el juego deja de contar. A las partidas de antes se les calcula lo que
-// ya habían jugado: `pedido` por cada pedido servido y `dia` por cada día que entraron (el servidor hace la misma cuenta)
-const JUGADO = { pausa: 120, pedido: 90, dia: 300 };
+// ya habían jugado: con cuenta, `guardado` por cada vez que subió a la nube (jugando sube cada 15 s); y como poco, `pedido` por cada pedido
+// servido y `dia` por cada día que entraron. El servidor hace la misma cuenta (JUGADO en worker.js)
+const JUGADO = { pausa: 120, guardado: 15, pedido: 90, dia: 300 };
 const CONCURSO = { desde: 5, puntos: { cl: 10, ev: 60, ob: 15 } };   // v3.88: ranking de la semana. cl = por cliente servido, ev = por premio de evento, ob = por cosa construida
 const CONCURSO_VIEJO = [{ diamantes: 15, id: 'cofre_dorado', sobre: 2 }, { diamantes: 8, id: 'cofre_1', sobre: 1 }, { diamantes: 4, energia: 10 }, { energia: 10 }, { monedas: 60 }];
 // Cartas de la bahía (v3.88, js/album.js): colecciones por temporada. Cada una dura `dias` desde su fecha (mes-día, todos los años): 6 temas de 6 cartas.
