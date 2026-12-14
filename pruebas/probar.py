@@ -2547,6 +2547,7 @@ def p_visita(b, url):
       return [S !== window.mia, VISITA.mia === window.mia, antes === localStorage.getItem(GUARDADO), S.obra.cosas.map(k => k.n).join(), 'rara' in S.obra.paredes, S.obra.paredes['12,18,a'].a, S.mascota.nombre, S.mascota.tiene.join(), S.mascota.estilo.cama, nadaAbierto(), barra,
         encargado(), q.globos.length, document.querySelector('.vjDe>b').textContent, document.querySelectorAll('#pedidosCafe.ver, #cajaCafe.ver').length]; }""")
     assert r == [True, True, True, '1,2,3', False, None, 'Luna', 'bandana', 'rosa', False, 'hidden', 'mary', 1, 'Dulce <i>Marea', 0], r
+    pg.evaluate("() => { dibujar(); dispatchEvent(new Event('resize')); }")
     pg.wait_for_timeout(1300); pg.screenshot(path=str(CAPTURAS / 'visita.png'))   # (y el reloj de cada segundo corre sin tocar nada)
     assert pg.evaluate("() => { const a = window.mia.jugado; ultimoToque = Date.now(); contarJugado(); return window.mia.jugado - a; }") == 1, 'de visita también se está jugando'
     pg.click('[data-vj=volver]'); pg.wait_for_function('() => !VISITA && !cambiando'); pg.wait_for_timeout(300)

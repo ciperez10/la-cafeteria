@@ -29,13 +29,14 @@ function fichaJug(f) {
 // Mientras se visita, S es la partida de la otra (solo lo que se ve) y la tuya espera en VISITA.mia: no se guarda nada (guardar() mira VISITA),
 // los relojes no corren y tocar solo mueve el mapa. Si el juego se va a otra app, la visita se acaba en el acto, antes que nada (abajo)
 function partidaVisita(d) {   // lo que llega es de otra persona: solo pasa lo que el juego conoce
-  const O = d.obra || {}, num = n => Number.isInteger(n), buenas = o => Object.entries(o || {}).filter(([k]) => /^-?\d+,-?\d+(,[ab])?$/.test(k));
-  const cosas = (Array.isArray(O.cosas) ? O.cosas : []).filter(k => k && Object.hasOwn(MUEBLES, k.id) && num(k.n) && num(k.u) && num(k.v)).map(k => ({ n: k.n, id: k.id, u: k.u, v: k.v, g: (k.g | 0) & 3, e: k.e | 0, p: 0 }));
+  const O = d.obra || {}, conNani = llegoNani(), num = n => Number.isInteger(n),   // conNani: quien todavía no la conoce tampoco la ve de visita
+    buenas = o => Object.entries(o || {}).filter(([k]) => /^-?\d+,-?\d+(,[ab])?$/.test(k));
+  const cosas = (Array.isArray(O.cosas) ? O.cosas : []).filter(k => k && Object.hasOwn(MUEBLES, k.id) && (conNani || !MUEBLES[k.id].nani) && num(k.n) && num(k.u) && num(k.v)).map(k => ({ n: k.n, id: k.id, u: k.u, v: k.v, g: (k.g | 0) & 3, e: k.e | 0, p: 0 }));
   const obra = { parcelas: (Array.isArray(O.parcelas) ? O.parcelas : []).filter(x => /^\d+,\d+$/.test(x)), compras: 0, sig: 1e6, intro: 1, cosas,
     paredes: Object.fromEntries(buenas(O.paredes).map(([k, w]) => [k, { c: String(w && w.c), ...(w && w.a && (w.a === 'puerta' || Object.hasOwn(VENTANAS, w.a)) ? { a: w.a } : {}), ...(w && w.e ? { e: w.e | 0 } : {}) }])),
     pisos: Object.fromEntries(buenas(O.pisos).map(([k, p]) => [k, String(p)])) };
   if (!obra.parcelas.length) return null;
-  const quien = S.perfil.avatar, yo = personaDe(quien).id, ella = personaDe(d.foto).id, M = d.mascota && d.mascota.nombre ? d.mascota : null, txt = o => Object.fromEntries(Object.entries(o || {}).filter(([k, x]) => k in ESTILO_NANI && typeof x === 'string'));
+  const quien = S.perfil.avatar, yo = personaDe(quien).id, ella = personaDe(d.foto).id, M = conNani && d.mascota && d.mascota.nombre ? d.mascota : null, txt = o => Object.fromEntries(Object.entries(o || {}).filter(([k, x]) => k in ESTILO_NANI && typeof x === 'string'));
   return { ...nuevoEstado(), tuto: -1, consejos: undefined, nivel: d.nv || 1, obra, cafe: cafeDe(d), historia: { m: d.hist | 0, n: 0 }, logros: logrosNuevos(),
     perfil: { nombre: d.nom, id: d.id, avatar: d.foto, marco: 0 },
     // Tú estás allá de visita, esperando como una clienta más (si no son la misma persona)
