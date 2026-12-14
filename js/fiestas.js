@@ -13,8 +13,8 @@ function abrirFiesta(M) {
     cumple: () => `${[2, 3, 4, 3, 2, 4].map((n, k) => `<i class="cuGlobo g${k + 1}" style="--k:${k}">${pz('cumple_' + n)}</i>`).join('')}<i class="cuPin">${pz('cumple_6')}</i>
       <div class="cuTras"><div class="cuMary">${pz('mary_1', 'cu')}${pz('mary_2', 'oj')}${pz('mary_4', 'ce')}</div></div><i class="cuManos"></i><div class="evFig cuBiz"><div>${pz('cumple_5')}<i class="cuVela v1"></i><i class="cuVela v2"></i><i class="cuVela v3"></i></div></div>`,
     faroles: () => `<i class="faReflejo"></i><i class="faReflejo dos"></i><i class="faEstrella"></i><i class="faEstrella"></i><i class="faEstrella"></i><i class="faEstrella"></i><div class="evCielo"></div><i class="faBarco">${pz('faroles_2')}</i>${personaE('sasha')}` }[id]();
-  const v = abrirLugar(id, `eventoV fiestaV m_${ev.molde}`, cartelE(FIESTA[id].cartel, ev.nombre), `${escena}<span class="esReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
-    <div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div><div class="evPie"></div>${ev.molde === 'entrega' ? cajas : ''}`);
+  const v = abrirLugar(id, `eventoV fiestaV m_${ev.molde}`, [FIESTA[id].cartel, ev.nombre], `<span class="esReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
+    <div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div><div class="evPie"></div>${ev.molde === 'entrega' ? cajas : ''}`, escena);
   pintarVentanaEvento(); entraFiesta(v, id);
 }
 // Lo que cambia además de las cajas y los premios: las velitas, el brazo de Sasha
@@ -35,7 +35,7 @@ function llevaCaja(id, carta) {
 }
 function entraFiesta(v, id) {
   const el = s => v.querySelector(s), reb = 'cubic-bezier(.3,1.35,.5,1)', en = (s, c, ms, d = 0, e = reb) => v.querySelectorAll(s).forEach((x, k) => animaP(x, c, ms, { delay: d + k * 70, fill: 'backwards', easing: e }));
-  en('.esT', [{ translate: '0 -140%' }, { translate: '0 0' }], 620, 0); en('.evRonda', [{ scale: '0' }, { scale: '1' }], 340, 520); en('.evCaja', [{ translate: '0 70px', opacity: 0 }, { translate: '0 0', opacity: 1 }], 420, 300);
+  en('.evRonda', [{ scale: '0' }, { scale: '1' }], 340, 520); en('.evCaja', [{ translate: '0 70px', opacity: 0 }, { translate: '0 0', opacity: 1 }], 420, 300);
   if (id === 'guagua') {   // entra rodando, frena con un brinquito y después el chofer saluda
     en('.guFig,.guSombra', [{ translate: '-440px 0', easing: 'cubic-bezier(.15,.75,.35,1)' }, { translate: '9px 0', offset: .84 }, { translate: '0 0' }], 1500, 0, 'linear');
     en('.guRueda', [{ rotate: '-1180deg', easing: 'cubic-bezier(.15,.75,.35,1)' }, { rotate: '24deg', offset: .84 }, { rotate: '0deg' }], 1500, 0, 'linear');

@@ -1,8 +1,7 @@
 // La Cafetería · premio al subir de nivel.
 // ---------- Premio al subir de nivel ----------
 // Si en este nivel llega un generador nuevo, se avisa en la ventana del premio
-// Ventana de nivel (diseño propio con marco de mar): estrella con el nivel, lo nuevo en recuadros, premios en casillas y Recoger.
-// Desde v3.22 sale por etapas: la ventana, la estrella que cae con rayos y confeti, los textos, los premios uno a uno y Recoger
+// Sale por etapas (v3.22): el telón se abre, la estrella cae con rayos y confeti, lo nuevo, los premios uno a uno en sus tarimitas y Recoger
 function mostrarPremio() {
   if (!S.premios) return;
   SON.zum();
@@ -10,41 +9,32 @@ function mostrarPremio() {
   const n = S.premios, niveles = Array.from({ length: n }, (_, k) => S.nivel - n + 1 + k), cuenta = new Map();
   niveles.flatMap(nv => regalosDeNivel(nv)).forEach(o => { const id = datos(o).id; cuenta.set(id, { o, n: (cuenta.get(id)?.n || 0) + 1 }); });
   const avisos = niveles.flatMap(avisosDeNivel).map(a => `<div class="nvAviso"><span class="ico">${a.ico}</span><div><small>${a.etq}</small><b>${a.tit}</b>${a.txt}</div></div>`).join('');
-  const casilla = (h, q, k) => `<div class="nvPremio" style="--k:${k}">${h}<b>${q}</b></div>`;
+  const casilla = (h, q, k) => `<div class="nvPremio" style="--k:${k}">${pz('nivel_3', 'tarima')}${h}<b>${q}</b></div>`;
   const premios = [casilla(pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL * n, 0), casilla(pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL * n, 1),
     ...[...cuenta.values()].map((x, k) => casilla(picDe(x.o), '×' + x.n, k + 2))];
   // v3.46: sobres de cartas (uno por nivel desde ALBUM.desde); vuelan al álbum, no a la caja de regalos
   const sobres = niveles.filter(nv => nv >= ALBUM.desde).length * ALBUM.porNivel;
   if (sobres) premios.push(casilla(sobreP(), '×' + sobres, premios.length).replace('nvPremio', 'nvPremio nvSobre'));
-  // Confeti que cae cuando llega la estrella (v3.22)
-  const confeti = Array.from({ length: 26 }, (_, k) => `<i style="left:${(k * 37 + 11) % 100}%;--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--t:${(.45 + (k % 9) * .08).toFixed(2)}s;--d:${(1.8 + (k % 5) * .2).toFixed(1)}s"></i>`).join('');
-  $('premio').innerHTML = `<div class="confetiNv">${confeti}</div><div class="escalaNv"><div class="caja ventanaNv"><div class="estrella"><span>${S.nivel}</span></div>
-    <div class="nvEtq">Subiste al nivel ${S.nivel}</div>
-    <h2>¡Muy buenas reseñas!</h2><div class="sub">¡Tus clientes están felices!</div>
-    ${avisos}
-    <div class="nvTit">Tus recompensas</div>
-    <div class="regalos">${premios.join('')}</div>
-    <button class="recoger" style="--tb:${(1.05 + premios.length * .09).toFixed(2)}s">Recoger</button></div><div class="rayosNv"></div></div>`;
-  $('premio').classList.add('ver');
-  ajustarPremio();
-  // Por etapas (v3.22, ver css/ventanas.css): cuando la estrella cae suena el nivel y suelta chispas; cada premio suena al salir
-  const est = $('premio').querySelector('.estrella'), sigue = () => $('premio').classList.contains('ver') && $('premio').contains(est);
-  setTimeout(() => { if (sigue()) { SON.nivel(); chispas(-1, est.getBoundingClientRect()); } }, 480);
+  const np = premios.length, cols = np <= 5 ? np : np === 6 ? 3 : np === 9 || np === 10 ? 5 : 4;   // filas parejas: ninguno queda solo abajo
+  // v3.89: el escenario de noche (dibujos del dueño, css/lugares.css): se abre el telón, cae la estrella y los dos cañones disparan el confeti
+  const papel = (k, lado) => `<i style="--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--x:${lado * (40 + (k * 47) % 190)}px;--y:${-150 - (k * 71) % 330}px;--t:${(.72 + (k % 7) * .03).toFixed(2)}s;--d:${(2 + (k % 5) * .22).toFixed(1)}s"></i>`;
+  const canon = (c, lado) => `<div class="nvCanon ${c}"><div class="nvTiro">${Array.from({ length: 16 }, (_, k) => papel(k, lado)).join('')}</div>${pz('nivel_4')}</div>`;
+  $('premio').classList.remove('ver');   // cada vez se arma de nuevo, con sus etapas desde el principio
+  const v = abrirLugar('nivel', 'ventanaNv', ['nivel_5', `¡Subiste al nivel ${S.nivel}!`], `<div class="nvMsj">${avisos || '<div class="sub">¡Tus clientes están felices!</div>'}</div>
+    <div class="nvMesa"><div class="regalos c${cols}" style="max-width:${cols * 78}px">${premios.join('')}</div></div>
+    <button class="recoger" style="--tb:${(1.05 + premios.length * .09).toFixed(2)}s">Recoger</button>`,
+    `<div class="rayosNv"></div>${pz('nivel_2', 'nvTelon iz')}${pz('nivel_2', 'nvTelon de')}${canon('iz', 1)}${canon('de', -1)}<div class="estrella">${pz('nivel_1')}<span>${S.nivel}</span></div>`, $('premio'));
+  cabeE(v, '.nvMsj'); cabeE(v, '.nvMesa');
+  // Por etapas (v3.22): cuando la estrella cae suena el nivel y suelta chispas; cada premio suena al salir
+  const est = v.querySelector('.estrella'), sigue = () => $('premio').classList.contains('ver') && $('premio').contains(est);
+  setTimeout(() => { if (sigue()) { SON.nivel(); chispas(-1, est.getBoundingClientRect()); } }, 620);
   premios.forEach((_, k) => setTimeout(() => sigue() && SON.brota(k), 950 + k * 90));
 }
-// La ventana mide siempre como el diseño (355 de ancho); si no cabe (iPhone SE, o muchos premios juntos), se achica entera
-function ajustarPremio() {
-  const w = $('premio').querySelector('.escalaNv'); if (!w) return;
-  const caja = w.firstElementChild, P = $('premio');
-  const k = Math.min(1, (P.clientWidth - 16) / caja.offsetWidth, (P.clientHeight - 16) / (caja.offsetHeight + 60));
-  w.style.transform = k < 1 ? `scale(${k})` : '';
-}
-addEventListener('resize', ajustarPremio);
 $('premio').addEventListener('click', e => {
   if (!e.target.closest('.recoger')) return;
   // Los premios salen volando de la ventana (v2.71): la energía y los diamantes a su contador, lo demás a la caja de regalos
   const sob = $('premio').querySelector('.nvSobre'), rSob = sob?.getBoundingClientRect();
-  const casillas = [...$('premio').querySelectorAll('.nvPremio:not(.nvSobre)')].map(x => ({ r: x.getBoundingClientRect(), html: x.querySelector('.pic')?.outerHTML || '' }));
+  const casillas = [...$('premio').querySelectorAll('.nvPremio:not(.nvSobre)')].map(x => ({ r: x.getBoundingClientRect(), html: x.querySelector(':scope>.pic')?.outerHTML || '' }));
   const n = S.premios;
   for (let nv = S.nivel - S.premios + 1; S.premios > 0; S.premios--, nv++) {
     S.energia += ENERGIA_POR_NIVEL; S.diamantes += DIAMANTES_POR_NIVEL;

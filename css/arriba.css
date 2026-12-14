@@ -94,7 +94,7 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 #eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:4px;--h:calc(var(--altoCli) * .62)}
 #app:not(.cafe) #eventos{transform:translateX(calc(var(--corre, 0) * -1px))}
 #app.cafe #eventos{left:auto;right:2px;top:54px;bottom:auto;flex-direction:column;gap:8px;pointer-events:auto;--h:77.5px}
-.tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:432/540;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
+.tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:3/4;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
 #tarjSemana{background-image:var(--ui-tarjeta_metas)}
 #app.cafe #tarjSemana{display:none}  /* v3.60 (pedido del dueño): los retos de la semana solo se ven al unir */
 #tarjMini{background-image:var(--ui-tarjeta_tesoros)}
@@ -103,7 +103,8 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 #paqueteBtn{background-image:var(--ui-tarjeta_paquete)}
 #paqueteBtn .cuenta{background:var(--coral)}
 .tarjeta[hidden],#app:not(.cafe) #paqueteBtn{display:none}
-.tarjeta .tiempo{position:absolute;left:10.65%;width:78.7%;top:77.8%;height:13.5%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--h) * .136);font-weight:700;line-height:1;-webkit-text-stroke:2.5px #0006;paint-order:stroke fill;white-space:nowrap}
+/* v3.89: el reloj va en su papelito, sobre el filo de abajo, y no encima del dibujo */
+.tarjeta .tiempo{position:absolute;left:50%;bottom:calc(var(--h) * -.05);translate:-50% 0;height:calc(var(--h) * .2);padding:0 calc(var(--h) * .07);border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fffaf0;box-shadow:0 0 0 1.5px #d9a441;color:#5a2e17;font-size:calc(var(--h) * .14);font-weight:700;line-height:1;white-space:nowrap}
 .tarjeta .cuenta{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 .tarjeta .cuenta:empty{display:none}
 .tarjeta.alerta{animation:late .8s infinite alternate}

@@ -47,7 +47,7 @@ const fotoViva = id => { const a = (id === 'jugadora' ? 'majo' : id) + '_anim'; 
 const VIVAS = new Set();
 const picViva = (id, emo) => { const a = fotoViva(id); return a && VIVAS.has(a) ? pic(a, emo, 'conVida') : pic(id, emo); };
 // La moneda dentro de un texto: el emoji 🪙 en iPhone se ve gris (parece una luna), así que va el dibujo del juego
-const monedaT = () => pic('icono_moneda', '🪙', 'enTexto');
+const monedaT = () => pic('icono_moneda', '🪙', 'enTexto'), rayoT = () => pic('icono_energia', '⚡', 'enTexto');
 // Experiencia (sube el nivel): la estrella azul del nivel. Reseñas: la carita (llenan la ronda del botón de la carita)
 const xpIco = (cls = '') => `<span class="pic xpIco ${cls}">${estrellaSVG}</span>`;
 const xpT = () => xpIco('enTexto');

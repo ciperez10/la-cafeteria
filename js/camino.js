@@ -60,22 +60,26 @@ function dibujarFilaNivel() {
   fz.classList.toggle('ver', quedan > 0);
   if (quedan > 0) poner('felizT', `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`);
 }
-// Camino de niveles: lo que trae cada uno de los próximos niveles
+// Camino de niveles (v3.89, dibujos del dueño, css/camino.css): el caminito de piedras sube hasta el faro. Cada claro es un nivel de los que vienen, con lo que trae;
+// tu carita va saltando por las piedras hasta donde llevas la experiencia
+const CA_PIEDRAS = [[.43, .915], [.4, .872], [.35, .833], [.285, .79]];   // del nivel de ahora al que sigue, en partes del dibujo
 function abrirCamino() {
-  const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
-  const filas = Array.from({ length: 8 }, (_, k) => S.nivel + 1 + k).map((nv, k) => {
-    const regs = [[pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL], [pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL], ...regalosDeNivel(nv).map(o => [picDe(o), ''])]
-      .map(([h, n]) => `<span>${h}${n ? `<small>${n}</small>` : ''}</span>`).join('');
-    const nov = novedadesDeNivel(nv).map(x => `<span class="nov">${x}</span>`).join('');
-    return `<div class="paradaN${k ? '' : ' prox'}"><span class="est">${estrellaSVG}<b>${nv}</b></span><div class="regs">${k ? '' : `<div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>`}${regs}${nov}</div></div>`;
-  }).join('');
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>Camino de niveles</h2>
-    <div class="sub">Nivel ${S.nivel} · faltan ${m - S.xp} ${xpT()} para el ${S.nivel + 1}</div>
-    <div class="camino">${filas}</div>
-    <div class="nota">La experiencia ${xpT()} se gana sirviendo pedidos y arreglando la cafetería.</div></div>`;
-  $('panel').classList.add('ver');
-  // v3.42: si no cabe (iPhone SE), se quitan niveles de abajo hasta que la ventana entre entera sin deslizar (quedan al menos 4)
-  const p = $('panel'), cm = p.querySelector('.camino');
-  while (p.scrollHeight > p.clientHeight && cm.children.length > 4) cm.lastElementChild.remove();
+  const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m)), nv0 = S.nivel + 1;
+  const claro = nv => {
+    const avisos = avisosDeNivel(nv), dib = h => h.match(/src="([^"]+)/)?.[1] || h, vistos = new Set(), unaVez = h => !vistos.has(dib(h)) && vistos.add(dib(h));   // el mismo dibujo sale una sola vez
+    const regs = regalosDeNivel(nv).map(o => picDe(o)).filter(unaVez).map(h => `<span>${h}</span>`).join('');
+    if (nv === nv0) return `<div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div><div class="regs"><span>${pic('icono_energia', '⚡')}<b>+${ENERGIA_POR_NIVEL}</b></span><span>${pic('icono_diamante', '💎')}<b>+${DIAMANTES_POR_NIVEL}</b></span>${regs}</div>
+      ${avisos.slice(0, 2).map(a => `<div class="nov">${a.ico}<b>${a.tit}</b></div>`).join('')}`;
+    return `<div class="regs">${regs}${avisos.filter(a => unaVez(a.ico)).map(a => `<span>${a.ico}</span>`).join('')}</div>${avisos.length ? `<div class="nov"><b>${avisos[0].tit}</b></div>` : ''}`;
+  };
+  const v = abrirLugar('camino', 'caminoV', ['camino_1', 'Camino de niveles'], `<div class="caVista">` + Array.from({ length: 5 }, (_, k) => nv0 + k).map((nv, k) =>
+    `<div class="caClaro c${k + 1}">${claro(nv)}</div><span class="caPie p${k + 1}${k ? '' : ' prox'}">${pz(k ? 'camino_3' : 'camino_2')}<b>${nv}</b></span>`).join('') +
+    `<div class="caBase">${pz('camino_5')}<div><span>Faltan <b>${m - S.xp}</b> ${xpT()}<br>para el nivel ${nv0}</span></div></div></div>`,
+    `<div class="caVista"><i class="caFaro"></i><i class="caFaro b"></i>${pz('camino_6', 'caNube n1')}${pz('camino_6', 'caNube n2')}</div><span class="caPie p0">${pz('camino_4')}<b>${S.nivel}</b></span><span class="caYo">${fotoRanking({ foto: S.perfil.avatar })}</span>`);
+  // La carita sube de piedra en piedra hasta donde va la experiencia
+  const yo = v.querySelector('.caYo'), al = ESC_AN * LUGAR.camino.al / 864, fin = pct / 100 * (CA_PIEDRAS.length - 1) * .6, hasta = Math.floor(fin), P = CA_PIEDRAS.slice(0, hasta + 1), a = CA_PIEDRAS[hasta], b = CA_PIEDRAS[hasta + 1];
+  if (b && fin > hasta) P.push([a[0] + (b[0] - a[0]) * (fin - hasta), a[1] + (b[1] - a[1]) * (fin - hasta)]);
+  const [x, y] = P.at(-1); yo.style.left = x * ESC_AN + 'px'; yo.style.top = y * al + 'px';
+  if (P.length > 1) animaP(yo, P.flatMap(([px, py], k) => { const q = [(px - x) * ESC_AN, (py - y) * al], s = P[k + 1]; return [{ translate: `${q[0]}px ${q[1]}px` }, ...(s ? [{ translate: `${(q[0] + (s[0] - x) * ESC_AN) / 2}px ${(q[1] + (s[1] - y) * al) / 2 - 26}px` }] : [])]; }), 420 * (P.length - 1), { delay: 620, fill: 'backwards', easing: 'ease-in-out' });
 }
 $('nivelBtn').addEventListener('click', () => { SON.toc(); if (S.nivel < RESENA_DESDE) return aviso(`Las reseñas 😊 llegan en el nivel ${RESENA_DESDE}`); abrirResenas(); });

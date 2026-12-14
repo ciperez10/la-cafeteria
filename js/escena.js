@@ -6,6 +6,12 @@
 const LUGAR = {
   guagua: { al: 1872, quita: [[.13, .22], [.64, .87]], min: 700, y: { calle: .517, barra: .533, frente: .6 } },
   cumple: { al: 1872, quita: [[.437, .5], [.79, .91]], min: 700, y: { mesa: .408, filo: .5, piso: .575, mantel: .7, cae: .785 } },
+  misiones: { al: 1872, quita: [[.2, .78]], min: 655, y: { hoja: .152, pie: .828, taza: .86 } },
+  energia: { al: 1872, quita: [[.17, .25], [.365, .41], [.6, .93, .18]], min: 690, y: { hamaca: .262, mesa: .53, pie: .972 } },
+  tienda: { al: 1872, quita: [[.115, .15], [.47, .56, .33], [.66, .75, .33], [.843, .91, .9]], min: 715, y: { mostr: .339, tabla: .347, f1: .428, f1b: .603, f2: .62, f2b: .797, zoc: .832, pie: .925 } },
+  concurso: { al: 1872, quita: [[.47, .8]], min: 735, y: { alto: .268, medio: .294, bajo: .31, repisa: .375, tabla: .435, pie: .985 } },
+  camino: { al: 1872, quita: [[.955, 1]], min: 807, y: { c1: .69, c2: .572, c3: .398, c4: .366, c5: .215 } },
+  nivel: { al: 1872, quita: [[.2, .4], [.8, .97]], min: 690, y: { tarima: .6, borde: .735, pie: .985 } },
   faroles: { al: 1872, quita: [[.17, .3], [.8, .92]], min: 700, y: { soga1: .149, soga2: .411, mar: .6, muelle: .69 } },
 };
 const ESC_AN = 390, ESC_FUNDE = 22;   // ancho de diseño · cuánto se funden dos pedazos donde se juntan
@@ -14,24 +20,44 @@ const lugarHtml = id => { const q = LUGAR[id].quita || []; return `<div class="e
 const pz = (id, cls = '', st = '') => `<span class="pz ${cls}"${st ? ` style="${st}"` : ''}>${pic('es_' + id, '')}</span>`;
 // El cartel con el título. CARTEL_E: dónde está la tabla lisa de cada uno [izquierda, arriba, derecha, abajo], en %, y su ancho / alto
 const CARTEL_E = { guagua_3: [26, 38, 74, 84, 1.651], cumple_1: [13, 66, 89, 92, 1.246], faroles_1: [22, 55, 78, 91, 1.362], energia_1: [20, 42, 82, 88, 1.4], tienda_1: [41, 18, 94, 86, 1.694], concurso_1: [40, 28, 88, 88, 1.494], camino_1: [10, 29, 88, 66, 1.438], pase_1: [41, 27, 92, 80, 1.757],
-  paquete_1: [42, 30, 88, 86, 1.509], resena_6: [36, 32, 92, 80, 1.647], kit_cava_1: [33, 22, 72, 84, 2.095], kit_arma_1: [22, 22, 82, 78, 2.296], kit_amor_1: [29, 36, 70, 86, 1.908], kit_carnaval_1: [38, 45, 84, 73, 1.713], kit_madres_1: [29, 20, 77, 74, 2.331], misiones_1: [15, 16, 87, 50, 1.77] };
+  paquete_1: [42, 30, 88, 86, 1.509], resena_6: [36, 32, 92, 80, 1.647], kit_cava_1: [33, 22, 72, 84, 2.095], kit_arma_1: [22, 22, 82, 78, 2.296], kit_amor_1: [29, 36, 70, 86, 1.908], kit_carnaval_1: [38, 45, 84, 73, 1.713], kit_madres_1: [29, 20, 77, 74, 2.331], misiones_1: [15, 16, 87, 50, 1.77], nivel_5: [10, 18, 90, 80, 1.795] };
 const cartelE = (pieza, texto) => { const c = CARTEL_E[pieza];
   return `<h2 class="esT t-${pieza}" style="aspect-ratio:${c[4]}">${pic('es_' + pieza, '')}<span class="esTx" style="left:${c[0]}%;top:${c[1]}%;right:${100 - c[2]}%;bottom:${100 - c[3]}%"><b>${texto}</b></span></h2>`; };
-// Arma la ventana y la abre. clase: las de siempre de esa ventana (las pruebas y lo demás del juego la buscan por ahí)
-function abrirLugar(id, clase, cartel, dentro) {
-  $('panel').innerHTML = `<div class="caja escV e-${id} ${clase}" data-esc="${id}">${lugarHtml(id)}${cartel}${dentro}<button class="cerrar" title="Cerrar">✕</button></div>`;
-  $('panel').classList.add('ver'); ajustarEscena(); return $('panel').firstElementChild;
+// Arma la ventana y la abre. clase: las de siempre de esa ventana (las pruebas y lo demás del juego la buscan por ahí); cartel: [pieza, título]; dentro: lo que cambia;
+// fijo: lo que vive en el lugar (personas, humo). Si esa ventana ya estaba abierta solo cambia lo de dentro: el lugar y la gente siguen como iban, sin parpadear
+function abrirLugar(id, clase, cartel, dentro, fijo = '', p = $('panel')) {
+  let v = p.classList.contains('ver') && p.querySelector(`.escV[data-esc="${id}"]`); const nueva = !v;
+  if (nueva) { p.innerHTML = `<div data-esc="${id}">${lugarHtml(id)}${cartelE(...cartel)}${fijo}<div class="esD"></div>${p.id === 'panel' ? '<button class="cerrar" title="Cerrar">✕</button>' : ''}</div>`; v = p.firstElementChild; }
+  v.className = `caja escV e-${id} ${clase}`; v.querySelector('.esD').innerHTML = dentro; v.querySelector('.esTx>b').innerHTML = cartel[1];
+  p.classList.add('ver'); ajustarEscena(p); if (nueva) entraE(v); return v;
 }
-function ajustarEscena() {
-  const p = $('panel'), v = p.querySelector('.escV'); if (!v) return;
+// Al abrir: el cartel baja con rebote y lo demás llega una cosa detrás de la otra. ENTRA: qué y cómo entra en cada ventana [selector, desde dónde, cuánto espera]
+const ENTRA = {
+  misiones: [['.hiFoto', { rotate: '-14deg', scale: '.6', opacity: 0 }, 120], ['.hiPaso', { scale: '0' }, 220, 45], ['.pide,.hiQue,.lleva>div,.hiPremio', { translate: '-26px 0', opacity: 0 }, 300, 60], ['.hacer', { scale: '.5', opacity: 0 }, 520]],
+  energia: [['.enHam', { translate: '0 -60px', rotate: '5deg', opacity: 0 }, 80], ['.art', { translate: '0 60px', opacity: 0 }, 220, 90], ['.mientras button', { scale: '0' }, 420, 70]],
+  tienda: [['.esG', { translate: '0 40%', opacity: 0 }, 120], ['.art', { scale: '.4', opacity: 0 }, 200, 45]],
+  camino: [['.caClaro', { scale: '.5', opacity: 0 }, 380, 90], ['.caPie', { scale: '0' }, 260, 90], ['.caBase', { translate: '0 60px', opacity: 0 }, 300]],
+  concurso: [['.coPod', { translate: '0 -90px', opacity: 0 }, 260, 130], ['.esG', { translate: '-70px 0', opacity: 0 }, 180], ['.cDe>div', { scale: '0' }, 380, 60], ['.coLista .cFila', { translate: '0 30px', opacity: 0 }, 460, 50]],
+};
+function entraE(v) {
+  animaP(v.querySelector('.esT'), [{ translate: '0 -140%' }, { translate: '0 0' }], 620, { fill: 'backwards', easing: 'cubic-bezier(.3,1.35,.5,1)' });
+  for (const [s, de, ms, cada = 0] of ENTRA[v.dataset.esc] || []) v.querySelectorAll(s).forEach((x, k) => animaP(x, [de, {}], 460, { delay: ms + k * cada, fill: 'backwards', easing: 'cubic-bezier(.3,1.3,.5,1)' }));
+}
+// Si lo de dentro no cabe en su sitio (textos largos en una pantalla bajita), se achica entero en vez de deslizarse
+function cabeE(v, s) {
+  const x = v.querySelector(s); if (!x) return; x.style.cssText = ''; const a = x.clientHeight, w = x.clientWidth, k = Math.max(.6, Math.min(1, a / x.scrollHeight));
+  if (k < .995) x.style.cssText = `width:${w / k}px;height:${a / k}px;right:auto;bottom:auto;transform:scale(${k.toFixed(3)});transform-origin:0 0`;
+}
+function ajustarEscena(p = $('panel')) {
+  const v = p.querySelector('.escV'); if (!v) return;
   const L = LUGAR[v.dataset.esc], e = getComputedStyle(p), an = p.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight), al = p.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom);
   const todo = ESC_AN * L.al / 864, q = L.quita || [], min = L.min || todo, s = Math.min(an / ESC_AN, al / min), A = Math.max(min, Math.min(todo, al / s));
-  const largo = q.reduce((t, [a, b]) => t + b - a, 0) * todo, f = largo ? (todo - A) / largo : 0;   // f: qué parte de cada pedazo liso se quita
-  const y = x => todo * x - q.reduce((t, [a, b]) => t + Math.max(0, Math.min(x, b) - a) * f, 0) * todo;
+  const largo = q.reduce((t, [a, b, w = 1]) => t + (b - a) * w, 0) * todo, F = q.map(([, , w = 1]) => largo ? Math.min(1, w * (todo - A) / largo) : 0);   // F: qué parte de cada pedazo liso se quita (el tercer número: cuánto más o menos que los otros)
+  const y = x => todo * x - q.reduce((t, [a, b], k) => t + Math.max(0, Math.min(x, b) - a) * F[k], 0) * todo;
   const pon = (k, x) => v.style.setProperty('--' + k, x);
   pon('s', s.toFixed(4)); pon('al', A.toFixed(1) + 'px'); Object.entries(L.y || {}).forEach(([k, x]) => pon('y-' + k, y(x).toFixed(1) + 'px'));
   // Los pedazos: cada uno empieza donde se quitó algo, un poquito antes para fundirse con el de arriba
-  v.querySelectorAll('.esP').forEach((t, k) => { const a = k ? q[k - 1][0] + (q[k - 1][1] - q[k - 1][0]) * f : 0, b = k < q.length ? q[k][0] : 1, g = k && f ? ESC_FUNDE : 0, arriba = k ? y(q[k - 1][0]) : 0;
+  v.querySelectorAll('.esP').forEach((t, k) => { const a = k ? q[k - 1][0] + (q[k - 1][1] - q[k - 1][0]) * F[k - 1] : 0, b = k < q.length ? q[k][0] : 1, g = k && F[k - 1] ? ESC_FUNDE : 0, arriba = k ? y(q[k - 1][0]) : 0;
     t.style.cssText = `top:${(arriba - g).toFixed(1)}px;height:${((b - a) * todo + g + (k < q.length ? ESC_FUNDE : 0)).toFixed(1)}px`; t.firstElementChild.style.cssText = `top:${(g - a * todo).toFixed(1)}px;height:${todo.toFixed(1)}px`; t.classList.toggle('fun', !!g); });
   encajaCartel(v);
 }
