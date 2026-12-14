@@ -99,7 +99,7 @@ En el juego están los de `ELENCO` (`config.js`): **Majo, Christian, Mary, Mayer
 4. sentado de frente, sin silla,
 5. sentado de espaldas, sin silla.
 
-La lista con caras y los pasos para sumar a uno están en `taller/personajes/PENDIENTES.md` (en la PC); el pedido para ChatGPT, en `taller/pedidos/personajes/`. En resumen: sus dibujos a `imagenes/` (`luis`, `luis_anim`, `cuerpo_luis`, `cuerpo_luis_sentado`, `cuerpo_luis_espalda`), si no hay foto aparte, `animar_perfiles.py` la saca del video; sus medidas en `SENTADOS` y `DE_PIE` (`js/cafeteria.js`), su id en `ELENCO` y `python herramientas/dibujos.py`. Alguien totalmente nuevo va además al **final** de `CLIENTES` (los pedidos guardados apuntan a su lugar: esa lista nunca se reordena ni se le borra nadie).
+La lista con caras y los pasos para sumar a uno están en `taller/personajes/PENDIENTES.md` (en la PC); el pedido para ChatGPT, en `taller/pedidos/personajes/`. En resumen: sus dibujos a `imagenes/` (`luis`, `luis_anim`, `cuerpo_luis`, `cuerpo_luis_sentado`, `cuerpo_luis_espalda`), si no hay foto aparte, `animar_perfiles.py` la saca del video; sus medidas en `SENTADOS` y `DE_PIE` (`js/cafeteria.js`), su id en `ELENCO` y `python herramientas/dibujos.py`. Quien llega con su archivo de Blender (como Majo, Christian, Mary y Heriberto) no lleva dibujos de cuerpo ni medidas: sus cuadros salen de `taller/personajes/pareja_3d/` (en su `LEEME.md` están los pasos) y en `SENTADOS` y `DE_PIE` va solo su id. Alguien totalmente nuevo va además al **final** de `CLIENTES` (los pedidos guardados apuntan a su lugar: esa lista nunca se reordena ni se le borra nadie).
 
 ### Muebles, precios y tareas de la cafetería
 La cafetería se construye (v2.68). Todo está en `config.js`:

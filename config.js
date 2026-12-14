@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.98 · 14 dic 2026';
+const VERSION = '3.99 · 14 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1154,7 +1154,7 @@ const CLASES = {
 //   clima   cada: cada cuántas horas puede llover; suerte: qué tan seguido; llueve, seca y arco: minutos de llovizna, charcos y arcoíris
 const AFUERA = {
   desde: 2,
-  // entra: lo rápido que caminan los clientes (m/s); entra3D: Majo y Christian, a su paso natural · llega: a cuántos metros del caminito aparecen
+  // entra: lo rápido que caminan los clientes (m/s); entra3D: los que están en 3D, a su paso natural · llega: a cuántos metros del caminito aparecen
   gente: { max: 2, cada: [7, 16], paso: 1.15, entra: 1.75, entra3D: 1.4, llega: 6.5, zancada: .31, lejos: 11, despide: ['¡Estaba riquísimo!', '¡Gracias!', '¡Hasta mañana!', '¡Nos vemos!', '¡Vuelvo pronto!'], saludos: ['¡Hola!', '¡Buenas!', '¡Hola, {majo}!', '¡Qué bonito!', '¡Huele a café!', '¡Ahorita paso!'] },
   horas: [
     { id: 'coco', de: 6, a: 12.5, quien: 'heriberto', lado: [-1.25, .25], dice: ['¡Coco frío!', '¡Bien frío!', '¿Uno con pitillo?', '¡Agua de coco!'] },

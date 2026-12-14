@@ -21,14 +21,11 @@ const OBRA = (() => {
   // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad).
   // Todos salen de la misma plantilla, por eso llevan las mismas medidas
   const SENTADOS = [
-    { id: 'christian' }, { id: 'majo' },   // v3.98: en 3D, con sus propias hojas (js/gente3d.js)
-    { id: 'mary', frente: { id: 'mary_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mary_espalda', pxm: 456, x: 182.7, y: 678.6 } },
+    { id: 'christian' }, { id: 'majo' }, { id: 'mary' }, { id: 'heriberto' },   // v3.98 y v3.99: en 3D, con sus propias hojas (js/gente3d.js)
     // Mayer (v3.60): de frente, las medidas de todos; de espaldas la dibujaron un poquito más grande y más abajo
     { id: 'mayer', frente: { id: 'mayer_sentada', pxm: 411, x: 274, y: 661.85 }, espalda: { id: 'mayer_espalda', pxm: 472, x: 190, y: 716 } },
     // Odilio (v3.64): sentado lo dibujaron un 10 % más cerca que en la plantilla; medido contra los demás
     { id: 'odilio', frente: { id: 'odilio_sentado', pxm: 460, x: 320, y: 655 }, espalda: { id: 'odilio_espalda', pxm: 470, x: 190, y: 726 } },
-    // Heriberto (v3.64): dibujado a la misma distancia que Odilio; de espaldas (dibujo nuevo, v3.65: se le ve la cara), un poquito más cerca
-    { id: 'heriberto', frente: { id: 'heriberto_sentado', pxm: 460, x: 306, y: 669 }, espalda: { id: 'heriberto_espalda', pxm: 500, x: 170, y: 780 } },
     // Laura (v3.67): la dibujaron un 5 % más cerca que la plantilla
     { id: 'laura', frente: { id: 'laura_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'laura_espalda', pxm: 472, x: 190, y: 716 } },
     // Fiorella y Yaneth (v3.73): dibujadas a la misma distancia que Laura
@@ -39,11 +36,9 @@ const OBRA = (() => {
     { id: 'sasha', frente: { id: 'sasha_sentada', pxm: 428, x: 276, y: 660 }, espalda: { id: 'sasha_espalda', pxm: 472, x: 192, y: 722 } }];
   // De pie (v2.79): los clientes de la fila de unir que no encuentran silla esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [
-    { id: 'christian' }, { id: 'majo' },   // en 3D (js/gente3d.js)
-    { id: 'mary', ojos: .1661 },   // Mary (v3.18): ojos medidos en su dibujo de pie
+    { id: 'christian' }, { id: 'majo' }, { id: 'mary' }, { id: 'heriberto' },   // en 3D (js/gente3d.js)
     { id: 'mayer', ojos: .1640 },   // Mayer (v3.60)
     { id: 'odilio', ojos: .1497 },   // Odilio (v3.64)
-    { id: 'heriberto', ojos: .1197 },   // Heriberto (v3.64)
     { id: 'laura', ojos: .1552 },   // Laura (v3.67)
     { id: 'fiorella', ojos: .1520 },   // Fiorella (v3.73)
     { id: 'yaneth', ojos: .1625 },   // Yaneth (v3.73)

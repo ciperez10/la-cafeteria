@@ -1,4 +1,4 @@
-// La Cafetería · Majo y Christian en 3D (v3.98): en el mundo salen de cuadros hechos en Blender con sus movimientos y sus caras originales (taller/personajes/pareja_3d).
+// La Cafetería · la gente en 3D: Majo y Christian (v3.98), Mary y Heriberto (v3.99). En el mundo salen de cuadros hechos en Blender con sus movimientos y sus caras originales (taller/personajes/pareja_3d).
 // Respiran, parpadean, caminan sin resbalar, se sientan y se levantan de verdad, saludan, conversan y ponen cara de lo que pasa. Solo en el mundo: nunca en fotos, portada ni ventanas (regla del dueño)
 // También la ronda: quien atiende sale del mostrador, le habla a un cliente en su mesa y vuelve (RONDA en config.js). Nada de esto da premios ni se guarda
 // HOJAS3D (js/gente3d_hojas.js, la escribe armar.py): quién → hoja → f = su dibujo, w y h = un cuadro, c = cuántos por fila, x e y = dónde pisa, e = px del mundo por px del dibujo,
@@ -34,11 +34,11 @@ function dePie3D(m, id, u, v, { gesto = '', desde = 0, hacia = 0 } = {}) {
 const camina3D = (m, id, u, v, s, atras, espejo) => pinta3D(m, id, 'paso', atras ? 'atras' : 'frente', s / de3D(id).paso.de.frente[2], u, v, { espejo });
 // ---------- En la silla ----------
 // Al llegar se sienta y al irse se levanta (js/pasos.js: g.sento y g.sube = cuándo empezó). Sentado respira y, de frente, pone cara de lo que pasa
-const CARAS3D = { cada: 2600, risa: 3, guino: 2, de: 23 };   // cada cuánto puede cambiar de cara solo, y cuántas veces de cada 23 se ríe o guiña el ojo
+const CARAS3D = { cada: 2600, risa: 3, guino: 2, de: 23 };   // cada cuánto puede cambiar de cara solo, y cuántas veces de cada 23 se ríe o guiña el ojo (cada quien a su hora)
 function cara3D(id, g, t) {
   if (queja && queja.id === id) return queja.que === 'ya' ? 'risa' : 'duda';
   if (g && g.dice && t < g.diceT + 1500 && !(t < g.diceDe)) return t < g.diceT ? 'habla' : 'risa';
-  const x = t / CARAS3D.cada + (id === 'majo' ? 0 : .5), k = Math.floor(x) * 7 % CARAS3D.de; return k < CARAS3D.risa ? 'risa' : k < CARAS3D.risa + CARAS3D.guino && x % 1 < .42 ? 'guino' : '';
+  const x = t / CARAS3D.cada + Object.keys(HOJAS3D).indexOf(id) / 4, k = Math.floor(x) * 7 % CARAS3D.de; return k < CARAS3D.risa ? 'risa' : k < CARAS3D.risa + CARAS3D.guino && x % 1 < .42 ? 'guino' : '';
 }
 const cuandoG = { sento: 'sienta', sube: 'para' };
 const moviendo3D = (id, g, t) => { if (!g || !en3D(id)) return null; for (const k of ['sube', 'sento']) if (g[k] && t >= g[k]) { const mov = cuandoG[k], a = (t - g[k]) / de3D(id).sienta.de[mov][2]; if (a < 1 || k === 'sube') return [mov, Math.min(.999, a)]; } return null; };

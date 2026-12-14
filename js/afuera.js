@@ -87,9 +87,8 @@ function gentePasando(m, ahora, esta, ag, lista) {
 }
 // ---------- Cada hora, algo distinto ----------
 // AFUERA.horas: coco frío en la mañana, un castillo de arena en la tarde (solo, sin nadie) y guitarra en la noche. Va en un pedazo de grama libre cerca de la puerta (OBRA.sitioLibre())
-let horaYa = null, hechoHora = 0, diceHora = '';
+let horaYa = null, hechoHora = 0, diceHora = ''; const DICE_H = 2400;   // lo que dura el globito, en ms
 const quienHora = () => horaYa ? idPaseo(horaYa.quien || '') : '';
-const GENTE_H = { coco: [0, 1, 0, 0], guitarra: [3, 4, 3, 4] };   // cuadros de hora_gente, de 3 en 3
 function loDeLaHora(m, ahora, esta, ag, lista) {
   const h = m.hora, x = AFUERA.horas.find(q => h >= q.de && h < q.a), sitio = x && !$('carga') && S.nivel >= AFUERA.desde && OBRA.sitioLibre();
   if (horaYa && x && horaYa.id !== x.id) hechoHora = 0;
@@ -100,10 +99,9 @@ function loDeLaHora(m, ahora, esta, ag, lista) {
   lista.push({ k: u + v, o: 1, mundo: 1, f: pinta(() => m.dMundo('hora', id, 0, u, v)), g: { tipo: 'vivo', ref: 'hora', pol: im } });
   if (horaYa.solo) return;
   const saluda = ahora < hechoHora, [du, dv] = horaYa.lado, pu = u + du, pv = v + dv;
-  let k = GENTE_H[id][Math.floor(t / (id === 'guitarra' ? 1.6 : 3.4)) % 4], salto = 0;
-  if (saluda) { k = id === 'coco' ? 2 : 5; salto = id === 'guitarra' ? 0 : Math.abs(Math.sin(ahora / 170)) * 4; }
-  const alto = id === 'coco' ? 76 * 239 / 256 : 60;
-  lista.push({ k: pu + pv + .01, o: 2, mundo: 1, f: pinta(() => pintaGente(m, 'hora_gente', [k % 3 * 239, Math.floor(k / 3) * 239, 239, 239], pu, pv, alto, .945, false, salto)) });
+  // El del coco, en 3D (v3.99): saluda al tocarlo y cada tanto ofrece, con la mano abierta. El de la guitarra, de su hoja: toca, canta y saluda
+  const toco = hechoHora - DICE_H, turno = ahora - ahora % 11e3, gesto = turno > toco + 2600 ? { gesto: 'habla', desde: turno } : { gesto: 'saluda', desde: toco };
+  lista.push({ k: pu + pv + .01, o: 2, mundo: 1, f: pinta(() => en3D(horaYa.quien) ? dePie3D(m, horaYa.quien, pu, pv, gesto) : pintaGente(m, 'hora_gente', [(saluda ? 2 : Math.floor(t / 1.6) % 2) * 239, 0, 239, 239], pu, pv, 60, .945, false)) });
   if (id === 'guitarra') lista.push({ k: 90, o: 3, mundo: 1, f: pinta(() => {   // las notas suben y se pierden
     const { c } = m, [x0, y0] = m.P(pu, pv, 1.25); c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let j = 0; j < 3; j++) { const z = ((t * .42 + j / 3) % 1), al = Math.sin(z * Math.PI); c.globalAlpha = ag * al; c.font = `700 ${11 + j * 2}px sans-serif`; c.fillStyle = ['#ffe08a', '#ffffff', '#ffc2d4'][j]; c.fillText(j % 2 ? '♫' : '♪', x0 + 10 + Math.sin(z * 6 + j) * 7 + j * 5, y0 - z * 38); }
@@ -188,7 +186,7 @@ function tocaAfuera(que, rect) {   // true = era de aquí
   if (que === 'camino') { ponerPiedras(rect); return true; }
   if (que === 'hora') {
     if (!horaYa || horaYa.solo) { SON.toc(); return true; }
-    hechoHora = Date.now() + 2400; diceHora = horaYa.dice[azar(0, horaYa.dice.length - 1)];
+    hechoHora = Date.now() + DICE_H; diceHora = horaYa.dice[azar(0, horaYa.dice.length - 1)];
     if (horaYa.id === 'guitarra') [196, 247, 294, 392, 494, 587].forEach((f, k) => nota(f, { d: .9, tipo: 'triangle', vol: .07, ret: k * .07 })); else SON.brota(2);
     OBRA.pedir(); return true;
   }
