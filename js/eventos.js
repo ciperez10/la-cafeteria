@@ -67,9 +67,10 @@ function entregarCaja(k) {
   carta.querySelectorAll('.evPide .pic').forEach((x, n) => vuela(x.outerHTML, x.getBoundingClientRect(), dest, { tam: 46, grande: 1.25, chico: .5, arco: 70, dur: 520, retraso: n * 90 }));
   idx.forEach(i => { S.b[i] = null; if (S.sel === i) S.sel = -1; });
   c.ya = true; S.monedas += c.monedas; SON.sirve(); recursoVuela('monedas', c.monedas, carta.getBoundingClientRect());
-  setTimeout(() => { animaP(fig.firstChild, [{ transform: 'none' }, { transform: 'scale(1.06,.93)', offset: .3 }, { transform: 'translateY(-7%) scale(.97,1.05)', offset: .6 }, { transform: 'none' }], 460); const [x, y] = centro(dest); chispasP(x, y, 7, 'corazon', '❤️', 70); }, 640);
+  const gusta = () => { animaP(fig.firstChild, [{ transform: 'none' }, { transform: 'scale(1.06,.93)', offset: .3 }, { transform: 'translateY(-7%) scale(.97,1.05)', offset: .6 }, { transform: 'none' }], 460); const [x, y] = centro(dest); chispasP(x, y, 7, 'corazon', '❤️', 70); };
   if (M.E.cajas.every(x => x.ya)) finRonda(M);
   guardar(); dibujar(); pintarVentanaEvento();
+  if (esFiesta(M.ev)) llevaCaja(M.ev.id, carta).then(gusta); else setTimeout(gusta, 640);
 }
 function finRonda(M) {
   const k = M.E.n, p = premiosEvento(M.ev)[k]; M.E.n++; darPremio(p); sumarPuntos('ev'); rondaEvento(); pasandoRonda = true;
@@ -97,7 +98,7 @@ function cobrarEvento(k) {
   if (ventanaAbierta('.feriaV')) { guardar(); dibujar(); return ganaFeria(M, k, p); }
   const el = $('panel').querySelectorAll('.evCosa')[k], r = el.querySelector('.evPremio').getBoundingClientRect(); SON.une(6); premioVuela(p, r); chispas(-1, r);
   animaP(el.querySelector('.evCol'), [{ scale: '1' }, { scale: '1.14' }, { scale: '1' }], 420);
-  guardar(); dibujar(); pintarVentanaEvento(); avisoRecuerdo(p);
+  guardar(); dibujar(); pintarVentanaEvento(); celebraE(el.closest('.escV'), 1800); avisoRecuerdo(p);
 }
 // Un recuerdo (o un cofre, un sobre…) se enseña en grande
 const avisoRecuerdo = p => { const q = { id: p.id, sobre: p.sobre, mueble: p.mueble }; if (p.id || p.sobre || p.mueble) avisoLuego(() => avisoPremio(p.mueble ? '¡Un recuerdo!' : '¡Ganaste!', q, true, p.mueble ? 'Ponlo en Construir › Recuerdos' : '')); };
