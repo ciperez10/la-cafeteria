@@ -2054,7 +2054,7 @@ def p_mascota(b, url):
     pg.evaluate("() => { posePerro = null; const m = S.mascota; m.comida = 30; m.popos = []; m.higiene = 90; m.feliz = 80; pestanaP = 'tienda'; refrescarPerro(); }")
     r = pg.evaluate("(() => { const g = $('panel').querySelector('.globoP'); return [g.classList.contains('ver'), g.dataset.pide, $('panel').querySelector('[data-hud=comida]').classList.contains('alerta')]; })()")
     assert r == [True, 'comida', True], r
-    pg.click('#panel .globoP', force=True); pg.wait_for_function("document.querySelector('#panel .plato')", timeout=5000); pg.wait_for_timeout(150)   # con la PC cargada, la pestaña tarda
+    pg.wait_for_timeout(600); pg.click('#panel .globoP', force=True); pg.wait_for_function("document.querySelector('#panel .plato')", timeout=8000); pg.wait_for_timeout(150)   # con la PC cargada, la pestaña tarda
     assert pg.evaluate("[pestanaP, $('panel').querySelector('.plato.hecha').getAnimations().some(a => a.id === 'llama')]") == ['comida', True]
     pg.evaluate("() => { const m = S.mascota; m.comida = 90; m.feliz = 20; refrescarPerro(); }")
     assert pg.evaluate("$('panel').querySelector('.globoP').dataset.pide") == 'carino'
