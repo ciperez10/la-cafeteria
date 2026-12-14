@@ -21,6 +21,7 @@
   --g-coral:linear-gradient(var(--coral1),var(--coral));
   --g-morado:linear-gradient(var(--morado1),var(--morado2));
   --g-caja:linear-gradient(var(--caja1),var(--caja2));
+  --g-riel:linear-gradient(#2f66b8,#163a82);--g-canal:linear-gradient(#0a1c4d,#1a3a80);--g-lleno:linear-gradient(#ffd75c,#f0a51f 62%,#dd8f16);   /* las barras de progreso (.barraR): riel, canal y relleno */
   /* Letras: tres tamaños (título de ventana, texto, letra chica) */
   --t-titulo:22px;--t-texto:15px;--t-chico:12px;
   /* Qué tan juntos van los renglones (v3.89, el dueño: «no me gusta texto con tanto ancho entre las dos filas»): título, texto y lo que se lee largo (cuento y guía). No escribas otro número en un css */
@@ -35,8 +36,6 @@
   --ui-barra_capsula:url(../imagenes/barra_capsula.webp);
 
   --ui-barra_info:url(../imagenes/barra_info.webp);
-  --ui-barra_relleno:url(../imagenes/barra_relleno.webp);
-  --ui-barra_riel:url(../imagenes/barra_riel.webp);
 
   --ui-bolita:url(../imagenes/bolita.webp);
   --ui-globito:url(../imagenes/globito.webp);

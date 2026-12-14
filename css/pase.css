@@ -13,8 +13,8 @@
 .paseLista{position:absolute;z-index:2;left:13px;right:13px;top:calc(var(--y-agua) + 18px);height:calc(var(--y-base) - var(--y-agua) - 20px);overflow:hidden auto;overscroll-behavior:contain;-webkit-mask:linear-gradient(#0000,#000 12px);mask:linear-gradient(#0000,#000 12px);padding:4px 0 6px;box-sizing:border-box;scrollbar-width:none}.paseLista::-webkit-scrollbar{display:none}
 .paseLista.conTodo{padding-bottom:64px}
 .pFila{position:relative;display:grid;grid-template-columns:1fr 46px 1fr;align-items:center;height:86px;content-visibility:auto;contain-intrinsic-size:auto 86px}
-#panel .pCarta{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:78px;margin:0;padding:0;border:solid #0000;border-width:17px 22px;border-image:var(--ui-es_pase_2) 72 92 fill/19px 24px stretch;background:none;font-family:inherit;color:#5a2e17;animation:paMece 3.6s ease-in-out infinite alternate}
-#panel .pCarta.vip{border-image-source:var(--ui-es_pase_3);cursor:pointer;animation-duration:4.2s;animation-delay:-1.9s}
+#panel .pCarta{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:78px;margin:0;padding:0;border:solid #0000;border-width:17px 22px;border-image:var(--ui-es_pase_2) 72 92 fill/19px 24px stretch;border-radius:16px;background:linear-gradient(#f9c484,#fdc382 50%,#f1af6b) 50% 58%/calc(100% - 26px) calc(100% - 28px) no-repeat border-box;font-family:inherit;color:#5a2e17;animation:paMece 3.6s ease-in-out infinite alternate}
+#panel .pCarta.vip{border-image-source:var(--ui-es_pase_3);background-image:linear-gradient(#fbc50d,#f9b201);cursor:pointer;animation-duration:4.2s;animation-delay:-1.9s}
 .pFila:nth-child(2n) .pCarta.gratis{animation-delay:-1.3s}.pFila:nth-child(3n) .pCarta.gratis{animation-delay:-2.6s}.pFila:nth-child(2n) .pCarta.vip{animation-delay:-3.1s}
 @keyframes paMece{from{transform:translateY(-1.5px) rotate(-.7deg)}to{transform:translateY(2px) rotate(.8deg)}}
 .pRegs{display:flex;justify-content:center;align-items:center;gap:2px 5px;margin:-12px -10px}.pRegs>span{display:inline-flex;align-items:center}

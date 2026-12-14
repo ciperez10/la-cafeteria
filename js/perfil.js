@@ -31,8 +31,8 @@ function abrirPerfil() {
   const opciones = b.tab === 'avatar'
     ? ordenFotos().map(k => `<button class="${personaDe(b.avatar) === AVATARES[k] ? 'on' : ''}" data-av="${k}">${fotoDe(k)}${pz('casa_6')}</button>`).join('')
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
-  // v3.89 (dibujos del dueño, css/perfil.css): el tablero de corcho con tu foto colgada, las caras en sus marquitos y los ajustes parados en la repisa
-  abrirLugar('perfil', 'perfilV', null, `<div class="perfil"><div class="foto">${pz('casa_6')}${fotoConMarco(b.avatar, b.marco, true)}</div>
+  // v3.89 (dibujos del dueño, css/perfil.css): el tablero de corcho con tu foto en su aro (v3.90: sin el marco cuadrado de afuera, el dueño: «o uno o el otro»), las caras en sus marquitos y los ajustes parados en la repisa
+  abrirLugar('perfil', 'perfilV', null, `<div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco, true)}</div>
       <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">${icono('lapiz')}</button></label>
       <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">${icono('copiar')}</button></div></div></div>
     <div class="nivelP"><span class="est">${estrellaSVG}<b>${S.nivel}</b></span>

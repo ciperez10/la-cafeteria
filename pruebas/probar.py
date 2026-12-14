@@ -553,12 +553,13 @@ def p_perfil(b, url):
         r = pg.evaluate("""() => { const p = $('panel'), alto = () => p.querySelector('.caja').offsetHeight, foto = alto(); borrador.tab = 'marco'; abrirPerfil(); const marco = alto(); borrador.tab = 'avatar'; abrirPerfil();
           const fila = [...p.querySelectorAll('.avs button')];   // offset…: la ventana todavía entra con rebote
           return { sobra: p.scrollHeight - p.clientHeight, igual: foto === marco, fila: fila.length === ELENCO.length && new Set(fila.map(x => x.offsetTop)).size <= 3 && fila.every(x => x.offsetWidth >= 44 && Math.abs(x.offsetWidth - x.offsetHeight) <= 1),
-            viejos: !!p.querySelector('[data-p=copiarP],[data-p=pegarP],.falta'), sesion: !!p.querySelector('[data-p=sesion]') } }""")
+            viejos: !!p.querySelector('[data-p=copiarP],[data-p=pegarP],.falta'), aros: p.querySelectorAll('.foto .fotoM').length === 1 && !p.querySelector('.foto .pz'), sesion: !!p.querySelector('[data-p=sesion]') } }""")
         pg.screenshot(path=str(CAPTURAS / f'perfil_{aparato["viewport"]["width"]}.png'))
         assert r['sobra'] <= 4, f'hay que deslizar el perfil ({r["sobra"]} px de más)'
         assert r['igual'], 'la ventana cambia de alto entre Foto y Marco'
         assert r['fila'], 'las fotos no van en 2 o 3 filas, cuadradas y cómodas de tocar (v3.73)'
         assert not r['viejos'], 'quedan copiar/pegar partida o el texto de «te faltan»'
+        assert r['aros'], 'la foto grande lleva un marco cuadrado además de su aro (v3.90, el dueño: «o uno o el otro»)'
         assert r['sesion'], 'falta el botón de iniciar sesión'
         pg.click('[data-p=sesion]'); pg.wait_for_timeout(200)
         assert pg.evaluate("!!document.querySelector('#panel.ver .sesionV #nubeCorreo')"), 'no abrió la ventana de sesión'
@@ -2547,16 +2548,16 @@ def p_retos(b, url):
     pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.energia, S.semana.cob]")
     assert r == [pg.evaluate('SEMANA_PREMIOS[0].premio.energia'), [0]], r
-    # Concurso (v3.88): ranking de la semana por puntos (clientes, eventos y construcciones). Quien no ha jugado esta semana va con 0; tu fila va con los de este aparato
+    # Concurso (v3.88): ranking de la semana por puntos (clientes, eventos y construcciones). Cada foto lleva su nivel en la estrella (v3.90). Quien no ha jugado esta semana va con 0; tu fila va con los de este aparato
     pg.evaluate(CERRAR)
     r = pg.evaluate("""() => { const sem = periodo(7).id; S.puntos = null; const cero = puntosSemana().t; rankingT = Date.now();
       rankingNube = { filas: [{ id: 'A', nom: 'Ana', foto: 0, nv: 3, sem, pts: 500 }, { id: S.perfil.id, nom: 'Vieja', foto: 0, nv: 5, sem, pts: 900 }, { id: 'B', nom: 'Bea', foto: 1, nv: 40, sem: sem - 1, pts: 9999 }] };
       S.nivel = 12; for (let k = 0; k < 12; k++) sumarPuntos('cl'); sumarPuntos('ev'); S.obra.cosas.push({ n: 999991 }, { n: 999992 }); const con2 = puntosSemana().t; S.obra.cosas.splice(-2); const sin2 = puntosSemana().t;
       const sin = tablaConcurso(); nube = { token: 'x' }; const con = tablaConcurso(); nube = null; abrirConcurso(); pintarRetos();
-      const v = [cero, con2, sin2, sin.filas.map(f => f.pts), sin.lugar, con.filas.length, con.lugar, document.querySelectorAll('#panel .cFila').length, !!$('panel').querySelector('.cFila.yo'), $('concursoBtnT').textContent, $('panel').scrollHeight <= $('panel').clientHeight + 1];
+      const v = [cero, con2, sin2, sin.filas.map(f => f.pts), sin.lugar, con.filas.length, con.lugar, document.querySelectorAll('#panel .cFila').length, [...document.querySelectorAll('#panel .cFila')].map(x => x.querySelector('.cEst').textContent).join(), $('concursoBtnT').textContent, $('panel').scrollHeight <= $('panel').clientHeight + 1];
       // Lunes: vuelve a cero y guarda cómo le fue
       S.puntos.sem--; S.puntos.lugar = 2; const N = puntosSemana(); return [...v, N.t, N.antes]; }""")
-    assert r == [0, 210, 180, [900, 500, 180, 0], 3, 3, 2, 4, True, '3.º', True, 0, {'pts': 180, 'lugar': 2}], r
+    assert r == [0, 210, 180, [900, 500, 180, 0], 3, 3, 2, 4, '5,3,12,40', '3.º', True, 0, {'pts': 180, 'lugar': 2}], r
     pg.screenshot(path=str(CAPTURAS / 'concurso_ranking.png'))
     # Un premio del concurso viejo (v3.45–3.48) que quedó sin cobrar se cobra una vez
     r = pg.evaluate("() => { S.diamantes = 0; S.regalos = []; S.concurso = { id: 1, pts: 50, fin: 1 }; abrirConcurso(); return !!$('panel').querySelector('[data-cc]'); }")
@@ -2766,6 +2767,9 @@ def p_tema(b, url):
     # v3.89 (el dueño: «no me gusta texto con tanto ancho entre las dos filas»): lo que separa los renglones sale de --renT, --ren y --renL, nunca de un número suelto
     anchos = [(n, x) for n, t in css.items() for x in re.findall(r'line-height:(\d*\.?\d+)(?=[;}])', t) if 1.05 < float(x) < 4]
     assert not anchos, f'renglones separados a mano (usa var(--ren)): {anchos}'
+    # v3.90: debajo de un dibujo que se estira va su color; sin él, en las uniones de sus pedazos se ve una rayita del fondo
+    solas = [(n, x.split('{')[0].strip()[-50:]) for n, t in css.items() for x in re.findall(r'[^{}]*\{[^{}]*border-image:[^;}]*\bfill[^{}]*\}', t) if re.search(r'background:(none|transparent|#0000)[;}]', x)]
+    assert not solas, f'dibujos estirados sin su color debajo: {solas}'
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR); pg.wait_for_timeout(300)
     # Los dibujos de los css se encuentran (la ruta de la variable se lee bien desde cualquier css)

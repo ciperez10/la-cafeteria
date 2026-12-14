@@ -12,7 +12,7 @@
 #panel .e-amigos .esT{width:196px;margin-left:-98px;top:-5px}
 .amFarol{position:absolute;z-index:1;left:56px;top:60px;width:96px;height:96px;border-radius:50%;background:radial-gradient(closest-side,#fff0b4d0,#ffd97000);animation:luzCosa 3.4s ease-in-out infinite}.amFarol.dos{left:248px;animation-delay:-1.5s}
 #panel .amLista{position:absolute;z-index:2;left:24px;right:24px;top:calc(var(--y-pared) + 14px);height:calc(var(--y-banco) - var(--y-pared) - 72px);display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);align-items:center;gap:0 5px}
-#panel .amTarj{position:relative;display:flex;align-items:center;gap:6px;min-width:0;padding:0 1px 0 0;border:11px solid transparent;border-image:var(--ui-amigo_tarjeta) 34 fill/11px stretch;background:none;filter:none;color:var(--tinta2);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#panel .amTarj{position:relative;display:flex;align-items:center;gap:6px;min-width:0;padding:0 1px 0 0;border:11px solid transparent;border-image:var(--ui-amigo_tarjeta) 34 fill/11px stretch;border-radius:12px;background:linear-gradient(#faeacb,#fae9ca) 50%/calc(100% - 14px) calc(100% - 14px) no-repeat border-box;filter:none;color:var(--tinta2);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #panel .amTarj:active{translate:0 2px}
 #panel .amCara{position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:50%;box-sizing:border-box;border:3px solid var(--c);background:radial-gradient(circle at 50% 30%,#fff,#cfeffb);overflow:hidden}
 #panel .amCara .pic{position:absolute;inset:0;font-size:32px}#panel .amCara .pic img{inset:auto;left:50%;top:-2px;width:auto;height:118%;max-width:none;transform:translateX(-50%)}

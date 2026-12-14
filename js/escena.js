@@ -16,7 +16,7 @@ const LUGAR = {
   vip: { al: 1872, quita: [[.4, .74, .7], [.83, .97]], min: 650, y: { arco: .262, piso: .768, alfo: .8 } },
   paquete: { al: 1872, quita: [[.08, .2, .9], [.585, .642, .8], [.72, .79, .6]], min: 690, y: { estera: .535, borde: .64, tabla: .69, pie: .968 } },
   resenas: { al: 1400 }, estrellas: { al: 1400 }, inventario: { al: 1400 }, receta: { al: 1400 },   // caben enteros en cualquier teléfono: no se les quita nada
-  perfil: { al: 1872, quita: [[.45, .86]], min: 722, y: { repisa: .917 } },
+  perfil: { al: 1872, quita: [[.495, .86]], min: 722, y: { repisa: .917 } },
   amigos: { al: 1872, quita: [[.26, .69]], min: 680, y: { pared: .216, banco: .862 } },
   cartas: { al: 1872, quita: [[.295, .42], [.505, .635], [.72, .79]], min: 640, y: { pag: .15, fin: .806, arena: .872 } },
   faroles: { al: 1872, quita: [[.17, .3], [.8, .92]], min: 700, y: { soga1: .149, soga2: .411, mar: .6, muelle: .69 } },
