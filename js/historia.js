@@ -82,7 +82,7 @@ function leerEscena(txt) {
     if (x = /^\* (.*)/.exec(r)) return { t: 'nar', txt: x[1] };
     if (x = /^\[(\w+)\]/.exec(r)) return { t: 'vin', img: x[1] };
     if (x = /^# (.*?) \| (\w+) \| (.*)/.exec(r)) return archivoDe(x[2]) ? { t: 'rec', tit: x[1], img: x[2], txt: x[3] } : { t: 'nar', txt: x[3] };   // sin su dibujo todavía (HISTORIA.porLlegar), se cuenta y ya
-    x = /^(\w+)( cel)?: (.*)/.exec(r); return { t: 'glo', rol: x[1], cel: !!x[2], txt: x[3] }; });
+    x = /^(\w+)(?: \((\w+)\))?( cel)?: (.*)/.exec(r); return { t: 'glo', rol: x[1], cara: x[2], cel: !!x[3], txt: x[4] }; });   // (gesto) = con qué cara lo dice (v3.95): hoy, solo Majo
 }
 
 // ---------- La pantalla del cuento ----------
@@ -115,20 +115,20 @@ async function contarCuento(texto, fondo, fin, cubre = true) {
   if (cubre) await olaCuento(monta); else monta();
   if (cuento) { cuento.ocupado = false; sigueCuento(); }
 }
-const caraH = (id, viva) => { const p = personaH(id); return (viva ? picViva : pic)(p.id, p.emo); };
+const caraH = (id, viva, cara) => { const p = personaH(id), q = cara && DIBUJOS['majo_' + cara] && esMajo(id) ? 'majo_' + cara : p.id; return (viva ? picViva : pic)(q, p.emo); };
 function filaCuento(f) {
   if (f.t === 'nar') return `<p class="cuNar">${conNombres(f.txt)}</p>`;
   if (f.t === 'vin') return `<div class="cuVin"><div>${pic(f.img, '✨')}${f.img === 'hi_carta' ? `<em>${sinHtml(nombreH('majo'))}</em>` : ''}</div></div>`;   // la carta es para Majo
   if (f.t === 'rec') return `<div class="cuRec"><b>${conNombres(f.tit)}</b><div>${escenaH(f.img)}</div><p>${conNombres(f.txt)}</p></div>`;
   const id = papel(f.rol), yo = id === cuento.lado;
-  return `<div class="cuFila${yo ? ' yo' : ''}${f.cel ? ' cel' : ''}" style="--c:${HISTORIA.colores[id]}" data-quien="${id}"><div class="cuCara">${caraH(id, true)}<em>${nombreH(f.rol).replace(/</g, '&lt;')}</em></div><div class="cuGlobo">${f.cel ? '<i class="cuCel"><i></i><i></i><i></i></i>' : ''}<span>${conNombres(f.txt)}</span></div></div>`;
+  return `<div class="cuFila${yo ? ' yo' : ''}${f.cel ? ' cel' : ''}" style="--c:${HISTORIA.colores[id]}" data-quien="${id}" data-cara="${f.cara || ''}"><div class="cuCara">${caraH(id, true, f.cara)}<em>${nombreH(f.rol).replace(/</g, '&lt;')}</em></div><div class="cuGlobo">${f.cel ? '<i class="cuCel"><i></i><i></i><i></i></i>' : ''}<span>${conNombres(f.txt)}</span></div></div>`;
 }
 function sigueCuento() {
   if (!cuento || cuento.ocupado) return;
   const l = $('cuento').querySelector('.cuLista'), f = cuento.filas[cuento.k]; if (!f) return finCuento();
   cuento.k++; $('cuento').classList.toggle('tocado', cuento.k > 2);
   // Los de antes ya no respiran (una sola foto viva a la vez) y un recuerdo se queda con la pantalla para él solo
-  l.querySelectorAll('.cuFila:not(.quieta)').forEach(x => { x.classList.add('quieta'); const p = x.querySelector('.conVida'); if (p) p.outerHTML = caraH(x.dataset.quien); });
+  l.querySelectorAll('.cuFila:not(.quieta)').forEach(x => { x.classList.add('quieta'); const p = x.querySelector('.conVida'); if (p) p.outerHTML = caraH(x.dataset.quien, false, x.dataset.cara); });
   const antes = new Map([...l.children].map(x => [x, x.offsetTop]));
   if (f.t === 'rec') [...l.children].forEach(x => { x.classList.add('sale'); const r = x.offsetTop; Object.assign(x.style, { position: 'absolute', top: r + 'px', left: 0, right: 0 }); antes.delete(x); x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: pocoMovimiento.matches ? 1 : 260, fill: 'forwards' }).finished.then(() => x.remove()); });
   l.insertAdjacentHTML('beforeend', filaCuento(f)); const el = l.lastElementChild;

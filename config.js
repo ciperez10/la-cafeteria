@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.93 · 14 dic 2026';
+const VERSION = '3.95 · 14 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -721,7 +721,7 @@ mary: Yo salí con los ojos cerrados. Es mi foto favorita.` },
       { mueble: 'barquito_odilio', lleva: [5, 6, 7], cuento: `
 * La última pieza entra sin hacer fuerza, como si se acordara de su sitio.
 odilio: Lo empecé cuando nació Majo.
-majo: ¿Y por qué nunca lo terminaste, papá?
+majo (duda): ¿Y por qué nunca lo terminaste, papá?
 odilio: Quería terminarlo contigo.` },
     ] },
   lista: [
@@ -897,91 +897,91 @@ const CUENTO_TAREA = {
 laura cel: ¿Ya pusiste las matas? ¡Mándame foto!
 majo cel: Ahí va. La grande se llama Doña Hoja.
 laura cel: ¿Le pusiste nombre a una mata?
-majo cel: Si una le habla, crece más rápido. Es ciencia.`,
+majo (guino) cel: Si una le habla, crece más rápido. Es ciencia.`,
   6: `
 odilio: Cuatro sillas. Ya tengo dónde sentarme a no hacer nada.
-majo: ¿Y por qué siempre escoges la de la esquina?
+majo (risa): ¿Y por qué siempre escoges la de la esquina?
 odilio: Porque desde ahí te veo trabajar. Y me siento orgulloso sin que se note.
-majo: Papi… se nota.`,
+majo (risa): Papi… se nota.`,
   10: `
 fiorella: ¡Mira este piso! Aquí sí se puede bailar.
-majo: Esto es una cafetería, {fiorella}.
+majo (duda): Esto es una cafetería, {fiorella}.
 fiorella: Las mejores fiestas empiezan en una cocina. Y la tuya ya tiene pista.`,
   11: `
 odilio: Cuando eras chiquita, no te dormías si no te abría la ventana.
-majo: Decía que el mar me estaba contando algo.
+majo (neutra): Decía que el mar me estaba contando algo.
 odilio: ¿Y qué te contaba?
 majo: Creo que esto.`,
   13: `
 laura: Ya no hay que buscarle el ángulo bueno. ¡Todos son buenos!
-majo: ¿Y por qué tú nunca sales en las fotos?
+majo (duda): ¿Y por qué tú nunca sales en las fotos?
 laura: Porque alguien tiene que cuidar el recuerdo. Además, siempre parpadeo.`,
   14: `
 heriberto: Aquí mismo, los domingos, se jugaba dominó hasta que se iba la luz.
-majo: ¿Y después?
+majo (sorpresa): ¿Y después?
 heriberto: Después se jugaba con velas. Nadie quería ser el primero en irse.
-majo: Entonces aquí va una mesa. Y velas, por si acaso.`,
+majo (guino): Entonces aquí va una mesa. Y velas, por si acaso.`,
   15: `
 gabriella: ¿Te fijaste? La gente se sienta siempre en el mismo sitio.
-majo: ¿Todos?
+majo (duda): ¿Todos?
 gabriella: Todos. Menos {christian}. Ese se sienta donde se vea la barra.`,
   16: `
 yaneth: Hoy entregué siete cartas con esta misma dirección.
-majo: ¿Siete? ¿Y qué dicen?
+majo (sorpresa): ¿Siete? ¿Y qué dicen?
 yaneth: Que si hay mesa para el domingo. Yo no las leí… las leí por encima.`,
   17: `
 gabriella: Conté dieciséis sillas y diecisiete personas.
-majo: ¿Y quién se quedó de pie?
+majo (duda): ¿Y quién se quedó de pie?
 gabriella: Nadie. {mary} cargó a un niño que ni conocía.`,
   18: `
 fiorella: Cuando cerré la última oficina donde trabajé, nadie se despidió.
-majo: No me lo habías contado.
+majo (triste): No me lo habías contado.
 fiorella: Aquí llevo un mes, y hasta el perico me dice adiós.
 majo: Entonces no te vayas.`,
   19: `
 mary: ¡Media playa! Cuando yo me casé no teníamos ni media mesa.
-majo: ¿Y cómo hicieron?
+majo (duda): ¿Y cómo hicieron?
 mary: Comíamos de pie, muertos de la risa. La mesa llegó después. La risa no se fue nunca.`,
   20: `
 fiorella: Esa pared estaba pidiendo algo a gritos.
-majo: ¿Las paredes te hablan?
+majo (duda): ¿Las paredes te hablan?
 fiorella: A {majo} le habla el mar. A mí, las paredes. Cada quien con lo suyo.`,
   21: `
 gabriella: Desde el muelle se ve tu ventana encendida.
-majo: ¿De verdad? ¿Desde tan lejos?
+majo (sorpresa): ¿De verdad? ¿Desde tan lejos?
 gabriella: Los pescadores dicen que ya no buscan el faro. Buscan la cafetería.`,
   22: `
 sasha: Tengo una pregunta. ¿Las matas oyen?
 majo: {laura} dice que sí.
 sasha: Entonces saben TODO lo que se habla aquí.
-majo: …Voy a mover a Doña Hoja para la cocina.`,
+majo (miedo): …Voy a mover a Doña Hoja para la cocina.`,
   23: `
 mayer: ¿Sabes por qué te pedí un baño?
-majo: Porque sin baño no hay cafetería.
+majo (neutra): Porque sin baño no hay cafetería.
 mayer: Porque hoy una señora se iba temprano por eso. Y estaba contando algo precioso.
 mayer: Nadie debería irse a mitad de una historia.`,
   24: `
 sasha: Un espejo sirve para tres cosas.
-majo: ¿Para cuáles?
+majo (duda): ¿Para cuáles?
 sasha: El pelo, los dientes y darse ánimo antes de decir algo importante.
-majo: ¿Por eso {christian} tardó tanto ahí adentro?`,
+majo (risa): ¿Por eso {christian} tardó tanto ahí adentro?`,
   25: `
 heriberto: Mi mamá decía: si quieres conocer una casa, mírale el baño.
-majo: ¿Y qué diría de este?
+majo (duda): ¿Y qué diría de este?
 heriberto: Se quedaría callada. Y eso, en ella, era un aplauso.`,
   26: `
 mary: ¡Dos estrellas! Yo ya llamé a todo el mundo.
-majo: ¿A quién?
+majo (sorpresa): ¿A quién?
 mary: A mi hermana, a la otra hermana y a un número equivocado. Va a venir el domingo.`,
   27: `
 odilio: Se derramó el jugo, se perdió un bolso y llegó una camioneta sin avisar.
-majo: ¿Y tú qué hiciste?
+majo (duda): ¿Y tú qué hiciste?
 odilio: Lo mismo que tú: resolver. Eso no te lo enseñé, eso lo sacaste de tu mamá.
-majo: ¿Se lo digo?
+majo (guino): ¿Se lo digo?
 odilio: Ni se te ocurra.`,
   28: `
 christian: Listo el segundo baño. Esta vez no dejé ningún tornillo flojo.
-majo: ¿Ninguno?
+majo (duda): ¿Ninguno?
 christian: Ya no me hace falta una excusa para venir.`,
   29: `
 laura: Pon la cámara ahí. No, más para acá. ¡Ya!
@@ -990,7 +990,7 @@ laura: Yo también salgo. Esta no me la quiero perder.
 * Parpadeó. Pero salió.`,
   30: `
 yaneth: Llegó una carta de muy lejos. Dice: «A la cafetería de las cuatro estrellas».
-majo: ¿Sin dirección?
+majo (sorpresa): ¿Sin dirección?
 yaneth: Sin dirección. Y mira: llegó igual.`,
 };
 // Número de la tarea que abre un mueble (-1: se compra desde el principio)
@@ -1119,6 +1119,8 @@ const AFUERA = {
   // v3.92, la calle (js/brisa.js): cada cuántos segundos sale algo, dónde aparece y se pierde (u) y lo rápido que va cada uno (m/s)
   calle: { cada: [6, 15], de: -24, a: 56, tipos: { bici: { vel: 2.6 }, motor: { vel: 5 }, guagua: { vel: 4.2 } }, busca: '¡Vengo por un pedido!', gracias: '¡Va calientico!' },
 };
+// v3.95: quien atiende sale a una mesa (js/majo.js). primera y cada: segundos · paso: m/s · habla: segundos en la mesa · lejos: metros de camino, como mucho
+const RONDA = { primera: 9, cada: [24, 48], paso: 1.15, habla: 3.4, lejos: 16, dice: ['¡Buen provecho!', '¿Todo bien?', '¿Está rico?', '¿Algo más?', '¡Qué bueno verte!'], responde: ['¡Riquísimo!', '¡Gracias!', '¡Todo perfecto!', '¡Me encanta!'], hola: ['¡Hola!', '¡Ya voy!', '¡Qué bonito día!'] };
 // v3.92: lo que dicen los clientes cuando falta algo (js/pasos.js): es una pista, no quita nada. desde y bano: niveles · asientos: cuántos tiene que haber para pedir baño ·
 // cada, dura: segundos · descansa: minutos que callan al tocar el globito
 const QUEJAS = { desde: 3, bano: 8, asientos: 4, cada: 24, dura: 5, descansa: 10,
@@ -1164,9 +1166,9 @@ const HISTORIA = {
 * El sobre no decía quién lo mandaba. Solo traía la llave y una postal.
 # La postal | hi_postal | «Esta casita lleva años callada. Ábrela, y que vuelva a oler a café.»
 christian: ¿Te ayudo con esa maleta?
-majo: Busco una casita cerrada, frente al mar.
+majo (neutra): Busco una casita cerrada, frente al mar.
 christian: Esa la pinto yo todos los años. Y nunca la he visto abierta.
-majo: ¿Y por qué pintas una casa que nadie abre?
+majo (duda): ¿Y por qué pintas una casa que nadie abre?
 christian: Mi papá dice que un día va a llegar alguien.
 # La casita de la bahía | hi_llegada | Veinte años con la puerta cerrada.
 * La llave dio la vuelta a la primera.
@@ -1176,24 +1178,24 @@ christian: Pues llegaste. ¿Y cómo se va a llamar?`,
       { pide: { servir: 2 }, quien: 'guia', dice: 'Ya hay gente asomada a la puerta. ¡Vamos a servirles!', premio: { monedas: 30 }, escena: `
 # La primera mañana | hi_fila | La puerta no terminaba de abrirse y ya tocaban.
 mary: ¡Veinte años cerrada y ya hay fila!
-majo: ¿De dónde salió tanta gente?
+majo (sorpresa): ¿De dónde salió tanta gente?
 mary: El olor a café camina solo. Yo soy {mary}, la mamá de {christian}.
 christian: Mami…
 mary: Soltero, por si preguntan.
-majo: Nadie preguntó.
+majo (neutra): Nadie preguntó.
 mary: Todavía.` },
       { pide: { tarea: 1 }, quien: 'mary', dice: 'Para cobrar hace falta un mostrador y su caja. ¡Vamos a ponerlos!', premio: { monedas: 40 }, escena: `
 majo: Quedó precioso. ¿Cuánto te debo?
 christian: Un café. Uno por cada cosa que arregle.
-majo: Trato hecho. Oye… ¿y eso que salió detrás de la tabla?
+majo (duda): Trato hecho. Oye… ¿y eso que salió detrás de la tabla?
 [hi_pared]
-majo: ¡Es el mismo dibujo de la postal!
+majo (sorpresa): ¡Es el mismo dibujo de la postal!
 christian: Yo lo he visto antes. Pero no me acuerdo dónde.` },
       { pide: { cafe: 4 }, quien: 'guia', dice: 'Alguien espera afuera desde temprano. Prepárale un café en taza.', premio: { diamantes: 2 }, escena: `
 heriberto: Permiso… ¿ese olor sale de aquí?
 majo: De aquí mismo. ¿Le sirvo uno?
 heriberto: Hace mucho que no me siento en esta casa.
-majo: ¿Usted la conoció abierta?
+majo (sorpresa): ¿Usted la conoció abierta?
 heriberto: Dame ese café bien caliente. Esa es una historia larga.
 # La mesa de la ventana | hi_ventana | Se lo tomó despacio, mirando el mar. Y se fue sin contarla.
 christian: Qué raro. Papi nunca deja una historia a la mitad.` },
@@ -1201,56 +1203,56 @@ christian: Qué raro. Papi nunca deja una historia a la mitad.` },
 laura cel: ¡Amiga! ¡Cuéntalo todo! ¿Cómo es ese sitio?
 majo cel: Se llama {cafe}. Viejo, salado y precioso. Les mando fotos.
 sasha cel: Precioso, sí. ¿Y el de los lentes?
-majo cel: ¿Cuál de los lentes?
+majo (guino) cel: ¿Cuál de los lentes?
 gabriella cel: El que sale en TODAS las fotos.
 # En todas las fotos | hi_selfi | {majo} las miró otra vez. Salía en todas.` },
       { pide: { servir: 6 }, quien: 'mayer', dice: 'Vine a ver si lo de ayer fue suerte. Sírveles a 6 y hablamos.', premio: { monedas: 60 }, escena: `
 # Visita de dos días | hi_maletas | {mayer} llegó con el reloj en la mano.
 mayer: Tres minutos y medio. Eso tardó mi pedido.
-majo: ¡Mami! ¿Cuándo llegaron?
+majo (sorpresa): ¡Mami! ¿Cuándo llegaron?
 mayer: Hace tres minutos y medio.
 odilio: Venimos por dos días. Trajo cinco maletas.
 mayer: El café está bueno. ¿Y ese muchacho, qué tanto arregla en la ventana?
-majo: Es que se daña mucho, la ventana.
+majo (duda): Es que se daña mucho, la ventana.
 mayer: Ajá.` },
       { pide: { tarea: 3 }, quien: 'mary', dice: '¡Encontré una foto! Pon 2 mesas, que esto hay que verlo con calma.', premio: { sobre: 1, diamantes: 3 }, escena: `
 mary: Estaba en mi casa, escondida detrás de otra.
 # Cafetería La Perla | hi_foto | Una mesa larga, globos y una silla vacía.
-majo: ¡Es esta misma ventana! Antes de {cafe} hubo otra cafetería.
+majo (sorpresa): ¡Es esta misma ventana! Antes de {cafe} hubo otra cafetería.
 christian: Dale la vuelta. Tiene algo escrito.
 * «La silla vacía es de quien tomó la foto. Siempre se la guardo. Perla»
-majo: ¿Y quién tomó la foto?
+majo (duda): ¿Y quién tomó la foto?
 * {heriberto} la miró desde la puerta… y se fue sin pedir nada.` } ] },
     { nombre: 'El cuaderno', foto: 'hi_cuaderno', misiones: [
       { pide: { unir: 40 }, quien: 'guia', dice: 'Hoy quieren de todo. ¡Une 40 veces y llena esa barra!', premio: { monedas: 60 }, escena: `
 christian: Arreglando el estante, se cayó esto.
-majo: ¿Otra vez se dañó el estante?
+majo (duda): ¿Otra vez se dañó el estante?
 [hi_cuaderno]
-majo: ¡El cuaderno de Perla! Le falta la última hoja: la especial de la casa.
+majo (sorpresa): ¡El cuaderno de Perla! Le falta la última hoja: la especial de la casa.
 christian: Mira los bordes. Escribía notitas.
 * «Hoy vino otra vez. Pidió el café sin azúcar. Se lo endulcé igual.»
 christian: Eso no es una receta.
-majo: No. Eso es otra cosa.` },
+majo (neutra): No. Eso es otra cosa.` },
       { pide: { perrita: 1 }, quien: 'odilio', dice: 'Alguien rasca la puerta de atrás. ¡Ve a ver quién es!', premio: { diamantes: 2 }, escena: `
 odilio: Se metió en la canasta de los manteles, como si esperara a alguien.
-majo: ¡Pero qué cosita! ¿De quién es?
+majo (risa): ¡Pero qué cosita! ¿De quién es?
 christian: De nadie y de todos. Duerme en el muelle.
 # La que escogió | hi_perrita | Olió a {majo}. Olió a {christian}. Y se acostó en el medio de los dos.
 odilio: Esa ya decidió.
-majo: ¡Papi!` },
+majo (sorpresa): ¡Papi!` },
       { pide: { nivel: 4 }, tras: 4, quien: 'laura', dice: 'Que se entere la bahía entera: ¡llega al nivel 4!', premio: { monedas: 70 }, escena: `
 # Las cuatro amigas | hi_amigas | Una foto vieja, un teléfono y cuatro cabezas encima.
 fiorella cel: Subí la foto vieja y la gente no para de comentar.
 fiorella cel: «Yo me enamoré en esa cafetería».
 fiorella cel: «¿Todavía hacen LA especial?»
-majo cel: ¿Qué llevaba la especial?
+majo (duda) cel: ¿Qué llevaba la especial?
 laura cel: Nadie se acuerda. Solo dicen que sabía a domingo.
 sasha cel: ¿Y nadie va a hablar de lo de «me enamoré»?` },
       { pide: { sobres: 1 }, quien: 'yaneth', dice: 'Te traje un sobre de cartas. ¡Ábrelo, que pesa poquito!', premio: { monedas: 60 }, escena: `
 yaneth: Y otra cosa: esta postal. Tampoco dice quién la manda.
 [hi_postal2]
 * «Vas bien. La hoja que falta no está perdida: la guarda quien nunca dejó de venir.»
-majo: ¡El mismo dibujo! ¿Quién me escribe?
+majo (sorpresa): ¡El mismo dibujo! ¿Quién me escribe?
 yaneth: Yo solo las reparto. No las leo.
 christian: ¿Nunca?
 yaneth: …La de la semana pasada, un poquito.` },
@@ -1260,11 +1262,11 @@ christian: ¿«Mezclábamos», papi?
 heriberto: …Mezclaban. Dije mezclaban.
 # Una mancha de pintura | hi_pintura | A {majo} le quedó turquesa en la nariz.
 * {christian} tardó una hora en decírselo.
-majo: ¿¿Una hora??
+majo (sorpresa): ¿¿Una hora??
 christian: Es que te quedaba bien.` },
       { pide: { naranja: 5 }, tras: 6, quien: 'mayer', dice: 'Según el cuaderno, llevaba naranja. ¡Hornea un bizcocho glaseado!', premio: { sobre: 1, diamantes: 4 }, escena: `
 mayer: Seguí el cuaderno al pie de la letra. Prueben.
-majo: ¡Mami, está increíble!
+majo (risa): ¡Mami, está increíble!
 mary: Le falta canela.
 mayer: ¿Perdón?
 mary: Una pizca, al final.
@@ -1274,7 +1276,7 @@ mary: Vengo todos los domingos a barrer la entrada. Perla me pidió que la guard
 * Detrás de la receta decía: «Lo que no se dijo, duerme donde duerme la luz».` } ] },
     { nombre: 'Donde duerme la luz', foto: 'hi_faro', misiones: [
       { pide: { tarea: 7 }, quien: 'guia', dice: '¿Donde duerme la luz? Pon 2 lámparas, que a oscuras no se piensa.', premio: { monedas: 90 }, escena: `
-majo: Donde duerme la luz… ¿una lámpara? ¿Un farol?
+majo (duda): Donde duerme la luz… ¿una lámpara? ¿Un farol?
 heriberto: El faro.
 # El faro viejo | hi_faro | Se apagó la misma noche que cerró La Perla.
 heriberto: Yo voy los domingos, a darle cuerda al reloj.
@@ -1283,32 +1285,32 @@ heriberto: Desde que me lo pidieron.` },
       { pide: { servir: 15 }, quien: 'odilio', dice: 'Vayan a ver ese faro. Pero antes, ¡hay que atender a 15!', premio: { monedas: 100 }, escena: `
 # Camino al faro | hi_camino | Era cerca. Los dos caminaron despacio.
 christian: La puerta tiene un candado de cinco letras.
-majo: ¿PLAYA? ¿BAHÍA?
+majo (duda): ¿PLAYA? ¿BAHÍA?
 christian: Ya las probé. ¿Y si es NARANJA?
-majo: Esa tiene siete.
+majo (neutra): Esa tiene siete.
 christian: Es que estoy nervioso.
-majo: ¿Por el candado?
+majo (guino): ¿Por el candado?
 christian: …Sí. Por el candado.` },
       { pide: { caja: 3 }, quien: 'mary', dice: 'La cafetería junta monedas solita. ¡Recoge la caja 3 veces!', premio: { diamantes: 3 }, escena: `
 mary: ¡Ya alcanza para arreglar el techo!
 christian: Y la ventana.
 odilio: Muchacho, esa ventana está buena. Te vi aflojarle el tornillo.
 # El tornillo | hi_tornillo | {christian} se puso del color de las cayenas.
-majo: ¿La dañas… para venir?
+majo (sorpresa): ¿La dañas… para venir?
 christian: El café también me gusta.
 * {majo} se quedó pensando en ese «también».` },
       { pide: { nivel: 8 }, quien: 'heriberto', dice: 'Al faro se sube cuando uno está listo. Llega al nivel 8.', premio: { monedas: 120 }, escena: `
-majo: La silla vacía de la foto… ¡SILLA tiene cinco letras!
+majo (sorpresa): La silla vacía de la foto… ¡SILLA tiene cinco letras!
 * S. I. L. L. A. El candado cayó al piso.
 # Donde duerme la luz | hi_lata | Una lata de galletas, llena de cartas sin mandar.
 christian: Todas dicen «Para Perla». Hay más de cien.
 majo: Léeme una.
 * «Hoy tampoco te lo dije. Mañana sí.»
-majo: ¿Y la de abajo?
+majo (duda): ¿Y la de abajo?
 * «Hoy tampoco. Mañana sí.»` },
       { pide: { tarea: 8 }, quien: 'mary', dice: 'Que se sienta como casa: llega a 15 de encanto.', premio: { monedas: 130 }, escena: `
 heriberto: Así que subieron.
-majo: ¿Quién escribió esas cartas?
+majo (neutra): ¿Quién escribió esas cartas?
 heriberto: Elías, el que cuidaba el faro. Y el que tomaba las fotos.
 # Elías | hi_elias | Cada noche, desde arriba, miraba encenderse la ventana de La Perla.
 christian: ¿Y nunca se lo dijo?
@@ -1319,7 +1321,7 @@ majo: Yo digo que las mandemos.
 mary: ¡Veinte años tarde!
 christian: Más tarde es nunca.
 yaneth: Dámelas. Yo sé dónde vive Perla: le llevo el correo todos los meses.
-majo: ¿¿Y por qué no lo dijiste??
+majo (sorpresa): ¿¿Y por qué no lo dijiste??
 yaneth: Nadie preguntó.
 # Más de cien cartas | hi_correo | {yaneth} las guardó en su bolso, una por una, sin doblarlas.
 yaneth: Ah, y esta llegó hoy.
@@ -1330,7 +1332,7 @@ yaneth: Ah, y esta llegó hoy.
 # Llegaron las cuatro | hi_llegan | El abrazo no cupo por la puerta.
 laura: ¡Llegamos! Las cuatro, con nueve maletas.
 fiorella: ¡Ay, el de los lentes! Te conocemos de todas las fotos.
-majo: ¡{fiorella}!
+majo (sorpresa): ¡{fiorella}!
 sasha: ¿Ya abriste la carta?
 majo: Dice: «Ábrela cuando esté puesta la mesa larga». Puedo esperar.
 gabriella: Elías también podía esperar. Y mira.` },
@@ -1345,23 +1347,23 @@ mayer: ¿Decirles qué? Si lo sabe hasta el perico.
 # La mesa larga | hi_mesa | La mesa larga quedó puesta. {majo} se sentó en la punta y abrió la carta.
 [hi_carta]
 * «No te acuerdas, pero ya estuviste aquí. Un verano, cuando tenías cinco años.»
-majo: …¿Mami?
+majo (sorpresa): …¿Mami?
 mayer: Reconocí la ventana apenas entré. Quería que te acordaras tú.
 * «Mira bien la foto. Debajo de la mesa.»
 majo: ¡{laura}! ¿Tú puedes acercar esa foto?` },
       { pide: { resenas: 12 }, quien: 'laura', dice: 'Voy a ampliar la foto. Mientras, ¡gánate 12 reseñas!', premio: { monedas: 200 }, escena: `
 laura: Le subí la luz. Mira.
 # Debajo de la mesa | hi_foto2 | Unos zapatitos llenos de harina… y una concha.
-majo: Esa concha la tengo yo. Me la dio un niño, para que no llorara cuando nos fuimos.
+majo (neutra): Esa concha la tengo yo. Me la dio un niño, para que no llorara cuando nos fuimos.
 laura: ¿Qué niño?
-majo: No me acuerdo. Tenía los zapatos llenos de harina.
+majo (duda): No me acuerdo. Tenía los zapatos llenos de harina.
 # El niño de la harina | hi_caracola | Se la puso en la mano y salió corriendo. Dejó las huellas blancas por todo el piso.
 * A {christian} se le cayó la bandeja.
 mary: Con razón en mi casa nunca duraba la harina.` },
       { pide: { nivel: 14 }, tras: 13, quien: 'heriberto', dice: 'Ya casi es la noche. Llega al nivel 14 y te lo cuento todo.', premio: { monedas: 250 }, escena: `
 heriberto: La llave la mandé yo. Las postales las escribe Perla.
 heriberto: Le mandé una foto de tu letrero. Leyó «{cafe}»… y lloró bonito.
-majo: ¿Y por qué a mí?
+majo (sorpresa): ¿Y por qué a mí?
 heriberto: Porque nadie lloró tanto por irse de aquí.
 christian: Papi… ¿y por qué me pusiste a pintar la casita todos los años?
 heriberto: Para que estuvieras ahí cuando ella llegara.
@@ -1370,15 +1372,15 @@ heriberto: Para que estuvieras ahí cuando ella llegara.
 * Se fue la luz del día. Y uno por uno, se encendieron los faroles.
 # La noche de los faroles | hi_fiesta | La misma casita, la misma mesa. Veinte años después.
 christian: Llevo cuarenta tornillos aflojados. Ya no me queda nada que dañar.
-majo: {christian}… hay cien cartas que dicen «mañana sí».
+majo (neutra): {christian}… hay cien cartas que dicen «mañana sí».
 christian: Hoy. Me gustas, {majo}. Desde que te bajaste de ese autobús. O desde los cinco años.
-majo: Y tú a mí. Y la ventana siempre estuvo buena.
+majo (guino): Y tú a mí. Y la ventana siempre estuvo buena.
 # Hoy sí | hi_hoy | No hizo falta esperar a mañana.
 * {odilio} pagó el café sin decir nada.
 * Y allá, en la punta, el faro viejo se encendió. Solo.
 * A la mañana siguiente, debajo de la puerta, había otra postal. Sin la concha.
 [hi_postal3]
-majo: ¿Una estrella de mar? ¿De quién es?
+majo (sorpresa): ¿Una estrella de mar? ¿De quién es?
 heriberto: Esa es la firma de Elías.
 * Continuará…` } ] },
   ],
@@ -1438,28 +1440,28 @@ const AMISTAD = {
       momentos: [{ nombre: 'El baile con la escoba', dib: 'mo_christian_1', escena: `
 * La cafetería ya estaba cerrada. Majo volvió por las llaves.
 # El baile con la escoba | mo_christian_1 | Las sillas arriba, la radio bajita y alguien dando vueltas con los ojos cerrados.
-majo: Baila muy bien.
+majo (risa): Baila muy bien.
 christian: ¡Majo! ¿Hace cuánto estás ahí?
-majo: Desde que le dijiste a la escoba que se veía linda.
+majo (guino): Desde que le dijiste a la escoba que se veía linda.
 christian: Estaba barriendo. Con ritmo.
 majo: Deja la radio puesta. Yo también tengo que barrer.` }, { nombre: 'Los zapatos con harina', dib: 'mo_christian_2', escena: `
 * Las cuatro de la mañana. En la cocina había luz.
 # Los zapatos con harina | mo_christian_2 | El pan salió torcido. Él, peor.
-majo: ¿Cuántos llevas?
+majo (duda): ¿Cuántos llevas?
 christian: Cinco. No preguntes por los otros cuatro.
-majo: Tienes harina hasta en los zapatos.
+majo (risa): Tienes harina hasta en los zapatos.
 christian: Desde chiquito.
 majo: Está feo. Y está buenísimo.
 christian: Entonces mañana hago otro igual de feo.` }] },
     mary: { fav: 'ramo', lugar: 'Su patio', pista: 'Este patio pide flores, mi amor.', gracias: '¡Cayenas! Estas van en la sala, para que las vean.',
       dice: ['¡Entra, mi niña, que el café está puesto!', 'Siéntate, que te tengo un cuento.', 'Tú ya eres de la casa.'],
       momentos: [{ nombre: 'La cartera sin fondo', dib: 'mo_mary_1', escena: `
-majo: Mary, ¿tendrá una curita?
+majo (triste): Mary, ¿tendrá una curita?
 mary: Claro, mi niña. Aguántame esto.
 # La cartera sin fondo | mo_mary_1 | Una sombrilla. Un sartén. Una mata. Un abanico.
-majo: ¿Usted anda con un sartén?
+majo (sorpresa): ¿Usted anda con un sartén?
 mary: Una nunca sabe dónde la van a invitar a cocinar.
-majo: ¿Y la mata?
+majo (duda): ¿Y la mata?
 mary: Esa vino a pasear. Se aburre sola.
 * La curita estaba en el bolsillo de la blusa.
 mary: Lo importante se lleva cerquita.` }, { nombre: 'La serenata', dib: 'mo_mary_2', escena: `
@@ -1469,21 +1471,21 @@ heriberto: Para la única que me ha dejado cantar hasta el final.
 mary: ¡Heriberto, que los vecinos duermen!
 heriberto: ¡Pues que se asomen!
 mary: Treinta años y todavía se le olvida la segunda parte.
-majo: ¿Y por qué no se la dice?
+majo (duda): ¿Y por qué no se la dice?
 mary: Porque así la canta dos veces.` }] },
     mayer: { fav: 'libro', lugar: 'Su cocina', pista: 'Por las noches leo. Diez páginas exactas.', gracias: 'Un libro de poemas. Hoy leo veinte páginas.',
       dice: ['Llegaste a tiempo. Eso me gusta.', 'Prueba esto y dime la verdad.', 'Contigo se me olvida mirar la hora.'],
       momentos: [{ nombre: 'Tres minutos y medio', dib: 'mo_mayer_1', escena: `
 mayer: Silencio. Está contando.
-majo: Mami, es café.
+majo (neutra): Mami, es café.
 mayer: Shhh. Dos minutos cuarenta.
 # Tres minutos y medio | mo_mayer_1 | Nadie respiraba. Ni la cafetera.
 mayer: ¡Ya! Pruébalo.
 majo: Está perfecto. ¿Siempre hay que medirlo?
 mayer: No. Este lo medí para que a ti te quede igual.` }, { nombre: 'Sin reloj', dib: 'mo_mayer_2', escena: `
-majo: ¿Qué hora es, mami?
+majo (neutra): ¿Qué hora es, mami?
 mayer: No sé.
-majo: ¿Cómo que no sabes?
+majo (sorpresa): ¿Cómo que no sabes?
 # Sin reloj | mo_mayer_2 | El cronómetro se quedó en la arena. Nadie lo buscó.
 mayer: Cuando eras chiquita te daba diez minutos de playa.
 majo: Y yo pedía cinco más.
@@ -1493,21 +1495,21 @@ mayer: Hoy te los traje.
       dice: ['Hay sombra para dos.', 'Aquí no se corre.', 'Qué bueno que viniste.'],
       momentos: [{ nombre: 'El columpio', dib: 'mo_odilio_2', escena: `
 odilio: Ven. Cierra los ojos.
-majo: Papi, ya estoy grande para sorpresas.
+majo (duda): Papi, ya estoy grande para sorpresas.
 # El columpio | mo_odilio_2 | Una tabla, dos sogas y un nudo que no se suelta.
-majo: ¡Es igualito al de la casa!
+majo (sorpresa): ¡Es igualito al de la casa!
 odilio: Es la misma tabla.
-majo: ¿La trajiste desde allá?
+majo (sorpresa): ¿La trajiste desde allá?
 odilio: Pesaba menos que dejarla.
-majo: ¡Más alto!
+majo (risa): ¡Más alto!
 odilio: Agárrate.` }, { nombre: 'La siesta', dib: 'mo_odilio_1', nani: 1, escena: `
 majo: Papi, ¿me ayudas con…?
 # La siesta | mo_odilio_1 | Dos roncaban. Una tenía cuatro patas.
 * Majo se fue en puntillas. Una tabla sonó.
 odilio: No estoy durmiendo.
-majo: ¿Y qué haces con los ojos cerrados?
+majo (duda): ¿Y qué haces con los ojos cerrados?
 odilio: Cuidando la sombra.
-majo: ¿Y ella?
+majo (risa): ¿Y ella?
 odilio: Es mi ayudante.` }] },
     heriberto: { fav: 'libro', lugar: 'Su terraza', pista: 'Los buenos cuentos no siempre los invento yo.', gracias: 'Poemas… Este se lo leo a Mary sin que sepa de dónde salió.',
       dice: ['¿Café o dominó?', 'Esta silla te estaba esperando.', 'A ti sí te cuento las historias completas.'],
@@ -1515,9 +1517,9 @@ odilio: Es mi ayudante.` }] },
 heriberto: Siéntate. Hoy aprendes a perder.
 majo: ¡Pero si vengo ganando!
 # La lección de dominó | mo_heriberto_1 | Levantó la última ficha despacito, para que doliera más.
-majo: ¿Cómo supo que yo tenía el cinco?
+majo (sorpresa): ¿Cómo supo que yo tenía el cinco?
 heriberto: Porque lo miraste cuatro veces.
-majo: Eso no es dominó. Es chisme.
+majo (enojo): Eso no es dominó. Es chisme.
 heriberto: Es lo mismo, pero con fichas. Otra vez. Y no mires.` }, { nombre: 'El barco de papel', dib: 'mo_heriberto_2', escena: `
 christian: ¿Qué es ese papel, papi?
 heriberto: Una carta vieja. Pedía perdón por una tontería.
@@ -1534,14 +1536,14 @@ laura: ¡Diez segundos! ¡Nadie se mueva!
 christian: ¿Y tú sales?
 laura: ¡Para eso corro!
 # ¡Quietos todos! | mo_laura_1 | Nueve. Ocho. Siete. ¡Ay!
-majo: ¡La agarré!
+majo (risa): ¡La agarré!
 christian: ¡Yo también!
 laura: ¿Salió?
-majo: Salió tu zapato. En el aire.
+majo (risa): Salió tu zapato. En el aire.
 laura: Es la mejor foto de mi vida.` }, { nombre: 'La foto que faltaba', dib: 'mo_laura_2', escena: `
-majo: Revisé tus álbumes. Hay más de mil fotos.
+majo (neutra): Revisé tus álbumes. Hay más de mil fotos.
 laura: Mil doscientas.
-majo: Y tú no sales en ninguna.
+majo (neutra): Y tú no sales en ninguna.
 laura: Alguien tiene que aguantar la cámara.
 majo: Dámela.
 # La foto que faltaba | mo_laura_2 | Primero no supo qué hacer con las manos. Después se le olvidaron.
@@ -1554,11 +1556,11 @@ fiorella: ¡Hola, hola! Hoy les enseño la cocina más limpia de la bahía.
 christian: Cuidado, que voy con la…
 # En vivo | mo_fiorella_1 | Se vieron unos lentes. Y una mano saludando.
 fiorella: Y así, mi gente, es la nieve en el Caribe.
-majo: ¿Eso salió?
+majo (sorpresa): ¿Eso salió?
 fiorella: Cuatro mil personas. Preguntan si lo hace todos los días.
 christian: Cof. Solo los martes.` }, { nombre: 'Sin teléfono', dib: 'mo_fiorella_2', escena: `
 fiorella: Guárdamelo. Si no lo veo, no lo agarro.
-majo: ¿Cuánto tiempo?
+majo (duda): ¿Cuánto tiempo?
 fiorella: Una hora. No: media.
 # Sin teléfono | mo_fiorella_2 | El teléfono se quedó en el frasco. El cielo, no.
 fiorella: Esa se movió.
@@ -1570,12 +1572,12 @@ majo: Yo me enteré.
       dice: ['¡Carta no hay, pero saludo sí!', 'Ven, que hoy el bolso pesa poquito.', 'Por ti hago la ruta más larga.'],
       momentos: [{ nombre: 'Las cartas mojadas', dib: 'mo_yaneth_1', escena: `
 yaneth: ¡Ayúdame! ¡Me agarró la lluvia en la loma!
-majo: ¿Se mojaron todas?
+majo (sorpresa): ¿Se mojaron todas?
 yaneth: ¡Todas!
 # Las cartas mojadas | mo_yaneth_1 | Una por una, con pinzas, como si fueran medias.
-majo: ¿Soplo más fuerte?
+majo (neutra): ¿Soplo más fuerte?
 yaneth: Sopla con cariño, que esa es de amor.
-majo: ¿Cómo sabes?
+majo (duda): ¿Cómo sabes?
 yaneth: Huele a perfume. Te juro que casi no leo.` }, { nombre: 'Una carta para ella', dib: 'mo_yaneth_2', escena: `
 majo: Yaneth, te llegó una carta.
 yaneth: No, mi amor. Yo las llevo. A mí no me llegan.
@@ -1583,23 +1585,23 @@ majo: Esta dice tu nombre.
 # Una carta para ella | mo_yaneth_2 | La leyó despacio. Después otra vez, desde el principio.
 * «Gracias por subir la loma todos los días. Toda la calle.»
 yaneth: Una de las firmas tiene una manchita de café.
-majo: Qué casualidad.` }] },
+majo (guino): Qué casualidad.` }] },
     gabriella: { fav: 'ramo', lugar: 'Su balcón', pista: 'Me falta un color. Uno que crezca en una mata.', gracias: 'Rosado y amarillo. Justo los que me faltaban.',
       dice: ['Cambiaste algo. El pelo, ¿verdad?', 'Siéntate aquí, que se ve mejor.', 'Te estaba dibujando. No mires todavía.'],
       momentos: [{ nombre: 'Lo que nadie ve', dib: 'mo_gabriella_1', escena: `
 gabriella: No te muevas. Mira ahí.
-majo: ¿Una tapita de botella?
+majo (duda): ¿Una tapita de botella?
 gabriella: Mírala bien.
 # Lo que nadie ve | mo_gabriella_1 | La tapita tenía patas. Y mucha prisa.
-majo: ¡Anda con sombrero!
+majo (sorpresa): ¡Anda con sombrero!
 gabriella: Lleva tres días buscando su talla.
-majo: ¿Tú llevas tres días mirándolo?
+majo (sorpresa): ¿Tú llevas tres días mirándolo?
 gabriella: Cuatro. El primero vino sin nada.` }, { nombre: 'El mural', dib: 'mo_gabriella_2', escena: `
 gabriella: Pásame el amarillo. Ya casi.
-majo: Pero el faro está apagado, Gaby.
+majo (duda): Pero el faro está apagado, Gaby.
 gabriella: En la pared no.
 # El mural | mo_gabriella_2 | Medianoche, un farolito en el piso y un pedazo de mar en la pared.
-majo: ¿Y para qué pintarlo encendido?
+majo (duda): ¿Y para qué pintarlo encendido?
 gabriella: Para que alguien lo vea así y le den ganas.
 majo: A mí ya me dieron.` }] },
     sasha: { fav: 'libro', lugar: 'Su sala', pista: '¿Tú lees? ¿Qué lees? ¿Me lo prestas?', gracias: '¿Poemas? ¿De quién? ¿Por qué? ¡Gracias!',
@@ -1610,32 +1612,32 @@ christian: Qué raro.
 sasha: ¿Dónde estaba usted a las cuatro y diez?
 # Cien preguntas | mo_sasha_1 | La lámpara le daba en la cara. La galleta, en la mano.
 christian: Quiero hablar con mi abogada.
-majo: Yo también quiero saber.
+majo (guino): Yo también quiero saber.
 christian: Fue hambre.
 sasha: Caso cerrado. Última pregunta: ¿me das una?` }, { nombre: 'La pregunta difícil', dib: 'mo_sasha_2', escena: `
 sasha: Te tengo una pregunta.
-majo: ¿Otra?
+majo (sorpresa): ¿Otra?
 sasha: La última. ¿Eres feliz aquí?
 # La pregunta difícil | mo_sasha_2 | El sol ya tocaba el agua cuando contestó.
-majo: Me despierto antes que la alarma.
+majo (neutra): Me despierto antes que la alarma.
 sasha: Eso no es un sí.
-majo: Y me río sola barriendo.
+majo (risa): Y me río sola barriendo.
 sasha: Eso sí es un sí.` }] },
     majo: { fav: 'ramo', lugar: 'Su cuarto', pista: 'Esta ventana se vería más linda con unas flores.', gracias: '¡Cayenas! Mañana una va en cada mesa.',
       dice: ['¡Sube, que hay café recién colado!', 'Cuéntame cómo va el día.', 'Sin ti, esta casita no sería la misma.'],
       momentos: [{ nombre: 'El primer panqueque', dib: 'mo_majo_1', escena: `
-majo: No digas nada.
+majo (enojo): No digas nada.
 christian: No he dicho nada.
-majo: Lo pensaste.
+majo (enojo): Lo pensaste.
 # El primer panqueque | mo_majo_1 | Negro por un lado. Por el otro, también.
 christian: Tiene forma de corazón.
-majo: Es que se me pegó.
+majo (triste): Es que se me pegó.
 christian: Está… crujiente.
-majo: ¿Te lo vas a comer?
+majo (sorpresa): ¿Te lo vas a comer?
 christian: El primero no se bota.` }, { nombre: 'La caracola', dib: 'mo_majo_2', escena: `
 * Antes de dormir, siempre hace lo mismo.
 # La caracola | mo_majo_2 | Se la pega a la oreja, cierra los ojos y espera.
-majo: Me la regalaron cuando tenía cinco años.
+majo (neutra): Me la regalaron cuando tenía cinco años.
 majo: Yo creía que adentro vivía el mar.
 majo: Ahora abro la ventana y está ahí mismo.
 * Igual la escucha. Por si un día le contesta otra cosa.` }] },

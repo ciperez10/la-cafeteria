@@ -64,7 +64,7 @@ function caminan(m, esta, ahora, ag, lista, hayGente) {
   for (const [id, g] of andando) {
     if (g.ruta) {
       mueve = true;
-      if (!g.t0 && ahora >= g.cuando) { if (m.foto('camina_' + id)) { g.t0 = ahora; g.visto = ''; } else if (ahora - g.pidio > 5000) { if (g.sale) { andando.delete(id); continue; } llegar(g, g.a, ahora); } }
+      if (!g.t0 && ahora >= g.cuando) { if (m.foto(hojaPaso(id))) { g.t0 = ahora; g.visto = ''; } else if (ahora - g.pidio > 5000) { if (g.sale) { andando.delete(id); continue; } llegar(g, g.a, ahora); } }
       if (g.t0) {
         const s = Math.max(0, ahora - g.t0 - (g.quieto ? CRUZA : 0)) / 1000 * AFUERA.gente.entra, x = enRuta(g.ruta, s);
         if (!x) { if (g.sale) { andando.delete(id); ids.delete(id); continue; } const u = g.ult; llegar(g, g.a, ahora); g.ult = u; g.anduvo = true; }
@@ -86,7 +86,7 @@ function caminan(m, esta, ahora, ag, lista, hayGente) {
 function ponPaso(m, lista, hayGente, firma, id, g, x, s, al, ahora) {
   const dentro = m.adentro(x.u, x.v), [px, py] = m.P(x.u, x.v), alto = ALTO_PASO; g.x = x;
   if (dentro) { hayGente.push([x.u, x.v, al]); firma.push(id + Math.round(x.u * 6) + ',' + Math.round(x.v * 6) + (al < 1 ? ahora : '')); }
-  if (dentro && g.dentro === false && !g.sale && ahora - marcha.campana > 5000) { marcha.campana = ahora; SON.puerta(); }   // la campanita de la puerta
+  if (dentro && g.dentro === false && !g.sale && ahora - marcha.campana > 5000) { marcha.campana = ahora; SON.puerta(); if (esMajo(encargado()) && !enRonda()) gestoMajo('saluda', 300); }   // la campanita de la puerta
   g.dentro = dentro;
   lista.push({ k: x.u + x.v + .012, o: 2, dentro, mundo: dentro ? 0 : 1, f: () => { m.c.save(); m.c.globalAlpha *= Math.max(0, al); dibujaPaso(m, id, x, s, alto, x.quieta ? Math.abs(Math.sin(ahora / 190)) * 2.2 : 0); m.c.restore(); },
     g: al > .5 && { tipo: 'vivo', ref: 'anda:' + id, pol: [[px - 15, py - alto], [px + 15, py - alto], [px + 15, py + 4], [px - 15, py + 4]] } });
@@ -126,7 +126,7 @@ function pensarQueja(esta, ahora) {
 }
 function globosPasos(esta) {
   const ahora = Date.now(), r = [], pon = (k, g, h, html, cls = '') => r.push({ k, u: g.u, v: g.v, h, cuello: h > 1.6 ? 1.2 : 1, html: `<span class="globo">${html}</span>`, cls: 'diceA ' + cls });
-  for (const [id, g] of andando) if (g.dice && ahora < g.diceT && (g.x || g.visto)) pon('anda:' + id, g.visto ? g : g.x, g.visto[0] === 's' ? 1.5 : 1.82, `<b>${sinHtml(g.dice)}</b>`);
+  for (const [id, g] of andando) if (g.dice && ahora < g.diceT && !(ahora < g.diceDe) && (g.x || g.visto)) pon('anda:' + id, g.visto ? g : g.x, g.visto[0] === 's' ? 1.5 : 1.82, `<b>${sinHtml(g.dice)}</b>`);
   if (estreno && estreno.hasta) pon('mira', estreno, 1.82, `<b>${sinHtml(estreno.dice)}</b>`);
   pensarQueja(esta, ahora);
   if (queja) { const g = andando.get(queja.id), x = OBRA.asiento(+g.visto.slice(1)) || g; pon('queja', x, g.visto[0] === 's' ? 1.5 : 1.82, `<b>${queja.texto}</b>`, queja.que === 'ya' ? '' : 'queja'); }
@@ -134,6 +134,7 @@ function globosPasos(esta) {
 }
 function tocaPasos(que, rect) {   // true = era de aquí
   if (que === 'mira') { SON.toc(); return true; }
+  if (que === 'yo') { tocaYo(rect); return true; }
   if (que === 'queja') {
     if (!queja) return true; const q = queja.que; queja = null; proximaQueja = Date.now() + QUEJAS.descansa * 60e3; SON.toc();
     if (q === 'ya') { const [x, y] = centro(rect); chispasP(x, y, 5, 'corazon', '❤️', 40); SON.mimo(4); } else if (q === 'sucio') abrirBano(); else OBRA.abrirCat(q === 'bano' ? 'bano' : 'luces');

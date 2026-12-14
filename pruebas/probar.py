@@ -61,7 +61,7 @@ def abrir(b, url, aparato=TELEFONO, guia=False, historia=False):
     try: pg.wait_for_function('() => typeof S !== "undefined" && !document.getElementById("carga")', timeout=120000)   # el juego espera a tener todo (v3.58): con la PC ocupada puede tardar
     except SeAcabo: raise AssertionError(('el juego no abrió en 2 minutos', pg.evaluate("[document.querySelector('#carga .barraC b')?.textContent, typeof S, typeof FALTAN === 'undefined' ? '' : [...FALTAN].slice(0, 5)]"), 'no llegaron', sin_llegar[:8], pg.errores[:3], pg.malas[:5]))
     pg.evaluate('() => { cargarResto = async () => {}; }')   # v3.58: aquí no hace falta bajar los 670 dibujos del catálogo en cada prueba
-    pg.wait_for_function('() => !LUEGO.length && (pocoMovimiento.matches || VIVAS.size >= ELENCO.length)', timeout=60000)   # v3.66: las fotos vivas llegan con el juego ya abierto
+    pg.wait_for_function('() => !LUEGO.length && (pocoMovimiento.matches || ELENCO.every(id => VIVAS.has(fotoViva(id))))', timeout=60000)   # v3.66: las fotos vivas llegan con el juego ya abierto
     pg.evaluate('() => { EVENTO.desde = 999; S.evento = null; dibujar(); }')   # v3.69: sin el evento de la semana, que cambia lo que pagan y lo que se ve (p_eventos los prueba)
     pg.evaluate('() => { SUCESOS.desde = 999; }')   # v3.68: ni un imprevisto (p_cafe_viva los prueba)
     pg.evaluate('() => { ENCARGO.desde = ANTOJO.desde = 999; S.pedidos = S.pedidos.filter(p => !p || !p.extra); dibujar(); }')   # v3.78: sin los clientes de más (p_encargo los prueba)
@@ -165,7 +165,7 @@ def p_carga(b, url):
         assert not faltan, f'abrió sin estos dibujos: {faltan[:8]}'
         luego = pg.evaluate("() => archivosDelJuego().filter(esLuego).map(u => u.split('/').pop())")
         assert 80 < len(luego) < 650 and 'mary_anim.webp' in luego and 'sem_cerrar.webp' in luego and not any(x.startswith(('cafe_', 'icono_', 'boton_', 'cuerpo_')) for x in luego), luego
-        pg.wait_for_function("() => !LUEGO.length && !FALTAN.size && VIVAS.size === ELENCO.length", timeout=60000)
+        pg.wait_for_function("() => !LUEGO.length && !FALTAN.size && ELENCO.every(id => VIVAS.has(fotoViva(id)))", timeout=60000)
         faltan = [x for x in pg.evaluate(todos.replace('FILTRO', '')) if x not in dados]
         assert not faltan and pg.evaluate("[...document.querySelectorAll('#clientes .cara img, #avatar img')].every(i => i.src.includes('_anim'))"), f'después de abrir no llegaron: {faltan[:8]}'
         assert pg.evaluate("[FALTAN.size, FALLAN.size, !!document.querySelector('#icoMoneda img')]") == [0, 0, True], 'abrió con dibujos que fallaron sin recuperar'
@@ -1539,7 +1539,7 @@ def p_afuera(b, url):
     pg.wait_for_timeout(1500); assert pg.evaluate("caminitoHecho() && !document.querySelector('#pedidosCafe [data-k=camino]')")
     # La gente: cada quien es uno solo, nadie que ya está adentro, y con su dibujo
     pg.wait_for_function("() => paseo.filter(p => p.x).length >= 2", timeout=30000); pg.screenshot(path=str(CAPTURAS / 'afuera_coco.png'))
-    r = pg.evaluate("() => { const v = new Set(); for (let i = 0; i < 300; i++) { paseo.length = 0; nuevoPaseo(new Set(['mary']), Date.now()); paseo.forEach(p => { v.add(p.tipo); if (p.id === 'mary' || !DIBUJOS['camina_' + p.id]) v.add('mal'); }); } paseo.length = 0; return [...v].sort(); }"); assert r == ['pasa', 'saluda'], r
+    r = pg.evaluate("() => { const v = new Set(); for (let i = 0; i < 300; i++) { paseo.length = 0; nuevoPaseo(new Set(['mary']), Date.now()); paseo.forEach(p => { v.add(p.tipo); if (p.id === 'mary' || !DIBUJOS[hojaPaso(p.id)]) v.add('mal'); }); } paseo.length = 0; return [...v].sort(); }"); assert r == ['pasa', 'saluda'], r
     # Cada hora, lo suyo
     for h, quien in ((9, 'coco'), (15, 'juegos'), (20, 'guitarra'), (3, None)):
         pg.evaluate("h => OBRA.prueba.hora(h)", h); pg.wait_for_function("q => (horaYa ? horaYa.id : null) === q", arg=quien, timeout=8000); pg.wait_for_timeout(500); pg.screenshot(path=str(CAPTURAS / f'afuera_{h}h.png'))
@@ -3070,6 +3070,36 @@ def p_pasos(b, url):
     c, pg = abrir(b, url, {**TELEFONO, 'reduced_motion': 'reduce'}); pg.evaluate(CERRAR); pg.evaluate(CAFE_LLENO); pg.evaluate("() => { if (!enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1200)
     pg.evaluate("() => { S.pedidos[1].q = CLIENTES.findIndex(x => x.id === 'fiorella'); OBRA.pedir(); }"); pg.wait_for_timeout(900); assert pg.evaluate("andando.size > 0 && [...andando.values()].every(g => !g.ruta) && !rodando.length"); c.close()
 
+def p_majo(b, url):
+    """v3.95 (el dueño: «desde ahora Majo será este personaje de Blender»): sus hojas están completas, hace lo suyo en la cafetería, sale a las mesas y en la historia pone cara de lo que dice."""
+    c, pg = abrir(b, url); errores = []; pg.on('pageerror', lambda e: errores.append(str(e))); pg.evaluate(CERRAR); pg.evaluate(CAFE_LLENO); pg.evaluate(CERRAR)
+    # Cada hoja mide lo que dicen sus medidas y cada movimiento cabe en ella; sus gestos tienen foto quieta y viva
+    r = pg.evaluate("""async () => { const mal = []; for (const [n, H] of Object.entries(HOJAS_MAJO)) { const i = new Image(); i.src = archivoDe(H.f); await i.decode(); const total = Math.max(...Object.values(H.de).map(([a, q]) => a + q));
+        if (i.naturalWidth !== H.w * H.c || i.naturalHeight !== H.h * Math.ceil(total / H.c)) mal.push([n, i.naturalWidth, i.naturalHeight]); }
+      const caras = new Set(); for (const m of [HISTORIA.inicio, HISTORIA.contexto, ...MISIONES.map(m => m.escena), ...Object.values(CUENTO_TAREA), ...Object.values(AMISTAD.gente).flatMap(g => g.momentos.map(m => m.escena))]) for (const f of leerEscena(m || '')) if (f.cara) { caras.add(f.cara); if (f.rol !== 'majo') mal.push(['cara de otro', f.rol]); }
+      for (const g of caras) if (!DIBUJOS['majo_' + g] || !DIBUJOS['majo_' + g + '_anim']) mal.push(['sin dibujo', g]);
+      return [mal, caras.size >= 8, Object.keys(DIBUJOS).filter(d => /^(cuerpo_(jugadora|majo)|camina_majo)/.test(d))]; }"""); assert r == [[], True, []], r
+    # La cara que pone sale en el cuento, y solo la de ella
+    assert pg.evaluate("[/majo_risa/.test(caraH('majo', false, 'risa')), /majo_risa/.test(caraH('mary', false, 'risa')), /majo_risa_anim/.test((VIVAS.add('majo_risa_anim'), caraH('majo', true, 'risa')))]") == [True, False, True]
+    # En el mostrador: al tocarla saluda, al cobrar la caja se alegra
+    pg.evaluate("() => { proximaQueja = proximaRueda = Date.now() + 9e5; proximaRonda = Date.now() + 8e5; window.pintado = []; const f = pintaMajo; pintaMajo = (m, hoja, mov, ...x) => { const r = f(m, hoja, mov, ...x); if (r) pintado.push(hoja + ':' + mov); return r; }; if (!enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1500)
+    pg.wait_for_function("() => pintado.includes('pie:pie')", timeout=8000); pg.evaluate("() => { m3foto(HOJAS_MAJO.gestos.f); gestoM.ya = 0; tocaVivo('yo', { left: 100, top: 100, width: 10, height: 10 }); }")
+    assert pg.evaluate("/saluda|contenta/.test(gestoM.que)"); pg.wait_for_function("() => pintado.some(x => x === 'gestos:' + gestoM.que)", timeout=6000)
+    # La ronda: va caminando a una mesa, pregunta, le contestan y vuelve a su sitio; no da ni quita nada
+    pg.evaluate("() => { window.antes = [S.monedas, S.diamantes, S.energia]; gestoM.ya = gestoM.t0 = 0; gestoM.que = ''; proximaRonda = 1; pintado.length = 0; }"); pg.wait_for_function("() => ronda && ronda.t0", timeout=15000)
+    r = pg.evaluate("() => { const lleno = new Set(S.obra.cosas.filter(k => !/^(silla|banco)/.test(k.id)).map(k => k.u + ',' + k.v)); for (let s = 0; s < ronda.largo; s += .05) { const x = enRuta(ronda.ruta, s); if (lleno.has(Math.floor(x.u) + ',' + Math.floor(x.v))) return [x.u, x.v]; } return 'bien'; }"); assert r == 'bien', r
+    pg.wait_for_function("() => ronda && ronda.fase === 'habla'", timeout=20000); pg.wait_for_selector('#pedidosCafe [data-k=yo]', timeout=5000); pg.wait_for_timeout(900); pg.screenshot(path=str(CAPTURAS / 'majo_ronda.png'))
+    assert pg.evaluate("pintado.some(x => /^paso:/.test(x)) && !!andando.get(ronda.con).dice"); pg.wait_for_function("() => !ronda", timeout=25000); pg.wait_for_timeout(300)
+    assert pg.evaluate("[S.monedas, S.diamantes].join() === antes.slice(0, 2).join() && proximaRonda > Date.now() + 5000"); pg.evaluate("() => { pintado.length = 0; }"); pg.wait_for_function("() => pintado.includes('pie:pie')", timeout=5000)
+    # Si se abre Construir a mitad de camino, vuelve a su sitio
+    pg.evaluate("() => { proximaRonda = 1; }"); pg.wait_for_function("() => ronda && ronda.t0", timeout=15000); pg.evaluate("OBRA.entrar('muebles')"); pg.wait_for_function("() => !ronda", timeout=5000); pg.evaluate("OBRA.salir()")
+    # Si atiende otra persona, Majo llega como clienta: de pie, sentada y caminando sale de sus hojas, y la ronda la hace quien atiende
+    pg.evaluate("() => { S.perfil.avatar = AVATARES.findIndex(a => a.id === 'christian'); S.pedidos[0].q = CLIENTES.findIndex(x => x.id === 'majo'); andando.clear(); proximaRonda = 1; pintado.length = 0; OBRA.pedir(); }")
+    pg.wait_for_function("() => pintado.some(x => /^silla:/.test(x))", timeout=20000); pg.wait_for_function("() => ronda && ronda.id === 'christian' && ronda.t0", timeout=15000); assert not errores, errores[:3]; c.close()
+    # Con movimiento reducido: quieta, sin gestos y sin ronda
+    c, pg = abrir(b, url, {**TELEFONO, 'reduced_motion': 'reduce'}); pg.evaluate(CERRAR); pg.evaluate(CAFE_LLENO); pg.evaluate("() => { proximaRonda = 1; gestoMajo('saluda'); if (!enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1500)
+    assert pg.evaluate("[!ronda, gestoM.que]") == [True, '']; c.close()
+
 def p_calle_y_mar(b, url):
     """v3.92: la calle (guagua, bicicleta y pasola), construir con polvo y el mar de detrás del tablero según la hora."""
     c, pg = abrir(b, url); errores = []; pg.on('pageerror', lambda e: errores.append(str(e))); pg.evaluate(CERRAR); pg.evaluate(CAFE_LLENO); pg.evaluate(CERRAR)
@@ -3157,6 +3187,7 @@ PRUEBAS = [
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
     ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, la puerta del regalo y cofres', p_sentidos),
     ('La ✕ de las ventanas: toque al borde, sin click (iPhone) y la de la sesión', p_equis),
+    ('Majo en 3D: sus hojas, sus gestos, la ronda por las mesas y sus caras en la historia', p_majo),
     ('Los clientes caminan: entran, se sientan adentro y afuera, se quejan de lo que falta y se van', p_pasos),
     ('Lo sucio se ve y se ve cómo se limpia: el derrame, el piso mojado y la popó', p_limpieza),
     ('La calle, el polvo al construir y el mar de detrás del tablero según la hora', p_calle_y_mar),

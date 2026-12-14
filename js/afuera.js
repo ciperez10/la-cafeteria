@@ -40,7 +40,7 @@ function ponerPiedras(rect) {
 const ACERA = 24.85, ENFRENTE = 29.4, paseo = []; let proximoPaseo = 0, estrena = false;
 const idPaseo = id => id === 'jugadora' ? 'majo' : id;
 function nuevoPaseo(ocupados, ahora) {
-  const cs = OBRA.camino(), quienes = ELENCO.map(idPaseo).filter(id => !ocupados.has(id) && !paseo.some(p => p.id === id) && DIBUJOS['camina_' + id] !== undefined); if (!quienes.length) return;
+  const cs = OBRA.camino(), quienes = ELENCO.map(idPaseo).filter(id => !ocupados.has(id) && !paseo.some(p => p.id === id) && DIBUJOS[hojaPaso(id)] !== undefined); if (!quienes.length) return;
   const llega = caminitoHecho() && cs.length, r = Math.random(), id = quienes[azar(0, quienes.length - 1)], lado = Math.random() < .5 ? 1 : -1, pu = cs.length ? cs[0][0] + .5 : 12.5;
   const tipo = estrena && llega ? 'entra' : r < .6 ? 'pasa' : 'saluda';   // v3.92: los que entran y salen de verdad son los clientes (js/pasos.js)
   estrena = false;
@@ -67,6 +67,7 @@ function pintaGente(m, hoja, [sx, sy, sw, sh], u, v, alto, pies, espejo, salto =
 // Alguien de su hoja de caminar: para dónde va (du, dv) dice si se le ve la espalda y si va en espejo; s (metros andados), qué pierna va adelante
 function dibujaPaso(m, id, x, s, alto, brinco) {
   const atras = x.dv < -.01 || (Math.abs(x.dv) <= .01 && x.du < 0), espejo = Math.abs(x.du) > Math.abs(x.dv), cuadro = x.quieta ? 1 : Math.floor(s / AFUERA.gente.zancada) % 4;
+  if (esMajo(id)) return x.quieta ? majoDePie(m, x.u, x.v) : majoCamina(m, x.u, x.v, s, atras, espejo, brinco);   // v3.95: en 3D (js/majo.js)
   pintaGente(m, 'camina_' + id, [cuadro * 192, atras && !x.quieta ? 256 : 0, 192, 256], x.u, x.v, alto, .95, espejo && !(x.quieta && atras), brinco);
 }
 const ALTO_PASO = 76;   // px del mundo que mide el cuadro entero (los ojos, a la altura de todos)
@@ -76,7 +77,7 @@ function gentePasando(m, ahora, esta, ag, lista) {
   if (!proximoPaseo) proximoPaseo = ahora + 1500;
   if (ahora > proximoPaseo && paseo.length < AFUERA.gente.max) { nuevoPaseo(ocupados, ahora); const [a, b] = AFUERA.gente.cada; proximoPaseo = ahora + (a + Math.random() * (b - a)) * 1000; }
   for (let i = paseo.length - 1; i >= 0; i--) {
-    const p = paseo[i]; if (!p.t0) { if (m.foto('camina_' + p.id)) p.t0 = ahora; else continue; }
+    const p = paseo[i]; if (!p.t0) { if (m.foto(hojaPaso(p.id))) p.t0 = ahora; else continue; }
     const x = p.x = dondeVa(p, ahora); if (!x) { paseo.splice(i, 1); continue; }
     const alto = ALTO_PASO, brinco = x.quieta ? Math.abs(Math.sin((ahora - p.t0) / 190)) * 2.2 : 0;
     const [px, py] = m.P(x.u, x.v);
