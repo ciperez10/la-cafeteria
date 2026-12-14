@@ -45,13 +45,14 @@ function caminan(m, esta, ahora, ag, lista, hayGente) {
   const quietos = golpe && !vuelve;
   for (const [id, d] of quiere) {
     let g = andando.get(id);
-    if (g && g.clave === d.clave && !g.sale) { if (quietos && g.visto !== d.clave) llegar(g, d, 0); else Object.assign(g, { u: d.u, v: d.v, i: d.i, pie: d.pie }); continue; }
+    if (g && g.clave === d.clave && !g.sale) { if (quietos && (g.ruta || g.visto !== d.clave)) llegar(g, d, 0); else Object.assign(g, { u: d.u, v: d.v, i: d.i, pie: d.pie }); continue; }
     if (!g) andando.set(id, g = { visto: '', u: d.u, v: d.v, nuevo: true });
     const nuevo = g.nuevo, camina = !quietos && !m.quieto && (!vuelve || (nuevo && entran-- > 0)); g.nuevo = false;
     const desde = !camina ? null : nuevo ? deDonde(id) : [aqui(g, ahora)], era = g.visto; Object.assign(g, { clave: d.clave, sale: false });
     if (!camina || !echarAndar(g, desde, [d.u, d.v], ahora, vuelve ? 700 + 1500 * turno++ : 0)) llegar(g, d, quietos ? 0 : ahora);
     else { g.a = d; if (!era) g.quieto = false; }
   }
+  if (quietos) for (const [id, g] of andando) if (g.sale) andando.delete(id);   // construyendo nadie sigue de camino a la calle
   for (const [id, g] of andando) if (!quiere.has(id) && !g.sale) {
     const puesto = horaYa && quienHora() === id ? [horaYa.u + horaYa.lado[0], horaYa.v + horaYa.lado[1]] : null;
     const va = !quietos && !m.quieto && salen-- > 0 && echarAndar(g, [aqui(g, ahora)], puesto || orilla2(), ahora, vuelve ? 900 + 1300 * turno++ : 0);
