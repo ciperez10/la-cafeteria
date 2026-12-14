@@ -100,7 +100,7 @@ def p_lento(b, url):
         def do_GET(self):
             ruta = self.path.split('?')[0].lstrip('/')
             if ruta in orden:
-                time.sleep(.12 * (orden.index(ruta) + 1))
+                time.sleep(.09 * (orden.index(ruta) + 1))   # con 49 archivos son unos 18 s en total; si crecen mucho más, bajarlo: la página tiene 30 s para abrir
             return super().do_GET()
     srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), partial(Lento, directory=str(CARPETA)))
     srv.handle_error = lambda *a: None
