@@ -826,7 +826,7 @@ const ALBUM = {
       { id: 'lluvia', nombre: 'Cuando llueve', tono: '#8fd3e8', premio: { det: ['ramo', 'coco'] }, est: '123344',
         cartas: ['Botas en el charco', 'Paraguas coral', 'Capita turquesa', 'Barquito de papel', 'Ventana con gotas', 'Nube contenta'] },
       { id: 'noche', nombre: 'Cuentos de noche', tono: '#9aa8ee', premio: { id: 'cofre_sencillo' }, est: '233445',
-        cartas: ['Vela en su plato', 'Libro de cuentos', 'Búho con lentes', 'Pijama de estrellas', 'Luna en hamaca', 'Nani en la luna'] },
+        cartas: ['Vela en su plato', 'Libro de cuentos', 'Búho con lentes', 'Pijama de estrellas', 'Luna en hamaca', 'Dulces sueños'] },
     ] },
   ],
   // El álbum de antes (v3.46 a v3.84): premio de cada grupo y estrellas de cada cromo, solo para pagarle lo suyo a quien lo tenía (formato 18)
