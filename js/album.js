@@ -73,7 +73,7 @@ function abrirAlbum(k = temaAlbum) {
   const t = temporadaDe(), T = t.T, A = S.album; temaAlbum = t.hay ? k : null;
   if (t.hay && A.vista !== t.clave) { A.vista = t.clave; guardar(); }
   const listos = t.hay ? listosAlbum(T) : [], reloj = `<span class="esReloj ctReloj">${icono('reloj_arena')}<b>${tiempoCorto((t.hay ? t.fin : t.ini) - Date.now())}</b></span>`;
-  const sobre = !A.sobres ? '<p class="nota">Ganas sobres al subir de nivel, en los retos y en los eventos</p>'
+  const sobre = !A.sobres ? '<p class="nota">Ganas sobres al subir de nivel, en retos y eventos</p>'
     : t.hay ? `<button class="ajuste ctAbrir" data-asob>${sobreP()}<span>Abrir sobre</span><b>${A.sobres}</b></button>` : `<button class="ajuste ctAbrir" data-acam>${sobreP()}<span>Cambiar 1 por ${ALBUM.sobra}</span>${monedaT()}</button>`;
   let dentro;
   if (!t.hay) dentro = `<div class="ctViene"><div class="ctAbanico">${[0, 3, 5].map((x, i) => htmlCarta(cartasDe(T, T.temas[x])[i * 2], { clase: 'f' + i })).join('')}</div><p class="sub">Empieza en</p>${reloj}
