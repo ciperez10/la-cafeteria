@@ -31,10 +31,11 @@ const majoCamina = (m, u, v, s, atras, espejo, salto) => pintaMajo(m, 'paso', at
 let ronda = null, proximaRonda = 0;   // { id, con (a quién), fase: 'va' | 'habla' | 'vuelve', ruta, largo, t0, u, v, dice, hasta, x }
 const enRonda = () => !!ronda;
 function olvidaRonda() { ronda = null; proximaRonda = 0; }
+const citaRonda = ahora => { const [a, b] = RONDA.cada; proximaRonda = ahora + (a + Math.random() * (b - a)) * 1000; };
 function pensarRonda(m, majo, ahora) {
   if (!proximaRonda || proximaRonda > ahora + 9e6) proximaRonda = ahora + RONDA.primera * 1000;
   if (ahora < proximaRonda || !majo || VISITA || S.tuto >= 0 || $('carga') || !nadaAbierto() || gestoAhora(ahora) >= 0) return;
-  const [a, b] = RONDA.cada; proximaRonda = ahora + (a + Math.random() * (b - a)) * 1000;
+  citaRonda(ahora);
   const id = idPaseo(encargado()), de = [majo[0] + .5, majo[1] + .5], gente = [...andando].filter(([q, g]) => g.visto[0] === 's' && q !== id && !(queja && queja.id === q)).sort(() => Math.random() - .5);
   for (const [con, g] of gente.slice(0, 4)) {
     const sitio = OBRA.alLadoDe(+g.visto.slice(1)), ruta = sitio && OBRA.ruta(de, [sitio[0] + .5, sitio[1] + .5]), largo = ruta ? largoDe(ruta) : 0; if (!ruta || largo < .8 || largo > RONDA.lejos) continue;
@@ -60,7 +61,7 @@ function pasoRonda(m, majo, ahora, ag, lista, hayGente, firma) {
     const ruta = OBRA.ruta([r.u, r.v], [majo[0] + .5, majo[1] + .5]); if (!ruta) { ronda = null; return false; }
     Object.assign(r, { fase: 'vuelve', ruta, largo: largoDe(ruta), t0: ahora, dice: '' }); s = 0;
   }
-  if (r.fase === 'vuelve') { x = enRuta(r.ruta, s); if (!x) { ronda = null; return false; } }
+  if (r.fase === 'vuelve') { x = enRuta(r.ruta, s); if (!x) { ronda = null; citaRonda(ahora); return false; } }
   const habla = r.fase === 'habla'; r.x = habla ? { u: r.u, v: r.v, du: 0, dv: 1, quieta: true } : x;
   const { u, v } = r.x, dentro = m.adentro(u, v), [px, py] = m.P(u, v);
   if (dentro) { hayGente.push([u, v, ag]); firma.push('ronda' + (habla ? 'q' + Math.floor(ahora / 90) : Math.round(u * 6) + ',' + Math.round(v * 6))); }

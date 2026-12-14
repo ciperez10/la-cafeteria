@@ -3123,18 +3123,14 @@ def p_pasos(b, url):
     pg.evaluate("() => { S.pedidos[1].q = CLIENTES.findIndex(x => x.id === 'fiorella'); OBRA.pedir(); }"); pg.wait_for_timeout(900); assert pg.evaluate("andando.size > 0 && [...andando.values()].every(g => !g.ruta) && !rodando.length"); c.close()
 
 def p_majo(b, url):
-    """v3.95 (el dueño: «desde ahora Majo será este personaje de Blender»): sus hojas están completas, hace lo suyo en la cafetería, sale a las mesas y en la historia pone cara de lo que dice."""
+    """v3.95 (el dueño: «desde ahora Majo será este personaje de Blender»): sus hojas están completas, hace lo suyo en la cafetería y sale a las mesas."""
     c, pg = abrir(b, url); errores = []; pg.on('pageerror', lambda e: errores.append(str(e))); pg.evaluate(CERRAR); pg.evaluate(CAFE_LLENO); pg.evaluate(CERRAR)
-    # Cada hoja mide lo que dicen sus medidas y cada movimiento cabe en ella; sus gestos tienen foto quieta y viva
+    # Cada hoja mide lo que dicen sus medidas y cada movimiento cabe en ella
     r = pg.evaluate("""async () => { const mal = []; for (const [n, H] of Object.entries(HOJAS_MAJO)) { const i = new Image(); i.src = archivoDe(H.f); await i.decode(); const total = Math.max(...Object.values(H.de).map(([a, q]) => a + q));
         if (i.naturalWidth !== H.w * H.c || i.naturalHeight !== H.h * Math.ceil(total / H.c)) mal.push([n, i.naturalWidth, i.naturalHeight]); }
-      const caras = new Set(); for (const m of [HISTORIA.inicio, HISTORIA.contexto, ...MISIONES.map(m => m.escena), ...Object.values(CUENTO_TAREA), ...Object.values(AMISTAD.gente).flatMap(g => g.momentos.map(m => m.escena))]) for (const f of leerEscena(m || '')) if (f.cara) { caras.add(f.cara); if (f.rol !== 'majo') mal.push(['cara de otro', f.rol]); }
-      for (const g of caras) if (!DIBUJOS['majo_' + g] || !DIBUJOS['majo_' + g + '_anim']) mal.push(['sin dibujo', g]);
-      return [mal, caras.size >= 8, Object.keys(DIBUJOS).filter(d => /^(cuerpo_(jugadora|majo)|camina_majo)/.test(d))]; }"""); assert r == [[], True, []], r
-    # La cara que pone sale en el cuento, y solo la de ella
-    assert pg.evaluate("[/majo_risa/.test(caraH('majo', false, 'risa')), /majo_risa/.test(caraH('mary', false, 'risa')), /majo_risa_anim/.test((VIVAS.add('majo_risa_anim'), caraH('majo', true, 'risa')))]") == [True, False, True]
+      return [mal, Object.keys(DIBUJOS).filter(d => /^(cuerpo_(jugadora|majo)|camina_majo|majo_(risa|duda|sorpresa|guino))/.test(d))]; }"""); assert r == [[], []], r   # v3.97: el 3D es solo para la cafetería; sus fotos y sus ventanas son dibujos
     # En el mostrador: al tocarla saluda, al cobrar la caja se alegra
-    pg.evaluate("() => { proximaQueja = proximaRueda = Date.now() + 9e5; proximaRonda = Date.now() + 8e5; window.pintado = []; const f = pintaMajo; pintaMajo = (m, hoja, mov, ...x) => { const r = f(m, hoja, mov, ...x); if (r) pintado.push(hoja + ':' + mov); return r; }; if (!enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1500)
+    pg.evaluate("() => { proximaQueja = proximaRueda = Date.now() + 9e5; olvidaRonda(); proximaRonda = Date.now() + 8e5; window.pintado = []; const f = pintaMajo; pintaMajo = (m, hoja, mov, ...x) => { const r = f(m, hoja, mov, ...x); if (r) pintado.push(hoja + ':' + mov); return r; }; if (!enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1500)
     pg.wait_for_function("() => pintado.includes('pie:pie')", timeout=8000); pg.evaluate("() => { m3foto(HOJAS_MAJO.gestos.f); gestoM.ya = 0; tocaVivo('yo', { left: 100, top: 100, width: 10, height: 10 }); }")
     assert pg.evaluate("/saluda|contenta/.test(gestoM.que)"); pg.wait_for_function("() => pintado.some(x => x === 'gestos:' + gestoM.que)", timeout=6000)
     # La ronda: va caminando a una mesa, pregunta, le contestan y vuelve a su sitio; no da ni quita nada
@@ -3240,7 +3236,7 @@ PRUEBAS = [
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
     ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, la puerta del regalo y cofres', p_sentidos),
     ('La ✕ de las ventanas: toque al borde, sin click (iPhone) y la de la sesión', p_equis),
-    ('Majo en 3D: sus hojas, sus gestos, la ronda por las mesas y sus caras en la historia', p_majo),
+    ('Majo en 3D: sus hojas, sus gestos, y la ronda por las mesas', p_majo),
     ('Los clientes caminan: entran, se sientan adentro y afuera, se quejan de lo que falta y se van', p_pasos),
     ('Lo sucio se ve y se ve cómo se limpia: el derrame, el piso mojado y la popó', p_limpieza),
     ('La calle, el polvo al construir y el mar de detrás del tablero según la hora', p_calle_y_mar),

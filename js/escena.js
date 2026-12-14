@@ -100,7 +100,7 @@ function encajaCartel(v) {
 const BRAZO = {
   odilio: { ar: .884, arb: 1.276, an: .8, p: [.1, .62], h: [.17, .66], esp: 1, g: 0 }, sasha: { ar: .739, arb: .789, an: .8, p: [.14, .62], h: [.22, .47], g: 0 },
   fiorella: { ar: .634, arb: 1.897, an: .82, p: [.09, .12], h: [.09, .52], esp: 1, g: 0 }, mayer: { ar: .803, arb: .753, an: .72, p: [.1, .72], h: [.17, .68], esp: 1, g: 0 },
-  majo: { ar: .758, arb: .499, an: .411, p: [.172, .902], h: [.083, .866], g: 0 },   // v3.95: en 3D; solo mueve el antebrazo (los números los da armar_majo.py)
+  majo: { ar: .732, arb: .639, an: .8, p: [.88, .73], h: [.2, .68], g: 0 },
 };
 const personaE = (q, cls = '') => { const b = BRAZO[q], brazo = pz(q + '_2', 'br', `width:${b.an * 100}%;left:${((b.h[0] - b.an * b.p[0]) * 100).toFixed(2)}%;top:${((b.h[1] - b.an * b.ar / b.arb * b.p[1]) * 100).toFixed(2)}%;transform-origin:${b.p[0] * 100}% ${b.p[1] * 100}%;--g:${b.g}deg${b.esp ? ';scale:-1 1' : ''}`);
   return `<div class="esG g-${q} ${cls}" style="aspect-ratio:${b.ar}"><div class="esN">${b.atras ? brazo : ''}${pz(q + '_1', 'cu')}${pz(q + '_3', 'oj')}${b.atras ? '' : brazo}</div>${pz(q + '_4', 'ce')}</div>`; };
