@@ -109,7 +109,7 @@ function abrirBolso() {
   const due = ps.find(p => CLIENTES[p.q].id === s.id), pista = due.items.find(i => veces(i) === 1) || due.items[0], otros = ps.filter(p => p !== due).slice(0, 2);
   const cartas = [due, ...otros].sort((a, b) => a.q - b.q).map(p => `<button class="bsCarta" data-bolso="${CLIENTES[p.q].id}"><span class="bsCara">${picViva(CLIENTES[p.q].id, CLIENTES[p.q].emo)}</span><b>${CLIENTES[p.q].nombre.split(' ')[0]}</b><span class="bsPide">${p.items.map(i => picDe({ t: 'obj', ...i })).join('')}</span></button>`).join('');
   $('panel').innerHTML = `<div class="caja grandeV bolsoV"><button class="cerrar" title="Cerrar">✕</button><h2>¿De quién es?</h2>
-    <div class="bsNota"><span class="bsBolso">${icono('bolso')}</span><p>Adentro hay una nota:<br><b>«Pedí: ${datos({ t: 'obj', ...pista }).nombre.toLowerCase()}»</b></p></div>
+    <div class="bsNota"><span class="bsBolso">${pz('suelta_6')}</span><p>Adentro hay una nota:<br><b>«Pedí: ${datos({ t: 'obj', ...pista }).nombre.toLowerCase()}»</b></p></div>
     <div class="bsCartas">${cartas}</div><div class="nota">Mira lo que pidió cada quien</div></div>`;
   $('panel').classList.add('ver');
 }
@@ -163,21 +163,21 @@ function cobrarBano(rect) {
 }
 // ---------- Estrellas de la cafetería ----------
 const bonoCaja = () => (1 + ESTRELLAS.caja * vivo().estrellas) * efectoEvento('caja');
+// v3.89 (dibujos del dueño, css/lugares.css): el frente de la cafetería de noche; cada estrella es un bombillo en su hueco y lo que falta va en la pizarra
 function abrirEstrellas() {
   const V = vivo(), e = proximaEstrella(), p = e && progresoTarea(e), pct = Math.round(ESTRELLAS.caja * 100);
-  $('panel').innerHTML = `<div class="caja grandeV tareasV estrellasV"><button class="cerrar" title="Cerrar">✕</button><h2>Estrellas</h2>
-    <button class="esNombre" data-estrella="nombre"><span>${sinHtml(nombreCafe())}</span>${icono('lapiz')}</button>
-    <div class="esFila">${ESTRELLAS.niveles.map((_, k) => `<span class="${k < V.estrellas ? 'si' : ''}${k === V.estrellas ? ' sigue' : ''}" style="--k:${k}">${icono('estrella')}</span>`).join('')}</div>
-    <div class="sub">${V.estrellas ? `Tu caja guarda ${V.estrellas * pct} % más` : `Cada estrella: tu caja guarda ${pct} % más`}</div>
+  return abrirLugar('estrellas', 'estrellasV', null, `<button class="esNombre" data-estrella="nombre"><span>${sinHtml(nombreCafe())}</span>${icono('lapiz')}</button>
+    <div class="esFila">${ESTRELLAS.niveles.map((_, k) => `<span class="${k < V.estrellas ? 'si' : ''}${k === V.estrellas ? ' sigue' : ''}" style="--k:${k}">${pz(k < V.estrellas ? 'resena_4' : 'resena_5')}</span>`).join('')}</div>
+    <div class="elPiz"><p>${V.estrellas ? `Tu caja guarda <b>${V.estrellas * pct} % más</b>` : `Cada estrella: tu caja guarda <b>${pct} % más</b>`}</p>
     ${e ? `<div class="lleva">${p.partes.map(([n, hay, falta]) => `<div class="${hay >= falta ? 'ok' : ''}"><i class="caja">${hay >= falta ? icono('tarea_lista') : ''}</i><span>${n}</span><b>${hay}/${falta}</b></div>`).join('')}</div>
       ${p.lista ? `<button class="hacer" data-estrella="1">¡Quiero mi estrella! ${e.diamantes}${pic('icono_diamante', '💎')}</button>` : `<div class="esPremio">Premio: <b>${e.diamantes}</b>${pic('icono_diamante', '💎')}</div>`}`
-      : `<div class="nota">¡Cinco estrellas! La mejor cafetería de la playa ${iconoT('confeti')}</div>`}</div>`;
-  $('panel').classList.add('ver');
+      : `<div class="elTodas">¡Cinco estrellas!<br><small>La mejor cafetería de la playa</small></div>`}</div>`, '<i class="elLuz"></i><i class="elLuz dos"></i>');
 }
 function ganarEstrella(b) {
   const V = vivo(), e = proximaEstrella(); if (!e || !progresoTarea(e).lista) return;
   const r = b.getBoundingClientRect(), q = $('panel').querySelector('.esFila .sigue'); V.estrellas++; estrellaLista = false; S.diamantes += e.diamantes; recursoVuela('diamantes', e.diamantes, r);
-  SON.nivel(); vuela(icono('estrella'), r, q.getBoundingClientRect(), { dur: 620, arco: 60, cls: 'conLuz' }).then(() => { if (!q.isConnected) return; SON.une(6); chispas(-1, q.getBoundingClientRect()); vidaCafe(); abrirEstrellas(); });
+  SON.nivel(); vuela(icono('estrella'), r, q.getBoundingClientRect(), { dur: 620, arco: 60, cls: 'conLuz' }).then(() => { if (!q.isConnected) return; SON.une(6); chispas(-1, q.getBoundingClientRect()); vidaCafe(); const v = abrirEstrellas(), s = [...v.querySelectorAll('.esFila .si')].pop();   // se enrosca en su hueco y se enciende
+    animaP(s, [{ rotate: '-200deg', scale: '.6' }, { rotate: '0deg', scale: '1.35', offset: .7 }, { scale: '1' }], 760); v.querySelectorAll('.elLuz').forEach(l => animaP(l, [{ scale: '1' }, { scale: '1.9', offset: .4 }, { scale: '1' }], 900, { delay: 420 })); });
   guardar(); dibujar(); OBRA.pedir();
 }
 // ---------- Toques de estas ventanas ----------

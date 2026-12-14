@@ -32,19 +32,20 @@ function guardarInv(i) {
   vuela(picDe(o), r0, $('inventario').getBoundingClientRect(), { dur: 380, arco: 20, grande: 1.1, chico: 1 })
     .then(() => $('inventario').animate([{ scale: '1' }, { scale: '1.15' }, { scale: '.94' }, { scale: '1' }], { duration: 320, easing: 'ease-out' }));
 }
-let confirmaEspacio = 0;
+let confirmaEspacio = 0, invPag = 0;
+// v3.89 (dibujos del dueño, css/inventario.css): una alacena de tres repisas con 4 puestos cada una; al abrirla se abren sus puertas. Con más de 12 espacios, las gavetas pasan de página
 function abrirInventario() {
-  const casillas = [];
+  const casillas = [], estaba = ventanaAbierta('.inventarioV');
   for (let k = 0; k < S.invEsp; k++) { const o = S.inv[k];
     casillas.push(o ? `<button class="invC lleno" data-inv="${k}" title="${datos(o).nombre}: toca para sacarlo al tablero">${picDe(o)}</button>` : '<div class="invC vacia"></div>'); }
   if (S.invEsp < INV_MAX) { const p = precioEspacio(), seguro = Date.now() < confirmaEspacio;
-    casillas.push(`<div class="invC nuevo"><small>${seguro ? '¿Lo compras?' : 'Espacio nuevo'}</small><button class="compraEsp${seguro ? ' seguro' : ''}" data-espacio="1">${pic('icono_diamante', '💎')}<b>${p}</b></button></div>`); }
-  while (casillas.length % 4) casillas.push('<div class="invC"></div>');
-  const filas = []; for (let k = 0; k < casillas.length; k += 4) filas.push(`<div class="estante">${casillas.slice(k, k + 4).join('')}</div>`);
-  $('panel').innerHTML = `<div class="caja grandeV inventarioV"><button class="cerrar" title="Cerrar">✕</button><h2>Inventario</h2>
-    <div class="sub">${S.inv.length ? 'Toca algo para sacarlo al tablero.' : 'Arrastra algo del tablero encima del botón para guardarlo.'} <b>${S.inv.length}/${S.invEsp}</b></div>
-    <div class="estantes">${filas.join('')}</div></div>`;
-  $('panel').classList.add('ver');
+    casillas.push(`<div class="invC nuevo">${pz('casa_2')}<button class="compraEsp${seguro ? ' seguro' : ''}" data-espacio="1">${seguro ? '¿Sí?' : ''}${pic('icono_diamante', '💎')}<b>${p}</b></button></div>`); }
+  const pags = Math.ceil(casillas.length / 12); invPag = estaba ? Math.min(invPag, pags - 1) : 0;
+  const de = casillas.slice(invPag * 12, invPag * 12 + 12), fl = (d, t) => `<button class="inFl${d > 0 ? ' der' : ''}" data-invpag="${d}" title="${t}"${invPag + d < 0 || invPag + d >= pags ? ' disabled' : ''}>${d > 0 ? '›' : '‹'}</button>`;
+  const v = abrirLugar('inventario', 'inventarioV', ['amigo_letrero', `Inventario<small>${S.inv.length}/${S.invEsp}</small>`], `${[0, 1, 2].map(f => `<div class="estante f${f}">${de.slice(f * 4, f * 4 + 4).join('')}</div>`).join('')}
+    ${pags > 1 ? fl(-1, 'Anterior') + fl(1, 'Siguiente') : ''}<p class="inPista">${S.inv.length ? 'Toca algo para sacarlo' : 'Arrastra algo del tablero a su botón'}</p>`,
+    ['', 'der', 'ab', 'der ab'].map(c => `<span class="inPuerta ${c}">${pz('casa_1')}</span>`).join(''));
+  if (!estaba) v.querySelectorAll('.inPuerta .pz').forEach((x, k) => animaP(x, [{ opacity: 1, transform: 'perspective(900px) rotateY(0deg)' }, { opacity: 1, transform: 'perspective(900px) rotateY(-100deg)', offset: .85 }, { opacity: 0, transform: 'perspective(900px) rotateY(-118deg)' }], 720, { delay: 240 + k * 60, fill: 'backwards', easing: 'cubic-bezier(.5,0,.4,1)' }));
 }
 function sacarInv(k) {
   const o = S.inv[k]; if (!o) return;
@@ -64,8 +65,8 @@ function comprarEspacio() {
   // Dos toques: el primero pregunta (así no se gastan diamantes sin querer)
   if (Date.now() > confirmaEspacio) { confirmaEspacio = Date.now() + 3000; SON.toc(); abrirInventario(); return setTimeout(() => { if (ventanaAbierta('.compraEsp.seguro')) abrirInventario(); }, 3050); }
   confirmaEspacio = 0; S.diamantes -= p; S.invEsp++;
-  SON.cofre(); dibujar(); abrirInventario();
-  const nueva = $('panel').querySelectorAll('.invC')[S.invEsp - 1]; if (nueva) chispas(-1, nueva.getBoundingClientRect());
+  SON.cofre(); dibujar(); invPag = Math.floor((S.invEsp - 1) / 12); abrirInventario();
+  const nueva = $('panel').querySelectorAll('.invC')[(S.invEsp - 1) % 12]; if (nueva) chispas(-1, nueva.getBoundingClientRect());
   aviso('¡Espacio nuevo en el inventario!');
 }
 $('inventario').addEventListener('click', () => {
@@ -75,4 +76,5 @@ $('inventario').addEventListener('click', () => {
 $('panel').addEventListener('click', e => {
   const c = e.target.closest('[data-inv]'); if (c) return sacarInv(+c.dataset.inv);
   if (e.target.closest('[data-espacio]')) comprarEspacio();
+  const g = e.target.closest('[data-invpag]'); if (g) { invPag += +g.dataset.invpag; SON.toc(); abrirInventario(); }
 });

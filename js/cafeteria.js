@@ -2187,15 +2187,9 @@ const OBRA = (() => {
     if (!E.intro && S.consejos) { E.intro = 1; guardar(); }   // quien empezó con la guía lo aprende haciéndolo, con los consejos (js/guia.js)
     if (!E.intro) {   // la primera vez: cómo se construye (y, si venía de las tareas viejas, las monedas que se le devolvieron)
       E.intro = 1; guardar();
-      $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button><h2>${iconoT('martillo')} ¡A construir!</h2>
-        <div class="sub">Ahora la cafetería la armas tú, con tus monedas.</div>
-        <div class="nota" style="text-align:left;line-height:1.4">
-        ${iconoT('sofa')} <b>Muebles:</b> pon el mostrador, la caja, mesas y sillas. Los clientes se sientan en las sillas que miran a una mesa.<br>
-        ${iconoT('ladrillos')} Levanta paredes, pon puertas y ventanas, pinta y cambia el piso. Toca un ${iconoT('cartel')} para comprar más terreno.<br>
-        ${iconoT('encanto')} Lo lindo suma <b>encanto</b>: cada punto es 1 % más de monedas en los pedidos (hasta ${ENCANTO_MAX} %).<br>
-        📋 Las tareas te dicen qué construir y te dan premios.<br>
-        ${E.devuelto ? `${monedaT()} Te devolví las <b>${E.devuelto}</b> monedas de los adornos que ya habías puesto, para que la armes a tu gusto.<br>` : ''}
-        Toca ${iconoT('poner')} arriba cuando termines.</div><button class="hacer" data-cerrar="1">¡A construir!</button></div>`;
+      $('panel').innerHTML = `<div class="caja grandeV"><button class="cerrar" title="Cerrar">✕</button><h2>¡A construir!</h2>
+        <div class="construyeV">${[['Muebles', 'Sienta a tus clientes'], ['Paredes', 'Pinta y pon puertas'], ['Encanto', 'Lo lindo paga más'], ['Tareas', 'Te dan premios']].map(([t, d], k) => `<div><span class="sueltaV s${k + 1}">${pz('suelta_' + (k + 1))}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+        ${E.devuelto ? `<div class="nota">${monedaT()} Te devolví las <b>${E.devuelto}</b> monedas de tus adornos de antes.</div>` : ''}<button class="hacer" data-cerrar="1">¡A construir!</button></div>`;
       $('panel').classList.add('ver'); $('construirBtn').classList.remove('nuevo');
     }
   }

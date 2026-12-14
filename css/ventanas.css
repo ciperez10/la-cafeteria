@@ -13,26 +13,6 @@
 #panel .cerrar{position:absolute;right:-18px;top:-36px;z-index:3;background:var(--ui-boton_cerrar) center/100% 100%;color:transparent;border:0;border-radius:50%;width:36px;height:36px;font-size:0;cursor:pointer;padding:0;filter:drop-shadow(0 2px 2px #0004)}
 /* v3.24: la ✕ se toca en un círculo más grande que el dibujo (56 px; antes solo sus 36), así en el teléfono un toque un poquito afuera igual cierra */
 #panel .cerrar::before{content:'';position:absolute;inset:-10px;border-radius:50%}
-#panel .grilla{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
-#panel .paso{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#d8f3ef;border-radius:14px;padding:2px;font-size:38px;box-shadow:inset 0 -3px 0 #0000000f}
-#panel .paso:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:20px;color:#7cc8bf;font-weight:700}
-#panel .paso .pic{height:100%;filter:drop-shadow(2px 3px 2px #00000059)}
-#panel .paso .pic img{scale:1.14}   /* v2.83: el dibujo llena casi toda la casilla (los dibujos traen su margen transparente) */
-#panel .paso .n{display:none}
-#panel .paso.actual{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--turq);background:#eafffb}
-#panel .paso.oculto{background:var(--arena2);color:#fff;font-weight:700}
-#panel .paso.oculto .pic{font-size:40px;filter:none;color:#c9a77c}
-#panel .origen{margin-top:14px;border-top:2px dashed #e7d3b3;padding-top:10px;font-weight:600;color:var(--madera);font-size:13px}
-#panel .origen .gen{display:inline-flex;align-items:center;background:#cdf3f8;border-radius:14px;padding:6px;margin-top:6px}
-#panel .origen .gen .pic{width:56px;height:56px;font-size:42px}
-#panel .seccion{margin:14px 0 8px;border-top:2px dashed #e7d3b3;padding-top:10px;font-weight:700;color:var(--madera);font-size:14px}
-#panel .paso.prod{background:#cdf3f8}
-#panel .seccion+.grilla{display:flex;flex-wrap:wrap;justify-content:center}
-#panel .seccion+.grilla>.paso{width:calc((100% - 30px) / 4)}
-#panel .paso .cuantos{position:absolute;left:-7px;top:-9px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;cursor:pointer;background:#5cbf4a;color:#fff;font-size:13px;line-height:20px;border:2px solid #fff;box-shadow:0 1px 2px #0003}
-#panel .paso.prod::after{content:none}
-#panel .paso .pct{position:absolute;right:4px;bottom:3px;font-size:12px;font-weight:700;color:#fff;-webkit-text-stroke:3px var(--mar);paint-order:stroke}
-#panel .paso .nuevo{position:absolute;right:-6px;top:-8px;background:var(--coral);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:8px;border:2px solid #fff}
 #panel .nota{margin-top:12px;font-weight:600;color:var(--mar);font-size:14px}
 /* Guía */
 @keyframes entra{from{transform:scale(.8);opacity:0}}

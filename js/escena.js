@@ -15,6 +15,10 @@ const LUGAR = {
   pase: { al: 1872, quita: [[.3, .93]], min: 600, y: { agua: .212, base: .949 } },
   vip: { al: 1872, quita: [[.4, .74, .7], [.83, .97]], min: 650, y: { arco: .262, piso: .768, alfo: .8 } },
   paquete: { al: 1872, quita: [[.08, .2, .9], [.585, .642, .8], [.72, .79, .6]], min: 690, y: { estera: .535, borde: .64, tabla: .69, pie: .968 } },
+  resenas: { al: 1400 }, estrellas: { al: 1400 }, inventario: { al: 1400 }, receta: { al: 1400 },   // caben enteros en cualquier teléfono: no se les quita nada
+  perfil: { al: 1872, quita: [[.45, .86]], min: 722, y: { repisa: .917 } },
+  amigos: { al: 1872, quita: [[.26, .69]], min: 680, y: { pared: .216, banco: .862 } },
+  cartas: { al: 1872, quita: [[.295, .42], [.505, .635], [.72, .79]], min: 640, y: { pag: .15, fin: .806, arena: .872 } },
   faroles: { al: 1872, quita: [[.17, .3], [.8, .92]], min: 700, y: { soga1: .149, soga2: .411, mar: .6, muelle: .69 } },
 };
 const ESC_AN = 390, ESC_FUNDE = 22;   // ancho de diseño · cuánto se funden dos pedazos donde se juntan
@@ -23,15 +27,15 @@ const lugarHtml = id => { const q = LUGAR[id].quita || []; return `<div class="e
 const pz = (id, cls = '', st = '') => `<span class="pz ${cls}"${st ? ` style="${st}"` : ''}>${pic('es_' + id, '')}</span>`;
 // El cartel con el título. CARTEL_E: dónde está la tabla lisa de cada uno [izquierda, arriba, derecha, abajo], en %, y su ancho / alto
 const CARTEL_E = { guagua_3: [26, 38, 74, 84, 1.651], cumple_1: [13, 66, 89, 92, 1.246], faroles_1: [22, 55, 78, 91, 1.362], energia_1: [20, 42, 82, 88, 1.4], tienda_1: [41, 18, 94, 86, 1.694], concurso_1: [40, 28, 88, 88, 1.494], camino_1: [10, 29, 88, 66, 1.438], pase_1: [41, 27, 92, 80, 1.757],
-  paquete_1: [42, 30, 88, 86, 1.509], resena_6: [36, 32, 92, 80, 1.647], kit_cava_1: [33, 22, 72, 84, 2.095], kit_arma_1: [22, 22, 82, 78, 2.296], kit_amor_1: [29, 36, 70, 86, 1.908], kit_carnaval_1: [38, 45, 84, 73, 1.713], kit_madres_1: [29, 20, 77, 74, 2.331], misiones_1: [15, 16, 87, 50, 1.77], nivel_5: [10, 18, 90, 80, 1.795] };
+  paquete_1: [42, 30, 88, 86, 1.509], resena_6: [36, 32, 92, 80, 1.647], kit_cava_1: [33, 22, 72, 84, 2.095], kit_arma_1: [22, 22, 82, 78, 2.296], kit_amor_1: [29, 36, 70, 86, 1.908], kit_carnaval_1: [38, 45, 84, 73, 1.713], kit_madres_1: [29, 20, 77, 74, 2.331], misiones_1: [15, 16, 87, 50, 1.77], amigo_letrero: [9, 47, 91, 87, 1.11], cartel_album: [19, 19.6, 80.9, 83.8, 3.46], nivel_5: [10, 18, 90, 80, 1.795] };
 const cartelE = (pieza, texto) => { const c = CARTEL_E[pieza];
-  return `<h2 class="esT t-${pieza}" style="aspect-ratio:${c[4]}">${pic('es_' + pieza, '')}<span class="esTx" style="left:${c[0]}%;top:${c[1]}%;right:${100 - c[2]}%;bottom:${100 - c[3]}%"><b>${texto}</b></span></h2>`; };
-// Arma la ventana y la abre. clase: las de siempre de esa ventana (las pruebas y lo demás del juego la buscan por ahí); cartel: [pieza, título]; dentro: lo que cambia;
+  return `<h2 class="esT t-${pieza}" style="aspect-ratio:${c[4]}">${pic(archivoDe('es_' + pieza) ? 'es_' + pieza : pieza, '')}<span class="esTx" style="left:${c[0]}%;top:${c[1]}%;right:${100 - c[2]}%;bottom:${100 - c[3]}%"><b>${texto}</b></span></h2>`; };
+// Arma la ventana y la abre. clase: las de siempre de esa ventana (las pruebas y lo demás del juego la buscan por ahí); cartel: [pieza, título] (null: el título va escrito en el dibujo); dentro: lo que cambia;
 // fijo: lo que vive en el lugar (personas, humo). Si esa ventana ya estaba abierta solo cambia lo de dentro: el lugar y la gente siguen como iban, sin parpadear
 function abrirLugar(id, clase, cartel, dentro, fijo = '', p = $('panel')) {
   let v = p.classList.contains('ver') && p.querySelector(`.escV[data-esc="${id}"]`); const nueva = !v;
-  if (nueva) { p.innerHTML = `<div data-esc="${id}">${lugarHtml(id)}${cartelE(...cartel)}${fijo}<div class="esD"></div>${p.id === 'panel' ? '<button class="cerrar" title="Cerrar">✕</button>' : ''}</div>`; v = p.firstElementChild; }
-  v.className = `caja escV e-${id} ${clase}`; v.querySelector('.esD').innerHTML = dentro; v.querySelector('.esTx>b').innerHTML = cartel[1];
+  if (nueva) { p.innerHTML = `<div data-esc="${id}">${lugarHtml(id)}${cartel ? cartelE(...cartel) : ''}${fijo}<div class="esD"></div>${p.id === 'panel' ? '<button class="cerrar" title="Cerrar">✕</button>' : ''}</div>`; v = p.firstElementChild; }
+  v.className = `caja escV e-${id} ${clase}`; v.querySelector('.esD').innerHTML = dentro; if (cartel) v.querySelector('.esTx>b').innerHTML = cartel[1];
   p.classList.add('ver'); ajustarEscena(p); if (nueva) entraE(v); return v;
 }
 // Al abrir: el cartel baja con rebote y lo demás llega una cosa detrás de la otra. ENTRA: qué y cómo entra en cada ventana [selector, desde dónde, cuánto espera]
@@ -42,10 +46,17 @@ const ENTRA = {
   camino: [['.caClaro', { scale: '.5', opacity: 0 }, 380, 90], ['.caPie', { scale: '0' }, 260, 90], ['.caBase', { translate: '0 60px', opacity: 0 }, 300]],
   pase: [['.g-majo', { translate: '-80px 0', opacity: 0 }, 160], ['.paVip', { translate: '90px 0', opacity: 0 }, 260], ['.paEtq', { scale: '0' }, 320, 90], ['.paseProx', { translate: '0 60px' }, 320]],
   vip: [['.vipOp', { translate: '0 60px', opacity: 0 }, 260, 140], ['.vipCosa', { scale: '0' }, 480, 60], ['.vipVuela', { scale: '0', translate: '0 60px' }, 420, 70]],
+  resenas: [['.rsNota', { translate: '0 -46px', rotate: '22deg', opacity: 0 }, 260, 45], ['.rsBuzon', { translate: '0 -60px', opacity: 0 }, 180], ['.rsRegalo,.rsRie', { scale: '0' }, 420], ['.rsPared>*', { translate: '40px 0', opacity: 0 }, 320, 80], ['.cobrar', { scale: '.4', opacity: 0 }, 900]],
+  estrellas: [['.esNombre', { translate: '0 -70px', opacity: 0 }, 60], ['.esFila>span', { scale: '0', rotate: '-120deg' }, 260, 90], ['.elPiz>*', { opacity: 0, translate: '-14px 0' }, 420, 80]],
+  inventario: [['.invC.lleno,.invC.nuevo', { translate: '0 -34px', opacity: 0 }, 620, 35]],
+  receta: [['.paso', { scale: '0', rotate: '-10deg' }, 140, 22], ['.origen', { opacity: 0, translate: '0 18px' }, 420]],
+  perfil: [['.perfil .foto', { rotate: '-26deg', opacity: 0 }, 120], ['.avs button', { scale: '0' }, 260, 30], ['.filaAj .ajuste', { translate: '0 -40px', opacity: 0 }, 420, 60]],
+  amigos: [['.amTarj,.amMom', { scale: '.6', opacity: 0 }, 180, 45], ['.amMios>*', { translate: '0 -40px', opacity: 0 }, 460, 60]],
+  cartas: [['.ctGran', { scale: '.6', opacity: 0 }, 200], ['.ctTema,.carta', { translate: '0 -30px', rotate: '6deg', opacity: 0 }, 260, 55], ['.ctAbrir', { translate: '0 60px', opacity: 0 }, 480]],
   concurso: [['.coPod', { translate: '0 -90px', opacity: 0 }, 260, 130], ['.esG', { translate: '-70px 0', opacity: 0 }, 180], ['.cDe>div', { scale: '0' }, 380, 60], ['.coLista .cFila', { translate: '0 30px', opacity: 0 }, 460, 50]],
 };
 function entraE(v) {
-  animaP(v.querySelector('.esT'), [{ translate: '0 -140%' }, { translate: '0 0' }], 620, { fill: 'backwards', easing: 'cubic-bezier(.3,1.35,.5,1)' });
+  if (v.querySelector('.esT')) animaP(v.querySelector('.esT'), [{ translate: '0 -140%' }, { translate: '0 0' }], 620, { fill: 'backwards', easing: 'cubic-bezier(.3,1.35,.5,1)' });
   for (const [s, de, ms, cada = 0] of ENTRA[v.dataset.esc] || []) v.querySelectorAll(s).forEach((x, k) => animaP(x, [de, {}], 460, { delay: ms + k * cada, fill: 'backwards', easing: 'cubic-bezier(.3,1.3,.5,1)' }));
 }
 // Si lo de dentro no cabe en su sitio (textos largos en una pantalla bajita), se achica entero en vez de deslizarse

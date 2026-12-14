@@ -14,18 +14,21 @@ function abrirCadena(c, actual = 0, falta = false) {
   const cad = CADENAS[c];
   const pasos = cad.niveles.map(([nombre, emo], k) => {
     const l = k + 1, id = `${c}_${l}`;
-    if (!S.vistos[id]) return `<div class="paso oculto"><span class="pic">?</span><div class="n">Nivel ${l}</div></div>`;
+    if (!S.vistos[id]) return pasoTapado();
     return `<div class="paso ${l === actual ? 'actual' : ''}">${pic(id, emo)}<div class="n">${nombre}</div>${burbuja(id)}</div>`;
   }).join('');
   const da = id => (GENERADORES[id].produce || []).some(x => x.c === c);
   const gens = Object.entries(GENERADORES).filter(([id]) => da(id) && !Object.keys(GENERADORES).some(k => GENERADORES[k].une === id && da(k)))
     .map(([id, g]) => `<span class="gen" title="${g.nombre}">${pic(id, g.emo)}</span>`).join(' ');
   const titulo = actual ? cad.niveles[actual - 1][0] : `Cadena de ${cad.nombre}`;
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>
-    <h2><span style="font-size:${Math.min(1, 18 / titulo.length).toFixed(2)}em;white-space:nowrap">${titulo}</span></h2><div class="sub">${actual ? `Nivel ${actual} de ${cad.niveles.length}` : `${cad.niveles.length} niveles`}</div>
-    <div class="grilla">${pasos}</div>
-    <div class="origen${falta ? ' conYa' : ''}"><div>Producido por:<br>${gens}</div>${falta ? `<div><span class="yaT">o tenerlo ya:</span><br><button class="yaB" data-ya="${c}_${actual}">${pic(`${c}_${actual}`, '🍽️')}<b>${PRECIO_YA(actual)}</b>${pic('icono_diamante', '💎')}</button></div>` : ''}</div></div>`;
-  $('panel').classList.add('ver');
+  abrirReceta(titulo, actual ? `Nivel ${actual} de ${cad.niveles.length}` : `${cad.niveles.length} niveles`, `<div class="grilla">${pasos}</div>
+    <div class="origen${falta ? ' conYa' : ''}"><div>Producido por:<br>${gens}</div>${falta ? `<div><span class="yaT">o tenerlo ya:</span><br><button class="yaB" data-ya="${c}_${actual}">${pic(`${c}_${actual}`, '🍽️')}<b>${PRECIO_YA(actual)}</b>${pic('icono_diamante', '💎')}</button></div>` : ''}</div>`);
+}
+// v3.89 (dibujos del dueño, css/lugares.css): la ficha es una página del recetario. Cada cosa en su azulejo; lo que no se ha descubierto va tapado con su servilleta
+const pasoTapado = () => `<div class="paso oculto"><span class="pic">?</span>${pz('casa_4', 'reServ')}</div>`;
+function abrirReceta(titulo, sub, cuerpo, cls = '') {
+  const v = abrirLugar('receta', `cadenaV ${cls}`, null, `<div class="reHoja"><h2 style="font-size:${Math.min(27, 27 * 19 / titulo.length).toFixed(1)}px">${titulo}</h2>${sub ? `<div class="sub">${sub}</div>` : ''}${cuerpo}</div>`);
+  cabeE(v, '.reHoja');
 }
 // Tenerlo ya: pide un segundo toque antes de gastar diamantes; la comida cae cerca del centro (o en la caja de regalos, si no cabe)
 function tenerloYa(b) {
@@ -38,7 +41,8 @@ function tenerloYa(b) {
   S.b[i] = o; enVuelo.add(i); guardar(); dibujar(); SON.sale();
   vuela(picDe(o), r, celdaEl(i).getBoundingClientRect(), { tam: 48, arco: 60, dur: 520 }).then(() => { enVuelo.delete(i); SON.une(+l); dibujar(i); chispas(i); });
 }
-$('panel').addEventListener('click', e => { const b = e.target.closest('[data-ya]'); if (b) tenerloYa(b); });
+$('panel').addEventListener('click', e => { const b = e.target.closest('[data-ya]'), t = e.target.closest('.e-receta .paso.oculto'); if (b) tenerloYa(b);
+  if (t) { SON.toc(); animaP(t.querySelector('.reServ'), [{ transform: 'none' }, { transform: 'rotate(-24deg) translateY(-34%)', offset: .3 }, { transform: 'rotate(-20deg) translateY(-30%)', offset: .7 }, { transform: 'none' }], 1100); } });   // la servilleta se asoma y vuelve a tapar
 // Ficha de cualquier cosa del tablero: su cadena y lo que produce o trae
 const clave = x => x.id || x.gen || `${x.c}_${x.obj[0]}`;
 function fichaTabla(x) {
@@ -62,7 +66,7 @@ function familia(id, dic = ESPECIALES) {
 }
 const grillaFamilia = (fam, actual, dic) => `<div class="grilla">${fam.map(id => S.vistos[id] || id === actual
   ? `<div class="paso ${id === actual ? 'actual' : ''}">${pic(id, dic[id].emo)}<div class="n">${dic[id].nombre}</div>${burbuja(id)}</div>`
-  : '<div class="paso oculto"><span class="pic">?</span><div class="n">Por descubrir</div></div>').join('')}</div>`;
+  : pasoTapado()).join('')}</div>`;
 function abrirFicha(o) {
   if (!o) return;
   if (o.t === 'obj') return abrirCadena(o.c, o.l);
@@ -108,7 +112,5 @@ function abrirFicha(o) {
     else if (e.trae) cuerpo += seccion('Trae:', [['icono_energia', '⚡', e.trae.energia], ['icono_moneda', '🪙', e.trae.monedas], ['icono_diamante', '💎', e.trae.diamantes]].map(([id, em, n]) => `<div class="paso prod">${pic(id, em)}<b class="pct">${n}x</b></div>`).join(''));
     else cuerpo += `<div class="nota">Toca para recoger ${e.energia ? e.energia + ' ⚡' : e.monedas ? e.monedas + ' ' + monedaT() : e.diamantes + ' 💎'}</div>`;
   }
-  $('panel').innerHTML = `<div class="caja"><button class="cerrar" title="Cerrar">✕</button>
-    <h2>${titulo}</h2><div class="sub">${sub}</div>${cuerpo}</div>`;
-  $('panel').classList.add('ver');
+  abrirReceta(titulo, sub, cuerpo, 'fichaV');
 }

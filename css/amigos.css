@@ -8,31 +8,28 @@
 .amCor b{position:relative;color:#fff;font-size:17px;line-height:1;margin-top:-4px;text-shadow:0 1px 2px #8a1f14}
 
 /* ---------- Todos ---------- */
-/* El letrero cuelga de sus dos sogas, amarradas al borde de la ventana */
-#panel .amigosV>.amLetrero{position:relative;width:212px;height:150px;min-width:0;margin:-12px auto 8px;padding:0;border:0;border-image:none;background:none;overflow:hidden;transform-origin:50% 0;animation:meceLetreroA 5s ease-in-out infinite}
-#panel .amLetrero .pic{position:absolute;left:0;bottom:0;width:212px;height:191px;max-width:none}
-#panel .amLetrero span:last-child{position:absolute;left:9%;right:9%;bottom:17px;color:#6b3c12;font-size:22px;line-height:1.08;text-shadow:0 1px 0 #ffe9bd;text-align:center}
-@keyframes meceLetreroA{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
-#panel .amLista{display:grid;grid-template-columns:1fr 1fr;gap:8px 7px}
+/* v3.89 (dibujos del dueño): la calle al atardecer; medidas en px del diseño de 390 (css/escena.css) */
+#panel .e-amigos .esT{width:196px;margin-left:-98px;top:-5px}
+.amFarol{position:absolute;z-index:1;left:56px;top:60px;width:96px;height:96px;border-radius:50%;background:radial-gradient(closest-side,#fff0b4d0,#ffd97000);animation:luzCosa 3.4s ease-in-out infinite}.amFarol.dos{left:248px;animation-delay:-1.5s}
+#panel .amLista{position:absolute;z-index:2;left:24px;right:24px;top:calc(var(--y-pared) + 14px);height:calc(var(--y-banco) - var(--y-pared) - 72px);display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);align-items:center;gap:0 5px}
 #panel .amTarj{position:relative;display:flex;align-items:center;gap:6px;min-width:0;padding:0 1px 0 0;border:11px solid transparent;border-image:var(--ui-amigo_tarjeta) 34 fill/11px stretch;background:none;filter:none;color:var(--tinta2);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #panel .amTarj:active{translate:0 2px}
-#panel .amCara{position:relative;flex:0 0 auto;width:54px;height:54px;border-radius:50%;box-sizing:border-box;border:3px solid var(--c);background:radial-gradient(circle at 50% 30%,#fff,#cfeffb);overflow:hidden}
+#panel .amCara{position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:50%;box-sizing:border-box;border:3px solid var(--c);background:radial-gradient(circle at 50% 30%,#fff,#cfeffb);overflow:hidden}
 #panel .amCara .pic{position:absolute;inset:0;font-size:32px}#panel .amCara .pic img{inset:auto;left:50%;top:-2px;width:auto;height:118%;max-width:none;transform:translateX(-50%)}
 #panel .amDe{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
-#panel .amDe>b{font-size:14.5px;line-height:1;white-space:nowrap}
+#panel .amDe>b{font-size:15.5px;line-height:1;white-space:nowrap}
 #panel .amSu{display:flex;align-items:center;gap:2px}
 #panel .amDe .barraR{--hR:12px;flex:1 1 auto;width:auto;min-width:0;margin:0}
 #panel .amTarj .amCor{width:29px;height:27px}#panel .amTarj .amCor b{font-size:14px}
 #panel .amTarj.hay::after{content:'!';position:absolute;right:-12px;top:-14px;width:22px;height:22px;background:var(--ui-globito) center/100% 100%;color:#fff;font-size:13px;font-weight:700;line-height:21px;text-align:center;animation:late .8s infinite alternate}
-#panel .amMios{display:flex;justify-content:space-around;align-items:center;margin-top:10px;padding:6px 4px;border-radius:16px;background:#ffffffa6}
-#panel .amMios span{display:flex;align-items:center;gap:3px;font-size:17px;color:var(--tinta2)}#panel .amMios .pic{width:34px;height:34px;font-size:27px}
-#panel .amLibro{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px 0 6px;border:2px solid #fff;border-radius:16px;background:var(--g-turq);box-shadow:0 3px 0 var(--turqS);color:#fff;font:inherit;font-size:15px;cursor:pointer}#panel .amLibro:active{translate:0 2px}
-/* El librito de los momentos */
-#panel .momentosV{position:relative}#panel .momentosV>.amVolver{left:-14px;top:-12px;z-index:3}
-#panel .amGaleria{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
-#panel .amMom{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:0;border:0;background:none;color:var(--tinta2);font:inherit;cursor:pointer}
-#panel .amMom .amFoto{width:100%;height:auto;aspect-ratio:1}#panel .amMom small{font-size:12.5px;font-weight:700;line-height:1.1;white-space:nowrap}
-#panel .amMom:not(.ya) small{opacity:.65}
+#panel .amMios{position:absolute;z-index:3;left:44px;right:44px;top:calc(var(--y-banco) - 47px);display:flex;justify-content:space-between;align-items:flex-start}
+#panel .amMios span{display:flex;flex-direction:column;align-items:center;font-size:17px;line-height:1.05;color:#fff;-webkit-text-stroke:4px #7a3a10;paint-order:stroke fill}#panel .amMios .pic{width:52px;height:52px;font-size:40px;-webkit-text-stroke:0}
+#panel .amLibro{display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;color:#fff;font-size:17px;font-weight:700;line-height:1.05;-webkit-text-stroke:4px #7a3a10;paint-order:stroke fill;cursor:pointer}#panel .amLibro .pic{width:60px;height:60px;margin-top:-8px}#panel .amLibro:active{translate:0 2px}
+/* El librito de los momentos: los marcos cuelgan en la misma pared */
+#panel .momentosV>.esD>.amVolver{left:10px;top:calc(var(--y-banco) - 4px);z-index:4}
+#panel .amGaleria{position:absolute;z-index:2;left:42px;right:42px;top:calc(var(--y-pared) + 12px);height:calc(var(--y-banco) - var(--y-pared) - 62px);display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr);align-items:center;gap:0 4px}
+#panel .amMom{display:flex;flex-direction:column;align-items:center;gap:0;min-width:0;padding:0;border:0;background:none;color:var(--tinta2);font:inherit;cursor:pointer}
+#panel .amMom .amFoto{width:72px;height:72px}#panel .amMom small{font-size:14px;font-weight:700;line-height:1.1;white-space:nowrap}#panel .amMom:not(.ya) small{opacity:.7}
 
 /* ---------- La visita ---------- */
 #panel .amEsc{position:relative;container-type:size;height:clamp(200px,38vh,320px);border-radius:20px;border:4px solid #fff;box-sizing:border-box;overflow:hidden;isolation:isolate;background:#bfe9f5}
@@ -92,11 +89,8 @@
 #panel .amFoto .pic:first-child:not(:only-child){inset:13%;width:74%;height:74%;border-radius:4px;overflow:hidden}#panel .amFoto .pic:first-child:not(:only-child) img{width:100%;height:100%;object-fit:cover}
 #panel .amPaso.momento .amQue{background:none;box-shadow:none}
 @media (max-height:700px){
-  #panel .amLista{gap:3px 6px}#panel .amTarj{border-width:8px;border-image-width:8px}#panel .amCara{width:43px;height:43px}#panel .amMios{margin-top:8px;padding:2px}
   #panel .amEsc{height:clamp(168px,34vh,220px)}#panel .amGlobo{font-size:14px;padding:7px 9px}#panel .amNivel{margin:6px 0 5px}
   #panel .amReg{padding:3px 2px}#panel .amReg .pic{width:38px;height:38px;font-size:30px}#panel .amCamino{margin-top:5px;padding-top:6px}#panel .amQue{height:50px}#panel .amPaso .amFoto{width:52px;height:52px}
-  #panel .amigosV>.amLetrero{width:160px;height:80px;margin-bottom:3px}#panel .amLetrero .pic{width:160px;height:144px}#panel .amLetrero span:last-child{font-size:16.5px;bottom:13px}#panel .amGaleria{gap:2px 18px}#panel .amMom small{font-size:11.5px}
 }
-@media (max-height:600px){#panel .amLista{gap:1px 6px}#panel .amigosV>.amLetrero{height:74px;margin:-14px auto 1px}#panel .amMios{margin-top:4px}}
-html.tableta #panel .amLista{grid-template-columns:1fr 1fr;gap:10px}
-@media (prefers-reduced-motion:reduce){#panel .amSol,#panel .amCosa,#panel .amCosa::before,#panel .amCosa i,#panel .amLetrero,#panel .amPaso.listo .amQue,#panel .amTarj.hay::after{animation:none}}
+@container lugar (max-height:740px){#panel .amTarj{border-width:8px;border-image-width:8px}#panel .amCara{width:50px;height:50px}#panel .amMom .amFoto{width:53px;height:53px}#panel .amMom small{font-size:13px}}
+@media (prefers-reduced-motion:reduce){#panel .amSol,#panel .amCosa,#panel .amCosa::before,#panel .amCosa i,#panel .amFarol,#panel .amPaso.listo .amQue,#panel .amTarj.hay::after{animation:none}}

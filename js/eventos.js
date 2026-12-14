@@ -183,7 +183,7 @@ function visperaEvento() {
 function abrirVispera(ev) {
   const m = new Date(); m.setHours(24, 0, 0, 0); const k = ev.ficha;
   $('panel').innerHTML = `<div class="caja grandeV eventoV visperaV"><button class="cerrar" title="Cerrar">✕</button><h2>Mañana llega…</h2>
-    <div class="evEsc" style="${fondoEv(ev)}"><span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(m - Date.now())}</span><span class="viFig">${pic(k, '🎉')}</span></div>
+    <div class="evEsc" style="${fondoEv(ev)}"><span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(m - Date.now())}</span><span class="sueltaV viCal">${pz('suelta_7')}</span><span class="viFig">${pic(k, '🎉')}</span></div>
     <b class="viNom">${ev.nombre}</b><div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div>
     <div class="viGana">${picMueble(recuerdoDe(ev))}<span>El premio grande:<b>${MUEBLES[recuerdoDe(ev)].nombre}</b></span></div></div>`;
   $('panel').classList.add('ver');

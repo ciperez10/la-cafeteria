@@ -1,6 +1,6 @@
 // La Cafetería · perfil de jugador y ventana de la sesión.
 // ---------- Perfil de jugadora (al tocar la foto): nombre, ID, nivel, foto, marco y ajustes ----------
-let borrarHasta = 0, borrador = null;  // borrador: lo elegido que aún no se guarda
+let borrador = null;  // borrador: lo elegido que aún no se guarda
 const fotoDe = (k, viva) => { const a = personaDe(k); return (viva ? picViva : pic)(a.id, a.emo); };
 // Fotos para elegir: el ELENCO (config.js) en su orden. data-av sigue siendo su lugar en AVATARES (así se guarda en la partida)
 const ordenFotos = () => ELENCO.map(id => AVATARES.findIndex(a => a.id === id));
@@ -28,12 +28,11 @@ function abrirPerfil() {
   const b = borrador = borrador || { ...S.perfil, tab: 'avatar', globo: false };
   const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
   const premios = [pic('icono_energia', '⚡'), pic('icono_diamante', '💎'), ...regalosDeNivel(S.nivel + 1).map(picDe)].join('');
-  const porFila = TABLETA ? Math.ceil(ELENCO.length / 2) : 4;
   const opciones = b.tab === 'avatar'
-    ? ordenFotos().map(k => `<button class="${personaDe(b.avatar) === AVATARES[k] ? 'on' : ''}" data-av="${k}">${fotoDe(k)}</button>`).join('')
+    ? ordenFotos().map(k => `<button class="${personaDe(b.avatar) === AVATARES[k] ? 'on' : ''}" data-av="${k}">${fotoDe(k)}${pz('casa_6')}</button>`).join('')
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
-  $('panel').innerHTML = `<div class="caja grandeV perfilV"><button class="cerrar" title="Cerrar">✕</button><h2>Perfil de jugador</h2>
-    <div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco, true)}</div>
+  // v3.89 (dibujos del dueño, css/perfil.css): el tablero de corcho con tu foto colgada, las caras en sus marquitos y los ajustes parados en la repisa
+  abrirLugar('perfil', 'perfilV', null, `<div class="perfil"><div class="foto">${pz('casa_6')}${fotoConMarco(b.avatar, b.marco, true)}</div>
       <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">${icono('lapiz')}</button></label>
       <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">${icono('copiar')}</button></div></div></div>
     <div class="nivelP"><span class="est">${estrellaSVG}<b>${S.nivel}</b></span>
@@ -41,25 +40,27 @@ function abrirPerfil() {
       <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}<i class="info">!</i></button>
       ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}<button class="verCamino" data-p="camino">Ver camino de niveles ›</button></div>` : ''}</div>
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
-    <div class="avs${b.tab === 'avatar' ? '' : ' marcos'}" style="--n:${b.tab === 'avatar' ? porFila : MARCOS.length};--f:${Math.ceil(ELENCO.length / porFila)}">${opciones}</div>
-    <div class="seccion">Ajustes</div>
-    <div class="filaAj">${interruptor('sonido', 'Sonido', !mudo, icono(mudo ? 'mudo' : 'sonido'))}${interruptor('musica', 'Música', MUSICA.quiere(), icono('musica'))}${interruptor('vibrar', 'Vibración', !sinVibrar, icono('vibrar'))}${botonSesion()}</div>
+    <div class="avs${b.tab === 'avatar' ? '' : ' marcos'}">${opciones}</div>
     <button class="guardar" data-p="guardar">Guardar</button>
-    <div class="pieP"><button class="borrarP" data-p="borrar">${Date.now() < borrarHasta ? '¿Segura? Toca otra vez' : 'Empezar de cero'}</button><span class="version">Versión ${VERSION}</span></div></div>`;
+    <div class="filaAj">${interruptor('sonido', 'Sonido', !mudo, icono(mudo ? 'mudo' : 'sonido'))}${interruptor('musica', 'Música', MUSICA.quiere(), icono('musica'))}${interruptor('vibrar', 'Vibración', !sinVibrar, icono('vibrar'))}${botonSesion()}</div>
+    <div class="pieP"><button class="borrarP" data-p="borrar">Empezar de cero</button><span class="version">Versión ${VERSION}</span></div>`);
+}
+// Empezar de cero: una ventana aparte con su maleta (v3.89). Hasta v3.88 era un segundo toque en el mismo botoncito
+function abrirDeCero() {
+  $('panel').innerHTML = `<div class="caja grandeV deCeroV"><button class="cerrar" title="Cerrar">✕</button><h2>¿Desde cero?</h2><span class="sueltaV maleta">${pz('suelta_8')}</span>
+    <p class="nota">Se borra la partida de este aparato y no se puede recuperar.</p><button class="guardar" data-p="perfil">No, me quedo</button><button class="borrarP" data-p="borrarSi">Sí, borrar todo</button></div>`;
   $('panel').classList.add('ver');
-  // pantallas bajitas: si con tantas filas hay que deslizar, las fotos van en dos (más chicas)
-  if ($('panel').scrollHeight > $('panel').clientHeight + 4) { const a = $('panel').querySelector('.avs').style; a.setProperty('--f', 2); if (b.tab === 'avatar') a.setProperty('--n', Math.ceil(ELENCO.length / 2)); }
 }
 // Ventana de la sesión (desde Ajustes): entrar o crear cuenta, o ver que ya está iniciada y cerrarla
 function abrirSesion() {
-  $('panel').innerHTML = `<div class="caja grandeV sesionV"><button class="cerrar" title="Volver">✕</button><h2>${nube && nube.token ? 'Sesión iniciada' : 'Iniciar sesión'}</h2>${seccionNube()}</div>`;
+  $('panel').innerHTML = `<div class="caja grandeV sesionV"><button class="cerrar" title="Volver">✕</button><h2>${nube && nube.token ? 'Sesión iniciada' : 'Iniciar sesión'}</h2><span class="sueltaV nubeT">${pz('suelta_5')}</span>${seccionNube()}</div>`;
   $('panel').classList.add('ver');
 }
 $('avatar').addEventListener('click', () => { borrador = null; abrirPerfil(); });
 $('panel').addEventListener('input', e => { if (e.target.id === 'nombreP' && borrador) borrador.nombre = e.target.value; });
 $('panel').addEventListener('click', e => {
   const c = e.target.closest('.compra'); if (c) return c.dataset.o != null ? comprarOferta(+c.dataset.o) : comprar(+c.dataset.i, c.getBoundingClientRect());
-  if (!borrador || !$('panel').querySelector('.perfil, .sesionV')) return;
+  if (!borrador || !$('panel').querySelector('.perfil, .sesionV, .deCeroV')) return;
   if (e.target.closest('.sesionV .cerrar')) return volverSesion();  // la ✕ de la sesión vuelve al perfil (o al principio, js/historia.js)
   const av = e.target.closest('[data-av]'), mc = e.target.closest('[data-mc]'), a = e.target.closest('[data-p]')?.dataset.p;
   if (av) { borrador.avatar = +av.dataset.av; SON.toc(); return abrirPerfil(); }
@@ -76,11 +77,9 @@ $('panel').addEventListener('click', e => {
   if (a === 'nubeCrear' || a === 'nubeEntrar') return entrarNube(a === 'nubeCrear');
   if (a === 'nubeSalir') { if (Date.now() > salirHasta) { salirHasta = Date.now() + 3000; abrirSesion(); return setTimeout(() => { if (ventanaAbierta('.sesionV')) abrirSesion(); }, 3100); }
     salirHasta = 0; nube = null; guardarNube(); abrirPerfil(); return aviso('Cerraste la sesión<br>Tu partida sigue guardada en la nube'); }
-  if (a === 'borrar') {
-    if (Date.now() < borrarHasta) { try { localStorage.removeItem(GUARDADO + '_respaldo'); localStorage.removeItem(GUARDADO + '_rescate'); } catch (er) {} borrarHasta = 0; nube = null; guardarNube(); borrador = null; $('panel').classList.remove('ver'); S = nuevoEstado(); llenarPedidos(); dibujarDeco(); pintarAvatar(); dibujar(); return aviso('Partida nueva'); }
-    borrarHasta = Date.now() + 3000; abrirPerfil();
-    return setTimeout(() => { if (ventanaAbierta('.perfil')) abrirPerfil(); }, 3100);
-  }
+  if (a === 'borrar') { SON.toc(); return abrirDeCero(); }
+  if (a === 'perfil') { SON.toc(); return abrirPerfil(); }
+  if (a === 'borrarSi') { try { localStorage.removeItem(GUARDADO + '_respaldo'); localStorage.removeItem(GUARDADO + '_rescate'); } catch (er) {} nube = null; guardarNube(); borrador = null; $('panel').classList.remove('ver'); S = nuevoEstado(); llenarPedidos(); dibujarDeco(); pintarAvatar(); dibujar(); return aviso('Partida nueva'); }
   if (a === 'guardar') {
     S.perfil.nombre = borrador.nombre.trim() || S.perfil.nombre; S.perfil.avatar = borrador.avatar; S.perfil.marco = borrador.marco;
     soltarEncargado();   // la de la foto pasa a atender: si estaba en la fila, la cambia otro cliente
