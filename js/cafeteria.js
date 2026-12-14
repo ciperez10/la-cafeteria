@@ -1405,7 +1405,7 @@ const OBRA = (() => {
   }
   function ponerPedidos(lista, caras, vivas) {
     const posa = (vivas.find(g => g.quien) || {}).quien; if (posa) lista = lista.filter(g => CLIENTES[S.pedidos[g.k].q].id !== posa);   // quien quiere la foto: la cámara en vez de su pedido
-    const ver = !!(S && S.obra && enCafe() && !herr && ancho);
+    const ver = !!(S && S.obra && enCafe() && !herr && ancho && !VISITA);
     globos.classList.toggle('ver', ver); if (!ver) return;
     const hay = new Set(), puestas = [];
     for (const { k, u, v, h, cuello } of lista) {
@@ -1444,7 +1444,7 @@ const OBRA = (() => {
     cambiarModo().then(() => senalarPedido(k));
   });
   function ponerCaja() {
-    const ver = !!(S && S.obra && enCafe() && !herr && ancho);
+    const ver = !!(S && S.obra && enCafe() && !herr && ancho && !VISITA);
     burbuja.classList.toggle('ver', ver); if (!ver) return;
     al();
     const b = E.cosas.find(k => k.id === 'mostrador') || E.cosas[0] || { u: CUARTO.u0, v: CUARTO.v0 }, [mu, mv] = majo || [b.u, b.v];   // v3.61: si Majo no tiene dónde pararse, sobre el mostrador
@@ -1741,6 +1741,7 @@ const OBRA = (() => {
     if (abre) { if (toque && !agarre) llevarAbre(x, y); agarre = null; pedir(); return; }
     if (!herr) {   // mirando: tocar a la perrita abre su Tamagotchi; su popó se limpia y su regalo se abre
       if (!toque) return;
+      if (VISITA) { if (golpe(x, y, ['perro'])) { SON.guau(); chispas(-1, dedoEn(x, y)); } return; }   // de visita solo se saluda a su perrita
       let g = golpe(x, y, ['popoP', 'regaloP', 'perro', 'vivo']);
       if (g && g.ref === 'letrero') g = golpe(x, y, ['popoP', 'regaloP', 'perro']) || g;   // v3.84: junto a la puerta, el letrero se llevaba el toque de la perrita
       if (!g) { const k = golpe(x, y, ['cosa']); if (k && banos.length && /^(inodoro|lavamanos)$/.test(porN[k.ref].id)) tocaVivo('bano', dedoEn(x, y)); return; }   // v3.68: el baño se abre tocándolo
@@ -2200,6 +2201,7 @@ const OBRA = (() => {
   return {
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
     camino: () => { al(); return camino; }, puerta: () => puertaC, sitioLibre, aPantalla,   // v3.88 (js/afuera.js)
+    otra: () => { perro = null; vistoSilla.clear(); vistoPie.clear(); },   // cambió de cafetería (js/visita.js): nadie se queda de la de antes
     centrar, cuanto, enMano: () => !!fant, construyendo: () => !!herr,
     // Para la cafetería viva (v3.68, js/vivo.js): el primer baño, las caras que se ven, una casilla libre adentro (cerca de una silla) y el retrato de alguien
     bano: () => { al(); return banos[0] || null; }, caras: () => { al(); return quienEsta(Date.now()).caras; },
@@ -2234,26 +2236,30 @@ let cambiando = false, yaLlegaron = false;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 // Taladro: tablero → cafetería. Batidor: cafetería → tablero. El telón baja, se cambia la vista detrás y sube
 function cambiarModo() {
+  const aCafe = !enCafe();
+  return conTelon(nombreCafe(), aCafe ? 'Bienvenidos a' : 'La cocina de', () => {
+    $('panel').classList.remove('ver');
+    if (!aCafe) OBRA.salir();
+    $('app').classList.toggle('cafe', aCafe);
+    if (aCafe) { dibujarCafe(); OBRA.centrar(); }
+    // La primera vez que se ve el tablero, los clientes llegan saludando
+    else if (!yaLlegaron) { yaLlegaron = true; S.pedidos.forEach((_, k) => llegada(k, 450 + k * 300)); dibujar(); }
+    if (!aCafe) medirEventos();
+  }, aCafe ? 'cafeVista' : 'zona');
+}
+// Baja el telón con un nombre en su letrero, hace el cambio detrás (`hacer`) y sube; `vista` = lo que se acomoda al subir
+function conTelon(nombre, arriba, hacer, vista) {
   if (cambiando) return Promise.resolve();
   cambiando = true;
-  const tel = $('telon'), aCafe = !enCafe(), lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  $('telonN').innerHTML = letreroCafe(nombreCafe(), aCafe ? 'Bienvenidos a' : 'La cocina de'); tel.style.display = 'block'; SON.telonBaja();   // v3.80: con el nombre de la cafetería
+  const tel = $('telon'), lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  $('telonN').innerHTML = letreroCafe(nombre, arriba); tel.style.display = 'block'; SON.telonBaja();   // v3.80: con el nombre de la cafetería
   return tel.animate([{ transform: 'translateY(-102%)' }, { transform: 'translateY(3%)', offset: .78 }, { transform: 'translateY(-1%)', offset: .9 }, { transform: 'translateY(0)' }],
     { duration: lento ? 1 : 400, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards' }).finished
-    .then(() => {
-      $('panel').classList.remove('ver');
-      if (!aCafe) OBRA.salir();
-      $('app').classList.toggle('cafe', aCafe);
-      if (aCafe) { dibujarCafe(); OBRA.centrar(); }
-      // La primera vez que se ve el tablero, los clientes llegan saludando
-      else if (!yaLlegaron) { yaLlegaron = true; S.pedidos.forEach((_, k) => llegada(k, 450 + k * 300)); dibujar(); }
-      if (!aCafe) medirEventos();
-      return espera(lento ? 0 : 160);
-    })
+    .then(hacer).then(() => espera(lento ? 0 : 160))
     .then(() => {
       SON.telonSube();
       // La vista nueva se acomoda un poquito (como si la cámara se acercara)
-      if (!lento) (aCafe ? $('cafeVista') : $('zona')).animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      if (!lento) $(vista).animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
       return tel.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-102%)' }], { duration: lento ? 1 : 420, easing: 'cubic-bezier(.6,0,.8,.45)', fill: 'forwards' }).finished;
     })
     .then(() => { tel.style.display = 'none'; cambiando = false; });

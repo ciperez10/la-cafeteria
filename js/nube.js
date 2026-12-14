@@ -68,7 +68,7 @@ async function subirNube(alSalir = false) {
     const r = await pedirNube('/partida', 'PUT', { partida: datos, base: nube.rev }, alSalir);
     if (r.status === 200) { nube.rev = r.d.rev; if (localStorage.getItem(GUARDADO) === datos) nube.sucio = false; estadoNube = ''; }
     else if (r.status === 409) {
-      if (avanceDe(leerPartida(r.d.partida)) > avanceDe(S)) { subiendo = false; return usarPartidaNube(r.d); }  // v3.30: sin aviso
+      if (avanceDe(leerPartida(r.d.partida)) > avanceDe(miS())) { subiendo = false; return usarPartidaNube(r.d); }  // v3.30: sin aviso
       nube.rev = r.d.rev; setTimeout(subirNube, 500);  // esta va más avanzada: se sube encima
     }
     else if (r.status === 401) { nube.token = null; estadoNube = ''; aviso('Inicia sesión otra vez<br>(Perfil › Ajustes)'); }
@@ -83,7 +83,7 @@ async function bajarNube() {
     const r = await pedirNube('/partida');
     if (r.status === 401) { nube.token = null; guardarNube(); return aviso('Inicia sesión otra vez<br>(Perfil › Ajustes)'); }
     if (r.status !== 200 || !(r.d.rev > nube.rev)) { subirNube(); return; }
-    if (!nube.sucio || avanceDe(leerPartida(r.d.partida)) >= avanceDe(S)) return usarPartidaNube(r.d);  // v3.30: sin aviso
+    if (!nube.sucio || avanceDe(leerPartida(r.d.partida)) >= avanceDe(miS())) return usarPartidaNube(r.d);  // v3.30: sin aviso
     nube.rev = r.d.rev; guardarNube(); subirNube();
   } catch (e) {}
 }

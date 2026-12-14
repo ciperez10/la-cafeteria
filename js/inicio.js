@@ -125,6 +125,8 @@ new ResizeObserver(medir).observe($('zona'));
 new ResizeObserver(medirEventos).observe($('eventos'));  // los clientes empiezan donde terminan las tarjetas (js/clientes.js)
 if (document.fonts) document.fonts.ready.then(medir);
 setInterval(() => {
+  contarJugado();   // las horas jugadas (js/visita.js)
+  if (VISITA) return OBRA.caja();   // de visita solo se mira: lo tuyo espera
   const antes = S.energia; dibujarBarra(); if (S.energia !== antes) guardar();
   revisarPrisa();
   vidaCafe();   // los imprevistos y las estrellas (js/vivo.js)
@@ -140,7 +142,7 @@ setInterval(() => {
   pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV')) refrescarPerro(); soltarNani();   // el perrito (js/mascota.js)
   document.querySelectorAll('[data-cofre]').forEach(el => { const o = S.b[+el.dataset.cofre]; if (esCofre(o)) el.textContent = etqCofre(o); });
 }, 1000);
-setInterval(() => { pista(); vidaGuia(); }, 250);  // la pista (js/toques.js) y la guía de la primera vez (js/guia.js)
+setInterval(() => { if (VISITA) return; pista(); vidaGuia(); }, 250);  // la pista (js/toques.js) y la guía de la primera vez (js/guia.js)
 iniciarSentidos();  // vibración, música y ventanas que rebotan (js/sentidos.js)
 mostrarPremio();
 // Como app instalada: guarda una copia para jugar sin internet y pide que el teléfono no borre la partida

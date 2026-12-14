@@ -65,6 +65,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <link rel="stylesheet" href="css/historia.css">
 <link rel="stylesheet" href="css/llegada.css">
 <link rel="stylesheet" href="css/amigos.css">
+<link rel="stylesheet" href="css/visita.css">
 <link rel="stylesheet" href="css/inicio.css">
 <link rel="stylesheet" href="css/pantallas.css">
 </head>
@@ -123,7 +124,9 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
     <div id="anillo" hidden></div>
     <!-- El perrito (v3.13): su Tamagotchi arriba a la izquierda (v3.49) -->
     <button id="perroBtn" title="Tu perrito"></button>
-    <div id="costo"></div></div>
+    <div id="costo"></div>
+    <!-- De visita en la cafetería de otra jugadora (js/visita.js) -->
+    <div id="visitaV"></div></div>
   <div id="telon"></div>
   <div id="fantasma"></div>
   <!-- El concurso de cocina (v3.45, js/retos.js), debajo de la perrita; solo en la cafetería -->
@@ -186,6 +189,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <script src="js/historia.js"></script>
 <script src="js/llegada.js"></script>
 <script src="js/amigos.js"></script>
+<script src="js/visita.js"></script>
 <script src="js/guia.js"></script>
 <script src="js/inicio.js"></script>
 </body>

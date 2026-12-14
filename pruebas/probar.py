@@ -2394,7 +2394,7 @@ def p_nombres(b, url):
     assert not repetidos, ('nombres repetidos', repetidos)
     # v3.89: una clase suelta con tamaño o sitio, usada también por otro css, le cambia la forma a la ventana ajena: los globos de la fiesta dejaron en
     # 58 px los globitos de la historia, con el texto por fuera. Estas se comparten a propósito (y las ev…, de los eventos); una nueva lleva otro nombre
-    A_PROPOSITO = set('arPie bsBolso capasR carta celda cvPie esG esReloj gotaB mFantasma mc pic pill pz redondo sueltaV vuela'.split()); sueltas, usan = {}, {}
+    A_PROPOSITO = set('arPie bsBolso capasR carta cEst celda cvPie esG esReloj gotaB letreroC mFantasma mc pic pill pz redondo sueltaV vuela'.split()); sueltas, usan = {}, {}
     for f in sorted((CARPETA / 'css').glob('*.css')):
         if f.name in ('vida.css', 'pantallas.css'): continue
         for sel, cuerpo in re.findall(r'([^{}]+)\{([^{}]*)\}', re.sub(r'/\*.*?\*/', '', f.read_text(encoding='utf-8'), flags=re.S)):
@@ -2516,6 +2516,47 @@ def p_dificultad(b, url):
     assert not pg.errores, pg.errores
     c.close()
 
+
+
+def p_visita(b, url):
+    """v3.91: desde el concurso se toca a alguien, sale su ficha (con sus horas jugadas) y se visita su cafetería. La partida propia no se toca."""
+    c, pg = abrir(b, url); pg.evaluate(CERRAR)
+    # Su cafetería, con cosas que el juego no conoce y un nombre con código: nada de eso puede entrar
+    suya = pg.evaluate("""() => { const E = obraNueva(); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 }, { n: 2, id: 'mesa_cuadrada', u: 12, v: 20, g: 0 }, { n: 3, id: 'silla', u: 12, v: 21, g: 2 },
+      { n: 4, id: 'no_existe', u: 13, v: 20, g: 0 }, { n: 5, id: 'constructor', u: 13, v: 20, g: 0 }, { n: 6, id: 'silla', u: 'x', v: 1, g: 0 }, null]; E.paredes['rara'] = { c: 'crema' }; E.paredes['12,18,a'] = { c: 'nada', a: 'hueco' };
+      return { id: 'A', nom: 'Ana<b>', foto: AVATARES.findIndex(a => a.id === 'mary'), nv: 20, jug: 151200, cafe: 'Dulce <i>Marea', hist: 2, estrellas: 3, camino: 3, mascota: { nombre: 'Luna', ropa: 'bandana', tiene: ['bandana', 7], estilo: { cama: 3, otra: 'x' } }, obra: E }; }""")
+    cab = {'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json'}; falla = [False]
+    c.route('**/visita?*', lambda r: r.fulfill(status=404 if falla[0] else 200, headers=cab, body=json.dumps({} if falla[0] else suya)))
+    pg.evaluate("""() => { S.nivel = 12; S.monedas = 77; S.perfil.nombre = 'Yo'; S.perfil.avatar = 0; S.logros.pedidos = 10; S.logros.dias = 2; delete S.jugado; rankingT = Date.now() + 1e9;
+      rankingNube = { filas: [{ id: 'A', nom: 'Ana<b>', foto: 13, nv: 20, sem: periodo(7).id, pts: 500, jug: 151200, cafe: '' }, { id: 'B', nom: 'Bea', foto: 1, nv: 4, sem: 0, pts: 0 }] }; guardar(); window.mia = S; }""")
+    # Las horas: lo de antes se calcula (10 pedidos y 2 días) y desde ahí cada segundo tocando cuenta; sin tocar un rato, no
+    r = pg.evaluate("() => { ultimoToque = Date.now(); const a = jugadoYa(); contarJugado(); contarJugado(); const b = S.jugado; ultimoToque = Date.now() - JUGADO.pausa * 1000 - 1; contarJugado(); const c = S.jugado; ultimoToque = Date.now(); return [a, b - a, c - b, horasT(40), horasT(1500), horasT(151200)]; }")
+    assert r == [10 * 90 + 2 * 300, 2, 0, '1 min', '25 min', '42 h'], r
+    pg.evaluate('() => abrirConcurso()'); pg.wait_for_timeout(600)
+    assert pg.evaluate("[...document.querySelectorAll('#panel [data-jug]')].map(x => !!x.querySelector('.vjCasa')).join()") == 'true,false,true', 'la casita va en las demás, no en la tuya'
+    pg.evaluate("() => document.querySelector('#panel .cFila.yo').click()")
+    assert pg.evaluate("[!!document.querySelector('.vjFicha .vjDatos'), document.querySelector('.vjIr')]") == [True, None], 'tu ficha sale sin el botón de visitar'
+    pg.evaluate("() => { document.querySelector('.vjFicha [data-vj=atras]').click(); document.querySelector('#panel [data-jug=\"0\"]').click(); }"); pg.wait_for_timeout(500)
+    r = pg.evaluate("[document.querySelector('.vjFicha h2').textContent, document.querySelector('.vjDatos b').textContent, document.querySelector('.vjFicha .letreroC b').textContent, $('panel').scrollHeight <= $('panel').clientHeight]")
+    assert r == ['Ana<b>', '42 h', 'Café Ana<b>', True], r
+    pg.screenshot(path=str(CAPTURAS / 'visita_ficha.png'))
+    # Si no contesta, se queda donde estaba y se puede intentar otra vez
+    falla[0] = True; pg.evaluate("() => document.querySelector('.vjIr').click()"); pg.wait_for_function("() => document.querySelector('.vjIr') && !document.querySelector('.vjIr').disabled"); assert pg.evaluate('!VISITA && S === window.mia')
+    falla[0] = False; pg.evaluate("() => document.querySelector('.vjIr').click()"); pg.wait_for_function('() => VISITA && !cambiando')
+    r = pg.evaluate("""() => { const antes = localStorage.getItem(GUARDADO); S.monedas = 5; guardar(); const barra = getComputedStyle($('monedas')).visibility, q = OBRA.prueba.quienEsta();
+      return [S !== window.mia, VISITA.mia === window.mia, antes === localStorage.getItem(GUARDADO), S.obra.cosas.map(k => k.n).join(), 'rara' in S.obra.paredes, S.obra.paredes['12,18,a'].a, S.mascota.nombre, S.mascota.tiene.join(), S.mascota.estilo.cama, nadaAbierto(), barra,
+        encargado(), q.globos.length, document.querySelector('.vjDe>b').textContent, document.querySelectorAll('#pedidosCafe.ver, #cajaCafe.ver').length]; }""")
+    assert r == [True, True, True, '1,2,3', False, None, 'Luna', 'bandana', 'rosa', False, 'hidden', 'mary', 1, 'Dulce <i>Marea', 0], r
+    pg.wait_for_timeout(1300); pg.screenshot(path=str(CAPTURAS / 'visita.png'))   # (y el reloj de cada segundo corre sin tocar nada)
+    assert pg.evaluate("() => { const a = window.mia.jugado; ultimoToque = Date.now(); contarJugado(); return window.mia.jugado - a; }") == 1, 'de visita también se está jugando'
+    pg.click('[data-vj=volver]'); pg.wait_for_function('() => !VISITA && !cambiando'); pg.wait_for_timeout(300)
+    r = pg.evaluate("[S === window.mia, S.monedas, $('app').classList.contains('visita'), ventanaAbierta('.concursoV') && 1, $('visitaV').innerHTML, getComputedStyle($('monedas')).visibility]")
+    assert r == [True, 77, False, 1, '', 'visible'], r
+    # Si se va a otra app estando de visita, tu partida vuelve antes que nada
+    pg.evaluate("() => { document.querySelector('#panel [data-jug=\"0\"]').click(); document.querySelector('.vjIr').click(); }"); pg.wait_for_function('() => VISITA && !cambiando')
+    assert pg.evaluate("() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); const r = !VISITA && S === window.mia; delete document.hidden; return r; }")
+    assert not pg.errores, pg.errores
+    c.close()
 
 
 def p_retos(b, url):
@@ -2960,6 +3001,7 @@ PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
     ('Los números del juego: cuánto da al día y cuánto dura cada cosa', p_economia),
     ('Más reto: energía cada 3 min, tope 150 una vez y tableritos quietos', p_dificultad),
+    ('Visitar la cafetería de otra jugadora y las horas jugadas', p_visita),
     ('Retos de la semana, concurso (ranking de la semana) y botones de la cafetería', p_retos),
     ('La ventana de Retos de la semana: cabe en todas las pantallas y movimiento reducido', p_semana),
     ('Regalo del día: casilleros en la playa, nada montado sobre nada y la caja de los días en total', p_regalo),

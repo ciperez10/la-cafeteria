@@ -71,7 +71,7 @@ const NUBE = 'cafeteria_nube';
 let nube = (() => { try { return NUBE_URL && !DIA_PRUEBA && JSON.parse(localStorage.getItem(NUBE)) || null; } catch (e) { return null; } })();
 let recargando = false, tSubir = 0;  // recargando: se está cambiando a la partida de la nube; no se guarda encima
 function guardar() {
-  if (recargando || DIA_PRUEBA) return;   // con ?dia= solo se mira
+  if (recargando || DIA_PRUEBA || VISITA) return;   // con ?dia= y de visita solo se mira
   try { S.formato = FORMATO_PARTIDA; puntosSemana(); localStorage.setItem(GUARDADO, JSON.stringify(S)); } catch (e) {}
   // Con cuenta: se sube a los 15 s (así se juntan muchos cambios en una sola subida) y también al salir de la app
   if (nube && nube.token) { if (!nube.sucio) { nube.sucio = true; guardarNube(); } if (!tSubir) tSubir = setTimeout(() => { tSubir = 0; subirNube(); }, 15000); }
