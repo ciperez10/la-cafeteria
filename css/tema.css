@@ -225,9 +225,9 @@
 
   --ui-pestana_volver:url(../imagenes/pestana_volver.webp);
 
-  --ui-portada:url(../imagenes/portada.webp);
+  --ui-portada_fondo:url(../imagenes/portada_fondo.webp);
 
-  --ui-portada_ipad:url(../imagenes/portada_ipad.webp);
+  --ui-portada_fondo_ipad:url(../imagenes/portada_fondo_ipad.webp);
 
   --ui-rayo_generador:url(../imagenes/rayo_generador.webp);
 
@@ -265,6 +265,16 @@
   --ui-es_pase_2:url(../imagenes/es_pase_2.webp);
   --ui-es_pase_3:url(../imagenes/es_pase_3.webp);
   --ui-es_pase_9:url(../imagenes/es_pase_9.webp);
+  --ui-es_kit_cava_franja:url(../imagenes/es_kit_cava_franja.webp);
+  --ui-es_kit_cava_5:url(../imagenes/es_kit_cava_5.webp);
+  --ui-es_kit_arma_franja:url(../imagenes/es_kit_arma_franja.webp);
+  --ui-es_kit_arma_5:url(../imagenes/es_kit_arma_5.webp);
+  --ui-es_kit_amor_franja:url(../imagenes/es_kit_amor_franja.webp);
+  --ui-es_kit_amor_5:url(../imagenes/es_kit_amor_5.webp);
+  --ui-es_kit_carnaval_franja:url(../imagenes/es_kit_carnaval_franja.webp);
+  --ui-es_kit_carnaval_5:url(../imagenes/es_kit_carnaval_5.webp);
+  --ui-es_kit_madres_franja:url(../imagenes/es_kit_madres_franja.webp);
+  --ui-es_kit_madres_5:url(../imagenes/es_kit_madres_5.webp);
   --ui-es_energia_6:url(../imagenes/es_energia_6.webp);
   --ui-es_concurso_6:url(../imagenes/es_concurso_6.webp);
   --ui-es_concurso_7:url(../imagenes/es_concurso_7.webp);

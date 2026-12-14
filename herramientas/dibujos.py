@@ -68,7 +68,7 @@ KIT = {
     'cinta': ('cinta', 900, 206, 'cabe'), 'esquina': ('esquina', 330, 330, 'cabe'),
     'x_redonda': ('boton_cerrar', 112, 112, 'cabe'), 'boton_redondo': ('boton_redondo', 105, 105, 'cabe'),
     'monton': ('monton', 1000, 350, 'ancho'), 'patron': ('patron', 256, 256, 'llena'),
-    'cielo': ('cielo_playa', 1200, 500, 'llena'), 'portada': ('portada', 850, 1850, 'llena'),
+    'cielo': ('cielo_playa', 1200, 500, 'llena'), 'portada': ('portada_fondo', 864, 1872, 'llena'),
 }
 
 

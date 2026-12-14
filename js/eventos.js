@@ -131,12 +131,12 @@ function abrirEvento() {
   if (esFiesta(M.ev)) return abrirFiesta(M);   // la guagua, la fiesta y los faroles: js/fiestas.js (v3.89)
   if (M.ev.molde === 'cava') return abrirCava(M); if (M.ev.molde === 'arma') return abrirArma(M);   // js/cava.js y js/arma.js (v3.88)
   const ev = M.ev, entrega = ev.molde === 'entrega';
-  $('panel').innerHTML = `<div class="caja grandeV eventoV m_${ev.molde} ${ev.clase || ''}"><button class="cerrar" title="Cerrar">✕</button><h2>${ev.nombre}</h2>
-    <div class="evEsc" style="${fondoEv(ev)}"><span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
+  $('panel').innerHTML = `<div class="caja grandeV eventoV kitV kit_${ev.id} m_${ev.molde} ${ev.clase || ''}"><button class="cerrar" title="Cerrar">✕</button>${kitE(ev)}
+    <div class="evEsc" style="${fondoEv(ev)}">${relojKit(ev, M.fin - Date.now())}
       ${ev.vida ? `<div class="fsVida">${'<i></i>'.repeat(ev.vida)}</div>` : ''}${ev.mesa ? '<div class="evFig evMesa"><div></div></div>' : entrega ? `<div class="evFig">${pic(ev.figuras[0], '🚌')}</div><i class="evSombra"></i>` : '<div class="evCielo"></div>'}</div>
     <div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div>
     <div class="evPie"></div>${entrega ? '<div class="evCajas"></div><p class="evDice"></p>' : ''}</div>`;
-  $('panel').classList.add('ver'); pintarVentanaEvento();
+  $('panel').classList.add('ver'); encajaCartel($('panel')); pintarVentanaEvento();
   if (entrega && !ev.mesa) animaP($('panel').querySelector('.evFig'), ev.entra === 'rodando' ? [{ translate: '-130% 0' }, { translate: '3% 0', rotate: '.6deg', offset: .78 }, { translate: '0 0' }] : [{ translate: '0 30%', scale: '.6', opacity: 0 }, { translate: '0 -3%', scale: '1.04', opacity: 1, offset: .7 }, { translate: '0 0', scale: '1' }], 900, { easing: 'cubic-bezier(.2,.8,.3,1)' });
 }
 function pintarVentanaEvento() {

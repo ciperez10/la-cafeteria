@@ -1,5 +1,5 @@
 /* La Cafetería · pantalla de inicio: dedicatoria, portada y barra de carga. */
-/* ---------- Pantalla de inicio (como al abrir el original): el estudio, la portada (dibujo de la usuaria) con la barra de carga y luego la cafetería ---------- */
+/* ---------- Pantalla de inicio (como al abrir el original): el estudio, la portada viva (por capas, dibujos del dueño, v3.89) con la barra de carga y luego la cafetería ---------- */
 #carga{position:fixed;inset:0;z-index:100000;overflow:hidden;background:#fffaf2;transition:opacity .45s}
 #carga.fuera{opacity:0;pointer-events:none}
 #carga .estudio{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffaf2;color:var(--tinta);transition:opacity .35s}
@@ -9,18 +9,59 @@
 @keyframes latido{to{scale:1.06}}
 #carga .estudio b{margin-top:3.4vh;font-size:min(7vw,4vh);font-weight:700}
 #carga .estudio small{font-size:min(5vw,2.8vh);font-weight:600;color:#a0703f}
+#carga{--po:var(--ui-portada_fondo)}
 #carga .portada{position:absolute;inset:0;display:grid;place-items:center;background:#48200d}
-#carga .portada::before{content:"";position:absolute;inset:-60px;background:var(--ui-portada) center/cover;filter:blur(35px) brightness(.58)}
+#carga .portada::before{content:"";position:absolute;inset:-60px;background:var(--po) center/cover;filter:blur(35px) brightness(.58)}
 #carga .verC{position:absolute;left:3vw;top:1.2vh;z-index:2;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 2px #0009}
 /* La portada llena la pantalla del teléfono: si sobra alto se corta un poquito arriba y abajo (más abajo que arriba, así el letrero y la barra se ven enteros) */
-#carga .arteP{position:absolute;--w:max(100vw,45.946dvh);width:var(--w);aspect-ratio:850/1850;left:calc(50vw - var(--w) / 2);top:calc((100dvh - var(--w) * 2.17647) * .4);container-type:inline-size;box-shadow:0 0 42px #180e0866}
-#carga .arteP img{position:absolute;inset:0;width:100%;height:100%}
+#carga .arteP{position:absolute;--w:max(100vw,46.154dvh);width:var(--w);aspect-ratio:864/1872;left:calc(50vw - var(--w) / 2);top:calc((100dvh - var(--w) * 2.16667) * .4);container-type:inline-size;box-shadow:0 0 42px #180e0866}
+#carga .arteP picture img{position:absolute;inset:0;width:100%;height:100%}
+/* La portada por capas: el lugar, Majo detrás de la mesa (con la taza en las manos), Christian apoyado, Nani, el flan y el letrero. Todo en cqw (1 = 1 % del ancho del dibujo).
+   Lo del fondo que se mueve (flores y toldo) y la mesa que tapa a Majo son el mismo dibujo del fondo recortado: no pesan nada. Las copias solo crecen, así nunca se ve el hueco de abajo */
+#carga .arteP{--xl:5cqw;--yl:2cqw;--wl:90cqw;--xm:-8cqw;--ym:59cqw;--wm:67cqw;--xc:48cqw;--yc:77cqw;--wc:58cqw;--xn:4cqw;--yn:141cqw;--wn:32cqw;--xf:47cqw;--yf:153cqw;--wf:36cqw;--mesa:68.4%;overflow:hidden}
+.poCopia{position:absolute;inset:0;background:var(--po) 0 0/100% 100%}
+.poMesa{clip-path:inset(var(--mesa) 0 0 0)}
+.poFlor{clip-path:polygon(0 0,46% 0,50% 9%,36% 14%,24% 13%,16% 17%,12% 26%,14% 45%,19% 55%,0 58%);transform-origin:0 12%;animation:poFlor 3.4s ease-in-out infinite alternate}@keyframes poFlor{to{transform:scale(1.022,1.008)}}
+.poToldo{clip-path:polygon(64% 0,100% 0,100% 17.4%,53% 17.4%,52% 12%);transform-origin:80% 0;animation:poToldo 2.6s ease-in-out infinite alternate}@keyframes poToldo{to{transform:scaleY(1.045)}}
+.poMar i{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:4cqw;height:1cqw;border-radius:50%;background:radial-gradient(closest-side,#fff,#fff0);animation:poBrilla 2.4s calc(var(--x)*-.13s) ease-in-out infinite}
+.poMar i:nth-child(1){--x:20;--y:42}.poMar i:nth-child(2){--x:33;--y:45.5}.poMar i:nth-child(3){--x:47;--y:42.4}.poMar i:nth-child(4){--x:58;--y:46.6}.poMar i:nth-child(5){--x:68;--y:43}.poMar i:nth-child(6){--x:78;--y:44.8}
+@keyframes poBrilla{0%{transform:scaleX(.4);opacity:0}50%{transform:scaleX(1.3);opacity:.95}100%{transform:scaleX(.5) translateX(60%);opacity:0}}
+.poG{position:absolute}.poG img{display:block;width:100%;height:auto}.poG .ojos{position:absolute;inset:0;animation:esPesta 4.6s steps(1) infinite}
+.poMajo{left:var(--xm);top:var(--ym);width:var(--wm);transform-origin:45% 100%;animation:poRespira 3.4s ease-in-out infinite alternate}
+.poChris{left:var(--xc);top:var(--yc);width:var(--wc);transform-origin:50% 100%;animation:poRespira 3.9s -1.2s ease-in-out infinite alternate}.poChris .ojos{animation-delay:-2.1s!important}
+@keyframes poRespira{from{transform:scale(1) rotate(-.25deg)}to{transform:scale(1.006,1.014) rotate(.5deg)}}
+.poNani{left:var(--xn);top:var(--yn);width:var(--wn);transform-origin:55% 96%;animation:poNani 1.9s ease-in-out infinite alternate}.poNani .ojos{animation-delay:-3.3s!important}
+@keyframes poNani{from{transform:rotate(-1.6deg) scale(1.006,.994)}to{transform:rotate(1.8deg) scale(.996,1.012)}}
+.poFlan{left:var(--xf);top:var(--yf);width:var(--wf);transform-origin:50% 92%;animation:poFlan 3.6s ease-in-out infinite}
+@keyframes poFlan{0%{transform:none}72%{transform:none}77%{transform:skewX(-2.4deg) scaleY(.985)}82%{transform:skewX(2.2deg) scaleY(1.01)}87%{transform:skewX(-1.3deg)}93%{transform:skewX(.6deg)}100%{transform:none}}
+/* Las sombras sobre la mesa van quietas, debajo de cada quien */
+.poSom{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#4a1a04a6,#4a1a0400);left:calc(var(--x) + var(--w1)*.06);top:calc(var(--y) + var(--w1)*var(--r));width:calc(var(--w1)*1.02);height:calc(var(--w1)*.2)}
+.poSom.n{--x:var(--xn);--y:var(--yn);--w1:var(--wn);--r:1.25}.poSom.f{--x:var(--xf);--y:var(--yf);--w1:var(--wf);--r:.83}.poSom.c{--x:var(--xc);--y:var(--yc);--w1:var(--wc);--r:1.23}
+#carga .estudio:not(.fuera)~.portada .poSom{opacity:0}.poSom{transition:opacity .5s .5s}
+.poTaza{position:absolute;left:62%;top:49%;width:36%}.poTaza img{position:relative}
+.poTaza i{position:absolute;left:calc(var(--k)*1%);bottom:88%;width:20%;height:70%;border-radius:50%;background:radial-gradient(closest-side,#fff,#fffb 45%,#fff0);transform-origin:50% 100%;animation:poVapor 2.8s var(--d) ease-out infinite}
+.poTaza i:nth-child(1){--k:20;--d:0s}.poTaza i:nth-child(2){--k:36;--d:-1s}.poTaza i:nth-child(3){--k:52;--d:-1.9s}
+@keyframes poVapor{0%{transform:translateY(30%) scale(.5,.4);opacity:0}35%{opacity:.75}100%{transform:translate(18%,-55%) scale(1.15,1.2);opacity:0}}
+.poLetrero{left:var(--xl);top:var(--yl);width:var(--wl);transform-origin:50% 0;animation:poMece 4.2s ease-in-out infinite alternate}@keyframes poMece{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg) translateY(.5cqw)}}
+.poPetalos i{position:absolute;left:calc(var(--x)*1%);top:-3%;width:3cqw;height:2.3cqw;border-radius:90% 10% 70% 30%;background:linear-gradient(#ff9ec0,#ea3f7d);animation:poPetalo 8s var(--d) linear infinite}
+.poPetalos i:nth-child(1){--x:6;--d:-1s}.poPetalos i:nth-child(2){--x:22;--d:-4.6s}.poPetalos i:nth-child(3){--x:40;--d:-6.4s}.poPetalos i:nth-child(4){--x:64;--d:-2.9s}
+@keyframes poPetalo{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(14cqw,60cqw) rotate(150deg)}60%{transform:translate(8cqw,120cqw) rotate(260deg)}100%{transform:translate(30cqw,215cqw) rotate(470deg)}}
+#carga .poCarga{position:absolute;left:0;right:0;bottom:calc(var(--bc,9.35%) + 1.1cqw);text-align:center;color:#fff;font:italic 900 var(--tc,6.4cqw)/1 system-ui,sans-serif;-webkit-text-stroke:1.3cqw #6b2a08;paint-order:stroke fill;text-shadow:0 .6cqw 0 #0003}
+/* Cuando se va la dedicatoria: cae el letrero y rebota, suben los tres y se posa lo de la mesa (si se recargó no hay dedicatoria: ya está todo en su sitio) */
+#carga .estudio:not(.fuera)~.portada .poG{opacity:0}
+#carga .estudio.fuera~.portada .poLetrero{animation:poCae .95s .1s both,poMece 4.2s 1.05s ease-in-out infinite alternate}
+@keyframes poCae{0%{translate:0 -60cqw;animation-timing-function:cubic-bezier(.5,0,.9,.6)}52%{translate:0 0;scale:1.03 .95;animation-timing-function:ease-out}70%{translate:0 -4.5cqw;scale:.99 1.02;animation-timing-function:ease-in}86%{translate:0 0;scale:1.01 .985}100%{translate:0 0;scale:1}}
+#carga .estudio.fuera~.portada :is(.poMajo,.poChris,.poNani,.poFlan){animation-name:poSube,var(--an);animation-duration:.55s,var(--du);animation-delay:var(--de),calc(var(--de) + .55s);animation-timing-function:cubic-bezier(.3,1.4,.5,1),ease-in-out;animation-iteration-count:1,infinite;animation-direction:normal,var(--di,alternate);animation-fill-mode:both,none}
+.poMajo{--an:poRespira;--du:3.4s;--de:.1s}.poChris{--an:poRespira;--du:3.9s;--de:.22s}.poNani{--an:poNani;--du:1.9s;--de:.42s}.poFlan{--an:poFlan;--du:3.6s;--de:.56s;--di:normal}
+@keyframes poSube{from{translate:0 14cqw;opacity:0}to{translate:0 0;opacity:1}}
+@media (prefers-reduced-motion:reduce){#carga .arteP *{animation:none!important}.poG .ojos,.poMar,.poPetalos,.poTaza i{opacity:0}}
 #carga .barraC{position:absolute;left:11.53%;top:90.65%;width:76.94%;height:3.02%;border-radius:12cqw;overflow:hidden;background:linear-gradient(#002028,#005554 70%,#003433);box-shadow:inset 0 .25cqw .45cqw #120c05cc}
 #carga .barraC i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:10cqw;background:linear-gradient(#a2ff00,#d6ff3d 12%,#82ee00 27%,#47d900 58%,#10a800 93%,#038700);box-shadow:inset 0 -.28cqw .35cqw #065c00,0 0 .4cqw #002817}
 #carga .barraC i::before{content:"";position:absolute;top:10%;left:5%;width:90%;height:10%;border-radius:80%;background:#ffffffda;filter:blur(.08cqw)}
 #carga .barraC b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:italic 900 4.7cqw/1 system-ui,sans-serif;-webkit-text-stroke:.5cqw #21420f;paint-order:stroke fill;text-shadow:0 .32cqw .35cqw #092e00}
 /* iPad, teléfonos con la barra del navegador (pantalla más ancha que la portada del teléfono) y PC: la portada ancha
-   (portada_ipad.jpg, 1500×2000) a todo el alto; en el teléfono se corta un poco a los lados, en la PC quedan bordes borrosos */
-@media (min-width:700px),(min-aspect-ratio:13/25){#carga .arteP{--w:75dvh;aspect-ratio:1500/2000;top:0}#carga .portada::before{background-image:var(--ui-portada_ipad)}#carga .barraC{left:26.87%;top:90.5%;width:46.47%;height:2.7%}#carga .barraC b{font-size:2.6cqw;-webkit-text-stroke:.3cqw #21420f}}
+   (portada_fondo_ipad, 1200×1600) a todo el alto; en el teléfono se corta un poco a los lados, en la PC quedan bordes borrosos */
+@media (min-width:700px),(min-aspect-ratio:13/25){#carga .arteP{--w:75dvh;aspect-ratio:1500/2000;top:0}#carga{--po:var(--ui-portada_fondo_ipad)}#carga .arteP{--xl:21cqw;--yl:1.5cqw;--wl:58cqw;--xm:12cqw;--ym:36cqw;--wm:44cqw;--xc:49cqw;--yc:49cqw;--wc:38cqw;--xn:14cqw;--yn:88cqw;--wn:20cqw;--xf:46cqw;--yf:97cqw;--wf:21cqw;--mesa:71.4%;--bc:9.5%;--tc:3.7cqw}
+.poFlor{clip-path:polygon(0 0,42% 0,44% 9%,36% 14.5%,22% 17%,12% 23%,9% 40%,14% 52%,14% 58%,0 60%)}.poToldo{clip-path:polygon(64% 0,100% 0,100% 17.7%,38% 17.7%,38% 12%)}#carga .poCarga{-webkit-text-stroke-width:.8cqw}.poMar i{width:2.6cqw;height:.6cqw}.poPetalos i{width:1.7cqw;height:1.3cqw}#carga .barraC{left:26.87%;top:90.5%;width:46.47%;height:2.7%}#carga .barraC b{font-size:2.6cqw;-webkit-text-stroke:.3cqw #21420f}}
 #panel .verCamino{border:0;background:none;padding:0;color:#2a8ee0;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 #panel .globoR .verCamino{flex:1 0 100%;margin-top:4px;font-size:13px}

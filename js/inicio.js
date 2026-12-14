@@ -25,7 +25,7 @@ const FALTAN = new Set();
 const LUEGO = [];
 function esLuego(u) {
   const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
-  return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_ipad') ? 'portada' : 'portada_ipad')
+  return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_fondo_ipad') ? 'portada_fondo' : 'portada_fondo_ipad')
     || !S.mascota && /^(perro|nani|croquetas)_/.test(id) || /^nani_(sentada|triste|dormida)_(?!barro)/.test(id) && !ropaNani().some(r => id.endsWith('_' + r)) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
     || /^hi_/.test(id) && !(S.tuto >= 0 && /^hi_(guagua|casita|llave|postal|llegada)(_gente)?$/.test(id))   // la historia: solo el principio, si la partida es nueva
     || /^(rincon|mo|detalle|amigo|carta|camina|hora|cava|fe|arma|arreglo|es)_/.test(id)   // la gente de la bahía, las cartas y las ventanas como lugares (es_*): llegan con el juego ya abierto
@@ -176,7 +176,7 @@ function recargarFresco() {
   Promise.race([Promise.all(archivos.map(u => fetch(u, { cache: 'reload' }).catch(() => {}))), tope]).then(() => { sigueCarga(); location.reload(); });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { revisarVersion(); ponerTema(temaDeHoy()); paqDesde = Date.now(); } });
-// ---------- Pantalla de inicio: la dedicatoria, la portada (dibujo de la usuaria) con la barra de carga y luego se abre en la cafetería (como el original) ----------
+// ---------- Pantalla de inicio: la dedicatoria, la portada viva (v3.89, css/inicio.css) con la barra de carga y luego se abre en la cafetería (como el original) ----------
 (async () => {
   const c = $('carga'), barra = c.querySelector('.barraC i'), txt = c.querySelector('.barraC b'),
     lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -192,7 +192,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   cargarTodo(f => { real = f * .96; }).then(() => alDia).then(() => cambiaVersion || recargando ? new Promise(() => {}) : pintadoListo()).catch(() => {}).then(() => { real = 1; });
   const ded = c.querySelector('.estudio');
   if (ded) {
-    await Promise.all([espera(lento ? 300 : 1700), Promise.race([c.querySelector('.arteP img').decode().catch(() => {}), espera(6000)])]);  // la dedicatoria a Majo, hasta que la portada esté lista
+    await Promise.all([espera(lento ? 300 : 1700), Promise.race([Promise.all([...c.querySelectorAll('.arteP img')].map(i => i.decode().catch(() => {}))), espera(6000)])]);  // la dedicatoria a Majo, hasta que la portada esté lista
     ded.classList.add('fuera');
   }
   await new Promise(fin => (function paso() {

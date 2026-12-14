@@ -72,7 +72,11 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <div id="carga">
   <div class="estudio"><div class="marca">☕</div><b>Hecho con cariño</b><small>para Majo</small></div>
   <div class="portada"><div class="verC"></div>
-    <div class="arteP"><picture><source media="(min-width: 700px), (min-aspect-ratio: 13/25)" srcset="imagenes/portada_ipad.webp"><img src="imagenes/portada.webp" alt="La Cafetería"></picture><div class="barraC"><i></i><b>0%</b></div></div>
+    <div class="arteP"><picture><source media="(min-width: 700px), (min-aspect-ratio: 13/25)" srcset="imagenes/portada_fondo_ipad.webp"><img src="imagenes/portada_fondo.webp" alt="La Cafetería"></picture>
+      <i class="poCopia poFlor"></i><i class="poCopia poToldo"></i><div class="poMar"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="poPetalos"><i></i><i></i><i></i><i></i></div><div class="poG poMajo"><img src="imagenes/portada_majo_1.webp" alt=""><img class="ojos" src="imagenes/portada_majo_2.webp" alt=""><div class="poTaza"><i></i><i></i><i></i><img src="imagenes/portada_cosa_3.webp" alt=""></div></div><i class="poCopia poMesa"></i><i class="poSom c"></i><i class="poSom n"></i><i class="poSom f"></i>
+      <div class="poG poChris"><img src="imagenes/portada_christian_1.webp" alt=""><img class="ojos" src="imagenes/portada_christian_2.webp" alt=""></div><div class="poG poFlan"><img src="imagenes/portada_cosa_4.webp" alt=""></div><div class="poG poNani"><img src="imagenes/portada_cosa_1.webp" alt=""><img class="ojos" src="imagenes/portada_cosa_2.webp" alt=""></div>
+      <div class="poG poLetrero"><img src="imagenes/portada_letrero.webp" alt=""></div><b class="poCarga">Cargando…</b><div class="barraC"><i></i><b>0%</b></div></div>
   </div>
 </div>
 <script>try { if (window.sigueEn = +sessionStorage.getItem('cafeteria_sigue')) { sessionStorage.removeItem('cafeteria_sigue'); document.querySelector('#carga .estudio').remove(); document.querySelector('#carga .barraC i').style.width = sigueEn + '%'; } } catch (e) {}</script>

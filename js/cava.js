@@ -26,13 +26,13 @@ let cvPasa = false, cvCavando = new Set(), cvVuelve = 0;   // pasando a otra pla
 
 function abrirCava(M) {
   const ev = M.ev; cvPasa = false; cvCavando = new Set();
-  $('panel').innerHTML = `<div class="caja grandeV eventoV cavaV"><button class="cerrar" title="Cerrar">✕</button><h2>${ev.nombre}</h2>
+  $('panel').innerHTML = `<div class="caja grandeV eventoV cavaV kitV kit_${ev.id}"><button class="cerrar" title="Cerrar">✕</button>${kitE(ev)}
     <div class="evEsc" style="${fondoEv(ev)}"><i class="cvReluz"></i><i class="cvReluz"></i><i class="cvReluz"></i><i class="cvEspuma"></i><span class="cvPalma">${pic('cava_palma', '🌴')}</span>
-      <span class="evReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span><div class="cvLista"></div>
+      ${relojKit(ev, M.fin - Date.now())}<div class="cvLista"></div>
       <div class="cvSitio"><div class="cvHoyos"></div><div class="cvTes"></div><div class="cvArena"></div><div class="cvNani${naniCava() ? '' : ' pala'}"><i class="a"></i><i class="b"></i><i class="c"></i></div></div>
       <div class="cvPie"><span class="cvBolsa">${pic('cava_bolsa', '👝')}</span><span class="cvPalas">${pic('cava_pala', '⛏️')}<b></b></span><p></p></div></div>
     <div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div><div class="evPie"></div></div>`;
-  $('panel').classList.add('ver'); pintarCava(M); revisaPlaya();
+  $('panel').classList.add('ver'); encajaCartel($('panel')); pintarCava(M); revisaPlaya();
 }
 // Reparte la escena: cuánto mar se ve arriba, cuánto mide cada casilla y dónde espera Nani
 function ajustarCava(v, q) {

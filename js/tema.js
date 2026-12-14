@@ -25,9 +25,9 @@ function ponerTema(id) {
   if (TEMA_PIEZAS.patron) for (const k of ['--g-caja', '--g-patron']) raiz.setProperty(k, `url("${new URL(archivoDe('patron'), location.href).href}") 0 0/128px`);
   const t = TEMAS.find(x => x.id === id);
   if (t) for (const [k, v] of Object.entries(t.colores || {})) raiz.setProperty(k, v);
-  // v3.56: la portada es un <img> de index.html (se cambia mientras se ve la dedicatoria)
+  // v3.56: la portada son <img> de index.html (se cambian mientras se ve la dedicatoria; desde v3.89 va por capas: portada_fondo, portada_letrero…)
   const P = document.querySelector('#carga .arteP picture');
-  if (P) { P.querySelector('source').srcset = archivoDe('portada_ipad'); P.querySelector('img').src = archivoDe('portada'); }
+  if (P) { P.querySelector('source').srcset = archivoDe('portada_fondo_ipad'); document.querySelectorAll('#carga .arteP img').forEach(i => { const u = archivoDe(i.dataset.p = i.dataset.p || i.src.split('/').pop().replace(/\.\w+$/, '')); if (!i.src.endsWith(u)) i.src = u; }); }
 }
 // v3.48 (capturas del original que mandó el dueño): cada ventana de evento puede tener su propio cartel de título (cartel_<v>)
 // y su dibujo grande arriba (arte_<v>), y un tema puede cambiarlos como cualquier dibujo. Sin el dibujo: la cinta de siempre y nada

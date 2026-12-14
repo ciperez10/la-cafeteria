@@ -2659,8 +2659,8 @@ def p_album(b, url):
     r = pg.evaluate("""() => { guardar = () => {}; const r = {};
       r.cartas = ALBUM.temporadas.every(T => T.temas.length === 6 && T.temas.every(x => x.cartas.length === 6 && x.est.length === 6) && todasCartas(T).every(k => DIBUJOS['carta_' + k.id]) && MUEBLES[T.premio.mueble].gana.includes(T.nombre));
       const d = (a, m, x) => { const t = temporadaDe(new Date(a, m - 1, x, 12)); return [t.clave, t.hay]; };
-      r.dias = [d(2026, 12, 17), d(2026, 12, 18), d(2027, 1, 6), d(2027, 1, 7), d(2027, 2, 8), d(2027, 2, 27), d(2027, 2, 28)]; return r; }""")
-    assert r == {'cartas': True, 'dias': [['nav2026', False], ['nav2026', True], ['nav2026', True], ['car2027', False], ['car2027', True], ['car2027', True], ['nav2027', False]]}, r
+      r.dias = [d(2026, 12, 17), d(2026, 12, 18), d(2027, 1, 6), d(2027, 1, 7), d(2027, 2, 8), d(2027, 2, 27), d(2027, 2, 28), d(2027, 4, 5), d(2027, 7, 10), d(2027, 10, 24), d(2027, 10, 25)]; return r; }""")
+    assert r == {'cartas': True, 'dias': [['nav2026', False], ['nav2026', True], ['nav2026', True], ['car2027', False], ['car2027', True], ['car2027', True], ['flo2027', False], ['flo2027', True], ['ver2027', True], ['cos2027', True], ['nav2027', False]]}, r
     # El álbum de antes: cada cromo paga sus monedas y un grupo lleno sin cobrar, su premio (el cobrado no). Los sobres se quedan
     r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 17; g.nivel = 10; const ids = k => Object.fromEntries(Object.keys(ALBUM.viejo[k][2]).map(x => [x, 2]));
       const con = (c, hechos) => { g.album = { c, sobres: 4, hechos, fam: 12 }; const h = leerPartida(JSON.stringify(g)); return [h.monedas - g.monedas, h.diamantes - g.diamantes, h.energia - g.energia, h.album.sobres, Object.keys(h.album.c).length, !!h.album.pago, h.formato === FORMATO_PARTIDA]; };
@@ -2695,9 +2695,9 @@ def p_album(b, url):
     assert not pg.errores, pg.errores
     c.close()
     # La ventana cabe sin deslizar en todos: la colección, cada tema y la espera entre temporadas
-    CABE = "() => { const P = $('panel'), w = P.querySelector('.caja').getBoundingClientRect(); return [P.scrollHeight - P.clientHeight, [...P.querySelectorAll('.carta,.ctTema,.ctGran')].filter(x => { const r = x.getBoundingClientRect(); return r.left < w.left - 1 || r.right > w.right + 1; }).length]; }"
+    CABE = "() => { document.getAnimations().forEach(a => { if (a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); const P = $('panel'), w = P.querySelector('.caja').getBoundingClientRect(); return [P.scrollHeight - P.clientHeight, [...P.querySelectorAll('.carta,.ctTema,.ctGran')].filter(x => { const r = x.getBoundingClientRect(); return r.left < w.left - 1 || r.right > w.right + 1; }).length]; }"
     for nom, ap in (('tel', TELEFONO), ('se', {**TELEFONO, 'viewport': {'width': 375, 'height': 553}, 'screen': {'width': 375, 'height': 553}}), ('ipad', IPAD)):
-        for dia in ('2026-12-20', '2027-02-10', '2027-01-20'):
+        for dia in ('2026-12-20', '2027-02-10', '2027-01-20') + (('2027-04-10', '2027-07-10', '2027-10-10') if nom == 'se' else ()):
             c, pg = abrir(b, url + '?dia=' + dia, ap); pg.evaluate(CERRAR)
             pg.evaluate("() => { guardar = () => {}; S.nivel = 12; S.album = { ...albumNuevo(), sobres: 3 }; revisarCartas(); const l = todasCartas(temporadaDe().T); l.forEach((x, k) => { if (k < 9 || k % 4 === 1) S.album.c[x.id] = 1 + k % 3; }); abrirAlbum(null); }"); pg.wait_for_timeout(900)
             r = [pg.evaluate(CABE)]; pg.screenshot(path=str(CAPTURAS / f'album_{nom}_{dia[:7]}.png'))
@@ -2763,12 +2763,12 @@ def p_tema(b, url):
       return [en, [archivoDe('ventana_cinta'), st2.getPropertyValue('--ui-ventana_cinta').includes('ventana_cinta'), st2.getPropertyValue('--caja1').trim()]]; }""")
     assert r[0] == ['prueba', 'imagenes/temas/../boton_verde.webp', True, '#ff00ff', 'imagenes/ventana_marco.webp'], r
     assert r[1] == ['imagenes/ventana_cinta.webp', True, '#37c3b4'], r
-    # v3.48: con cartel_<v> y arte_<v> la ventana lleva su cartel y su dibujo grande, y sigue cabiendo sin deslizar; sin ellos, como siempre
-    r = pg.evaluate("""async () => { guardar = () => {}; S.nivel = 10; const suyo = DIBUJOS.cartel_tienda; DIBUJOS.cartel_tienda = 'ventana_estrella.webp'; DIBUJOS.arte_tienda = 'fondo_marina.webp';
-      abrirTienda(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+    # v3.48: con cartel_<v> y arte_<v> la ventana lleva su cartel y su dibujo grande, y sigue cabiendo sin deslizar; sin ellos, como siempre (v3.89: la mayoría ya son lugares; se mira en una de las que quedan)
+    r = pg.evaluate("""async () => { guardar = () => {}; S.nivel = 10; S.concurso = { fin: 1 }; const suyo = [DIBUJOS.cartel_concurso, DIBUJOS.arte_concurso]; DIBUJOS.cartel_concurso = 'ventana_estrella.webp'; DIBUJOS.arte_concurso = 'fondo_marina.webp';
+      resultadoConcurso(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
       const p = $('panel'), h = p.querySelector('h2'), a = p.querySelector('.arteV');
       const con = [h.className, getComputedStyle(h).backgroundImage.includes('ventana_estrella'), !!a && a.querySelector('img').src.includes('fondo_marina'), p.scrollHeight - p.clientHeight <= 2];
-      delete DIBUJOS.cartel_tienda; delete DIBUJOS.arte_tienda; abrirTienda(); const sin = [p.querySelector('h2').className, !!p.querySelector('.arteV')]; DIBUJOS.cartel_tienda = suyo;
+      delete DIBUJOS.cartel_concurso; delete DIBUJOS.arte_concurso; resultadoConcurso(); const sin = [p.querySelector('h2').className, !!p.querySelector('.arteV')]; [DIBUJOS.cartel_concurso, DIBUJOS.arte_concurso] = suyo;
       return [con, sin]; }""")
     assert r == [['cartelV', True, True, True], ['', False]], r
     assert not pg.errores, pg.errores
@@ -2783,7 +2783,7 @@ def p_kit(b, url):
         c, pg = abrir(b, url, vista)
         pg.evaluate(CERRAR); pg.evaluate('() => { guardar = () => {}; S.nivel = 10; ponerTema(""); }')
         r = pg.evaluate("""async () => { const p = $('panel'), espera = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
-          const mira = async () => { $('panel').classList.remove('ver'); abrirSemana(); await espera(); const lista = getComputedStyle(p.querySelector('.smFondo')).backgroundImage.includes('ventana_estrella'); abrirTienda(); await espera(); const k = p.querySelector('.caja'), f = q => getComputedStyle(k, q).backgroundImage;
+          const mira = async () => { $('panel').classList.remove('ver'); abrirSemana(); await espera(); const lista = getComputedStyle(p.querySelector('.smFondo')).backgroundImage.includes('ventana_estrella'); S.concurso = { fin: 1 }; resultadoConcurso(); await espera(); const k = p.querySelector('.caja'), f = q => getComputedStyle(k, q).backgroundImage;
             return { alto: p.scrollHeight - p.clientHeight, cinta: !!p.querySelector('h2.cintaV'), copete: f('::before') !== 'none', base: f('::after') !== 'none', lista, h: k.offsetHeight }; };
           const antes = await mira();
           TEMAS.unshift({ id: 'pruebaKit', desde: '2000-01-01', hasta: '2999-01-01' }); const vacio = temaDeHoy() !== 'pruebaKit';
@@ -2793,9 +2793,9 @@ def p_kit(b, url):
         assert all(r['con'][k] for k in ('cinta', 'copete', 'base', 'lista')) and r['con']['alto'] <= 2 and r['con']['h'] <= r['antes']['h'] + 4, r
         assert r['luego'] == r['antes'] and not any(r['antes'][k] for k in ('cinta', 'copete', 'base', 'lista')), r
         # La portada del evento también cambia la de la pantalla de carga
-        r = pg.evaluate("""() => { const d = document.createElement('div'); d.id = 'carga'; d.innerHTML = '<div class="arteP"><picture><source media="(min-width:9999px)"><img></picture></div>'; document.body.append(d);
-          DIBUJOS_TEMA.pruebaKit.portada = '../ventana_estrella.webp'; const i = d.querySelector('img'); ponerTema('pruebaKit'); const con = i.src; ponerTema(''); const sin = i.src; d.remove(); return [con, sin]; }""")
-        assert 'ventana_estrella' in r[0] and r[1].endswith('imagenes/portada.webp'), r
+        r = pg.evaluate("""() => { const d = document.createElement('div'); d.id = 'carga'; d.innerHTML = '<div class="arteP"><picture><source media="(min-width:9999px)"><img src="imagenes/portada_fondo.webp"></picture></div>'; document.body.append(d);
+          DIBUJOS_TEMA.pruebaKit.portada_fondo = '../ventana_estrella.webp'; const i = d.querySelector('img'); ponerTema('pruebaKit'); const con = i.src; ponerTema(''); const sin = i.src; d.remove(); return [con, sin]; }""")
+        assert 'ventana_estrella' in r[0] and r[1].endswith('imagenes/portada_fondo.webp'), r
         assert not pg.errores, pg.errores
         c.close()
 
