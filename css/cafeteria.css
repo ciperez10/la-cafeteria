@@ -9,7 +9,7 @@
 #cafe{position:absolute;inset:0;z-index:1;display:none;overflow:hidden;background:#8bd553}
 #app.cafe #cafe{display:block}
 #app.cafe #escena{background:none;pointer-events:none}
-#app.cafe #escena::before,#app.cafe #escena::after{display:none}
+#app.cafe #escena::before,#app.cafe #escena::after,#app.cafe #marE{display:none}
 #app.cafe #clientes,#app.cafe #mostrador,#app.cafe #mesa,#app.cafe #zona,#app.cafe #abajo{visibility:hidden}
 #app.cafe #barra{pointer-events:auto}
 

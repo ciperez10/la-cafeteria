@@ -1,0 +1,43 @@
+/* La Cafetería · el mar de detrás del tablero, por capas (v3.92, js/mar.js): cielo, nubes, pueblo, yates, velero, yola y gaviota. Todo en % del dibujo (.marP). --tarde y --noche (0 a 1) los pone marHora(). Solo se mueven transform y opacity */
+#marE{--tarde:0;--noche:0;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+/* En el teléfono el dibujo va un poco más grande y corrido: así el pueblo y los barcos quedan debajo de la barra de arriba, donde se ven */
+.marP{position:absolute;top:22px;left:-3%;width:146%;aspect-ratio:3/2}
+html.tableta .marP{top:10px;left:0;width:100%}
+.marP i,.marP b{position:absolute;display:block}.marP img{display:block;width:100%;user-select:none}
+.marP .mF{position:absolute;left:0;top:0}
+.cieloM{left:0;right:0;top:0;height:27.6%}
+.cieloM,.tinteM,.lucesM,.solM,.lunaM{transition:opacity 2.5s linear}
+.tardeM{opacity:var(--tarde)}.nocheM{opacity:var(--noche)}
+.cieloM.tardeM{background:linear-gradient(#5c6fc4,#b983bf 34%,#ff9d7e 68%,#ffd08a)}
+.cieloM.nocheM{background:linear-gradient(#0b1440,#1a2a68 60%,#33508f)}
+.cieloM b{width:2px;height:2px;border-radius:50%;background:#fff;animation:titilaM 4s ease-in-out infinite var(--d)}.cieloM b.gr{width:3px;height:3px}
+.solM{left:40%;top:17%;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff6d8 0 42%,#ffe29a 50%,#ffc46a66 56%,transparent 71%);opacity:var(--tarde)}
+.lunaM{left:37%;top:13%;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 42%,#fffdf0 0 38%,#f2eac8 47%,#f2eac833 54%,transparent 71%);opacity:var(--noche)}
+/* Con la noche, el mar, el pueblo y los barcos se oscurecen juntos */
+.tinteM{left:0;right:0;top:0;bottom:0}
+.tinteM.tardeM{background:linear-gradient(#ff8a5c1f 26%,#ff9c6155 29%,#b45f8f3d);opacity:calc(var(--tarde)*.9)}
+.tinteM.nocheM{background:linear-gradient(#0a123a8c,#0a1a4ab3 27%,#081a44ad)}
+.lucesM{inset:0}
+.luzM{aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff0b8 0 9%,#ffc65ab8 24%,#ffb04a38 48%,transparent 70%);animation:titilaM 5s ease-in-out infinite}
+.luzM:nth-of-type(3n){animation-delay:-2s}.luzM:nth-of-type(3n+1){animation-delay:-3.6s}
+.reflejoM{height:8%;background:linear-gradient(#ffcf6e8c,transparent);border-radius:50%;animation:titilaM 3.4s ease-in-out infinite}
+.nubeM{animation:nubeM 150s linear infinite}.nubeM.n2{animation-duration:190s;animation-delay:-60s}.nubeM.n3{animation-duration:230s;animation-delay:-150s}
+.yateM{transform-origin:50% 88%;animation:meceM 4.6s ease-in-out infinite alternate}.yateM.y2{animation-duration:5.4s;animation-delay:-2s}
+.rumbo{left:0;top:0;width:100%;height:100%}
+.rumbo .bote{animation:meceM 3.6s ease-in-out infinite alternate;transform-origin:50% 92%}
+.veleroM{animation:veleroM 95s linear infinite -38s}.veleroM .bote{left:0;top:19.2%;width:6.4%}.veleroM .estelaM{left:-2.6%;top:30.2%;width:5%}
+.yolaM{animation:yolaM 46s linear infinite -14s}.yolaM .bote{left:0;top:26.6%;width:10.5%}.yolaM .estelaM{left:-5.4%;top:33.2%;width:9.4%}
+.estelaM{height:.9%;border-radius:50%;background:linear-gradient(90deg,transparent,#ffffffa6);animation:estelaM 1.5s ease-in-out infinite alternate;transform-origin:100% 50%}
+.brilloM{width:2.6%;height:.55%;border-radius:50%;background:radial-gradient(closest-side,#fff,transparent);animation:brilloM 5s ease-in-out infinite var(--d)}
+.gaviotaM{left:0;top:0;width:100%;height:100%;animation:gaviotaM 34s linear infinite -6s}.gaviotaM>i{width:4.6%;animation:planeaM 2.8s ease-in-out infinite}
+.deNoche .gaviotaM{visibility:hidden}
+@keyframes titilaM{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes nubeM{0%{transform:translateX(-500%);opacity:0}6%,94%{opacity:1}100%{transform:translateX(500%);opacity:0}}
+@keyframes meceM{from{transform:translateY(1.4%) rotate(-.9deg)}to{transform:translateY(-1.4%) rotate(.9deg)}}
+@keyframes veleroM{0%{transform:translateX(33%)}96%{transform:translateX(101%);opacity:1}100%{transform:translateX(104%);opacity:0}}
+@keyframes yolaM{0%{transform:translateX(-14%)}62%,100%{transform:translateX(108%)}}
+@keyframes estelaM{from{transform:scaleX(.7);opacity:.4}to{transform:scaleX(1);opacity:.85}}
+@keyframes brilloM{0%,70%,100%{opacity:0;transform:scaleX(.4)}85%{opacity:.8;transform:scaleX(1)}}
+@keyframes gaviotaM{0%{transform:translate(-6%,30%)}22%{transform:translate(38%,21%)}45%,100%{transform:translate(104%,16%)}}
+@keyframes planeaM{0%,46%,100%{transform:none}10%,28%{transform:scaleY(.55) translateY(14%)}19%,37%{transform:scaleY(1.12) translateY(-8%)}}
+@media (prefers-reduced-motion:reduce){#marE :is(i,b){animation:none!important}#marE :is(.gaviotaM,.veleroM,.yolaM,.brilloM){display:none}}

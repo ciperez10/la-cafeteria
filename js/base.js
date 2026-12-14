@@ -135,6 +135,10 @@ const SON = {
   golpe: () => { ruido({ d: .16, vol: .09, f: 900, q: .7 }); nota(150, { f2: 80, d: .18, tipo: 'triangle', vol: .12, ret: .1 }); },
   recuerdo: () => [523, 659, 784, 988].forEach((f, k) => campana(f, k * .16, .05)),
   piedra: () => { nota(150 + Math.random() * 40, { f2: 70, d: .1, tipo: 'triangle', vol: .16 }); nota(520, { f2: 240, d: .04, tipo: 'square', vol: .02 }); },
+  // v3.92: la campanita de la puerta, un mueble que se asienta (n: lo grande que es) y una baldosa
+  puerta: () => { campana(1568, 0, .025); campana(1175, .13, .02); },
+  asienta: (n = 1) => { nota(150 - n * 18, { f2: 62, d: .16, tipo: 'triangle', vol: .17 }); ruido({ d: .12, vol: .06, f: 700, q: .6 }); },
+  baldosa: () => nota(420 + Math.random() * 180, { f2: 260, d: .05, tipo: 'triangle', vol: .045 }),
   boing: () => { nota(180, { f2: 540, d: .16, tipo: 'triangle', vol: .1 }); nota(540, { f2: 360, d: .1, tipo: 'triangle', vol: .05, ret: .15 }); },
 };
 // El iPhone solo deja sonar después de que ella toca la pantalla

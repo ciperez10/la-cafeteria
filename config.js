@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '3.91 · 13 dic 2026';
+const VERSION = '3.92 · 14 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -468,10 +468,10 @@ const LOGRO_DIAMANTES = [1, 1, 2, 2, 3, 4, 5, 6];   // por el 1.º, 2.º, 3.º�
 // Le caben base + porAsiento por cada asiento 🪑 (más asientos, más monedas). Se cobran tocando la burbuja que sale sobre Majo
 const CAJA_CAFE = { base: 10, porAsiento: 2, horas: 6 };   // v3.81: antes 3
 // ---------- La cafetería viva (v3.68, js/vivo.js; pedido del dueño: «que sea más divertido la tienda, no solo atiende cliente») ----------
-// Baño: un cuarto cerrado de hasta `max` casillas con inodoro, lavamanos y una puerta. Los clientes lo usan (uno cada `cada` segundos, se demora `dura`)
+// Baño: un cuarto cerrado de hasta `max` casillas con inodoro, lavamanos y una puerta. Los clientes lo usan (uno cada `cada` segundos, se demora `dura`; v3.92: contando lo que camina)
 // y cada `horas` se ensucia: se limpia frotando con el dedo y da `premio` y `resenas`. Sucio no quita nada, solo deja de dar.
 // ayuda: alguien lo limpia por ti esos días (el premio se cobra igual, con un toque)
-const BANO = { max: 12, horas: 6, premio: { monedas: 10 }, resenas: 1, cada: 70, dura: 16, ayuda: { dias: 3, diamantes: 5 } };
+const BANO = { max: 12, horas: 6, premio: { monedas: 10 }, resenas: 1, cada: 80, dura: 24, ayuda: { dias: 3, diamantes: 5 } };
 // Imprevistos: cosas chiquitas que pasan en la cafetería, una a la vez, cada `horas` (al azar entre las dos) desde que se atendió la anterior.
 // No gastan energía ni se vencen. Salen desde el nivel `desde` y con `asientos` puestos
 const SUCESOS = { desde: 4, asientos: 2, horas: [2, 4], tipos: {
@@ -1108,14 +1108,22 @@ const CONSEJOS = [
 //   clima   cada: cada cuántas horas puede llover; suerte: qué tan seguido; llueve, seca y arco: minutos de llovizna, charcos y arcoíris
 const AFUERA = {
   desde: 2,
-  gente: { max: 3, cada: [5, 12], paso: 1.15, zancada: .31, lejos: 11, saludos: ['¡Hola!', '¡Buenas!', '¡Hola, {majo}!', '¡Qué bonito!', '¡Huele a café!', '¡Ahorita paso!'] },
+  // entra: lo rápido que caminan los clientes (m/s) · llega: a cuántos metros del caminito aparecen
+  gente: { max: 2, cada: [7, 16], paso: 1.15, entra: 1.75, llega: 6.5, zancada: .31, lejos: 11, despide: ['¡Estaba riquísimo!', '¡Gracias!', '¡Hasta mañana!', '¡Nos vemos!', '¡Vuelvo pronto!'], saludos: ['¡Hola!', '¡Buenas!', '¡Hola, {majo}!', '¡Qué bonito!', '¡Huele a café!', '¡Ahorita paso!'] },
   horas: [
     { id: 'coco', de: 6, a: 12.5, quien: 'heriberto', lado: [-1.25, .25], dice: ['¡Coco frío!', '¡Bien frío!', '¿Uno con pitillo?', '¡Agua de coco!'] },
     { id: 'juegos', de: 12.5, a: 18.5 },   // el castillo de arena, sin nadie (el dueño: «borra el niño»)
     { id: 'guitarra', de: 18.5, a: 24, quien: 'odilio', lado: [-.95, 1], dice: ['¿Cuál te toco?', '¡Esta es para ti!', '¡Canta conmigo!', 'Una más y ya'] },
   ],
   clima: { cada: 2, suerte: .5, llueve: 8, seca: 15, arco: 7 },
+  // v3.92, la calle (js/brisa.js): cada cuántos segundos sale algo, dónde aparece y se pierde (u) y lo rápido que va cada uno (m/s)
+  calle: { cada: [6, 15], de: -24, a: 56, tipos: { bici: { vel: 2.6 }, motor: { vel: 5 }, guagua: { vel: 4.2 } }, busca: '¡Vengo por un pedido!', gracias: '¡Va calientico!' },
 };
+// v3.92: lo que dicen los clientes cuando falta algo (js/pasos.js): es una pista, no quita nada. desde y bano: niveles · asientos: cuántos tiene que haber para pedir baño ·
+// cada, dura: segundos · descansa: minutos que callan al tocar el globito
+const QUEJAS = { desde: 3, bano: 8, asientos: 4, cada: 24, dura: 5, descansa: 10,
+  sinBano: ['¿Y el baño?', '¿Dónde está el baño?', 'Hace falta un bañito'], sucio: ['El baño está sucio', '¿Le dan una limpiadita al baño?'], sinLuz: ['Está oscuro aquí', 'No veo mi café', '¿Prenden una luz?'],
+  yaBano: ['¡Ahora sí hay baño!'], yaLuz: ['¡Ahora sí se ve!'] };
 // ---------- El nombre de la cafetería (v3.80, js/historia.js) ----------
 // largo: cuántas letras caben · ideas: las que salen para tocar, además de «Café» y el nombre de Majo
 const CAFE = { largo: 22, ideas: ['Dulce Marea', 'Sol y Café', 'Brisa y Canela'],
