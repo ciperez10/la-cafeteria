@@ -54,7 +54,7 @@
 @keyframes llegaCli{from{transform:translateY(45%);opacity:0}}
 .cliente.llega .obj{animation:pop .35s ease-out both;animation-delay:calc(var(--t) + .35s)}
 /* El globo va abajo a la izquierda, a la altura de los hombros: arriba lo tapaban la carita y el turbo */
-.cliente .dice{position:absolute;left:0;bottom:50px;z-index:4;background:#fff;color:#123f4a;border:2px solid #0e58662e;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:700;max-width:60%;width:max-content;white-space:normal;text-align:center;line-height:1.1;box-shadow:0 3px 0 #0003,0 3px 8px #0003;transform-origin:20% 0;pointer-events:none;animation:dice 2.6s ease-out both;animation-delay:var(--t)}
+.cliente .dice{position:absolute;left:0;bottom:50px;z-index:4;background:#fff;color:#123f4a;border:2px solid #0e58662e;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:700;max-width:60%;width:max-content;white-space:normal;text-align:center;line-height:var(--ren);box-shadow:0 3px 0 #0003,0 3px 8px #0003;transform-origin:20% 0;pointer-events:none;animation:dice 2.6s ease-out both;animation-delay:var(--t)}
 .cliente .dice::after{content:"";position:absolute;left:14px;top:-7px;border:6px solid transparent;border-bottom-color:#fff;border-top:0}
 html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 .cliente .dice.larga{max-width:100%;z-index:5}   /* v3.41: lo que comentan de los muebles nuevos, más largo: más ancho y menos alto */
@@ -69,7 +69,7 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 @keyframes cajaSalta{0%,55%,100%{transform:translateY(0)}65%{transform:translateY(-8px) scale(1.04,.97)}75%{transform:translateY(0) scale(.96,1.04)}85%{transform:translateY(-3px)}}
 @keyframes cajaCobra{0%{transform:scale(1)}40%{transform:scale(1.25,.82)}100%{transform:scale(1)}}
 /* Logro cumplido (v2.78): letrerito que baja desde arriba, se queda y vuelve a subir */
-.logro{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:900;display:flex;align-items:center;gap:8px;width:max-content;max-width:92%;box-sizing:border-box;padding:7px 12px 7px 7px;border-radius:999px;background:linear-gradient(#fffaf0,#ffefcf);border:3px solid #f2b632;box-shadow:0 4px 0 #c98a1b,0 8px 18px #0004;color:var(--tinta);font-weight:700;font-size:15px;line-height:1.15;pointer-events:none;animation:logroBaja 3.3s cubic-bezier(.3,1.3,.5,1) both}
+.logro{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:900;display:flex;align-items:center;gap:8px;width:max-content;max-width:92%;box-sizing:border-box;padding:7px 12px 7px 7px;border-radius:999px;background:linear-gradient(#fffaf0,#ffefcf);border:3px solid #f2b632;box-shadow:0 4px 0 #c98a1b,0 8px 18px #0004;color:var(--tinta);font-weight:700;font-size:15px;line-height:var(--ren);pointer-events:none;animation:logroBaja 3.3s cubic-bezier(.3,1.3,.5,1) both}
 :is(#panel,#premio,#cuento).ver~.logro{z-index:37}   /* v3.87: lo que se abra encima lo deja detrás: no le tapa el título ni la ✕ */
 .logro .copa{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:radial-gradient(#fff6c9,#ffc93c);font-size:24px;box-shadow:inset 0 -2px 0 #0002}
 .logro .copa .pic{width:30px;height:30px}  /* v3.14: la copa 3D */
@@ -97,6 +97,10 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
    apaga en las orillas (v3.66): solo transform y opacity. Antes movía el fondo (background-position) y el teléfono repintaba en cada cuadro:
    ese solo movimiento era casi todo el trabajo del tablero quieto. No animes fondos, sombras ni filtros de algo que nunca para */
 @keyframes pasaBrillo{0%,50%{transform:translateX(0);opacity:0}62%,76%{opacity:1}88%,100%{transform:translateX(var(--pb,210%));opacity:0}}
+/* El botón principal de cada ventana (v3.89): un brillo lo cruza cada tanto. contain lo hace su marco sin tocar cómo está puesto cada uno */
+@media (prefers-reduced-motion:no-preference){
+  :is(#panel :is(.hacer,.pqComprar,.guardar,.elQuiero,.mrBoton,.ctAbrir),#panel .e-resenas .cobrar,#premio .recoger,#cuento .cuBoton){contain:layout}
+  :is(#panel :is(.hacer,.pqComprar,.guardar,.elQuiero,.mrBoton,.ctAbrir),#panel .e-resenas .cobrar,#premio .recoger,#cuento .cuBoton)::after{content:'';position:absolute;inset:12% auto 18% 7%;width:12%;--pb:600%;opacity:0;pointer-events:none;background:linear-gradient(105deg,transparent 18%,#ffffff80 50%,transparent 82%);animation:pasaBrillo 4.4s ease-in-out infinite}}
 .tarjeta::before{content:"";position:absolute;inset:5% auto 7% 6%;width:28%;pointer-events:none;
   background:linear-gradient(105deg,transparent 18%,#ffffff8c 50%,transparent 82%);animation:pasaBrillo 5.5s ease-in-out infinite;animation-delay:var(--tb,0s)}
 #tarjMini::before{--tb:-1.8s}#tarjPase::before{--tb:-3.6s}#paqueteBtn::before{--tb:-.7s}

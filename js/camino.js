@@ -20,7 +20,7 @@ function avisosDeNivel(nv) {
   if (nv === EVENTO.desde) t.push({ etq: 'Novedad', tit: 'Eventos', txt: 'Llegan visitas con premios y un recuerdo para tu cafetería.', ico: pic('ev_guagua', '🚌'), linea: 'Eventos: cada semana llegan visitas con premios 🎈' });
   if (nv === PRISA_DESDE) t.push({ etq: 'Novedad', tit: 'Clientes con prisa', txt: 'Pagan más, pero si tardas se van.', ico: icono('prisa'), linea: `Clientes con prisa ${iconoT('prisa')}: pagan más, pero si tardas se van` });
   if (MUEBLES_NIVEL[nv]) { const n = MUEBLES_NIVEL[nv].map(id => MUEBLES[id].nombre), que = n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1];   // v3.42
-    t.push({ etq: 'Muebles nuevos', tit: '¡Muebles nuevos!', txt: `Ya puedes comprar ${que}.`, ico: icono('sofa'), linea: `¡Muebles nuevos! ${que}` }); }
+    t.push({ etq: 'Muebles nuevos', arriba: 'Ya los puedes comprar', tit: '¡Muebles nuevos!', txt: `${que}.`, ico: icono('sofa'), linea: `¡Muebles nuevos! ${que}` }); }
   if (nv === TURBO4_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo x4', txt: 'Los generadores sacan cosas 2 niveles más alto.', ico: pic('icono_energia', '⚡'), linea: 'Turbo x4 para los generadores ⚡⚡' });
   return t;
 }

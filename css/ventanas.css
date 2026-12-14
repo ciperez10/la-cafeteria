@@ -48,14 +48,14 @@
 /* v3.43: ventanas como las maquetas del dueño (M05, M06, M08, M09, M10, M13): letras, botones y dibujos más grandes.
    La clase .grandeV va en su .caja; la cinta del título crece un poco (en el iPhone SE se queda como antes para que todo quepa) */
 @media (min-height:700px){#panel .grandeV h2{height:48px;line-height:46px;font-size:23px;min-width:200px;margin-bottom:18px;border-width:0 45px;border-image-width:0 45px;border-image-outset:0 0 12px}}
-#panel .grandeV .sub{font-size:16px;line-height:1.3}
-#panel .grandeV .nota{font-size:15px;font-weight:700;line-height:1.3}
+#panel .grandeV .sub{font-size:16px;line-height:var(--ren)}
+#panel .grandeV .nota{font-size:15px;font-weight:700;line-height:var(--ren)}
 
 /* v3.48 · cartel y dibujo propios de cada ventana de evento (tituloV/arteV en js/tema.js; cartel_<v> 900×260 con la tablita del
    título en el medio, arte_<v> 1200×500). El dibujo grande se achica solo si la ventana no cabe (encajarArte) */
 /* Va con más fuerza que los títulos propios de algunas ventanas (concurso, regalo de nivel, Tesoros): el cartel los reemplaza.
    La tablita del medio del dibujo es de color, con el título en blanco encima */
-#panel .caja>h2.cartelV{display:grid;place-items:center;width:min(310px,88%);height:auto;min-width:0;aspect-ratio:900/260;margin:-66px auto 4px;padding:0;position:relative;border:0;border-image:none;border-radius:0;box-shadow:none;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#fff;line-height:1.05;font-size:17px;text-wrap:balance;text-shadow:0 2px 0 #0007,0 0 4px #0005;filter:drop-shadow(0 3px 2px #0003)}
+#panel .caja>h2.cartelV{display:grid;place-items:center;width:min(310px,88%);height:auto;min-width:0;aspect-ratio:900/260;margin:-66px auto 4px;padding:0;position:relative;border:0;border-image:none;border-radius:0;box-shadow:none;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#fff;line-height:var(--renT);font-size:17px;text-wrap:balance;text-shadow:0 2px 0 #0007,0 0 4px #0005;filter:drop-shadow(0 3px 2px #0003)}
 #panel .caja>h2.cintaV{aspect-ratio:900/206}
 /* v3.56 · adornos del marco que trae el kit de un evento (copete arriba, base abajo y, al subir de nivel, las esquinas). Van encima del
    marco y detrás de todo lo demás; sin evento valen none (css/tema.css) y no se ve nada */

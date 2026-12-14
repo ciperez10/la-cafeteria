@@ -1341,6 +1341,8 @@ def p_historia(b, url):
             if pg.evaluate("() => !cuento || cuento.acabo"): break
             pg.click('#cuento .cuLista', position={'x': 40, 'y': 150}); pg.wait_for_timeout(430)
         pg.wait_for_selector('#cuento .cuFin', timeout=4000); pg.wait_for_timeout(600)
+        fuera = pg.evaluate("() => [...document.querySelectorAll('#cuento .cuGlobo')].filter(g => { const s = g.lastElementChild.getBoundingClientRect(), r = g.getBoundingClientRect(); return s.right > r.right + 1 || s.bottom > r.bottom + 1; }).map(g => g.textContent)")
+        assert not fuera, f'el texto se sale del globito: {fuera}'   # v3.89
     # Los datos: cada renglón se entiende, los dibujos están, las misiones se pueden hacer y cada quien es alguien del elenco
     c, pg = abrir(b, url)
     r = pg.evaluate("""() => { const mal = []; HISTORIA.activa = true; S.historia = { m: 0, n: 0 };
@@ -2389,6 +2391,18 @@ def p_nombres(b, url):
         for n in re.findall(r'@keyframes\s+([\w-]+)', f.read_text(encoding='utf-8')): vistos.setdefault('@keyframes ' + n, []).append(f.name)
     repetidos = {n: v for n, v in vistos.items() if len(v) > 1}
     assert not repetidos, ('nombres repetidos', repetidos)
+    # v3.89: una clase suelta con tamaño o sitio, usada también por otro css, le cambia la forma a la ventana ajena: los globos de la fiesta dejaron en
+    # 58 px los globitos de la historia, con el texto por fuera. Estas se comparten a propósito (y las ev…, de los eventos); una nueva lleva otro nombre
+    A_PROPOSITO = set('arPie bsBolso capasR carta celda cvPie esG esReloj gotaB mFantasma mc pic pill pz redondo sueltaV vuela'.split()); sueltas, usan = {}, {}
+    for f in sorted((CARPETA / 'css').glob('*.css')):
+        if f.name in ('vida.css', 'pantallas.css'): continue
+        for sel, cuerpo in re.findall(r'([^{}]+)\{([^{}]*)\}', re.sub(r'/\*.*?\*/', '', f.read_text(encoding='utf-8'), flags=re.S)):
+            for s in sel.split(','):
+                for x in re.findall(r'\.([A-Za-z][\w-]*)', s): usan.setdefault(x, set()).add(f.name)
+                m = re.fullmatch(r'\s*\.([A-Za-z][\w-]*)\s*', s)
+                if m and re.search(r'(^|;)\s*(width|height|position):', cuerpo): sueltas.setdefault(m[1], set()).add(f.name)
+    choca = {x: sorted(usan[x]) for x in sueltas if len(usan[x]) > 1 and x not in A_PROPOSITO and not x.startswith('ev')}
+    assert not choca, f'clases sueltas que pisan a otro css: {choca}'
 
 
 def p_noche(b, url):
@@ -2749,6 +2763,9 @@ def p_tema(b, url):
     # v3.76: en un style="…" la ruta se lee desde la página y no desde css/: en internet (que vive en /la-cafeteria/) el dibujo no se encuentra
     enjs = [p.name for p in (CARPETA / 'js').glob('*.js') if 'var(--ui-' in p.read_text(encoding='utf-8')]; assert not enjs, f'dibujos --ui- puestos desde js: {enjs}'
     assert usadas <= definidas, usadas - definidas
+    # v3.89 (el dueño: «no me gusta texto con tanto ancho entre las dos filas»): lo que separa los renglones sale de --renT, --ren y --renL, nunca de un número suelto
+    anchos = [(n, x) for n, t in css.items() for x in re.findall(r'line-height:(\d*\.?\d+)(?=[;}])', t) if 1.05 < float(x) < 4]
+    assert not anchos, f'renglones separados a mano (usa var(--ren)): {anchos}'
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR); pg.wait_for_timeout(300)
     # Los dibujos de los css se encuentran (la ruta de la variable se lee bien desde cualquier css)

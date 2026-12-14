@@ -4,7 +4,7 @@
 #panel .mini h2{margin:-4px auto 4px;height:auto;min-width:0;line-height:normal;border:3px solid #fff;border-image:none;border-radius:14px;padding:6px 20px;text-shadow:none;filter:none;background:linear-gradient(#5fd0ff,#2a8ee0);box-shadow:0 3px 0 #1b5a9e}
 #panel .mini .cerrar{right:8px;top:8px;width:32px;height:32px}
 #panel .mini .sub{margin-bottom:6px;color:#0e5866}
-#panel .mObj{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:5px 8px;text-align:left;font-size:13px;font-weight:600;color:#0e5866;line-height:1.25}
+#panel .mObj{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:5px 8px;text-align:left;font-size:13px;font-weight:600;color:#0e5866;line-height:var(--ren)}
 #panel .mObj>.pic{width:42px;height:42px;font-size:32px;flex:0 0 auto;filter:drop-shadow(0 0 6px #ffd84a)}
 #panel .mObj b{display:block;color:#e2457a;font-size:14px}
 #panel .mCadena{display:flex;align-items:center;justify-content:center;gap:2px;margin:6px 0}
@@ -24,7 +24,7 @@
 #panel .lItem{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:12px;padding:5px 3px;min-width:0}
 #panel .lItem>.pic{width:44px;height:44px;font-size:32px}
 #panel .lItem.no>.pic{filter:brightness(0) opacity(.2)}
-#panel .lItem small{font-size:10px;line-height:1.1;font-weight:700;color:#0e5866;min-height:22px;display:flex;align-items:center;text-align:center}
+#panel .lItem small{font-size:10px;line-height:var(--ren);font-weight:700;color:#0e5866;min-height:22px;display:flex;align-items:center;text-align:center}
 #panel .lItem .cobrar,#panel .lItem .lPremio{display:flex;align-items:center;gap:2px;font-family:inherit;font-weight:700;font-size:12px;border-radius:10px;padding:2px 6px}
 #panel .lItem .cobrar{border:2px solid #fff;background:var(--g-verde);color:#fff;cursor:pointer;box-shadow:0 2px 0 var(--verdeS)}
 #panel .lItem .lPremio{color:#7a8f95;opacity:.8}
@@ -49,12 +49,12 @@
 .mc.levantada .pic{opacity:.3}   /* v3.42: la casilla de lo que se arrastra (antes .lleva: la lista de Tareas le ponía margen y el tablero saltaba) */
 /* pop, aprieta y sacude: con mueveCasilla() (js/minijuego.js), solo el dibujo */
 .granoM{position:fixed;z-index:61;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff1c9,#e2b465);pointer-events:none}   /* granitos al tocar la arena */.mFantasma{position:fixed;z-index:61;pointer-events:none;transform:translate(-50%,-60%) scale(1.2);filter:drop-shadow(0 8px 6px #0006)}
-#panel .mAbajo{display:flex;align-items:center;gap:8px;margin-top:8px}
+#panel .mAbajo{display:flex;align-items:center;gap:8px;min-height:45px;margin-top:8px}
 #panel .mGotas{flex:0 0 auto;background:#fff;border:2px solid #9fd6e2;border-radius:14px;padding:3px 10px;font-weight:700;font-size:16px;color:#0e5866}
-#panel .mInfo{flex:1 1 auto;min-width:0;text-align:left;font-size:12px;font-weight:700;color:#0e5866;line-height:1.25}
+#panel .mInfo{flex:1 1 auto;min-width:0;text-align:left;font-size:12px;font-weight:700;color:#0e5866;line-height:var(--ren)}
 /* v3.27: el texto de abajo mide siempre 3 renglones, así la ventana no cambia de alto con cada toque (en el iPhone SE llegaba a 5 y la
    ventana ya no cabía); en pantallas angostas, letra un poquito más chica */
-#panel .mInfo{height:3.75em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+#panel .mInfo{max-height:3.2em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 @media (max-width:360px){#panel .mInfo{font-size:11px}}
 #panel .mini .nota{margin-top:8px;font-size:12px;color:#0e5866}
 #panel .premioFase{display:flex;justify-content:center;gap:12px}

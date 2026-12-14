@@ -5,7 +5,7 @@
 .e-pase .esG{left:46px;top:72px;width:82px;z-index:6}
 .paseReloj{left:53%;top:113px;translate:-50% 0;z-index:3}
 #panel .paEtq{position:absolute;z-index:7;margin:0;border:0;font-family:inherit;font-weight:700;text-align:center;color:#5a2e17}
-#panel .paEtq.gratis{left:38px;top:163px;width:112px;padding:4px 0 5px;border-radius:12px;background:#fffaf0;box-shadow:0 3px 0 #c99a55,0 5px 8px #0004;font-size:18px;line-height:1.1}
+#panel .paEtq.gratis{left:38px;top:163px;width:112px;padding:4px 0 5px;border-radius:12px;background:#fffaf0;box-shadow:0 3px 0 #c99a55,0 5px 8px #0004;font-size:18px;line-height:var(--renL)}
 #panel .paEtq.vip{left:226px;top:150px;width:140px;height:44px;padding:0 5px 0 11px;border-radius:14px;background:var(--g-oro);box-shadow:inset 0 0 0 2px #fff9,0 3px 0 var(--oroS),0 5px 8px #0004;display:flex;align-items:center;justify-content:space-between;gap:5px;cursor:pointer}
 .paEtq.vip b{font-size:20px}.paEtq.vip i{font-style:normal;font-size:12.5px;padding:6px 8px 7px;border-radius:10px;background:var(--g-verde);color:#fff;box-shadow:0 2px 0 var(--verdeS);-webkit-text-stroke:2.5px var(--verdeS);paint-order:stroke fill}
 .paVip{position:absolute;z-index:3;left:270px;top:84px;width:96px;height:66px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 0;animation:esMece 3.4s ease-in-out infinite alternate}.paVip .pz{inset:0;width:100%}

@@ -17,7 +17,7 @@
 @keyframes elFlota{from{top:3px}to{top:-3px}}
 .elCarta .elPic{width:86%;aspect-ratio:1;display:block;font-size:62px}
 .elCarta .elPic .pic{filter:drop-shadow(0 4px 3px #5a2f0a66)}
-.elCarta b{font-size:14.5px;line-height:1.08;color:#6b3a1f;font-weight:700;min-height:2.16em;display:grid;place-items:center}
+.elCarta b{font-size:14.5px;line-height:var(--ren);color:#6b3a1f;font-weight:700;min-height:2.16em;display:grid;place-items:center}
 .elCarta small{min-width:60%;padding:2px 7px;border-radius:10px;background:#e7d8bf;color:#7a5637;font-size:12px;line-height:16px;font-weight:700;white-space:nowrap}
 .elCarta small.pide{background:var(--g-verde);color:#fff}
 .elCarta small .pic{width:15px;height:15px;vertical-align:-3px}

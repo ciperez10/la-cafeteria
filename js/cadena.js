@@ -21,10 +21,11 @@ function abrirCadena(c, actual = 0, falta = false) {
   const gens = Object.entries(GENERADORES).filter(([id]) => da(id) && !Object.keys(GENERADORES).some(k => GENERADORES[k].une === id && da(k)))
     .map(([id, g]) => `<span class="gen" title="${g.nombre}">${pic(id, g.emo)}</span>`).join(' ');
   const titulo = actual ? cad.niveles[actual - 1][0] : `Cadena de ${cad.nombre}`;
-  abrirReceta(titulo, actual ? `Nivel ${actual} de ${cad.niveles.length}` : `${cad.niveles.length} niveles`, `<div class="grilla">${pasos}</div>
+  abrirReceta(titulo, actual ? `Nivel ${actual} de ${cad.niveles.length}` : `${cad.niveles.length} niveles`, `<div class="grilla">${pasos}</div>${actual && cad.niveles.length < 9 ? reGrande(pic(`${c}_${actual}`, '🍽️'), 'chica') : ''}
     <div class="origen${falta ? ' conYa' : ''}"><div>Producido por:<br>${gens}</div>${falta ? `<div><span class="yaT">o tenerlo ya:</span><br><button class="yaB" data-ya="${c}_${actual}">${pic(`${c}_${actual}`, '🍽️')}<b>${PRECIO_YA(actual)}</b>${pic('icono_diamante', '💎')}</button></div>` : ''}</div>`);
 }
 // v3.89 (dibujos del dueño, css/lugares.css): la ficha es una página del recetario. Cada cosa en su azulejo; lo que no se ha descubierto va tapado con su servilleta
+const reGrande = (dib, cls = '') => `<div class="reGrande ${cls}">${dib}<i></i><i></i><i></i></div>`;   // grande en la página, flotando en su luz: algo sin familia o de una cadena corta
 const pasoTapado = () => `<div class="paso oculto"><span class="pic">?</span>${pz('casa_4', 'reServ')}</div>`;
 function abrirReceta(titulo, sub, cuerpo, cls = '') {
   const v = abrirLugar('receta', `cadenaV ${cls}`, null, `<div class="reHoja"><h2 style="font-size:${Math.min(27, 27 * 19 / titulo.length).toFixed(1)}px">${titulo}</h2>${sub ? `<div class="sub">${sub}</div>` : ''}${cuerpo}</div>`);
@@ -93,6 +94,7 @@ function abrirFicha(o) {
     const e = ESPECIALES[o.id], fam = familia(o.id);
     titulo = e.nombre;
     if (fam.length > 1) { sub = `Nivel ${fam.indexOf(o.id) + 1} de ${fam.length}`; cuerpo = grillaFamilia(fam, o.id, ESPECIALES); }
+    else cuerpo = reGrande(picDe(o));
     if (COFRE_TRAE[o.id]) {
       const t = COFRE_TRAE[o.id];
       cuerpo += seccion(`Trae ${t.cant} regalos (tarda ${duracion(e.segundos)}):`, t.tabla.map(fichaTabla).join(''));

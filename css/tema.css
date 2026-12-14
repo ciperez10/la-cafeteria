@@ -23,6 +23,8 @@
   --g-caja:linear-gradient(var(--caja1),var(--caja2));
   /* Letras: tres tamaños (título de ventana, texto, letra chica) */
   --t-titulo:22px;--t-texto:15px;--t-chico:12px;
+  /* Qué tan juntos van los renglones (v3.89, el dueño: «no me gusta texto con tanto ancho entre las dos filas»): título, texto y lo que se lee largo (cuento y guía). No escribas otro número en un css */
+  --renT:.94;--ren:1.03;--renL:1.12;
   /* Piezas dibujadas: --ui-<nombre del dibujo>. Un evento las cambia solas si trae ese dibujo */
 
   --ui-copete_marco:none;--ui-base_marco:none;--ui-esquina:none;--ui-esquina_d:none;   /* solo las trae el kit de un evento (v3.56) */

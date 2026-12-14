@@ -251,10 +251,10 @@ function abrirSinEnergia(falta = 1) {
     return `<div class="art">${pz('energia_' + (i + 2))}<small>+${a.energia} de energía</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`;
   }).join('');
   // v3.89: un rincón de descanso, con Majo en la hamaca (dibujos del dueño, css/lugares.css)
-  abrirLugar('energia', 'grandeV sinEV', ['energia_1', S.energia < 1 ? '¡Sin energía!' : 'Falta energía'], `<div class="sub"><span>${falta > 1 ? `El turbo x${falta} gasta ${falta} ${rayoT()} y tienes ${S.energia}<br>` : ''}${llena ? `+1 ${rayoT()} en ${Math.floor(sg / 60)}:${String(sg % 60).padStart(2, '0')} · se llena en ${llena}` : 'Tu energía está llena'}</span></div>
+  abrirLugar('energia', 'grandeV sinEV', ['energia_1', S.energia < 1 ? '¡Sin energía!' : llena ? 'Falta energía' : 'Tu energía'], `<div class="sub"><span>${falta > 1 ? `El turbo x${falta} gasta ${falta} ${rayoT()} y tienes ${S.energia}<br>` : ''}${llena ? `+1 ${rayoT()} en ${Math.floor(sg / 60)}:${String(sg % 60).padStart(2, '0')} · se llena en ${llena}` : '¡Está llena!'}</span></div>
     <div class="sinE">${arts}</div>
     ${falta > 1 ? '<button class="ajuste" data-sinturbo="1">Apagar el turbo</button>' : ''}
-    <div class="nota">Mientras vuelve, puedes:</div><div class="mientras">${mientrasVuelve()}</div>`,
+    <div class="nota">${llena ? 'Mientras vuelve, puedes:' : 'También puedes:'}</div><div class="mientras">${mientrasVuelve()}</div>`,
     `<div class="enHam">${pz('hamaca_1')}${pz('hamaca_2', 'oj')}<i>z</i><i>z</i><i>z</i></div><span class="enReloj">${pz('energia_5')}</span>`);
 }
 

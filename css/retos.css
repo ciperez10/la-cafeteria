@@ -13,7 +13,7 @@ html.tableta #filaNivel #albumBtn{width:38px;height:38px}
 .retoB:active{scale:.92}
 .retoB .ico{position:absolute;inset:4px;display:grid;place-items:center}
 .retoB .ico>.pic{width:100%;height:100%;font-size:24px}
-.retoB small{position:absolute;left:50%;bottom:-11px;translate:-50% 0;padding:0 5px;border-radius:7px;background:#1f6f6a;color:#fff;font-size:9.5px;font-weight:700;line-height:14px;white-space:nowrap;box-shadow:0 1px 0 #0004}
+.retoB small{position:absolute;left:50%;bottom:-11px;translate:-50% 0;padding:0 5px;border-radius:7px;background:#1f6f6a;color:#fff;font-size:11px;font-weight:700;line-height:15px;white-space:nowrap;box-shadow:0 1px 0 #0004}
 .retoB small:empty{display:none}
 .retoB .cuenta{position:absolute;right:-8px;top:-7px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 .retoB .cuenta:empty{display:none}
@@ -32,7 +32,7 @@ html.tableta #concursoBtn{width:64px;height:64px}
 #panel .concursoV:not(.escV){border-image-source:var(--ui-ventana_marco_morado)}
 /* v3.52: el título va en la placa morada del dueño con la copa en el medallón (el texto, en la tabla de abajo) */
 #panel .concursoV:not(.escV) h2:not(.cartelV){border:0;border-image:none;background:var(--ui-placa_concurso) center/100% 100% no-repeat;border-radius:0;min-width:0;width:250px;height:auto;aspect-ratio:600/246;margin:-50px auto 6px;padding:56px 10px 0;box-sizing:border-box;line-height:1;display:grid;place-items:center;text-align:center;white-space:nowrap;font-size:19px;filter:drop-shadow(0 3px 2px #0003)}
-#panel .cFinal{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0;font-size:16px;font-weight:600;color:#5a3a24}
+#panel .cFinal{line-height:var(--ren);display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0;font-size:16px;font-weight:600;color:#5a3a24}
 #panel .cCopa{position:relative;width:96px;height:96px;border-radius:50%;background:linear-gradient(#e0d4c6,#b8a48f);display:grid;place-items:center;box-shadow:0 0 0 4px #fff,0 0 20px 6px #ffd84a88}
 #panel .cCopa .pic{width:66px;height:66px}
 #panel .cCopa b{position:absolute;bottom:-8px;padding:0 8px;border-radius:10px;background:#fff;color:#6b36c4;font-size:16px}

@@ -38,6 +38,11 @@ Se publica en https://ciperez10.github.io/la-cafeteria/ con GitHub Pages desde l
     - Se bajó lo que pagan los pedidos, el gran encargo y todos los premios (metas, regalo del día, pase, semana, Tesoros, eventos, Nani, logros, estrellas, álbum, tareas, nivel nuevo) y lo que sueltan los cofres. Comprar energía con monedas empieza en 80 (antes 50). Los muebles cuestan igual: con la mitad de monedas ya cuestan el doble de trabajo.
     - Lo que se puede terminar se sigue pudiendo terminar: `PASE_COSTO` llega a 80, la semana pide menos (`SEMANA_CRECE`) y cada pedido trae 1 gota por cada 8 de energía. La historia no se tocó (paga una sola vez).
     - Los retos de la semana dan monedas (`SEMANA_MONEDAS` por punto) y la tabla no las contaba: ya están en `simular.js`. A nadie se le quitó lo que tenía guardado.
+- **Textos juntos y parejos (v3.89, el dueño: «no me gusta texto con tanto ancho entre las dos filas»).** Lo que separa los renglones sale de tres variables de `css/tema.css`: `--renT` (títulos), `--ren` (todo lo demás) y `--renL` (lo que se lee largo: historia y guía). Nunca escribas un número suelto en `line-height` (lo revisa `p_tema`).
+  - `text-wrap:balance` en `html,body` reparte las palabras: ninguna queda sola en el segundo renglón. Un título de cartel ocupa dos renglones como mucho (`encajaCartel()` en `js/escena.js`).
+  - El botón principal de cada ventana lleva un brillo que lo cruza (`css/vida.css`): al hacer uno nuevo, súmalo a esa lista.
+  - Las ventanas entran una cosa detrás de la otra: `ENTRA` (las que son un lugar) y `ENTRA_V` (las de marco), en `js/escena.js`.
+  - Una clase suelta con tamaño (`.cuGlobo{width:…}`) le cambia la forma a la ventana de otro css que use el mismo nombre: los globos de la fiesta dejaron en 58 px los globitos de la historia. Lo revisa `p_nombres`.
 - **Los números van al lado o debajo del dibujo, nunca encima (v3.60, el dueño: «que no estén arriba de nada ni nadie»).** Vale para premios, cuentas y relojes de cualquier ventana o botón. Prueba en `p_regalo` y `p_revision`.
 - **Cuidado con los "glitches".** Al dueño no le gustan los parpadeos ni las cosas que saltan. Para redibujar listas (clientes, tablero, minijuego) usa `parchar()`, que cambia solo lo que cambió. No reemplaces todo con `innerHTML`.
 

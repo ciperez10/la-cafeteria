@@ -14,7 +14,7 @@
 #panel .pqCosa>.pic{position:absolute;left:50%;top:41px;width:60px;height:60px;margin:-30px 0 0 -30px;font-size:46px}.pqCosa>b{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font-size:21px;line-height:1;color:#fff;-webkit-text-stroke:4.5px #8f2a1c;paint-order:stroke fill}
 #panel .pqComprar{position:absolute;z-index:3;left:50%;top:calc(var(--y-pie) - 68px);width:240px;height:58px;margin-left:-120px;padding:0 0 4px;border:0;background:var(--ui-boton_verde) center/100% 100% no-repeat;color:#fff;font-family:inherit;font-size:28px;font-weight:700;text-shadow:0 2px 0 #0c5a22;cursor:pointer}   /* comprar = verde (línea gráfica) */
 #panel .pqComprar .pic{width:31px;height:31px;display:inline-block;vertical-align:-6px}#panel .pqComprar:active{transform:translateY(2px) scale(.98)}#panel .pqComprar.no{filter:saturate(.45)}
-.pqYa{position:absolute;z-index:3;left:24px;right:24px;top:calc(var(--y-pie) - 62px);margin:0;text-align:center;font-size:18px;font-weight:700;line-height:1.2;color:#fff;-webkit-text-stroke:4px #8f2a1c;paint-order:stroke fill}
+.pqYa{position:absolute;z-index:3;left:24px;right:24px;top:calc(var(--y-pie) - 62px);margin:0;text-align:center;font-size:18px;font-weight:700;line-height:var(--ren);color:#fff;-webkit-text-stroke:4px #8f2a1c;paint-order:stroke fill}
 /* Anuncio del paquete arriba de las ofertas de la tienda */
 #panel .pqAnuncio{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 4px;padding:2px 10px;border-radius:14px;border:2px solid #fff;font:inherit;cursor:pointer;
   background:var(--g-oro);box-shadow:0 2px 0 var(--oroS);color:#5a2d0c;text-align:left}

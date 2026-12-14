@@ -95,7 +95,7 @@
 /* Abajo, entre las patas: lo que dice el mueble y, al final, «¡Recoger!» */
 .rgAbajo{position:absolute;left:calc(var(--u)*17);right:calc(var(--u)*17);top:calc(var(--u)*144.6);height:calc(var(--u)*12.6);display:grid;place-items:center}
 .rgAbajo>*{grid-area:1/1}
-.rgDice{font-size:calc(var(--u)*4.5);line-height:1.16;font-weight:700;text-align:center;color:#ffefc4;text-shadow:0 1px 2px #3a1505}
+.rgDice{font-size:calc(var(--u)*4.5);line-height:var(--ren);font-weight:700;text-align:center;color:#ffefc4;text-shadow:0 1px 2px #3a1505}
 .rgDice .pic{filter:drop-shadow(0 1px 1px #0005)}
 #panel .regaloV .recogerR{visibility:hidden;width:calc(var(--u)*56);height:calc(var(--u)*14);margin-top:calc(var(--u)*-1);background:var(--ui-boton_verde) center/100% 100%;font-size:calc(var(--u)*7);font-weight:700;color:#fff;-webkit-text-stroke:calc(var(--u)*.9) #1f6b1c;paint-order:stroke fill;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.5) #0006)}
 .regaloV.lista .rgDice{visibility:hidden}

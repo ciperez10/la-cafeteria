@@ -13,7 +13,7 @@ html.tableta #perroBtn{width:64px;height:80px;top:calc(var(--bajoBarra,64px) + 5
 #perroBtn .tamaPant .pic{width:92%;height:92%;font-size:22px}
 #perroBtn .tamaBotones{display:flex;gap:4px;margin-top:3px}
 #perroBtn .tamaBotones i{width:6px;height:6px;border-radius:50%;background:#fff2d8;box-shadow:inset 0 -1px 0 #0003}
-#perroBtn .nom{position:absolute;bottom:-12px;left:50%;translate:-50% 0;max-width:76px;padding:1px 6px;border-radius:8px;background:#fff8ec;color:#7a3b22;font-size:10px;line-height:1.3;
+#perroBtn .nom{position:absolute;bottom:-12px;left:50%;translate:-50% 0;max-width:76px;padding:1px 6px;border-radius:8px;background:#fff8ec;color:#7a3b22;font-size:10px;line-height:var(--renL);
   font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px #0003}
 #perroBtn .cuenta{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--coral);color:#fff;border:2px solid #fff;font-size:11px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 /* Con el dibujo: el huevito es la imagen (480×585) y la pantallita cae justo en la suya (medida: 22,9 % / 23,1 %, 54,1 % × 39,4 %) */
@@ -61,7 +61,7 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 @keyframes burbuja{0%{transform:translateY(0) scale(.4);opacity:0}15%{transform:translateY(-4px) scale(1);opacity:1}100%{transform:translateY(-40px) scale(1.1);opacity:0}}
 .cuarto.brilla::after{content:'✨';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;pointer-events:none;animation:brilla 1.4s ease-out forwards}
 @keyframes brilla{0%{opacity:0;scale:.4}30%{opacity:1;scale:1.2}100%{opacity:0;scale:1.5}}
-.perroV .pista{margin:2px 0 6px;font-size:12px;opacity:.75}
+.perroV .pista{margin:2px 0 6px;line-height:var(--ren);font-size:12px;opacity:.75}
 /* Las tres barras */
 .perroV .barrasP{display:flex;flex-direction:column;gap:5px;margin:4px 4px 8px}
 .barraP{display:grid;grid-template-columns:22px 70px 1fr 44px;align-items:center;gap:6px;font-size:13px;text-align:left}
@@ -80,13 +80,13 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 #panel .caja.hud{max-width:440px;padding:10px 10px 12px;background:linear-gradient(#fffaf2,#fff1de);border:5px solid #fff;border-image:none;border-radius:26px;filter:none;
   box-shadow:0 0 0 3px #f2b48f,0 8px 0 #d98d64,0 16px 30px #0006}
 #panel .hud h2{margin:-2px auto 6px;height:auto;min-width:0;line-height:normal;border:3px solid #fff;border-image:none;border-radius:16px;padding:4px 16px;filter:none;
-  background:var(--g-coral);box-shadow:0 3px 0 #c4502f;color:#fff;font-size:20px}
+  background:var(--g-coral);box-shadow:0 3px 0 #c4502f;color:#fff;text-shadow:0 2px 0 #b8442a;font-size:20px}
 #panel .hud .cerrar{right:8px;top:8px;width:34px;height:34px}
 .hud .barrasP{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 8px}   /* v3.82: cinco; el dibujo al lado de su barrita y el nombre debajo */
-.hud .barraP{display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:22px auto;column-gap:4px;row-gap:1px;align-items:center;padding:5px 6px 4px;border-radius:14px;background:#fff;box-shadow:0 2px 0 #f0d9bf;font-size:12px}
-.hud .barraP .ico .pic{width:22px;height:22px;font-size:17px}
-.hud .barraP b{grid-row:2;grid-column:1 / 3;text-align:center;font-weight:700;color:#7a3b22;font-size:12px;line-height:1.2}
-.hud .barraP .tubo{height:10px}
+.hud .barraP{display:grid;grid-template-columns:17px minmax(0,1fr);grid-template-rows:24px auto;column-gap:0;row-gap:1px;align-items:center;padding:5px 6px 4px;border-radius:14px;background:#fff;box-shadow:0 2px 0 #f0d9bf;font-size:12px}
+.hud .barraP .ico{position:relative;z-index:1}.hud .barraP .ico .pic{width:26px;height:26px;margin-left:-3px;font-size:19px}   /* v3.89: el dibujo se monta en la punta de su barra, que así mide casi el doble */
+.hud .barraP b{grid-row:2;grid-column:1 / 3;text-align:center;font-weight:700;color:#7a3b22;font-size:12px;line-height:var(--renL)}
+.hud .barraP .tubo{height:13px;border-radius:7px;background:#ecdcc6;box-shadow:inset 0 2px 2px #8a5a2433}.hud .barraP .tubo i{box-shadow:inset 0 2px 0 #ffffff80}
 .cuarto{transition:height .25s;position:relative;height:clamp(230px,38vh,330px);border-radius:20px;overflow:hidden;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;
   box-shadow:inset 0 0 0 3px #fff,0 3px 0 #ecd2b4}
 /* v3.82: sus ocho cuartos (js/nani_cuartos.js). Todo se mide en un cuadrado de 480 × 480 pegado abajo y centrado, el de la guía del dueño:
@@ -175,14 +175,14 @@ html.tableta #perroBtn.dibujado{width:66px;height:80px}
 .hudCuerpo .plato.gusto{width:44px;height:44px;padding:3px;border-radius:13px}.hudCuerpo .platos.juegos{margin-bottom:8px;min-height:0}
 /* Los gustitos (gratis) y, al lado, hacer comida */
 .pieC{display:flex;align-items:center;justify-content:space-between;gap:6px}.gustos{display:flex;gap:5px;touch-action:none;flex:0 1 auto;min-width:0}.hudCuerpo .gustos .plato.gusto{flex:0 1 48px;min-width:0;height:auto;aspect-ratio:1}   /* v3.87: se achican lo justo para que el botón no toque la orilla */
-.hacerC{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;line-height:1.05;text-align:left;border:3px solid #fff;border-radius:18px;background:var(--g-verde);
+.hacerC{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;line-height:var(--ren);text-align:left;border:3px solid #fff;border-radius:18px;background:var(--g-verde);
   color:#fff;font:inherit;font-weight:700;font-size:16px;line-height:1.05;box-shadow:0 4px 0 var(--verdeS);cursor:pointer}
 .hacerC .pic{width:38px;height:38px;font-size:28px}
 html:not(.tableta) .hacerC b{width:min-content}
 @media (max-width:370px){.hacerC{padding:4px 10px;min-height:46px}.hacerC .pic{display:none}}
 .hacerC:active{translate:0 3px;box-shadow:0 1px 0 #2b7a1d}
 .accionesH{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}   /* v3.82: tres en fila, el dibujo arriba del nombre */
-.accionesH .accP{flex-direction:column;justify-content:center;gap:2px;padding:6px 4px;font-size:14px;line-height:1.1}
+.accionesH .accP{flex-direction:column;justify-content:center;gap:2px;padding:6px 4px;font-size:14px;line-height:var(--ren)}
 .accionesH .accP .pic{width:46px;height:46px}.accionesH .accP small .pic{width:15px;height:15px}
 .accP{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:6px 16px;border:3px solid #fff;border-radius:18px;font:inherit;font-size:15px;color:#5a3a2a;
   background:linear-gradient(#effbff,#bfe9ff);box-shadow:0 3px 0 #7cc3e6;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -205,12 +205,12 @@ html:not(.tableta) .hacerC b{width:min-content}
 .artP{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 5px;border-radius:13px;background:#fff;box-shadow:0 2px 4px #0002;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .artP.on{background:#f1ffe6;box-shadow:inset 0 0 0 2.5px var(--verde2),0 2px 4px #0002}
 .artP>.pic{width:46px;height:46px;font-size:34px}
-.artP b{font-size:11px;line-height:1.1;min-height:2.2em;display:flex;align-items:center;text-align:center}
+.artP b{font-size:11px;line-height:var(--ren);min-height:2.2em;display:flex;align-items:center;text-align:center}
 .artP .compraP,.artP .poneP{min-width:0;width:calc(100% - 8px);min-height:24px;padding:2px;border-radius:11px;font-size:12px;box-shadow:0 2px 0 var(--verdeS)}
 .artP .compraP .pic{width:16px;height:16px;font-size:13px}
 .poneP{border:2px solid #fff;font:inherit;font-weight:700;color:#fff;background:var(--g-turq);cursor:pointer}
 .artP .poneP{box-shadow:0 2px 0 #0002}.artP.on .poneP{background:#8a5636}
-.poneP.ya{display:flex;align-items:center;justify-content:center;background:none;color:#8a5636;box-shadow:none;font-size:11px}
+.poneP.ya{line-height:var(--renT);display:flex;align-items:center;justify-content:center;background:none;color:#8a5636;box-shadow:none;font-size:11px}
 /* Sus dibujos: la ropa y los adornos, puestos en ella y de cerca (el cuerpo o la cabecita); su cama y su mantita, recortadas de su cuadro */
 .artP .figT{position:relative;display:block;width:50px;height:46px;overflow:hidden;border-radius:10px}
 .artP .figT .naniQ{position:absolute;width:107.6%;height:185%;left:-3.8%;top:-84%}
@@ -340,10 +340,10 @@ html:not(.tableta) .hacerC b{width:min-content}
 @media (min-height:740px){
   #panel .hud h2{font-size:22px;padding:5px 20px}
   html:not(.tableta) .deTienda .cuarto{height:31vh}
-  .hud .barraP{grid-template-columns:26px minmax(0,1fr);grid-template-rows:26px auto;padding:6px 6px 5px}
-  .hud .barraP .ico .pic{width:26px;height:26px}
+  .hud .barraP{grid-template-columns:22px minmax(0,1fr);grid-template-rows:30px auto;padding:6px 6px 5px}
+  .hud .barraP .ico .pic{width:32px;height:32px}
   .hud .barraP b{font-size:13px}
-  .hud .barraP .tubo{height:12px}
+  .hud .barraP .tubo{height:16px}
   .tabsH button{padding:9px 2px}
   html.tableta .tabsH button{font-size:16px}
   html.tableta .tabsH button .pic{width:30px;height:30px}
@@ -356,7 +356,10 @@ html:not(.tableta) .hacerC b{width:min-content}
 .cuartoT .miniC{position:relative;display:block;width:calc(100% - 8px);max-width:70px;aspect-ratio:1.25;overflow:visible}.cuartoT .miniC>.pic:first-child{width:100%;height:100%;font-size:34px}.cuartoT .miniC>.pic:first-child img{border-radius:10px;object-fit:cover;object-position:50% 70%}
 .cuartoT .marcaC{position:absolute;right:-5px;top:-4px;width:24px;height:24px;font-size:15px}.cuartoT small{display:flex;align-items:center;gap:2px;font-size:12px;font-weight:700;color:#8a5636}.cuartoT small .pic{width:15px;height:15px;font-size:12px}
 .cuartoT.prueba{background:#fff6dc;box-shadow:inset 0 0 0 2.5px var(--oro2),0 2px 4px #0002}
-.pruebaC{display:flex;align-items:center;gap:6px;margin:6px 0 0;min-height:46px;font-size:13px;line-height:1.2;color:#7a3b22;text-align:left}.pruebaC>span{flex:1}.pruebaC>span .pic{width:16px;height:16px;font-size:13px;vertical-align:-3px}
+.pruebaC{display:flex;align-items:center;gap:6px;margin:6px 0 0;min-height:46px;font-size:13px;line-height:var(--ren);color:#7a3b22;text-align:left}.pruebaC>span{flex:1}.pruebaC>span .pic{width:16px;height:16px;font-size:13px;vertical-align:-3px}
 .pruebaC button{min-height:44px;padding:4px 12px;border-radius:14px;border:2px solid #fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.pruebaC .noC{background:#fff;color:#8a5636;box-shadow:0 2px 0 #0002}.pruebaC .compraP:disabled{filter:grayscale(1);opacity:.6}
 @media (max-height:699px){.cuarto{height:205px}.deTienda .cuarto{height:156px}.perroV.deTienda .pista.corta{margin:3px 0 2px}.deTienda .tabsP{margin-bottom:4px}.hudCuerpo .articulos{gap:4px 6px}.cuartoT .miniC{aspect-ratio:1.65;max-width:62px}.pruebaC{min-height:44px;margin-top:4px}.hudCuerpo{min-height:164px}
   .artP .poneP:not(.ya):not([data-pon]){display:none}.artP{gap:0;padding:3px 2px}.hudCuerpo .tabsP button{min-height:26px}.artP .compraP,.artP .poneP{min-height:20px}.perroV.deTienda .hudCuerpo{padding:6px 6px 4px}}   /* v3.82: en el iPhone SE cabe sin deslizar */
+/* El iPhone más angosto (320 px): los nombres de las pestañas salían cortados y el dibujo tapaba su barrita (v3.89) */
+@media (max-width:350px){.hud .barraP{grid-template-columns:11px minmax(0,1fr);padding:5px 4px 4px}.hud .barraP .ico .pic{width:20px;height:20px}.hud .barraP b{font-size:11px}
+  .tabsH{gap:3px}.tabsH button{gap:2px;font-size:11.5px}.tabsH button .pic{width:16px;height:16px}.hudCuerpo .tabsP{gap:2px}.hudCuerpo .tabsP button{font-size:10px;border-width:1px}}

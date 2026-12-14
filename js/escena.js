@@ -52,7 +52,7 @@ const ENTRA = {
   resenas: [['.rsNota', { translate: '0 -46px', rotate: '22deg', opacity: 0 }, 260, 45], ['.rsBuzon', { translate: '0 -60px', opacity: 0 }, 180], ['.rsRegalo,.rsRie', { scale: '0' }, 420], ['.rsPared>*', { translate: '40px 0', opacity: 0 }, 320, 80], ['.cobrar', { scale: '.4', opacity: 0 }, 900]],
   estrellas: [['.esNombre', { translate: '0 -70px', opacity: 0 }, 60], ['.esFila>span', { scale: '0', rotate: '-120deg' }, 260, 90], ['.elPiz>*', { opacity: 0, translate: '-14px 0' }, 420, 80]],
   inventario: [['.invC.lleno,.invC.nuevo', { translate: '0 -34px', opacity: 0 }, 620, 35]],
-  receta: [['.paso', { scale: '0', rotate: '-10deg' }, 140, 22], ['.origen', { opacity: 0, translate: '0 18px' }, 420]],
+  receta: [['.reGrande', { scale: '0', rotate: '-24deg' }, 180], ['.paso', { scale: '0', rotate: '-10deg' }, 140, 22], ['.origen', { opacity: 0, translate: '0 18px' }, 420]],
   perfil: [['.perfil .foto', { rotate: '-26deg', opacity: 0 }, 120], ['.avs button', { scale: '0' }, 260, 30], ['.filaAj .ajuste', { translate: '0 -40px', opacity: 0 }, 420, 60]],
   amigos: [['.amTarj,.amMom', { scale: '.6', opacity: 0 }, 180, 45], ['.amMios>*', { translate: '0 -40px', opacity: 0 }, 460, 60]],
   cartas: [['.ctGran', { scale: '.6', opacity: 0 }, 200], ['.ctTema,.carta', { translate: '0 -30px', rotate: '6deg', opacity: 0 }, 260, 55], ['.ctAbrir', { translate: '0 60px', opacity: 0 }, 480]],
@@ -62,6 +62,15 @@ function entraE(v) {
   if (v.querySelector('.esT')) animaP(v.querySelector('.esT'), [{ translate: '0 -140%' }, { translate: '0 0' }], 620, { fill: 'backwards', easing: 'cubic-bezier(.3,1.35,.5,1)' });
   for (const [s, de, ms, cada = 0] of ENTRA[v.dataset.esc] || []) v.querySelectorAll(s).forEach((x, k) => animaP(x, [de, {}], 460, { delay: ms + k * cada, fill: 'backwards', easing: 'cubic-bezier(.3,1.3,.5,1)' }));
 }
+// Lo mismo para las ventanas de marco (las que no son un lugar). Lo llama rebotarVentanas() (js/sentidos.js) al abrirse una o al pasar de una a otra
+const ENTRA_V = [['.grandeV:is(.sesionV,.deCeroV,.visperaV)>:not(h2,.cerrar,.evEsc)', { translate: '0 20px', opacity: 0 }, 140, 80],
+  ['.construyeV>div', { scale: '.5', opacity: 0 }, 140, 90], ['.construyeV~.hacer', { scale: '.5', opacity: 0 }, 560],
+  ['.bsNota', { translate: '-30px 0', rotate: '-5deg', opacity: 0 }, 140], ['.bsCarta', { translate: '0 40px', rotate: '8deg', opacity: 0 }, 320, 90],
+  ['.amNivel', { scale: '.8', opacity: 0 }, 240], ['.amReg', { scale: '0' }, 320, 60], ['.amPaso', { translate: '46px 0', opacity: 0 }, 480, 45],
+  ['.kitV>.esT', { translate: '0 -140%' }, 0], ['.kitV>.kiAd', { scale: '0' }, 260, 70], ['.kitV .evCosa', { scale: '.4', opacity: 0 }, 260, 60], ['.kitV .evCaja', { translate: '0 34px', opacity: 0 }, 320, 80], ['.kitV .evRonda', { scale: '0' }, 420, 60],
+  ['.ayudaM .mrCarta>div', { translate: '-28px 0', opacity: 0 }, 180, 100], ['.libro .lItem', { scale: '.5', opacity: 0 }, 140, 26], ['.avisoM .mrBoton', { scale: '.5', opacity: 0 }, 520],
+  ['.perroV .barraP', { translate: '0 -14px', opacity: 0 }, 120, 50]];
+function entraV(v) { for (const [s, de, ms, cada = 0] of ENTRA_V) v.parentElement.querySelectorAll(s).forEach((x, k) => animaP(x, [de, {}], 440, { delay: ms + k * cada, fill: 'backwards', easing: 'cubic-bezier(.3,1.3,.5,1)' })); }
 // Si lo de dentro no cabe en su sitio (textos largos en una pantalla bajita), se achica entero en vez de deslizarse
 function cabeE(v, s) {
   const x = v.querySelector(s); if (!x) return; x.style.cssText = ''; const a = x.clientHeight, w = x.clientWidth, k = Math.max(.6, Math.min(1, a / x.scrollHeight));
@@ -81,9 +90,10 @@ function ajustarEscena(p = $('panel')) {
   encajaCartel(v);
 }
 // El título del cartel: la letra más grande que quepa en su tabla
+// Nunca en más de dos renglones («Paquete de / bienvenida»): antes, con tal de que la letra fuera más grande, se partía en tres
 function encajaCartel(v) {
   const s = v.querySelector('.esTx'); if (!s) return; const b = s.firstElementChild;
-  for (let t = 27; t > 11; t--) { s.style.fontSize = t + 'px'; if (Math.max(b.offsetWidth, b.scrollWidth) <= s.clientWidth + 1 && b.offsetHeight <= s.clientHeight + 2) break; }
+  for (let t = 27; t > 11; t--) { s.style.fontSize = t + 'px'; if (Math.max(b.offsetWidth, b.scrollWidth) <= s.clientWidth + 1 && b.offsetHeight <= Math.min(s.clientHeight + 2, parseFloat(getComputedStyle(b).fontSize) * 2.2)) break; }
 }
 // Las personas: es_<quien>_1 sin un brazo, _2 ese brazo, _3 la 1 con los ojos cerrados, _4 celebra. BRAZO: ar y arb = ancho / alto del cuerpo y del brazo; an = ancho del brazo (1 = el del cuerpo);
 // p = el hombro en el dibujo del brazo, h = ese mismo punto en el cuerpo, los dos de 0 a 1 (de ahí gira); esp = volteado; atras = por detrás del cuerpo; g = giro de descanso

@@ -26,11 +26,11 @@ html.tableta #panel .armaV{--H:640px}
 .arC .pic{width:86%;height:86%;margin:7%;font-size:calc(var(--c)*.6)}.arC .pic img{width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;pointer-events:none}
 .arC.levantada .pic{opacity:0}
 #panel .arC.sirve{background:#ffe7a0b0;box-shadow:inset 0 0 0 2px #ffd25a}
-.arPie{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:6px;height:48px;padding:0 12px 0 78px;border-radius:17px;background:#fffdf6f2;box-shadow:0 2px 0 #0002}
+.arPie{position:absolute;left:8px;right:8px;bottom:16px;z-index:3;display:flex;align-items:center;gap:6px;height:48px;padding:0 12px 0 78px;border-radius:17px;background:#fffdf6f2;box-shadow:0 2px 0 #0002}
 #panel .arCaja{position:absolute;left:2px;bottom:0;width:74px;height:74px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}.arCaja .pic{width:100%;height:100%;font-size:52px;transform-origin:50% 100%}.arCaja .pic img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .arCaja:not(.vacia){animation:arLlama 2.6s ease-in-out infinite}@keyframes arLlama{0%{transform:none}84%{transform:none}90%{transform:translateY(-4px) rotate(-2deg)}96%{transform:rotate(2deg)}100%{transform:none}}
 .arN{font-size:24px;color:#5a2e17}.arN:empty{display:none}
-.arPie p{flex:1 1 0;margin:0;font-size:15px;line-height:1.15;font-weight:600;color:#7a4a28}
+.arPie p{flex:1 1 0;margin:0;font-size:15px;line-height:var(--ren);font-weight:600;color:#7a4a28}
 .arBrillo{position:fixed;z-index:9000;pointer-events:none}.arBrillo .pic{width:100%;height:auto;aspect-ratio:200/170;font-size:40px}.arBrillo .pic img{width:100%;height:100%;object-fit:contain}
 .armaV.fin :is(.arBanco,.arPie,.arLleva){display:none}.armaV.fin .arObj{left:20%;width:60%;top:24%;height:58%}.armaV .evPie{margin-top:2px}
 .arGana .pic{width:150px;height:150px;margin:0 auto;font-size:100px}.arGana .pic img{width:100%;height:100%;object-fit:contain}

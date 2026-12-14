@@ -31,11 +31,11 @@
 #obraArriba>*{pointer-events:auto;flex:0 0 auto}
 #obraArriba .chip{border:2px solid #fff;border-radius:999px;background:linear-gradient(#fffdf8,#ffefd9);box-shadow:0 2px 0 #e3c39b;padding:4px 12px;font-weight:700;font-size:15px;color:var(--tinta);white-space:nowrap}
 #obraArriba .chip small{font-size:11px;margin-left:4px;color:#2e8a3e}
-#obraTarea{flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:2px solid #fff;border-radius:999px;padding:6px 11px;background:#fff8ecf2;font-size:14px;font-weight:600;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
-#obraTarea b{color:var(--coral)}
-#obraTarea i{font-style:normal}html:not(.tableta) #obraTarea i{display:none}   /* v3.87: en el teléfono solo cabe «Cobrar» */
-@media (max-width:340px){#obraTarea{padding:6px 7px}#cEncanto small{display:none}}
-#obraTarea.lista{text-align:center;background:var(--g-verde);color:#fff;font-weight:700;-webkit-text-stroke:.5px #1f6e14;animation:brinca .6s ease-in-out infinite alternate}
+#obraTarea{display:flex;align-items:center;gap:6px;flex:1 1 auto!important;min-width:0;height:36px;box-sizing:border-box;overflow:hidden;text-align:left;border:2px solid #fff;border-radius:999px;padding:0 12px 0 10px;background:#fff8ecf2;font-size:14px;font-weight:600;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
+#obraTarea[hidden]{display:none}#obraTarea b{color:var(--coral);font-size:15px}#obraTarea span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;font-size:12.5px;line-height:.98}
+#obraTarea i{font-style:normal}html:not(.tableta) #obraTarea i{display:none}html:not(.tableta) #obraArriba .chip{padding:4px 9px}   /* v3.87: en el teléfono solo cabe «Cobrar» */
+@media (max-width:340px){#obraTarea{gap:3px;padding:0 5px}#obraTarea b{font-size:13px}#obraTarea span{font-size:11px}#cEncanto small{display:none}#obraArriba{gap:4px}html:not(.tableta) #obraArriba .chip{padding:4px 7px}}
+#obraTarea.lista{justify-content:center;background:var(--g-verde);color:#fff;font-weight:700;-webkit-text-stroke:.5px #1f6e14;animation:brinca .6s ease-in-out infinite alternate}
 #obraArriba .bolita{width:40px;height:40px;border:0;border-radius:50%;background:var(--ui-bolita) 0 0/100% 100%;font-size:21px;font-weight:700;color:var(--tinta);box-shadow:0 2px 6px #0003;cursor:pointer}
 #obraArriba .bolita:disabled{opacity:.45}
 #obraArriba .bolita.listo{background:var(--g-verde);color:#fff;border:2px solid #fff}
@@ -60,7 +60,7 @@ html.tableta #paredesBtn{width:40px;height:40px}html.tableta #app.obra #paredesB
 #cajaCafe .globo{position:relative;display:flex;flex-direction:column;align-items:center;min-width:46px;padding:4px 7px 3px;background:#fffaf0;border-radius:16px;box-shadow:0 0 0 2.5px #fff,0 4px 9px #0005,inset 0 -3px 0 #f0dcb8;transform-origin:50% 100%}
 #cajaCafe .globo::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top:9px solid #fffaf0;border-bottom:0}
 #cajaCafe .pic{width:30px;height:30px}
-#cajaCafe b{font-size:12px;font-weight:800;color:var(--tinta);line-height:1.1;white-space:nowrap}
+#cajaCafe b{font-size:12px;font-weight:800;color:var(--tinta);line-height:var(--renL);white-space:nowrap}
 #cajaCafe .excl{display:none;position:absolute;top:-8px;right:-8px;width:19px;height:19px;border-radius:50%;background:var(--ui-globito) center/100% 100%;color:#fff;font:800 13px/19px sans-serif;font-style:normal;text-align:center}
 #cajaCafe.llena .excl{display:block}
 #cajaCafe.llena .globo{animation:cajaSalta 1.8s ease-in-out infinite}
@@ -70,16 +70,16 @@ html.tableta #paredesBtn{width:40px;height:40px}html.tableta #app.obra #paredesB
 #obraAbajo{position:absolute;z-index:5;left:0;right:0;bottom:0;background:linear-gradient(#fffaf2,#fff0dc);border-top:3px solid #fff;border-radius:22px 22px 0 0;box-shadow:0 -1px 0 #e9cfae,0 -4px 14px #0003;padding:6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));color:var(--tinta)}
 #obraPanel{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;min-height:30px;touch-action:none;scrollbar-width:none}
 #obraPanel::-webkit-scrollbar{display:none}
-#obraPanel .pista{font-size:13px;font-weight:500;opacity:.8;line-height:1.25}
+#obraPanel .pista{font-size:13px;font-weight:500;opacity:.8;line-height:var(--ren)}
 #obraPanel .nombre{font-weight:700;font-size:15px;margin-right:2px;white-space:nowrap}
 #obraPanel .carta{flex:0 0 auto;width:84px;border:2px solid transparent;background:var(--ui-tarjeta_catalogo) 0 0/100% 100%;border-radius:14px;padding:2px 2px 7px;display:flex;flex-direction:column;align-items:center;color:var(--tinta);cursor:pointer}
 #obraPanel .carta.si{border-color:var(--coral)}
 #obraPanel .carta.cerrada canvas{filter:grayscale(1) opacity(.45)}
 #obraPanel .carta canvas{width:64px;height:64px}
-#obraPanel .carta .n{font-size:11px;font-weight:600;line-height:1.1;text-align:center}
+#obraPanel .carta .n{font-size:11px;font-weight:600;line-height:var(--ren);text-align:center}
 #obraPanel .carta .p{font-size:12px;font-weight:700;color:#b0662f}
 #obraPanel .carta .p small{font-size:10px;font-weight:600}
-#obraPanel .pista.corta{flex:0 0 130px;font-size:11px;line-height:1.2;padding:0 4px}
+#obraPanel .pista.corta{flex:0 0 130px;font-size:11px;line-height:var(--ren);padding:0 4px}
 /* Catálogo de Muebles por categorías (v2.81): tarjetas grandes con un mueble de muestra; adentro, ‹ vuelve a las categorías */
 #obraPanel .cat{flex:0 0 auto;position:relative;width:96px;height:104px;border:3px solid #fff;border-radius:16px;background:radial-gradient(circle at 50% 35%,#b9f1e9,#3cbfb1 75%);box-shadow:0 3px 0 #1d8a80,0 2px 6px #0002;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 4px 6px;color:#fff;cursor:pointer;overflow:hidden}
 #obraPanel .cat canvas{position:absolute;left:50%;top:3px;width:68px;height:68px;translate:-50% 0;filter:drop-shadow(0 3px 2px #0003)}
@@ -87,7 +87,7 @@ html.tableta #paredesBtn{width:40px;height:40px}html.tableta #app.obra #paredesB
 #obraPanel .cat small{position:absolute;right:5px;top:4px;font-size:11px;font-weight:700;line-height:15px;background:#fff;color:#1d8a80;border-radius:8px;padding:0 5px}
 #obraPanel .volver{flex:0 0 auto;align-self:stretch;width:56px;border:0;border-radius:14px;background:var(--ui-pestana_volver) 0 0/100% 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;color:var(--tinta);cursor:pointer}
 #obraPanel .volver b{font-size:32px;line-height:.75}
-#obraPanel .volver span{font-size:10px;font-weight:600;text-align:center;line-height:1.1}
+#obraPanel .volver span{font-size:10px;font-weight:600;text-align:center;line-height:var(--ren)}
 #obraPanel .carta{position:relative}
 #obraPanel .carta .enc{position:absolute;left:4px;top:3px;font-style:normal;font-size:10px;font-weight:700;line-height:15px;background:#fff6d6;color:#a87400;border-radius:8px;padding:0 4px}
 #obraPanel .precio{font-weight:700;font-size:14px;color:#b0662f;white-space:nowrap}
@@ -121,7 +121,7 @@ html.tableta #obraPanel .cat canvas{width:80px;height:80px}
 html.tableta #obraPanel .cat b{font-size:15px}
 #obraHerr{display:flex;gap:3px}
 #obraHerr button{flex:1 1 0;min-width:0;min-height:60px;justify-content:center;border:0;background:transparent;border-radius:12px;padding:6px 0 6px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--tinta);cursor:pointer}
-#obraHerr button .i{font-size:21px;line-height:1.1}
+#obraHerr button .i{font-size:21px;line-height:var(--renL)}
 #obraHerr button .i .pic{width:32px;height:32px;display:flex}  /* v3.14: mano, ladrillos, sofá y escoba 3D */
 html.tableta #obraHerr button .i .pic{width:34px;height:34px}
 #obraHerr button .t{font-size:11px;font-weight:600;white-space:nowrap}

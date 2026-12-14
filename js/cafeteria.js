@@ -1844,14 +1844,14 @@ const OBRA = (() => {
     if (t) {
       const p = progresoTarea(t);
       b.classList.toggle('lista', p.lista);
-      b.innerHTML = p.lista ? `${iconoT('tarea_lista')} <i>¡Tarea lista! </i>Cobrar` : `📋 <b>${p.hay}/${p.total}</b> ${t.que}`;   // el avance primero: en el teléfono el nombre se corta
+      b.innerHTML = p.lista ? `${iconoT('tarea_lista')} <i>¡Tarea lista! </i>Cobrar` : `<b>${p.hay}/${p.total}</b><span>${t.que}</span>`;   // el avance primero y el nombre en dos renglones juntos: antes, en el teléfono, se cortaba («Mostr…»)
     }
   }
   // Si con lo que se construyó se cumplió la tarea, se avisa una vez
   function revisarTarea() {
     dibujarBarra(); if (typeof dibujarColIzq === 'function') dibujarColIzq();
     const t = tareaActual();
-    if (t && avisada !== S.tarea && progresoTarea(t).lista) { avisada = S.tarea; SON.une(); aviso(`${iconoT('tarea_lista')} ¡Tarea lista: ${t.que}!<br>Toca 📋 arriba para cobrar tu premio`); }
+    if (t && avisada !== S.tarea && progresoTarea(t).lista) { avisada = S.tarea; SON.une(); aviso(`${iconoT('tarea_lista')} ¡Tarea lista: ${t.que}!<br>Toca «Cobrar» arriba`); }
   }
   $('obraHerr').innerHTML = HERR.map(([id, i, t]) => `<button data-h="${id}"><span class="i">${icono(i)}</span><span class="t">${t}</span></button>`).join('');
   // Botón de las paredes (v3.08): cada toque pasa a la siguiente vista y cambia su dibujo (un cuartico con las paredes así; dibujo propio)

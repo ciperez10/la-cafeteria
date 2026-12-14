@@ -35,12 +35,14 @@ SON.brota = (k = 0) => { const s = Math.pow(2, Math.min(k, 8) / 8); nota(420 * s
 // Al abrirse, el fondo se oscurece y la caja crece hasta un poquito más de su tamaño y se asienta (.abre en css/ventanas.css).
 // Solo cuando se abre: si la ventana se redibuja por dentro (perfil, tienda…) no vuelve a rebotar.
 function rebotarVentanas() {
-  const p = $('panel'); let abierta = p.classList.contains('ver'), t = 0;
+  const p = $('panel'); let abierta = p.classList.contains('ver'), t = 0, cual = '';
   new MutationObserver(() => {
     const ahora = p.classList.contains('ver');
     if (ahora && !abierta) { p.classList.remove('abre'); void p.offsetWidth; p.classList.add('abre'); clearTimeout(t); t = setTimeout(() => p.classList.remove('abre'), 500); }
-    abierta = ahora;
-  }).observe(p, { attributes: true, attributeFilter: ['class'] });
+    // Las de marco traen lo suyo una cosa detrás de la otra (ENTRA_V en js/escena.js), también al pasar de una ventana a otra
+    const v = ahora && p.firstElementChild, clase = v ? v.classList.value.replace(/ sucio| fin| lista/g, '') : ''; if (clase !== cual && clase && !v.dataset.esc) entraV(v);
+    cual = clase; abierta = ahora;
+  }).observe(p, { attributes: true, attributeFilter: ['class'], childList: true });
 }
 
 // ---------- Música de fondo ----------

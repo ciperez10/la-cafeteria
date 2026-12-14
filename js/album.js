@@ -76,7 +76,7 @@ function abrirAlbum(k = temaAlbum) {
   const sobre = !A.sobres ? '<p class="nota">Ganas sobres al subir de nivel, en retos y eventos</p>'
     : t.hay ? `<button class="ajuste ctAbrir" data-asob>${sobreP()}<span>Abrir sobre</span><b>${A.sobres}</b></button>` : `<button class="ajuste ctAbrir" data-acam>${sobreP()}<span>Cambiar 1 por ${ALBUM.sobra}</span>${monedaT()}</button>`;
   let dentro;
-  if (!t.hay) dentro = `<div class="ctViene"><div class="ctAbanico">${[0, 3, 5].map((x, i) => htmlCarta(cartasDe(T, T.temas[x])[i * 2], { clase: 'f' + i })).join('')}</div><p class="sub">Empieza en</p>${reloj}
+  if (!t.hay) dentro = `<div class="ctViene"><div class="ctAbanico">${[0, 3, 5].map((x, i) => htmlCarta(cartasDe(T, T.temas[x])[i * 2], { clase: 'f' + i })).join('')}</div><p class="ctCuando">Empieza en${reloj}</p>
       <div class="ctGran">${pic('carta_cofre', '🎁', 'ctCofre')}<div><b>El premio mayor</b>${premioCarta(T.premio)}</div></div>
       ${A.sobres ? `<p class="nota">Tienes ${A.sobres} ${A.sobres > 1 ? 'sobres' : 'sobre'}. Guarda hasta ${ALBUM.guarda} para empezar: los demás se cambian por monedas</p>` : ''}</div>${sobre}`;
   else if (temaAlbum == null) {

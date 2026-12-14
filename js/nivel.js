@@ -8,7 +8,7 @@ function mostrarPremio() {
   // Si subió varios niveles de una vez, se muestran los regalos de todos (los mismos que da «Recoger»)
   const n = S.premios, niveles = Array.from({ length: n }, (_, k) => S.nivel - n + 1 + k), cuenta = new Map();
   niveles.flatMap(nv => regalosDeNivel(nv)).forEach(o => { const id = datos(o).id; cuenta.set(id, { o, n: (cuenta.get(id)?.n || 0) + 1 }); });
-  const avisos = niveles.flatMap(avisosDeNivel).map(a => `<div class="nvAviso"><span class="ico">${a.ico}</span><div><small>${a.etq}</small><b>${a.tit}</b>${a.txt}</div></div>`).join('');
+  const avisos = niveles.flatMap(avisosDeNivel).map(a => `<div class="nvAviso"><span class="ico">${a.ico}</span><div><small>${a.arriba || a.etq}</small><b>${a.tit}</b>${a.txt}</div></div>`).join('');
   const casilla = (h, q, k) => `<div class="nvPremio" style="--k:${k}">${pz('nivel_3', 'tarima')}${h}<b>${q}</b></div>`;
   const premios = [casilla(pic('icono_energia', '⚡'), '+' + ENERGIA_POR_NIVEL * n, 0), casilla(pic('icono_diamante', '💎'), '+' + DIAMANTES_POR_NIVEL * n, 1),
     ...[...cuenta.values()].map((x, k) => casilla(picDe(x.o), '×' + x.n, k + 2))];
@@ -20,7 +20,7 @@ function mostrarPremio() {
   const papel = (k, lado) => `<i style="--c:${['#ff6b8b', '#ffc93c', '#4cc3ff', '#7bd15a', '#b57cff'][k % 5]};--r:${(k * 53) % 360}deg;--x:${lado * (40 + (k * 47) % 190)}px;--y:${-150 - (k * 71) % 330}px;--t:${(.72 + (k % 7) * .03).toFixed(2)}s;--d:${(2 + (k % 5) * .22).toFixed(1)}s"></i>`;
   const canon = (c, lado) => `<div class="nvCanon ${c}"><div class="nvTiro">${Array.from({ length: 16 }, (_, k) => papel(k, lado)).join('')}</div>${pz('nivel_4')}</div>`;
   $('premio').classList.remove('ver');   // cada vez se arma de nuevo, con sus etapas desde el principio
-  const v = abrirLugar('nivel', 'ventanaNv', ['nivel_5', `¡Subiste al nivel ${S.nivel}!`], `<div class="nvMsj">${avisos || '<div class="sub">¡Tus clientes están felices!</div>'}</div>
+  const v = abrirLugar('nivel', 'ventanaNv', ['nivel_5', `¡Subiste<br>al nivel ${S.nivel}!`], `<div class="nvMsj">${avisos || '<div class="sub">¡Tus clientes están felices!</div>'}</div>
     <div class="nvMesa"><div class="regalos c${cols}" style="max-width:${cols * 78}px">${premios.join('')}</div></div>
     <button class="recoger" style="--tb:${(1.05 + premios.length * .09).toFixed(2)}s">Recoger</button>`,
     `<div class="rayosNv"></div>${pz('nivel_2', 'nvTelon iz')}${pz('nivel_2', 'nvTelon de')}${canon('iz', 1)}${canon('de', -1)}<div class="estrella">${pz('nivel_1')}<span>${S.nivel}</span></div>`, $('premio'));

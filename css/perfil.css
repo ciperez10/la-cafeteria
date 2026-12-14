@@ -32,17 +32,17 @@
 #panel .guardar{display:block;margin:14px auto 0;background:var(--g-verde);color:#fff;border:3px solid #fff;border-radius:16px;padding:9px 40px;font-size:20px;font-weight:700;box-shadow:0 4px 0 var(--verdeS);cursor:pointer}
 /* Perfil: la partida en la nube */
 #panel .nubeP{margin:4px 6px 0;padding:10px;border-radius:14px;background:linear-gradient(#eafcff,#d4f3f7);border:2px solid #fff;text-align:left;font-size:13px;color:#2c5a66}
-#panel .nubeP p{margin:0 0 6px;line-height:1.25}
+#panel .nubeP p{margin:0 0 6px;line-height:var(--ren)}
 #panel .nubeP input{display:block;box-sizing:border-box;width:100%;margin:0 0 6px;padding:9px 10px;border:2px solid #9fd6df;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#20414a}
 #panel .nubeP .filaAj .ajuste{margin-top:2px}
-#panel .nubeP>small{display:block;margin-top:8px;line-height:1.2;color:#4f7c86}
+#panel .nubeP>small{display:block;margin-top:8px;line-height:var(--ren);color:#4f7c86}
 #panel .nubeYa{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
 #panel .campo button .pic{width:21px;height:21px}  /* v3.14: el lápiz 3D */
 #panel .nubeYa small{flex:1 0 100%;font-size:12px;color:#3c8a5a}
 #panel .ajuste.chico{font-size:14px;padding:6px;margin-top:8px;width:100%}
 #panel .ajuste.verde{background:var(--g-verde);box-shadow:0 4px 0 var(--verdeS)}
 #panel .sesionV .nubeP{margin:4px 0 0}
-#panel .nubeP .nota{margin:8px 0 0;font-size:13px;line-height:1.25}
+#panel .nubeP .nota{margin:8px 0 0;font-size:13px;line-height:var(--ren)}
 #panel .ajuste.rojo{background:var(--g-coral);box-shadow:0 4px 0 #c9432f}
 /* Ajustes (v3.22): sonido, música y vibración son botones cuadrados con su dibujo; apagados se ven grises (música y vibración, tachados) */
 #panel .filaAj .ajuste.interr{flex:0 0 44px;width:44px;padding:0;display:flex;align-items:center;justify-content:center;position:relative}
@@ -88,7 +88,7 @@
 @keyframes suMece{from{transform:rotate(-2deg)}to{transform:rotate(2.4deg)}}@keyframes suFlota{from{transform:translateY(-3px)}to{transform:translateY(4px)}}@keyframes suSalta{0%,70%,100%{transform:none}80%{transform:translateY(-7px) rotate(-2deg)}90%{transform:scale(1.04,.95)}}
 .sueltaV.nubeT{width:128px;margin:-4px auto 2px;animation:suFlota 2.4s ease-in-out infinite alternate}.sueltaV.maleta{animation:suSalta 3s ease-in-out infinite}
 #panel .deCeroV .borrarP{margin-top:14px;padding:7px 18px;font-size:15px}
-.construyeV{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;margin:4px 0 8px}.construyeV .sueltaV{width:112px;margin-bottom:4px}.construyeV b{display:block;font-size:19px;line-height:1.1}.construyeV small{font-size:14px;font-weight:600;color:var(--madera)}
+.construyeV{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;margin:4px 0 8px}.construyeV .sueltaV{width:112px;margin-bottom:4px}.construyeV b{display:block;font-size:19px;line-height:var(--ren)}.construyeV small{display:block;line-height:var(--ren);font-size:14px;font-weight:600;color:var(--madera)}
 .construyeV .s1{animation:suSalta 3.2s ease-in-out infinite}.construyeV .s2{animation:suFlota 1.5s ease-in-out infinite alternate}.construyeV .s3{animation:suMece 2.6s ease-in-out infinite alternate}.construyeV .s4{animation:suSalta 3.2s 1.6s ease-in-out infinite}
 @media (max-height:640px){.construyeV .sueltaV{width:84px}.sueltaV.nubeT{display:none}}
 @media (prefers-reduced-motion:reduce){.e-perfil .perfil .foto,.sueltaV,.bsBolso .pz{animation:none!important}}

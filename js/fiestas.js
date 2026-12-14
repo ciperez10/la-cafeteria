@@ -10,7 +10,7 @@ function abrirFiesta(M) {
   const ev = M.ev, id = ev.id, cajas = '<div class="evCajas"></div><p class="evDice"></p>';
   const escena = { guagua: () => `<div class="evFig guFig"><div class="guCarro">${pz('guagua_1', 'guCuerpo')}<span class="guChofer">${pz('odilio_1', 'cu')}${pz('odilio_3', 'oj')}</span>${pz('odilio_2', 'guBrazo')}<i class="guRueda a">${pz('guagua_2')}</i><i class="guRueda b">${pz('guagua_2')}</i></div></div><i class="guSombra"></i>
       <span class="guHumo"><i></i><i></i><i></i></span>`,
-    cumple: () => `${[2, 3, 4, 3, 2, 4].map((n, k) => `<i class="cuGlobo g${k + 1}" style="--k:${k}">${pz('cumple_' + n)}</i>`).join('')}<i class="cuPin">${pz('cumple_6')}</i>
+    cumple: () => `${[2, 3, 4, 3, 2, 4].map((n, k) => `<i class="cuBomba g${k + 1}" style="--k:${k}">${pz('cumple_' + n)}</i>`).join('')}<i class="cuPin">${pz('cumple_6')}</i>
       <div class="cuTras"><div class="cuMary">${pz('mary_1', 'cu')}${pz('mary_2', 'oj')}${pz('mary_4', 'ce')}</div></div><i class="cuManos"></i><div class="evFig cuBiz"><div>${pz('cumple_5')}<i class="cuVela v1"></i><i class="cuVela v2"></i><i class="cuVela v3"></i></div></div>`,
     faroles: () => `<i class="faReflejo"></i><i class="faReflejo dos"></i><i class="faEstrella"></i><i class="faEstrella"></i><i class="faEstrella"></i><i class="faEstrella"></i><div class="evCielo"></div><i class="faBarco">${pz('faroles_2')}</i>${personaE('sasha')}` }[id]();
   const v = abrirLugar(id, `eventoV fiestaV m_${ev.molde}`, [FIESTA[id].cartel, ev.nombre], `<span class="esReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
@@ -42,7 +42,7 @@ function entraFiesta(v, id) {
     en('.guCarro', [{ rotate: '0deg' }, { rotate: '0deg', offset: .78 }, { rotate: '1.5deg', offset: .86 }, { rotate: '-.7deg', offset: .94 }, { rotate: '0deg' }], 1500, 0, 'linear');
     SON.telonSube(); setTimeout(() => { if (el('.guHumo')) SON.boing && SON.boing(); }, 1280);
   } else if (id === 'cumple') {
-    en('.cuGlobo', [{ translate: '0 420px' }, { translate: '0 0' }], 1100, 100, 'cubic-bezier(.2,.8,.3,1)'); en('.cuPin', [{ translate: '0 -260px' }, { translate: '0 0' }], 700, 250);
+    en('.cuBomba', [{ translate: '0 420px' }, { translate: '0 0' }], 1100, 100, 'cubic-bezier(.2,.8,.3,1)'); en('.cuPin', [{ translate: '0 -260px' }, { translate: '0 0' }], 700, 250);
     en('.cuMary', [{ translate: '0 96%' }, { translate: '0 96%', offset: .4 }, { translate: '0 62%', offset: .52 }, { translate: '0 62%', offset: .8 }, { translate: '0 0' }], 2100, 0, 'ease-in-out');
   } else { en('.evCosa', [{ translate: '0 -60px', opacity: 0 }, { translate: '0 0', opacity: 1 }], 480, 180); en('.esG', [{ translate: '-190px 0' }, { translate: '0 0' }], 620, 120); }
 }
