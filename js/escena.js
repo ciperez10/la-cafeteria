@@ -12,6 +12,9 @@ const LUGAR = {
   concurso: { al: 1872, quita: [[.47, .8]], min: 735, y: { alto: .268, medio: .294, bajo: .31, repisa: .375, tabla: .435, pie: .985 } },
   camino: { al: 1872, quita: [[.955, 1]], min: 807, y: { c1: .69, c2: .572, c3: .398, c4: .366, c5: .215 } },
   nivel: { al: 1872, quita: [[.2, .4], [.8, .97]], min: 690, y: { tarima: .6, borde: .735, pie: .985 } },
+  pase: { al: 1872, quita: [[.3, .93]], min: 600, y: { agua: .212, base: .949 } },
+  vip: { al: 1872, quita: [[.4, .74, .7], [.83, .97]], min: 650, y: { arco: .262, piso: .768, alfo: .8 } },
+  paquete: { al: 1872, quita: [[.08, .2, .9], [.585, .642, .8], [.72, .79, .6]], min: 690, y: { estera: .535, borde: .64, tabla: .69, pie: .968 } },
   faroles: { al: 1872, quita: [[.17, .3], [.8, .92]], min: 700, y: { soga1: .149, soga2: .411, mar: .6, muelle: .69 } },
 };
 const ESC_AN = 390, ESC_FUNDE = 22;   // ancho de diseño · cuánto se funden dos pedazos donde se juntan
@@ -37,6 +40,8 @@ const ENTRA = {
   energia: [['.enHam', { translate: '0 -60px', rotate: '5deg', opacity: 0 }, 80], ['.art', { translate: '0 60px', opacity: 0 }, 220, 90], ['.mientras button', { scale: '0' }, 420, 70]],
   tienda: [['.esG', { translate: '0 40%', opacity: 0 }, 120], ['.art', { scale: '.4', opacity: 0 }, 200, 45]],
   camino: [['.caClaro', { scale: '.5', opacity: 0 }, 380, 90], ['.caPie', { scale: '0' }, 260, 90], ['.caBase', { translate: '0 60px', opacity: 0 }, 300]],
+  pase: [['.g-majo', { translate: '-80px 0', opacity: 0 }, 160], ['.paVip', { translate: '90px 0', opacity: 0 }, 260], ['.paEtq', { scale: '0' }, 320, 90], ['.paseProx', { translate: '0 60px' }, 320]],
+  vip: [['.vipOp', { translate: '0 60px', opacity: 0 }, 260, 140], ['.vipCosa', { scale: '0' }, 480, 60], ['.vipVuela', { scale: '0', translate: '0 60px' }, 420, 70]],
   concurso: [['.coPod', { translate: '0 -90px', opacity: 0 }, 260, 130], ['.esG', { translate: '-70px 0', opacity: 0 }, 180], ['.cDe>div', { scale: '0' }, 380, 60], ['.coLista .cFila', { translate: '0 30px', opacity: 0 }, 460, 50]],
 };
 function entraE(v) {
@@ -64,7 +69,7 @@ function ajustarEscena(p = $('panel')) {
 // El título del cartel: la letra más grande que quepa en su tabla
 function encajaCartel(v) {
   const s = v.querySelector('.esTx'); if (!s) return; const b = s.firstElementChild;
-  for (let t = 27; t > 11; t--) { s.style.fontSize = t + 'px'; if (b.offsetWidth <= s.clientWidth && b.offsetHeight <= s.clientHeight + 2) break; }
+  for (let t = 27; t > 11; t--) { s.style.fontSize = t + 'px'; if (Math.max(b.offsetWidth, b.scrollWidth) <= s.clientWidth + 1 && b.offsetHeight <= s.clientHeight + 2) break; }
 }
 // Las personas: es_<quien>_1 sin un brazo, _2 ese brazo, _3 la 1 con los ojos cerrados, _4 celebra. BRAZO: ar y arb = ancho / alto del cuerpo y del brazo; an = ancho del brazo (1 = el del cuerpo);
 // p = el hombro en el dibujo del brazo, h = ese mismo punto en el cuerpo, los dos de 0 a 1 (de ahí gira); esp = volteado; atras = por detrás del cuerpo; g = giro de descanso
