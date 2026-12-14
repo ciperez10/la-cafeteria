@@ -207,6 +207,7 @@ const OBRA = (() => {
   function estorbo(u, v) {
     let n = tapada(u + .5, v + .5, .1, u + v + 1) ? 9 : 0;
     for (const [a, b, p] of ADELANTE) if ((ocup[(u + a) + ',' + (v + b)] || {}).normal || majo && majo[0] === u + a && majo[1] === v + b) n += p;
+    if (paredEntre(u, v, u + 1, v)) n += 3; if (paredEntre(u, v, u, v + 1)) n += 3;   // el murito de adelante le tapa la orilla
     for (const [a, b, p] of CUELGA) if ((ocup[(u + a) + ',' + (v + b)] || {}).techo) n += p;
     return n;
   }

@@ -3019,7 +3019,7 @@ def p_limpieza(b, url):
     assert pg.evaluate("() => [...Array(40)].every(() => { vivo().suc = null; nuevoSuceso('derrame'); const s = vivo().suc; return OBRA.estorbo(s.u, s.v) < 4; })"), 'el derrame cayó donde no se ve'
     # Uno que ya estaba escondido (una partida de antes, o un mueble que le pusieron delante) se pasa solo
     assert pg.evaluate("() => { const s = vivo().suc, m = S.obra.cosas.find(k => MUEBLES[k.id].mesa); s.u = m.u - 1; s.v = m.v - 1; const a = OBRA.estorbo(s.u, s.v); vidaCafe(); return a >= 4 && OBRA.estorbo(s.u, s.v) < 4; }"), 'siguió escondido'
-    pg.wait_for_timeout(700)
+    pg.evaluate("() => { const s = vivo().suc; s.u = 10; s.v = 18; OBRA.pedir(); }"); pg.wait_for_timeout(700)   # despejada y en la pantalla
     # cuánto café se ve en el piso (puntos marrones alrededor de la mancha, sin la burbuja, que es de la página)
     cafe = """() => { const s = window.donde || (window.donde = { ...vivo().suc }), [x, y] = OBRA.enPantalla(s.u + .5, s.v + .5, 0), cv = $('obra') || document.querySelector('canvas'), r = cv.getBoundingClientRect(), K = cv.width / r.width;
       const d = cv.getContext('2d').getImageData((x - r.left - 32) * K, (y - r.top - 17) * K, 64 * K, 34 * K).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 140 && d[i] - d[i + 2] > 30 && d[i + 1] < 95) n++; return n; }"""
