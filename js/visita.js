@@ -17,8 +17,7 @@ function fichaJug(f) {
   if (!f) return; fichaDe = f;
   const jug = f.yo ? jugadoYa() : f.jug, lugar = tablaConcurso().filas.findIndex(x => x.id === f.id) + 1, r = personaDe(f.foto).id, rincon = r === 'jugadora' ? 'majo' : r;
   $('panel').innerHTML = `<div class="caja grandeV vjFicha"><button class="cerrar" title="Cerrar">✕</button><h2>${sinHtml(String(f.nom))}</h2>
-    <div class="vjEsc">${pic('rincon_' + rincon, '')}<button class="amVolver" data-vj="atras" title="Al concurso">‹</button></div>
-    <div class="vjCara">${fotoConMarco(f.foto, f.yo ? S.perfil.marco : 0, true)}${nivelFoto(f)}</div>
+    <div class="vjEsc">${pic('rincon_' + rincon, '')}${picViva(r, '🙂')}${nivelFoto(f)}<button class="amVolver" data-vj="atras" title="Al concurso">‹</button></div>
     ${letreroCafe(f.yo ? nombreCafe() : cafeDe(f), f.yo ? 'Tu cafetería' : 'Su cafetería')}
     <div class="vjDatos">${[[icono('cronometro'), jug ? horasT(jug) : '—', 'jugando'], [icono('copa'), lugarTxt(lugar), 'puesto'], [icono('estrella'), f.pts, 'puntos']].map(([d, n, t], k) => `<div style="--k:${k}">${d}<b>${n}</b><small>${t}</small></div>`).join('')}</div>
     ${f.yo ? '' : `<button class="vjIr" data-vj="ir">Visitar su cafetería</button>`}</div>`;

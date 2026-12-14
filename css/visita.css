@@ -1,18 +1,18 @@
 /* La Cafetería · visitar a otra jugadora (v3.91, js/visita.js): su ficha (desde el concurso) y lo que se ve mientras se está en su cafetería */
 
 /* ---------- La ficha ---------- */
+/* Cuadro o círculo, nunca los dos (el dueño): la persona va parada en su rincón, sin el aro; en el letrero de la visita se asoma igual */
 .vjFicha{text-align:center}
-.vjEsc{position:relative;height:150px;margin:0 2px;border:4px solid #fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 0 #c99a5a66}
-.vjEsc>.pic{position:absolute;inset:0}.vjEsc>.pic img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;animation:vjLejos 14s ease-in-out infinite alternate}
+.vjEsc{position:relative;z-index:1;height:214px;margin:0 2px;border:4px solid #fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 0 #c99a5a66}
+.vjEsc>.pic{position:absolute;inset:0}.vjEsc>.pic:nth-child(2){inset:auto 0 -4px;height:92%}.vjEsc>.pic:first-child img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;animation:vjLejos 14s ease-in-out infinite alternate}
 @keyframes vjLejos{from{transform:scale(1.02)}to{transform:scale(1.1)}}
-.vjCara{position:relative;z-index:2;width:126px;height:126px;margin:-84px auto 0}
-.vjFicha .vjCara .cEst{left:-6px;bottom:4px;width:44px;height:44px}.vjFicha .vjCara .cEst b{font-size:17px}
-#panel .vjFicha .letreroC{zoom:.72;margin:-30px auto 0}
+.vjEsc .cEst{left:10px;bottom:8px;width:50px;height:50px}.vjEsc .cEst b{font-size:19px}
+#panel .vjFicha .letreroC{zoom:.72;margin:-14px auto 0}
 .vjDatos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 2px 0}
 .vjDatos>div{display:flex;flex-direction:column;align-items:center;padding:7px 2px 6px;border-radius:15px;background:#fffdf7;box-shadow:0 2px 0 #dfc08f}
 .vjDatos .pic{width:34px;height:34px}.vjDatos b{font-size:21px;line-height:var(--renT);color:#6b36c4;white-space:nowrap}.vjDatos small{font-size:12.5px;font-weight:600;line-height:var(--ren);color:#7a5a44}
 .vjIr{display:block;margin:14px auto 2px;min-width:236px;padding:9px 24px 10px;border:3px solid #fff;border-radius:17px;background:var(--g-verde);color:#fff;font:inherit;font-size:20px;font-weight:700;line-height:var(--ren);box-shadow:0 4px 0 var(--verdeS);cursor:pointer}.vjIr:active{translate:0 3px}.vjIr:disabled{opacity:.75}
-@media (max-height:700px){.vjEsc{height:112px}.vjCara{width:108px;height:108px;margin-top:-72px}#panel .vjFicha .letreroC{zoom:.62;margin-top:-28px}.vjDatos{margin-top:9px}.vjDatos>div{padding:4px 2px}.vjDatos .pic{width:28px;height:28px}.vjDatos b{font-size:19px}.vjIr{margin-top:10px}}
+@media (max-height:700px){.vjEsc{height:158px}#panel .vjFicha .letreroC{zoom:.62;margin-top:-16px}.vjDatos{margin-top:9px}.vjDatos>div{padding:4px 2px}.vjDatos .pic{width:28px;height:28px}.vjDatos b{font-size:19px}.vjIr{margin-top:10px}}
 
 /* ---------- De visita ---------- */
 #app.visita #barra,#app.visita #filaNivel,#app.visita #filaClientes,#app.visita #retosFila,#app.visita #perroBtn,#app.visita .abajoC{visibility:hidden;pointer-events:none}
@@ -20,13 +20,13 @@
 #visitaV{position:absolute;inset:0;z-index:6;pointer-events:none}
 .vjLetrero{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 10px);translate:-50% 0;box-sizing:border-box;width:min(94%,372px);display:flex;align-items:center;gap:12px;padding:0 10px 0 4px;border:15px solid transparent;border-image:var(--ui-aviso_marco) 66 fill/15px stretch;background:linear-gradient(#fff4dc,#fff4dc) 50%/calc(100% - 20px) calc(100% - 20px) no-repeat border-box;border-radius:18px;box-shadow:0 6px 14px #0005;text-align:left;animation:vjBaja .7s .25s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes vjBaja{from{transform:translateY(-130%)}to{transform:translateY(0)}}
-.vjLetrero .vjCara{flex:0 0 auto;width:68px;height:68px;margin:0}.vjLetrero .vjCara>.pic{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff,#cfeffb);box-shadow:0 0 0 3px #fff,0 2px 0 4px #c99a5a}
-.vjLetrero .vjCara .cEst{left:-9px;bottom:-5px;width:32px;height:32px}.vjLetrero .vjCara .cEst b{font-size:13px}
+.vjCara{position:relative;flex:0 0 auto;align-self:flex-end;width:70px;height:88px;margin:-14px 0 -6px}.vjCara>.pic{width:100%;height:100%}
+.vjCara .cEst{left:-9px;bottom:-1px;width:32px;height:32px}.vjCara .cEst b{font-size:13px}
 .vjDe{min-width:0;display:flex;flex-direction:column;gap:2px}.vjDe small{font-size:13.5px;font-weight:600;line-height:var(--ren);color:#a8703c}.vjDe>b{font-size:21px;line-height:var(--renT);font-weight:700;color:#8a3b12;text-wrap:balance}
 .vjDe>div{display:flex;flex-wrap:wrap;gap:1px 10px;font-size:14px;font-weight:700;line-height:var(--ren);color:var(--tinta)}.vjDe span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.vjDe .pic{width:20px;height:20px}
-@media (max-width:370px){.vjLetrero{gap:10px}.vjLetrero .vjCara{width:58px;height:58px}.vjDe small{font-size:12.5px}.vjDe>b{font-size:18px}.vjDe>div{font-size:13px;gap:1px 7px}.vjDe .pic{width:17px;height:17px}}
+@media (max-width:370px){.vjLetrero{gap:10px}.vjCara{width:64px;height:80px}.vjDe small{font-size:12.5px}.vjDe>b{font-size:18px}.vjDe>div{font-size:13px;gap:1px 7px}.vjDe .pic{width:17px;height:17px}}
 html.tableta :is(.vjLetrero,.vjVolver){zoom:1.25}
 .vjVolver{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);translate:-50% 0;padding:10px 24px 11px;border:3px solid #fff;border-radius:20px;background:var(--g-verde);color:#fff;font:inherit;font-size:19px;font-weight:700;line-height:var(--ren);white-space:nowrap;box-shadow:0 4px 0 var(--verdeS),0 8px 16px #0004;cursor:pointer;pointer-events:auto;animation:vjSube .6s .45s cubic-bezier(.3,1.5,.5,1) both}
 .vjVolver:active{translate:-50% 3px}
 @keyframes vjSube{from{transform:translateY(220%)}to{transform:translateY(0)}}
-@media (prefers-reduced-motion:reduce){.vjEsc>.pic img,.vjLetrero,.vjVolver{animation:none}}
+@media (prefers-reduced-motion:reduce){.vjEsc>.pic:first-child img,.vjLetrero,.vjVolver{animation:none}}
