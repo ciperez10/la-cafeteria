@@ -1602,7 +1602,8 @@ def p_nombre(b, url):
         assert medidas == [160, 140], medidas
         pg.evaluate("S.cafe = 'Café del Mar'; OBRA.prueba.hora(21)")
         pg.wait_for_timeout(1000); pg.screenshot(path=str(CAPTURAS / f'jardin_noche_{ancho}.png'), scale='css')
-        pg.evaluate("S.cafe = 'Sol y Café'; OBRA.prueba.hora(10)"); pg.wait_for_timeout(450)
+        # Un peatón que pasa frente al letrero recibe el toque. Dejar libre la acera para probar el cartel.
+        pg.evaluate("S.cafe = 'Sol y Café'; paseo.length = 0; proximoPaseo = Date.now() + 8e5; OBRA.prueba.hora(10)"); pg.wait_for_timeout(450)
         x, y, objetivo = pg.evaluate("""() => { const [x,y] = OBRA.enPantalla(...LETRERO,.62);
           return [x,y,document.elementFromPoint(x,y)?.id]; }""")
         assert objetivo == 'lienzo', (ancho, x, y, objetivo)
