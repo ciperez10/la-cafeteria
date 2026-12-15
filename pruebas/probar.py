@@ -913,7 +913,7 @@ def p_avisos(b, url):
     r = pg.evaluate("""() => { $('panel').classList.remove('ver'); S.pedidos = S.pedidos.map(() => nuevoPedido()); dibujar(); const p = S.pedidos[0];
         p.items.forEach(it => { const i = S.b.findIndex(o => !o); S.b[i] = { t: 'obj', c: it.c, l: it.l }; });
         $('aviso').classList.remove('ver'); servir(0); const el = $('clientes').children[0], d = el.querySelector('.dice');
-        return [!!d && [...GRACIAS, '¡Propina sorpresa!'].includes(d.textContent), el.classList.contains('sale'), $('aviso').classList.contains('ver')]; }""")
+        return [!!d && (despedidas[CLIENTES[p.q].id] ? [despedidas[CLIENTES[p.q].id], '¡Propina sorpresa!'] : [...GRACIAS, '¡Propina sorpresa!']).includes(d.textContent), el.classList.contains('sale'), $('aviso').classList.contains('ver')]; }""")
     assert r == [True, True, False], r
     pg.wait_for_timeout(2000)
     assert pg.evaluate("() => !$('clientes').children[0].classList.contains('sale') && !Object.keys(agradece).length"), 'el globito de las gracias se queda'
@@ -2844,6 +2844,48 @@ def p_semana(b, url):
         c.close()
 
 
+def p_visitas_cartas(b, url):
+    """Los pedidos con sobre no ocupan otro pedido. Se guardan, se entregan una vez y respetan la rareza aun con duplicados."""
+    c, pg = abrir(b, url + '?dia=2026-12-20')
+    pg.evaluate(CERRAR)
+    pg.evaluate("""() => {
+        S.nivel = 18; S.pedidos = []; S.xp = 0; S.album = albumNuevo(); revisarCartas();
+        S.album.sobres = 2; S.b.fill(null); S.perfil.avatar = 0;
+        llegaVisita(); llegaVisita(); dibujar();
+    }""")
+    for i, (id_, cartas, estrellas) in enumerate([('mayer', 1, 2), ('odilio', 2, 3), ('fiorella', 4, 4)]):
+        if i:
+            pg.wait_for_timeout(1950)
+            pg.evaluate("() => { llegaVisita(); dibujar(); }")
+        assert pg.evaluate("S.pedidos.filter(Boolean).map(p => p.visita)") == [id_]
+        assert pg.evaluate("document.querySelector('.postalB b').textContent") == '×' + str(cartas)
+        r = pg.evaluate("""() => {
+            const k = S.pedidos.findIndex(p => p?.visita), p = S.pedidos[k];
+            servir(k); const antes = sobresDisponibles();
+            p.items.forEach((it,j) => { S.b[j] = {t:'obj', ...it}; dibujar(); });
+            const listo = $('clientes').children[k].matches('.lista:has(.servir)');
+            servir(k); servir(k);
+            S.album = JSON.parse(JSON.stringify(S.album));
+            const tras = sobresDisponibles(), sale = sacarSobre(temporadaDe().T);
+            return [antes, listo, tras, sale.length, Math.max(...sale.map(x => x.c.est)), S.album.sobres];
+        }""")
+        assert r[:4] == [2, True, 3, cartas] and r[4] >= estrellas and r[5] == 2, r
+    pg.wait_for_timeout(1950)
+    r = pg.evaluate("""() => {
+        llegaVisita(); const hay = S.pedidos.some(p => p?.visita);
+        const normal = sacarSobre(temporadaDe().T).length;
+        const ok = ALBUM.temporadas.every(T => {
+          for (const x of todasCartas(T)) S.album.c[x.id] = x.est >= 2 ? 1 : 0;
+          for (const v of Object.values(VISITAS_CARTAS))
+            for (let n=0;n<100;n++) if (cartaAlAzar(T,v.min).est < v.min) return false;
+          return true;
+        });
+        return [hay,normal,ok];
+    }""")
+    assert r == [False, 3, True] and not pg.errores, (r, pg.errores)
+    c.close()
+
+
 def p_album(b, url):
     """v3.88: cartas por temporada (formato 18). El álbum de antes se paga una sola vez; los sobres traen 3 cartas (las repetidas dan monedas) y se abren con su
     animación; un tema y la colección entera se cobran una vez; al acabarse la temporada lo completo llega solo y lo demás se vacía."""
@@ -3353,6 +3395,7 @@ PRUEBAS = [
     ('Los clientes comentan el mueble nuevo (el/la bien dicho)', p_comentan),
     ('Tareas por tipo: luces, plantas y cosas en la pared', p_tipos),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
+    ('Visitas especiales y cantidades y estrellas de las cartas', p_visitas_cartas),
 ]
 
 if __name__ == '__main__':

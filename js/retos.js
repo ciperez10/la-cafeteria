@@ -251,7 +251,7 @@ $('tarjSemana').addEventListener('click', () => {
   if (S.nivel < SEMANA_DESDE) { SON.error(); return aviso(`Retos de la semana<br>Se abren en el nivel ${SEMANA_DESDE}`); }
   SON.toc(); abrirSemana();
 });
-$('albumBtn').addEventListener('click', () => { SON.toc(); if (S.album.sobres) abrirSobre(() => abrirAlbum()); else abrirAlbum(); });
+$('albumBtn').addEventListener('click', () => { SON.toc(); if (sobresDisponibles()) abrirSobre(() => abrirAlbum()); else abrirAlbum(); });
 $('panel').addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-sd]')) { SON.toc(); abrirSemana(+t.closest('[data-sd]').dataset.sd); }

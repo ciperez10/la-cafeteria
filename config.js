@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.07 · 15 dic 2026';
+const VERSION = '4.08 · 15 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -757,6 +757,13 @@ odilio: Quería terminarlo contigo.` },
       efecto: { caja: 1.5, ico: ['icono_moneda', '🪙'], dice: 'Con mamá: la caja junta 50 % más' }, frases: ['¡Hoy invito yo, mamá!', '¿Tienen café para dos?', '¡Le traje flores!'] },
   ],
 };
+const FIN_BIENVENIDA = 5;   // Último nivel que muestra los regalos con progreso de bienvenida
+// Visitas de la bahía. Una de cada tipo por temporada, sin reloj ni coste de entrada.
+const VISITAS_CARTAS = {
+  mayer: { nombre: 'Merienda especial', reto: 'Alta', cartas: 1, min: 2, items: [{ c: 'cafe', l: 8 }] },
+  odilio: { nombre: 'Serenata', reto: 'Muy alta', cartas: 2, min: 3, items: [{ c: 'pan', l: 9 }, { c: 'tefrio', l: 6 }] },
+  fiorella: { nombre: 'Sesión de fotos', reto: 'Experta', cartas: 4, min: 4, items: [{ c: 'cafe', l: 10 }, { c: 'naranja', l: 7 }, { c: 'pan', l: 7 }] },
+};
 const ALBUM = {
   desde: 3, porSobre: 3, porNivel: 1, repetida: 5,
   suerte: [42, 30, 17, 8, 3],
@@ -1301,7 +1308,9 @@ yaneth: Y otra cosa: esta postal. Tampoco dice quién la manda.
 majo: ¡El mismo dibujo! ¿Quién me escribe?
 yaneth: Yo solo las reparto. No las leo.
 christian: ¿Nunca?
-yaneth: …La de la semana pasada, un poquito.` },
+yaneth: …La de la semana pasada, un poquito.
+majo: ¡Yaneth! Mira, mejor ayúdame a escoger la pintura.
+yaneth: ¿De qué color te imaginas la pared detrás de Doña Hoja?` },
       { pide: { tarea: 5 }, quien: 'mayer', dice: 'Esas paredes pálidas dan sueño. Ponles plantas y color.', premio: { monedas: 80 }, escena: `
 heriberto: Turquesa mar picado. Lo mezclábamos en una cubeta, a mano.
 christian: ¿«Mezclábamos», papi?

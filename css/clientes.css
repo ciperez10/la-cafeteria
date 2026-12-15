@@ -15,10 +15,10 @@ html:not(.tableta) #clientes{margin-top:8px}  /* los clientes suben casi hasta l
 html:not(.tableta) .cliente{height:146px}html:not(.tableta) #filaClientes{--altoCli:146px}
 html:not(.tableta) .cliente .cara{bottom:30px;font-size:62px}
 html:not(.tableta) .cliente .bandeja{height:34px}html:not(.tableta) .cliente .nom{bottom:33px}
-html:not(.tableta) .cliente .premios{bottom:42px;right:-15px}
+html:not(.tableta) .cliente .premios{bottom:42px;right:0}
 html:not(.tableta) .cliente .chip{font-size:12px;height:18px;min-width:40px;padding:0 5px 0 2px}html:not(.tableta) .cliente .chip .pic{width:14px;height:14px;font-size:11px}
 html:not(.tableta) .cliente .servir{font-size:14px;padding:3px 10px;bottom:37px}html:not(.tableta) .cliente .prisaB{bottom:40px;height:18px;font-size:11px}
-html:not(.tableta) #filaClientes #clientes .cliente{flex-basis:112px}  /* ancho fijo: las tarjetas no los aprietan; los demás se ven deslizando */
+html:not(.tableta) #filaClientes #clientes .cliente{flex-basis:137px}  /* ancho fijo: las tarjetas no los aprietan; los demás se ven deslizando */
 /* iPad: clientes más bajitos y 3 a la vista, para que el tablero de 7 × 9 quede grande. Las cosas de la bandeja
    son un poco más chicas, así 1, 2 o 3 se ven siempre del mismo tamaño */
 html.tableta #clientes{margin-top:10px}
@@ -27,15 +27,15 @@ html.tableta .cliente .cara{font-size:74px}
 html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: nunca se aprietan; los que no caben se ven deslizando */
 /* El que ya recibió su pedido salta de alegría y se va; el puesto vacío espera al siguiente */
 .cliente.sale .cara .pic{animation:feliz .7s ease-out}
-.cliente.sale .cara{animation:saleCli .45s ease-in .8s forwards}
-@keyframes saleCli{to{transform:translateY(55%);opacity:0}}
+.cliente.sale .cara{animation:saleCli .48s ease-in 1.12s forwards}
+@keyframes saleCli{25%{transform:translateY(3%) rotate(-2deg)}to{transform:translate(13%,45%) rotate(3deg);opacity:0}}
 .cliente .cara{position:absolute;left:0;right:0;top:0;bottom:40px;font-size:72px;line-height:1;clip-path:inset(-60px -100vw 0 -100vw)}  /* solo se corta abajo (detrás de la bandeja): a los lados el busto sigue entero, sin corte */
 .cliente .cara .pic{align-items:flex-end}
 .cliente .cara .emo{margin-bottom:0}
 /* La foto se ve de cara y pecho; lo de abajo queda tras el mostrador */
 .cliente .cara .pic img{inset:auto;left:50%;transform:translateX(-50%);bottom:0;width:auto;height:calc((100% - 4px) * var(--k,1));max-width:none;filter:drop-shadow(0 3px 3px #0003)}
 .cliente .cara .pic.conVida img{filter:none}  /* se mueve siempre: la sombra se calcularía otra vez en cada cuadro */
-.cliente .premios{position:absolute;right:-16px;bottom:56px;display:flex;flex-direction:column;align-items:stretch;gap:3px;z-index:4}  /* encima de la orilla de ¡Servir! */
+.cliente .premios{position:absolute;right:0;bottom:56px;display:flex;flex-direction:column;align-items:stretch;gap:3px;z-index:4}  /* encima de la orilla de ¡Servir! */
 .cliente .chip{display:flex;align-items:center;gap:3px;min-width:54px;height:22px;padding:0 8px 0 3px;overflow:hidden;border-radius:11px;background:#1d2b37a6;border:1.5px solid #ffffff59;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-size:15px;font-weight:700;color:#fff;-webkit-text-stroke:3px #1d2b37;paint-order:stroke fill;white-space:nowrap;box-shadow:0 2px 4px #0003}
 /* la ficha que resalta: las caritas felices (reseñas) */
 .cliente .chip.xp{background:linear-gradient(#a57bffd9,#7449dcd9);border-color:#e9dcffd9;-webkit-text-stroke-color:#4b2a9e}
@@ -70,7 +70,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente .obj{--tam:min(var(--obj), calc((100cqw - 24px) / 3));position:relative;flex:0 0 auto;width:var(--tam);height:var(--tam);margin-bottom:-5px;font-size:calc(var(--tam) * .75);cursor:pointer}
 .cliente .obj .pic{filter:drop-shadow(2px 4px 2px #00000073);transform:scale(1.14);transform-origin:50% 90%}
 .cliente .obj.ok::after,.celda.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:var(--g-verde);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 0 #0003}
-.cliente .servir{position:absolute;left:50%;translate:-50% 0;bottom:50px;z-index:3;transform-origin:50% 50%;background:var(--g-coral);color:#fff;border:2px solid #fff;border-radius:14px;padding:5px 14px;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 3px 0 #c9432f;animation:late .8s infinite alternate;white-space:nowrap}
+.cliente .servir{position:absolute;left:50%;translate:-50% 0;bottom:50px;z-index:3;transform-origin:50% 50%;background:var(--g-coral);color:#fff;border:2px solid #fff;border-radius:14px;padding:5px 14px;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 3px 0 #c9432f;white-space:nowrap}
 /* Puesto vacío mientras llega el siguiente: una silueta suave que respira y un letrero en la bandeja */
 .cliente.vacio .cara .pic img{filter:brightness(0) invert(1) drop-shadow(0 0 3px #4f9fc4);opacity:.8}
 .cliente.vacio .cara{animation:espera 1.6s ease-in-out infinite alternate}
@@ -82,3 +82,33 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .celda.senala{animation:senalaCelda .65s ease-in-out 4}
 @keyframes senalado{50%{box-shadow:0 0 0 4px #ffd34a,0 0 18px 6px #ffd34acc}}
 @keyframes senalaCelda{50%{transform:scale(1.12);filter:brightness(1.15) drop-shadow(0 0 6px #ffd34a)}}
+
+.cliente.postal .bandeja{padding:0 19px 0 10px}
+.cliente.postal .obj{--tam:min(var(--obj),calc((100cqw - 65px)/3))}
+.cliente .postalB{position:absolute;right:-12px;bottom:-10px;width:36px;height:42px;border:none;background:none;cursor:pointer;z-index:3;padding:0}
+.cliente .postalB .pic{width:30px;height:32px;transform:rotate(9deg);filter:drop-shadow(1px 1px 1px #84493d88)}
+.cliente .postalB b{position:absolute;bottom:0;right:1px;font-size:12px;background:linear-gradient(#b564f4,#783fc8);border:1px solid white;border-radius:9px;padding:0 3px;color:white;line-height:1.18}
+
+html #filaClientes #clientes .cliente.postal,html #filaClientes #clientes .cliente.encargo{flex-basis:170px}
+#clientes .cliente .cara{right:30px}
+#clientes .cliente.postal .cara{right:37px}
+#clientes .cliente .premios{bottom:calc(42px + 6%);right:1px;gap:1px;pointer-events:none}
+#clientes .cliente.lista .premios{bottom:42px}
+html.tableta #clientes .cliente .premios{bottom:52px}
+#clientes .cliente .servir{left:32%;padding-inline:8px}
+#clientes .cliente.postal .servir{left:34%;bottom:38px}
+html.tableta #clientes .cliente .servir{bottom:47px;font-size:14px;padding:3px 9px}
+html.tableta #clientes .cliente.lista .cara{bottom:47px}
+#clientes .cliente .chip{font-size:12px;padding-inline:2px 4px;min-width:38px}
+#clientes .cliente .chip .pic{width:14px;height:14px}
+#clientes .cliente:not(.sale) .dice:not(.larga){left:1px;max-width:58%;padding-inline:4px}
+#clientes .cliente .dice.larga{max-width:64%;font-size:11px}
+#clientes .cliente.sale .dice{max-width:90%;left:6%;bottom:34px;padding:3px 6px}
+#clientes .cliente.postal .dice{max-width:68%;font-size:11px;padding:3px 4px}
+#clientes .cliente.postal .postalB{right:-9px}
+#clientes .cliente .obj.ok::after{width:13px;height:13px;font-size:10px;bottom:-4px;right:-2px;border-width:1.5px}
+#clientes .cliente .gotaB{width:19px;height:19px}
+#clientes .cliente .gotaB b{font-size:11px;right:-6px}
+#clientes .cliente .gotaB .pic{width:12px;height:12px}
+#aviso .avCosas>span.muestraCarta{min-width:0;width:17%;--k:0}
+#aviso .avCosas>span.muestraCarta>.pic{width:100%;height:auto;aspect-ratio:1}

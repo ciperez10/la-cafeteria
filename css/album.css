@@ -128,3 +128,10 @@
 #albumBtn .libroA::before{content:"";position:absolute;inset:0;background:inherit;transform:rotate(-13deg) translateX(-3px);z-index:-1}
 .pic.sobreP img{object-fit:contain}
 @media (prefers-reduced-motion:reduce){#sobreCapa .sLuz.on,.carta .ctArte::after,#panel .ctGran .ctCofre,#panel .ctAbanico .f1,#panel .ctTema.lista .ctMazo,#panel .ctGran.lista,#panel .ctCuando .ctReloj{animation:none!important}}
+
+#sobreCapa .cuenta1 .sSitio.p0{left:calc(50% - var(--sw)/2)}
+#sobreCapa :is(.cuenta1,.cuenta2) .sSitio{top:calc(var(--sw)*.86)}
+#sobreCapa .cuenta4 .sSitio.p2{left:calc(50% - var(--sw) - 12px)}
+#sobreCapa .cuenta4 .sSitio.p3{left:calc(50% + 12px);top:calc(var(--sw)*1.62 + 15px)}
+#sobreCapa .sCromos{z-index:2}
+@media(max-height:700px){#sobreCapa .sCromos{--sw:min(100px,calc((100dvh - 256px)/3.3))}}

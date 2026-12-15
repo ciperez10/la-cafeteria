@@ -137,10 +137,20 @@ function vuela(html, r0, r1, op = {}) {
   const [x0, y0] = centro(r0), [x1, y1] = centro(r1), h = tam / 2;
   const a = v.animate([
     { transform: `translate(${x0 - h}px,${y0 - h}px) scale(${chico})` },
-    { transform: `translate(${(x0 + x1) / 2 - h}px,${Math.min(y0, y1) - arco - h}px) scale(${grande})`, offset: .45 },
+    { transform: `translate(${(x0 + x1) / 2 - h + (op.lado || 0) * ESC}px,${Math.min(y0, y1) - arco - h}px) scale(${grande})`, offset: .45 },
     { transform: `translate(${x1 - h}px,${y1 - h}px) scale(1)` }
   ], { duration: dur, easing: 'ease-in-out', fill: 'backwards' });
   return a.finished.then(() => v.remove(), () => v.remove());
+}
+function despejarArena(i) {
+  if (pocoMovimiento.matches) return;
+  const c = celdaEl(i);
+  c.querySelector('.pic')?.animate([{ opacity: 0, scale: '.38' }, { opacity: 1, scale: '1.12', offset: .76 }, { scale: '1' }], { duration: 440, easing: 'ease-out' });
+  for (let j = -3; j <= 3; j++) {
+    const grano = document.createElement('i'), alto = 13 + Math.random() * 14;
+    grano.className = 'arenaSuelta'; c.append(grano);
+    grano.animate([{ transform: 'scale(.6)' }, { transform: `translate(${j * 5}px,-${alto}px)`, offset: .38 }, { transform: `translate(${j * 9}px,18px) scale(.4)`, opacity: 0 }], { duration: 410 + alto * 6 }).finished.then(() => grano.remove());
+  }
 }
 const celdaEl = i => $('tablero').children[i];
 // Casillas cuya cosa todavía viene volando (se ven vacías hasta que aterriza, aunque el tablero se redibuje)
@@ -194,18 +204,19 @@ let vidaT = 0;
 function vidaClientes() {
   if (document.hidden || enCafe() || Date.now() < vidaT || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   vidaT = Date.now() + 2200 + Math.random() * 2600;
-  const caras = [...document.querySelectorAll('#clientes .cliente:not(.feliz):not(.llega) .cara .pic')]
+  const caras = [...document.querySelectorAll('#clientes .cliente:not(.feliz,.llega,.lista,.curiosa,.sale,.vacio) .cara .pic')]
     .filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > 0 && r.left < innerWidth; });
   if (!caras.length) return;
   const el = caras[Math.floor(Math.random() * caras.length)], q = Math.random();
-  if (q < .45) { const g = Math.random() < .5 ? -4 : 4;
+  if (q < .45) { const g = (Math.random() < .5 ? -1 : 1) * parseFloat(getComputedStyle(el).getPropertyValue('--inclina'));
     el.animate([{ rotate: '0deg' }, { rotate: g + 'deg', offset: .25 }, { rotate: g + 'deg', offset: .7 }, { rotate: '0deg' }], { duration: 1500, easing: 'ease-in-out' }); }
-  else if (q < .75) el.animate([{ translate: '0 0', scale: '1 1' }, { translate: '0 0', scale: '1.04 .95', offset: .2 }, { translate: '0 -6%', scale: '.97 1.04', offset: .45 },
+  else if (q < .75 && !el.closest('[data-rostro=heriberto],[data-rostro=mayer]')) el.animate([{ translate: '0 0', scale: '1 1' }, { translate: '0 0', scale: '1.04 .95', offset: .2 }, { translate: '0 -6%', scale: '.97 1.04', offset: .45 },
     { translate: '0 0', scale: '1.03 .97', offset: .7 }, { translate: '0 0', scale: '1 1' }], { duration: 620, easing: 'ease-out' });
   else el.animate([{ translate: '0 0' }, { translate: '3% 0', offset: .3 }, { translate: '-2% 0', offset: .7 }, { translate: '0 0' }], { duration: 1800, easing: 'ease-in-out' });
 }
 function dibujarBarra() {
   actualizarEnergia();
+  $('app').classList.toggle('sinCarga', S.energia < turboActual());
   poner('energia', S.energia - enCamino.energia);
   $('energia').classList.toggle('demas', S.energia - enCamino.energia > ENERGIA_MAX);
   if (S.energia < ENERGIA_MAX) {
@@ -245,6 +256,7 @@ function ponerInfo(html) {
   const el = $('info');
   if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
 }
+const reaccionPedido = new WeakMap();   // cargar una foto o deslizar la fila no repite el salto
 function dibujar(animar = -1) {
   // Pedidos: cada puesto de la fila con quien lo pide (solo se cambia el puesto que cambió: nada parpadea ni salta)
   S.pedidos = S.pedidos.map(p => p || null);
@@ -254,17 +266,24 @@ function dibujar(animar = -1) {
   parchar($('clientes'), S.pedidos.map((p, k) => {
     const q = p ? p.q : saliendo[k], cl = CLIENTES[q];
     if (!cl) return `<div class="cliente vacio"><div class="cara">${pic('christian', '👤')}</div><div class="bandeja"><div class="espera">Ya viene alguien</div></div></div>`;
-    const cara = `<div class="cara" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${picViva(cl.id, cl.emo)}</div>`;
-    if (!p) return `<div class="cliente sale">${cara}${agradece[k] ? `<div class="dice">${agradece[k]}</div>` : ''}<div class="bandeja"></div></div>`;
+    const gesto = !p && DIBUJOS[cl.id + '_agradece'] && !pocoMovimiento.matches ? pic(cl.id + '_agradece', cl.emo, 'recibe') : '';
+    const cara = `<div class="cara" data-rostro="${cl.id}" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${picViva(cl.id, cl.emo)}${gesto}</div>`;
+    if (!p) return `<div class="cliente sale${saleExtra[k] ? ' ' + saleExtra[k] : ''}">${cara}${agradece[k] ? `<div class="dice">${agradece[k]}</div>` : ''}<div class="bandeja"></div></div>`;
     const lg = llegadas[k] && Date.now() - llegadas[k].desde < 2600 ? llegadas[k] : null;
     const llega = lg ? ` llega" style="--t:${((lg.desde - Date.now()) / 1000).toFixed(2)}s` : '';
     pedidosAbiertos.push(p);
     const idx = asignar(p), listo = idx.every(i => i >= 0);
     const objs = p.items.map((it, n) => `<div class="obj ${idx[n] >= 0 ? 'ok' : ''}" data-c="${it.c}" data-l="${it.l}" title="${datos({ t: 'obj', ...it }).nombre}">${picDe({ t: 'obj', ...it })}</div>`).join('');
-    return `<div class="cliente${p.especial ? ' especial' : ''}${p.extra ? ' ' + p.extra : ''}${p.prisa ? ' prisa' : ''}${senalado(k) ? ' senalado' : ''}${llega}">${p.extra ? '<i class="solX"></i>' : ''}${cara}${lg ? `<div class="dice${lg.frase.length > 16 ? ' larga' : ''}">${lg.frase}</div>` : ''}${p.prisa && !listo ? `<span class="prisaB" title="Tiene prisa: si se acaba el tiempo, se va">${icono('prisa')}<b data-prisa="${k}"></b></span>` : ''}
+    return `<div class="cliente${listo ? ' lista' : idx.some(i => i >= 0) ? ' curiosa' : ''}${p.especial ? ' especial' : ''}${p.extra ? ' ' + p.extra : ''}${p.prisa ? ' prisa' : ''}${senalado(k) ? ' senalado' : ''}${llega}">${p.extra ? '<i class="solX"></i>' : ''}${cara}${lg && !listo && !p.prisa ? `<div class="dice${lg.frase.length > 16 ? ' larga' : ''}">${lg.frase}</div>` : ''}${p.prisa && !listo ? `<span class="prisaB" title="Tiene prisa: si se acaba el tiempo, se va">${icono('prisa')}<b data-prisa="${k}"></b></span>` : ''}
       ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios">${p.resenas && S.nivel >= RESENA_DESDE ? `<span class="chip xp" title="Reseñas">${pic('icono_carita', '😊')}+${p.resenas}</span>` : ''}<span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
-      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${icono('gota')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}${p.extra === 'encargo' ? `<span class="avanceE" data-avance="${k}" title="Cuánto va hecho"><b></b><i><i></i></i></span>` : ''}</div></div>`;
+      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${icono('gota')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}${p.visita ? `<button class="postalB" data-visita="${p.visita}" aria-label="${detalleVisita(p.visita)}">${sobreP()}<b>×${VISITAS_CARTAS[p.visita].cartas}</b></button>` : ''}${p.extra === 'encargo' ? `<span class="avanceE" data-avance="${k}" title="Cuánto va hecho"><b></b><i><i></i></i></span>` : ''}</div></div>`;
   }));
+  S.pedidos.forEach((p, i) => {
+    if (!p) return;
+    const el = $('clientes').children[i], estado = el.classList.contains('lista') ? 'lista' : el.classList.contains('curiosa') ? 'curiosa' : '';
+    if (estado && reaccionPedido.get(p) !== estado && !pocoMovimiento.matches) el.classList.add('reacciona');
+    reaccionPedido.set(p, estado);
+  });
   ordenarFila(antesX); relojesPrisa(); pintarAvance();
   // Tablero: el ✓ solo para lo que pide un cliente que se ve ahora en la fila
   const pedidos = pedidosVisibles();
@@ -311,7 +330,7 @@ function dibujar(animar = -1) {
     else if (o.t === 'obj') txt = o.l < maxNivel(o.c) ? '<em>Une 2 iguales</em> para subir de nivel.' : '¡Nivel máximo!';
     else if (esCofre(o)) txt = !o.listo ? `Toca otra vez para abrirlo (${duracion(ESPECIALES[o.id].segundos)}).` : Date.now() < o.listo ? 'Se está abriendo · ábrelo ya con 💎' : '¡Listo! Tócalo para abrirlo.';
     else if (o.t === 'gen' && !produce(o.id)) txt = 'Une 2 para que crezca · produce desde el Nv. 4';
-    else if (o.t === 'gen') txt = `Tócalo para sacar cosas (${turboActual()} ⚡)` + (GENERADORES[o.id].une ? ' · une 2 para que dé más' : '');   // v3.38: más corto (el dueño lo vio apretado)
+    else if (o.t === 'gen') txt = `<strong class="genActiva">Toca para producir · ${turboActual()} ⚡</strong><strong class="genVacia">Sin energía · espera la recarga</strong>`;   // v3.38: más corto (el dueño lo vio apretado)
     else if (ESPECIALES[o.id].adivino) txt = `Saca algo de los pedidos, sin ⚡ · quedan ${o.usos ?? ESPECIALES[o.id].adivino.usos}`;
     else if (ESPECIALES[o.id].suelta) txt = `Saca sus cosas, sin ⚡ · quedan ${o.usos ?? ESPECIALES[o.id].suelta.usos}` + (ESPECIALES[o.id].une ? ' · une 2 para uno mejor' : '');
     else if (o.id === 'gema_arcoiris') txt = 'Arrástrala sobre un objeto: sube un nivel.';
@@ -321,7 +340,7 @@ function dibujar(animar = -1) {
     else { const e = ESPECIALES[o.id]; txt = (e.energia ? `Toca otra vez: +${e.energia} ⚡.` : e.monedas ? `Toca otra vez: +${e.monedas} ${monedaT()}.` : e.diamantes ? `Toca otra vez: +${e.diamantes} 💎.` : 'Tócalo otra vez para abrirla.') + (e.une ? ' Une 2 para más.' : ''); }
     // Título «Nombre (Nv. N)» con el botón i al lado; abajo, qué hacer; a la derecha, vender
     const nv = o.t === 'obj' ? o.l : o.t === 'gen' && familia(o.id, GENERADORES).length > 1 ? familia(o.id, GENERADORES).indexOf(o.id) + 1 : 0;
-    ponerInfo(`<div class="txt"><div class="tit"><b>${d.nombre}</b>${nv ? `<i class="nv">(Nv. ${nv})</i>` : ''}<button class="ver" data-i="${S.sel}" title="Ver qué da">i</button></div><span>${o.bloq === 'envuelto' ? 'Envuelto · ' : o.bloq === 'pompa' ? 'En una burbuja · ' : ''}${txt}</span></div>
+    ponerInfo(`<div class="txt"><div class="tit"><b title="${d.nombre}">${d.nombre}</b>${nv ? `<i class="nv">Nv. ${nv}</i>` : ''}<button class="ver" data-i="${S.sel}" title="Ver qué da">i</button></div><span>${o.bloq === 'envuelto' ? 'Envuelto · ' : o.bloq === 'pompa' ? 'En una burbuja · ' : ''}${txt}</span></div>
       ${o.bloq === 'pompa' ? `<div class="venta"><small>Reventar</small><button id="reventar" title="Reventar por ${precioPompa(o)} diamantes">${pic('icono_diamante', '💎')}<b>${precioPompa(o)}</b></button></div>` : ''}${seVende(o) ? `<div class="venta"><small>Vender</small><button id="vender" title="Vender por ${precioVenta(o)} monedas">${pic('icono_moneda', '🪙')}<b>+${precioVenta(o)}</b></button></div>` : ''}`);
   }
   // Si el nombre no cabe, se achica el título entero (nombre y nivel) antes de cortarlo

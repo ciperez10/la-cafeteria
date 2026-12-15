@@ -47,27 +47,34 @@ function ampliarCarta(carta) {
 }
 
 // Saca una carta al azar: primero las estrellas (ALBUM.suerte), después una de esas estrellas. Si ya la tiene, a veces (ayuda) se cambia por la más fácil que falte
-function cartaAlAzar(T) {
-  const tot = ALBUM.suerte.reduce((a, b) => a + b, 0), l = todasCartas(T);
-  let r = Math.random() * tot, est = 1;
-  for (let i = 0; i < ALBUM.suerte.length; i++) { r -= ALBUM.suerte[i]; if (r < 0) { est = i + 1; break; } }
+function cartaAlAzar(T, desde = 1) {
+  const l = todasCartas(T).filter(x => x.est >= desde);
+  const pesos = ALBUM.suerte.map((p, i) => l.some(x => x.est === i + 1) ? p : 0);
+  let r = Math.random() * pesos.reduce((a, b) => a + b, 0), est = desde;
+  for (let i = desde - 1; i < pesos.length; i++) { r -= pesos[i]; if (r < 0) { est = i + 1; break; } }
   const uno = q => q[Math.floor(Math.random() * q.length)], c = uno(l.filter(x => x.est === est)), faltan = l.filter(x => !tengoCarta(x.id));
   if (!tengoCarta(c.id) || !faltan.length || Math.random() >= ALBUM.ayuda) return c;
   const min = Math.min(...faltan.map(x => x.est)); return uno(faltan.filter(x => x.est === min));
 }
 // Abre un sobre: suma las cartas (las repetidas dan monedas) y devuelve qué salió
+const detalleVisita = id => {
+  const v = VISITAS_CARTAS[id];
+  return (v.cartas === 1 ? '1 carta de ' : v.cartas + ' cartas · una de ') + v.min + ' ★ o más';
+};
+const sobresDisponibles = () => S.album.sobres + (S.album.postales?.length || 0);
 function sacarSobre(T) {
-  S.album.sobres--;
+  const v = VISITAS_CARTAS[S.album.postales?.shift()];
+  if (!v) S.album.sobres--;
   const sale = [];
-  for (let i = 0; i < ALBUM.porSobre; i++) {
-    const c = cartaAlAzar(T), nuevo = !tengoCarta(c.id);
+  for (let i = 0; i < (v ? v.cartas : ALBUM.porSobre); i++) {
+    const c = cartaAlAzar(T, v && !i ? v.min : 1), nuevo = !tengoCarta(c.id);
     if (nuevo) nuevasAlbum.add(c.id);
     S.album.c[c.id] = (S.album.c[c.id] || 0) + 1;
     const mon = nuevo ? 0 : ALBUM.repetida * c.est;
     S.monedas += mon;
     sale.push({ c, nuevo, mon });
   }
-  contarSemana('sobres'); contarSemana('cromos', ALBUM.porSobre);
+  contarSemana('sobres'); contarSemana('cromos', sale.length);
   guardar();
   return sale;
 }
@@ -89,12 +96,13 @@ function abrirAlbum(k = temaAlbum) {
   const t = temporadaDe(), T = t.T, A = S.album; temaAlbum = t.hay ? k : null;
   if (t.hay && A.vista !== t.clave) { A.vista = t.clave; guardar(); }
   const listos = t.hay ? listosAlbum(T) : [], reloj = `<span class="esReloj ctReloj">${icono('reloj_arena')}<b>${tiempoCorto((t.hay ? t.fin : t.ini) - Date.now())}</b></span>`;
-  const sobre = !A.sobres ? '<p class="nota">Ganas sobres al subir de nivel, en retos y eventos</p>'
+  const postal = A.postales?.[0];
+  const sobre = postal && t.hay ? `<button class="ajuste ctAbrir" data-asob>${sobreP()}<span>Abrir · ${detalleVisita(postal)}</span><b>${sobresDisponibles()}</b></button>` : !A.sobres ? '<p class="nota">Ganas sobres al subir de nivel, en retos y eventos</p>'
     : t.hay ? `<button class="ajuste ctAbrir" data-asob>${sobreP()}<span>Abrir sobre</span><b>${A.sobres}</b></button>` : `<button class="ajuste ctAbrir" data-acam>${sobreP()}<span>Cambiar 1 por ${ALBUM.sobra}</span>${monedaT()}</button>`;
   let dentro;
   if (!t.hay) dentro = `<div class="ctViene"><div class="ctAbanico">${[0, 3, 5].map((x, i) => htmlCarta(cartasDe(T, T.temas[x])[i * 2], { clase: 'f' + i })).join('')}</div><p class="ctCuando">Empieza en${reloj}</p>
       <div class="ctGran">${pic('carta_cofre', '🎁', 'ctCofre')}<div><b>El premio mayor</b>${premioCarta(T.premio)}</div></div>
-      ${A.sobres ? `<p class="nota">Tienes ${A.sobres} ${A.sobres > 1 ? 'sobres' : 'sobre'}. Guarda hasta ${ALBUM.guarda} para empezar: los demás se cambian por monedas</p>` : ''}</div>${sobre}`;
+      ${postal ? '<p class="nota">Tus sobres especiales se guardan hasta la próxima colección.</p>' : ''}${A.sobres ? `<p class="nota">Tienes ${A.sobres} ${A.sobres > 1 ? 'sobres' : 'sobre'}. Guarda hasta ${ALBUM.guarda} para empezar: los demás se cambian por monedas</p>` : ''}</div>${sobre}`;
   else if (temaAlbum == null) {
     const n = cuantasDe(todasCartas(T)), gran = listos.includes('gran'), ya = A.hechos.includes('gran');
     dentro = `<button class="ctGran${gran ? ' lista' : ''}"${gran ? ' data-acob="gran"' : ' tabindex="-1"'}>${pic('carta_cofre', '🎁', 'ctCofre')}<div><b>${ya ? '¡Colección completa!' : gran ? '¡Tócalo, es tuyo!' : 'Reúne las 36 a tiempo'}</b>${ya ? icono('tarea_lista') : premioCarta(T.premio)}${barraCartas(n, 36)}</div></button>
@@ -127,14 +135,14 @@ function cobrarAlbum(k, el) {
 // 3) «Toca para recoger», 4) las cartas vuelan al botón del álbum
 let sobreEnCurso = false;
 function abrirSobre(alTerminar) {
-  if (sobreEnCurso || !S.album.sobres) return;
-  revisarCartas(); const t = temporadaDe(); if (!t.hay || !S.album.sobres) return abrirAlbum(null);
+  if (sobreEnCurso || !sobresDisponibles()) return;
+  revisarCartas(); const t = temporadaDe(); if (!t.hay || !sobresDisponibles()) return abrirAlbum(null);
   sobreEnCurso = true;
   $('panel').classList.remove('ver');
   const sale = sacarSobre(t.T);
   const capa = document.createElement('div');
   capa.id = 'sobreCapa';
-  capa.innerHTML = `<div class="sLuz"></div><div class="sobre">${pic('carta_abierto', '', 'sAbre')}${pic('carta_tirita', '', 'sTira')}${pic('carta_sobre', '💌', 'sCierra')}</div><div class="sCromos">${sale.map((s, i) =>
+  capa.innerHTML = `<div class="sLuz"></div><div class="sobre">${pic('carta_abierto', '', 'sAbre')}${pic('carta_tirita', '', 'sTira')}${pic('carta_sobre', '💌', 'sCierra')}</div><div class="sCromos cuenta${sale.length}">${sale.map((s, i) =>
     `<div class="sSitio p${i}"><div class="sGira">${htmlCarta(s.c, { clase: s.nuevo ? 'nuevo' : '' })}<i class="ctDorso"></i></div>${s.mon ? `<span class="sRep">+${s.mon} ${monedaT()}</span>` : ''}</div>`).join('')}</div><p class="sToca">Toca para recoger</p>`;
   $('app').appendChild(capa);
   const sobre = capa.querySelector('.sobre'), sitios = [...capa.querySelectorAll('.sSitio')];
@@ -188,7 +196,7 @@ function pintarAlbum() {
   const b = $('albumBtn'); if (!b) return;
   b.hidden = !albumAbierto();
   if (b.hidden) return;
-  const n = S.album.sobres, t = temporadaDe(), puesta = t.hay && S.album.t === t.clave;
+  const n = sobresDisponibles(), t = temporadaDe(), puesta = t.hay && S.album.t === t.clave;
   b.classList.toggle('alerta', t.hay && (n > 0 || S.album.vista !== t.clave || puesta && listosAlbum(t.T).length > 0));
   poner('albumBtnT', n ? `${n} ${n === 1 ? 'sobre' : 'sobres'}` : puesta ? `${cuantasDe(todasCartas(t.T))}/36` : 'Cartas');
 }

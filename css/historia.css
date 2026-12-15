@@ -151,3 +151,20 @@ html.tableta .cuFila .cuGlobo{font-size:19px}
 html.tableta #cuento .cuVin{height:min(42cqh,400px)}
 html.tableta #cuento .cuNar,html.tableta #cuento .cuRec p{font-size:21px}
 html.tableta .cuFila .cuCara{width:92px;height:106px}html.tableta .cuFila .cuCara>.pic{width:90px;height:90px}
+
+.cuFila .cuGlobo{rotate:-1deg}
+.cuFila.yo .cuGlobo{rotate:1deg}
+.cuFila .cuGlobo>span{display:block}
+.cuFila .cuSonrie{opacity:0}
+#cuento .cuPaleta{display:flex;justify-content:center;gap:6px;margin:9px auto 0}
+#cuento .cuPaleta button{background:var(--muestra);border:2px solid #fff;border-radius:16px;color:#472619;padding:7px 10px;font:inherit;font-weight:700;cursor:pointer}
+#cuento .cuPaleta [aria-pressed=true]{box-shadow:0 0 0 3px #ffbd27}
+#cuento .cuPaleta [aria-pressed=true]::before{content:"✓ "}
+@media(prefers-reduced-motion:no-preference){
+ .cuFila:not(.quieta)[data-gesto=pregunta] .cuCara>.pic{animation:cuPregunta 1.25s .26s ease-in-out}
+ .cuFila:not(.quieta)[data-gesto=celebra] .cuCara>.pic{animation:cuFesteja .74s .28s ease-out}
+ .cuFila:not(.quieta)[data-gesto=celebra] .cuCara>.pic.cuSonrie{animation:cuFesteja .74s .28s ease-out,ojosGracias .48s .45s}
+ .cuFila:not(.quieta) .cuCara:has(.cuSonrie)>.pic:first-child{animation:cuFesteja .74s .28s ease-out,cierraOjos .48s .45s}
+}
+@keyframes cuPregunta{42%,63%{transform:translateY(-2px) rotate(9deg)}}
+@keyframes cuFesteja{33%{transform:translateY(-5px) rotate(-5deg)}65%{transform:translateY(1px) rotate(2deg)}}

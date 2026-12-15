@@ -37,7 +37,7 @@
 .celda.llega .pic,.celda.llega .etq,.celda.llega::before,.celda.llega::after{opacity:0}
 .celda.aterriza{animation:aterrizaBrillo .5s ease-out}
 .celda.aterriza .pic{animation:aterriza .4s ease-out}
-@keyframes aterriza{0%{transform:scale(1.2,.8)}45%{transform:scale(.92,1.1)}100%{transform:scale(1)}}
+@keyframes aterriza{0%{transform:scale(1.2,.8)}35%{transform:translateY(-12%) scale(.92,1.1)}66%{transform:scale(1.06,.95)}84%{transform:translateY(-3%)}100%{transform:scale(1)}}
 @keyframes aterrizaBrillo{0%{box-shadow:0 0 0 0 #fff,0 0 16px 8px #fff8}100%{box-shadow:0 0 0 0 #fff0,0 0 0 0 #fff0}}
 /* Lo que vuela (del generador a la casilla, del tablero a la bandeja, monedas al contador) */
 .vuela{position:fixed;left:0;top:0;z-index:56;pointer-events:none;display:flex;filter:drop-shadow(0 6px 5px #0005)}
@@ -59,7 +59,7 @@
 html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 .cliente .dice.larga{max-width:100%;z-index:5}   /* v3.41: lo que comentan de los muebles nuevos, más largo: más ancho y menos alto */
 /* v3.29: el servido da las gracias en su globito mientras se va (se apaga con su carita, saleCli) */
-.cliente.sale .dice{animation:graciasDice 1.25s ease-out both}
+.cliente.sale .dice{animation:graciasDice 1.16s .44s ease-out both}
 @keyframes graciasDice{0%{transform:scale(0);opacity:0}16%{transform:scale(1.12);opacity:1}26%{transform:scale(1)}70%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:0}}
 @keyframes dice{0%{transform:scale(0);opacity:0}12%{transform:scale(1.12);opacity:1}20%{transform:scale(1)}88%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:0}}
 /* Anillo suave donde se toca */
@@ -113,3 +113,38 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 /* Energía de más (pasa de ENERGIA_MAX con regalos, como el original): el número sale dorado */
 #energia.demas{color:#ffd23a;-webkit-text-stroke-color:#9a5a00}
 @media (prefers-reduced-motion:reduce){.celda .burbujaE>i,.celda .burbujaE>i::after,.tarjeta::before,.retoB.alerta{animation:none}}
+
+/* Cada gesto parte del borde de la bandeja, incluso en retratos recortados. */
+.cliente .cara{--inclina:3deg;--salto:1.085;--ritmo:.67s}
+.cara[data-rostro=majo]{--inclina:-5deg;--salto:1.12;--ritmo:.61s}
+.cara[data-rostro=christian]{--inclina:2deg;--salto:1.055;--ritmo:.78s}
+.cara[data-rostro=odilio]{--inclina:6deg;--salto:1.14;--ritmo:.74s}
+.cara[data-rostro=heriberto]{--inclina:-1.5deg;--salto:1.025;--ritmo:.95s}
+.cara[data-rostro=mary]{--inclina:-4deg;--salto:1.08;--ritmo:.75s}
+.cara[data-rostro=mayer]{--inclina:2.5deg;--salto:1.04;--ritmo:.87s}
+.cara[data-rostro=fiorella]{--inclina:-6deg;--salto:1.13;--ritmo:.52s}
+.cara[data-rostro=laura]{--inclina:3.5deg;--salto:1.065;--ritmo:.68s}
+.cliente.lista .cara::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#fff7b5 4%,#ffbb27bf 41%,transparent 70%),repeating-conic-gradient(from 6deg,#ffe47999 0 8deg,transparent 9deg 22deg);mask-image:radial-gradient(ellipse,#000 43%,transparent 72%);pointer-events:none}
+.cliente.lista .cara::after{content:"✦";position:absolute;left:11%;top:22%;color:#fffbe5;font-size:20px;text-shadow:0 0 4px #ffaf04,10px 23px #ffda35,66cqw -9px #fff4a4;pointer-events:none}
+.cliente.sale .cara .pic.recibe{position:absolute;inset:0;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .cliente.reacciona.curiosa .cara .pic{animation:miraPlato 1.55s ease-in-out}
+ .cliente.reacciona.lista .cara .pic{animation:saltoListo var(--ritmo) .1s ease-out}
+ .cliente.reacciona.lista .cara::before{animation:abreOro .65s .14s both}
+ .cliente.lista .cara::after{animation:titilaListo 1.3s ease-in-out infinite alternate}
+ .cliente.reacciona.lista .servir{animation:botonServir .48s .28s both}
+ .cliente .obj.ok::after,.celda.ok::after{animation:botonServir .36s ease-out}
+ .cliente.sale .cara .pic{animation:graciasGesto var(--ritmo) .41s ease-in-out}
+ .cliente.sale .cara:has(.recibe) .pic:first-child{animation:graciasGesto var(--ritmo) .41s ease-in-out,cierraOjos .48s .44s}
+ .cliente.sale .cara .pic.recibe{animation:graciasGesto var(--ritmo) .41s ease-in-out,ojosGracias .48s .44s}
+}
+@keyframes miraPlato{35%,62%{transform:translateY(6%) rotate(var(--inclina)) scale(.98)}}
+@keyframes saltoListo{20%{transform:scale(1.045,.925)}46%{transform:scale(.97,var(--salto)) rotate(var(--inclina))}73%{transform:scale(1.025,.975)}88%{transform:scale(.99,1.02)}}
+@keyframes graciasGesto{36%{transform:translateY(7%) rotate(var(--inclina))}77%{transform:scaleY(1.025)}}
+@keyframes cierraOjos{17%,80%{opacity:0}}
+@keyframes ojosGracias{17%,80%{opacity:1}}
+@keyframes abreOro{from{transform:scale(.4) rotate(-25deg);opacity:0}}
+@keyframes titilaListo{to{opacity:.5;transform:translate(1px,-3px) scale(.78)}}
+@keyframes botonServir{0%{scale:.25;opacity:0}57%{scale:1.15;opacity:1}80%{scale:.94}100%{scale:1}}
+
+#app:has(#sobreCapa) .logro{visibility:hidden}

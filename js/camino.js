@@ -69,7 +69,7 @@ function abrirCamino() {
   const claro = nv => {
     const avisos = avisosDeNivel(nv), dib = h => h.match(/src="([^"]+)/)?.[1] || h, vistos = new Set(), unaVez = h => !vistos.has(dib(h)) && vistos.add(dib(h));   // el mismo dibujo sale una sola vez
     const regs = regalosDeNivel(nv).map(o => picDe(o)).filter(unaVez).map(h => `<span>${h}</span>`).join('');
-    if (nv === nv0) return `<div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div><div class="regs"><span>${pic('icono_energia', '⚡')}<b>+${ENERGIA_POR_NIVEL}</b></span><span>${pic('icono_diamante', '💎')}<b>+${DIAMANTES_POR_NIVEL}</b></span>${regs}</div>
+    if (nv === nv0) return `<div class="barraR"><i style="width:${pct}%"></i><b>${nv <= FIN_BIENVENIDA ? '<span class="caCofre">' + regaloBahia() + '</span>' : ''}${S.xp}/${m}</b></div><div class="regs"><span>${pic('icono_energia', '⚡')}<b>+${ENERGIA_POR_NIVEL}</b></span><span>${pic('icono_diamante', '💎')}<b>+${DIAMANTES_POR_NIVEL}</b></span>${regs}</div>
       ${avisos.slice(0, 2).map(a => `<div class="nov">${a.ico}<b>${a.tit}</b></div>`).join('')}`;
     return `<div class="regs">${regs}${avisos.filter(a => unaVez(a.ico)).map(a => `<span>${a.ico}</span>`).join('')}</div>${avisos.length ? `<div class="nov"><b>${avisos[0].tit}</b></div>` : ''}`;
   };

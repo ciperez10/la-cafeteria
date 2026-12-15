@@ -4,7 +4,7 @@
 // S.tuto = por qué paso va (-1 = terminada, o una partida de antes). S.consejos = los que ya vio: solo lo tienen las partidas que empezaron con la guía
 // v3.96: las clases de construir (js/clases.js) usan la misma Majo, la misma luz y la misma manita; van antes que los consejos
 let consejo = null, luzDe = '', corrido = ''; const conCalma = {};   // conCalma: consejos que cerró tocándolos, hasta cuándo esperan
-$('manoG').innerHTML = MANO_SVG;
+const FLECHA_G = '<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M6 49L11 16 20 25 40 5 51 16 31 36 40 44Z" fill="#97daff" stroke="#1364ad" stroke-width="5" stroke-linejoin="round"/><path d="M9 44L13 20 20 28 40 8 47 15 26 35 34 41Z" fill="white"/></svg>';
 const pasoGuia = () => S.tuto >= 0 ? GUIA[S.tuto] : pasoL || consejo;
 // Qué se ilumina: devuelve uno o dos elementos (dos = la manita arrastra del primero al segundo). Las clases traen los suyos, también puntos del mapa (enMapa())
 const senalados = g => (typeof g.senala === 'function' ? g.senala() : g.senala ? SENALA[g.senala]() : []).filter(e => e && e.offsetWidth);
@@ -42,7 +42,10 @@ const CUANDO = {
 const pideAlgo = () => [...document.querySelectorAll('#clientes .obj:not(.ok)')].find(o => +o.dataset.l >= 3);
 function guia(ev) {
   const g = pasoGuia(); if (!g || g.espera !== ev) return;
-  if (g.veces && (guia.n = (guia.n || 0) + 1) < g.veces) return;
+  if (g.veces && (guia.n = (guia.n || 0) + 1) < g.veces) {
+    const cuenta = $('guia').querySelector('.gCuenta'); if (cuenta) cuenta.textContent = guia.n + ' / ' + g.veces;
+    practicaGuia(); return;
+  }
   guia.n = 0; sigueGuia(g);
 }
 function sigueGuia(g) {
@@ -53,13 +56,17 @@ function sigueGuia(g) {
   } else { S.consejos.push(g.id); consejo = null; }
   guardar(); dibujar(); dibujarGuia();
 }
+function practicaGuia() {
+  const enMarcha = !!(pasoGuia()?.veces && guia.n && Date.now() - ultimoToque < 3800);
+  for (const id of ['luzG', 'manoG', 'guia']) $(id).classList.toggle('practica', enMarcha);
+}
 function dibujarGuia() {
   const g = enCuento() ? null : pasoGuia(), el = $('guia'), id = g ? (S.tuto >= 0 ? S.tuto : g.id) + '' : '';
   if (el.dataset.paso === id) return;
-  el.dataset.paso = id; el.classList.toggle('ver', !!g); luzDe = ''; document.body.classList.toggle('conGuia', S.tuto >= 0);
+  el.dataset.paso = id; practicaGuia(); el.classList.toggle('ver', !!g); luzDe = ''; document.body.classList.toggle('conGuia', S.tuto >= 0);
   if (!g) return ubicarGuia();
   const quien = CLIENTES[(S.pedidos.find(Boolean) || { q: 14 }).q].nombre;
-  el.innerHTML = `<div class="gMajo">${caraH(guiaH(), true)}</div><div class="gGlobo"><span>${g.txt.replace('{quien}', quien)}</span>${g.ok ? `<button class="ok">${g.ok}</button>` : ''}${S.tuto === 0 ? '<button class="gSaltar">Ya sé jugar</button>' : ''}${g.leccion && !g.ok ? `<button class="gNo" title="Ahora no">${g.alEmpezar ? 'Ahora no' : '✕'}</button>` : ''}</div>`;
+  el.innerHTML = `<div class="gMajo ${g.espera ? 'explica' : 'anima'}">${caraH(guiaH(), true)}</div><div class="gGlobo"><span>${g.txt.replace('{quien}', quien)}</span>${g.veces ? `<strong class="gCuenta">${guia.n || 0} / ${g.veces}</strong>` : ''}${g.ok ? `<button class="ok">${g.ok}</button>` : ''}${S.tuto === 0 ? '<button class="gSaltar">Ya sé jugar</button>' : ''}${g.leccion && !g.ok ? `<button class="gNo" title="Ahora no">${g.alEmpezar ? 'Ahora no' : '✕'}</button>` : ''}</div>`;
   el.querySelector('.gGlobo').animate([{ scale: '.6', opacity: 0 }, { scale: '1.04', opacity: 1, offset: .7 }, { scale: '1' }], { duration: 340, easing: 'ease-out' });
   el.querySelector('.gMajo').animate([{ translate: '-20px 12px', opacity: 0 }, { translate: '0 -5px', opacity: 1, offset: .6 }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' });
   ubicarGuia();
@@ -80,10 +87,24 @@ function ubicarGuia() {
   raya.classList.toggle('ver', !!g.mapa && cs.length > 1);   // en el mapa, una raya punteada dice de dónde a dónde
   if (g.mapa && cs[1]) { const [p, q] = cs, dx = q.x - p.x, dy = q.y - p.y; Object.assign(raya.style, { left: p.x + p.w / 2 + 'px', top: p.y + p.h / 2 + 'px', width: Math.hypot(dx, dy) + 'px', rotate: Math.atan2(dy, dx) + 'rad' }); }
   mano.getAnimations().forEach(q => q.cancel()); if (g.ok) return mano.classList.remove('ver');   // si se sigue con el botón, la manita no manda a tocar otra cosa
-  const c = cs[0], d = cs[1]; mano.style.left = c.x + c.w / 2 + 'px'; mano.style.top = c.y + c.h * (els[0].closest?.('#obraPanel') ? .95 : .6) + 'px'; mano.classList.add('ver');
-  if (pocoMovimiento.matches) return;
-  mano.animate(d ? [{ transform: 'translate(0,0) scale(1.12)', opacity: 0 }, { transform: 'translate(0,0) scale(.95)', opacity: 1, offset: .2 }, { transform: `translate(${d.x - c.x}px,${d.y - c.y}px) scale(.95)`, opacity: 1, offset: .72 }, { transform: `translate(${d.x - c.x}px,${d.y - c.y}px) scale(1.12)`, opacity: 0 }]
-    : [{ transform: 'translate(4px,8px) scale(1.12)' }, { transform: 'translate(0,0) scale(.92)', offset: .45 }, { transform: 'translate(4px,8px) scale(1.12)' }], { duration: d ? 1700 : 950, iterations: Infinity, easing: 'ease-in-out' });
+  const [c, d] = cs, x = c.x + c.w / 2, y = c.y + c.h / 2;
+  const tipo = d ? 'arrastra' : els[0].closest?.('.celda') ? 'pulso' : 'flecha';
+  mano.className = 'ver ' + tipo;
+  mano.innerHTML = d ? MANO_SVG : tipo === 'flecha' ? FLECHA_G : '';
+  const izq = x > a.width / ESC - 68, abajo = c.y < 58;
+  mano.style.left = x + 'px'; mano.style.top = (tipo === 'flecha' ? abajo ? c.y + c.h : c.y : y) + 'px';
+  if (tipo === 'flecha') mano.style.transform = `scale(${izq ? -1 : 1},${abajo ? -1 : 1})`;
+  else mano.style.transform = '';
+  if (!d || pocoMovimiento.matches) return;
+  const fin = `translate(${d.x + d.w / 2 - x}px,${d.y + d.h / 2 - y}px)`;
+  mano.animate([
+    { transform: 'translate(4px,8px) scale(1.1)', opacity: 0 },
+    { transform: 'translate(0,0) scale(1)', opacity: 1, offset: .14 },
+    { transform: 'translate(0,0) scale(.88)', offset: .25 },
+    { transform: fin + ' scale(.92)', offset: .7 },
+    { transform: fin + ' scale(1.08)', opacity: 1, offset: .82 },
+    { transform: fin + ' translateY(7px)', opacity: 0 }
+  ], { duration: 1750, iterations: Infinity, easing: 'ease-in-out' });
 }
 // Construyendo, Majo va justo encima del panel; si ahí tapa más lo que se toca (o los botones del mueble) que arriba, sube debajo de los botones de arriba
 function sobreGuia(y) {
@@ -97,13 +118,14 @@ function sobreGuia(y) {
 }
 // Desde el reloj de inicio.js: la luz sigue a lo suyo y sale el consejo que toque (uno a la vez, nunca con una ventana abierta)
 function vidaGuia() {
+  if ($('sobreCapa') || S.tuto < 0 && !pasoGuia() && Object.keys(saliendo).length) { $('guia').classList.add('espera'); for (const id of ['luzG', 'manoG', 'rayaG']) $(id).classList.remove('ver'); luzDe = ''; return; }
   vidaLeccion();
   if (S.tuto < 0 && S.consejos) {
     if (consejo && !consejo.ok && !CUANDO[consejo.id]()) consejo.espera ? consejo = null : sigueGuia(consejo);   // espera: solo se aprende haciéndolo
     if (!consejo && !pasoL && !$('carga') && !enCuento() && !cambiando && !arr && !$('panel').classList.contains('ver') && !$('premio').classList.contains('ver'))
       consejo = CONSEJOS.find(x => !S.consejos.includes(x.id) && !(conCalma[x.id] > Date.now()) && CUANDO[x.id]() && (!x.senala || SENALA[x.senala]().some(e => e && e.offsetWidth))) || null;
   }
-  dibujarGuia(); if (pasoGuia()) ubicarGuia();
+  dibujarGuia(); if (pasoGuia()) { practicaGuia(); ubicarGuia(); }
 }
 $('guia').addEventListener('click', e => {
   const g = pasoGuia(); if (!g) return; SON.toc();

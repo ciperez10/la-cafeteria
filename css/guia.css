@@ -72,3 +72,23 @@ html.tableta .clasesL button{height:94px}html.tableta .clasesL canvas{width:64px
 #panel .mientras{display:flex;justify-content:center;gap:10px;margin-top:12px}
 #panel .mientras button{flex:1 1 0;max-width:118px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;border:2px solid #fff;border-radius:16px;background:var(--papel2);color:var(--tinta2);font:inherit;font-weight:600;font-size:13.5px;line-height:var(--ren);box-shadow:0 2px 5px #0003;cursor:pointer}
 #panel .mientras .pic{width:44px;height:44px;font-size:34px}
+
+/* El halo deja el centro libre. La punta de la flecha se queda en el borde del botón. */
+#luzG.ver:not(.clara):not(.suave){box-shadow:0 0 0 2px #fffbdf,0 0 9px 3px #ffca57a6,0 0 0 200vmax #092039a3}
+#manoG.flecha{width:43px;height:43px;margin:-40px 0 0 -4px;transform-origin:4px 40px}
+#manoG.pulso{width:46px;height:46px;margin:-23px;border:4px solid white;border-radius:50%;box-shadow:0 0 0 2px #1eacdf,inset 0 0 6px 2px #7deaff,0 0 10px #70caff}
+#guia .gCuenta{display:inline-block;margin-left:6px;color:#966415;white-space:nowrap}
+#guia .gGlobo b:first-child{color:#ad421d}
+#guia.practica .gGlobo{pointer-events:none}
+#luzG.ver.practica{opacity:.24}
+#manoG.ver.practica{visibility:hidden}
+#guia.ver.practica{opacity:.25}
+@media(prefers-reduced-motion:no-preference){
+ #manoG.flecha.ver svg{animation:apuntaG .92s ease-in-out infinite alternate}
+ #manoG.pulso.ver{animation:pulsaG 1.15s ease-out infinite}
+ #guia .explica .pic{animation:asomaG .95s .24s ease-out}
+ #guia .anima .pic{animation:asomaG .61s .24s ease-in-out 2 reverse}
+}
+@keyframes apuntaG{to{transform:translate(6px,-6px)}}
+@keyframes pulsaG{from{transform:scale(.62)}to{transform:scale(1.26);opacity:.12}}
+@keyframes asomaG{48%{transform:translate(4px,3px) rotate(5deg)}}

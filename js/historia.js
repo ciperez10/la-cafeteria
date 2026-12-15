@@ -121,21 +121,27 @@ function filaCuento(f) {
   if (f.t === 'vin') return `<div class="cuVin"><div>${pic(f.img, '✨')}${f.img === 'hi_carta' ? `<em>${sinHtml(nombreH('majo'))}</em>` : ''}</div></div>`;   // la carta es para Majo
   if (f.t === 'rec') return `<div class="cuRec"><b>${conNombres(f.tit)}</b><div>${escenaH(f.img)}</div><p>${conNombres(f.txt)}</p></div>`;
   const id = papel(f.rol), yo = id === cuento.lado;
-  return `<div class="cuFila${yo ? ' yo' : ''}${f.cel ? ' cel' : ''}" style="--c:${HISTORIA.colores[id]}" data-quien="${id}"><div class="cuCara">${caraH(id, true)}<em>${nombreH(f.rol).replace(/</g, '&lt;')}</em></div><div class="cuGlobo">${f.cel ? '<i class="cuCel"><i></i><i></i><i></i></i>' : ''}<span>${conNombres(f.txt)}</span></div></div>`;
+  const gesto = /[¿?]/.test(f.txt) ? 'pregunta' : /gracias|[¡!]/i.test(f.txt) ? 'celebra' : 'cuenta';
+  const sonrisa = (id === 'jugadora' ? 'majo' : id) + '_agradece';
+  const foto = gesto === 'celebra' && DIBUJOS[sonrisa] && !pocoMovimiento.matches ? pic(sonrisa, '', 'cuSonrie') : '';
+  return `<div class="cuFila${yo ? ' yo' : ''}${f.cel ? ' cel' : ''}" style="--c:${HISTORIA.colores[id]}" data-quien="${id}" data-gesto="${gesto}"><div class="cuCara">${caraH(id, true)}${foto}<em>${nombreH(f.rol).replace(/</g, '&lt;')}</em></div><div class="cuGlobo">${f.cel ? '<i class="cuCel"><i></i><i></i><i></i></i>' : ''}<span>${conNombres(f.txt)}</span></div></div>`;
 }
 function sigueCuento() {
   if (!cuento || cuento.ocupado) return;
   const l = $('cuento').querySelector('.cuLista'), f = cuento.filas[cuento.k]; if (!f) return finCuento();
   cuento.k++; $('cuento').classList.toggle('tocado', cuento.k > 2);
   // Los de antes ya no respiran (una sola foto viva a la vez) y un recuerdo se queda con la pantalla para él solo
-  l.querySelectorAll('.cuFila:not(.quieta)').forEach(x => { x.classList.add('quieta'); const p = x.querySelector('.conVida'); if (p) p.outerHTML = caraH(x.dataset.quien); });
+  l.querySelectorAll('.cuFila:not(.quieta)').forEach(x => { x.classList.add('quieta'); x.querySelector('.cuSonrie')?.remove(); const p = x.querySelector('.conVida'); if (p) p.outerHTML = caraH(x.dataset.quien); });
   const antes = new Map([...l.children].map(x => [x, x.offsetTop]));
   if (f.t === 'rec') [...l.children].forEach(x => { x.classList.add('sale'); const r = x.offsetTop; Object.assign(x.style, { position: 'absolute', top: r + 'px', left: 0, right: 0 }); antes.delete(x); x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: pocoMovimiento.matches ? 1 : 260, fill: 'forwards' }).finished.then(() => x.remove()); });
   l.insertAdjacentHTML('beforeend', filaCuento(f)); const el = l.lastElementChild;
   antes.forEach((y, x) => animaP(x, [{ translate: `0 ${y - x.offsetTop}px` }, { translate: '0 0' }], 300, { easing: 'cubic-bezier(.2,.8,.3,1)' }));
   [...l.children].forEach(x => { if (x.classList.contains('sale') || x === el) return; if (x.offsetTop + x.offsetHeight < -40) x.remove(); else x.classList.toggle('ido', x.offsetTop < 50); });   // lo que ya no cabe entero se va
   const lado = el.classList.contains('yo') ? 1 : -1;
-  if (f.t === 'glo') { SON.globito(f.cel); animaP(el.querySelector('.cuCara'), [{ scale: '.5', opacity: 0 }, { scale: '1.08', opacity: 1, offset: .7 }, { scale: '1' }], 320); animaP(el.querySelector('.cuGlobo'), [{ scale: '.7', translate: `${lado * 24}px 14px`, opacity: 0 }, { scale: '1.03', translate: '0 -2px', opacity: 1, offset: .7 }, { scale: '1', translate: '0 0' }], 340, { delay: 70, fill: 'backwards' }); }
+  if (f.t === 'glo') {
+    const txt = el.querySelector('.cuGlobo>span');
+    animaP(txt, [{ opacity: 0, translate: '0 4px' }, { opacity: 1, translate: '0 0' }], 270, { delay: 145, fill: 'backwards' });
+    SON.globito(f.cel); animaP(el.querySelector('.cuCara'), [{ scale: '.5', opacity: 0 }, { scale: '1.08', opacity: 1, offset: .7 }, { scale: '1' }], 320); animaP(el.querySelector('.cuGlobo'), [{ scale: '.7', translate: `${lado * 24}px 14px`, opacity: 0 }, { scale: '1.03', translate: '0 -2px', opacity: 1, offset: .7 }, { scale: '1', translate: '0 0' }], 340, { delay: 70, fill: 'backwards' }); }
   else if (f.t === 'vin') { SON.golpe(); animaP(el, [{ translate: `${cuento.k % 2 ? '-' : ''}110% 0` }, { translate: `${cuento.k % 2 ? '' : '-'}2% 0`, offset: .75 }, { translate: '0 0' }], 460); }
   else { if (f.t === 'rec') SON.recuerdo(); animaP(el, [{ opacity: 0, scale: f.t === 'rec' ? '.92' : '1', translate: '0 10px' }, { opacity: 1, scale: '1', translate: '0 0' }], f.t === 'rec' ? 620 : 420); }
   if (!cuento.filas[cuento.k]) { cuento.ocupado = true; setTimeout(finCuento, pocoMovimiento.matches ? 200 : 750); }   // el final llega solo, un momento después de lo último
@@ -150,6 +156,11 @@ function finCuento() {
 function cerrarCuento(luego) { cuento = null; return olaCuento(() => { $('cuento').className = ''; $('cuento').innerHTML = ''; dibujar(); if (enCafe()) dibujarCafe(); }).then(() => luego && luego()); }
 $('cuento').addEventListener('click', e => {
   const b = e.target.closest('button');
+  if (b?.dataset.tono) {
+    SON.toc(); OBRA.elegirTono(b.dataset.tono);
+    for (const muestra of b.parentElement.children) muestra.setAttribute('aria-pressed', String(muestra === b));
+    return;
+  }
   if (b && b.classList.contains('cuSalta')) { SON.toc(); if (cuento && !cuento.ocupado) { cuento.k = cuento.filas.length; finCuento(); } return; }
   if (b && b.dataset.cu === 'arma') { SON.toc(); return cierraArma(); }
   if (b && b.dataset.cu) { SON.toc(); return tocaCuento(b.dataset.cu, b); }
@@ -158,14 +169,17 @@ $('cuento').addEventListener('click', e => {
 
 // ---------- Una misión: al cumplirse cuenta su pedacito, paga y enseña la que sigue ----------
 const premiosH = p => picsPremio(p).map(([h, n]) => `<span>${h}<b>${n}</b></span>`).join('');
-const sigueP = p => `<div class="cuSig">${caraH(quienPaso(p))}<div><small>Sigue</small><b>${textoPaso(p)}</b></div></div>`;
+// Una muestra solo elige el pincel. Pintar y pagar siguen requiriendo tocar la pared en Construir.
+const paletaCuento = p => tareaDePaso(p)?.pide.pintada ? `<div class="cuPaleta">${ACABADOS.slice(1, 4).map(a =>
+  `<button data-tono="${a.id}" aria-pressed="false" style="--muestra:${a.c}">${a.nombre}</button>`).join('')}</div>` : '';
+const sigueP = p => `<div class="cuSig">${caraH(quienPaso(p))}<div><small>Sigue</small><b>${textoPaso(p)}</b></div></div>${paletaCuento(p)}`;
 // La tarjeta de abajo al terminar un cuento: lo ganado y lo que sigue
 function finMision(m, sig) {
   if (sig && sig.h !== undefined && MISIONES[sig.h].pide.perrita) bajarLlegada();   // lo que sigue es la llegada de Nani: que esté lista
   const cambia = !sig || sig.cap !== m.cap, ya = sig && misionLista();
   return `<div class="cuFin">${cambia ? `<h3>Fin del capítulo ${m.cap + 1}</h3>` : '<h3>¡Misión cumplida!</h3>'}<div class="cuPremios">${premiosH(m.premio)}</div>
     ${sig ? `${cambia ? `<div class="cuCapN">Capítulo ${sig.cap + 1}: <b>${CAPITULOS[sig.cap].nombre}</b></div>` : ''}${sigueP(sig)}` : '<div class="cuCapN">La historia sigue pronto</div>'}
-    <div class="cuBotones"><button class="cuBoton" data-cu="cobrar">${ya ? 'Seguir la historia' : '¡Vamos!'}</button>${ya ? '<button class="cuLuego" data-cu="luego">Luego</button>' : ''}</div></div>`;
+    <div class="cuBotones"><button class="cuBoton" data-cu="cobrar">${ya ? 'Seguir la historia' : 'Continuar'}</button>${ya ? '<button class="cuLuego" data-cu="luego">Luego</button>' : ''}</div></div>`;
 }
 function contarMision() {
   const m = misionDe(); if (!m || !progresoMision(m).lista || cuento) return;
@@ -179,7 +193,7 @@ let alCerrarT = null;
 function contarTarea(k, cierra, repite) {
   const t = TAREAS[k], cap = FILA.find(p => p.t === k).cap; alCerrarT = cierra;
   contarCuento(CUENTO_TAREA[k + 1], CAPITULOS[cap].foto, () => { const sig = !repite && pasoDe();
-    return `<div class="cuFin">${repite ? '' : `<h3>¡${t.que}: listo!</h3><div class="cuPremios">${premiosTarea(t)}</div>${sig ? (sig.cap !== cap ? `<div class="cuCapN">Sigue: <b>${CAPITULOS[sig.cap].nombre}</b></div>` : '') + sigueP(sig) : '<div class="cuCapN">¡Hiciste todas las misiones!</div>'}`}<div class="cuBotones"><button class="cuBoton" data-cu="${repite ? `volver" data-cap="${cap}` : 'tarea'}">${repite ? 'Continuar' : '¡Vamos!'}</button></div></div>`; });
+    return `<div class="cuFin">${repite ? '' : `<h3>¡${t.que}: listo!</h3><div class="cuPremios">${premiosTarea(t)}</div>${sig ? (sig.cap !== cap ? `<div class="cuCapN">Sigue: <b>${CAPITULOS[sig.cap].nombre}</b></div>` : '') + sigueP(sig) : '<div class="cuCapN">¡Hiciste todas las misiones!</div>'}`}<div class="cuBotones"><button class="cuBoton" data-cu="${repite ? `volver" data-cap="${cap}` : 'tarea'}">Continuar</button></div></div>`; });
 }
 // Volver a ver un cuento que ya pasó (no paga otra vez). -1 = el principio
 function repetirCuento(k) {

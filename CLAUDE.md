@@ -504,6 +504,12 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 4. Juega al azar varios cientos de jugadas y confirma que no hay errores en la consola.
    - Al probar con clics, primero cierra las ventanas abiertas (por ejemplo "¡Subiste de nivel!"). Si no, el clic espera y parece que el juego falla.
 
+## Unir, historia y premios (v4.08)
+- Las visitas especiales de `VISITAS_CARTAS` se ofrecen tras servir un pedido corriente en temporada activa de cartas. Una por persona y colección, de una en una y en puesto extra. No sustituir los encargos pendientes. Solo llegan con cadenas disponibles, sin repetir la comida ni la persona en fila. `p.visita` identifica el sobre aunque se cambie el avatar.
+- `S.album.visitados` recuerda la clave por visitante. `S.album.postales` es una cola opcional de identificadores ganados. Se abre antes de los sobres corrientes, sin descontarlos ni canjearla por monedas al cambiar de temporada. El mínimo de estrellas vale para una carta, incluso si opera la ayuda de repetidas. Prueba `p_visitas_cartas`.
+- Del nivel 2 a `FIN_BIENVENIDA` el cofre muestra los premios del propio nivel y el progreso se calcula con la experiencia existente. Solo Recoger acredita los premios. Las imágenes `bahia_caja` y `bahia_lazo` tienen el mismo encuadre para abrir la tapa. Los retratos `*_agradece` son fotogramas del busto animado, sin usar las vistas 3D de la calle.
+- Al llegar a pintar, las muestras de la conversación preseleccionan el pincel (`S.tonoPincel` opcional). Se pinta y se cobra solo en Construir. Las partidas anteriores siguen sin necesitar migración.
+
 ## Cómo publicar
 Decisión del dueño (8 dic 2026), para que cada cambio salga rápido:
 1. **Cambios normales: directo a `main`** (commit y push). GitHub Pages publica en unos 40 s. Las pruebas de GitHub corren igual después del push: revisa que salgan en verde y, si fallan, arregla o deshaz (`git revert`) enseguida.

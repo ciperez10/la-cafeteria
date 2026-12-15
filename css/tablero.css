@@ -22,7 +22,7 @@
 .celda:nth-child(2n){background:#8bd6f1}
 .celda:first-child{border-top-left-radius:11px}.celda:nth-child(7){border-top-right-radius:11px}.celda:nth-last-child(7){border-bottom-left-radius:11px}.celda:last-child{border-bottom-right-radius:11px}
 /* Sombra como la referencia: oscura y suave, cae abajo a la derecha (proporcional a la casilla) */
-.celda .pic{filter:drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203399);transition:transform .12s}  /* sombra con la forma del objeto, pegada a él: se ve apoyado */
+.celda .pic{filter:drop-shadow(0 1px 1px #1521165c) drop-shadow(1px 3px 2px #12383354);transition:transform .12s}  /* sombra con la forma del objeto, pegada a él: se ve apoyado */
 .celda.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--turq),0 0 14px 6px #1fb5a688;z-index:2}
 .celda.sel .pic{transform:scale(1.1)}
 .celda.arrastre .pic{opacity:.25}
@@ -95,13 +95,13 @@
 #deshacer button{border:2px solid #fff;border-radius:12px;background:var(--g-oro);color:#6b3a10;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;box-shadow:0 2px 0 #b9741a}
 /* Casillas por descubrir */
 .celda.caja{background:none;cursor:default}
-.celda.caja::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ui-casilla_arena) center/120% 120%}  /* se recorta el borde del dibujo: la arena se ve de una pieza */
+.celda.caja::before{opacity:.86;content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ui-casilla_arena) center/120% 120%}  /* se recorta el borde del dibujo: la arena se ve de una pieza */
 .celda.caja.v2::before{transform:scaleX(-1)}
 .celda.caja.a1::before{background-image:var(--ui-casilla_arena_2)}.celda.caja.a2::before{background-image:var(--ui-casilla_arena_3)}.celda.caja.a3::before{background-image:var(--ui-casilla_arena_4)}
 .celda.envuelto,.celda.envuelto:nth-child(2n){background:var(--ui-casilla_poca_arena) 50% 70%/120% 120% no-repeat,#9ee0f6}
 /* Envuelto: objeto un poco apagado y telaraña bien marcada (hilos blancos con borde azul oscuro) para que se note encima del agua */
 .celda.envuelto .pic{opacity:.8;filter:saturate(.6) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203350)}
-.celda .film{position:absolute;inset:0;background:var(--ui-casilla_telarana) center/100% 100%;filter:drop-shadow(0 0 .7px #24526b) drop-shadow(0 0 .7px #24526bcc) drop-shadow(0 0 2px #ffffffaa);pointer-events:none;z-index:1}
+.celda .film{opacity:.68;position:absolute;inset:0;background:var(--ui-casilla_telarana) center/100% 100%;filter:drop-shadow(0 0 .7px #24526b) drop-shadow(0 0 .7px #24526bcc) drop-shadow(0 0 2px #ffffffaa);pointer-events:none;z-index:1}
 .celda.marca{animation:marca .9s ease-in-out infinite alternate;z-index:3}
 .celda.resalta{animation:resalta .37s ease-in-out 4 alternate;z-index:4}
 @keyframes resalta{from{transform:scale(1);box-shadow:0 0 0 3px #fff,0 0 0 6px #5cbf4a}to{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 0 7px #5cbf4a,0 0 16px 6px #5cbf4acc}}
@@ -117,3 +117,29 @@
 @keyframes pompaGira{to{rotate:360deg}}
 #reventar{background:var(--g-morado)}
 @media (prefers-reduced-motion:reduce){.celda .pompaB,.celda .pompaB::after{animation:none}}
+
+.celda .arenaSuelta{position:absolute;left:46%;top:54%;width:6px;height:5px;border-radius:60%;background:linear-gradient(#fff5c3,#d8893e);z-index:5;pointer-events:none}
+#app.sinCarga .celda.gen:not(.envuelto) .pic{opacity:.72}
+#app.sinCarga .celda.gen::before{filter:grayscale(1) drop-shadow(0 1px 1px #382b35)}
+.celda.gen:not(.envuelto)::before{border-radius:50%;background-color:#fff2aa}
+#info .tit .nv{padding:1px 5px;border-radius:8px;background:#ffe1aa;color:#75401d;font-size:.8em}
+#info .txt span{color:#674226;margin-top:3px;font-weight:500}
+#info .venta{border-left:1px solid #ba803e55;padding-left:6px}
+
+#app.sinCarga .celda.gen .destello,#app.sinCarga #info .genActiva,#app:not(.sinCarga) #info .genVacia{display:none}
+#info .genActiva{color:#086456}
+#info .genVacia{color:#984320}
+html:not(.tableta) #info:has(.venta){gap:3px;padding-inline:11px}
+html:not(.tableta) #info .tit{gap:3px}
+html:not(.tableta) #info .tit .nv{padding-inline:3px}
+html:not(.tableta) #info .venta{padding-left:3px}
+#info .tit .ver{border:1.5px solid #fff;background:linear-gradient(#47bfea,#1887bf);color:white;box-shadow:0 2px 0 #0b638c;border-radius:50%;width:21px;height:21px;font-size:14px;font-weight:bold;flex:none;line-height:1;padding:0}
+
+#tablero .celda.ok::after{width:min(17px,calc(var(--cell)*.34));height:min(17px,calc(var(--cell)*.34));font-size:min(12px,calc(var(--cell)*.25));border-width:1.5px;bottom:0;right:0}
+@media(max-width:360px){
+ #info .tit b{white-space:normal;line-height:1.08;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ #info .txt span{line-height:1.1;font-size:11px}
+ #info .txt .tit:has(.nv){font-size:12px}
+ #info .tit .ver{width:18px;height:18px}
+ #info .venta :is(#vender,#reventar){width:45px;font-size:13px}
+}

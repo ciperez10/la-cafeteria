@@ -192,8 +192,12 @@ function soltar(de, a) {
   if (B.bloq) {
     // Unir encima de algo envuelto lo libera y abre las cajas de al lado
     if (B.bloq === 'envuelto' && R) {
-      S.b[a] = R; S.b[de] = null; S.sel = a; abrirAlrededor(S.b, a);
-      SON.une(R.l || 4); dibujar(a); chispas(a); unio(a); quizasAntojo(R); return guia('une');
+      S.b[a] = R; S.b[de] = null; S.sel = a;
+      const arena = S.b.map(o => o?.bloq === 'caja');
+      abrirAlrededor(S.b, a);
+      SON.une(R.l || 4); dibujar(a); chispas(a); unio(a);
+      arena.forEach((tapada, i) => { if (tapada && S.b[i]?.bloq !== 'caja') despejarArena(i); });
+      quizasAntojo(R); return guia('une');
     }
     SON.error(); dibujar(); sacudir(a);
     return aviso(B.bloq === 'caja' ? 'Esta casilla todavía está tapada de arena' : B.bloq === 'pompa' ? 'Está en una burbuja<br>Reviéntala con 💎 para usarlo' : 'Pon encima uno igual para sacarlo');

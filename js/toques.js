@@ -58,10 +58,13 @@ function buscarPar(conEnvuelto) {
 // Sale a los 2,5 s sin tocar nada y aprieta una vez por segundo hasta que se toque la pantalla (como en el video de referencia)
 const MANO_ESPERA = 2500;
 let mano = null;   // { i: casilla del generador, el }
-const MANO_SVG = '<svg viewBox="0 0 100 100"><g transform="rotate(-30 50 50)" fill="#fff" stroke="#3b4a6b" stroke-width="3" stroke-linejoin="round">' +
-  '<ellipse cx="33" cy="60" rx="8" ry="14" transform="rotate(-30 33 60)"/><rect x="34" y="40" width="40" height="40" rx="15"/>' +
-  '<circle cx="64" cy="47" r="9"/><circle cx="71" cy="57" r="8"/><circle cx="72" cy="67" r="7"/><rect x="42" y="8" width="16" height="48" rx="8"/>' +
-  '<rect x="36" y="76" width="38" height="14" rx="5" fill="#ff8a72"/></g></svg>';
+const MANO_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
+  <defs><radialGradient id="guanteG" cx=".38" cy=".32" r=".68"><stop offset=".42" stop-color="#fff"/><stop offset=".83" stop-color="#e3f0ff"/><stop offset="1" stop-color="#99b9e4"/></radialGradient></defs>
+  <g transform="rotate(-30 50 50)" stroke="#355a8e" stroke-width="3" stroke-linejoin="round">
+    <path fill="url(#guanteG)" d="M35 77C25 67 16 51 23 45Q29 40 39 52V16C39 3 56 3 56 16V35Q68 30 71 42Q84 41 83 54Q92 61 81 73L70 83Z"/>
+    <path d="M56 35v10m15-3v8m12 4-3 5M39 52l3 5" stroke="#9baece" fill="none" stroke-linecap="round"/>
+    <rect x="31" y="75" width="46" height="16" rx="7" fill="#36c1ee"/><path d="M39 80H68" stroke="#beffff" stroke-linecap="round"/>
+  </g></svg>`;
 function quitarMano() { if (mano) { mano.el.remove(); mano = null; } }
 window.addEventListener('pointerdown', quitarMano, { passive: true });
 window.addEventListener('resize', quitarMano);

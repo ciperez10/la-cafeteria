@@ -3,9 +3,10 @@
 // Cuántos puestos tiene la fila en este nivel (FILA_POR_NIVEL)
 const clientesEnFila = (nv = S.nivel) => FILA_POR_NIVEL.filter(x => nv >= x.desde).pop().n;
 // Puesto → cliente que acaba de recibir su pedido y se está yendo (salta de alegría y baja)
-const saliendo = {};
+const saliendo = {}, saleExtra = {};
 // v3.29 (Majo: «feos esos carteles de más 25»): al irse, el servido lo dice en su globito, como al llegar (antes salía el aviso
 // «¡Gracias! +25»; las monedas, la experiencia y lo demás ya vuelan a su contador)
+const despedidas = { majo: '¡Me encanta!', christian: '¡Qué bien!', odilio: '¡Una maravilla!', heriberto: 'Muy bueno.', mary: '¡Exquisito!', mayer: 'Qué delicia', fiorella: '¡De foto!', laura: '¡Mil gracias!' };
 const agradece = {}, GRACIAS = ['¡Gracias!', '¡Qué rico!', '¡Delicioso!', '¡Riquísimo!', '¡Volveré!'];
 // Quién llega: uno del elenco que no atienda (clientesPosibles) y que no esté ya en la fila; si se puede, tampoco el que se está yendo (v3.65:
 // contaba igual que los que esperan y con 5 puestos casi siempre llegaba un repetido). Con más puestos que personas vuelve quien menos veces esté
@@ -31,7 +32,27 @@ function ajustarFila(animar = false) {
 // Van siempre al final de S.pedidos, en un puesto que se quita cuando se van. extrasVan: los que ya se sirvieron y se están despidiendo
 const extrasVan = new Set();
 function llegaExtra(p, animar, frase) { S.pedidos.push(p); if (animar) llegada(S.pedidos.length - 1, 700, frase); }
-// Uno por nivel: S.encargo = el último nivel que ya tuvo el suyo (se arma solo, no cambia el formato). Si el de antes sigue esperando, el nuevo llega al terminarlo
+// Cada visita usa un puesto adicional. No se cambia un pedido que ya se está preparando.
+function llegaVisita() {
+  if (!albumAbierto() || S.tuto >= 0 || S.pedidos.some(p => p?.visita)) return;
+  const t = temporadaDe(); if (!t.hay) return;
+  const abiertas = cadenasAbiertas(), posibles = clientesPosibles();
+  for (const [id, v] of Object.entries(VISITAS_CARTAS)) {
+    const q = CLIENTES.findIndex(c => c.id === id);
+    if (S.album.visitados?.[id] === t.clave || !posibles.includes(q) || quienHora() === id ||
+        S.pedidos.some(p => p?.q === q) || Object.values(saliendo).includes(q)) continue;
+    if (!v.items.every(it => abiertas.includes(it.c) && maxNivel(it.c) >= it.l &&
+        !S.pedidos.some(p => p?.items.some(x => x.c === it.c && x.l === it.l)))) continue;
+    const items = v.items.map(it => ({ ...it }));
+    const pedido = { q, items, visita: id, extra: 'postal', tipo: 'reto', especial: true,
+      monedas: Math.round(monedasDe(items) * efectoEvento('propina')), xp: items.reduce((s, i) => s + i.l, 0),
+      gotas: GOTAS_PEDIDO(costoPedido(items)), diamantes: items.reduce((s, i) => s + DIAMANTES_COMIDA(i.l), 0) };
+    (S.album.visitados ||= {})[id] = t.clave;
+    llegaExtra(pedido, true, v.nombre);
+    return;
+  }
+}
+// Un gran encargo por nivel. Si el anterior sigue esperando, el nuevo llega al terminarlo.
 function ponEncargo(animar) {
   if (S.nivel < ENCARGO.desde || S.encargo >= S.nivel || S.pedidos.some(p => p && p.extra === 'encargo')) return;
   const p = nuevoEncargo(); if (p) { S.encargo = S.nivel; llegaExtra(p, animar, '¡Algo grande!'); }
@@ -50,13 +71,13 @@ function pintarAvance() {
 }
 // Al llegar uno nuevo, la primera vez que se mira el tablero la fila se desliza hasta él y se dice qué pide (el reloj de inicio.js)
 function presentaEncargo() {
-  const k = S.pedidos.findIndex(p => p && p.extra === 'encargo' && !p.visto);
+  const k = S.pedidos.findIndex(p => p && (p.extra === 'encargo' || p.visita) && !p.visto);
   if (k < 0 || enCafe() || S.tuto >= 0 || document.hidden || arr || Date.now() < avisoHasta || Date.now() - ultimoToque < 1200 || !nadaAbierto()) return;
   const p = S.pedidos[k], el = $('clientes').children[k], fila = $('clientes'); if (!el) return;
   p.visto = 1; guardar(); fila.scrollTo({ left: Math.max(0, el.offsetLeft - fila.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2), behavior: 'smooth' });
   senal = { k, celdas: new Set(), hasta: Date.now() + 3200 }; dibujar(); setTimeout(dibujar, 3300); SON.sorpresa();
   const t0 = ultimoToque; setTimeout(() => { if (ultimoToque === t0) fila.scrollTo({ left: 0, behavior: 'smooth' }); }, 4200);   // si no tocó nada, la fila vuelve a su sitio
-  aviso('¡Un gran encargo!<br>No tiene reloj: hazlo poco a poco', p.items.map((i, n) => `<span style="--k:${n}">${picDe({ t: 'obj', ...i })}<small>${datos({ t: 'obj', ...i }).nombre}</small></span>`).join(''));
+  aviso(p.visita ? VISITAS_CARTAS[p.visita].nombre + '<br>' + detalleVisita(p.visita) : '¡Un gran encargo!<br>No tiene reloj: hazlo poco a poco', p.items.map((i, n) => `<span style="--k:${n}">${picDe({ t: 'obj', ...i })}<small>${datos({ t: 'obj', ...i }).nombre}</small></span>`).join(''));
 }
 // Se unió hasta la última comida de una cadena y nadie la pedía: entra alguien que la quiere
 function quizasAntojo(o) {
@@ -80,25 +101,29 @@ function sumarXP(x) {
   S.xp += x; contar('caritas', x); sumarPase(x);
   let subio = 0;
   while (S.xp >= xpNecesaria()) { S.xp -= xpNecesaria(); S.nivel++; subio++; }
-  if (subio) { S.premios += subio; ajustarFila(true); setTimeout(function ve() { enCuento() ? setTimeout(ve, 600) : mostrarPremio(); }, 900); }   // v3.88: la ventana del nivel espera a que termine el cuento
+  if (subio) { S.premios += subio; ajustarFila(true); setTimeout(function ve() { enCuento() ? setTimeout(ve, 600) : mostrarPremio(); }, Object.keys(saliendo).length ? 1710 : 900); }   // v3.88: la ventana del nivel espera a que termine el cuento
 }
 function servir(k) {
   const p = S.pedidos[k]; if (!p) return;
   const idx = asignar(p); if (idx.some(i => i < 0)) return;
   const band = $('clientes').children[k]?.querySelector('.bandeja')?.getBoundingClientRect();
-  if (band) idx.forEach((i, n) => vuela(picDe(S.b[i]), celdaEl(i).getBoundingClientRect(), band, { tam: 44, grande: 1.3, chico: 1, dur: 380, retraso: n * 60 }));
+  const entrega = 380 + (idx.length - 1) * 60;
+  if (band) idx.forEach((i, n) => {
+    const sitio = { width: band.width, height: band.height, top: band.top, left: band.left + (n - (idx.length - 1) / 2) * 36 * ESC };
+    vuela(picDe(S.b[i]), celdaEl(i).getBoundingClientRect(), sitio, { tam: 44, grande: 1.3, chico: 1, dur: 380, retraso: n * 60 });
+  });
   idx.forEach(i => { S.b[i] = null; if (S.sel === i) S.sel = -1; });
   if (band) { const dest = $('icoMoneda').getBoundingClientRect();
     // El contador sube a medida que llega cada moneda
     let quedan = p.monedas; enCamino.monedas += p.monedas;
     for (let n = 0; n < 6; n++) {
       const parte = n < 5 ? Math.floor(p.monedas / 6) : quedan; quedan -= parte;
-      vuela(pic('icono_moneda', '🪙'), band, dest, { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 520, retraso: 380 + n * 70 })
+      vuela(pic('icono_moneda', '🪙'), band, dest, { tam: 24, grande: 1.4, chico: .8, arco: 19 + n * 6, lado: (n % 2 ? 1 : -1) * (16 + n * 7), dur: 520, retraso: entrega + 115 + n * 65 })
         .then(() => { enCamino.monedas -= parte; $('monedas').textContent = S.monedas - enCamino.monedas; saltaPill($('icoMoneda')); });
     }
-    xpVuela(band, 460);
+    xpVuela(band, entrega + 190);
     if (p.diamantes) { const dd = $('icoDiamante').getBoundingClientRect();
-      for (let n = 0; n < Math.min(5, p.diamantes); n++) vuela(pic('icono_diamante', '💎'), band, dd, { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 560, retraso: 520 + n * 90 }).then(() => saltaPill($('icoDiamante'))); } }
+      for (let n = 0; n < Math.min(5, p.diamantes); n++) vuela(pic('icono_diamante', '💎'), band, dd, { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 560, retraso: entrega + 210 + n * 85 }).then(() => saltaPill($('icoDiamante'))); } }
   S.monedas += p.monedas; S.diamantes += p.diamantes || 0;
   // Propina sorpresa (PROPINA_PROB): no se sabe cuándo llega, por eso da gusto
   // v3.29: vuela a su contador (la energía, a la caja de regalos) y el cliente lo dice en su globito
@@ -124,17 +149,25 @@ function servir(k) {
   // Reseñas 😊: vuelan al botón de la carita y llenan la ronda
   const res = S.nivel >= RESENA_DESDE ? p.resenas || 0 : 0;
   if (res) sumarResenas(res, band);
+  if (p.visita) {
+    (S.album.postales ||= []).push(p.visita);
+    const destino = $('albumBtn').getBoundingClientRect();
+    if (band && destino.width) vuela(sobreP(), band, destino, { tam: 36, arco: 55, dur: 680, retraso: entrega + 300 });
+    setTimeout(() => { if (nadaAbierto() && S.album.postales?.length) aviso('¡Sobre para tu álbum!<br>' + detalleVisita(p.visita)); }, 1700);
+  }
   if (p.sobre) { S.album.sobres += p.sobre; setTimeout(() => { if (!$('premio').classList.contains('ver')) avisoPremio('¡Gran encargo cumplido!', { sobre: p.sobre }); }, 1500); }
-  S.pedidos[k] = null; saliendo[k] = p.q; if (p.extra) extrasVan.add(k); agradece[k] = p.extra === 'encargo' ? '¡Quedó perfecto!' : propina ? '¡Propina sorpresa!' : GRACIAS[azar(0, GRACIAS.length - 1)];
+  S.pedidos[k] = null; saliendo[k] = p.q; saleExtra[k] = p.extra; if (p.extra) extrasVan.add(k); agradece[k] = p.extra === 'encargo' ? '¡Quedó perfecto!' : propina ? '¡Propina sorpresa!' : despedidas[CLIENTES[p.q].id] || GRACIAS[azar(0, GRACIAS.length - 1)];
   SON.sirve();
   contar('servir'); sirveAmigo(CLIENTES[p.q].id, band); sumarPuntos('cl'); sumarEvento('servir', Math.min(15, p.gotas || 1), band); contar('monedas', p.monedas); sumarLogro('pedidos');
   sumarXP(p.xp);
   guia('sirve');
   // El que se fue deja el puesto libre un ratito y llega otra persona; el puesto de uno de más se va con él (cuando nadie más se esté despidiendo)
   setTimeout(() => {
-    if (!p.extra && !S.pedidos[k] && k < S.pedidos.length) { S.pedidos[k] = nuevoPedido(); llegada(k); } delete saliendo[k]; delete agradece[k];
+    if (!p.extra && !S.pedidos[k] && k < S.pedidos.length) { S.pedidos[k] = nuevoPedido(); llegada(k); } delete saliendo[k]; delete saleExtra[k]; delete agradece[k];
     if (extrasVan.size && !Object.keys(saliendo).length) { S.pedidos = S.pedidos.filter((x, i) => x || !extrasVan.has(i)); extrasVan.clear(); }
-    ponEncargo(true); dibujar();
+    ponEncargo(true);
+    if (!p.extra) llegaVisita();
+    dibujar();
   }, 1800);
   dibujar();
 }
@@ -166,9 +199,14 @@ function ordenarFila(antesX) {
   S.pedidos.forEach((p, k) => { if (!p && ordenFila[k] != null) nuevo[k] = ordenFila[k]; });
   const cambio = kids.some((el, k) => String(nuevo[k]) !== el.style.order);
   kids.forEach((el, k) => { el.style.order = nuevo[k]; ordenFila[k] = nuevo[k]; });
+  // Dejar la bandeja completa a la vista aunque haya varias tarjetas de eventos.
+  const fila = $('clientes'), primero = kids[orden[0]];
+  if (primero && nota[orden[0]] === 0 && (cambio || primero.classList.contains('reacciona') && !primero.dataset.enfocado)) {
+    primero.dataset.enfocado = '1';
+    const x = Math.max(0, primero.offsetLeft + primero.offsetWidth + 14 - fila.clientWidth);
+    if (Math.abs(fila.scrollLeft - x) > 3) fila.scrollTo({ left: x, behavior: pocoMovimiento.matches ? 'instant' : 'smooth' });
+  }
   if (!cambio || !antesX || antesX.length !== kids.length) return;
-  // Si alguien pasó adelante con su pedido listo, la fila vuelve al principio para verlo
-  const fila = $('clientes'); if (fila.scrollLeft > 0 && nota.includes(0)) fila.scrollTo({ left: 0, behavior: 'smooth' });
   // Se deslizan a su lugar nuevo en vez de saltar
   kids.forEach((el, k) => { const dx = antesX[k] - el.getBoundingClientRect().left;
     if (Math.abs(dx) > 2) el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.8,.3,1)' }); });

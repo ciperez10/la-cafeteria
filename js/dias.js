@@ -195,7 +195,7 @@ function letreroLogro(texto, premio, titulo = '¡Logro cumplido!', ico = icono('
 }
 function siguienteLogro() {
   const x = filaLogros[0]; if (!x) return;
-  if (tapaLetrero()) return setTimeout(siguienteLogro, 400);
+  if (tapaLetrero() || Object.keys(saliendo).length || Date.now() < avisoHasta) return setTimeout(siguienteLogro, 400);
   const el = document.createElement('div'); el.className = 'logro';
   el.innerHTML = `<span class="copa">${x.ico}</span><span class="tx"><small>${x.titulo}</small>${x.texto}</span>${Object.keys(RECURSO).filter(t => x.premio[t]).map(t => `<span class="dm ${t}" data-t="${t}">+${x.premio[t]}${pic(...RECURSO[t])}</span>`).join('')}`;
   $('app').appendChild(el); SON.une();
@@ -234,7 +234,7 @@ $('turboBtn').addEventListener('click', () => {
 // Lo que se puede hacer sin energía mientras vuelve (v3.67): hasta 3 botones, con lo que de verdad hay para hacer ahora
 function mientrasVuelve() {
   const l = [];
-  if (S.album.sobres && S.nivel >= ALBUM.desde && temporadaDe().hay) l.push(['sobre', icono('libro'), `Abrir ${S.album.sobres === 1 ? 'tu sobre' : 'tus sobres'}`]);
+  if (sobresDisponibles() && S.nivel >= ALBUM.desde && temporadaDe().hay) l.push(['sobre', icono('libro'), `Abrir ${sobresDisponibles() === 1 ? 'tu sobre' : 'tus sobres'}`]);
   if (estadoTarea()) l.push(['tarea', pic('icono_tareas', '📋'), estadoTarea() === 'cobrar' ? 'Cobrar tu tarea' : 'Hacer una tarea']);
   if (S.mascota) l.push(['perro', pic('nani_sentada', '🐶'), `Cuidar a ${S.mascota.nombre}`]);
   l.push(['cafe', pic('boton_taladro', '🛠️'), 'Ver tu cafetería']);
