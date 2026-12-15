@@ -1507,6 +1507,13 @@ def p_nombre(b, url):
         assert pg.locator('#estrellasBtn[data-n="3"] svg').count() == 5
         ancho = aparato['viewport']['width']
         pg.screenshot(path=str(CAPTURAS / f'jardin_{ancho}.png'), scale='css')
+        # El jardín de Blender se exporta a la escala de los muebles, con su base en (80, 98).
+        medidas = pg.evaluate("""async () => { const im = new Image(); im.src = archivoDe('jardin_cafe_3d'); await im.decode();
+          return [im.naturalWidth / FOTO_ESCALA, im.naturalHeight / FOTO_ESCALA]; }""")
+        assert medidas == [160, 140], medidas
+        pg.evaluate("S.cafe = 'El Rinconcito de Majo'; OBRA.prueba.hora(21)")
+        pg.wait_for_timeout(1000); pg.screenshot(path=str(CAPTURAS / f'jardin_noche_{ancho}.png'), scale='css')
+        pg.evaluate("S.cafe = 'Sol y Café'; OBRA.prueba.hora(10)"); pg.wait_for_timeout(450)
         x, y, objetivo = pg.evaluate("""() => { const [x,y] = OBRA.enPantalla(...LETRERO,1);
           return [x,y,document.elementFromPoint(x,y)?.id]; }""")
         assert objetivo == 'lienzo', (ancho, x, y, objetivo)

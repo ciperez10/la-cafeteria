@@ -1015,37 +1015,47 @@ const OBRA = (() => {
     if (!voltear) { c.drawImage(im, x - ax / s * esc, y - ay / s * esc, w / s * esc, hh / s * esc); return; }
     c.save(); c.translate(x, y); c.scale(-1, 1); c.drawImage(im, -ax / s, -ay / s, w / s, hh / s); c.restore();
   }
-  // Placa de 1536 × 1024, inclinada como la acera. Nombre y estrellas se pintan sobre sus dos huecos.
-  const escalaJardin = .087;
+  // Jardín de Blender. Cámara B, 160 × 140 en el mundo, centro de la base en (80, 98).
   let puntaJardin;
   function bordeJardin(u, v) {
     const [x, y] = P(u, v);
-    return [[-780, 90], [-750, -360], [-520, -650], [-120, -805], [500, -540], [763, -210], [765, 230], [230, 235]].map(([a, b]) => [x + a * escalaJardin, y + (b + .32 * a) * escalaJardin]);
+    return [[-72, -18], [-72, -49], [-47, -62], [-46, -77], [-35, -89], [-3, -85], [47, -58], [55, -40], [55, -26], [72, -21], [72, 26], [62, 35], [38, 34]].map(([a, b]) => [x + a, y + b]);
   }
   function dJardin(u, v, color) {
-    const im = imgFoto('jardin_cafe');
-    if (!im) return dMundo('letrero', color, 0, u, v);   // si al jugar sin conexión solo quedó el dibujo anterior
-    const [x, y] = P(u, v), t = nombreCafe(), pal = t.split(' '), s = escalaJardin;
-    c.save(); c.translate(x, y); c.scale(s, s); c.transform(1, .32, 0, 1, 0, 0); c.translate(-768, -814);
-    c.fillStyle = '#44290244'; c.beginPath(); c.ellipse(765, 810, 790, 163, .14, 0, 2 * Math.PI); c.fill();
-    c.drawImage(im, 0, 0, 1536, 1024);
-    c.translate(730, 386); c.transform(1, .145, 0, 1, 0, 0);
+    const im = imgFoto('jardin_cafe_3d');
+    if (!im) return dMundo('letrero', color, 0, u, v);
+    const [x, y] = P(u, v), t = nombreCafe(), pal = t.split(' ');
+    c.drawImage(im, x - 80, y - 98, 160, 140);
+    if (encendido && !enMascara) {
+      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= encendido;
+      for (const lado of [-1, 1]) {
+        const [bx, by] = P(u + lado * 1.758, v + .227, .45);
+        const luz = brilloDe(im, (bx - x + 80) * FOTO_ESCALA, (by - y + 98) * FOTO_ESCALA, 11 * FOTO_ESCALA, '255,184,49');
+        c.drawImage(luz, bx - 11, by - 11, 22, 22);
+      }
+      c.restore();
+    }
+    // Solo la rotulación sigue el plano vertical de la placa. El render ya trae la perspectiva de la cafetería.
+    c.save(); c.translate(...P(u, v + .022, 1.285)); c.transform(1, H / W, 0, 1, 0, 0);
     letra = letra || getComputedStyle(document.body).fontFamily;
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#693311'; c.font = `700 100px ${letra}`;
-    const tam = l => Math.min(l.length > 1 ? 101 : 179, 84500 / Math.max(...l.map(r => c.measureText(r).width)));
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#642B10'; c.font = `700 100px ${letra}`;
+    const ancho = l => Math.max(...l.map(r => c.measureText(r).width));
+    const tam = l => Math.min(l.length > 1 ? 8.7 : 15.2, 7640 / ancho(l));
     let lineas = [t];
     for (let k = 1; k < pal.length; k++) {
       const l = [pal.slice(0, k).join(' '), pal.slice(k).join(' ')];
-      if (tam(l) > tam(lineas)) lineas = l;
+      if (lineas.length === 1 ? tam(l) > tam(lineas) : ancho(l) < ancho(lineas)) lineas = l;
     }
     const n = tam(lineas); c.font = `700 ${n}px ${letra}`;
-    lineas.forEach((r, k) => c.fillText(r, 0, (k - (lineas.length - 1) / 2) * n + n * .045, 864));
+    lineas.forEach((r, k) => c.fillText(r, 0, (k - (lineas.length - 1) / 2) * n + n * .045, 77));
+    c.restore();
     puntaJardin ||= new Path2D(formaPrestigio);
-    c.translate(-280, 163); c.lineJoin = 'round'; c.lineWidth = 9;
+    c.save(); c.translate(...P(u - .85, v + .05, .74)); c.transform(1, H / W, 0, 1, 0, 0);
+    c.scale(.105, .105); c.lineJoin = 'round'; c.lineWidth = 9;
     const gema = c.createLinearGradient(0, -45, 0, 45); gema.addColorStop(0, '#ffceff'); gema.addColorStop(.5, '#ff51dc'); gema.addColorStop(1, '#b415a5');
     for (let k = 0; k < ESTRELLAS.niveles.length; k++) {
       c.fillStyle = k < vivo().estrellas ? gema : '#115551'; c.strokeStyle = k < vivo().estrellas ? '#ffdf76' : '#eac470';
-      c.fill(puntaJardin); c.stroke(puntaJardin); c.translate(140, 0);
+      c.fill(puntaJardin); c.stroke(puntaJardin); c.translate(.425 * W / .105, 0);
     }
     c.restore();
   }
