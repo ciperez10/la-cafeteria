@@ -203,11 +203,57 @@ const FEST = (() => {
       pie(`Horno Nv. ${nv} · ${nv===3?'¡Potencia máxima!':'Mejora en el tramo '+(nv===1?3:7)+' del pase.'}`,
         boton('pase','Ver pase','ftSec') + enlace('horno'));
   }
+  // Bonificación de nivel. La cinta, la luz y el candado son decorativos. La fila muestra los regalos reales.
+  function cintaBono() {
+    return `<svg class="bnCinta" viewBox="0 0 400 105" aria-hidden="true">
+      <defs>
+        <linearGradient id="bnOro" x2="0" y2="1"><stop stop-color="#fff7aa"/><stop offset=".55" stop-color="#ffcb47"/><stop offset="1" stop-color="#ff942e"/></linearGradient>
+        <linearGradient id="bnRaso" x2="0" y2="1"><stop stop-color="#ff7070"/><stop offset=".36" stop-color="#ed2458"/><stop offset=".73" stop-color="#bd0f4c"/><stop offset="1" stop-color="#ff3663"/></linearGradient>
+        <path id="bnArco" d="M56 66 Q200 13 344 66"/>
+        <g id="bnCola" stroke="url(#bnOro)" stroke-linejoin="round" stroke-width="4">
+          <path fill="url(#bnRaso)" d="M59 41Q28 54 4 48L17 69 9 95Q32 96 68 82Z"/>
+          <path fill="#8d1846" d="M66 82Q34 90 39 71L51 36Z"/>
+        </g>
+      </defs>
+      <use href="#bnCola"/><use href="#bnCola" transform="translate(400) scale(-1 1)"/>
+      <path fill="#941349" stroke="#f76876" stroke-width="3" d="M50 47Q200 8 350 47L340 73Q200 94 60 73Z"/>
+      <path fill="url(#bnRaso)" stroke="url(#bnOro)" stroke-width="5" stroke-linejoin="round" d="M40 34Q200 -25 360 34Q369 37 367 47L359 78Q358 84 350 79Q200 30 50 79Q42 84 41 78L33 47Q31 37 40 34Z"/>
+      <g fill="#ffbd46" font-size="13" text-anchor="middle"><text x="163" y="74">✦</text><text x="200" y="76" font-size="16">★</text><text x="237" y="74">✦</text></g>
+      <path fill="none" stroke="#fff6b3" stroke-width="2" stroke-linecap="round" d="M66 29Q179 -7 305 20"/>
+      <text text-anchor="middle" fill="#fff16a" stroke="#9c1937" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-size="32" font-weight="700"><textPath href="#bnArco" startOffset="52%">¡Bono de nivel!</textPath></text>
+    </svg>`;
+  }
+  function cierreBono() {
+    const tramo = (x,y,angulo,n) => `<g transform="translate(${x} ${y}) rotate(${angulo})">${Array.from({length:n},(_,i)=>`<use href="#bnEslabon" x="${i*29}"/>`).join('')}</g>`;
+    return `<svg class="bnCadena" viewBox="0 0 360 360">
+      <defs>
+        <linearGradient id="bnMetal" x2="0" y2="1"><stop stop-color="#fffbec"/><stop offset=".5" stop-color="#c6cce2"/><stop offset="1" stop-color="#8684ac"/></linearGradient>
+        <g id="bnEslabon" stroke-linecap="round" fill="none">
+          <rect width="19" height="12" y="-6" rx="6" stroke="#634b6c" stroke-width="7"/>
+          <rect width="19" height="12" y="-6" rx="6" stroke="url(#bnMetal)" stroke-width="5.5"/>
+          <path d="M14 0h20" stroke="#634b6c" stroke-width="7.5"/>
+          <path d="M14 0h20" stroke="#b8b8d5" stroke-width="5.5"/>
+          <path d="M14 -1.6h20" stroke="white" stroke-width="1.6"/>
+        </g>
+        <g id="bnLado">${tramo(51,138,34,5)}${tramo(63,208,13,4)}</g>
+      </defs>
+      <use href="#bnLado"/><use href="#bnLado" transform="translate(360) scale(-1 1)"/>
+    </svg>${pic('icono_candado','','bnCandado')}`;
+  }
   function bono() {
-    const nv = S.nivel + 1;
-    return `<div class="ftCentro"><div class="ftCofre">${arte('cofre_lazo')}</div><strong>Nivel ${nv}</strong>
-      <div class="ftSerie">${regalosDeNivel(nv).map(o=>picDe(o)).join('')}</div></div>` +
-      pie(`${barra(S.xp,xpNecesaria())} Sirve pedidos para subir de nivel y recibir tus regalos.`, boton('camino','Ver mi progreso'));
+    const nv = S.nivel + 1, regalos = regalosDeNivel(nv);
+    return `${cintaBono()}${pic('feria_nani_salta','','bnNani')}
+      <div class="bnVitrina" aria-hidden="true">
+        <div class="bnRayos"></div><i></i><i></i><i></i>
+        <div class="bnBase"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        ${pic('icono_energia','','bnRayo')}${pic('bahia_caja','','bnAzul')}${pic('bahia_lazo','','bnAzul')}
+        ${pic('fe_madres_regalo','','bnCoral')}${pic('perro_regalo','','bnRosa')}${pic('moneda_3','','bnBolsa')}${pic('icono_diamante','','bnGema')}
+        <div class="bnCierre">${cierreBono()}</div>
+        <em></em><em></em><em></em><em></em>
+      </div>
+      <div class="bnRegalos" role="img" aria-label="Regalos del nivel ${nv}: ${regalos.map(o=>datos(o).nombre).join(', ')}">${regalos.map(picDe).join('')}</div>
+      <div class="bnPide">¡Sube al <b>nivel ${nv}</b> para<br>desbloquear tus regalos!</div>
+      ${barra(S.xp,xpNecesaria())}${boton('camino','Ver mi progreso','bnIr')}`;
   }
   function portadaFestival(v) {
     const p = periodo(PASE_DIAS), f = feria(), frio = traje(p);
@@ -235,9 +281,10 @@ const FEST = (() => {
     const fondo = v==='isla' || v==='bolsa' ? 'isla' : v==='horno' || v==='metas' ? 'taller' : 'rio';
     const cuerpo = v==='horno' || v==='bolsa' ? tablero(f,v) : ({rio,ruleta,isla,metas,bono})[v](f);
     const frio = traje(p), titulo = tituloFestival(v,p);
-    $('panel').innerHTML = `<div class="caja festV${frio ? ' nevada' : ''}" id="ftV" data-t="${p.id}" data-v="${v}">
-      <button class="cerrar" aria-label="Cerrar">✕</button><header>${titulo}${v==='bono'?'':'<small id="ftReloj"></small>'}</header>
-      <section style="background-image:url('${archivoDe('fest_'+fondo+(fondo==='rio'?'':frio))}')">${cuerpo}</section></div>`;
+    const cerrar = '<button class="cerrar" aria-label="Cerrar">✕</button>';
+    $('panel').innerHTML = `<div class="caja festV${frio ? ' nevada' : ''}${v==='bono'?' ftBono':''}" id="ftV" data-t="${p.id}" data-v="${v}">
+      ${cerrar}${v==='bono' ? cuerpo : `<header>${titulo}<small id="ftReloj"></small></header>
+      <section style="background-image:url('${archivoDe('fest_'+fondo+(fondo==='rio'?'':frio))}')">${cuerpo}</section>`}</div>`;
     $('panel').classList.add('ver'); pintar();
   }
   function guardarCambio(v, objetivo = '') {

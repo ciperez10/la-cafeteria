@@ -114,8 +114,9 @@ function celebraE(v, ms = 2600) {
 // Invitación ilustrada. La portada solo explica, la acción se hace en la pantalla real.
 function cartelBahia({ titulo, sello, fondo, quien, objeto, texto, accion }, alEntrar) {
   const p = $('panel');
+  const retrato = quien === 'fiorella' ? 'es_fiorella_4' : 'es_' + quien + '_1';   // La pose 1 de Fiorella necesita el brazo aparte de la tienda.
   p.innerHTML = `<div class="caja estrenoB" style="--paisaje:url('${new URL(archivoDe(fondo), document.baseURI).href}')">
-    <div class="pbEscena"><i></i>${pic('es_'+quien+'_1', '', 'pbCara')}<span class="pbObjeto">${objeto}</span></div>
+    <div class="pbEscena"><i></i>${pic(retrato, '', 'pbCara')}<span class="pbObjeto">${objeto}</span></div>
     <div class="pbTitulo">${titulo}</div><span class="pbSello">${sello}</span>
     <section>${texto}<button class="pbIr">${accion}</button></section>
     <button class="cerrar" aria-label="Cerrar">✕</button></div>`;
