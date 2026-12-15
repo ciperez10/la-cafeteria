@@ -1594,6 +1594,21 @@ def p_afuera(b, url):
     # Cada hora, lo suyo
     for h, quien in ((9, 'coco'), (15, 'juegos'), (20, 'guitarra'), (3, None)):
         pg.evaluate("h => OBRA.prueba.hora(h)", h); pg.wait_for_function("q => (horaYa ? horaYa.id : null) === q", arg=quien, timeout=8000); pg.wait_for_timeout(500); pg.screenshot(path=str(CAPTURAS / f'afuera_{h}h.png'))
+    # Odilio y la guitarra son una sola toma. No superponer el puesto vacío ni la pose de pie.
+    r = pg.evaluate("""async () => {
+      const i = new Image(); i.src = archivoDe(GUITARRA_ODILIO); await i.decode();
+      const c = document.createElement('canvas').getContext('2d'), vistos = [];
+      c.drawImage = (im, x, y) => vistos.push([im === i, x, y]);
+      function muestra(ms, quieto = false, dentro = false, carga = false) {
+        const lista = [], m = { c, hora: 20, quieto, P: OBRA.aPantalla, foto: id => !carga && id === GUITARRA_ODILIO && i, dMundo: () => vistos.push('vacío') };
+        loDeLaHora(m, ms, { ids: new Set(dentro ? ['odilio'] : []) }, 1, lista);
+        lista.forEach(x => x.f());
+        return lista.filter(x => x.g?.ref === 'hora').length === 1;
+      }
+      const toca = [muestra(0), muestra(550), muestra(4000), muestra(550, true), muestra(550, false, true), muestra(550, false, false, true)];
+      return [i.naturalWidth, i.naturalHeight, toca.every(Boolean), vistos];
+    }""")
+    assert r == [2640, 2624, True, [[True, 0, 0], [True, 264, 328], [True, 0, 0], [True, 0, 0], 'vacío', 'vacío']], r
     # El clima: la mitad de las veces llueve un rato; con todo a la vez no falla nada
     r = pg.evaluate("() => { climaFijo = null; let n = 0, a = 0; const T = 864e5 * 20000; for (let i = 0; i < 4000; i++) { const x = climaDe(T + i * 6e4, 12); if (x.llueve > 0) n++; if (x.arco > 0) a++; if (Object.values(x).some(v => !(v >= 0 && v <= 1))) return 'mal'; } return [n > 50 && n < 400, a > 30]; }"); assert r == [True, True], r
     pg.evaluate("() => { climaFijo = { llueve: 1, charcos: 1, arco: 1 }; OBRA.prueba.hora(12); OBRA.pedir(); }"); pg.wait_for_timeout(900); pg.screenshot(path=str(CAPTURAS / 'afuera_lluvia.png'))

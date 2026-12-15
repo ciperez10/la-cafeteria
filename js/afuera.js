@@ -87,6 +87,7 @@ function gentePasando(m, ahora, esta, ag, lista) {
 }
 // ---------- Cada hora, algo distinto ----------
 // AFUERA.horas: coco frío en la mañana, un castillo de arena en la tarde (solo, sin nadie) y guitarra en la noche. Va en un pedazo de grama libre cerca de la puerta (OBRA.sitioLibre())
+const GUITARRA_ODILIO = 'hora_odilio_8aaad8';   // Odilio-guitarra.blend · 80 cuadros, 10 por fila, 20 por segundo
 let horaYa = null, hechoHora = 0, diceHora = ''; const DICE_H = 2400;   // lo que dura el globito, en ms
 const quienHora = () => horaYa ? idPaseo(horaYa.quien || '') : '';
 function loDeLaHora(m, ahora, esta, ag, lista) {
@@ -96,16 +97,32 @@ function loDeLaHora(m, ahora, esta, ag, lista) {
   horaYa = sitio ? { ...x, u: sitio[0], v: sitio[1], solo: !x.quien || encargado() === x.quien || esta.ids.has(x.quien) } : null; if (!horaYa || !ag) return;
   const { u, v, id } = horaYa, pinta = f => () => { m.c.save(); m.c.globalAlpha *= ag; f(); m.c.restore(); }, t = m.quieto ? 0 : ahora / 1000;
   const im = (q => [[q[0] - 34, q[1] - 70], [q[0] + 34, q[1] - 70], [q[0] + 34, q[1] + 18], [q[0] - 34, q[1] + 18]])(m.P(u, v));
-  lista.push({ k: u + v, o: 1, mundo: 1, f: pinta(() => m.dMundo('hora', id, 0, u, v)), g: { tipo: 'vivo', ref: 'hora', pol: im } });
+  const g = { tipo: 'vivo', ref: 'hora', pol: im };
+  // Si toca, la hoja incluye los dos bancos, el farol y la guitarra en sus manos. La guitarra apoyada solo sale si el puesto está libre o falta la hoja.
+  const hoja = id === 'guitarra' && !horaYa.solo && m.foto(GUITARRA_ODILIO);
+  if (!hoja) lista.push({ k: u + v, o: 1, mundo: 1, f: pinta(() => m.dMundo('hora', id, 0, u, v)), g });
   if (horaYa.solo) return;
-  const saluda = ahora < hechoHora, [du, dv] = horaYa.lado, pu = u + du, pv = v + dv;
-  // El del coco, en 3D (v3.99): saluda al tocarlo y cada tanto ofrece, con la mano abierta. El de la guitarra, de su hoja: toca, canta y saluda
+  const [du, dv] = horaYa.lado, pu = u + du, pv = v + dv;
+  if (id === 'guitarra') {
+    if (!hoja) return;
+    const [x0, y0] = m.P(pu, pv), n = m.quieto ? 0 : Math.floor(ahora / 50) % 80;
+    lista.push({ k: u + v, o: 1, mundo: 1, g, f: pinta(() => {
+      // El pie del banco de Odilio está en (81, 238) del cuadro, a 4 px por px del mundo.
+      m.c.drawImage(hoja, n % 10 * 264, Math.floor(n / 10) * 328, 264, 328, x0 - 81 / 4, y0 - 238 / 4, 66, 82);
+    }) });
+    lista.push({ k: 90, o: 3, mundo: 1, f: pinta(() => {   // las notas suben a un lado de la cara
+      const { c } = m, alfa = c.globalAlpha; c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (let j = 0; j < 3; j++) {
+        const z = (t * .42 + j / 3) % 1;
+        c.globalAlpha = alfa * Math.sin(z * Math.PI); c.font = `700 ${9 + j}px sans-serif`;
+        c.fillStyle = ['#ffe08a', '#ffffff', '#ffc2d4'][j]; c.fillText(j % 2 ? '♫' : '♪', x0 + 14 + Math.sin(z * 6 + j) * 3 + j * 4, y0 - 39 - z * 29);
+      }
+    }) });
+    return;
+  }
+  // El del coco saluda al tocarlo y cada tanto ofrece, con la mano abierta.
   const toco = hechoHora - DICE_H, turno = ahora - ahora % 11e3, gesto = turno > toco + 2600 ? { gesto: 'habla', desde: turno } : { gesto: 'saluda', desde: toco };
-  lista.push({ k: pu + pv + .01, o: 2, mundo: 1, f: pinta(() => en3D(horaYa.quien) ? dePie3D(m, horaYa.quien, pu, pv, gesto) : pintaGente(m, 'hora_gente', [(saluda ? 2 : Math.floor(t / 1.6) % 2) * 239, 0, 239, 239], pu, pv, 60, .945, false)) });
-  if (id === 'guitarra') lista.push({ k: 90, o: 3, mundo: 1, f: pinta(() => {   // las notas suben y se pierden
-    const { c } = m, [x0, y0] = m.P(pu, pv, 1.25); c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (let j = 0; j < 3; j++) { const z = ((t * .42 + j / 3) % 1), al = Math.sin(z * Math.PI); c.globalAlpha = ag * al; c.font = `700 ${11 + j * 2}px sans-serif`; c.fillStyle = ['#ffe08a', '#ffffff', '#ffc2d4'][j]; c.fillText(j % 2 ? '♫' : '♪', x0 + 10 + Math.sin(z * 6 + j) * 7 + j * 5, y0 - z * 38); }
-  }) });
+  lista.push({ k: pu + pv + .01, o: 2, mundo: 1, f: pinta(() => dePie3D(m, horaYa.quien, pu, pv, gesto)) });
 }
 // ---------- El clima ----------
 // Cada AFUERA.clima.cada horas puede caer una llovizna: después quedan charcos que se van secando y, de día, un arcoíris. Igual para todos (sale de la hora)
@@ -162,7 +179,7 @@ function lugares(m, ahora, lista) {
 function lucesAfuera() {   // de noche (js/cafeteria.js, fuentesDeLuz)
   const r = [{ u: MUELLE[0] - .62, v: MUELLE[1] - 3.62, h: 1.62, R: 2.4, s: .85, col: '255,214,150' }];
   if (faroEncendido()) r.push({ u: FARO[0] - 8.1, v: FARO[1] - 8.1, h: 0, R: 2.1, s: 1, col: '255,236,180' });   // corrido: así la luz cae arriba, en la lámpara
-  if (horaYa && horaYa.id === 'guitarra') r.push({ u: horaYa.u + .2, v: horaYa.v + .5, h: .4, R: 3, s: .95, col: '255,205,130' });
+  if (horaYa && horaYa.id === 'guitarra') r.push({ u: horaYa.u + (horaYa.solo ? .2 : .44), v: horaYa.v + (horaYa.solo ? .5 : .03), h: .4, R: 3, s: .95, col: '255,205,130' });
   return r;
 }
 function pintaFaro(m, ahora, noche) {   // la lámpara prendida y, de noche, su luz que da la vuelta sobre el mar

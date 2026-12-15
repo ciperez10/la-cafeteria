@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en el perfil). Súbela en cada cambio que se publique.
-const VERSION = '4.01 · 14 dic 2026';
+const VERSION = '4.02 · 14 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (no se ve en el perfil)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1159,7 +1159,7 @@ const AFUERA = {
   horas: [
     { id: 'coco', de: 6, a: 12.5, quien: 'heriberto', lado: [-1.25, .25], dice: ['¡Coco frío!', '¡Bien frío!', '¿Uno con pitillo?', '¡Agua de coco!'] },
     { id: 'juegos', de: 12.5, a: 18.5 },   // el castillo de arena, sin nadie (el dueño: «borra el niño»)
-    { id: 'guitarra', de: 18.5, a: 24, quien: 'odilio', lado: [-.95, 1], dice: ['¿Cuál te toco?', '¡Esta es para ti!', '¡Canta conmigo!', 'Una más y ya'] },
+    { id: 'guitarra', de: 18.5, a: 24, quien: 'odilio', lado: [-.45, -.15], dice: ['¿Cuál te toco?', '¡Esta es para ti!', '¡Canta conmigo!', 'Una más y ya'] },
   ],
   clima: { cada: 2, suerte: .5, llueve: 8, seca: 15, arco: 7 },
   // v3.92, la calle (js/brisa.js): cada cuántos segundos sale algo, dónde aparece y se pierde (u) y lo rápido que va cada uno (m/s)
