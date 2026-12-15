@@ -3,8 +3,8 @@
 // los fondos de css/ y lo que ya está en pantalla
 function archivosDelJuego() {
   const ev = (eventoAhora() || {}).ev, dibujosEvento = new RegExp(`^(${{ cava: 'cava', arma: 'arma|arreglo', guagua: 'es_odilio', cumple: 'es_mary', faroles: 'es_(farol|farola|sasha)' }[ev?.id] || 'fe_' + ev?.id}|es_${ev?.id}|es_kit_${ev?.id})_`);   // v3.88: los de un evento, solo mientras está (si no, se piden al abrirlo)
-  const ids = [...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
-    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => es3D(id) || /^(cuerpo_|perro_|nani_|cartel_|arte_|tamagotchi$|hi_|ev_|tarjeta_ev_|amigo|detalle_|rincon_|mo_|recuerdo_|icono_|camina_|hora_|cava_|fe_|arma_|arreglo_|es_|carta_[a-z]+$|grama$|mar(_\w+)?$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|hora|lugar|calle|farolito|letrero_e\d)_)/.test(id) && (!/^(cava|fe|arma|arreglo|es_(kit|guagua|odilio|cumple|mary|farol|farola|faroles|sasha))_/.test(id) || dibujosEvento.test(id))), ...OBRA.fotosPuestas(), ...todasCartas(temporadaDe().T).map(c => 'carta_' + c.id),
+  const ids = ['jardin_cafe', ...Object.entries(CADENAS).flatMap(([c, x]) => x.niveles.map((_, k) => `${c}_${k + 1}`)), ...Object.keys(GENERADORES),
+    ...Object.keys(ESPECIALES).filter(id => !/^(energia|diamante)_\d$/.test(id)), ...CLIENTES.map(c => c.id), ...ELENCO.map(fotoViva), ...Object.keys(DIBUJOS).filter(id => es3D(id) || /^(cuerpo_|perro_|nani_|cartel_|arte_|tamagotchi$|hi_|ev_|tarjeta_ev_|amigo|detalle_|rincon_|mo_|recuerdo_|icono_|camina_|hora_|cava_|fe_|arma_|arreglo_|es_|carta_[a-z]+$|grama$|mar(_\w+)?$|arena$|bano_|m3d_(palmera|flores_silvestres|playa|gaviota|mariposa|camioneta|suceso|evento|hora|lugar|calle|farolito)_)/.test(id) && (!/^(cava|fe|arma|arreglo|es_(kit|guagua|odilio|cumple|mary|farol|farola|faroles|sasha))_/.test(id) || dibujosEvento.test(id))), ...OBRA.fotosPuestas(), ...todasCartas(temporadaDe().T).map(c => 'carta_' + c.id),
     'ventana_marco', 'ventana_casilla', 'boton_verde', 'aviso_minijuego', 'toldo', 'fondo_marina', 'mostrador_teca', 'ventana_cinta', 'boton_cerrar', 'boton_precio', 'pestana_on', 'pestana_off', 'tarjeta_producto', 'barra_capsula', 'marco_foto', 'boton_tienda', 'boton_redondo'].map(archivoDe).filter(Boolean);
   const css = [];
   for (const h of document.styleSheets) {
@@ -30,7 +30,7 @@ function esLuego(u) {
     || /^hi_/.test(id) && !(S.tuto >= 0 && /^hi_(guagua|casita|llave|postal|llegada)(_gente)?$/.test(id))   // la historia: solo el principio, si la partida es nueva
     || es3D(id) && !/_(pie|silla)_\w+$/.test(id)   // La gente en 3D: de pie y sentados, desde el principio; lo demás, después
     || /^(rincon|mo|detalle|amigo|carta|camina|hora|cava|fe|arma|arreglo|es)_/.test(id)   // la gente de la bahía, las cartas y las ventanas como lugares (es_*): llegan con el juego ya abierto
-    || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso|letrero_e)/.test(id) && nv <= SUCESOS.desde && !id.startsWith('m3d_letrero_e' + vivo().estrellas);
+    || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso)/.test(id) && nv <= SUCESOS.desde;
 }
 // Los que ya tiene guardados este aparato (la copia de sw.js)
 const guardados = async () => { try { return navigator.serviceWorker?.controller ? new Set((await (await caches.open('cafeteria2')).keys()).map(r => r.url.split('?')[0])) : new Set(); } catch (e) { return new Set(); } };

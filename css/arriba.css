@@ -19,13 +19,24 @@
 .pill .ico{width:28px;height:28px;font-size:22px;flex:0 0 auto;filter:drop-shadow(0 2px 1px #0003)}
 .pill small{display:block;font-size:10px;color:#d88400;font-weight:600;margin-top:-3px}
 .pill .mas{margin-left:auto;background:var(--g-verde);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;font-weight:700;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 var(--verdeS);padding:0}
-#avatar{cursor:pointer}
+#avatar{cursor:pointer;border:0;background:none}
 /* Tienda (carrito) en la esquina y, debajo, el medidor de caritas (reseñas de los clientes) */
 #tienda{background:var(--ui-boton_tienda) center/100% 100%;border:0;border-radius:12px;width:42px;height:42px;font-size:24px;cursor:pointer;flex:0 0 auto;padding:7px;filter:drop-shadow(0 2px 2px #0003)}
-/* Botones redondos arriba: a la izquierda la hora feliz; a la derecha caritas del nivel y turbo */
+/* Ajustes y hora feliz a la izquierda, prestigio en medio y accesos a la derecha */
 #filaNivel{position:relative;z-index:3;height:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 2px 0 30px}
 #filaNivel .grupo{display:flex;align-items:flex-start;gap:5px}
 #app.cafe #filaNivel{pointer-events:auto}
+#filaNivel #ajustesBtn{background:var(--g-caja);border:2px solid #fff7d8;box-shadow:0 2px 0 var(--turqS);margin-right:4px}
+#ajustesBtn svg{width:86%;height:86%;pointer-events:none}
+#ajustesBtn::after{content:'';position:absolute;inset:-5px}
+#estrellasBtn{position:relative;flex:0 1 123px;min-width:0;margin:0 9px;height:34px;padding:0;border:0;background:none;cursor:pointer}
+#estrellasBtn>span{display:flex;justify-content:center;align-items:center;gap:1px;padding:1px 4px;border:2px solid #ffd578;border-radius:22px;background:var(--g-prestigio);box-shadow:0 2px 0 #7d411c,inset 0 2px 3px #57231099,0 3px 5px #3916005e}
+#estrellasBtn svg{display:block;width:20%;max-width:23px;overflow:visible}
+#estrellasBtn:active,#ajustesBtn:active{translate:0 2px}
+#estrellasBtn.lista::after{content:'!';position:absolute;top:-3px;right:-7px;background:var(--ui-globito) center/contain no-repeat;color:white;width:19px;height:19px;font-size:14px;font-weight:700;line-height:18px;text-shadow:0 1px 1px #802107}
+#app:not(.cafe) #estrellasBtn,.tableta #estrellasBtn{position:absolute;left:50%;translate:-50% 0;margin:0;width:min(31%,130px)}
+.tableta #app:not(.cafe) #estrellasBtn{width:110px;top:-6px}
+@media(max-width:360px){#filaNivel{padding-left:24px}#filaNivel .grupo{gap:3px}#estrellasBtn{margin:0 5px}#app:not(.cafe) #estrellasBtn{width:28%}}
 .redondo{position:relative;flex:0 0 auto;width:31px;height:31px;margin-top:4px;padding:0;border-radius:50%;border:0;background:var(--ui-boton_redondo) center/100% 100%;filter:drop-shadow(0 2px 2px #0004);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
 .redondo .ico{width:23px;height:23px;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 1px #0004)}
 .redondo>b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:30px;padding:0 4px;border-radius:7px;background:#1d2b37d9;color:#fff;font-size:10.5px;font-weight:700;line-height:14px;text-align:center;white-space:nowrap}

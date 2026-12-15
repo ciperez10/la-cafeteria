@@ -2,7 +2,7 @@
 // ---------- La cafetería viva ----------
 // S.vivo (se arma solo): limpio = desde cuándo está limpio el baño; limpiezas, sucesos y estrellas = cuántas lleva; ayuda = hasta cuándo le ayudan a
 // limpiar; suc = el imprevisto de ahora ({ t, u, v, n: toques, id: quién }); ult = cuál fue el anterior; sigue = desde cuándo puede salir otro
-const LETRERO = [16, 24.55], CALLE = { u: 17.4, v: 26.7, entra: 22, dur: 2800 };
+const LETRERO = [16, 23.45], CALLE = { u: 17.4, v: 26.7, entra: 22, dur: 2800 };
 const vivo = () => S.vivo || (S.vivo = { limpio: 0, limpiezas: 0, ayuda: 0, sucesos: 0, estrellas: 0, suc: null, ult: '', sigue: Date.now() + 120e3 });
 // '' = no tiene baño; 'limpio'; 'sucio'; 'cobrar' = lo limpió su ayudante y el premio espera
 function estadoBano() {
@@ -17,6 +17,7 @@ const hayVivo = () => !!vivo().suc || /sucio|cobrar/.test(estadoBano()) || estre
 // Desde el reloj de inicio.js, cada segundo
 function vidaCafe() {
   const V = vivo(), e = proximaEstrella(); estrellaLista = !!e && progresoTarea(e).lista;
+  $('estrellasBtn').classList.toggle('lista', estrellaLista);
   if (!V.suc && Date.now() > V.sigue && S.nivel >= SUCESOS.desde && S.tuto < 0 && !OBRA.construyendo() && OBRA.cuanto('asientos') >= SUCESOS.asientos) nuevoSuceso();
   asomarSuceso();
 }
@@ -60,7 +61,7 @@ function globosVivos(esta) {
   const gd = s && s.t === 'derrame' && globoDerrame(s); if (gd) r.push(gd);
   if (s && s.t === 'foto') { const q = quienFoto(esta.caras); if (q) r.push({ k: 'suceso', quien: q.id, u: q.u, v: q.v, h: q.h, cuello: q.cuello, ...hay(icono('camara')) }); }
   const ev = mundoEvento().find(x => x[4]), M = ev && miEvento(); if (M && avisaEvento(M)) r.push({ k: 'evento', u: ev[2], v: ev[3], h: 2.2, cuello: 0, ...hay(pic('icono_tareas', '📋')) });
-  if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 2.5, cuello: 0, ...hay(icono('estrella')) });
+  if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 1.9, cuello: 0, ...hay(icono('estrella')) });
   r.push(...globosAfuera(), ...globosPasos(esta), ...globosCalle());   // v3.88; v3.92
   return r;
 }
@@ -155,6 +156,21 @@ function cobrarBano(rect) {
   vidaCafe(); guardar(); dibujar(); OBRA.pedir();
 }
 // ---------- Estrellas de la cafetería ----------
+// Las mismas cinco en la barra y en la jardinera. El nivel azul del retrato y las reseñas van aparte.
+const formaPrestigio = 'M0 -46 Q5 -46 16 -21 L42 -17 Q51 -15 44 -7 L25 11 29 37 Q30 46 21 42 L0 31 -21 42 Q-30 46 -29 37 L-25 11 -44 -7 Q-51 -15 -42 -17 L-16 -21 Q-5 -46 0 -46Z';
+function pintarPrestigio() {
+  const b = $('estrellasBtn'), n = vivo().estrellas;
+  b.hidden = S.nivel < ESTRELLAS.desde;
+  if (b.hidden || b.dataset.n === String(n)) return;
+  b.dataset.n = n;
+  b.setAttribute('aria-label', `Estrellas de la cafetería, ${n} de ${ESTRELLAS.niveles.length}`);
+  b.innerHTML = `<span aria-hidden="true">${ESTRELLAS.niveles.map((_, k) => `<svg viewBox="-55 -55 110 110">
+    ${k ? '' : '<defs><linearGradient id="gemaCafe" x2=".2" y2="1"><stop stop-color="#ffe3fc"/><stop offset=".35" stop-color="#ff7eea"/><stop offset=".58" stop-color="#f132ca"/><stop offset="1" stop-color="#a50b94"/></linearGradient></defs>'}
+    <path d="${formaPrestigio}" stroke="#743214" stroke-width="13" transform="translate(0 3)"/>
+    <path d="${formaPrestigio}" stroke="#ffda76" stroke-width="9" stroke-linejoin="round" fill="${k < n ? 'url(#gemaCafe)' : '#88482c'}"/>
+    ${k < n ? '<path fill="#fff" opacity=".7" d="M-34 -10 -12 -14 0 -34 -6 -9 -26 -4Z"/>' : ''}</svg>`).join('')}</span>`;
+}
+$('estrellasBtn').addEventListener('click', () => { if (!VISITA && S.nivel >= ESTRELLAS.desde) tocaVivo('estrella'); });
 const bonoCaja = () => (1 + ESTRELLAS.caja * vivo().estrellas) * efectoEvento('caja');
 // v3.89 (dibujos del dueño, css/lugares.css): el frente de la cafetería de noche; cada estrella es un bombillo en su hueco y lo que falta va en la pizarra
 function abrirEstrellas() {
@@ -168,7 +184,7 @@ function abrirEstrellas() {
 }
 function ganarEstrella(b) {
   const V = vivo(), e = proximaEstrella(); if (!e || !progresoTarea(e).lista) return;
-  const r = b.getBoundingClientRect(), q = $('panel').querySelector('.esFila .sigue'); V.estrellas++; estrellaLista = false; S.diamantes += e.diamantes; recursoVuela('diamantes', e.diamantes, r);
+  const r = b.getBoundingClientRect(), q = $('panel').querySelector('.esFila .sigue'); V.estrellas++; estrellaLista = false; $('estrellasBtn').classList.remove('lista'); S.diamantes += e.diamantes; recursoVuela('diamantes', e.diamantes, r);
   SON.nivel(); vuela(icono('estrella'), r, q.getBoundingClientRect(), { dur: 620, arco: 60, cls: 'conLuz' }).then(() => { if (!q.isConnected) return; SON.une(6); chispas(-1, q.getBoundingClientRect()); vidaCafe(); const v = abrirEstrellas(), s = [...v.querySelectorAll('.esFila .si')].pop();   // se enrosca en su hueco y se enciende
     animaP(s, [{ rotate: '-200deg', scale: '.6' }, { rotate: '0deg', scale: '1.35', offset: .7 }, { scale: '1' }], 760); v.querySelectorAll('.elLuz').forEach(l => animaP(l, [{ scale: '1' }, { scale: '1.9', offset: .4 }, { scale: '1' }], 900, { delay: 420 })); });
   guardar(); dibujar(); OBRA.pedir();

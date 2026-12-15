@@ -21,6 +21,9 @@
   --g-coral:linear-gradient(var(--coral1),var(--coral));
   --g-morado:linear-gradient(var(--morado1),var(--morado2));
   --g-caja:linear-gradient(var(--caja1),var(--caja2));
+  --g-prestigio:linear-gradient(#834130,#b66d39);
+  --g-carta:linear-gradient(#7771ec,#5146bf);
+  --g-ajuste-off:linear-gradient(#e6eee7,#adbfbc);
   --g-riel:linear-gradient(#2f66b8,#163a82);--g-canal:linear-gradient(#0a1c4d,#1a3a80);--g-lleno:linear-gradient(#ffd75c,#f0a51f 62%,#dd8f16);   /* las barras de progreso (.barraR): riel, canal y relleno */
   /* Letras: tres tamaños (título de ventana, texto, letra chica) */
   --t-titulo:22px;--t-texto:15px;--t-chico:12px;

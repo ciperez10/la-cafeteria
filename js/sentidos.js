@@ -5,7 +5,7 @@
 // Android: navigator.vibrate. El iPhone (iOS 18 o más) no tiene vibrate, pero da un toquecito cuando cambia un interruptor
 // (<input type="checkbox" switch>): se cambia uno escondido. En iPhone solo funciona dentro de un toque de la jugadora,
 // por eso ahí vibra al unir, generar, servir o abrir algo, pero no con lo que llega volando solo.
-// Se apaga en Perfil › Ajustes y se recuerda en el aparato ('cafeteria_vibrar'), como el sonido.
+// Se apaga en Ajustes y se recuerda en el aparato ('cafeteria_vibrar'), como el sonido.
 let sinVibrar = localStorage.getItem('cafeteria_vibrar') === '0';
 const ES_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function toquecito() {
@@ -49,7 +49,7 @@ function rebotarVentanas() {
 // Un calipso lento y suave en Fa mayor, hecho con el mismo sintetizador de los sonidos (sin archivos): bajo, acordes que
 // sostienen, marimba en el 2 y el 4, maraca y una melodía de steel pan que se arma sola con notas que siempre combinan
 // (pentatónica), así casi nunca suena igual. Va bajita, a ratos descansa (sin melodía ni bajo) y se calla con el juego oculto.
-// Se apaga en Perfil › Ajustes (y también con el sonido apagado). Se recuerda en el aparato ('cafeteria_musica').
+// Se apaga en Ajustes (y también con el sonido apagado). Se recuerda en el aparato ('cafeteria_musica').
 const MUSICA = (() => {
   const BPM = 92, OCT = 30 / BPM, VOL = .85;     // OCT: un octavo (8 por compás)
   const hz = m => 440 * Math.pow(2, (m - 69) / 12), azarDe = a => a[Math.floor(Math.random() * a.length)];

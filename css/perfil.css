@@ -43,12 +43,24 @@
 #panel .sesionV .nubeP{margin:4px 0 0}
 #panel .nubeP .nota{margin:8px 0 0;font-size:13px;line-height:var(--ren)}
 #panel .ajuste.rojo{background:var(--g-coral);box-shadow:0 4px 0 #c9432f}
-/* Ajustes (v3.22): sonido, música y vibración son botones cuadrados con su dibujo; apagados se ven grises (música y vibración, tachados) */
-#panel .filaAj .ajuste.interr{flex:0 0 44px;width:44px;padding:0;display:flex;align-items:center;justify-content:center;position:relative}
-#panel .filaAj .interr .pic{width:28px;height:28px;font-size:22px}
-#panel .filaAj .interr.apagado{background:linear-gradient(#cfdcda,#9fb3b0);box-shadow:0 4px 0 #6f8784}
-#panel .filaAj .interr.apagado .pic{filter:grayscale(1);opacity:.6}
-#panel .filaAj .interr.apagado:not([data-p=sonido])::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:3px;border-radius:2px;background:#e0475b;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%) rotate(-45deg)}
+/* El engranaje abre el panel con las flores de la cafetería. */
+#panel .caja.ajustesV{max-width:374px;border:5px solid var(--turqS);border-radius:35px;background:linear-gradient(var(--papel),var(--papel2));padding:0 16px 14px;box-shadow:inset 0 0 0 3px #fff,0 5px 0 #084d46,0 10px 25px #00262677;filter:none}
+#panel .ajustesV h2{display:block;position:relative;min-width:0;height:auto;margin:0 -16px 20px;padding:15px 0 21px;border:0;border-radius:28px 28px 50% 50%/28px 28px 14px 14px;background:var(--g-caja);box-shadow:inset 0 -3px #12786e,0 3px 0 #f5c065;font-size:28px;line-height:var(--ren);text-shadow:0 2px 1px #004a44;filter:none}
+#panel .ajustesV h2::before{content:'';position:absolute;left:-5px;bottom:-8px;width:68px;height:57px;background:var(--ui-aviso_flor) center/contain no-repeat;rotate:-14deg}
+#panel .ajustesV .cerrar{right:8px;top:10px;width:40px;height:40px}
+.ajOpciones{display:grid;margin:auto;max-width:282px;gap:14px}
+.ajOpciones button{display:flex;align-items:center;justify-content:space-between;gap:9px;cursor:pointer;height:59px;padding:0 13px 2px 9px;border:3px solid #fff;border-radius:20px;font:inherit;font-size:20px;font-weight:700;text-shadow:0 2px 1px #195115;color:#fff;background:var(--g-verde);box-shadow:inset 0 3px 0 #ffffff66,inset 0 -3px 0 #36780a55,0 3px 0 var(--verdeS),0 5px 5px #98461933}
+.ajOpciones button:active{scale:.97}.ajOpciones .pic{flex:0 0 37px;height:37px;filter:drop-shadow(0 2px 1px #4e290962)}
+.ajOpciones .ajCuenta{background:var(--g-caja);box-shadow:inset 0 3px 0 #ffffff55,0 3px 0 var(--turqS),0 5px 5px #98461933;text-shadow:0 2px 0 #005853}
+.ajCuenta b{width:37px;font-size:32px;line-height:var(--renT)}
+.ajOpcion i{width:46px;height:26px;border-radius:20px;background:#20652288;box-shadow:inset 0 2px 3px #12470880,0 1px 0 #ffffff88;padding:3px;flex:none}
+.ajOpcion i::before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:#fffbe7;box-shadow:0 2px 2px #0004;translate:20px 0;transition:translate .18s}
+.ajOpcion[aria-pressed=false]{background:var(--g-ajuste-off);color:#394b4d;text-shadow:0 1px 0 #ffffffaa;box-shadow:inset 0 3px 0 #ffffff77,0 3px 0 #819691}
+.ajOpcion[aria-pressed=false] .pic{filter:grayscale(1)}.ajOpcion[aria-pressed=false] i{background:#708883}.ajOpcion[aria-pressed=false] i::before{translate:0 0}
+.ajPie{border-top:2px dashed #dfbf8a;margin:22px 5px 0;padding-top:9px;display:grid;justify-items:center;gap:4px;color:#805738;font-weight:600}
+#panel .ajPie .borrarP{padding:10px 15px;border:0;color:#a4432e;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+@media(max-height:620px){.ajOpciones{gap:11px}.ajOpciones button{height:50px;font-size:18px}.ajPie{margin-top:15px;padding-top:2px}}
+@media(prefers-reduced-motion:reduce){.ajOpcion i::before{transition:none}}
 /* v3.43: Iniciar sesión como la maqueta M06: campos y botones grandes */
 #panel .sesionV .nubeP{padding:14px 12px;font-size:16px}
 #panel .sesionV .nubeP p{margin-bottom:10px;font-weight:700;text-align:center}
@@ -75,11 +87,9 @@
 .e-perfil .avs button.on::after{content:'';position:absolute;right:-8px;bottom:-8px;width:28px;height:28px;background:var(--ui-icono_tarea_lista) center/contain no-repeat}
 .e-perfil .avs.marcos{grid-template-columns:repeat(2,118px);justify-content:space-evenly;gap:14px 0}#panel .e-perfil .avs.marcos button{width:118px;height:118px}#panel .e-perfil .avs.marcos button.on::before{border-radius:50%;inset:-3px}
 #panel .e-perfil .guardar{position:absolute;z-index:2;left:50%;top:calc(var(--y-repisa) - 130px);width:200px;height:50px;margin:0 0 0 -100px;padding:0 0 4px;border:0;border-radius:0;background:var(--ui-boton_verde) center/100% 100% no-repeat;box-shadow:none;font-size:23px;text-shadow:0 2px 0 #0c5a22}
-/* Los ajustes, parados en la repisa; en su tabla, lo chiquito */
-#panel .e-perfil .filaAj{position:absolute;z-index:3;left:32px;right:32px;top:calc(var(--y-repisa) - 46px);margin:0;align-items:flex-end;gap:8px}
-#panel .e-perfil .filaAj .ajuste{height:52px;margin:0;padding:0 4px;border-radius:16px;font-size:15.5px;min-width:0;white-space:nowrap}#panel .e-perfil .filaAj .ajuste.interr{flex:0 0 52px;width:52px;padding:0}#panel .e-perfil .filaAj .interr .pic{width:36px;height:36px;font-size:28px}
-.e-perfil .pieP{position:absolute;z-index:3;left:30px;right:30px;top:calc(var(--y-repisa) + 15px);display:flex;align-items:center;justify-content:space-between}
-#panel .e-perfil .borrarP{padding:4px 11px 5px;border:0;background:#fffaf0;box-shadow:0 2px 0 #b9692c;font-size:13.5px}.e-perfil .version{font-size:12.5px;font-weight:700;color:#fff;-webkit-text-stroke:3px #8a4a16;paint-order:stroke fill}
+#panel .e-perfil .rutaPerfil{position:absolute;z-index:3;top:calc(var(--y-repisa) - 50px);left:50%;width:244px;height:50px;margin:0 0 0 -122px;display:flex;gap:6px;justify-content:center;align-items:center;white-space:nowrap}
+.e-perfil .rutaPerfil .pic{width:29px;height:29px}
+.e-perfil .pieP{position:absolute;left:0;right:0;top:calc(var(--y-repisa) + 14px);font-size:13px;font-weight:700;color:#fff;-webkit-text-stroke:3px #8a4a16;paint-order:stroke fill}
 @container lugar (max-height:775px){.e-perfil .perfil{top:40px}.e-perfil .perfil .foto{left:141px;width:108px;height:108px}.e-perfil .datos{top:117px}#panel .e-perfil .nivelP{top:197px}#panel .e-perfil .tabs{top:243px}#panel .e-perfil .tabs button{height:38px}.e-perfil .avs{top:293px;grid-template-columns:repeat(4,62px);gap:11px 0}#panel .e-perfil .avs button{width:62px;height:62px}
   .e-perfil .avs.marcos{grid-template-columns:repeat(2,100px)}#panel .e-perfil .avs.marcos button{width:100px;height:100px}#panel .e-perfil .guardar{height:44px;top:calc(var(--y-repisa) - 116px);font-size:20px}}
 /* ---- Los dibujos de las ventanas que eran solo letras (es_suelta_*): cada uno hace su gesto ---- */

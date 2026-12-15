@@ -87,15 +87,19 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
     <div id="marE" aria-hidden="true"></div>
     <div id="mostrador"></div>
     <div id="barra">
-      <div id="avatar"></div>
+      <button id="avatar" title="Perfil"></button>
       <div class="pill"><span class="ico" id="icoEnergia"></span><div><span id="energia">0</span><small id="reloj"></small></div><button class="mas" id="masEnergia" title="Cambiar monedas por energía">+</button></div>
       <div class="pill"><span class="ico" id="icoMoneda"></span><span id="monedas">0</span></div>
       <div class="pill"><span class="ico" id="icoDiamante"></span><span id="diamantes">0</span></div>
       <button id="tienda" title="Tienda"></button>
     </div>
-    <!-- Botones redondos: a la izquierda la hora feliz; a la derecha paredes y álbum (cafetería), la carita (ronda de reseñas) y turbo -->
+    <!-- El retrato abre el perfil. El engranaje y las estrellas se pueden tocar desde las dos vistas. -->
     <div id="filaNivel">
-      <div class="grupo"><span id="felizChip" class="redondo" title="Hora feliz: cada pedido te da energía"><span class="ico">🎉</span><b id="felizT"></b></span></div>
+      <div class="grupo"><button id="ajustesBtn" class="redondo" title="Ajustes" aria-label="Ajustes">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dienteAj" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#acdeef"/></linearGradient></defs>
+          <path fill="url(#dienteAj)" stroke="#185878" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M16 2h8l1 5 3 1 4-2 5 6-3 4 1 3 4 2-2 8-5-1-2 3v5l-7 2-2-4h-3l-3 4-7-3 1-5-2-2H2l-1-8 5-2 1-3-3-4 6-5 4 2 2-1z M26 20a6 6 0 1 0-12 0 6 6 0 1 0 12 0"/></svg>
+      </button><span id="felizChip" class="redondo" title="Hora feliz: cada pedido te da energía"><span class="ico">🎉</span><b id="felizT"></b></span></div>
+      <button id="estrellasBtn" title="Estrellas de la cafetería" hidden></button>
       <!-- v3.49 (cafetería): paredes y álbum a la izquierda de la carita; en el tablero no se ven -->
       <div class="grupo"><button id="paredesBtn" title="Paredes recortadas"></button><button id="albumBtn" class="retoB" title="Cartas de la bahía" hidden><span class="libroA"></span><small id="albumBtnT"></small></button><button id="nivelBtn" class="redondo" title="Reseñas"><span class="ico" id="icoCarita"></span><b id="nivelXP"></b><i class="excl">!</i></button>
         <button id="turboBtn" title="Turbo de los generadores"></button></div>

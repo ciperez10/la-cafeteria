@@ -128,7 +128,7 @@ const OBRA = (() => {
     }
     if (cajaLuz) { cajaLuz[0] -= 10; cajaLuz[1] -= 2 * M; cajaLuz[2] += 10; cajaLuz[3] += 10; }
     altas = Object.keys(E.paredes).filter(clave => !cortada(clave) && E.paredes[clave].a !== 'ventanal').map(clave => ({ k: ordenPared(clave), pol: golpePared(clave, ALTO_PARED) }));
-    majo = lugarMajo(); trazarCamino(); sitioH = undefined;
+    majo = lugarMajo(); trazarCamino(); situarJardin(); sitioH = undefined;
     if (perro && !libreP(perro.u, perro.v) && !cosaNani(perro.u, perro.v)) perro = null;   // el perrito: si donde estaba ya no se puede, vuelve junto a Majo
   }
   // v3.88: el caminito de la calle a la puerta (js/afuera.js): siempre hay uno y se aparta solo de lo que se ponga. Se busca el más corto y con menos
@@ -149,7 +149,7 @@ const OBRA = (() => {
         if (v >= MV - 1) { fin = k; mejor = g; break; }
         FRENTE.forEach(([a, b], n) => {
           const x = u + a, y = v + b, o = ocup[x + ',' + y] || {}; if (x < -2 || y < -1 || x > MU + 1 || y >= MV || interior.has(x + ',' + y)) return;
-          const h = g + 1 + (n === d ? 0 : .6) + (o.normal ? 30 : o.encima ? 5 : 0) + (paredEntre(u, v, x, y) ? (esPuerta(paredEntre(u, v, x, y).a) ? 2 : 200) : 0) + (y === MV - 1 && Math.abs(x + .5 - LETRERO[0]) < 1.6 ? 6 : 0), q = [x, y, n].join();
+          const h = g + 1 + (n === d ? 0 : .6) + (o.normal ? 30 : o.encima ? 5 : 0) + (paredEntre(u, v, x, y) ? (esPuerta(paredEntre(u, v, x, y).a) ? 2 : 200) : 0), q = [x, y, n].join();
           if (h < (costo.get(q) ?? 1e9)) { costo.set(q, h); de.set(q, k); cola.push([h, x, y, n]); }
         });
       }
@@ -157,6 +157,22 @@ const OBRA = (() => {
       camino = []; for (let k = fin; k; k = de.get(k)) { const [u, v] = k.split(',').map(Number); camino.push([u, v, !!E.pisos[u + ',' + v]]); }   // de la calle a la puerta
       const [a, b, e] = clave.split(','); puertaC = e === 'a' ? [+a + .5, +b - (ia ? .3 : -.3)] : [+a - (ia ? .3 : -.3), +b + .5];
     }
+  }
+  // Primero la puerta y su camino. Luego cuatro casillas libres en la grama, nunca en la acera ni sobre una construcción.
+  const enJardin = (u, v) => v === Math.floor(LETRERO[1]) && Math.abs(u + .5 - LETRERO[0]) < 2;
+  function situarJardin() {
+    const v = PAR * TER_V - 1, entrada = (camino[0]?.[0] ?? 12) + .5;
+    const libres = [], piedras = new Set(camino.filter(x => x[1] === v).map(x => x[0]));
+    for (let u = -2; u <= PAR * TER_U + 2; u++) {
+      if (Math.abs(u - entrada) < 3) continue;
+      const bien = [-2, -1, 0, 1].every(i => {
+        const x = u + i, k = x + ',' + v;
+        return !ocup[k] && !E.pisos[k] && !interior.has(k) && !piedras.has(x) && !FRENTE.some(([a, b]) => paredEntre(x, v, x + a, v + b));
+      });
+      if (bien) libres.push(u);
+    }
+    const distancia = u => Math.abs(u - entrada) + (u < entrada ? 1 : 0);
+    LETRERO[0] = libres.sort((a, b) => distancia(a) - distancia(b))[0] ?? -3;
   }
   // v3.92: por dónde camina alguien de un sitio a otro [u, v] (js/pasos.js): el más corto y con menos vueltas, por las puertas, sin cruzar paredes ni muebles.
   // La última fila es la acera. A una silla se llega por delante o por un lado, no por el respaldo. null = no hay por dónde
@@ -172,9 +188,9 @@ const OBRA = (() => {
       if (u === a1 && v === b1) { fin = k; break; }
       FRENTE.forEach(([p, q], n) => {
         const x = u + p, y = v + q, c0 = x + ',' + y, o = ocup[c0] || {}; if (x < -2 || y < -1 || x > MU + 1 || y > MV) return;
-        if (!suelta(x, y) && (o.normal || (majo && majo[0] === x && majo[1] === y) || (enBano(x, y) && !banoDe.has(cuartos.get(c0))))) return;
+        if (!suelta(x, y) && (enJardin(x, y) || o.normal || (majo && majo[0] === x && majo[1] === y) || (enBano(x, y) && !banoDe.has(cuartos.get(c0))))) return;
         const w = paredEntre(u, v, x, y); if (w && !esPuerta(w.a)) return;
-        const h = g + (piedras.has(c0) || E.pisos[c0] || y === MV ? 1 : 1.35) + (d < 0 || n === d ? 0 : .55) + (espalda(x, y, u, v) || espalda(u, v, x, y) ? 5 : 0) + (flor.has(c0) ? 3 : 0) + (y >= MV - 1 && y < MV && Math.abs(x + .5 - LETRERO[0]) < 1.6 ? 5 : 0), s = [x, y, n].join();
+        const h = g + (piedras.has(c0) || E.pisos[c0] || y === MV ? 1 : 1.35) + (d < 0 || n === d ? 0 : .55) + (espalda(x, y, u, v) || espalda(u, v, x, y) ? 5 : 0) + (flor.has(c0) ? 3 : 0), s = [x, y, n].join();
         if (h < (costo.get(s) ?? 1e9)) { costo.set(s, h); viene.set(s, k); cola.push([h + Math.abs(x - a1) + Math.abs(y - b1), x, y, n, h]); }
       });
     }
@@ -199,7 +215,7 @@ const OBRA = (() => {
     const libre = (u, v) => { const k = u + ',' + v; return !ocup[k] && !E.pisos[k] && !interior.has(k) && !piedras.has(k) && !FRENTE.some(([a, b]) => paredEntre(u, v, u + a, v + b)); };
     for (let v = 12; v < PAR * TER_V - 1; v++) for (let u = -4; u < PAR * TER_U + 2; u++) {
       let bien = true; for (let a = 0; a < 3 && bien; a++) for (let b = 0; b < 2; b++) if (!libre(u + a, v + b)) { bien = false; break; }
-      const x = u + 1.8, y = v + .9; if (!bien || Math.abs(x - LETRERO[0]) < 2.4 && y > 20 || tapada(x, y, 1, x + y)) continue;
+      const x = u + 1.8, y = v + .9; if (!bien || Math.abs(x - LETRERO[0]) < 3.8 && y > 20 || tapada(x, y, 1, x + y)) continue;
       if (PALMAS.some(([a, b]) => Math.hypot(a - x, b - y) < 2.4) || FLORES.some(([a, b]) => !mia(a, b) && Math.hypot(a - x, b - y) < 1.9)) continue;
       l.push([x, y, Math.abs(x - cu - 6) + (PAR * TER_V - 2 - v) * 1.3 + (x < cu ? 4 : 0)]);
     }
@@ -614,7 +630,7 @@ const OBRA = (() => {
   const PASO_P = 1000;   // ms por casilla: un ciclo de caminar
   let naniAqui = null; const cuerpoP = () => naniAqui || (naniAqui = cuerpoNani());
   const perroImgs = {};
-  const libreP = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !enBano(u, v) && !(majo && majo[0] === u && majo[1] === v);
+  const libreP = (u, v) => mia(u, v) && !enJardin(u, v) && !(ocup[u + ',' + v] || {}).normal && !enBano(u, v) && !(majo && majo[0] === u && majo[1] === v);
   // v3.38 (el dueño: «donde se ponga la cama ahí dormirá»); v3.77: su camita y su platito son muebles como los demás (`nani` en MUEBLES).
   // Despierta no se sube (su casilla está ocupada, como la de cualquier mueble)
   const deNani = que => E.cosas.find(k => MUEBLES[k.id].nani === que);   // 'camita' o 'platito', si está puesto
@@ -877,7 +893,7 @@ const OBRA = (() => {
     }
     for (const L of lucesAfuera()) r.push(L);   // v3.88
     for (const [pieza, , u, v] of mundoEvento()) { const L = LUCES[pieza]; if (L) r.push({ u, v, h: L[0], R: L[1], s: L[2], col: L[3] || '255,232,200' }); }   // v3.69: los faroles de un evento
-    r.push({ u: LETRERO[0], v: LETRERO[1], h: 2.3, R: 1.7, s: .95, col: '255,232,200' });   // v3.80: el letrero, para que el nombre se lea de noche
+    r.push({ u: LETRERO[0], v: LETRERO[1], h: 1.4, R: 2.2, s: 1, col: '255,238,209' });   // La tabla y las flores, iluminadas por los farolitos
     return r;
   }
   function charco(x, f, a, soloPiso) {   // la luz de una lámpara: en el piso (un círculo) y en el aire (paredes, muebles y gente cerca)
@@ -999,13 +1015,39 @@ const OBRA = (() => {
     if (!voltear) { c.drawImage(im, x - ax / s * esc, y - ay / s * esc, w / s * esc, hh / s * esc); return; }
     c.save(); c.translate(x, y); c.scale(-1, 1); c.drawImage(im, -ax / s, -ay / s, w / s, hh / s); c.restore();
   }
-  // v3.80: el nombre de la cafetería, escrito en la tabla grande del letrero (en metros: 1,58 × 0,5 con el centro a 1,87 de alto). Si es largo, en dos renglones
-  function dNombre(u, v) {
-    const t = nombreCafe(), pal = t.split(' '), [x, y] = P(u, v + .09, 1.87); letra = letra || getComputedStyle(document.body).fontFamily;
-    c.save(); c.transform(W / 100, H / 100, 0, M / 100, x, y); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#8a3b1c'; c.font = `700 30px ${letra}`;
-    const mide = l => Math.max(...l.map(r => c.measureText(r).width)), tam = l => Math.min(l.length > 1 ? 22 : 34, 30 * 142 / mide(l));
-    let r = [t]; for (let k = 1; k < pal.length; k++) { const l = [pal.slice(0, k).join(' '), pal.slice(k).join(' ')]; if (tam(l) > tam(r)) r = l; }
-    const n = tam(r); c.font = `700 ${n}px ${letra}`; r.forEach((s, k) => c.fillText(s, 0, (k - (r.length - 1) / 2) * n * 1.02 + n * .06)); c.restore();
+  // Placa de 1536 × 1024, inclinada como la acera. Nombre y estrellas se pintan sobre sus dos huecos.
+  const escalaJardin = .087;
+  let puntaJardin;
+  function bordeJardin(u, v) {
+    const [x, y] = P(u, v);
+    return [[-780, 90], [-750, -360], [-520, -650], [-120, -805], [500, -540], [763, -210], [765, 230], [230, 235]].map(([a, b]) => [x + a * escalaJardin, y + (b + .32 * a) * escalaJardin]);
+  }
+  function dJardin(u, v, color) {
+    const im = imgFoto('jardin_cafe');
+    if (!im) return dMundo('letrero', color, 0, u, v);   // si al jugar sin conexión solo quedó el dibujo anterior
+    const [x, y] = P(u, v), t = nombreCafe(), pal = t.split(' '), s = escalaJardin;
+    c.save(); c.translate(x, y); c.scale(s, s); c.transform(1, .32, 0, 1, 0, 0); c.translate(-768, -814);
+    c.fillStyle = '#44290244'; c.beginPath(); c.ellipse(765, 810, 790, 163, .14, 0, 2 * Math.PI); c.fill();
+    c.drawImage(im, 0, 0, 1536, 1024);
+    c.translate(730, 386); c.transform(1, .145, 0, 1, 0, 0);
+    letra = letra || getComputedStyle(document.body).fontFamily;
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#693311'; c.font = `700 100px ${letra}`;
+    const tam = l => Math.min(l.length > 1 ? 101 : 179, 84500 / Math.max(...l.map(r => c.measureText(r).width)));
+    let lineas = [t];
+    for (let k = 1; k < pal.length; k++) {
+      const l = [pal.slice(0, k).join(' '), pal.slice(k).join(' ')];
+      if (tam(l) > tam(lineas)) lineas = l;
+    }
+    const n = tam(lineas); c.font = `700 ${n}px ${letra}`;
+    lineas.forEach((r, k) => c.fillText(r, 0, (k - (lineas.length - 1) / 2) * n + n * .045, 864));
+    puntaJardin ||= new Path2D(formaPrestigio);
+    c.translate(-280, 163); c.lineJoin = 'round'; c.lineWidth = 9;
+    const gema = c.createLinearGradient(0, -45, 0, 45); gema.addColorStop(0, '#ffceff'); gema.addColorStop(.5, '#ff51dc'); gema.addColorStop(1, '#b415a5');
+    for (let k = 0; k < ESTRELLAS.niveles.length; k++) {
+      c.fillStyle = k < vivo().estrellas ? gema : '#115551'; c.strokeStyle = k < vivo().estrellas ? '#ffdf76' : '#eac470';
+      c.fill(puntaJardin); c.stroke(puntaJardin); c.translate(140, 0);
+    }
+    c.restore();
   }
   function polMundo(pieza, color, u, v) {   // dónde se toca una cosa del mundo: su dibujo y un poquito más (v3.68)
     const f = FOTOS[pieza]; if (!f) return []; const [w, hh, ax, ay] = (f.por ? f.por[color] : f.giros)[0], s = FOTO_ESCALA, [x, y] = P(u, v), m = 8, x0 = x - ax / s - m, y0 = y - ay / s - m;
@@ -1332,11 +1374,11 @@ const OBRA = (() => {
     }
     for (const x of cosasVivas(ahora, !!herr)) {   // v3.68: el letrero, la camioneta, lo derramado… (js/vivo.js)
       if (x.mueve) funde = true;
-      lista.push({ k: x.u + x.v + (x.k || 0), o: 1, mundo: x.mundo, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => x.pieza === 'letrero' ? mece(pincel, x.u, x.v, .014, () => { dMundo(x.pieza, x.color, 0, x.u, x.v, 0, false, x.esc); dNombre(x.u, x.v); }) : x.pinta ? x.pinta(pincel) : dMundo(x.pieza, x.color, 0, x.u, x.v, 0, false, x.esc), g: x.toca && { tipo: 'vivo', ref: x.toca, pol: polMundo(x.pieza, x.color, x.u, x.v) } });
+      lista.push({ k: x.u + x.v + (x.k || 0), o: 1, mundo: x.mundo, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => x.pieza === 'letrero' ? dJardin(x.u, x.v, x.color) : x.pinta ? x.pinta(pincel) : dMundo(x.pieza, x.color, 0, x.u, x.v, 0, false, x.esc), g: x.toca && { tipo: 'vivo', ref: x.toca, pol: x.pieza === 'letrero' ? bordeJardin(x.u, x.v) : polMundo(x.pieza, x.color, x.u, x.v) } });
     }
     const rueda = pasaCalle(pincel, ahora, ag, lista); lugares(pincel, ahora, lista); gentePasando(pincel, ahora, esta, ag, lista); loDeLaHora(pincel, ahora, esta, ag, lista);
     for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => mece(pincel, u, v, .03, () => dMundo('palmera', forma, 0, u, v, 0, espejo)) });
-    for (const [u, v, t] of FLORES) if (!mia(u, v)) lista.push({ k: u + v, o: 1, mundo: 1, f: () => mece(pincel, u, v, .07, () => dMundo('flores_silvestres', t, 0, u, v)) });
+    for (const [u, v, t] of FLORES) if (!mia(u, v) && !enJardin(Math.floor(u), Math.floor(v))) lista.push({ k: u + v, o: 1, mundo: 1, f: () => mece(pincel, u, v, .07, () => dMundo('flores_silvestres', t, 0, u, v)) });
     for (const [u, v, g, pose] of PARADAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('gaviota_parada', pose, g, u, v) });
     lista.sort((a, b) => a.k - b.k || a.o - b.o);
     golpes = [];
@@ -2476,14 +2518,14 @@ $('batidorBtn').addEventListener('click', cambiarModo);
 $('tareasBtn').addEventListener('click', () => { SON.toc(); abrirMisiones(); });
 $('construirBtn').addEventListener('click', () => { SON.toc(); OBRA.entrar(herrDeTarea(tareaActual())); });
 $('deshacer').addEventListener('click', e => { if (e.target.closest('button')) deshacerVenta(); });
-$('panel').addEventListener('click', e => { const b = e.target.closest('.hacer'); if (!b) return; if (b.dataset.cerrar) $('panel').classList.remove('ver'); else if (b.dataset.terreno) OBRA.comprarTerreno(b.dataset.terreno); else hacerTarea(); });
+$('panel').addEventListener('click', e => { const b = e.target.closest('.hacer'); if (!b || b.dataset.estrella) return; if (b.dataset.cerrar) $('panel').classList.remove('ver'); else if (b.dataset.terreno) OBRA.comprarTerreno(b.dataset.terreno); else hacerTarea(); });
 $('panel').addEventListener('click', e => {
   if ((e.target === $('panel') && Date.now() > noCerrarHasta) || e.target.closest('.cerrar')) $('panel').classList.remove('ver');
   const b = e.target.closest('.cuantos'); if (b) resaltar(b.dataset.id);
 });
 // v3.24: en iPhone a veces el click de la ✕ no llega (pasó en el pase): también cierra al soltar el dedo sobre ella, si el dedo
 // bajó ahí mismo. El click que llega después se descarta, para que no toque lo que estaba debajo de la ventana.
-// La ✕ de la sesión no: esa vuelve al perfil (js/perfil.js).
+// La ✕ de la sesión no: esa vuelve a Ajustes (js/perfil.js).
 let dedoEnX = false;
 $('panel').addEventListener('pointerdown', e => { dedoEnX = !!e.target.closest('.cerrar') && !e.target.closest('.sesionV'); });
 $('panel').addEventListener('pointerup', e => {

@@ -12,6 +12,7 @@ const tengoCarta = id => (S.album.c[id] || 0) > 0;
 const cuantasDe = l => l.filter(c => tengoCarta(c.id)).length;
 const albumAbierto = () => S.nivel >= ALBUM.desde;
 const albumNuevo = () => ({ c: {}, sobres: 0, hechos: [], t: '' });
+const nuevasAlbum = new Set();   // Solo durante esta partida abierta, hasta verlas en grande
 // Los premios listos para cobrar de una temporada: números de tema y 'gran'
 const listosAlbum = T => [...T.temas.map((x, k) => cuantasDe(cartasDe(T, x)) === x.cartas.length && k), cuantasDe(todasCartas(T)) === T.temas.length * 6 && 'gran'].filter(k => k !== false && !S.album.hechos.includes(k === 'gran' ? k : T.temas[k].id));
 const premioAlbum = (T, k) => k === 'gran' ? T.premio : T.temas[k].premio;
@@ -21,15 +22,29 @@ function revisarCartas() {
   const A = S.album, t = temporadaDe(), hoy = t.hay ? t.clave : ''; if (A.t === hoy) return;
   const antes = ALBUM.temporadas.find(T => A.t && A.t.startsWith(T.id));
   if (antes) pagarOlvidados(listosAlbum(antes).map(k => premioAlbum(antes, k)), antes.nombre, sobreP());
-  A.c = {}; A.hechos = []; A.t = hoy;
+  A.c = {}; A.hechos = []; A.t = hoy; nuevasAlbum.clear();
   const sobran = t.hay ? Math.max(0, A.sobres - ALBUM.guarda) : 0;
   if (sobran) { A.sobres -= sobran; darPremio({ monedas: sobran * ALBUM.sobra }); letreroLogro('Tus sobres de más, en monedas', { monedas: sobran * ALBUM.sobra }, '¡Cartas nuevas!', sobreP()); }
   guardar(); pintarAlbum();
 }
 
 const estrellasT = n => `<span class="ctEst">${pic('carta_estrella', '⭐').repeat(n)}</span>`;
-// Una carta: su marco (dorado las de 4 y 5 estrellas), el dibujo sobre el color de su tema, su nombre en la cinta y las estrellas debajo
-const htmlCarta = (c, { clase = '', rep = 0, falta } = {}) => `<div class="carta${c.est > 3 ? ' oro' : ''}${falta ? ' falta' : ''} ${clase}" data-cr="${c.id}" style="--ct:${c.tono}"><div class="ctCara"><div class="ctArte">${pic('carta_' + c.id, '🃏')}</div><b class="ctNom">${falta ? '?' : c.nombre}</b></div><div class="ctPie">${estrellasT(c.est)}${rep > 1 ? `<small>×${rep}</small>` : ''}</div></div>`;
+// El botón solo existe en las cartas que ya se consiguieron, nunca dentro de la portada de un tema.
+const htmlCarta = (c, { clase = '', rep = 0, falta, ampliar } = {}) => `<div class="carta${c.est > 3 ? ' oro' : ''}${falta ? ' falta' : ''} ${clase}" data-cr="${c.id}" style="--ct:${c.tono}">
+  <div class="ctCara"><div class="ctArte">${pic('carta_' + c.id, '🃏')}</div><b class="ctNom">${falta ? '?' : c.nombre}</b></div>
+  <div class="ctPie">${estrellasT(c.est)}${rep > 1 ? `<small>+${rep - 1}</small>` : ''}</div>
+  ${ampliar ? `<button class="ctVer" aria-label="Ampliar ${c.nombre}, ${c.est} ${c.est === 1 ? 'estrella' : 'estrellas'}"></button>` : ''}</div>`;
+
+function ampliarCarta(carta) {
+  const id = carta.dataset.cr, c = todasCartas(temporadaDe().T).find(k => k.id === id);
+  if (!c || !tengoCarta(id)) return;
+  const d = document.createElement('dialog');
+  d.className = 'ctDetalle'; d.setAttribute('aria-label', c.nombre);
+  d.innerHTML = htmlCarta(c, { rep: S.album.c[id], clase: nuevasAlbum.has(id) ? 'nuevo' : '' }) + '<button class="ctVolver">Volver al álbum</button>';
+  d.addEventListener('click', () => d.close());
+  d.addEventListener('close', () => { nuevasAlbum.delete(id); carta.classList.remove('nuevo'); d.remove(); }, { once: true });
+  $('app').appendChild(d); d.showModal(); SON.toc();
+}
 
 // Saca una carta al azar: primero las estrellas (ALBUM.suerte), después una de esas estrellas. Si ya la tiene, a veces (ayuda) se cambia por la más fácil que falte
 function cartaAlAzar(T) {
@@ -46,6 +61,7 @@ function sacarSobre(T) {
   const sale = [];
   for (let i = 0; i < ALBUM.porSobre; i++) {
     const c = cartaAlAzar(T), nuevo = !tengoCarta(c.id);
+    if (nuevo) nuevasAlbum.add(c.id);
     S.album.c[c.id] = (S.album.c[c.id] || 0) + 1;
     const mon = nuevo ? 0 : ALBUM.repetida * c.est;
     S.monedas += mon;
@@ -87,7 +103,7 @@ function abrirAlbum(k = temaAlbum) {
   } else {
     const x = T.temas[temaAlbum], l = cartasDe(T, x), n = cuantasDe(l), hecho = A.hechos.includes(x.id);
     dentro = `<div class="ctNav"><button class="ctFl" data-ag="${(temaAlbum + 5) % 6}" title="Anterior">‹</button><b>${x.nombre}</b><button class="ctFl" data-ag="${(temaAlbum + 1) % 6}" title="Siguiente">›</button></div>
-      <div class="ctHoja" style="--ct:${x.tono}"><div class="ctCartas">${l.map(c => htmlCarta(c, tengoCarta(c.id) ? { rep: A.c[c.id] } : { falta: true })).join('')}</div></div>
+      <div class="ctHoja" style="--ct:${x.tono}"><div class="ctCartas">${l.map(c => htmlCarta(c, tengoCarta(c.id) ? { rep: A.c[c.id], ampliar: true, clase: nuevasAlbum.has(c.id) ? 'nuevo' : '' } : { falta: true })).join('')}</div></div>
       ${listos.includes(temaAlbum) ? `<button class="ajuste" data-acob="${temaAlbum}">¡Cobrar premio!</button>` : `<div class="ctMeta">${hecho ? `${icono('tarea_lista')}<b>¡Tema completo!</b>` : `${barraCartas(n, 6)}${premioCarta(x.premio)}`}</div>`}
       <button class="ajuste ctTodo" data-ag="">Ver la colección</button>`;
   }
@@ -178,6 +194,7 @@ function pintarAlbum() {
 }
 
 $('panel').addEventListener('click', e => {
+  if (e.target.closest('.ctVer')) return ampliarCarta(e.target.closest('.carta'));
   const t = e.target.closest('[data-ag],[data-asob],[data-acob],[data-acam]'); if (!t) return;
   if (t.dataset.ag != null) { SON.toc(); abrirAlbum(t.dataset.ag === '' ? null : +t.dataset.ag); }
   else if (t.dataset.asob != null) abrirSobre(() => abrirAlbum());

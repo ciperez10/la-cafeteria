@@ -539,7 +539,7 @@ def p_inventario(b, url):
 
 
 def p_perfil(b, url):
-    """Perfil sin deslizar la ventana y del mismo alto en Foto y en Marco, sin copiar/pegar, con su ventana de sesión.
+    """Perfil sin deslizar la ventana y del mismo alto en Foto y en Marco. Ajustes aparte con su ventana de sesión.
     En el tablero: las tarjetas de eventos no tapan al primer cliente (con y sin regalos) y no quedan adornos viejos."""
     for aparato in (dict(TELEFONO, viewport={'width': 390, 'height': 664}), IPAD):
         c, pg = abrir(b, url, aparato)
@@ -554,17 +554,26 @@ def p_perfil(b, url):
           const fila = [...p.querySelectorAll('.avs button')];   // offset…: la ventana todavía entra con rebote
           return { sobra: p.scrollHeight - p.clientHeight, igual: foto === marco, fila: fila.length === ELENCO.length && new Set(fila.map(x => x.offsetTop)).size <= 3 && fila.every(x => x.offsetWidth >= 44 && Math.abs(x.offsetWidth - x.offsetHeight) <= 1),
             viejos: !!p.querySelector('[data-p=copiarP],[data-p=pegarP],.falta'), aros: p.querySelectorAll('.foto .fotoM').length === 1 && !p.querySelector('.foto .pz'), sesion: !!p.querySelector('[data-p=sesion]') } }""")
-        pg.screenshot(path=str(CAPTURAS / f'perfil_{aparato["viewport"]["width"]}.png'))
+        pg.wait_for_timeout(700); pg.screenshot(path=str(CAPTURAS / f'perfil_{aparato["viewport"]["width"]}.png'), scale='css')
         assert r['sobra'] <= 4, f'hay que deslizar el perfil ({r["sobra"]} px de más)'
         assert r['igual'], 'la ventana cambia de alto entre Foto y Marco'
         assert r['fila'], 'las fotos no van en 2 o 3 filas, cuadradas y cómodas de tocar (v3.73)'
         assert not r['viejos'], 'quedan copiar/pegar partida o el texto de «te faltan»'
         assert r['aros'], 'la foto grande lleva un marco cuadrado además de su aro (v3.90, el dueño: «o uno o el otro»)'
-        assert r['sesion'], 'falta el botón de iniciar sesión'
+        assert not r['sesion'] and not pg.locator('.perfilV [data-p=borrar],.perfilV .ajOpcion').count()
+        pg.evaluate(CERRAR); pg.click('#ajustesBtn'); pg.wait_for_timeout(700)
+        pg.screenshot(path=str(CAPTURAS / f'ajustes_{aparato["viewport"]["width"]}.png'), scale='css')
+        assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight + 1") and pg.locator('.ajustesV [data-p=sesion]').count()
+        for clave in ('sonido', 'musica', 'vibrar'):
+            opcion = pg.locator(f'.ajustesV [data-p={clave}]')
+            antes = opcion.get_attribute('aria-pressed')
+            opcion.click(); assert opcion.get_attribute('aria-pressed') != antes
+            opcion.click(); assert opcion.get_attribute('aria-pressed') == antes
+        pg.click('[data-p=borrar]'); pg.click('.deCeroV [data-p=ajustes]')
         pg.click('[data-p=sesion]'); pg.wait_for_timeout(200)
         assert pg.evaluate("!!document.querySelector('#panel.ver .sesionV #nubeCorreo')"), 'no abrió la ventana de sesión'
         pg.click('.sesionV .cerrar'); pg.wait_for_timeout(200)
-        assert pg.evaluate("!!document.querySelector('#panel.ver .perfilV')"), 'la ✕ de la sesión no volvió al perfil'
+        assert pg.evaluate("!!document.querySelector('#panel.ver .ajustesV')"), 'la ✕ de la sesión no volvió a Ajustes'
         assert not pg.errores, pg.errores
         c.close()
 
@@ -1488,9 +1497,33 @@ def p_nombre(b, url):
         # «Dejarlo como está» no cambia nada; desde el nivel de las estrellas, se cambia con el lápiz de su ventana
         pg.evaluate("() => { S.nivel = 9; tocaVivo('letrero'); }"); pg.wait_for_selector('#panel.ver .esNombre'); pg.wait_for_timeout(500); assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight + 1"), 'la ventana de las estrellas no cabe'
         pg.click('.esNombre'); pg.wait_for_selector('#caNombre'); pg.wait_for_timeout(700); pg.fill('#caNombre', 'Otro'); pg.click('[data-cu=dejar]'); pg.wait_for_function('() => !enCuento()', timeout=6000); assert pg.evaluate('S.cafe') == 'El Rinconcito de Majo'
+        # El jardín se aparta del camino y los clientes rodean las cuatro casillas de flores.
+        pg.evaluate(ARMA, SALON)
+        pg.evaluate("""() => { S.cafe = 'Sol y Café'; vivo().estrellas = 3; vivo().camino = 3; OBRA.prueba.hora(10);
+          climaFijo = { llueve: 0, charcos: 0, arco: 0 }; dibujar(); OBRA.centrar(); }""")
+        pg.wait_for_timeout(1600)
+        assert pg.evaluate("""() => { const [x,y] = LETRERO, r = OBRA.ruta([x-3.5,y], [x+3.5,y]);
+          return !OBRA.camino().some(([u,v]) => v === Math.floor(y) && Math.abs(u+.5-x)<2) && r && r.some(p => Math.abs(p[1]-y)>.7); }""")
+        assert pg.locator('#estrellasBtn[data-n="3"] svg').count() == 5
+        ancho = aparato['viewport']['width']
+        pg.screenshot(path=str(CAPTURAS / f'jardin_{ancho}.png'), scale='css')
+        x, y, objetivo = pg.evaluate("""() => { const [x,y] = OBRA.enPantalla(...LETRERO,1);
+          return [x,y,document.elementFromPoint(x,y)?.id]; }""")
+        assert objetivo == 'lienzo', (ancho, x, y, objetivo)
+        pg.touchscreen.tap(x, y); pg.wait_for_selector('#panel.ver .esNombre', timeout=4000)
+        pg.wait_for_timeout(1200); pg.screenshot(path=str(CAPTURAS / f'estrellas_{ancho}.png'), scale='css')
+        assert pg.locator('.esFila .si').count() == 3
+        pg.click('#panel .cerrar'); pg.wait_for_timeout(400)
+        pg.click('#ajustesBtn'); pg.wait_for_selector('.ajustesV'); pg.click('.ajustesV .cerrar'); pg.wait_for_timeout(400)
         # El telón lo lleva, y una etiqueta escrita como nombre sale tal cual
         assert pg.evaluate("() => { S.cafe = '<img src=x>'; cambiarModo(); return [document.querySelector('#telonN b').textContent, document.querySelectorAll('#telonN img').length]; }") == ['<img src=x>', 0]
-        pg.wait_for_function('() => !cambiando'); assert not pg.errores, pg.errores; c.close()
+        pg.wait_for_function('() => !cambiando')
+        pg.evaluate("S.cafe = 'Sol y Café'; empezarFeliz(); dibujar()"); pg.wait_for_timeout(500)
+        pg.screenshot(path=str(CAPTURAS / f'tablero_estrellas_{ancho}.png'), scale='css')
+        assert pg.evaluate("$('felizChip').getBoundingClientRect().right <= $('estrellasBtn').getBoundingClientRect().left")
+        pg.click('#estrellasBtn'); pg.wait_for_selector('#panel.ver .esNombre')
+        assert pg.locator('.esFila .si').count() == 3
+        assert not pg.errores, pg.errores; c.close()
 
 
 def p_eventos(b, url):
@@ -2389,7 +2422,7 @@ def p_cuartos(b, url):
 
 def p_equis(b, url):
     """v3.24: la ✕ de las ventanas se toca en un círculo más grande que su dibujo y cierra al soltar el dedo (en iPhone a veces no
-    llegaba el click, pasó en el pase); el click de después no toca lo que estaba debajo, y la ✕ de la sesión sigue volviendo al perfil."""
+    llegaba el click, pasó en el pase); el click de después no toca lo que estaba debajo, y la ✕ de la sesión vuelve a Ajustes."""
     c, pg = abrir(b, url, TELEFONO)
     pg.evaluate(CERRAR)
     for f in ('abrirPase()', 'abrirTienda()', 'abrirPerfil()'):
@@ -2404,10 +2437,10 @@ def p_equis(b, url):
       for (const t of ['pointerdown', 'pointerup']) x.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1, isPrimary: true })); })()""")
     assert not pg.evaluate("$('panel').classList.contains('ver')"), 'sin click la ✕ no cierra'
     pg.wait_for_timeout(500)
-    # La ✕ de la sesión vuelve al perfil
+    # La ✕ de la sesión vuelve a Ajustes
     pg.evaluate("abrirSesion()"); pg.wait_for_timeout(400)
     pg.locator('#panel .sesionV .cerrar').click(); pg.wait_for_timeout(400)
-    assert pg.evaluate("$('panel').classList.contains('ver') && !!$('panel').querySelector('.perfilV')"), 'la ✕ de la sesión no volvió al perfil'
+    assert pg.evaluate("$('panel').classList.contains('ver') && !!$('panel').querySelector('.ajustesV')"), 'la ✕ de la sesión no volvió a Ajustes'
     c.close()
 
 
@@ -2650,6 +2683,8 @@ def p_retos(b, url):
     r = pg.evaluate("""() => { S.nivel = 10; S.semana = null; S.monedas = 0; contar('servir', 12); const W = semanaActual();
       const listos = retosListos(); abrirSemana(0); return [W.c.servir, W.c.dias, listos >= 2, !!$('panel').querySelector('[data-sr="1"]')]; }""")
     assert r == [12, 1, True, True], r
+    # Espera la entrada del boleto. Después sigue meciéndose y nunca se queda quieto.
+    pg.wait_for_function("""() => !$('panel').classList.contains('abre') && !document.querySelector('[data-sr="1"]').closest('.sReto').getAnimations().some(a => a.effect.getComputedTiming().iterations !== Infinity && a.playState === 'running')""")
     pg.click('#panel [data-sr="1"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.semana.pts, S.monedas, S.semana.hechos.includes(1), $('panel').scrollHeight - $('panel').clientHeight, document.querySelectorAll('#panel .sDia.cerrado').length, diaSemana()]")
     assert r[:3] == [10, pg.evaluate('10 * SEMANA_MONEDAS + METAS.servir.premio.monedas'), True], r   # el reto y la meta del día de servir
@@ -2807,7 +2842,7 @@ def p_album(b, url):
     pg.evaluate(CERRAR); pg.evaluate("() => { $('logroAviso')?.remove(); abrirAlbum(null); }"); pg.wait_for_timeout(500); pg.click('#panel [data-asob]', force=True); pg.wait_for_timeout(2800)
     r = pg.evaluate("() => [S.album.sobres, Object.values(S.album.c).reduce((a, b) => a + b, 0), document.querySelectorAll('#sobreCapa .sSitio .carta').length, $('sobreCapa').classList.contains('listo')]")
     assert r == [4, 3, 3, True], r
-    pg.screenshot(path=str(CAPTURAS / 'album_sobre.png'))
+    pg.screenshot(path=str(CAPTURAS / 'album_sobre.png'), scale='css')
     pg.click('#sobreCapa', force=True); pg.wait_for_timeout(1500)
     r = pg.evaluate("() => [!!$('sobreCapa'), $('panel').classList.contains('ver'), !!$('panel').querySelector('.albumV')]")
     assert r == [False, True, True], r
@@ -2838,7 +2873,16 @@ def p_album(b, url):
             r = [pg.evaluate(CABE)]; pg.screenshot(path=str(CAPTURAS / f'album_{nom}_{dia[:7]}.png'))
             if dia != '2027-01-20':
                 for k in range(6): pg.evaluate('k => abrirAlbum(k)', k); r.append(pg.evaluate(CABE))
-                pg.evaluate('abrirAlbum(1)'); pg.wait_for_timeout(700); pg.screenshot(path=str(CAPTURAS / f'album_{nom}_{dia[:7]}_tema.png'))
+                pg.evaluate('abrirAlbum(1)'); pg.wait_for_timeout(700); pg.screenshot(path=str(CAPTURAS / f'album_{nom}_{dia[:7]}_tema.png'), scale='css')
+                if dia == '2026-12-20':
+                    assert not pg.locator('.ctCartas .falta .ctVer').count()
+                    antes = pg.evaluate('S.album')
+                    pg.evaluate("nuevasAlbum.add(document.querySelector('.ctCartas .carta').dataset.cr); abrirAlbum(1)")
+                    pg.locator('.ctCartas .nuevo .ctVer').first.click(); pg.wait_for_timeout(500)
+                    assert pg.locator('dialog[open] .nuevo .ctNom').count()
+                    pg.screenshot(path=str(CAPTURAS / f'carta_{nom}.png'), scale='css')
+                    pg.click('dialog .ctVolver'); pg.wait_for_selector('dialog.ctDetalle', state='detached')
+                    assert pg.evaluate('S.album') == antes and not pg.locator('.ctCartas .nuevo').count()
             assert all(x[0] <= 4 and not x[1] for x in r), (nom, dia, r)
             assert not pg.errores, pg.errores
             c.close()

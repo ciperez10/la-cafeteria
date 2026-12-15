@@ -53,7 +53,7 @@ const ENTRA = {
   estrellas: [['.esNombre', { translate: '0 -70px', opacity: 0 }, 60], ['.esFila>span', { scale: '0', rotate: '-120deg' }, 260, 90], ['.elPiz>*', { opacity: 0, translate: '-14px 0' }, 420, 80]],
   inventario: [['.invC.lleno,.invC.nuevo', { translate: '0 -34px', opacity: 0 }, 620, 35]],
   receta: [['.reGrande', { scale: '0', rotate: '-24deg' }, 180], ['.paso', { scale: '0', rotate: '-10deg' }, 140, 22], ['.origen', { opacity: 0, translate: '0 18px' }, 420]],
-  perfil: [['.perfil .foto', { rotate: '-26deg', opacity: 0 }, 120], ['.avs button', { scale: '0' }, 260, 30], ['.filaAj .ajuste', { translate: '0 -40px', opacity: 0 }, 420, 60]],
+  perfil: [['.perfil .foto', { rotate: '-26deg', opacity: 0 }, 120], ['.avs button', { scale: '0' }, 260, 30], ['.rutaPerfil', { translate: '0 -40px', opacity: 0 }, 420, 60]],
   amigos: [['.amTarj,.amMom', { scale: '.6', opacity: 0 }, 180, 45], ['.amMios>*', { translate: '0 -40px', opacity: 0 }, 460, 60]],
   cartas: [['.ctGran', { scale: '.6', opacity: 0 }, 200], ['.ctTema,.carta', { translate: '0 -30px', rotate: '6deg', opacity: 0 }, 260, 55], ['.ctAbrir', { translate: '0 60px', opacity: 0 }, 480]],
   concurso: [['.coPod', { translate: '0 -90px', opacity: 0 }, 260, 130], ['.esG', { translate: '-70px 0', opacity: 0 }, 180], ['.cDe>div', { scale: '0' }, 380, 60], ['.coLista .cFila', { translate: '0 30px', opacity: 0 }, 460, 50]],
@@ -64,6 +64,7 @@ function entraE(v) {
 }
 // Lo mismo para las ventanas de marco (las que no son un lugar). Lo llama rebotarVentanas() (js/sentidos.js) al abrirse una o al pasar de una a otra
 const ENTRA_V = [['.grandeV:is(.sesionV,.deCeroV,.visperaV)>:not(h2,.cerrar,.evEsc)', { translate: '0 20px', opacity: 0 }, 140, 80],
+  ['.ajustesV .ajOpciones button', { translate: '0 12px', opacity: 0 }, 80, 50],
   ['.construyeV>div', { scale: '.5', opacity: 0 }, 140, 90], ['.construyeV~.hacer', { scale: '.5', opacity: 0 }, 560],
   ['.bsNota', { translate: '-30px 0', rotate: '-5deg', opacity: 0 }, 140], ['.bsCarta', { translate: '0 40px', rotate: '8deg', opacity: 0 }, 320, 90],
   ['.amNivel', { scale: '.8', opacity: 0 }, 240], ['.amReg', { scale: '0' }, 320, 60], ['.amPaso', { translate: '46px 0', opacity: 0 }, 480, 45],

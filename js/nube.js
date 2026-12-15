@@ -71,7 +71,7 @@ async function subirNube(alSalir = false) {
       if (avanceDe(leerPartida(r.d.partida)) > avanceDe(miS())) { subiendo = false; return usarPartidaNube(r.d); }  // v3.30: sin aviso
       nube.rev = r.d.rev; setTimeout(subirNube, 500);  // esta va más avanzada: se sube encima
     }
-    else if (r.status === 401) { nube.token = null; estadoNube = ''; aviso('Inicia sesión otra vez<br>(Perfil › Ajustes)'); }
+    else if (r.status === 401) { nube.token = null; estadoNube = ''; aviso('Inicia sesión otra vez<br>(Ajustes)'); }
     else estadoNube = 'Se subirá cuando haya internet';
   } catch (e) { estadoNube = 'Se subirá cuando haya internet'; }
   subiendo = false; guardarNube();
@@ -81,7 +81,7 @@ async function bajarNube() {
   if (!NUBE_URL || !nube || !nube.token || recargando || !S) return;  // !S: el juego todavía no terminó de arrancar
   try {
     const r = await pedirNube('/partida');
-    if (r.status === 401) { nube.token = null; guardarNube(); return aviso('Inicia sesión otra vez<br>(Perfil › Ajustes)'); }
+    if (r.status === 401) { nube.token = null; guardarNube(); return aviso('Inicia sesión otra vez<br>(Ajustes)'); }
     if (r.status !== 200 || !(r.d.rev > nube.rev)) { subirNube(); return; }
     if (!nube.sucio || avanceDe(leerPartida(r.d.partida)) >= avanceDe(miS())) return usarPartidaNube(r.d);  // v3.30: sin aviso
     nube.rev = r.d.rev; guardarNube(); subirNube();

@@ -204,7 +204,7 @@ function tocaCuento(q, b) {
   if (q === 'bautizar') return pantallaCafe();
   if (q === 'nombrar') return nombrarCafe();
   if (q === 'dejar') return cerrarCuento();
-  if (q === 'entrar') { b.disabled = false; borrador = { ...S.perfil, tab: 'avatar', globo: false }; return abrirSesion(); }
+  if (q === 'entrar') { b.disabled = false; return abrirSesion(); }
 }
 
 // ---------- El principio: quién eres, cómo te llamas y, si ya tienes, tu cuenta ----------
@@ -232,7 +232,7 @@ const contarInicio = cubre => contarCuento((encargado() !== 'jugadora' ? HISTORI
   return `<div class="cuFin"><div class="cuCapN">Capítulo 1: <b>${HISTORIA.capitulos[0].nombre}</b></div><div class="cuBotones"><button class="cuBoton" data-cu="${S.cafe ? 'empezar">¡Vamos!' : 'bautizar">Ponerle nombre'}</button></div></div>`; }, cubre);
 // ---------- El nombre de la cafetería (v3.80, el dueño: «que se pueda poner nombre a la cafetería, cositas así hacen especial al juego») ----------
 // S.cafe = cómo se llama (no cambia el formato). Se pone al terminar el principio y se cambia tocando el letrero de la entrada.
-// Sale en ese letrero (dNombre() en js/cafeteria.js), en el telón, en la historia ({cafe}), en las fotos y en lo que dicen los clientes
+// Sale en ese letrero (dJardin() en js/cafeteria.js), en el telón, en la historia ({cafe}), en las fotos y en lo que dicen los clientes
 const ideaCafe = () => `Café ${nombreH('majo')}`.slice(0, CAFE.largo);
 const nombreCafe = () => S.cafe || ideaCafe();
 const letreroCafe = (nom, arriba) => `<div class="letreroC" style="--n:${nom.length}"><svg viewBox="0 0 200 46"><path d="M22 46 100 8l78 38"/><circle cx="100" cy="8" r="7"/></svg><div class="leT"><small>${arriba}</small><b>${sinHtml(nom)}</b></div><i class="leFlor"></i><i class="leFlor otra"></i></div>`;
@@ -260,8 +260,8 @@ async function nombrarCafe() {
 const cambiarNombreCafe = () => olaCuento(() => { $('panel').classList.remove('ver'); pantallaCafe(); });
 // Al abrir el juego por primera vez (js/inicio.js): tapa el tablero antes de que se vea
 function empezarHistoria() { if (!HISTORIA.activa || S.tuto < 0) return; if (S.historia) { if (S.historia.m < 0) contarInicio(false); } else pantallaPersonaje(); }
-// La ventana de la sesión se abrió desde aquí: al cerrarla se vuelve aquí y no al perfil
-const volverSesion = () => { if (!creando()) return abrirPerfil(); borrador = null; $('panel').classList.remove('ver'); };
+// Salir de la sesión devuelve a la creación del personaje cuando se abrió desde allí. En el juego se vuelve a Ajustes.
+const volverSesion = () => { if (!creando()) return abrirAjustes(); borrador = null; $('panel').classList.remove('ver'); };
 
 // ---------- La ventana de misiones ----------
 // Arriba el capítulo y su camino (un ✓ vuelve a contar esa parte); abajo, la de ahora: una tarea de construir (js/tareas.js) o una de la historia. ver = otro capítulo ya empezado (‹ ›)

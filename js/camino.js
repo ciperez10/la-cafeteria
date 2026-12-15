@@ -26,6 +26,7 @@ function avisosDeNivel(nv) {
 }
 const novedadesDeNivel = nv => avisosDeNivel(nv).map(a => a.linea);
 function dibujarFilaNivel() {
+  pintarPrestigio();
   pintarRetos();   // los botones de la semana y el concurso (js/retos.js)
   // Botón de la carita: la ronda de reseñas (el nivel se ve en el perfil)
   // Retos de la semana (v3.60, solo al unir): cuánto le queda a la semana y «!» si hay algo por cobrar
