@@ -119,8 +119,7 @@ function verPedidoEspecial(p) {
   p.visto = 1;
   llegada(k, 680, p.visita ? VISITAS_CARTAS[p.visita].nombre : '¡Algo grande!');
   return cerrarCuento(() => {
-    const fila = $('clientes'), el = fila.children[S.pedidos.indexOf(p)];
-    if (el) fila.scrollTo({ left: el.offsetLeft - fila.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2, behavior: pocoMovimiento.matches ? 'instant' : 'smooth' });
+    centrarBandeja($('clientes').children[S.pedidos.indexOf(p)]);
   });
 }
 // Lo que va hecho de un encargo (0 a 1): cada pieza suelta de sus cadenas cuenta por lo que costó
@@ -136,11 +135,16 @@ function pintarAvance() {
     el.querySelector('i i').style.transform = `scaleX(${a.toFixed(3)})`; const b = el.querySelector('b'); if (b.textContent !== t) b.textContent = t; });
 }
 // Al llegar uno nuevo, la primera vez que se mira el tablero la fila se desliza hasta él y se dice qué pide (el reloj de inicio.js)
+function centrarBandeja(el) {
+  if (!el) return;
+  const fila = $('filaClientes'), r = el.getBoundingClientRect(), f = fila.getBoundingClientRect();
+  fila.scrollBy({ left: (r.left + r.width / 2 - f.left - f.width / 2) / ESC, behavior: pocoMovimiento.matches ? 'instant' : 'smooth' });
+}
 function presentaEncargo() {
   const k = S.pedidos.findIndex(p => p && (p.extra === 'encargo' || p.visita) && !p.visto);
   if (k < 0 || enCafe() || S.tuto >= 0 || document.hidden || arr || Date.now() < avisoHasta || Date.now() - ultimoToque < 1200 || !nadaAbierto()) return;
-  const p = S.pedidos[k], el = $('clientes').children[k], fila = $('clientes'); if (!el) return;
-  p.visto = 1; guardar(); fila.scrollTo({ left: Math.max(0, el.offsetLeft - fila.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2), behavior: 'smooth' });
+  const p = S.pedidos[k], el = $('clientes').children[k], fila = $('filaClientes'); if (!el) return;
+  p.visto = 1; guardar(); centrarBandeja(el);
   senal = { k, celdas: new Set(), hasta: Date.now() + 3200 }; dibujar(); setTimeout(dibujar, 3300); SON.sorpresa();
   const t0 = ultimoToque; setTimeout(() => { if (ultimoToque === t0) fila.scrollTo({ left: 0, behavior: 'smooth' }); }, 4200);   // si no tocó nada, la fila vuelve a su sitio
   aviso(p.visita ? VISITAS_CARTAS[p.visita].nombre + '<br>' + detalleVisita(p.visita) : '¡Un gran encargo!<br>No tiene reloj: hazlo poco a poco', p.items.map((i, n) => `<span style="--k:${n}">${picDe({ t: 'obj', ...i })}<small>${datos({ t: 'obj', ...i }).nombre}</small></span>`).join(''));
@@ -271,7 +275,7 @@ function ordenarFila(antesX) {
   const cambio = kids.some((el, k) => String(nuevo[k]) !== el.style.order);
   kids.forEach((el, k) => { el.style.order = nuevo[k]; ordenFila[k] = nuevo[k]; });
   // Dejar la bandeja completa a la vista aunque haya varias tarjetas de eventos.
-  const fila = $('clientes'), primero = kids[orden[0]];
+  const fila = $('filaClientes'), primero = kids[orden[0]];
   if (primero && nota[orden[0]] === 0 && (cambio || primero.classList.contains('reacciona') && !primero.dataset.enfocado)) {
     primero.dataset.enfocado = '1';
     const x = Math.max(0, primero.offsetLeft + primero.offsetWidth + 14 - fila.clientWidth);
@@ -291,8 +295,7 @@ const senalado = k => !!senal && Date.now() < senal.hasta && senal.k === k;
 const senalaCelda = i => !!senal && Date.now() < senal.hasta && senal.celdas.has(i);
 function senalarPedido(k) {
   const el = $('clientes').children[k], p = S.pedidos[k]; if (!el || !p) return;
-  const fila = $('clientes'), idx = asignar(p);
-  fila.scrollTo({ left: Math.max(0, el.offsetLeft - fila.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2), behavior: 'smooth' });
+  const idx = asignar(p); centrarBandeja(el);
   senal = { k, celdas: new Set(idx.filter(i => i >= 0)), hasta: Date.now() + 3200 };
   dibujar(); setTimeout(dibujar, 3300);
   const nombre = (CLIENTES[p.q] || {}).nombre || 'Tu cliente';
@@ -317,8 +320,8 @@ function dibujarRegalos() {
 function destinoTarjeta(b) {
   const r = b.getBoundingClientRect();
   if (enCafe() || !r.width) return r;
-  const fila = $('eventos').getBoundingClientRect(), inicio = $('app').getBoundingClientRect().left;
-  const x = Math.max(inicio, Math.min(fila.right, Math.max(fila.left, r.left + r.width / 2)));
+  const fila = $('filaClientes').getBoundingClientRect();
+  const x = Math.max(fila.left, Math.min(fila.right, r.left + r.width / 2));
   return { left: x - r.width / 2, top: r.top, width: r.width, height: r.height };
 }
 function situarJuegos() {
@@ -330,7 +333,20 @@ function situarJuegos() {
     else fila.insertBefore(mini, ev);
   }
 }
-function medirEventos() { situarJuegos(); const ev = $('eventos'); if (!enCafe() && ev.offsetWidth) $('filaClientes').style.setProperty('--anchoEv', ev.offsetLeft + ev.offsetWidth + 6 + 'px'); }
+// Al entrar se ve el primer cliente y, a su izquierda, las últimas tarjetas completas.
+let alEntrarFila = true;
+function medirEventos() {
+  situarJuegos();
+  if (enCafe()) { alEntrarFila = true; return; }
+  if (!alEntrarFila || S.tuto >= 0) return;
+  if ($('guia').classList.contains('ver')) { alEntrarFila = false; return; }
+  const fila = $('filaClientes'), ev = $('eventos');
+  if (!ev.offsetWidth || !$('clientes').children.length) return;
+  const visibles = [...ev.children].filter(b => b.offsetWidth);
+  const inicio = visibles.find(b => ev.offsetLeft + ev.offsetWidth - b.offsetLeft + 178 <= fila.clientWidth);
+  fila.scrollLeft = inicio ? Math.max(0, inicio.offsetLeft - 8) : 0;
+  alEntrarFila = false;
+}
 function dibujarColIzq() {
   const lib = $('libretaBtn');
   lib.hidden = S.tuto >= 0;

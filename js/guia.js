@@ -77,6 +77,8 @@ function ubicarGuia() {
   $('guia').classList.toggle('espera', !!g && tapado);
   const els = g && !tapado ? senalados(g) : [], a = $('app').getBoundingClientRect();
   if (!els.length) { if (!tapado) $('guia').classList.toggle('arriba', enObra() && sobreGuia()); luz.classList.remove('ver'); mano.classList.remove('ver'); raya.classList.remove('ver'); luzDe = ''; return; }
+  // Al enseñar las tareas o los regalos, la libreta puede estar fuera de la parte visible de la fila.
+  if (!enCafe() && !luzDe && els[0].closest?.('#colIzq')) $('filaClientes').scrollLeft = 0;
   const caja = e => { const r = e.getBoundingClientRect(); return { x: (r.left - a.left) / ESC, y: (r.top - a.top) / ESC, w: r.width / ESC, h: r.height / ESC }; };
   const cs = els.map(caja), ls = els.map(e => caja(e.closest('.cliente') || e));   // de un cliente se ilumina él entero, con su cara
   const x0 = Math.min(...ls.map(c => c.x)) - 6, y0 = Math.min(...ls.map(c => c.y)) - 6, x1 = Math.max(...ls.map(c => c.x + c.w)) + 6, y1 = Math.max(...ls.map(c => c.y + c.h)) + 6;

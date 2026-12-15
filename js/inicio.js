@@ -123,7 +123,7 @@ document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue a
 document.documentElement.style.setProperty('--cols', COLS);
 escalar(); addEventListener('resize', () => { escalar(); ajustarMini(); ajustarSemana(); ajustarRegalo(); ajustarFeria(); ajustarEscena(); ajustarEscena($('premio')); });   // ajustarMini: Tesoros y la cocina de la perrita caben sin desplazarse
 new ResizeObserver(medir).observe($('zona'));
-new ResizeObserver(medirEventos).observe($('eventos'));  // los clientes empiezan donde terminan las tarjetas (js/clientes.js)
+new ResizeObserver(medirEventos).observe($('eventos'));  // al abrir Unir, espera a que las tarjetas tengan su ancho (js/clientes.js)
 if (document.fonts) document.fonts.ready.then(medir);
 setInterval(() => {
   contarJugado();   // las horas jugadas (js/visita.js)

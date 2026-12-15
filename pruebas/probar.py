@@ -374,6 +374,26 @@ def p_bandejas(b, url):
         tam = pg.evaluate("() => [...document.querySelectorAll('#clientes .obj')].map(o => Math.round(o.getBoundingClientRect().width))")
         pg.screenshot(path=str(CAPTURAS / f'{nom}_bandejas.png'), clip={'x': 0, 'y': 0, 'width': aparato['viewport']['width'], 'height': 470 if nom == 'ipad' else 330})
         assert tam and len(set(tam)) == 1, f'{nom}: las comidas miden distinto {tam}'
+        # Hasta tres premios junto al rostro y cuatro fichas debajo, sin pisar el turbo ni la siguiente bandeja.
+        pg.evaluate(PON_EVENTO, ['cava', 15])
+        pg.evaluate("""() => {
+          const base = S.pedidos.find(Boolean);
+          S.pedidos = [7, 16, 9].map(q => ({...base, q, monedas:1280, diamantes:2, resenas:1,
+            items:[{c:'cafe',l:4},{c:'pan',l:5},{c:'papas',l:3}]}));
+          dibujar();
+        }""")
+        pg.wait_for_timeout(950)
+        fallos = pg.evaluate("""() => {
+          const r = el => el.getBoundingClientRect(), mal = [];
+          for (const el of $('clientes').children) {
+            const premios = r(el.querySelector('.premios')), fichas = [...el.querySelectorAll('.gotaB,.fichaB,.ftBotin button')].map(r).sort((a,b) => a.left-b.left);
+            if (premios.top <= r($('turboBtn')).bottom || premios.bottom >= r(el.querySelector('.bandeja')).top) mal.push('premios');
+            if ([...el.querySelectorAll('.chip')].some(ch => ch.scrollWidth > ch.clientWidth+1)) mal.push('cifras');
+            if (fichas.length !== 4 || fichas.some((f,i) => f.right > r(el).right+1 || i && f.left < fichas[i-1].right-1)) mal.push('fichas '+fichas.length);
+          }
+          return mal;
+        }""")
+        assert not fallos, (nom, fallos)
         assert not pg.errores, pg.errores
         c.close()
 
@@ -383,17 +403,27 @@ def p_deslizar(b, url):
     c, pg = abrir(b, url)
     a_unir(pg, 15)
     pg.evaluate("() => { while (S.pedidos.length < 5) S.pedidos.push(nuevoPedido()); dibujar(); }"); pg.wait_for_timeout(800)
-    pg.evaluate("() => { $('clientes').scrollLeft = 0; $('eventos').scrollLeft = 0; }")
+    pg.evaluate("() => $('filaClientes').scrollLeft = 0")
     pg.wait_for_timeout(220)
+    # El borde entre la última tarjeta y la bandeja se desplaza como una sola pieza.
+    medidas = """() => {
+      const f = $('filaClientes'), e = $('eventos'), c = $('clientes');
+      const ultima = Math.max(...[...e.children].map(el => el.getBoundingClientRect().right));
+      const primera = Math.min(...[...c.children].map(el => el.getBoundingClientRect().left));
+      return [f.scrollLeft, ultima, primera, e.scrollLeft, c.scrollLeft, $('panel').classList.contains('ver')];
+    }"""
+    x0, t0, p0, *_ = pg.evaluate(medidas)
     r = pg.locator('#tarjSemana').bounding_box()
     pg.mouse.move(r['x'] + r['width'] * .8, r['y'] + 20)
     pg.mouse.down(); pg.mouse.move(4, r['y'] + 20, steps=8); pg.mouse.up()
-    assert pg.evaluate("() => $('eventos').scrollLeft > 24 && !$('panel').classList.contains('ver')"), 'al arrastrar se debe ver la tarjeta siguiente sin abrirla'
-    pg.evaluate("() => $('eventos').scrollLeft = 0")
-    x0 = pg.evaluate("() => $('tarjPase').getBoundingClientRect().left")
-    pg.evaluate("() => { $('clientes').scrollLeft = 150; }"); pg.wait_for_timeout(500)
-    x1 = pg.evaluate("() => $('tarjPase').getBoundingClientRect().left")
-    assert x1 < x0 - 50, f'las tarjetas no se movieron al deslizar ({x0} -> {x1})'
+    pg.wait_for_timeout(320)
+    x, t, p, ev, cli, abierto = pg.evaluate(medidas)
+    assert x > x0 + 24 and not abierto and ev == cli == 0, (x, abierto, ev, cli)
+    assert abs((t0 - t) - (p0 - p)) < 2 and 4 <= p - t <= 18, (t0, p0, t, p)
+    pg.evaluate("() => $('filaClientes').scrollLeft = 9999")
+    pg.wait_for_timeout(300)
+    extremo = pg.evaluate("() => $('clientes').getBoundingClientRect().right - $('filaClientes').getBoundingClientRect().right")
+    assert -22 <= extremo <= 1, f'la última bandeja termina a {extremo} px del borde'
     pg.evaluate("() => { $('app').classList.add('cafe'); dibujarCafe(); }"); pg.wait_for_timeout(300)
     assert pg.evaluate("() => $('tarjPase').getBoundingClientRect().left") > 0, 'en la cafetería las tarjetas quedaron corridas'
     assert not pg.errores, pg.errores

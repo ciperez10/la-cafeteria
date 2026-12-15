@@ -230,13 +230,18 @@ function dibujarBarra() {
   $('modoBtn').classList.toggle('alerta', !!et || hayVivo());   // v3.68: también si hay algo que atender
   $('cafe').classList.toggle('sinMonedas', !et && !!tareaActual());
   poner('diamantes', S.diamantes - enCamino.diamantes);
+  // Un saldo largo se ajusta al hueco entre el icono y el borde de la barra.
+  for (const id of ['energia', 'monedas', 'diamantes']) {
+    const el = $(id), n = String(el.textContent.length);
+    if (el.style.getPropertyValue('--digitos') !== n) el.style.setProperty('--digitos', n);
+  }
   poner('nivel', S.nivel);
   dibujarFilaNivel();
   $('avatar').title = `Perfil · Nivel ${S.nivel}`;
 }
 // Lo que piden los clientes que están a la vista (los de la fila que no se ven no cuentan)
 function pedidosVisibles() {
-  const fila = $('clientes'), z = fila.getBoundingClientRect(), set = new Set(), izq = z.left + Math.max(0, parseFloat(getComputedStyle(fila).paddingLeft) - fila.scrollLeft) * ESC;  // lo que tapan las tarjetas (se van al deslizar)
+  const fila = $('clientes'), z = $('filaClientes').getBoundingClientRect(), set = new Set(), izq = z.left;
   [...fila.children].forEach((el, k) => {
     const r = el.getBoundingClientRect(), centro = (r.left + r.right) / 2;
     if (S.pedidos[k] && centro > izq && centro < z.right) S.pedidos[k].items.forEach(it => set.add(`${it.c}_${it.l}`));
@@ -277,7 +282,7 @@ function dibujar(animar = -1) {
     const idx = asignar(p), listo = idx.every(i => i >= 0);
     const objs = p.items.map((it, n) => `<div class="obj ${idx[n] >= 0 ? 'ok' : ''}" data-c="${it.c}" data-l="${it.l}" title="${datos({ t: 'obj', ...it }).nombre}">${picDe({ t: 'obj', ...it })}</div>`).join('');
     return `<div class="cliente${listo ? ' lista' : idx.some(i => i >= 0) ? ' curiosa' : ''}${p.especial ? ' especial' : ''}${p.extra ? ' ' + p.extra : ''}${p.prisa ? ' prisa' : ''}${senalado(k) ? ' senalado' : ''}${llega}">${p.extra ? '<i class="solX"></i>' : ''}${cara}${lg && !listo && !p.prisa ? `<div class="dice${lg.frase.length > 16 ? ' larga' : ''}">${lg.frase}</div>` : ''}${p.prisa && !listo ? `<span class="prisaB" title="Tiene prisa: si se acaba el tiempo, se va">${icono('prisa')}<b data-prisa="${k}"></b></span>` : ''}
-      ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios">${p.resenas && S.nivel >= RESENA_DESDE ? `<span class="chip xp" title="Reseñas">${pic('icono_carita', '😊')}+${p.resenas}</span>` : ''}<span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
+      ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios">${p.resenas && S.nivel >= RESENA_DESDE ? `<span class="chip xp" title="Reseñas">${pic('icono_carita', '😊')}+${p.resenas}</span>` : ''}<span class="chip monedas${p.monedas >= 100 ? ' grande' : ''}">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
       <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${icono('gota')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}${p.visita ? `<button class="postalB" data-visita="${p.visita}" aria-label="${detalleVisita(p.visita)}">${sobreP()}<b>×${VISITAS_CARTAS[p.visita].cartas}</b></button>` : ''}${p.extra === 'encargo' ? `<span class="avanceE" data-avance="${k}" title="Cuánto va hecho"><b></b><i><i></i></i></span>` : ''}${fichaBandeja(ficha, p)}${FEST.bandeja(p)}</div></div>`;
   }));
   S.pedidos.forEach((p, i) => {

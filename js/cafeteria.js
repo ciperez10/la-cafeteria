@@ -2555,7 +2555,6 @@ $('panel').addEventListener('pointerup', e => {
 });
 
 $('clientes').addEventListener('click', e => {
-  if (Date.now() - arrastreFila.fin < 250) return;  // fue un arrastre con el mouse, no un toque
   if (e.target.closest('.fichaB')) { SON.toc(); return abrirEvento(); }
   const sobre = e.target.closest('.postalB');
   if (sobre) {
@@ -2565,33 +2564,58 @@ $('clientes').addEventListener('click', e => {
   const b = e.target.closest('.servir'); if (b) return servir(+b.dataset.k);
   const o = e.target.closest('.obj'); if (o) abrirCadena(o.dataset.c, +o.dataset.l, !o.classList.contains('ok'));
 });
-let esperaFila;
-// Al deslizar la fila, las tarjetas de eventos se van junto con los clientes (como si estuvieran en la misma fila)
-$('clientes').addEventListener('scroll', () => { $('filaClientes').style.setProperty('--corre', $('clientes').scrollLeft); clearTimeout(esperaFila); esperaFila = setTimeout(marcarPedidos, 120); }, { passive: true });
-// La fila también se desliza arrastrando: con el mouse en la PC, y con el dedo o el mouse encima de las tarjetas de eventos
-// (las tarjetas van por encima de la fila, así que el deslizar normal del teléfono no las mueve)
-const arrastreFila = { x: null, izq: 0, movio: false, fin: 0 };
-const empiezaArrastre = e => Object.assign(arrastreFila, { x: e.clientX, izq: $('clientes').scrollLeft, tarjetas: e.currentTarget === $('eventos') ? $('eventos').scrollLeft : null, movio: false });
-$('clientes').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') empiezaArrastre(e); });
-$('eventos').addEventListener('pointerdown', e => { if (!$('app').classList.contains('cafe')) empiezaArrastre(e); });
-// Si fue un arrastre, al soltar no se abre la tarjeta
-$('eventos').addEventListener('click', e => { if (Date.now() - arrastreFila.fin < 250) { e.stopPropagation(); e.preventDefault(); } }, true);
-addEventListener('pointermove', e => {
-  if (arrastreFila.x === null) return;
-  const dx = (e.clientX - arrastreFila.x) / ESC;
-  if (Math.abs(dx) > 5) arrastreFila.movio = true;
-  if (!arrastreFila.movio) return;
-  // Agota primero las tarjetas ocultas y pasa el resto del gesto a las bandejas.
-  let avance = -dx;
-  if (arrastreFila.tarjetas !== null) {
-    const ev = $('eventos');
-    ev.scrollLeft = arrastreFila.tarjetas + avance;
-    avance -= ev.scrollLeft - arrastreFila.tarjetas;
-  }
-  $('clientes').scrollLeft = arrastreFila.izq + avance;
+// Un único desplazamiento nativo con el dedo. Con el ratón, arrastre con inercia y rueda.
+const cinta = $('filaClientes');
+let esperaFila, inerciaFila, arrastreFila, finArrastre = 0;
+cinta.addEventListener('scroll', () => {
+  clearTimeout(esperaFila); esperaFila = setTimeout(marcarPedidos, 100);
+}, { passive: true });
+cinta.addEventListener('wheel', e => {
+  if (enCafe() || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  e.preventDefault(); cancelAnimationFrame(inerciaFila);
+  cinta.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 20 : 1) / ESC;
+}, { passive: false });
+cinta.addEventListener('pointerdown', e => {
+  if (enCafe()) return;
+  cancelAnimationFrame(inerciaFila);
+  if (e.pointerType !== 'mouse' || e.button !== 0) return;
+  arrastreFila = { id: e.pointerId, inicio: e.clientX, x: e.clientX, s: cinta.scrollLeft, t: e.timeStamp, v: 0 };
 });
-const sueltaFila = () => { if (arrastreFila.x !== null && arrastreFila.movio) arrastreFila.fin = Date.now(); arrastreFila.x = null; };
-addEventListener('pointerup', sueltaFila); addEventListener('pointercancel', sueltaFila);
+cinta.addEventListener('pointerleave', e => { if (!arrastreFila?.movio) arrastreFila = null; });
+cinta.addEventListener('pointermove', e => {
+  const a = arrastreFila;
+  if (!a || a.id !== e.pointerId) return;
+  const dx = (a.inicio - e.clientX) / ESC;
+  if (!a.movio && Math.abs(dx) < 5) return;
+  if (!a.movio) { a.movio = true; cinta.setPointerCapture(e.pointerId); }
+  cinta.scrollLeft = a.s + dx;
+  const dt = Math.max(8, e.timeStamp - a.t);
+  a.v = .55 * a.v + .45 * (a.x - e.clientX) / (dt * ESC);
+  a.x = e.clientX; a.t = e.timeStamp;
+});
+function soltarFila(e) {
+  const a = arrastreFila;
+  if (!a || a.id !== e.pointerId) return;
+  arrastreFila = null;
+  if (!a.movio) return;
+  finArrastre = Date.now();
+  if (e.type !== 'pointerup' || pocoMovimiento.matches || e.timeStamp - a.t > 90) return;
+  let v = Math.max(-2, Math.min(2, a.v)), t = performance.now(), x = cinta.scrollLeft;
+  function deslizar(ahora) {
+    if (enCafe() || Math.abs(cinta.scrollLeft - x) > 1) return;
+    const dt = Math.min(32, Math.max(0, ahora - t)); t = ahora;
+    x += v * dt; v *= Math.exp(-dt / 155);
+    cinta.scrollLeft = x;
+    if (Math.abs(v) > .035 && x > 0 && x < cinta.scrollWidth - cinta.clientWidth) inerciaFila = requestAnimationFrame(deslizar);
+  }
+  inerciaFila = requestAnimationFrame(deslizar);
+}
+cinta.addEventListener('pointerup', soltarFila);
+cinta.addEventListener('pointercancel', soltarFila);
+cinta.addEventListener('lostpointercapture', soltarFila);
+cinta.addEventListener('click', e => {
+  if (!enCafe() && e.detail && Date.now() - finArrastre < 170) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 $('info').addEventListener('click', e => {
   const casi = e.target.closest('[data-casi]'); if (casi) return tocaYaCasi(casi.dataset.casi);
   if (e.target.closest('#vender')) return vender();
