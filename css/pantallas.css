@@ -30,10 +30,10 @@
   --pieFila:max(21px,calc(22 * var(--u)));
   --aire:clamp(0px,calc(28dvh - 49.7vw),68px);
   --cielo:max(env(safe-area-inset-top),var(--aire) - 22px);
-  --segundaFila:calc(var(--cielo) + max(48px,63 * var(--u)));
+  --segundaFila:calc(var(--cielo) + max(44px,55 * var(--u)));
   --mando:max(26px,calc(33 * var(--u)));
   --inicioFila:calc(var(--segundaFila) + var(--mando) + 7px);
-  --puesto:max(91px,calc(134 * var(--u)));
+  --puesto:max(91px,calc(127 * var(--u)));
   max-width:504px
 }
 #app:not(.cafe) #escena{height:calc(var(--inicioFila) + var(--puesto) + var(--pieFila));padding:calc(8 * var(--u) + var(--cielo)) 8px 0;background:#a5deee}
@@ -57,10 +57,11 @@
 #app:not(.cafe) #filaNivel :is(#nivelBtn,#turboBtn){margin-top:0;width:var(--mando);height:var(--mando);filter:drop-shadow(0 2px 2px #3c1d5a66)}
 #app:not(.cafe) #felizChip{margin:0;width:var(--mando);height:var(--mando)}
 #app:not(.cafe) #felizChip b{bottom:50%;transform:translateY(50%);left:calc(100% + 4px);padding:0 3px;min-width:0}
-#app:not(.cafe) #nivelBtn{background:radial-gradient(#fffadd 48%,#be61e9 51%,#7d268d 66%,#ffadef 70%);box-shadow:0 0 0 2px #fff6e0}
-#app:not(.cafe) #nivelBtn::before{inset:-1px;background:conic-gradient(#8dfa41 var(--p,0%),transparent 0)}
-#app:not(.cafe) #nivelBtn .ico{width:85%;height:85%;translate:0 -4%}
-#app:not(.cafe) #nivelBtn b{top:50%;bottom:auto;left:auto;right:calc(100% + 6px);transform:translateY(-50%);padding:2px 5px;min-width:0;border:1px solid #fff7df;border-radius:12px;background:linear-gradient(#b956ce,#78338e);color:white;-webkit-text-stroke:2px #692572;paint-order:stroke fill;font-size:clamp(10px,calc(12 * var(--u)),13px)}
+#app:not(.cafe) #nivelBtn{background:#702c89;box-shadow:0 0 0 2px #fff6e0,0 2px 1px 2px #71235480}
+#app:not(.cafe) #nivelBtn::before{--p:inherit;background:conic-gradient(#ed4fff 0 var(--p,0%),#55237a var(--p,0%));box-shadow:inset 0 1px 1px #fff9}
+#app:not(.cafe) #nivelBtn .ico{position:relative;width:76%;height:76%;border-radius:50%;background:#ffd52b;box-shadow:0 1px 2px #5d146a}
+@media(prefers-reduced-motion:no-preference){#app:not(.cafe) #nivelBtn::before{transition:--p .52s ease-out}}
+#app:not(.cafe) #nivelBtn.alerta::before{background:#a5f04a}
 #app:not(.cafe) #nivelBtn .excl{top:-5px;right:-5px}
 #app:not(.cafe) #turboBtn{border-radius:34%;border:1.5px solid #fff7e6;box-shadow:inset 0 2px 1px #fff9,inset 0 -3px #6722a5,0 1px #391255;background:radial-gradient(ellipse at 35% 9%,#ffa8fa,#cd61ef 48%,#963cdd 79%);font-size:clamp(12px,calc(17 * var(--u)),18px);-webkit-text-stroke:3px #7f2c95;text-shadow:0 2px #70198d}
 #app:not(.cafe) #turboBtn:is(.x2,.x4){background:radial-gradient(ellipse at 30% 10%,#ffb9ed,#ff53b8 52%,#c41abe);box-shadow:inset 0 3px #fff7,inset 0 -3px #bc1e91,0 0 7px #fff373}
@@ -115,8 +116,21 @@
 #app:not(.cafe) #clientes .cliente .bandeja :is(.gotaB,.fichaB,.ftBotin) b{position:absolute;bottom:-1px;left:0;right:0;font-size:clamp(10px,calc(13 * var(--u)),13px);line-height:1;color:#fff;text-align:center;-webkit-text-stroke:3px #31416a;paint-order:stroke fill}
 #app:not(.cafe) #clientes .cliente .fichaB::after{inset:-2px 0}
 #app:not(.cafe) #zona{padding:8px 6px 5px}
-#app:not(.cafe) #abajo{margin:calc(var(--aire)*.34) 7px max(4px,env(safe-area-inset-bottom),calc(var(--aire)*.46));gap:clamp(5px,2.4vw,21px);justify-content:space-between}
-#app:not(.cafe) #abajo #info{height:max(57px,calc(68 * var(--u)));padding:4px 10px;max-width:65%;gap:4px;border:1.5px solid #b87544;border-radius:15px;background:linear-gradient(#fff3da,#ffe1bb);box-shadow:inset 0 2px #fff9e9,inset 0 -3px #f0ae74,0 2px #984c2b,0 4px 6px #53240e66}
+#app:not(.cafe) #abajo{margin:calc(var(--aire)*.3) 6px max(6px,env(safe-area-inset-bottom),calc(var(--aire)*.45));gap:clamp(6px,2vw,16px);justify-content:space-between;align-items:center}
+#app:not(.cafe) #abajo #info{height:max(54px,calc(65 * var(--u)));padding:3px 10px;max-width:67%;gap:4px;border:1px solid #fff;border-radius:14px;background:linear-gradient(#fff,#f7faff);box-shadow:inset 0 -4px #d4e6f8,0 2px #7896bf,0 4px 6px #57361470}
+#app:not(.cafe) #abajo #info:has(.tit .ver){position:relative;align-items:stretch;padding:0 6px 4px 0}
+#app:not(.cafe) #info .txt:has(.tit .ver){display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+#app:not(.cafe) #info .tit:has(.ver){align-self:flex-start;max-width:100%;box-sizing:border-box;padding:1px 4px 1px 9px;border-radius:12px 13px 6px 0;background:linear-gradient(#85a8ff,#4b78cf);box-shadow:inset 0 1px #b2eaff,0 2px #3557a8}
+#app:not(.cafe) #info .tit:has(.ver) .nv{font-size:.85em}
+#app:not(.cafe) #info .tit:has(.ver) :is(b,.nv){background:none;padding:0;color:white;text-shadow:0 1px 1px #223362}
+#app:not(.cafe) #info .tit .ver{background:none;color:white;font:bold italic 22px/1 Georgia;box-shadow:none;border:none;padding:0;text-shadow:0 2px #465abb;width:19px;height:20px}
+#app:not(.cafe) #info .txt:has(.ver)>span{margin:auto 0;padding:1px 0 0 10px;color:#505c96;font-weight:600;text-wrap:pretty}
+#app:not(.cafe) #info .txt :is(em,.genActiva){color:#355ac0}
+#app:not(.cafe) #info .venta{justify-content:center;border:none;padding:0}
+#app:not(.cafe) #info .venta small{color:#495485}
+#app:not(.cafe) #info .sinSeleccion{color:#905124;font-size:clamp(13px,calc(16 * var(--u)),17px);text-align:center;text-wrap:balance;line-height:1.14;font-weight:700}
+#app:not(.cafe) #abajo #info:has(.sinSeleccion){background:linear-gradient(#ffdaac,#ffbf86);border-color:#ffd091;box-shadow:inset 0 -3px #f0a465,0 2px #b25d2f,0 4px 6px #94502d69}
+#app:not(.cafe) #modoBtn.alerta::after{right:0;top:-5px}
 #app:not(.cafe) #info .yaCasi{gap:5px}
 #app:not(.cafe) #info .yaCasi .ycT>b{font-size:14px;line-height:1}
 #app:not(.cafe) #info .yaCasi small{font-size:12px;line-height:var(--ren)}
@@ -125,10 +139,11 @@
 #app:not(.cafe) #info .tit:has(.nv) b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px}
 #app:not(.cafe) #info .txt:has(.nv) span{font-size:clamp(11px,calc(13 * var(--u)),13px)}
 #app:not(.cafe) #info .txt span{font-size:12px;line-height:var(--ren);margin-top:1px}
-#app:not(.cafe) #abajo :is(#inventario,#modoBtn){width:max(42px,calc(65 * var(--u)))}
+#app:not(.cafe) #abajo :is(#inventario,#modoBtn){width:min(16%,max(44px,calc(65 * var(--u))));aspect-ratio:1;height:auto}
 @media(max-height:740px){
   #app:not(.cafe) #abajo{gap:4px}
   #app:not(.cafe) #abajo #info{max-width:69%;padding:1px 8px}
+  #app:not(.cafe) #abajo #info:has(.tit .ver){padding:0 4px 2px 0}
   #app:not(.cafe) #info .tit{font-size:12px}
   #app:not(.cafe) #info .tit:has(.nv) b{font-size:11px;line-height:1}
   #app:not(.cafe) #info .tit .ver{width:16px;height:16px;font-size:12px}

@@ -42,14 +42,28 @@ function comprarOferta(k) {
 // Las tres van en la ventana y solo se ve la elegida, así comprar algo y volver a abrir deja la misma pestaña
 let pestT = '', paginaT = 0;   // paginaT: los huecos son 6; si una pestaña trae más, el botón «Más» enseña los que siguen (v3.89)
 const grupoTienda = a => a.energia || !/^(cofre_|caja_elige)/.test(a.id) || /^cofre_adivino/.test(a.id) ? 'ayudas' : 'cofres';
+// Solo partidas nuevas. Se canjea el cofre diario con la misma compra y el mismo límite.
+const packInicial = () => S.paq.inicio && S.nivel < PAQUETES.desde;
+function entrarTienda() {
+  if (!packInicial() || S.tarea < 1 || S.tuto >= 0) return abrirTienda();
+  guia('tienda');
+  const i = TIENDA.findIndex(a => a.gratis && a.id === 'cofre_sencillo');
+  if (i < 0 || yaHoy(precioTienda(i), i)) return abrirTienda();
+  cartelBahia({ titulo: '¡Bienvenida a la bahía!', sello: 'Pack de inicio · Gratis', fondo: 'fest_taller' + FEST.traje(), quien: 'fiorella',
+    objeto: picDe({t:'esp', id:TIENDA[i].id}), texto: '¡Te guardé tu primer cofre! En la tienda toca <b>Gratis</b>. Te espera uno cada día.',
+    accion: 'Ver cofre gratis' }, () => {
+      paginaT = 0;
+      abrirTienda('cofres');
+    });
+}
 function abrirTienda(t) {
   if (typeof t === 'string') { if (t !== pestT) paginaT = 0; pestT = t; }
   const arts = { ayudas: [], cofres: [] };
   TIENDA.forEach((_, i) => {
     const a = precioTienda(i), [n, ico] = yaHoy(a, i) ? ['Mañana', ''] : precioDe(a), alcanza = !yaHoy(a, i) && (a.gratis || (a.monedas ? S.monedas >= a.monedas : S.diamantes >= a.diamantes));
     const dibujo = a.energia ? pic('icono_energia', '⚡') : picDe({ t: 'esp', id: a.id });
-    const nombre = a.energia ? `+${a.energia} de energía` : ESPECIALES[a.id].nombre;
-    arts[grupoTienda(a)].push(`<div class="art">${dibujo}<small>${nombre}</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`);
+    const nombre = a.gratis && alcanza && packInicial() ? 'Tu cofre' : a.energia ? `+${a.energia} de energía` : ESPECIALES[a.id].nombre;
+    arts[grupoTienda(a)].push(`<div class="art${a.gratis && alcanza && packInicial() ? ' primerCofre' : ''}">${dibujo}<small>${nombre}</small><button class="compra${alcanza ? '' : ' no'}" data-i="${i}">${n} ${ico}</button></div>`);
   });
   const ofs = ofertasVistas = ofertasDeHoy(), fin = new Date(); fin.setHours(24, 0, 0, 0);
   const falta = Math.max(0, fin - Date.now()), hh = Math.floor(falta / 3600e3), mm = Math.floor(falta / 60000) % 60;
@@ -80,11 +94,12 @@ function comprar(i, r) {
   if (yaHoy(a, i)) { SON.error(); return aviso('Ya lo tomaste hoy<br>Vuelve mañana'); }
   if (!tiene) { SON.error(); return aviso(a.monedas ? 'Te faltan monedas<br>Las ganas sirviendo pedidos' : 'Te faltan diamantes<br>Sirve pedidos de nivel alto 💎'); }
   if (a.monedas) S.monedas -= a.monedas; else if (a.diamantes) S.diamantes -= a.diamantes;
+  if (a.gratis && a.id === 'cofre_sencillo') delete S.paq.inicio;
   if (a.escalera || a.porDia) S.compras[i] = (S.compras[i] || 0) + 1;
   if (a.energia) { S.energia += a.energia; recursoVuela('energia', a.energia, r); }  // v3.29: vuela desde el botón (antes, el aviso «+25 ⚡»)
-  else { S.regalos.push({ t: 'esp', id: a.id }); aviso('¡Comprado!<br>Está en tu caja de regalos 🎁'); }
-  SON.une(); dibujar();
+  else { S.regalos.push({ t: 'esp', id: a.id }); aviso(a.gratis ? '¡Cofre gratis!<br>Está en tus regalos de Unir' : '¡Comprado!<br>Está en tu caja de regalos 🎁'); }
+  SON.une(); if (a.gratis) guardar(); dibujar();
   if ($('panel').querySelector('.sinE')) $('panel').classList.remove('ver'); else { abrirTienda(); graciasTienda(); }
 }
-$('tienda').addEventListener('click', abrirTienda);
+$('tienda').addEventListener('click', entrarTienda);
 $('masEnergia').addEventListener('click', () => abrirTienda('ayudas'));

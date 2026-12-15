@@ -70,11 +70,12 @@ function dibujarFilaNivel() {
   // Ronda de reseñas en la carita: cuántas lleva; «súper» brilla mientras le queda tiempo; llena, avisa para cobrar
   const rb = $('nivelBtn'), R = S.res, abierta = S.nivel >= RESENA_DESDE;
   rb.classList.toggle('bloq', !abierta);
-  if (!abierta) poner('nivelXP', `Nv ${RESENA_DESDE}`);
+  if (!abierta) rb.title = `Reseñas desde el nivel ${RESENA_DESDE}`;
   else { const m = RESENA_META(R.r), llena = R.n >= m;
     rb.classList.toggle('super', superActiva() || (llena && !!R.supOk)); rb.classList.toggle('alerta', llena);
     rb.style.setProperty('--p', Math.min(100, Math.round(100 * R.n / m)) + '%');
-    poner('nivelXP', `${Math.min(R.n, m)}/${m}`); }
+    rb.title = llena ? 'Reseñas completas. Toca para cobrar' : `Reseñas · ${R.n} de ${m}`; }
+  rb.setAttribute('aria-label', rb.title);
   // Llena: la carita se ríe (se cambia solo cuando cambia, así no parpadea)
   const rie = abierta && R.n >= RESENA_META(R.r);
   if (rb.dataset.rie !== String(rie)) { rb.dataset.rie = rie; $('icoCarita').innerHTML = rie ? caritaRie() : pic('icono_carita', '😊'); }

@@ -327,7 +327,7 @@ function dibujar(animar = -1) {
   if (!o) {
     // La misión de la historia (js/historia.js), salvo que algo esté a un pelo de cumplirse (js/guia.js)
     const casi = yaCasi(), mision = casi && casi.p >= .8 && !misionLista() ? '' : htmlMision();
-    ponerInfo(mision || (casi ? htmlYaCasi(casi) : `<div class="txt"><div class="tit"><b>Tu cafetería</b></div><span>Toca un objeto para ver qué es.</span></div>`));
+    ponerInfo(mision || (casi ? htmlYaCasi(casi) : `<div class="txt sinSeleccion">Toca un objeto para ver más información</div>`));
   } else if (o.bloq === 'caja') {
     ponerInfo(`<div class="txt"><div class="tit"><b>Arena</b></div><span>Se destapa al liberar lo de al lado.</span></div>`);
   } else {

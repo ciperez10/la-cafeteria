@@ -278,6 +278,7 @@ def p_encargo(b, url):
     assert r == [True, True, 1, True], r
     pg.wait_for_timeout(2600)
     assert pg.evaluate("S.invitaciones.length === 1 && !S.pedidos.some(p => p.extra)")
+    pg.click('#panel.ver .cumplido .cerrar', timeout=4000)
     iniciar_invitacion(pg)
     r = pg.evaluate("() => [S.pedidos.length - clientesEnFila(), S.pedidos.every(Boolean), S.encargo, S.pedidos.filter(p => p.extra).length, new Set(S.pedidos.map(p => p.q)).size === S.pedidos.length]")
     assert r == [1, True, 25, 1, True], r
@@ -348,7 +349,7 @@ def p_tarjetas(b, url):
 
 
 def p_mesa(b, url):
-    """v3.62: la mesa detrás del tablero, simple (el dueño: «ahí el objetivo son las fichas y el tablero»): solo madera, luz y la sombra de una
+    """v3.62: la orilla detrás del tablero, sencilla para destacar las fichas, con luz y la sombra de una
     palma; empieza debajo del mostrador, llega hasta abajo, no recibe toques y en la cafetería no se ve."""
     for nom, aparato in [('teléfono', TELEFONO), ('SE', dict(TELEFONO, viewport={'width': 375, 'height': 667})), ('ipad', IPAD)]:
         c, pg = abrir(b, url, aparato)
@@ -369,10 +370,16 @@ def p_bandejas(b, url):
         a_unir(pg)
         pg.evaluate("""() => { const base = S.pedidos.find(x => x); const v = [{ c: 'cafe', l: 4 }, { c: 'pan', l: 5 }, { c: 'papas', l: 3 }];
           const conN = n => { const q = JSON.parse(JSON.stringify(base)); q.items = v.slice(0, n).map(o => Object.assign({}, base.items[0], o)); return q; };
+          S.res.n = 3;
           S.pedidos = [conN(3), conN(1), conN(2)]; dibujar(); }""")
         pg.wait_for_timeout(1200)
         tam = pg.evaluate("() => [...document.querySelectorAll('#clientes .obj')].map(o => Math.round(o.getBoundingClientRect().width))")
         pg.screenshot(path=str(CAPTURAS / f'{nom}_bandejas.png'), clip={'x': 0, 'y': 0, 'width': aparato['viewport']['width'], 'height': 470 if nom == 'ipad' else 330})
+        aro = pg.evaluate("""() => {
+            const b = $('nivelBtn'), estilo = getComputedStyle(b,'::before');
+            return [estilo.getPropertyValue('--p').trim(), Math.round(300 / RESENA_META(S.res.r)) + '%', estilo.backgroundImage];
+        }""")
+        assert aro[0] == aro[1] and 'conic-gradient' in aro[2], aro
         assert tam and len(set(tam)) == 1, f'{nom}: las comidas miden distinto {tam}'
         # Hasta tres premios junto al rostro y cuatro fichas debajo, sin pisar el turbo ni la siguiente bandeja.
         pg.evaluate(PON_EVENTO, ['cava', 15])
@@ -386,7 +393,7 @@ def p_bandejas(b, url):
         fallos = pg.evaluate("""() => {
           const r = el => el.getBoundingClientRect(), mal = [];
           const caja = id => r($(id));
-          if (caja('estrellasBtn').right + 3 > caja('nivelXP').left || caja('nivelXP').right + 3 > caja('nivelBtn').left ||
+          if ($('nivelXP') || caja('estrellasBtn').right + 3 > caja('nivelBtn').left || caja('nivelBtn').right + 3 > caja('turboBtn').left ||
               caja('tienda').bottom + 3 > caja('turboBtn').top || caja('nivelBtn').bottom + 4 > caja('filaClientes').top) mal.push('barra');
           for (const el of $('clientes').children) {
             const premios = r(el.querySelector('.premios')), fichas = [...el.querySelectorAll('.gotaB,.fichaB,.ftBotin button')].map(r).sort((a,b) => a.left-b.left);
@@ -723,7 +730,8 @@ def p_caras(b, url):
             pg.evaluate("""([cosas, n]) => { guardar = () => {}; vivo().camino = 3; AFUERA.gente.max = 0; const E = obraNueva(); E.intro = 1; for (const [id, u, v, g] of cosas) E.cosas.push({ n: E.sig++, id, u, v, g, e: 0 });
                 S.obra = E; S.perfil.avatar = 0; S.pedidos = ['heriberto', 'christian', 'mary', 'mayer', 'odilio'].slice(0, n).map((id, k) => ({ items: [{ c: 'cafe', l: 5 }, { c: 'pan', l: 5 }, { c: 'cafe', l: 7 }].slice(0, 2 + k % 2), monedas: 5, xp: 1, q: CLIENTES.findIndex(x => x.id === id) }));
                 $('app').classList.add('cafe'); dibujar(); OBRA.centrar(); }""", [cosas, n])
-            pg.wait_for_function("n => document.querySelectorAll('#pedidosCafe .pedidoCafe:not(.camino,.diceA)').length === n", arg=n, timeout=10000)
+            pg.wait_for_function("n => document.querySelectorAll('#pedidosCafe .toqueCliente').length === n", arg=n, timeout=10000)
+            assert pg.locator('#pedidosCafe .obj, .toqueCliente .globo').count() == 0
             for zoom in (0, 3, -6):
                 pg.evaluate("z => { const t = document.querySelector('#cafe canvas'), [x, y] = OBRA.prueba.casillaEn(12, 19); for (let i = 0; i < Math.abs(z); i++) t.dispatchEvent(new WheelEvent('wheel', { deltaY: z < 0 ? 200 : -200, clientX: x, clientY: y, bubbles: true, cancelable: true })); }", zoom)
                 pg.wait_for_timeout(700)
@@ -731,7 +739,7 @@ def p_caras(b, url):
                     const g = [...document.querySelectorAll('#pedidosCafe .pedidoCafe:not(.camino,.diceA)')].map(b => { const x = parseFloat(b.style.left), y = parseFloat(b.style.top), w = b.offsetWidth * zb, h = b.offsetHeight * zb; return [x - w / 2, y - h, x + w / 2, y]; });
                     const caras = quienEsta(Date.now()).caras.filter(c => c.ve).map(c => { const [x, y0] = aPantalla(c.u, c.v, c.h), y1 = aPantalla(c.u, c.v, c.cuello)[1], m = (y1 - y0) * .45; return [x - m, y0, x + m, y1]; });
                     const toca = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])) / Math.min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]));
-                    return { ven: caras.length, cara: Math.max(...g.flatMap(x => caras.map(y => toca(x, y)))), entre: Math.max(0, ...g.flatMap((x, i) => g.slice(i + 1).map(y => toca(x, y)))) }; }""")
+                    return { ven: caras.length, cara: Math.max(0, ...g.flatMap(x => caras.map(y => toca(x, y)))), entre: Math.max(0, ...g.flatMap((x, i) => g.slice(i + 1).map(y => toca(x, y)))) }; }""")
                 assert r['cara'] < .2 and r['entre'] < .15, f'{aparato["viewport"]["width"]} px, {n} clientes, zoom {zoom}: una burbuja tapa una cara o a otra burbuja {r}'
                 if n == 2: assert r['ven'] >= 2, f'se sentaron de espaldas habiendo sillas de frente: {r}'
             if n == 4: pg.screenshot(path=str(CAPTURAS / f'caras_{aparato["viewport"]["width"]}.png'))
@@ -1061,14 +1069,10 @@ def p_pared(b, url):
     assert len(r['silla']) == 1 and r['silla'][0][1] > 0, r
     assert len(r['pie']) == 1 and r['pie'][0][0] == 'mary', r
     pg.evaluate("() => { $('app').classList.add('cafe'); OBRA.centrar(); }"); pg.wait_for_timeout(600)
-    # Encima de cada uno, su pedido; al tocarlo se va al tablero con ese cliente señalado
-    pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe:not(.camino,.diceA)').length === 2", timeout=10000)
-    # v2.98: lo que ya está en el tablero lleva el ✓ verde de las bandejas (antes un puntico); lo que falta, nada
-    pg.evaluate("() => { S.b = S.b.map(o => o && o.t === 'obj' ? null : o); S.b[20] = { t: 'obj', c: 'cafe', l: 1 }; S.pedidos[0].items.push({ c: 'pan', l: 3 }); dibujar(); OBRA.pintar(); }")
-    pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe [data-k=\"0\"] .obj').length === 2", timeout=10000)
-    r = pg.evaluate("""() => [...document.querySelectorAll('#pedidosCafe [data-k="0"] .obj')].map(o => { const m = getComputedStyle(o, '::after'); return m.content !== 'none' && m.backgroundImage.includes('image/svg+xml') && parseFloat(m.width) >= 9; })""")
-    assert r == [True, False], f'las burbujas no marcan con ✓ lo que ya está en el tablero: {r}'
-    pg.click('#pedidosCafe [data-k="1"]', force=True)
+    # La sala queda limpia. Tocar a la persona sigue abriendo su bandeja.
+    pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .toqueCliente').length === 2", timeout=10000)
+    assert not pg.locator('#pedidosCafe .obj').count()
+    pg.click('#pedidosCafe .toqueCliente[data-k="1"]', force=True)
     pg.wait_for_function("() => !enCafe() && senal && senal.k === 1", timeout=15000)
     assert pg.evaluate("() => $('clientes').children[1].classList.contains('senalado') || Date.now() > senal.hasta"), 'no se señaló el cliente'
     assert not pg.errores, pg.errores
@@ -1782,13 +1786,13 @@ def p_gestos(b, url):
         toque('touchEnd', w * .3, h * .45, 5); pg.evaluate("() => tapa.remove()")
         a, d = arrastre(w * .45, h * .55)
         assert d[1] == a[1] and d[0] != a[0], ('después de un dedo colgado', a, d)
-        # Arrastre desde la burbuja del pedido: mueve el mapa y se queda en la cafetería
+        # Arrastrar desde un cliente mueve el mapa sin abrir el pedido
         pg.evaluate("OBRA.centrar()")
-        pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .pedidoCafe:not(.camino,.diceA)').length === 1", timeout=10000)
-        bb = pg.locator('#pedidosCafe .pedidoCafe:not(.camino,.diceA)').bounding_box()
+        pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe .toqueCliente').length === 1", timeout=10000)
+        bb = pg.locator('#pedidosCafe .toqueCliente').bounding_box()
         a, d = arrastre(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2)
         pg.wait_for_timeout(500)
-        assert d[0] != a[0] and pg.evaluate("enCafe()"), ('desde la burbuja', a, d)
+        assert d[0] != a[0] and pg.evaluate("enCafe()"), ('desde un cliente', a, d)
         assert not pg.errores, pg.errores
         c.close()
 
@@ -2824,12 +2828,12 @@ def p_retos(b, url):
           if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), cafe.some(id=>vis($(id))), unir.every(id=>vis($(id))), ev];
           const fila = ids => ids.every((id,i) => vis($(id)) && (!i || $(ids[i-1]).getBoundingClientRect().right <= $(id).getBoundingClientRect().left));
           return ['cafe', izq, der && col(izq) && col(['ftbono','tarjPase','ftmetas','paqueteBtn']), ev,
-            fila(['tareasBtn','centrarBtn','albumBtn','construirBtn','batidorBtn']) && fila(cafe) && !unir.some(id=>vis($(id)))]; }""")
+            fila(['tareasBtn','amigosBtn','albumBtn','construirBtn','batidorBtn']) && fila(cafe) && !unir.some(id=>vis($(id)))]; }""")
         if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','uRio','uHorno','uIsla','tarjMini','tarjPase']], r
-        else: assert r == ['cafe', ['perroBtn','ftruleta','fthorno','ftrio','ftisla','amigosBtn'], True, ['tarjPase','paqueteBtn'], True], r
+        else: assert r == ['cafe', ['perroBtn','ftruleta','fthorno','ftrio','ftisla'], True, ['tarjPase','paqueteBtn'], True], r
         if r[0] == 'cafe':
-            pg.locator('#centrarBtn').click()
-            pg.wait_for_selector('#panel.ver .estrellasV', timeout=3000)
+            pg.locator('#amigosBtn').click()
+            pg.wait_for_selector('#panel.ver .amTarj', timeout=3000)
             pg.evaluate(CERRAR)
         pg.screenshot(path=str(CAPTURAS / f'retos_{r[0]}.png'))
         pg.evaluate("() => cambiarModo()"); pg.wait_for_timeout(1500)
@@ -2946,6 +2950,8 @@ def p_festival(b, url):
     assert ev("S.festival.boleto === (S.festival.ultimo[0]==='boleto'?2:0)")
     def ver(k):
         ev("k => $('ft'+k).click()", k)
+        if k in ('horno', 'isla'):
+            pg.click('#panel.ver .estrenoB .pbIr', timeout=3000)
         pg.wait_for_timeout(350)
     def accion(k):
         ev("k => $('ftV').querySelector('nav [data-ft='+k+']').click()", k)
@@ -3087,6 +3093,14 @@ def p_visitas_cartas(b, url):
             return [antes, listo, tras, sale.length, Math.max(...sale.map(x => x.c.est)), S.album.sobres];
         }""")
         assert r[:4] == [2, True, 3, cartas] and r[4] >= estrellas and r[5] == 2, r
+        pg.wait_for_selector('#panel.ver .cumplido', timeout=6000)
+        saldo = pg.evaluate('[S.monedas, S.diamantes, sobresDisponibles()]')
+        pg.click('.cumplido .aceptarP')
+        pg.wait_for_function('() => cuento && !cuento.ocupado', timeout=5000)
+        pg.click('.cuSalta')
+        pg.click('[data-cu=dejar]')
+        pg.wait_for_function('() => !enCuento()')
+        assert pg.evaluate('[S.monedas, S.diamantes, sobresDisponibles()]') == saldo
     pg.wait_for_timeout(1950)
     r = pg.evaluate("""() => {
         llegaVisita(); const hay = S.pedidos.some(p => p?.visita);
@@ -3286,6 +3300,38 @@ def p_pase(b, url):
           return [a, b2, c2, !!p.querySelector('.paseLista'), nueva]; }""")
         assert r == [[30, 30, 2, 3, True], ['1,2', 10 + 2 * 2], [2, True], True, [True, True, True]], r   # v3.66: el costo sale del nivel y el primer premio ya viene ganado
         c.close()
+
+
+def p_bienvenida(b, url):
+    """El pack usa el cofre diario. La guía del álbum deja intactos los sobres."""
+    c, pg = abrir(b, url + '?dia=2026-12-25')
+    ev = pg.evaluate
+    ev(CERRAR)
+    ev("""() => {
+        S.nivel = 2; S.tarea = 1; S.regalos = []; S.compras = null;
+        S.monedas = 475; S.diamantes = 27; dibujar();
+    }""")
+    pg.click('#tienda')
+    pg.click('#panel.ver .estrenoB .pbIr', timeout=4000)
+    boton = pg.locator('.primerCofre .compra')
+    i = int(boton.get_attribute('data-i', timeout=3000))
+    boton.click()
+    ev('i => comprar(i)', i)
+    estado = ev('[S.monedas, S.diamantes, S.regalos.map(x => x.id), !!S.paq.inicio]')
+    assert estado == [475, 27, ['cofre_sencillo'], False], (estado, pg.errores)
+    ev(CERRAR)
+    ev("""() => {
+        S.nivel = 15; S.album = albumNuevo(); revisarCartas(); S.album.sobres = 1;
+        $('app').classList.add('cafe'); dibujar(); $('albumBtn').click();
+    }""")
+    for _ in range(3):
+        pg.click('#panel.ver .estrenoB .pbIr', timeout=4000)
+    assert ev('S.album.vista === temporadaDe().clave && S.album.sobres === 1 && !sobreEnCurso'), (ev('[S.album,sobreEnCurso]'), pg.errores)
+    pg.click('.ctAyuda')
+    pg.click('.estrenoB .cerrar')
+    assert ev("!!document.querySelector('#panel.ver [data-asob]') && S.album.sobres === 1"), (ev("[$('panel').className,S.album]"), pg.errores)
+    assert not pg.errores, pg.errores
+    c.close()
 
 
 def p_paquetes(b, url):
@@ -3548,6 +3594,7 @@ PRUEBAS = [
     ('Burbuja al unir: se revienta con diamantes o se va sola', p_pompa),
     ('Línea gráfica: paleta y dibujos en tema.css; un tema de evento cambia solo lo suyo', p_tema),
     ('Kit de un evento: cinta, adornos del marco y patrón; sin dibujos no se enciende', p_kit),
+    ('Primer cofre gratuito y guía de cartas sin gastar sobres', p_bienvenida),
     ('Paquetes de oferta: bienvenida, uno por franja, botón y anuncio en la tienda', p_paquetes),
     ('Pase en dos columnas: Gratis y VIP (VIP todavía «Pronto»)', p_pase),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
@@ -3571,7 +3618,7 @@ PRUEBAS = [
     ('Perfil sin deslizar, sesión, y tarjetas que no tapan al cliente', p_perfil),
     ('La encargada es la de la foto; Majo llega como clienta', p_encargado),
     ('Solo los del elenco, con su foto viva y sin repetirse al lado', p_elenco),
-    ('Burbujas de los pedidos que no tapan ninguna cara', p_caras),
+    ('Salón sin carteles de comida y sin avisos encima de las caras', p_caras),
     ('La gente de la bahía: regalos, niveles, premios una vez y momentos que se ven otra vez', p_amigos),
     ('La llegada de Nani: escondida hasta su misión, la canasta, el cariño y su nombre', p_llegada),
     ('La perrita: su ventana, su burbujita, su cocina, comer arrastrando (también desde la cocina), cariño, popó, baño, racha, regalo, tienda y dormir', p_mascota),

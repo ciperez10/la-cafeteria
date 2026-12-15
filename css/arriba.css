@@ -50,14 +50,12 @@
 /* Ronda de reseñas en la carita: en súper, naranja y brillando; llena, salta para que la cobres; antes del nivel 3, apagada */
 #nivelBtn.super{animation:brillaSuper 1.6s ease-in-out infinite}
 #nivelBtn.alerta{animation:late .8s infinite alternate}
-#nivelBtn.alerta>b{background:var(--coral)}
 #nivelBtn.bloq{filter:grayscale(1);opacity:.8}
-/* Anillo verde alrededor de la carita: cuánto falta para llenar la ronda */
-#nivelBtn::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#6fe04f var(--p,0%),#0b2a4a80 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3.5px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,#0000 calc(100% - 3.5px),#000 calc(100% - 3px));pointer-events:none}
+/* Progreso de las reseñas alrededor de la carita */
+#nivelBtn::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none}
 #nivelBtn.bloq::before{display:none}
 /* Llena: la carita se ríe, el anillo brilla verde y sale un «!» rojo que late */
 #nivelBtn.alerta{filter:drop-shadow(0 0 5px #8cff6a) drop-shadow(0 2px 2px #0004)}
-#nivelBtn.alerta>b{background:#2f9e44}
 #nivelBtn .excl{display:none;position:absolute;right:-7px;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--ui-globito) center/100% 100%;border:0;color:#fff;font:900 11px/16px inherit;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005}
 #nivelBtn.alerta .excl{display:block;animation:excl .9s ease-in-out infinite}
 @keyframes excl{0%,100%{transform:scale(1)}50%{transform:scale(1.25) rotate(-8deg)}}

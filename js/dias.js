@@ -130,7 +130,7 @@ function abrirRacha() {
       <div class="rgHojas"><small>Días</small><b>${n}</b>${n > 1 ? `<span class="vieja"><small>Días</small><b>${n - 1}</b></span>` : ''}</div>
       <div class="rgTotal"><div class="barraR"><i style="width:${pct(pos - 1)}%"></i></div>${cajas}</div>
       ${huecos}
-      <div class="rgAbajo"><span class="rgDice">${d > 1 ? `¡${d} días seguidos! ${iconoT('llamita')}<br>` : ''}Toca la puerta que brilla</span><button class="recogerR" data-racha="1">¡Recoger!</button></div></div>
+      <div class="rgAbajo"><span class="rgDice">${n === 1 ? `Primera caja en ${DIAS_TOTAL[0].dia - 1} días más<br>` : d > 1 ? `¡${d} días seguidos! ${iconoT('llamita')}<br>` : ''}Toca la puerta que brilla</span><button class="recogerR" data-racha="1">¡Recoger!</button></div></div>
     <i class="rgFlotador"></i><i class="rgConcha"></i></div>`;
   $('panel').classList.add('ver'); ajustarRegalo(); SON.nivel();
   // El mueble cae en la arena, las puertas de los días pasados se abren una tras otra y el calendario suelta la hoja de ayer

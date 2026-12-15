@@ -28,7 +28,7 @@ function abrirPaquete() {
   const { p } = A, [n, ico] = precioPaq(p), alcanza = p.monedas ? S.monedas >= p.monedas : S.diamantes >= p.diamantes;
   const trae = picsPremio(p.trae).map(([h, q]) => `<div class="pqCosa">${pz('paquete_6', 'pqPlato')}${h}<b>${q || '×1'}</b></div>`).join('');
   const estaba = ventanaAbierta('.e-paquete'), v = abrirLugar('paquete', `paqV${A.clave === 'bienvenida' ? ' bienv' : ''}`, ['paquete_1', p.nombre], `<div class="esReloj pqReloj">${iconoT('cronometro')} Termina en ${tiempoCorto(A.fin - Date.now())}</div>
-    <i class="pqRayos"></i><div class="pqCan">${pz('paquete_3')}${artePaq(p)}${pz('paquete_2', 'pqCerrado')}${pz('paquete_4', 'pqTapa')}</div>
+    <i class="pqRayos"></i>${pic('es_fiorella_1', '', 'pqFiorella')}<div class="pqCan">${pz('paquete_3')}${artePaq(p)}${pz('paquete_2', 'pqCerrado')}${pz('paquete_4', 'pqTapa')}</div>
     <span class="pqRebaja">${pz('paquete_5')}<b>-${rebajaPaq(p)}%</b></span>
     <div class="pqTrae">${trae}</div>
     ${A.comprado ? `<p class="pqYa">¡Ya lo compraste!<br>El próximo sale en ${tiempoCorto(A.fin - Date.now())}</p>`

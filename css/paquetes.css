@@ -25,3 +25,7 @@
 @media (prefers-reduced-motion:reduce){.pqRayos,.pqCan .pqArte,.pqRebaja{animation:none}}
 /* En el iPhone SE la tienda ya no cabe entera: ahí la oferta queda solo en su tarjeta, sin alargarla más */
 @media (max-height:600px){#panel .pqAnuncio{display:none}}
+
+#panel .e-paquete .pqFiorella{position:absolute;left:12px;top:calc(var(--y-estera) - 252px);height:250px;width:165px;mask-image:linear-gradient(#000 84%,transparent)}
+#panel .e-paquete .pqCan{left:147px}
+#panel .e-paquete .pqRebaja{z-index:3}

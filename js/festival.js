@@ -209,12 +209,32 @@ const FEST = (() => {
       <div class="ftSerie">${regalosDeNivel(nv).map(o=>picDe(o)).join('')}</div></div>` +
       pie(`${barra(S.xp,xpNecesaria())} Sirve pedidos para subir de nivel y recibir tus regalos.`, boton('camino','Ver mi progreso'));
   }
+  function portadaFestival(v) {
+    const p = periodo(PASE_DIAS), f = feria(), frio = traje(p);
+    const mensaje = {
+      horno: 'Sirve pedidos con <b>guantes</b>. Usa uno para hornear y une dos piezas iguales.',
+      rio: 'Los <b>barquitos</b> de los pedidos te llevan de muelle en muelle. Recoge boletos para la ruleta.',
+      ruleta: 'Consigue <b>boletos</b> en el río. Cada boleto te da un giro.',
+      isla: 'Cada parada usa <b>energía de viaje</b>. Se recarga sola. Abre la mochila para unir lo que encuentres.'
+    }[v];
+    if (!mensaje || f.presentados?.includes(v)) return abrir(v);
+    (f.presentados ||= []).push(v);
+    guardar();
+    const fondo = v === 'horno' ? 'taller' + frio : v === 'isla' ? 'isla' + frio : 'rio';
+    cartelBahia({ titulo: tituloFestival(v,p), sello: 'Quedan ' + tiempoCorto(p.fin - Date.now()),
+      fondo:'fest_' + fondo, quien: ({horno:'majo',isla:'fiorella',rio:'mayer',ruleta:'odilio'})[v],
+      objeto: v === 'horno' ? objeto(v,4) : arte(accesos[v][1]), texto: mensaje, accion:'¡Vamos!' }, () => abrir(v));
+  }
+  function tituloFestival(v,p) {
+    const frio = traje(p);
+    return (frio ? { horno:'Horno de jengibre', bolsa:'Copos de Navidad', metas:'Fiesta de invierno', rio:'Río de las luces', ruleta:'Ruleta de invierno', isla:'Un faro en la nieve' } : { horno:p.id % 2 ? 'Pan de la bahía' : 'Dulces de la bahía', bolsa:'Conchas de luz' })[v] || accesos[v][2];
+  }
   function abrir(v) {
     if (!disponible(v)) return;
     const p = periodo(PASE_DIAS), f = v === 'bono' ? null : feria();
     const fondo = v==='isla' || v==='bolsa' ? 'isla' : v==='horno' || v==='metas' ? 'taller' : 'rio';
     const cuerpo = v==='horno' || v==='bolsa' ? tablero(f,v) : ({rio,ruleta,isla,metas,bono})[v](f);
-    const frio = traje(p), titulo = (frio ? { horno:'Horno de jengibre', bolsa:'Copos de Navidad', metas:'Fiesta de invierno', rio:'Río de las luces', ruleta:'Ruleta de invierno', isla:'Un faro en la nieve' } : { horno:p.id % 2 ? 'Pan de la bahía' : 'Dulces de la bahía', bolsa:'Conchas de luz' })[v] || accesos[v][2];
+    const frio = traje(p), titulo = tituloFestival(v,p);
     $('panel').innerHTML = `<div class="caja festV${frio ? ' nevada' : ''}" id="ftV" data-t="${p.id}" data-v="${v}">
       <button class="cerrar" aria-label="Cerrar">✕</button><header>${titulo}${v==='bono'?'':'<small id="ftReloj"></small>'}</header>
       <section style="background-image:url('${archivoDe('fest_'+fondo+(fondo==='rio'?'':frio))}')">${cuerpo}</section></div>`;
@@ -227,7 +247,11 @@ const FEST = (() => {
   }
   function tocar(b) {
     const a = b.dataset.ft;
-    if (accesos[a]) { SON.toc(); return abrir(a); }
+    if (accesos[a]) {
+      SON.toc();
+      if (disponible(a) && b.closest('#retosFila,#eventos') && a !== 'bono') return portadaFestival(a);
+      return abrir(a);
+    }
     const el = $('ftV'); if (!el || !el.contains(b) || b.disabled) return;
     const v = el.dataset.v;
     if (+el.dataset.t !== periodo(PASE_DIAS).id) return abrir(v);

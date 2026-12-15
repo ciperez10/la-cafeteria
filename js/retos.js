@@ -251,7 +251,12 @@ $('tarjSemana').addEventListener('click', () => {
   if (S.nivel < SEMANA_DESDE) { SON.toc(); return abrirMetas(); }
   SON.toc(); abrirSemana();
 });
-$('albumBtn').addEventListener('click', () => { SON.toc(); if (sobresDisponibles()) abrirSobre(() => abrirAlbum()); else abrirAlbum(); });
+$('albumBtn').addEventListener('click', () => {
+  SON.toc(); guia('cartas'); revisarCartas();
+  const t = temporadaDe();
+  if (t.hay && S.album.vista !== t.clave) return guiaAlbum();
+  if (sobresDisponibles()) abrirSobre(() => abrirAlbum()); else abrirAlbum();
+});
 $('panel').addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-hoy]')) { SON.toc(); return abrirMetas(); }

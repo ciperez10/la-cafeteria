@@ -45,7 +45,7 @@ function abrirLugar(id, clase, cartel, dentro, fijo = '', p = $('panel')) {
 const ENTRA = {
   misiones: [['.hiFoto', { rotate: '-14deg', scale: '.6', opacity: 0 }, 120], ['.hiPaso', { scale: '0' }, 220, 45], ['.pide,.hiQue,.lleva>div,.hiPremio', { translate: '-26px 0', opacity: 0 }, 300, 60], ['.hacer', { scale: '.5', opacity: 0 }, 520]],
   energia: [['.enHam', { translate: '0 -60px', rotate: '5deg', opacity: 0 }, 80], ['.art', { translate: '0 60px', opacity: 0 }, 220, 90], ['.mientras button', { scale: '0' }, 420, 70]],
-  tienda: [['.esG', { translate: '0 40%', opacity: 0 }, 120], ['.art', { scale: '.4', opacity: 0 }, 200, 45]],
+  tienda: [['.esG', { translate: '0 40%', opacity: 0 }, 120], ['.hojaT:not([hidden]) .art', { scale: '.4', opacity: 0 }, 200, 45]],
   camino: [['.caClaro', { scale: '.5', opacity: 0 }, 380, 90], ['.caPie', { scale: '0' }, 260, 90], ['.caBase', { translate: '0 60px', opacity: 0 }, 300]],
   pase: [['.g-majo', { translate: '-80px 0', opacity: 0 }, 160], ['.paVip', { translate: '90px 0', opacity: 0 }, 260], ['.paEtq', { scale: '0' }, 320, 90], ['.paseProx', { translate: '0 60px' }, 320]],
   vip: [['.vipOp', { translate: '0 60px', opacity: 0 }, 260, 140], ['.vipCosa', { scale: '0' }, 480, 60], ['.vipVuela', { scale: '0', translate: '0 60px' }, 420, 70]],
@@ -109,4 +109,16 @@ const personaE = (q, cls = '') => { const b = BRAZO[q], brazo = pz(q + '_2', 'br
 function celebraE(v, ms = 2600) {
   const g = v && v.querySelector('.esG'); if (!g) return; g.classList.add('feliz'); clearTimeout(g._t); if (ms) g._t = setTimeout(() => g.classList.remove('feliz'), ms);
   animaP(g, [{ scale: '1', translate: '0 0' }, { scale: '1.05 .93', translate: '0 0', offset: .25 }, { scale: '.97 1.06', translate: '0 -7%', offset: .55 }, { scale: '1', translate: '0 0' }], 520);
+}
+
+// Invitación ilustrada. La portada solo explica, la acción se hace en la pantalla real.
+function cartelBahia({ titulo, sello, fondo, quien, objeto, texto, accion }, alEntrar) {
+  const p = $('panel');
+  p.innerHTML = `<div class="caja estrenoB" style="--paisaje:url('${new URL(archivoDe(fondo), document.baseURI).href}')">
+    <div class="pbEscena"><i></i>${pic('es_'+quien+'_1', '', 'pbCara')}<span class="pbObjeto">${objeto}</span></div>
+    <div class="pbTitulo">${titulo}</div><span class="pbSello">${sello}</span>
+    <section>${texto}<button class="pbIr">${accion}</button></section>
+    <button class="cerrar" aria-label="Cerrar">✕</button></div>`;
+  p.classList.add('ver');
+  p.querySelector('.pbIr').onclick = () => { SON.toc(); alEntrar(); };
 }

@@ -122,6 +122,46 @@ function verPedidoEspecial(p) {
     centrarBandeja($('clientes').children[S.pedidos.indexOf(p)]);
   });
 }
+// Los premios ya están en la partida al servir. El resumen espera su turno si sube de nivel.
+const finalesPedido = [];
+const cierreVisita = {
+  mayer: ['¡Hasta le dibujaste hojitas a la flor!', '¿Te gustó la merienda?', '¡Sí! Le saqué una foto antes de probarla.'],
+  odilio: ['Ahora sí me vuelve la voz.', '¿Y la canción que me ibas a estrenar?', '¡Escucha! Esta serenata va para toda la bahía.'],
+  fiorella: ['¡Mira la foto! Hasta se ve el vapor del moka.', '¿Me dejas una copia para la cafetería?', 'Claro. Y ahora sí, ¡a probar el pastel!']
+};
+const cierreEncargo = {
+  majo:'Mis amigas quieren volver mañana.', christian:'¡Hasta los del turno de tarde probaron un poco!',
+  mary:'Cuando destapé la bandeja, todos aplaudieron.', mayer:'El club se quedó a leer un capítulo más.',
+  odilio:'¡Ya podemos ensayar el último coro!', heriberto:'Me guardaron un sitio en la mesa para compartirlo.',
+  laura:'En la playa no quedó ni una miguita.', fiorella:'La foto quedó preciosa con esa luz.',
+  yaneth:'Mis invitados me pidieron tu dirección.', gabriella:'¡Llegamos justo a la puesta de sol!', sasha:'¡Fue la sorpresa del cumpleaños!'
+};
+function mostrarFinalPedido() {
+  if (!finalesPedido.length || arr || cambiando || document.hidden || !nadaAbierto()) return;
+  const p = finalesPedido.shift(), cl = CLIENTES[p.q], v = VISITAS_CARTAS[p.visita], foto = escenaPedido(p);
+  const frase = v ? cierreVisita[p.visita] : [cierreEncargo[cl.id], '¡Me alegra que les gustara!', 'Te guardé un recuerdo para el álbum.'];
+  const premios = picsPremio({ monedas:p.monedas, diamantes:p.diamantes, sobre:v ? 1 : p.sobre });
+  const panel = $('panel');
+  panel.innerHTML = `<div class="caja invitada cumplido" role="dialog" aria-label="Pedido completado">
+    <button class="cerrar" aria-label="Cerrar">✕</button>
+    <div class="fotoPedido">${pic(foto, cl.emo)}${v ? '' : pic(cl.id, cl.emo, 'anfitrion')}</div>
+    <strong>¡Pedido completado!</strong>
+    <h3>${v ? v.nombre : 'Gran encargo'} · ${cl.nombre}</h3>
+    <p>${v ? 'Tu sobre trae ' + detalleVisita(p.visita) : p.sobre === 1 ? 'Tu sobre ya está en el álbum.' : 'Tus sobres ya están en el álbum.'}</p>
+    <div class="finPremios">${premios.map(([h,n])=>`<span>${h}<b>${n}</b></span>`).join('')}</div>
+    <button class="aceptarP">Recoger</button>
+  </div>`;
+  panel.classList.add('ver'); SON.cofre();
+  const r = panel.querySelector('.fotoPedido').getBoundingClientRect();
+  chispasP(...centro(r), 12, '', '✨', 105);
+  panel.querySelector('.aceptarP').onclick = e => {
+    e.currentTarget.disabled = true;
+    const texto = [cl.id + ': ' + frase[0], encargado() + ': ' + frase[1], '[' + foto + ']', cl.id + ': ' + frase[2]].join('\n');
+    contarCuento(texto, foto, () => '<div class="cuFin"><div class="cuBotones"><button class="cuBoton" data-cu="dejar">Continuar</button></div></div>');
+    cuento.pedido = p;
+  };
+}
+
 // Lo que va hecho de un encargo (0 a 1): cada pieza suelta de sus cadenas cuenta por lo que costó
 function avanceEncargo(p) {
   let va = 0, todo = 0;
@@ -223,18 +263,18 @@ function servir(k) {
     (S.album.postales ||= []).push(p.visita);
     const destino = $('albumBtn').getBoundingClientRect();
     if (band && destino.width) vuela(sobreP(), band, destino, { tam: 36, arco: 55, dur: 680, retraso: entrega + 300 });
-    const visita = CLIENTES.find(c => c.id === p.visita);
-    setTimeout(() => {
-      if (nadaAbierto() && S.album.postales?.includes(p.visita)) aviso(`¡Un sobre de ${visita.nombre}!<br>${detalleVisita(p.visita)}`,
-        `<span class="recuerdoVisita" data-de="${visita.id}">${pic('visita_' + visita.id, visita.emo)}${sobreP()}</span>`);
-    }, 1700);
   }
-  if (p.sobre) { S.album.sobres += p.sobre; setTimeout(() => { if (!$('premio').classList.contains('ver')) avisoPremio('¡Gran encargo cumplido!', { sobre: p.sobre }); }, 1500); }
+  if (p.sobre) S.album.sobres += p.sobre;
+  if (p.visita || p.extra === 'encargo') setTimeout(() => {
+    finalesPedido.push(p);
+    mostrarFinalPedido();
+  }, 1800);
   FEST.servir(p, band, entrega);
   S.pedidos[k] = null; saliendo[k] = p.visita ? CLIENTES.findIndex(c => c.id === p.visita) : p.q; saleExtra[k] = p.extra; if (p.extra) extrasVan.add(k); agradece[k] = p.extra === 'encargo' ? '¡Quedó perfecto!' : propina ? '¡Propina sorpresa!' : despedidas[p.visita || CLIENTES[p.q].id] || GRACIAS[azar(0, GRACIAS.length - 1)];
   SON.sirve();
   contar('servir'); sirveAmigo(CLIENTES[p.q].id, band); sumarPuntos('cl'); sumarEvento('servir', cantidadEvento(p), $('clientes').children[k]?.querySelector('.fichaB')?.getBoundingClientRect() || band); contar('monedas', p.monedas); sumarLogro('pedidos');
   sumarXP(p.xp);
+  if (p.visita || p.extra === 'encargo') guardar();
   guia('sirve');
   // El que se fue deja el puesto libre un ratito y llega otra persona; el puesto de uno de más se va con él (cuando nadie más se esté despidiendo)
   setTimeout(() => {
@@ -327,7 +367,7 @@ function destinoTarjeta(b) {
 function situarJuegos() {
   const mini = $('tarjMini'), ev = $('tarjEvento'), fila = $('eventos'), izq = $('retosFila');
   const juego = enCafe() && ev.classList.contains('juegoPropio');
-  if (ev.parentNode !== (juego ? izq : fila)) (juego ? izq : fila).insertBefore(ev, $(juego ? 'amigosBtn' : 'tarjPase'));
+  if (ev.parentNode !== (juego ? izq : fila)) (juego ? izq : fila).insertBefore(ev, juego ? null : $('tarjPase'));
   if (mini.parentNode !== (enCafe() ? izq : fila)) {
     if (enCafe()) izq.insertBefore(mini, $('ftrio'));
     else fila.insertBefore(mini, ev);

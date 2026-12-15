@@ -1,6 +1,5 @@
 /* La Cafetería · La gente de la bahía (v3.88, js/amigos.js): el botón, la lista de todos y la visita a cada persona en su rincón */
-#amigosBtn{width:54px;height:54px;margin-top:16px}
-#amigosBtn .ico{inset:-5px}#amigosBtn .ico .pic{width:100%;height:100%}
+#amigosBtn .ico{inset:0}#amigosBtn .ico .pic{width:100%;height:100%}
 
 /* El corazón con el nivel adentro */
 .amCor{position:relative;flex:0 0 auto;width:40px;height:37px;display:grid;place-items:center}
@@ -67,11 +66,22 @@
 #panel .amReg.no .pic:first-child{opacity:.4}
 #panel .amReg.fav{box-shadow:0 3px 0 var(--coralS),0 0 0 3px var(--coral1)}
 #panel .amReg b+.pic{position:absolute;right:-8px;top:-9px;width:32px;height:30px;opacity:1}
-/* El camino de los diez niveles: se desliza de lado */
-#panel .amCamino{display:flex;gap:7px;margin-top:10px;padding:8px 3px 4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* Los diez niveles se recorren de arriba abajo */
+#panel .amCamino{position:relative;display:flex;flex-direction:column;gap:8px;height:clamp(120px,calc(60vh - 286px),245px);padding:6px;overflow-y:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #panel .amCamino::-webkit-scrollbar{display:none}
-#panel .amPaso{position:relative;flex:0 0 66px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:var(--tinta2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#panel .amPaso:not(:first-child)::before{content:'';position:absolute;right:50%;bottom:10px;width:73px;height:6px;border-radius:3px;background:var(--hueco)}
+#panel .amPaso{position:relative;flex:0 0 64px;display:flex;align-items:center;gap:8px;padding:0 6px 0 0;border:0;border-radius:16px;background:linear-gradient(90deg,transparent 36px,#ffeac7 36px,#fffaf1);color:var(--tinta2);font:inherit;cursor:pointer}
+#panel .amPaso:not(:first-child)::before{content:'';position:absolute;left:11px;top:-42px;width:5px;height:72px;background:var(--hueso)}
+#panel .amEstado{flex:1;font-size:14px;line-height:1.06;padding:3px 0;text-wrap:balance}
+#panel .amEstado b{display:block;color:#884f3a;font-size:13px;margin:3px auto 0}
+#panel .amPaso.listo .amEstado b{border-radius:14px;padding:4px;color:white;background:linear-gradient(#85db55,#209448);box-shadow:0 2px #12633b;text-shadow:0 1px 1px #17512c}
+#panel .amPaso.ya .amEstado b{color:#268054}
+#panel .amPista{margin:8px auto 2px;font-size:13px;color:#7a3d30;text-wrap:balance}
+#panel .amLugar{cursor:pointer;border:1px solid white;min-height:32px}
+#panel .amFicha{position:absolute;inset:0;background:#321632df;display:grid;align-content:center;justify-items:center;gap:7px;padding:6px 10px;color:#fff9e8;line-height:1.13;font-size:15px;text-wrap:balance}
+#panel .amFicha b{color:#ffde6b;font-size:18px}
+#panel .amFicha button{padding:6px 22px;background:var(--g-turq);color:white;border:2px solid white;border-radius:20px;cursor:pointer}
+#panel .amQuien:has(.amGracias)>.pic:first-child{visibility:hidden}
+#panel .amEsc{height:clamp(180px,31vh,290px)}
 #panel .amPaso.ya:not(:first-child)::before,#panel .amPaso.listo:not(:first-child)::before{background:var(--oro2)}
 #panel .amQue{display:flex;align-items:center;justify-content:center;width:64px;height:60px;border-radius:14px;background:var(--papelApagado)}
 #panel .amQue>span{display:flex;flex-direction:column;align-items:center;min-width:0}
@@ -91,6 +101,12 @@
 @media (max-height:700px){
   #panel .amEsc{height:clamp(168px,34vh,220px)}#panel .amGlobo{font-size:14px;padding:7px 9px}#panel .amNivel{margin:6px 0 5px}
   #panel .amReg{padding:3px 2px}#panel .amReg .pic{width:38px;height:38px;font-size:30px}#panel .amCamino{margin-top:5px;padding-top:6px}#panel .amQue{height:50px}#panel .amPaso .amFoto{width:52px;height:52px}
+}
+@media (max-height:620px){
+  #panel .amEsc{height:clamp(126px,27vh,158px)}
+  #panel .amCamino{height:clamp(76px,calc(68vh - 296px),108px)}
+  #panel .amPaso{flex-basis:56px}
+  #panel .amPista{margin:5px auto 0;font-size:12px}
 }
 @container lugar (max-height:740px){#panel .amTarj{border-width:8px;border-image-width:8px}#panel .amCara{width:50px;height:50px}#panel .amMom .amFoto{width:53px;height:53px}#panel .amMom small{font-size:13px}}
 @media (prefers-reduced-motion:reduce){#panel .amSol,#panel .amCosa,#panel .amCosa::before,#panel .amCosa i,#panel .amFarol,#panel .amPaso.listo .amQue,#panel .amTarj.hay::after{animation:none}}

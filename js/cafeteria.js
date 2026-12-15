@@ -1507,8 +1507,7 @@ const OBRA = (() => {
     if (z !== zbAntes) { zbAntes = z; globos.style.setProperty('--zb', z); burbuja.style.setProperty('--zb', z); }
   }
   // ---------- Pedidos sobre los clientes (v2.80) ----------
-  // Cada cliente de la fila que está en la cafetería lleva encima una burbuja con lo que pide (las comidas que ya tienes salen marcadas;
-  // con todo listo, la burbuja salta con ✓). Al tocarla se va al tablero con ese cliente señalado (senalarPedido en clientes.js)
+  // Se toca al cliente para ver su bandeja en Unir. En el salón solo se ven avisos de la cafetería.
   const globos = document.createElement('div');
   globos.id = 'pedidosCafe';
   $('cafe').insertBefore(globos, $('cafeVista').nextSibling);
@@ -1541,15 +1540,11 @@ const OBRA = (() => {
       const p = S.pedidos[k]; if (!p) continue;
       hay.add(String(k));
       let b = globos.querySelector(`[data-k="${k}"]`);
-      if (!b) { b = document.createElement('button'); b.className = 'pedidoCafe'; b.dataset.k = k; b.title = 'Ver su pedido'; globos.appendChild(b); }
-      const idx = asignar(p), listo = idx.every(i => i >= 0), firma = p.items.map((it, n) => it.c + it.l + (idx[n] >= 0)).join() + listo;
-      if (b.dataset.f !== firma) {
-        b.dataset.f = firma; b.classList.toggle('listo', listo);
-        b.innerHTML = `<span class="globo">${p.items.map((it, n) => `<span class="obj${idx[n] >= 0 ? ' ok' : ''}">${picDe({ t: 'obj', ...it })}</span>`).join('')}</span>`;
-        b._w = 0;
-      }
-      if (!b._w) { b._w = b.offsetWidth; b._h = b.offsetHeight; }
-      const [x, y] = aPantalla(u, v, h); puestas.push({ b, x, y, yc: aPantalla(u, v, cuello)[1] });
+      if (!b) { b = document.createElement('button'); b.className = 'toqueCliente'; b.dataset.k = k; globos.appendChild(b); }
+      b.setAttribute('aria-label', 'Ver el pedido de ' + CLIENTES[p.q].nombre);
+      const [x, y] = aPantalla(u, v, h), alto = Math.max(25, aPantalla(u, v, cuello)[1] - y);
+      b.style.left = x + 'px'; b.style.top = y + 'px';
+      b.style.width = Math.round(alto * 1.18) + 'px'; b.style.height = Math.round(alto * 1.65) + 'px';
     }
     for (const g of vivas) {   // v3.68: las del baño, los imprevistos y el letrero (js/vivo.js), acomodadas junto con las demás
       hay.add(g.k); let b = globos.querySelector(`[data-k="${g.k}"]`);
@@ -1567,7 +1562,7 @@ const OBRA = (() => {
     for (const b of [...globos.children]) if (!hay.has(b.dataset.k)) b.remove();
   }
   globos.addEventListener('click', e => {
-    const b = e.target.closest('.pedidoCafe'); if (b && b.classList.contains('vivoB')) return tocaVivo(b.dataset.k, b.getBoundingClientRect());
+    const b = e.target.closest('.toqueCliente,.pedidoCafe'); if (b && b.classList.contains('vivoB')) return tocaVivo(b.dataset.k, b.getBoundingClientRect());
     if (!b || !S.pedidos[+b.dataset.k]) return;
     SON.toc(); const k = +b.dataset.k;
     cambiarModo().then(() => senalarPedido(k));
@@ -2532,10 +2527,6 @@ function conTelon(nombre, arriba, hacer, vista) {
     .then(() => { tel.style.display = 'none'; cambiando = false; });
 }
 $('modoBtn').addEventListener('click', cambiarModo);
-$('centrarBtn').addEventListener('click', () => {
-  OBRA.centrar();
-  if (!VISITA) tocaVivo('letrero');
-});
 $('batidorBtn').addEventListener('click', cambiarModo);
 $('tareasBtn').addEventListener('click', () => { SON.toc(); abrirMisiones(); });
 $('construirBtn').addEventListener('click', () => { SON.toc(); OBRA.entrar(herrDeTarea(tareaActual())); });
@@ -2547,9 +2538,9 @@ $('panel').addEventListener('click', e => {
 });
 // v3.24: en iPhone a veces el click de la ✕ no llega (pasó en el pase): también cierra al soltar el dedo sobre ella, si el dedo
 // bajó ahí mismo. El click que llega después se descarta, para que no toque lo que estaba debajo de la ventana.
-// La ✕ de la sesión no: esa vuelve a Ajustes (js/perfil.js).
+// La ✕ de la sesión vuelve a Ajustes y la de la guía de cartas abre el álbum.
 let dedoEnX = false;
-$('panel').addEventListener('pointerdown', e => { dedoEnX = !!e.target.closest('.cerrar') && !e.target.closest('.sesionV'); });
+$('panel').addEventListener('pointerdown', e => { dedoEnX = !!e.target.closest('.cerrar') && !e.target.closest('.sesionV,.ctGuia'); });
 $('panel').addEventListener('pointerup', e => {
   if (!dedoEnX || !e.target.closest('.cerrar')) return;
   dedoEnX = false; $('panel').classList.remove('ver');

@@ -73,22 +73,23 @@ function visitarAmigo(id) {
   $('panel').innerHTML = `<div class="caja grandeV amigoV" style="--c:${HISTORIA.colores[papel(id)]}"><button class="cerrar" title="Cerrar">✕</button><h2>${nombreH(id)}</h2>
     <div class="amEsc${f ? '' : ' sinR'}"><div class="amMundo">${f ? pic('rincon_' + id, '') + cosasRincon(id) : pic('hi_casita', '')}</div><i class="amSol"></i>
       <div class="amQuien">${fotoAmigo(id, true)}</div><div class="amGlobo"><span>${diceA}</span></div>
-      <button class="amVolver" data-amvolver title="Todos">‹</button><small class="amLugar">${G.lugar}</small></div>
-    <div class="amNivel"></div><div class="amRegalos"></div><div class="amCamino"></div></div>`;
+      <button class="amVolver" data-amvolver title="Todos">‹</button><button class="amLugar" data-ficha-amigo>${G.lugar} · ⓘ</button></div>
+    <div class="amNivel"></div><div class="amRegalos"></div><p class="amPista"></p><div class="amCamino" aria-label="Premios de amistad"></div></div>`;
   $('panel').classList.add('ver'); pintarVisita();
-  const c = $('panel').querySelector('.amCamino'), q = c.querySelector('.listo') || c.querySelector('.sig'); if (q) c.scrollLeft = q.offsetLeft - c.clientWidth / 2 + q.offsetWidth / 2;
+  const c = $('panel').querySelector('.amCamino'), q = c.querySelector('.listo') || c.querySelector('.sig'); if (q) c.scrollTop = q.offsetTop - 6;
   animaP($('panel').querySelector('.amQuien'), [{ translate: '-40% 6%', opacity: 0 }, { translate: '2% -1%', opacity: 1, offset: .7 }, { translate: '0 0' }], 520);
   animaP($('panel').querySelector('.amGlobo'), [{ scale: '0' }, { scale: '0', offset: .45 }, { scale: '1.06', offset: .8 }, { scale: '1' }], 760);
 }
 function pintarVisita() {
   const v = $('panel').querySelector('.amigoV'), id = visitado; if (!v) return;
   const G = AMISTAD.gente[id], A = amigoDe(id), V = avanceAmigo(id), lleno = !V.pide, listos = listosAmigo(id);
+  v.querySelector('.amPista').textContent = lleno ? '¡Ya son inseparables!' : A.fav ? `Favorito · ${AMISTAD.regalos[G.fav][0]} (+${AMISTAD.favorito} ♥)` : `Toca para regalar · +${AMISTAD.otro} ♥ o +${AMISTAD.favorito} ♥ si es su favorito`;
   parchar(v.querySelector('.amNivel'), [corazonA(V.n), `<div class="barraR"><i style="width:${V.por}%"></i><b>${lleno ? '¡Amistad completa!' : `${V.hay}/${V.pide}`}</b></div>`]);
   parchar(v.querySelector('.amRegalos'), DETALLES.map(d => { const n = amigosS().r[d] || 0, fav = A.fav && d === G.fav;
     return `<button class="amReg${n && !lleno ? '' : ' no'}${fav ? ' fav' : ''}" data-amreg="${d}" title="${AMISTAD.regalos[d][0]}">${picDetalle(d)}<b>${n}</b>${fav ? pic('amigo_favorito', '❤️') : ''}</button>`; }));
   parchar(v.querySelector('.amCamino'), AMISTAD.niveles.slice(1).map((_, k) => { const nv = k + 2, m = AMISTAD.momentos[nv], ya = A.cob.includes(nv), listo = listos.includes(nv);
     const que = m === undefined ? picsPremio(AMISTAD.premios[nv]).map(([h, n]) => `<span>${h}${n ? `<small>${n}</small>` : ''}</span>`).join('') : marcoFoto(pic(G.momentos[m].dib, ''), ya);
-    return `<button class="amPaso${ya ? ' ya' : ''}${listo ? ' listo' : ''}${nv === V.n + 1 ? ' sig' : ''}${m === undefined ? '' : ' momento'}" data-ampaso="${nv}"><span class="amQue">${que}</span><span class="amPunto">${pic('amigo_punto', '')}<b>${nv}</b></span></button>`; }));
+    return `<button class="amPaso${ya ? ' ya' : ''}${listo ? ' listo' : ''}${nv === V.n + 1 ? ' sig' : ''}${m === undefined ? '' : ' momento'}" data-ampaso="${nv}"><span class="amPunto">${pic('amigo_corazon', '❤️')}<b>${nv}</b></span><span class="amQue">${que}</span><span class="amEstado">${m !== undefined ? G.momentos[m].nombre : 'Nivel ' + nv}<b>${ya ? m === undefined ? '✓ Recogido' : 'Ver de nuevo' : listo ? m === undefined ? 'Recibir' : 'Ver historia' : faltaNani(id,nv) ? 'Con Nani' : `Faltan ${AMISTAD.niveles[nv-1]-A.pts} ♥`}</b></span></button>`; }));
 }
 function diceAmigo(t) {
   const g = $('panel').querySelector('.amGlobo'); if (!g) return; diceA = t; g.firstElementChild.textContent = t;
@@ -99,7 +100,7 @@ function regalarAmigo(d, el) {
   const id = visitado, G = AMISTAD.gente[id], A = amigoDe(id), M = amigosS();
   if (nivelAmigo(id) >= AMISTAD.niveles.length) return diceAmigo('Ya no me debes nada. Quédate un ratito.');
   if (!(M.r[d] > 0)) { SON.error(); return diceAmigo('Los regalos salen de las misiones y los eventos.'); }
-  const fav = d === G.fav, r0 = el.querySelector('.pic').getBoundingClientRect(), q = $('panel').querySelector('.amQuien'), rq = q.getBoundingClientRect();
+  const antes = avanceAmigo(id), fav = d === G.fav, r0 = el.querySelector('.pic').getBoundingClientRect(), q = $('panel').querySelector('.amQuien'), rq = q.getBoundingClientRect();
   M.r[d]--; if (fav) A.fav = 1; const sube = sumaAmistad(id, fav ? AMISTAD.favorito : AMISTAD.otro); guardar(); SON.toc();
   const r1 = { left: rq.left + rq.width * .3, top: rq.top + rq.height * .62, width: rq.width * .4, height: rq.width * .4 };
   poner2(el, M.r[d]);
@@ -108,8 +109,20 @@ function regalarAmigo(d, el) {
     const [x, y] = centro(rq); chispasP(x, y, fav ? 14 : 6, 'corazon', '❤', fav ? 110 : 70); SON.mimo(fav ? 5 : 1);
     animaP(q, fav ? [{ translate: '0 0' }, { translate: '0 -9%', rotate: '-2deg', offset: .25 }, { translate: '0 0', scale: '1.04 .97', offset: .5 }, { translate: '0 -5%', rotate: '2deg', offset: .72 }, { translate: '0 0' }] : [{ scale: '1' }, { scale: '1.04 .97', offset: .4 }, { scale: '1' }], fav ? 760 : 360);
     diceAmigo(fav ? G.gracias : '¡Gracias! Qué detalle.'); pintarVisita();
+    const sonrisa = id + '_agradece';
+    if (DIBUJOS[sonrisa] && !pocoMovimiento.matches) {
+      q.querySelector('.amGracias')?.remove();
+      q.insertAdjacentHTML('beforeend',pic(sonrisa,'','amGracias'));
+      const cara = q.lastElementChild;
+      setTimeout(() => cara.remove(), 1450);
+    }
+    const puntos = fav ? AMISTAD.favorito : AMISTAD.otro, cor = $('panel').querySelector('.amNivel .amCor');
+    vuela(corazonA('+'+puntos), r1, cor.getBoundingClientRect(), { dur:640, arco:36, tam:44, grande:1.25, chico:.82 });
+    const nuevo = avanceAmigo(id);
+    animaP($('panel').querySelector('.amNivel .barraR i'), [{width:antes.por+'%'}, ...(sube ? [{width:'100%',offset:.52},{width:'0%',offset:.53}] : []), {width:nuevo.por+'%'}],760);
     if (sube) { SON.nivel(); const c = $('panel').querySelector('.amNivel .amCor'); animaP(c, [{ scale: '1' }, { scale: '1.7', offset: .4 }, { scale: '1' }], 620); chispas(-1, c.getBoundingClientRect());
-      const p = $('panel').querySelector(`[data-ampaso="${sube}"]`); p.parentNode.scrollTo({ left: p.offsetLeft - p.parentNode.clientWidth / 2 + p.offsetWidth / 2, behavior: 'smooth' }); }
+      const camino = $('panel').querySelector('.amCamino'), p = camino.querySelector('.listo') || camino.querySelector('.sig');
+      if (p) camino.scrollTo({ top: p.offsetTop - 6, behavior: pocoMovimiento.matches ? 'instant' : 'smooth' }); }
   });
 }
 const poner2 = (el, n) => { const b = el.querySelector('b'); if (b) b.textContent = n; };
@@ -136,7 +149,7 @@ function cierraMomento(nv) {
     for (const t in RECURSO) enCamino[t] -= AMISTAD.momento[t] || 0; premioVuela(AMISTAD.momento, $('panel').querySelector(`[data-ampaso="${nv}"]`).getBoundingClientRect()); });
 }
 
-// ---------- Su botón, debajo del concurso (solo en la cafetería) ----------
+// ---------- Su botón, al lado de las tareas (solo en la cafetería) ----------
 function pintarAmigosBtn() {
   const b = $('amigosBtn'), ok = hayAmigos(); b.hidden = !ok; if (!ok) return;
   if (!b.dataset.listo) { b.dataset.listo = 1; b.querySelector('.ico').innerHTML = pic('amigos_boton', '💛'); }
@@ -144,6 +157,14 @@ function pintarAmigosBtn() {
 }
 $('amigosBtn').addEventListener('click', () => { SON.toc(); abrirAmigos(); });
 $('panel').addEventListener('click', e => {
+  if (e.target.closest('[data-ficha-amigo]')) {
+    const id = visitado, a = amigoDe(id), g = AMISTAD.gente[id], v = avanceAmigo(id);
+    const favorito = a.fav ? 'Le encanta ' + AMISTAD.regalos[g.fav][0].toLowerCase() + '.' : g.pista;
+    const el = $('panel').querySelector('.amEsc');
+    el.insertAdjacentHTML('beforeend', `<div class="amFicha"><b>${nombreH(id)} · Nivel ${v.n}</b><span>${favorito}</span><span>${!v.pide ? 'Amistad completa' : a.dia === claveDia() ? 'Hoy ya sumaron amistad en la cafetería.' : 'Al servirle hoy sumas +' + AMISTAD.sirve + ' ♥.'}</span><button>Volver</button></div>`);
+    el.querySelector('.amFicha button').onclick = () => el.querySelector('.amFicha').remove();
+    return;
+  }
   const t = e.target.closest('[data-amigo],[data-amvolver],[data-amreg],[data-ampaso],[data-amcosa],[data-ammom],[data-ammomento]'); if (!t) return;
   if (t.dataset.amigo) { SON.toc(); visitarAmigo(t.dataset.amigo); }
   else if ('amcosa' in t.dataset) { SON.boing(); animaP(t.firstElementChild, [{ rotate: '0deg' }, { rotate: '-9deg', offset: .25 }, { rotate: '7deg', offset: .5 }, { rotate: '-3deg', offset: .75 }, { rotate: '0deg' }], 700); }

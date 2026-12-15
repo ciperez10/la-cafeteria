@@ -69,7 +69,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente{container-type:inline-size;--obj:60px}
 .cliente .obj{--tam:min(var(--obj), calc((100cqw - 24px) / 3));position:relative;flex:0 0 auto;width:var(--tam);height:var(--tam);margin-bottom:-5px;font-size:calc(var(--tam) * .75);cursor:pointer}
 .cliente .obj .pic{filter:drop-shadow(2px 4px 2px #00000073);transform:scale(1.14);transform-origin:50% 90%}
-.cliente .obj.ok::after,.celda.ok::after,#pedidosCafe .obj.ok::after,.evCom.ok::after{content:"";position:absolute;aspect-ratio:100/74;background:var(--ui-marca_lista) center/contain no-repeat;filter:drop-shadow(0 1px 1px #48361c73);pointer-events:none}
+.cliente .obj.ok::after,.celda.ok::after,.evCom.ok::after{content:"";position:absolute;aspect-ratio:100/74;background:var(--ui-marca_lista) center/contain no-repeat;filter:drop-shadow(0 1px 1px #48361c73);pointer-events:none}
 .cliente .obj.ok::after{width:clamp(19px,55%,24px);bottom:-4px;right:-3px}
 .cliente .servir{position:absolute;left:50%;translate:-50% 0;bottom:50px;z-index:3;transform-origin:50% 50%;background:var(--g-coral);color:#fff;border:2px solid #fff;border-radius:14px;padding:5px 14px;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 3px 0 #c9432f;white-space:nowrap}
 /* Puesto vacío mientras llega el siguiente: una silueta suave que respira y un letrero en la bandeja */
@@ -170,3 +170,16 @@ html.tableta #clientes .cliente.postal.llega .dice{bottom:84px}
 #clientes:has(.fichaB){padding-bottom:21px;margin-bottom:-21px}
 #clientes .cliente .bandeja:has(.fichaB) .gotaB,#clientes .cliente .fichaB{bottom:-29px}
 #clientes .cliente .fichaB{left:17px}
+
+#panel .cumplido .finPremios{display:flex;gap:9px;justify-content:center;margin:14px 0 19px}
+.finPremios>span{min-width:23%;border-radius:16px;padding:6px;background:linear-gradient(#fff,#ffefbd);border:2px solid #fff;box-shadow:0 3px #da9852,0 4px 6px #5f3d2938}
+#panel .finPremios .pic{width:52px;height:48px;margin:auto}
+.finPremios b{display:block;font-size:17px;color:#754036}
+@media(prefers-reduced-motion:no-preference){
+  .cumplido .fotoPedido>.pic:first-child{animation:finFoto .8s ease-out}
+  .finPremios>span{animation:finRegalo .45s .18s backwards}
+  .finPremios>span:nth-child(2){animation-delay:.28s}
+  .finPremios>span:nth-child(3){animation-delay:.38s}
+}
+@keyframes finRegalo{from{scale:.45;translate:0 -18px;opacity:0}70%{scale:1.1}}
+@keyframes finFoto{from{scale:1.14}}

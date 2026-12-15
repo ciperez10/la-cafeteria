@@ -1,26 +1,25 @@
 /* La Cafetería · el tablero: casillas, generadores, especiales, chispas, barra de información, vender, avisos, deshacer, casillas por descubrir y telaraña. */
 /* Tablero: bandeja de madera */
 #zona{position:relative;flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:0;padding:16px 6px 6px;overflow:hidden}
-/* La mesa detrás del tablero (v3.62, el dueño: «de donde se ponen los alimentos para abajo es parte de la mesa» y «más simple, ahí el objetivo son
-   las fichas y el tablero, pero que esté ambientado»): solo tablones tranquilos y en sombra, para que el tablero resalte. La vida la pone la luz:
-   dos manchas de sol que respiran y la sombra de una palma que se mece. Nada de adornos aquí. Piezas: taller/linea_grafica/armar_mesa.py */
+/* Arena y orilla de la bahía detrás del tablero. */
 #mesa{position:absolute;left:0;right:0;bottom:0;z-index:-1;overflow:hidden;pointer-events:none}
 #mesa i{position:absolute;inset:0}
-#mesa .meFrente{background:linear-gradient(#2a1003a8,#2a100300 38px),linear-gradient(#2a100300 70%,#2a100340),var(--ui-mesa_tablas) 50% 0/264px 100% repeat-x}
-#mesa .meSol{background:radial-gradient(46% 34% at 4% 20%,#ffd98a80,#ffd98a00),radial-gradient(40% 30% at 98% 64%,#ffd98a66,#ffd98a00);animation:meSol 8s ease-in-out infinite}
-#mesa .meSombra{inset:-4px auto auto -16px;width:330px;aspect-ratio:426/382;background:var(--ui-mesa_sombra) 0 0/100% 100%;transform-origin:0 0;animation:meMece 7s ease-in-out infinite}
+#mesa .meFrente{inset:-10px;filter:blur(5px);background:
+  radial-gradient(ellipse 85% 29% at 100% 108%,#40cec5 0%,#8ce1d4 55%,#fff5c7 60%,transparent 65%),
+  linear-gradient(170deg,#b15b23d6,#e7ac37e6 38%,#edb13cea 65%,#ffcf8ed1 94%),var(--ui-fondo_marina) center bottom/cover}
+#mesa .meSol{background:linear-gradient(#79360e85,transparent 16px),radial-gradient(52% 34% at 3% 40%,#ffdc65bd,transparent),radial-gradient(35% 24% at 94% 63%,#fff0c0ae,transparent);animation:meSol 8s ease-in-out infinite}
+#mesa .meSombra{inset:-4px auto auto -16px;width:330px;aspect-ratio:426/382;background:var(--ui-mesa_sombra) 0 0/100% 100%;opacity:.42;filter:blur(5px);transform-origin:0 0;animation:meMece 7s ease-in-out infinite}
 #mesa .meSombra.otra{inset:38% -16px auto auto;scale:-1 1;animation-duration:8.6s;animation-delay:-3s}
 #app.cafe #mesa i{animation-play-state:paused}
 @keyframes meSol{50%{opacity:.5}}
 @keyframes meMece{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.4deg) translate(3px,2px)}}
 @media (prefers-reduced-motion:reduce){#mesa i{animation:none!important}}
-/* Tablero de una sola pieza: casillas pegadas con líneas finitas (el color de fondo se ve por el hueco de 1 px) y un marco blanco delgado.
+/* Tablero de una sola pieza: casillas pegadas con líneas finitas (el color de fondo se ve por el hueco de 1 px) y una sombra corta.
    Si cambias gap o padding, cambia también medir() en js/nivel.js. */
-#tablero{display:grid;grid-template-columns:repeat(var(--cols,7),var(--cell));gap:1px;padding:3px;background:#62bfe2;border-radius:14px;box-shadow:0 0 0 3px #ffffffd9,0 4px 0 3px #8a4a1a99,0 10px 18px #3a160480}
+#tablero{display:grid;grid-template-columns:repeat(var(--cols,7),var(--cell));gap:1px;padding:3px;background:#76a1d8;border-radius:3px;box-shadow:inset 0 0 0 1px #44639586,0 3px 0 #71544280,0 4px 7px #78330388}
 /* Casillas de playa: agua libre; las tapadas son arena; las envueltas, poca arena con telaraña */
-.celda{position:relative;width:var(--cell);height:var(--cell);background:#9ee0f6;box-shadow:inset 0 1px 0 #ffffff40;font-size:calc(var(--cell)*.64);cursor:pointer}
-.celda:nth-child(2n){background:#8bd6f1}
-.celda:first-child{border-top-left-radius:11px}.celda:nth-child(7){border-top-right-radius:11px}.celda:nth-last-child(7){border-bottom-left-radius:11px}.celda:last-child{border-bottom-right-radius:11px}
+.celda{position:relative;width:var(--cell);height:var(--cell);background:#8fbaf0;box-shadow:inset 0 1px 0 #d8ebff29;font-size:calc(var(--cell)*.64);cursor:pointer}
+.celda:nth-child(2n){background:#8bb6ed}
 /* Sombra como la referencia: oscura y suave, cae abajo a la derecha (proporcional a la casilla) */
 .celda .pic{filter:drop-shadow(0 1px 1px #1521165c) drop-shadow(1px 3px 2px #12383354);transition:transform .12s}  /* sombra con la forma del objeto, pegada a él: se ve apoyado */
 .celda.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--turq),0 0 14px 6px #1fb5a688;z-index:2}
@@ -98,7 +97,7 @@
 .celda.caja::before{opacity:.86;content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ui-casilla_arena) center/120% 120%}  /* se recorta el borde del dibujo: la arena se ve de una pieza */
 .celda.caja.v2::before{transform:scaleX(-1)}
 .celda.caja.a1::before{background-image:var(--ui-casilla_arena_2)}.celda.caja.a2::before{background-image:var(--ui-casilla_arena_3)}.celda.caja.a3::before{background-image:var(--ui-casilla_arena_4)}
-.celda.envuelto,.celda.envuelto:nth-child(2n){background:var(--ui-casilla_poca_arena) 50% 70%/120% 120% no-repeat,#9ee0f6}
+.celda.envuelto,.celda.envuelto:nth-child(2n){background:var(--ui-casilla_poca_arena) 50% 70%/120% 120% no-repeat,#8fbaf0}
 /* Envuelto: objeto un poco apagado y telaraña bien marcada (hilos blancos con borde azul oscuro) para que se note encima del agua */
 .celda.envuelto .pic{opacity:.8;filter:saturate(.6) drop-shadow(calc(var(--cell) * .045) calc(var(--cell) * .045) calc(var(--cell) * .035) #06203350)}
 .celda .film{opacity:.68;position:absolute;inset:0;background:var(--ui-casilla_telarana) center/100% 100%;filter:drop-shadow(0 0 .7px #24526b) drop-shadow(0 0 .7px #24526bcc) drop-shadow(0 0 2px #ffffffaa);pointer-events:none;z-index:1}

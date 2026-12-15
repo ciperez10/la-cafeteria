@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.14 · 15 dic 2026';
+const VERSION = '4.15 · 15 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -674,7 +674,7 @@ const TEMAS = [
 // diamantes, id de un especial, sobre de cartas)
 const PAQUETES = {
   desde: 4, cada: 8,
-  bienvenida: { nombre: 'Paquete de bienvenida', nivel: 4, dura: 48, diamantes: 12, trae: { energia: 60, monedas: 300, id: 'cofre_dorado', sobre: 2 } },
+  bienvenida: { nombre: 'Tesoro de la bahía', nivel: 4, dura: 48, diamantes: 12, trae: { energia: 60, monedas: 300, id: 'cofre_dorado', sobre: 2 } },
   lista: [
     { nombre: 'Paquete de energía', diamantes: 12, trae: { energia: 100, id: 'tijeras' } },
     { nombre: 'Bolsa de monedas', diamantes: 8, trae: { monedas: 600, energia: 20 } },
@@ -1110,8 +1110,11 @@ const CONSEJO_VUELVE = 5 * 60e3;
 const CONSEJOS = [
   { id: 'camino', txt: 'Falta cómo llegar. Toca las <b>piedras</b> y haz el caminito hasta la puerta.', senala: 'camino' },
   { id: 'volver', txt: 'Falta la <b>cafetera</b>. ¡Vamos a ganar monedas! Toca el batidor.', senala: 'batidor' },
+  { id: 'tienda', txt: '¡Tu primer cofre es <b>gratis</b>! Toca el carrito para ir a la <b>tienda</b>.', senala: 'tienda', espera: 'tienda' },
+  { id: 'cartas', txt: 'Tienes sobres por abrir. Toca el <b>álbum</b> para descubrir tus cartas.', senala: 'cartas', espera: 'cartas' },
   { id: 'receta', txt: '¿No sabes cómo se hace? Toca la <b>comida</b> que pide y te lo enseño.', senala: 'receta', espera: 'receta' },
   { id: 'regalos', txt: 'Tus premios esperan en esta <b>caja</b>. Tócala y caen en el tablero.', senala: 'regalos', espera: 'regalo' },
+  { id: 'pompa', txt: '¡Una <b>burbuja</b>! Tócala para ver el precio en diamantes. También puedes dejarla ir.', senala: 'pompa', ok: 'Entendido' },
   { id: 'envuelto', txt: 'Lo que tiene <b>telaraña</b> se suelta poniéndole uno igual encima.', senala: 'envuelto' },
   { id: 'reto', txt: 'Este pedido cuesta más, pero paga <b>diamantes</b>.', senala: 'reto', ok: '¡A por él!' },
   { id: 'lleno', txt: '¿Sin espacio? Guarda algo en el <b>armario</b> o véndelo.', senala: 'inventario', ok: '¡Entendido!' },

@@ -230,3 +230,6 @@
 #aviso .avCosas .nvProximo{position:relative;width:76px;height:77px;--k:0}
 #aviso .avCosas .nvProximo>.pic{position:absolute;top:-4px;left:6px}
 #aviso .avCosas .nvProximo>small{position:absolute;bottom:0}
+
+#panel .tiendaC .primerCofre .compra{position:relative;outline:3px solid #fff6b2;box-shadow:0 0 14px 6px #ffcd28;z-index:2}
+#panel .tiendaC .primerCofre .compra::after{content:'➜';position:absolute;right:0;bottom:100%;color:white;font-size:29px;rotate:115deg;translate:6px 3px;-webkit-text-stroke:2px #097ec0;filter:drop-shadow(0 2px 2px #114365);pointer-events:none}

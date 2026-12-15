@@ -135,3 +135,6 @@
 #sobreCapa .cuenta4 .sSitio.p3{left:calc(50% + 12px);top:calc(var(--sw)*1.62 + 15px)}
 #sobreCapa .sCromos{z-index:2}
 @media(max-height:700px){#sobreCapa .sCromos{--sw:min(100px,calc((100dvh - 256px)/3.3))}}
+
+#panel .ctAyuda{position:absolute;left:8%;top:calc(var(--y-pag) - 31px);z-index:4;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#57deff,#2160c0);color:white;font-size:22px;box-shadow:0 3px #16488b;cursor:pointer}
+.pbVisitas{display:grid;gap:3px;margin-top:3%;text-align:left;font-size:4.2cqw;color:#5e3877}

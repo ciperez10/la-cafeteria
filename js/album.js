@@ -92,6 +92,22 @@ function cambiarSobre(el) {
 let temaAlbum = null;
 const premioCarta = p => `<span class="ctPremio">${picsPremio(p).map(([h, q]) => `<span>${h}<b>${q}</b></span>`).join('')}</span>`;
 const barraCartas = (n, de) => `<div class="barraR"><i style="width:${n / de * 100}%"></i><b>${n}/${de}</b></div>`;
+// Se puede volver a consultar desde el álbum sin gastar un sobre.
+function guiaAlbum(paso = 0) {
+  const t = temporadaDe(), { T } = t;
+  if (!t.hay) return abrirAlbum(null);
+  const visitas = Object.keys(VISITAS_CARTAS).map(id => `<span>${CLIENTES.find(c=>c.id === id).nombre} · ${detalleVisita(id)}</span>`).join('');
+  const pasos = [
+    [T.nombre, 'carta_abierto', `Cada sobre normal trae <b>${ALBUM.porSobre} cartas</b>. Reúne las seis de cada tema para ganar su premio. Con las 36 desbloqueas el premio mayor.`],
+    ['Sobres especiales', 'carta_sobre', `Sirve estos pedidos para conseguir sobres con una carta garantizada de la rareza indicada.<div class="pbVisitas">${visitas}</div>`],
+    ['¿Y si se repite?', 'carta_cofre', `Cada repetida te da <b>${ALBUM.repetida} monedas por estrella</b>. Una de tres estrellas te da ${3*ALBUM.repetida} monedas.`]
+  ];
+  const [titulo, dibujo, texto] = pasos[paso], fin = paso === pasos.length - 1;
+  cartelBahia({ titulo, sello: `Álbum · ${paso + 1} de ${pasos.length}`, fondo: T.id === 'nav' ? 'fest_taller_n' : 'fest_isla',
+    quien:'majo', objeto:pic(dibujo, '🃏'), texto, accion:fin ? 'Ver mi álbum' : 'Siguiente' }, () => fin ? abrirAlbum(null) : guiaAlbum(paso+1));
+  $('panel').querySelector('.estrenoB').classList.add('ctGuia');
+  $('panel').querySelector('.cerrar').onclick = e => { e.stopPropagation(); abrirAlbum(null); };
+}
 function abrirAlbum(k = temaAlbum) {
   revisarCartas();
   const t = temporadaDe(), T = t.T, A = S.album; temaAlbum = t.hay ? k : null;
@@ -117,7 +133,7 @@ function abrirAlbum(k = temaAlbum) {
       <button class="ajuste ctTodo" data-ag="">Ver la colección</button>`;
   }
   // v3.89 (dibujos del dueño, css/album.css): el álbum abierto en la arena; al cambiar de tema se pasa la página
-  const antes = $('panel').querySelector('.albumV .ctPag')?.dataset.k, v = abrirLugar('cartas', `albumV${temaAlbum == null ? '' : ' ctDeTema'}`, ['cartel_album', T.nombre], `${t.hay ? reloj : ''}<div class="ctPag" data-k="${temaAlbum}">${dentro}</div>`), pag = v.querySelector('.ctPag');
+  const antes = $('panel').querySelector('.albumV .ctPag')?.dataset.k, v = abrirLugar('cartas', `albumV${temaAlbum == null ? '' : ' ctDeTema'}`, ['cartel_album', T.nombre], `${t.hay ? reloj + '<button class="ctAyuda" aria-label="Cómo conseguir cartas">?</button>' : ''}<div class="ctPag" data-k="${temaAlbum}">${dentro}</div>`), pag = v.querySelector('.ctPag');
   if (antes !== undefined && antes !== pag.dataset.k) animaP(pag, [{ transform: 'perspective(900px) rotateY(-70deg)', opacity: 0 }, { transform: 'perspective(900px) rotateY(0deg)', opacity: 1 }], 380, { easing: 'ease-out' });
 }
 function cobrarAlbum(k, el) {
@@ -203,6 +219,7 @@ function pintarAlbum() {
 }
 
 $('panel').addEventListener('click', e => {
+  if (e.target.closest('.ctAyuda')) return guiaAlbum();
   if (e.target.closest('.ctVer')) return ampliarCarta(e.target.closest('.carta'));
   const t = e.target.closest('[data-ag],[data-asob],[data-acob],[data-acam]'); if (!t) return;
   if (t.dataset.ag != null) { SON.toc(); abrirAlbum(t.dataset.ag === '' ? null : +t.dataset.ag); }

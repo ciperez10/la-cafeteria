@@ -117,7 +117,7 @@ $('albumBtn').querySelector('.libroA').innerHTML = icono('bahia_cartas');
 $('bDeshacer').innerHTML = icono('deshacer'); $('bListo').innerHTML = icono('poner');
 dibujar(); medir(); pintarPerroBtn();
 $('tareasBtn').innerHTML = pic('icono_bahia_tareas', '📋');   // v3.60: solo el dibujo
-$('modoBtn').innerHTML = $('centrarBtn').innerHTML = pic('icono_cafeteria', '🏠');
+$('modoBtn').innerHTML = pic('icono_cafeteria', '🏠');
 $('batidorBtn').innerHTML = pic('icono_bahia_unir', '🥄');
 document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue al dedo en coordenadas de pantalla
 document.documentElement.style.setProperty('--cols', COLS);
@@ -138,7 +138,7 @@ setInterval(() => {
   if (S.xp >= xpNecesaria() && nadaAbierto()) sumarXP(0);   // v3.78: los niveles altos piden menos: quien ya tenía de sobra sube aquí
   if (!$('carga')) revisarCartas();   // empezó o se acabó una colección de cartas (js/album.js)
   pagarConcurso();   // los regalos del concurso de la semana pasada (js/retos.js)
-  if (!faltaPrincipio()) { ofrecerEvento(); presentaEncargo(); ofrecerPaquete(); }   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
+  if (!faltaPrincipio()) { mostrarFinalPedido(); ofrecerEvento(); presentaEncargo(); ofrecerPaquete(); }   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
   vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
   vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)
   pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV')) refrescarPerro(); soltarNani();   // el perrito (js/mascota.js)
