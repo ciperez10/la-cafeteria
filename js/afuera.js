@@ -203,12 +203,14 @@ function tocaAfuera(que, rect) {   // true = era de aquí
   if (que === 'camino') { ponerPiedras(rect); return true; }
   if (que === 'hora') {
     if (!horaYa || horaYa.solo) { SON.toc(); return true; }
+    if (invitaEnMapa(quienHora())) return true;
     hechoHora = Date.now() + DICE_H; diceHora = horaYa.dice[azar(0, horaYa.dice.length - 1)];
     if (horaYa.id === 'guitarra') [196, 247, 294, 392, 494, 587].forEach((f, k) => nota(f, { d: .9, tipo: 'triangle', vol: .07, ret: k * .07 })); else SON.brota(2);
     OBRA.pedir(); return true;
   }
   if (que.startsWith('paso:')) {
     const p = paseo.find(x => 'paso:' + x.id === que); if (!p || !p.x) return true;
+    if (invitaEnMapa(p.id)) return true;
     SON.toc(); if (p.para < 0) { p.para = p.x.s; p.dice = AFUERA.gente.saludos[azar(0, AFUERA.gente.saludos.length - 1)].replace('{majo}', nombreH('majo')); }   // se detiene y saluda
     return true;
   }

@@ -8,44 +8,57 @@
 #app.cafe #estrellaNivel{left:-7px;bottom:-7px}
 #app.cafe #barra .pill{justify-content:center}
 #app.cafe #barra .pill:first-of-type{flex-grow:1.14}
-#app.cafe #filaNivel{padding:0 0 0 8px;margin-top:4px}
-#app.cafe #filaNivel .grupo{gap:9px}
-#app.cafe #turboBtn,#app:not(.cafe) .ftAcceso{display:none}
-#app.cafe #estrellasBtn{position:absolute;left:50%;translate:-50% 0;width:clamp(88px,29%,125px);margin:0}
-#app.cafe #filaNivel #ajustesBtn{margin-right:2px}
-#app.cafe #eventos{--h:clamp(42px,8.1vh,70px);gap:clamp(10px,1.5vh,16px);align-items:center;right:3px;top:56px}
+#app.cafe #filaNivel{padding:0 2px;margin-top:5px;justify-content:flex-end}
+#app.cafe #filaNivel .grupo{gap:10px;align-items:center}
+#app.cafe #turboBtn,#app.cafe #estrellasBtn,#app.cafe #nivelBtn,#app.cafe #felizChip,#app:not(.cafe) :is(.ftAcceso,#concursoBtn){display:none}
+#app.cafe #filaNivel #ajustesBtn{width:35px;height:35px;margin:0}
+#app.cafe #concursoBtn{width:36px;height:36px}
+#app.cafe #concursoBtn small{bottom:-6px;font-size:11px;line-height:13px;border-width:1px;padding:0 4px}
+#app.cafe #eventos{--h:clamp(45px,8.1vh,70px);gap:clamp(12px,2vh,20px);align-items:center;right:4px;top:60px}
 #app.cafe #paqueteBtn{filter:drop-shadow(0 0 4px #fff293) drop-shadow(0 3px 2px #7f3a02a6)}
 #app.cafe #paqueteBtnR{right:-6px;top:-4px;rotate:6deg;box-shadow:0 2px 0 #98252a}
-#app.cafe #eventos #ftbono{order:-2}
-#retosFila{gap:clamp(13px,1.8vh,20px)}
-#retosFila #concursoBtn{order:1;width:var(--ftIcon);height:var(--ftIcon)}
-#app{--ftIcon:clamp(40px,7.4vh,58px)}
-.ftAcceso{width:var(--ftIcon);height:var(--ftIcon);background:none;border:0;box-shadow:none;flex:none}
+#app.cafe #eventos #ftbono{order:-4}
+#app.cafe #eventos #tarjPase{order:-3}
+#app.cafe #eventos #ftmetas{order:-1}
+/* Siete accesos y, si hay un juego de calendario, ocho. El tamaño se calcula sobre el espacio libre del mapa. */
+#app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 35px);bottom:max(87px,calc(75px + env(safe-area-inset-bottom)));container-type:size;gap:clamp(13px,1.85vh,21px);--ftIcon:clamp(36px,calc(14.28cqh - 16px),56px)}
+#app.cafe #retosFila:has(#tarjEvento:not([hidden])){--ftIcon:clamp(35px,calc(12.5cqh - 17px),54px)}
+#app.cafe #retosFila>button{pointer-events:auto;flex:none}
+#app.cafe #retosFila #perroBtn{position:relative;top:auto;left:auto;width:calc(var(--ftIcon)*.9);height:calc(var(--ftIcon)*1.04);margin-bottom:3px}
+#app.cafe #retosFila #perroBtn .nom{bottom:-8px}
+#app.cafe #retosFila #amigosBtn{width:calc(var(--ftIcon)*.92);height:calc(var(--ftIcon)*.92);margin:2px 0 0}
+#app.cafe #retosFila :is(#tarjMini,#tarjEvento){--h:var(--ftIcon);order:0;width:calc(var(--h)*.88);height:var(--h)}
+#app.cafe #retosFila #tarjMini.bloq{display:none}
+#app.cafe #retosFila .tiempo{bottom:-6px}
+.ftAcceso{width:var(--ftIcon,54px);height:var(--ftIcon,54px);background:none;border:0;box-shadow:none;flex:none}
 #eventos .ftAcceso{width:calc(var(--h)*.86);height:calc(var(--h)*.86);margin-bottom:3px}
 .ftAcceso .ico{inset:0;filter:drop-shadow(0 1px 1px #fff) drop-shadow(0 3px 2px #48231366)}
-#app.cafe .ftAcceso small,#app.cafe #eventos .tiempo,#app.cafe #albumBtn small{background:#fff6dd;color:#176252;border:1.5px solid #ab7a34;box-shadow:0 2px 1px #64330260,inset 0 1px #fff;border-radius:14px;font-size:clamp(10px,1.45vh,12px);line-height:var(--ren);padding:1px 5px;height:auto;bottom:-6px}
+#app.cafe .ftAcceso small,#app.cafe #retosFila .tiempo,#app.cafe #eventos .tiempo,#app.cafe #albumBtn small{background:#fff6dd;color:#176252;border:1.5px solid #ab7a34;box-shadow:0 2px 1px #64330260,inset 0 1px #fff;border-radius:14px;font-size:clamp(10px,1.45vh,12px);line-height:var(--ren);padding:1px 5px;height:auto;bottom:-6px}
 #app.cafe .ftAcceso small{min-width:86%}
 #app.cafe #eventos .tiempo{bottom:-3px}
+.ftAcceso[data-cant]::after{content:attr(data-cant);position:absolute;right:-4px;top:-2px;background:linear-gradient(#61d6fe,#086dc7);color:white;border:1.5px solid white;border-radius:12px;min-width:16px;font-size:12px;line-height:16px;padding:0 2px;box-shadow:0 2px 2px #43356270}
 .ftAcceso.alerta::after{content:'!';position:absolute;right:-3px;top:-4px;background:var(--coral);color:white;border:2px solid white;border-radius:50%;width:17px;font-size:14px;line-height:17px}
-#app.cafe:has(#ftisla:not([hidden])) #retosFila{top:calc(var(--bajoBarra,64px) + 55px)}
-#app.cafe:has(#ftisla:not([hidden])) #perroBtn{top:calc(var(--bajoBarra,64px) + 62px + 5 * (var(--ftIcon) + clamp(13px,1.8vh,20px)))}
 #cafe .abajoC{gap:clamp(8px,2.8vw,17px);justify-content:flex-start;align-items:center}
 #cafe .abajoC #tareasBtn,#cafe .abajoC #batidorBtn{height:100%}
-#cafe .abajoC #construirBtn{margin-left:auto}
-#cafe .abajoC #amigosBtn,#cafe .abajoC #albumBtn{margin:0;flex:none;width:clamp(41px,12vw,56px);height:auto;aspect-ratio:1}
-#cafe .abajoC #albumBtn{background:linear-gradient(#99e5ff,#0097ac);border-color:#fff7df;box-shadow:0 3px 0 #0b5268,0 4px 6px #0004;border-radius:28%}
-#cafe .abajoC #albumBtn .libroA{inset:4px 7px 6px;rotate:9deg}
+#cafe .abajoC #construirBtn{margin-left:auto;padding:0;gap:0;width:clamp(42px,13vw,56px);height:auto;aspect-ratio:1;justify-content:center;background-size:cover;background-position:center;border-radius:30%;box-shadow:0 3px 0 #903414,0 4px 5px #532b2280}
+#cafe .abajoC #construirBtn .pic{width:83%;height:83%}
+#cafe .abajoC #centrarBtn{flex:none;width:clamp(43px,13.5vw,61px);aspect-ratio:1;height:auto;background:none;padding:0;border:0;cursor:pointer;filter:drop-shadow(0 3px 2px #52271377)}
+#cafe .abajoC #centrarBtn:active{scale:.93}
+#cafe .abajoC #albumBtn{margin:0;flex:none;width:clamp(41px,12vw,56px);height:auto;aspect-ratio:1}
+#cafe .abajoC :is(#construirBtn,#albumBtn,#tareasBtn){background:none;border:0;box-shadow:none;filter:drop-shadow(0 2px 2px #5336206b)}
+#cafe .abajoC #construirBtn .pic,#cafe .abajoC #tareasBtn .pic{width:100%;height:100%}
+#cafe .abajoC #albumBtn .libroA{inset:0;background:none}
 @media(max-width:540px){
   #cafe .abajoC{gap:clamp(7px,2.4vw,12px)}
   #cafe .abajoC #tareasBtn{width:14vw;height:15vw;max-width:60px;max-height:64px}
   #cafe .abajoC #batidorBtn{width:15.5vw;max-width:66px}
-  #cafe .abajoC:has(#amigosBtn:not([hidden]),#invitaCafe:not([hidden])) #construirBtn{font-size:0;padding:0;gap:0;width:13vw;max-width:55px;height:13vw;max-height:55px;justify-content:center}
   #cafe .abajoC #invitaCafe:not([hidden]){width:12vw;max-width:50px}
 }
 @media(max-height:680px){
-  #app.cafe #perroBtn:not([hidden]){width:46px;height:55px;left:10px}
+  #app.cafe #retosFila{gap:12px;bottom:75px}
   #app.cafe #eventos{gap:11px}
-  #app.cafe #concursoBtn small{font-size:12px;padding:0 5px;line-height:14px}
+  #app.cafe #retosFila .cuenta{scale:.88;right:-7px}
+  #app.cafe #retosFila #perroBtn .nom{font-size:9px}
 }
 @media(max-width:359px){
   #app.cafe #barra{gap:4px;padding-left:2px}
@@ -141,4 +154,18 @@
 @media(prefers-reduced-motion:no-preference){
   .ftMuelle:enabled,.ftNodo.cerca,.ftLuz{animation:ftFlota 1.2s ease-in-out infinite alternate}
   @keyframes ftFlota{to{scale:1.08}}
+}
+
+#ftV.nevada header{background:linear-gradient(#5adeaf,#0ca67f 47%,#047567 51%,#048882);box-shadow:inset 0 2px #c7ffec,0 4px #9d3827,0 6px 6px #4c0f2c99}
+#ftV.nevada[data-v=isla] section{background-color:#132d71}
+#ftV.nevada[data-v=isla] .ftMapa{background:linear-gradient(#132d71,transparent 8%)}
+.nevada .ftLuz{left:78%;top:10%}
+.nevada .ftCeldas{background:#75b3da;border-color:#fff;box-shadow:0 3px #cbd9fa,0 0 0 10px #ce3347,0 9px 15px #341552aa}
+.nevada .ftCeldas button{background:#bee4fa}
+.nevada .ftCeldas button:nth-child(odd){background:#aed4f5}
+.nevada .ftAro{background:repeating-conic-gradient(#e84560 0deg 12deg,#fffaf3 12deg 24deg)}
+.nevada .ftMapa::after,.nevada .ftJuego::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 18% 24%,#fff 1.25px,transparent 2px) 0 0/123px 103px,radial-gradient(circle at 73% 69%,#fff9 1px,transparent 2px) 0 0/77px 91px,radial-gradient(circle at 39% 71%,#fffc 1px,transparent 1.75px) 0 0/109px 71px;opacity:.68}
+@media(prefers-reduced-motion:no-preference){
+ .nevada .ftMapa::after,.nevada .ftJuego::after{animation:nieveBahia 8s linear infinite}
+ @keyframes nieveBahia{to{background-position:0 206px,0 273px,0 142px}}
 }

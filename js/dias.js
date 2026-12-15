@@ -271,7 +271,7 @@ function mientrasVuelve() {
   if (sobresDisponibles() && S.nivel >= ALBUM.desde && temporadaDe().hay) l.push(['sobre', icono('libro'), `Abrir ${sobresDisponibles() === 1 ? 'tu sobre' : 'tus sobres'}`]);
   if (estadoTarea()) l.push(['tarea', pic('icono_tareas', '📋'), estadoTarea() === 'cobrar' ? 'Cobrar tu tarea' : 'Hacer una tarea']);
   if (S.mascota) l.push(['perro', pic('nani_sentada', '🐶'), `Cuidar a ${S.mascota.nombre}`]);
-  l.push(['cafe', pic('boton_taladro', '🛠️'), 'Ver tu cafetería']);
+  l.push(['cafe', pic('icono_cafeteria', '🏠'), 'Ver tu cafetería']);
   return l.slice(0, 3).map(x => `<button data-mientras="${x[0]}">${x[1]}<span>${x[2]}</span></button>`).join('');
 }
 // Sin energía: cuánto falta para que se llene y la energía de la tienda a la mano

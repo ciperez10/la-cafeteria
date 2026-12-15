@@ -99,10 +99,10 @@ function fichaBandeja(f, p) {
 }
 function sumarEvento(t, n, de) {
   const M = miEvento(); if (!M || acaboEvento(M)) return;
-  if (M.ev.molde === 'cava' && t === 'servir') { M.E.palas += n; const b = $('tarjEvento'), r = b.getBoundingClientRect(); if (de && r.width) vuela(pic('cava_pala', '⛏️'), de, r, { tam: 30, grande: 1.4, chico: .8, arco: 40, dur: 620, retraso: 820 }).then(() => animaP(b, [{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], 300)); return; }   // cada pedido trae palas
+  if (M.ev.molde === 'cava' && t === 'servir') { M.E.palas += n; const b = $('tarjEvento'), r = destinoTarjeta(b); if (de && r.width) vuela(pic('cava_pala', '⛏️'), de, r, { tam: 30, grande: 1.4, chico: .8, arco: 40, dur: 620, retraso: 820 }).then(() => animaP(b, [{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], 300)); return; }   // cada pedido trae palas
   if (M.ev.cuenta !== t) return;
   const P = pasosEvento(M.ev, M.E), pasados = () => P.filter(x => M.E.n >= x).length, antes = pasados(); M.E.n += n;
-  const b = $('tarjEvento'), sube = () => animaP(b, [{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], 300), r = b.getBoundingClientRect();
+  const b = $('tarjEvento'), sube = () => animaP(b, [{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], 300), r = destinoTarjeta(b);
   if (de && r.width) vuela(pic(M.ev.ficha, '🎈'), de, r, { tam: 30, grande: 1.4, chico: .8, arco: 40, dur: 620, retraso: 820 }).then(sube); else sube();
   if (pasados() > antes) setTimeout(() => letreroLogro('Tócalo en la tarjeta del evento', 0, '¡Premio listo!', pic(M.ev.ficha, '🎈')), 1500);
 }
@@ -178,7 +178,7 @@ $('panel').addEventListener('click', e => {
 });
 
 // ---------- Su tarjeta, y que se abra sola una vez ----------
-// En el tablero ocupa el sitio del Pase mientras dura (el Pase sigue en la cafetería); al completarlo, el Pase vuelve
+// En Unir solo se anuncian los eventos que avanzan sirviendo pedidos.
 function pintarEvento() {
   const M = miEvento(), b = $('tarjEvento'), ver = !!M && !acaboEvento(M), man = ver ? null : visperaEvento(), hay = ver || !!man, ev = ver ? M.ev : man;
   const ficha = fichaAlServir(M);
@@ -191,9 +191,15 @@ function pintarEvento() {
     }
   }
   if (b.hidden === hay) b.hidden = !hay;
+  b.classList.toggle('porPedido', !!ficha || ver && ev.molde === 'entrega');
+  b.classList.toggle('juegoPropio', !!ev && ev.molde !== 'carrera');
+  situarJuegos();
   $('app').classList.toggle('conEvento', ver); b.classList.toggle('manana', !!man);
   if (!hay) return; if (ver && ev.molde === 'arma' && ventanaAbierta('.armaV')) pintarArma(M);   // el reloj de su caja
-  if (b.dataset.ev !== ev.id) { b.dataset.ev = ev.id; b.title = ev.nombre; b.style.backgroundImage = `url('${new URL(archivoDe('tarjeta_ev_' + ev.id) || archivoDe('tarjeta_paquete'), location.href).href}')`; }
+  b.title = ev.nombre;
+  const meta = !ver || ev.molde === 'cava' ? 0 : ev.molde === 'carrera' ? metaEvento(ev, M.E) : moldeDe(ev).premios.length;
+  const cantidad = ver ? (meta ? M.E.n : M.E.palas) : 0;
+  tarjetaBahia(b, ev.id, meta ? cantidad + '/' + meta : '×' + cantidad, meta ? cantidad / meta : 0);
   const a = ver && avisaEvento(M); b.classList.toggle('alerta', a); poner('tarjEventoT', ver ? tiempoCorto(M.fin - Date.now()) : 'Mañana'); poner('tarjEventoN', a ? '!' : '');
 }
 $('tarjEvento').addEventListener('click', () => { SON.toc(); const man = $('tarjEvento').classList.contains('manana') && visperaEvento(); man ? abrirVispera(man) : abrirEvento(); });

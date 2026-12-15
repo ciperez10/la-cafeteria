@@ -112,12 +112,13 @@ $('icoEnergia').innerHTML = pic('icono_energia', '⚡');
 $('icoMoneda').innerHTML = pic('icono_moneda', '🪙');
 $('icoDiamante').innerHTML = pic('icono_diamante', '💎');
 $('felizChip').querySelector('.ico').innerHTML = icono('confeti');   // v3.14: íconos 3D en lo que está fijo en index.html
-$('construirBtn').innerHTML = icono('martillo') + 'Construir';
+$('construirBtn').innerHTML = icono('bahia_obra');
+$('albumBtn').querySelector('.libroA').innerHTML = icono('bahia_cartas');
 $('bDeshacer').innerHTML = icono('deshacer'); $('bListo').innerHTML = icono('poner');
 dibujar(); medir(); pintarPerroBtn();
-$('tareasBtn').innerHTML = pic('icono_tareas', '📋');   // v3.60: solo el dibujo
-$('modoBtn').innerHTML = pic('boton_taladro', '🛠️');
-$('batidorBtn').innerHTML = pic('boton_batidor', '🥄');
+$('tareasBtn').innerHTML = pic('icono_bahia_tareas', '📋');   // v3.60: solo el dibujo
+$('modoBtn').innerHTML = $('centrarBtn').innerHTML = pic('icono_cafeteria', '🏠');
+$('batidorBtn').innerHTML = pic('icono_bahia_unir', '🥄');
 document.body.appendChild($('fantasma'));  // fuera del juego agrandado: sigue al dedo en coordenadas de pantalla
 document.documentElement.style.setProperty('--cols', COLS);
 escalar(); addEventListener('resize', () => { escalar(); ajustarMini(); ajustarSemana(); ajustarRegalo(); ajustarFeria(); ajustarEscena(); ajustarEscena($('premio')); });   // ajustarMini: Tesoros y la cocina de la perrita caben sin desplazarse

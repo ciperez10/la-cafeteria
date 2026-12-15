@@ -98,7 +98,11 @@ html.tableta #clientes .cliente.postal .cara{bottom:37px}
 #clientes .cliente .premios{bottom:calc(42px + 6%);right:1px;gap:1px;pointer-events:none}
 #clientes .cliente.lista .premios{bottom:42px}
 html.tableta #clientes .cliente .premios{bottom:52px}
-#clientes .cliente .servir{left:32%;padding-inline:8px}
+#clientes .cliente .servir{left:32%;padding-inline:8px;background:linear-gradient(#cbff81,#72d038 42%,#4fbc2a 56%,#31a632);border:2px solid #ffffe8;box-shadow:inset 0 1px #fff7,0 3px 0 #25722d,0 4px 5px #40332755;text-shadow:0 2px #2d8027;-webkit-text-stroke:2px #267b2c;paint-order:stroke fill}
+#clientes .cliente.lista .bandeja{filter:drop-shadow(0 1px 3px #fff6a3) drop-shadow(0 0 6px #ffaf00)}
+#clientes .cliente .cara{top:13px}
+html:not(.tableta) #clientes .cliente.lista:not(.postal) .cara{bottom:39px}
+html:not(.tableta) #clientes .cliente:not(.postal) .servir{bottom:35px}
 #clientes .cliente.postal .servir{left:80%;bottom:41px;padding:2px 6px;font-size:14px}
 html.tableta #clientes .cliente .servir{bottom:47px;font-size:14px;padding:3px 9px}
 html.tableta #clientes .cliente.lista:not(.postal) .cara{bottom:47px}
@@ -139,8 +143,7 @@ html.tableta #clientes .cliente.postal.llega .dice{bottom:84px}
 .invitacion .doble img{object-position:0 50%}
 .invitacion>b{position:absolute;right:-4px;top:-5px;display:grid;place-items:center;background:linear-gradient(#ff8463,#ed263e);color:white;width:21px;height:21px;font-size:15px;line-height:1;border:2px solid white;border-radius:50%;box-shadow:0 2px 2px #88152c80}
 @media(prefers-reduced-motion:no-preference){.invitacion>b{animation:late .85s infinite alternate}}
-#abajo .invitacion{width:44px}
-@media(max-width:380px){#cafe .invitacion:not([hidden])~#construirBtn{font-size:16px;padding:0 7px;height:46px;gap:2px}#cafe .invitacion{width:44px}#abajo:has(.invitacion:not([hidden])){gap:3px;margin-inline:4px}#abajo .invitacion:not([hidden])~#info{padding-inline:10px;gap:3px}}
+@media(max-width:380px){#cafe .invitacion{width:44px}}
 #panel .caja.invitada{max-width:354px;padding:6px 6px 19px;border:5px solid #148878;border-radius:29px;background:linear-gradient(#fff9e2,#ffefcc);box-shadow:0 6px 0 #075951,inset 0 0 0 3px white,inset 0 0 0 5px #f7dbaa;filter:drop-shadow(0 12px 20px #002d3666);color:#503453}
 #panel .invitada .cerrar{right:-9px;top:-12px;width:40px;height:40px}
 .fotoPedido{position:relative;aspect-ratio:16/9;width:100%;border-radius:19px 19px 10px 10px;overflow:hidden;background:#56b9bc}
@@ -167,9 +170,3 @@ html.tableta #clientes .cliente.postal.llega .dice{bottom:84px}
 #clientes:has(.fichaB){padding-bottom:21px;margin-bottom:-21px}
 #clientes .cliente .bandeja:has(.fichaB) .gotaB,#clientes .cliente .fichaB{bottom:-29px}
 #clientes .cliente .fichaB{left:17px}
-@media(max-width:500px){
-  #abajo:has(.invitacion:not([hidden])){position:relative}
-  #abajo:has(.invitacion:not([hidden])) #inventario{align-self:flex-end;width:43px;height:42px}
-  #abajo .invitacion:not([hidden]){position:absolute;left:2px;top:-3px;width:38px}
-  #abajo .invitacion>b{width:17px;height:17px;font-size:12px}
-}

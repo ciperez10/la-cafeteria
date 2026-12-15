@@ -94,19 +94,23 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
       <div class="pill"><span class="ico" id="icoDiamante"></span><span id="diamantes">0</span></div>
       <button id="tienda" title="Tienda" aria-label="Tienda"></button>
     </div>
-    <!-- Perfil y estrellas en ambas vistas. Ajustes solo en la cafetería. -->
+    <!-- En la cafetería, muros, clasificación y ajustes. En Unir, estrellas, reseñas y turbo. -->
     <div id="filaNivel">
-      <div class="grupo"><button id="paredesBtn" title="Paredes recortadas"></button><span id="felizChip" class="redondo" title="Hora feliz: cada pedido te da energía"><span class="ico">🎉</span><b id="felizT"></b></span></div>
+      <div class="grupo"><span id="felizChip" class="redondo" title="Hora feliz: cada pedido te da energía"><span class="ico">🎉</span><b id="felizT"></b></span></div>
       <button id="estrellasBtn" title="Estrellas de la cafetería" hidden></button>
       <!-- Paredes y ajustes solo en la cafetería -->
       <div class="grupo"><button id="nivelBtn" class="redondo" title="Reseñas"><span class="ico" id="icoCarita"></span><b id="nivelXP"></b><i class="excl">!</i></button>
-        <button id="turboBtn" title="Turbo de los generadores"></button><button id="ajustesBtn" class="redondo" title="Ajustes" aria-label="Ajustes">
+        <button id="turboBtn" title="Turbo de los generadores"></button>
+        <button id="paredesBtn" title="Paredes recortadas"></button><button id="concursoBtn" class="retoB" title="Clasificación semanal" aria-label="Clasificación semanal" hidden><span class="ico"></span><small id="concursoBtnT"></small></button><button id="ajustesBtn" class="redondo" title="Ajustes" aria-label="Ajustes">
         <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dienteAj" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#acdeef"/></linearGradient></defs>
           <path fill="url(#dienteAj)" stroke="#185878" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M16 2h8l1 5 3 1 4-2 5 6-3 4 1 3 4 2-2 8-5-1-2 3v5l-7 2-2-4h-3l-3 4-7-3 1-5-2-2H2l-1-8 5-2 1-3-3-4 6-5 4 2 2-1z M26 20a6 6 0 1 0-12 0 6 6 0 1 0 12 0"/></svg>
       </button></div>
     </div>
     <div id="filaClientes">
-      <div id="eventos"><div id="colIzq"><button id="libretaBtn" title="Tareas: ya puedes hacer una"></button><button id="regalos" title="Regalos: toca para sacarlos al tablero"></button></div><button id="tarjSemana" class="tarjeta" title="Retos de la semana"><b class="tiempo" id="tarjSemanaT"></b><i class="cuenta" id="tarjSemanaN"></i></button>
+      <div id="eventos"><div id="colIzq"><button id="libretaBtn" title="Misiones" aria-label="Misiones"></button><button id="regalos" title="Regalos: toca para sacarlos al tablero"></button></div><button id="tarjSemana" class="tarjeta" title="Objetivos del restaurante" aria-label="Objetivos del restaurante"><b class="tiempo" id="tarjSemanaT"></b><i class="cuenta" id="tarjSemanaN"></i></button>
+        <button class="tarjeta recurso" id="uRio" data-ft="rio" title="Río de los faroles" hidden></button>
+        <button class="tarjeta recurso" id="uHorno" data-ft="horno" title="Horno de Majo" hidden></button>
+        <button class="tarjeta recurso" id="uIsla" data-ft="isla" title="Camino al faro" hidden></button>
         <button id="tarjMini" class="tarjeta" title="Tesoros de la marea"><b class="tiempo" id="tarjMiniT"></b><i class="cuenta" id="tarjMiniN"></i></button>
         <button id="tarjEvento" class="tarjeta" hidden><b class="tiempo" id="tarjEventoT"></b><i class="cuenta" id="tarjEventoN"></i></button>
         <button id="tarjPase" class="tarjeta" title="Pase de temporada"><b class="tiempo" id="tarjPaseT"></b><i class="cuenta" id="tarjPaseN"></i></button>
@@ -118,10 +122,10 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
   <!-- La mesa detrás del tablero (v3.62, css/tablero.css); medir() (js/nivel.js) le dice dónde empieza y cuánto hueco queda a los lados -->
   <div id="mesa"><i class="meFrente"></i><i class="meSol"></i><i class="meSombra"></i><i class="meSombra otra"></i></div>
   <div id="zona"><div id="tablero"></div></div>
-  <div id="abajo"><button id="inventario" title="Inventario"></button><button class="invitacion" id="invitaUnir" hidden></button><div id="info"></div><button id="modoBtn" title="Ir a la cafetería"></button></div>
+  <div id="abajo"><button id="inventario" title="Inventario"></button><div id="info"></div><button id="modoBtn" title="Volver a la cafetería" aria-label="Volver a la cafetería"></button></div>
   <div id="cafe"><div id="cafeVista"><canvas id="lienzo"></canvas></div>
-    <div class="abajoC"><button id="tareasBtn" title="Tareas"></button><button id="amigosBtn" class="retoB" title="La gente de la bahía" hidden><span class="ico"></span></button><button id="albumBtn" class="retoB" title="Cartas de la bahía" hidden><span class="libroA"></span><small id="albumBtnT"></small></button><button class="invitacion" id="invitaCafe" hidden></button>
-      <button id="construirBtn" title="Construir"><span>🔨</span>Construir</button>
+    <div class="abajoC"><button id="tareasBtn" title="Tareas"></button><button id="centrarBtn" title="Volver a la cafetería" aria-label="Volver a la cafetería"></button><button id="albumBtn" class="retoB" title="Cartas de la bahía" hidden><span class="libroA"></span><small id="albumBtnT"></small></button><button class="invitacion" id="invitaCafe" hidden></button>
+      <button id="construirBtn" title="Construir" aria-label="Construir"></button>
       <svg class="flecha" viewBox="0 0 40 40"><path d="M20 38 6 22h9V3h10v19h9z" fill="#fff" stroke="#1d5f66" stroke-width="2.5" stroke-linejoin="round"/></svg>
       <button id="batidorBtn" title="Volver a unir"></button></div>
     <!-- Construyendo: arriba la tarea, encanto, asientos, deshacer y listo; abajo el panel de la herramienta y las herramientas -->
@@ -133,18 +137,18 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
     <!-- «¿Cómo se hace?» (v3.96, js/clases.js): solo construyendo -->
     <button id="comoBtn" title="¿Cómo se hace?">?</button>
     <!-- El perrito (v3.13): su Tamagotchi arriba a la izquierda (v3.49) -->
-    <button id="perroBtn" title="Tu perrito"></button>
     <div id="costo"></div>
     <!-- De visita en la cafetería de otra jugadora (js/visita.js) -->
     <div id="visitaV"></div></div>
   <div id="telon"></div>
   <div id="fantasma"></div>
   <!-- El concurso de cocina (v3.45, js/retos.js), debajo de la perrita; solo en la cafetería -->
-  <div id="retosFila"><button id="concursoBtn" class="retoB" title="Concurso de cocina" hidden><span class="ico"></span><small id="concursoBtnT"></small></button>
+  <div id="retosFila"><button id="perroBtn" title="Tu perrito"></button>
       <button id="ftruleta" class="retoB ftAcceso" data-ft="ruleta" aria-label="Ruleta de la bahía" title="Ruleta de la bahía" hidden><span class="ico"></span><small id="ftruletaT"></small></button>
       <button id="fthorno" class="retoB ftAcceso" data-ft="horno" aria-label="Horno de Majo" title="Horno de Majo" hidden><span class="ico"></span><small id="fthornoT"></small></button>
       <button id="ftrio" class="retoB ftAcceso" data-ft="rio" aria-label="Río de los faroles" title="Río de los faroles" hidden><span class="ico"></span><small id="ftrioT"></small></button>
-      <button id="ftisla" class="retoB ftAcceso" data-ft="isla" aria-label="Camino al faro" title="Camino al faro" hidden><span class="ico"></span><small id="ftislaT"></small></button></div>
+      <button id="ftisla" class="retoB ftAcceso" data-ft="isla" aria-label="Camino al faro" title="Camino al faro" hidden><span class="ico"></span><small id="ftislaT"></small></button>
+      <button id="amigosBtn" class="retoB" title="Relaciones de la bahía" aria-label="Relaciones de la bahía" hidden><span class="ico"></span></button></div>
   <div id="aviso"><i class="avRayos"></i><div class="avT"></div><i class="avFlor"></i><i class="avFlor otra"></i><i class="avPetalos"></i></div>
   <div id="globoCofre"></div>
   <div id="deshacer"></div>

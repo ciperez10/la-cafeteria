@@ -1,5 +1,5 @@
 /* La Cafetería · la ventana de los eventos (v3.69, js/eventos.js). Un solo css para los dos moldes; lo propio de un evento va en su `clase` (EVENTO en config.js) */
-#app.conEvento:not(.cafe) #tarjPase{display:none}   /* en el tablero, el evento ocupa el sitio del Pase mientras dura */
+#app:not(.cafe) #tarjEvento:not(.porPedido){display:none}
 #app.cafe #tarjEvento{order:-2}
 #tarjEvento::before{--tb:-2.7s}
 #app:not(.cafe) #tarjEvento.manana{display:none}   /* la víspera (v3.78) solo se anuncia en la cafetería */

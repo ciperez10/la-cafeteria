@@ -28,6 +28,18 @@ function avisosDeNivel(nv) {
   return t;
 }
 const novedadesDeNivel = nv => avisosDeNivel(nv).map(a => a.linea);
+// Dibujo compartido entre el mapa y Unir. Solo la tarjetita del tablero enseña la barra de avance.
+function tarjetaBahia(b, dibujo, dato, avance = 0, ficha = '') {
+  if (b.dataset.dibujo !== dibujo) {
+    b.dataset.dibujo = dibujo;
+    b.querySelector(':scope > .pic')?.remove();
+    b.querySelector('.saldoU')?.remove();
+    b.insertAdjacentHTML('afterbegin', pic('icono_bahia_' + dibujo, '✨') + `<span class="saldoU">${ficha}<b id="${b.id}Dato"></b></span>`);
+  }
+  poner(b.id + 'Dato', dato);
+  const valor = Math.min(100, Math.round(avance * 100)) + '%';
+  if (b.style.getPropertyValue('--avance') !== valor) b.style.setProperty('--avance', valor);
+}
 function dibujarFilaNivel() {
   pintarPrestigio();
   pintarRetos();   // los botones de la semana y el concurso (js/retos.js)
@@ -36,6 +48,8 @@ function dibujarFilaNivel() {
   const sem = $('tarjSemana'), sinSem = S.nivel < SEMANA_DESDE, hay = !sinSem && retosListos() > 0;
   sem.classList.toggle('bloq', sinSem); sem.classList.toggle('alerta', hay);
   poner('tarjSemanaT', sinSem ? `Nv ${SEMANA_DESDE}` : tiempoCorto(periodo(7).fin - Date.now())); poner('tarjSemanaN', hay ? '!' : '');
+  const pts = sinSem ? 0 : S.semana.pts, prox = SEMANA_PREMIOS.find(x => x.pts > pts)?.pts;
+  tarjetaBahia(sem, 'semana', sinSem ? 'Metas' : prox ? pts + '/' + prox : '✓', sinSem ? 0 : prox ? pts / prox : 1);
   const tb = $('turboBtn'), t = turboActual();
   tb.classList.toggle('bloq', S.nivel < TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
   poner('turboBtn', `x${t}`);  // apagado o bloqueado dice x1
@@ -44,9 +58,13 @@ function dibujarFilaNivel() {
   if (bloq) { poner('tarjMiniT', `Nv ${MINI_DESDE}`); poner('tarjMiniN', ''); }
   else { const M = miniActual(), g = S.gotas || 0; poner('tarjMiniT', tiempoCorto(periodo(MINI_DIAS).fin - Date.now()));
     poner('tarjMiniN', M.fase > MINI_FASES.length || !g ? '' : g > 99 ? '99+' : g); }
+  tarjetaBahia($('tarjMini'), !bloq && S.mini && temaMarea() === 'mar_n' ? 'mar_n8' : 'mini', bloq ? 'Gotas' : '×' + (S.gotas || 0), 0, icono('gota'));
   pintarEvento();   // el evento de ahora (js/eventos.js)
   // Pase de temporada: reloj y «!» si hay premios por cobrar
   const cobrarPase = porCobrarPase().length > 0;
+  const nvP = escalonPase(), ptsP = paseActual().pts % costoPase();
+  tarjetaBahia($('tarjPase'), 'pase' + FEST.traje(), nvP === PASE.length ? '✓' : ptsP + '/' + costoPase(), nvP === PASE.length ? 1 : ptsP / costoPase());
+  if (!$('paqueteBtn').hidden) tarjetaBahia($('paqueteBtn'), 'oferta' + FEST.traje(), '');
   poner('tarjPaseT', tiempoCorto(periodo(PASE_DIAS).fin - Date.now()));
   poner('tarjPaseN', cobrarPase ? '!' : ''); $('tarjPase').classList.toggle('alerta', cobrarPase);
   // Ronda de reseñas en la carita: cuántas lleva; «súper» brilla mientras le queda tiempo; llena, avisa para cobrar

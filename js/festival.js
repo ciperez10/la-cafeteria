@@ -8,6 +8,11 @@ const FEST = (() => {
     bono: [2, 'cofre_lazo', 'Bonificación de nivel']
   };
   const arte = k => pic(k.includes('_') ? k : 'fest_' + k, '✨');
+  // Se toma la fecha de la temporada, no el día del dispositivo al abrir la mochila.
+  function traje(p = periodo(PASE_DIAS)) {
+    const fin = new Date(p.fin - 1);
+    return (fin.getMonth() === 11 && fin.getDate() >= 24 || fin.getMonth() === 0 && fin.getDate() <= 13) ? '_n' : '';
+  }
   const disponible = k => S.nivel >= accesos[k][0];
   function feria() {
     const t = periodo(PASE_DIAS).id, ahora = Date.now();
@@ -44,24 +49,45 @@ const FEST = (() => {
     if (!disponible('horno')) return '';
     return `<span class="ftBotin">${botin(p).map(([k,n,v]) => `<button data-ft="${v}" aria-label="${accesos[v][2]} +${n}">${arte(k)}<b>${n}</b></button>`).join('')}</span>`;
   }
+  const fichas = { rio: ['uRio','barco'], horno: ['uHorno','guante'], isla: ['uIsla','rayo'] };
   function servir(p, band, entrega) {
     if (!disponible('horno')) return;
     const f = feria(); f.pedidos++;
-    botin(p).forEach(([k,n], i) => {
+    botin(p).forEach(([k,n,v], i) => {
       dar(f, k, n);
-      if (band?.width) vuela(arte(k), band, $('modoBtn').getBoundingClientRect(), { tam: 24, grande: 1.3, chico: .8, dur: 620, lado: i ? 26 : -24, retraso: entrega + i * 115 });
+      if (!band?.width) return;
+      const r = destinoTarjeta($(fichas[v][0]));
+      if (!r.width) return;
+      vuela(arte(k), band, r, { tam: 24, grande: 1.3, chico: .8, dur: 620, lado: i ? 26 : -24, retraso: entrega + i * 115 });
     });
   }
   function pintar() {
     const p = periodo(PASE_DIAS), tiempo = tiempoCorto(p.fin - Date.now());
-    const f = disponible('horno') && feria();
-    for (const [k,[nv,id]] of Object.entries(accesos)) {
+    const f = disponible('horno') && feria(), tema = traje(p);
+    for (const [k,[nv]] of Object.entries(accesos)) {
       const b = $('ft' + k); if (!b) continue;
       b.hidden = S.nivel < nv; if (b.hidden) continue;
-      if (!b.firstElementChild.firstChild) b.firstElementChild.innerHTML = arte(id);
+      if (b.dataset.traje !== tema) {
+        b.dataset.traje = tema;
+        b.firstElementChild.innerHTML = pic('icono_bahia_' + k + tema,'✨');
+      }
       const alerta = k === 'rio' && conPremio(f) || k === 'metas' && desafios(f).some((a,i) => porRecoger(f,a,i));
       b.classList.toggle('alerta', alerta);
-      poner(b.id + 'T', k === 'bono' ? 'Nv. ' + (S.nivel + 1) : k === 'ruleta' ? '× ' + f.boleto : k === 'horno' ? '× ' + f.guante : k === 'rio' && conPremio(f) ? '¡Cobra!' : tiempo);
+      if (k === 'ruleta' || k === 'horno') b.dataset.cant = k === 'horno' ? f.guante : f.boleto;
+      poner(b.id + 'T', k === 'bono' ? 'Nv. ' + (S.nivel + 1) : tiempo);
+    }
+    for (const [k,[id,tipo]] of Object.entries(fichas)) {
+      const b = $(id);
+      b.hidden = !disponible(k) || k === 'isla' && !!f.luces || k === 'rio' && !siguiente(f);
+      if (b.hidden) continue;
+      if (!b.firstChild) b.innerHTML = `<b class="tiempo" id="${id}T"></b><i class="cuenta"></i>`;
+      const n = f[tipo], m = k === 'rio' ? siguiente(f) : k === 'isla' ? FESTIVAL.tope : 0;
+      tarjetaBahia(b, k + tema, m && n <= m ? n + '/' + m : '×' + n, m ? n / m : 0, tipo === 'guante' ? '' : arte(tipo));
+      poner(id + 'T', tiempo);
+      const listo = k === 'rio' && conPremio(f);
+      b.classList.toggle('alerta', listo);
+      const marca = listo ? '!' : '';
+      if (b.lastElementChild.textContent !== marca) b.lastElementChild.textContent = marca;
     }
     if (!$('panel').classList.contains('ver') || !$('ftV')) return;
     if (+$('ftV').dataset.t !== p.id) return abrir($('ftV').dataset.v);
@@ -130,23 +156,41 @@ const FEST = (() => {
   ];
   function isla(f) {
     const hecho = f.paso === ruta.length, habla = f.paso % 2 ? 'Christian' : 'Majo';
-    const nodos = ruta.map(([x,y],i) => `<button class="ftNodo ${i===f.paso?'cerca':''}" style="left:${x}%;top:${y}%" data-ft="paso" ${i!==f.paso?'disabled':''}>${i<f.paso?'✓':i+1}</button>`).join('');
+    const camino = traje() ? [[46,87],[43,75],[34,65],[43,50],[62,46],[54,37],[60,29],[76,27]] : ruta;
+    const nodos = camino.map(([x,y],i) => `<button class="ftNodo ${i===f.paso?'cerca':''}" style="left:${x}%;top:${y}%" data-ft="paso" ${i!==f.paso?'disabled':''}>${i<f.paso?'✓':i+1}</button>`).join('');
     return `<div class="ftMapa">${nodos}${f.luces?'<i class="ftLuz"></i>':''}
       <span class="ftEnergia" title="Energía de viaje">${arte('rayo')}<b id="ftCarga"></b></span></div>` +
-      pie(`<div class="ftHabla">${pic(habla.toLowerCase(),'☀️')}<span><b>${habla}</b>${relato[f.paso + f.luces]}</span></div>`,
+      pie(`<div class="ftHabla">${pic(habla.toLowerCase(),'☀️')}<span><b>${habla}</b>${(traje() ? cuentoFrio : relato)[f.paso + f.luces]}</span></div>`,
         boton('bolsa',arte('bolsa') + ' Mochila · ' + f.piezas,'ftSec') + (hecho ? enlace('metas') :
           boton('paso','Avanzar · ' + FESTIVAL.paso + arte('rayo'),'','id="ftPaso"')));
   }
   const potencia = () => escalonPase() >= 7 ? 3 : escalonPase() >= 3 ? 2 : 1;
-  const objeto = (k,n) => k==='horno' ? arte('pan_' + (n+1)) : n===4 ? arte('farol') : arte('concha_' + n);
+  // Cada temporada usa los mismos niveles guardados, con una receta y una luz propias.
+  const objeto = (k,n) => {
+    const p = periodo(PASE_DIAS), frio = traje(p);
+    if (!frio && p.id % 2) return k === 'horno' ? arte('pan_' + (n+1)) : n === 4 ? arte('farol') : arte('concha_' + n);
+    return pic('icono_bahia_' + (k === 'horno' ? 'dulce' : 'luz') + frio + n, '✨');
+  };
+  const cuentoFrio = [
+    '¡Una nevada en la bahía! Los barquitos necesitan la luz del faro.',
+    'El primer copo no se derrite. ¿Y si guarda un poquito de luz?',
+    'Hay otro junto a las palmeras. ¡Qué raro verlas cubiertas de nieve!',
+    'Las huellas de Nani cruzan el puente. Vamos detrás de ella.',
+    '¡Aquí está! Trae un copo en la puntita de la nariz.',
+    'Mira, al juntar dos copos aparece una bolita de Navidad.',
+    'Desde el puerto nos hacen señales. ¡Solo faltan dos copos!',
+    'Ya veo la torre. Busca el último copo en la entrada.',
+    'Une los copos en la mochila hasta encender el farol rojo.',
+    '¡Mira cómo brilla la bahía! Ya pueden volver todos a casa.'
+  ];
   function tablero(f,k) {
     const h = k === 'horno', cant = h ? f.guante : f.piezas;
     const celdas = f[k].map((n,i) => `<button data-ftcelda="${i}" aria-label="Casilla ${i+1}, ${n?'nivel '+n:'vacía'}">${n?objeto(k,n):''}</button>`).join('');
     return `<div class="ftJuego"><div class="ftSerie">${[1,2,3,4].map(n=>objeto(k,n)).join('›')}<span>${h?'×'+f.panes:f.paso+'/8'}</span></div>
       <div class="ftCeldas">${celdas}</div></div>` +
       pie(h ? `Horno Nv. ${potencia()} · Une dos iguales. Cada especialidad da ${disponible('rio') ? '3 barquitos' : '2 guantes'}.` :
-        f.luces ? '¡Farol listo! Vuelve a la isla para verlo brillar.' : 'Saca las conchas de la mochila y une dos iguales.',
-        enlace(h?'metas':'isla') + boton('sacar',(h?'Hornear ':'Sacar ') + (h ? arte('guante') : arte('concha_1')) + ' ×' + cant,'',cant && f[k].includes(0)?'':'disabled'));
+        f.luces ? '¡Farol listo! Vuelve a la isla para verlo brillar.' : traje() ? 'Saca los copos de la mochila y une dos iguales.' : 'Saca las conchas de la mochila y une dos iguales.',
+        enlace(h?'metas':'isla') + boton('sacar',(h?'Hornear ':'Sacar ') + (h ? arte('guante') : objeto('bolsa',1)) + ' ×' + cant,'',cant && f[k].includes(0)?'':'disabled'));
   }
   function metas(f) {
     const lista = desafios(f).map((a,i) => {
@@ -170,9 +214,10 @@ const FEST = (() => {
     const p = periodo(PASE_DIAS), f = v === 'bono' ? null : feria();
     const fondo = v==='isla' || v==='bolsa' ? 'isla' : v==='horno' || v==='metas' ? 'taller' : 'rio';
     const cuerpo = v==='horno' || v==='bolsa' ? tablero(f,v) : ({rio,ruleta,isla,metas,bono})[v](f);
-    $('panel').innerHTML = `<div class="caja festV" id="ftV" data-t="${p.id}" data-v="${v}">
-      <button class="cerrar" aria-label="Cerrar">✕</button><header>${accesos[v][2]}${v==='bono'?'':'<small id="ftReloj"></small>'}</header>
-      <section style="background-image:url('${archivoDe('fest_'+fondo)}')">${cuerpo}</section></div>`;
+    const frio = traje(p), titulo = (frio ? { horno:'Horno de jengibre', bolsa:'Copos de Navidad', metas:'Fiesta de invierno', rio:'Río de las luces', ruleta:'Ruleta de invierno', isla:'Un faro en la nieve' } : { horno:p.id % 2 ? 'Pan de la bahía' : 'Dulces de la bahía', bolsa:'Conchas de luz' })[v] || accesos[v][2];
+    $('panel').innerHTML = `<div class="caja festV${frio ? ' nevada' : ''}" id="ftV" data-t="${p.id}" data-v="${v}">
+      <button class="cerrar" aria-label="Cerrar">✕</button><header>${titulo}${v==='bono'?'':'<small id="ftReloj"></small>'}</header>
+      <section style="background-image:url('${archivoDe('fest_'+fondo+(fondo==='rio'?'':frio))}')">${cuerpo}</section></div>`;
     $('panel').classList.add('ver'); pintar();
   }
   function guardarCambio(v, objetivo = '') {
@@ -252,5 +297,5 @@ const FEST = (() => {
     if (o && o!==d) juntar(o,d);
     else if (d.firstChild) d.classList.toggle('elegida');
   });
-  return { pintar, servir, bandeja, unir() { if (disponible('horno')) feria().uniones++; } };
+  return { pintar, servir, bandeja, traje, unir() { if (disponible('horno')) feria().uniones++; } };
 })();

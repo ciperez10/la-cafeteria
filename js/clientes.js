@@ -65,15 +65,19 @@ function ponEncargo() {
 // Hasta tocar Comenzar, las invitaciones guardan su cliente y su encargo fuera de la fila.
 function pintarInvitacion() {
   const p = S.tuto < 0 && S.invitaciones?.[0], cl = p && CLIENTES[p.q];
-  for (const b of [$('invitaCafe'), $('invitaUnir')]) {
-    b.hidden = !cl;
-    if (!cl) continue;
-    const foto = p.visita ? 'visita_' + p.visita : cl.id, n = S.invitaciones.length;
-    if (b.dataset.foto === foto + n) continue;
-    b.dataset.foto = foto + n;
-    b.setAttribute('aria-label', 'Pedido especial de ' + cl.nombre + (n > 1 ? ' y otro encargo' : ''));
-    b.innerHTML = `<span>${pic(foto, cl.emo, p.visita ? 'doble' : '')}</span><b>${n > 1 ? n : '!'}</b>`;
-  }
+  const b = $('invitaCafe');
+  b.hidden = !cl;
+  if (!cl) return;
+  const foto = p.visita ? 'visita_' + p.visita : cl.id, n = S.invitaciones.length;
+  if (b.dataset.foto === foto + n) return;
+  b.dataset.foto = foto + n;
+  b.setAttribute('aria-label', 'Pedido especial de ' + cl.nombre + (n > 1 ? ' y otro encargo' : ''));
+  b.innerHTML = `<span>${pic(foto, cl.emo, p.visita ? 'doble' : '')}</span><b>${n > 1 ? n : '!'}</b>`;
+}
+function invitaEnMapa(id) {
+  const p = S.tuto < 0 && S.invitaciones?.find(x => CLIENTES[x.q].id === id);
+  if (!p) return false;
+  abrirInvitacion(p); return true;
 }
 const escenaPedido = p => p.visita ? 'postal_' + p.visita : 'rincon_' + CLIENTES[p.q].id;
 function abrirInvitacion(p) {
@@ -108,7 +112,7 @@ function abrirInvitacion(p) {
     cuento.pedido = p;
   };
 }
-$('invitaCafe').onclick = $('invitaUnir').onclick = () => abrirInvitacion(S.invitaciones[0]);
+$('invitaCafe').onclick = () => abrirInvitacion(S.invitaciones[0]);
 function verPedidoEspecial(p) {
   if (enCafe()) { OBRA.salir(); $('app').classList.remove('cafe'); yaLlegaron = true; medirEventos(); }
   const k = S.pedidos.indexOf(p);
@@ -206,7 +210,7 @@ function servir(k) {
   // Cada pedido da sus gotas 💧 para el minijuego (1 a 3 según lo difícil, vuelan a su botón)
   const gotas = S.nivel >= MINI_DESDE ? (p.gotas || p.items.length) : 0;
   if (gotas) { miniActual(); S.gotas = (S.gotas || 0) + gotas;
-    if (band) vuela(icono('gota'), band, $('tarjMini').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
+    if (band) vuela(icono('gota'), band, destinoTarjeta($('tarjMini')), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
       .then(() => { const b = $('tarjMini'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }); }
   // Reseñas 😊: vuelan al botón de la carita y llenan la ronda
   const res = S.nivel >= RESENA_DESDE ? p.resenas || 0 : 0;
@@ -307,11 +311,31 @@ function dibujarRegalos() {
   dibujarColIzq();
 }
 // Los clientes empiezan justo donde terminan las tarjetas de eventos (medidas de verdad): nunca quedan tapados
-function medirEventos() { const ev = $('eventos'); if (!enCafe() && ev.offsetWidth) $('filaClientes').style.setProperty('--anchoEv', ev.offsetLeft + ev.offsetWidth + 6 + 'px'); }
+// Los botones son los mismos en ambas vistas. Al cambiar de modo vuelven a la fila
+// antes de medir el espacio que hay que reservar para las bandejas.
+// Con la fila desplazada, las fichas van hasta el borde visible de las tarjetas.
+function destinoTarjeta(b) {
+  const r = b.getBoundingClientRect();
+  if (enCafe() || !r.width) return r;
+  const fila = $('eventos').getBoundingClientRect(), inicio = $('app').getBoundingClientRect().left;
+  const x = Math.max(inicio, Math.min(fila.right, Math.max(fila.left, r.left + r.width / 2)));
+  return { left: x - r.width / 2, top: r.top, width: r.width, height: r.height };
+}
+function situarJuegos() {
+  const mini = $('tarjMini'), ev = $('tarjEvento'), fila = $('eventos'), izq = $('retosFila');
+  const juego = enCafe() && ev.classList.contains('juegoPropio');
+  if (ev.parentNode !== (juego ? izq : fila)) (juego ? izq : fila).insertBefore(ev, $(juego ? 'amigosBtn' : 'tarjPase'));
+  if (mini.parentNode !== (enCafe() ? izq : fila)) {
+    if (enCafe()) izq.insertBefore(mini, $('ftrio'));
+    else fila.insertBefore(mini, ev);
+  }
+}
+function medirEventos() { situarJuegos(); const ev = $('eventos'); if (!enCafe() && ev.offsetWidth) $('filaClientes').style.setProperty('--anchoEv', ev.offsetLeft + ev.offsetWidth + 6 + 'px'); }
 function dibujarColIzq() {
   const lib = $('libretaBtn');
-  lib.hidden = !estadoTarea() && !misionEspera();
-  if (!lib.innerHTML) lib.innerHTML = pic('icono_tareas', '📋') + '<i class="alertaR">!</i>';
+  lib.hidden = S.tuto >= 0;
+  if (!lib.innerHTML) lib.innerHTML = pic('icono_bahia_tareas', '📋') + '<i class="alertaR">!</i>';
+  lib.lastElementChild.hidden = !estadoTarea() && !misionEspera();
   $('filaClientes').classList.toggle('conIzq', !lib.hidden || !$('regalos').hidden);
   medirEventos();
 }

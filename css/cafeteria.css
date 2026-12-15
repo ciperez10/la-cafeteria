@@ -5,7 +5,7 @@
 #modoBtn:active .pic,#batidorBtn:active .pic{scale:.86}
 #modoBtn.alerta .pic{animation:taladra 2.8s ease-in-out infinite}
 @keyframes taladra{0%,64%,100%{transform:none}68%{transform:rotate(-12deg) scale(1.08)}72%{transform:rotate(9deg) scale(1.08)}76%{transform:rotate(-8deg) scale(1.08)}80%{transform:rotate(6deg) scale(1.05)}84%{transform:rotate(-3deg)}88%{transform:none}}
-/* La cafetería grande (se ve con el taladro) */
+/* La cafetería grande (se ve con la casita) */
 #cafe{position:absolute;inset:0;z-index:1;display:none;overflow:hidden;background:#8bd553}
 #app.cafe #cafe{display:block}
 #app.cafe #escena{background:none;pointer-events:none}
@@ -45,7 +45,7 @@
 #obraArriba .bolita.listo{background:none;border:0;box-shadow:none}
 #obraArriba .bolita.listo .pic{width:46px;height:46px;flex:0 0 auto;filter:drop-shadow(0 2px 3px #0004)}
 /* Botón de las paredes (v3.08): a la izquierda, debajo de la fila de arriba (mirando y construyendo) */
-/* v3.49: mirando la cafetería va arriba a la derecha (en #filaNivel), a la izquierda del álbum y la carita; construyendo, arriba
+/* Muros, clasificación y ajustes arriba a la derecha. Construyendo, muros arriba
    a la izquierda como antes (#filaNivel se esconde, el botón no); en el tablero no se ve */
 #paredesBtn{position:relative;flex:0 0 auto;width:36px;height:36px;margin-top:1px;padding:5px;border:0;border-radius:50%;background:var(--ui-bolita) 0 0/100% 100%;filter:drop-shadow(0 2px 3px #0003);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 #app:not(.cafe) #paredesBtn,#app:not(.cafe) #albumBtn{display:none}

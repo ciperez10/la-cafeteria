@@ -93,8 +93,7 @@
 .pic.xpIco svg{width:100%;height:100%;overflow:visible}
 /* Tarjetas de eventos con marco y reloj: en la vista de unir van en fila a la izquierda de los clientes (retos de la semana, tesoros de la
    marea y pase de temporada); en la cafetería, a la derecha, una debajo de la otra: el pase, tesoros y la oferta (v3.62) */
-/* Las 3 tarjetas van una al lado de la otra, altas como en la referencia, a la izquierda de los clientes; se deslizan junto con ellos.
-   En Unir las tarjetas miden un 10 % menos que antes y se separan 9 px. */
+/* Las tarjetas de Unir se deslizan sin quitarle su sitio a la primera bandeja. */
 #filaClientes{position:relative;--altoCli:154px;--anchoEv:0px}  /* --anchoEv: ancho real de las tarjetas, lo pone el juego */
 /* En el teléfono no sobra ancho: con la columna, las tarjetas se achican un poco y el cliente queda donde estaba */
 html:not(.tableta) #app:not(.cafe) #filaClientes.conIzq #eventos{--h:calc(var(--altoCli) * .558 * .83)}
@@ -104,15 +103,35 @@ html:not(.tableta) #app:not(.cafe) #filaClientes.conIzq #eventos{--h:calc(var(--
 html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 44px),transparent)}
 #filaClientes #clientes::before{display:none}  /* con pocos clientes quedan pegados a las tarjetas, no en el centro */
 #eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:9px;--h:calc(var(--altoCli) * .558)}
-#app:not(.cafe) #eventos{transform:translateX(calc(var(--corre, 0) * -1px))}
+#app:not(.cafe) #eventos{transform:translateX(calc(var(--corre, 0) * -1px));max-width:calc(100% - 142px);box-sizing:border-box;overflow:auto hidden;touch-action:none;scrollbar-width:none;bottom:-15px;padding:10px 7px 17px 2px;gap:8px}
+html.tableta #app:not(.cafe) #eventos{max-width:52%}
+#eventos::-webkit-scrollbar{display:none}
+#app:not(.cafe) #colIzq{order:-4}
+#app:not(.cafe) #tarjSemana{order:-3}
+#app:not(.cafe) #tarjEvento{order:-2}
+#app.cafe #eventos .recurso{display:none}
+#app:not(.cafe) #eventos .tarjeta{--tinta:#9e3775;--banda:#e05d8a;--papel:#ffe5ed;isolation:isolate;background:linear-gradient(#fffd,transparent 57%),var(--papel);border:2px solid var(--tinta);border-radius:calc(.16 * var(--h));box-shadow:inset 0 2px #fff,inset 0 -3px #0001,0 2px 0 var(--tinta);filter:drop-shadow(0 2px 2px #55342152)}
+#app:not(.cafe) #eventos :is(#uRio,#tarjMini){--banda:#8050d7;--tinta:#6138ac;--papel:#f2ddff}
+#app:not(.cafe) #eventos :is(#uHorno,#tarjEvento){--banda:#f47b24;--tinta:#b74517;--papel:#fff1c3}
+#app:not(.cafe) #eventos :is(#uIsla,#tarjPase){--banda:#27b883;--tinta:#107b56;--papel:#c5f9db}
+#app:not(.cafe) #eventos .tarjeta>.pic{position:absolute;inset:1% 5% auto;width:90%;height:51%;filter:drop-shadow(0 2px 1px #4e230f4a)}
+#app:not(.cafe) #eventos .tarjeta .tiempo{box-shadow:none;width:100%;border-radius:0 0 calc(.12 * var(--h)) calc(.12 * var(--h));background:var(--banda);color:white;bottom:0;height:24%;padding:0;font-size:calc(var(--h)*.147);text-shadow:0 1px 1px var(--tinta)}
+#app:not(.cafe) #eventos .tarjeta.bloq{filter:grayscale(.75)}
+#app:not(.cafe) #eventos .tarjeta:active{scale:.94}
+#app:not(.cafe) #eventos .cuenta{z-index:2}
+.saldoU{position:absolute;left:3%;width:94%;height:20%;bottom:25%;display:flex;justify-content:center;align-items:center;background:linear-gradient(90deg,#1fbc86 var(--avance,0%),#2b4766 var(--avance,0%));border-radius:12px;box-shadow:inset 0 1px 2px #0005,0 1px #fff;color:white;text-shadow:0 1px 2px #192834;font-size:calc(var(--h)*.142);line-height:1;white-space:nowrap}
+.saldoU .pic{width:30%;height:121%;margin-left:-7%;filter:drop-shadow(0 1px #0004)}
+#eventos .tarjeta.recurso .saldoU b{font-size:calc(var(--h)*.136)}
+@media(prefers-reduced-motion:no-preference){.tarjeta:active{transition:scale .13s ease-out}}
 #app.cafe #eventos{left:auto;right:2px;top:54px;bottom:auto;flex-direction:column;gap:8px;pointer-events:auto;--h:77.5px}
 .tarjeta{display:block;position:relative;flex:0 0 auto;height:var(--h);aspect-ratio:3/4;padding:0;border:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0004);cursor:pointer;font-family:inherit}
-#tarjSemana{background-image:var(--ui-tarjeta_metas)}
+#app.cafe .saldoU,#app:not(.cafe) #tarjMini .cuenta{display:none}
+#app.cafe .tarjeta>.pic{position:absolute;inset:0 0 7%;height:93%}
+#app.cafe #eventos :is(#tarjEvento,#tarjPase,#paqueteBtn){width:calc(var(--h)*.98)}
+#app.cafe #eventos .tarjeta .cuenta{top:0}
+#app.cafe #eventos #paqueteBtn .cuenta{right:-1px}
 #app.cafe #tarjSemana{display:none}  /* v3.60 (pedido del dueño): los retos de la semana solo se ven al unir */
-#tarjMini{background-image:var(--ui-tarjeta_tesoros)}
-#tarjPase{background-image:var(--ui-tarjeta_pase)}
 #app.cafe #tarjPase{order:-1}
-#paqueteBtn{background-image:var(--ui-tarjeta_paquete)}
 #paqueteBtn .cuenta{background:var(--coral)}
 .tarjeta[hidden],#app:not(.cafe) #paqueteBtn{display:none}
 /* v3.89: el reloj va en su papelito, sobre el filo de abajo, y no encima del dibujo */
@@ -132,8 +151,7 @@ html.columna #filaClientes #clientes{-webkit-mask-image:linear-gradient(90deg,tr
 @keyframes combo{0%{transform:translate(-50%,-30%) scale(.4);opacity:0}18%{transform:translate(-50%,-75%) scale(1.15);opacity:1}30%{transform:translate(-50%,-80%) scale(1)}100%{transform:translate(-50%,-170%);opacity:0}}
 /* Mostrador de yate (dibujo del kit): un tramo de madera, latón y cuerda que se repite de lado a lado */
 #mostrador{position:absolute;left:0;right:0;bottom:-7px;height:40px;background:var(--ui-mostrador_teca) 0 0/auto 100% repeat-x;filter:drop-shadow(0 3px 3px #0003);pointer-events:none}
-/* Arriba, a la izquierda de los eventos: regalos (con flecha hacia abajo) y libreta de tareas (si ya alcanza para una).
-   Cada uno aparece solo cuando hay algo; si están los dos, uno encima del otro. Cada toque a los regalos pone uno en el tablero */
+/* La libreta siempre está disponible después de la guía. La flecha solo aparece con premios. */
 #colIzq{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;width:calc(var(--h) * .5);height:var(--h)}
 #colIzq>button{position:relative;flex:0 0 auto;width:100%;height:calc((var(--h) - 4px) / 2);padding:3px;border-radius:12px;background:linear-gradient(#fffdf8,#f0e2c8);border:2px solid #fff;box-shadow:0 3px 0 #b98a5a,0 3px 5px #0003;cursor:pointer;font-size:24px;-webkit-tap-highlight-color:transparent}
 #colIzq>button[hidden]{display:none}

@@ -50,8 +50,22 @@ function tableroMini(f) {
 }
 const nivelReal = o => o.c === 'concha' ? MINI_CONCHAS[o.l - 1] : o.l;
 const idMini = o => o.e || `${o.c}_${nivelReal(o)}`;
-const nombreMini = o => o.e ? ESPECIALES[o.e].nombre : CADENAS[o.c].niveles[nivelReal(o) - 1][0];
-const picMini = o => o.e ? picDe({ t: 'esp', id: o.e }) : pic(idMini(o), CADENAS[o.c].niveles[nivelReal(o) - 1][1]);
+// Una colección por marea. El libro y la reserva conservan los mismos identificadores.
+const rutasMarea = {
+  mar: { titulo: 'Rumbo al tesoro', nombres: ['Pergamino', 'Mapa del tesoro', 'Brújula', 'Catalejo', 'Mensaje en botella', 'Velero', 'Galeón', 'Tesoro de la bahía'] },
+  mar_n: { titulo: 'Viaje al Polo', nombres: ['Bastón de azúcar', 'Calcetín', 'Pingüino', 'Foca', 'Osito polar', 'Pino de Navidad', 'Trineo', 'Faro nevado'] }
+};
+function temaMarea() {
+  const id = Math.floor(S.mini.ev * MINI_DIAS / PASE_DIAS), fin = new Date(INICIO_EVENTOS);
+  fin.setDate(fin.getDate() + (id + 1) * PASE_DIAS);
+  return FEST.traje({ fin: +fin }) ? 'mar_n' : id % 2 ? '' : 'mar';
+}
+const nombreMini = o => o.e ? ESPECIALES[o.e].nombre : (o.c === MINI_SERIE && rutasMarea[temaMarea()]?.nombres[o.l - 1] || CADENAS[o.c].niveles[nivelReal(o) - 1][0]);
+function picMini(o) {
+  if (o.e) return picDe({ t: 'esp', id: o.e });
+  const tema = o.c === MINI_SERIE && temaMarea();
+  return pic(tema ? 'icono_bahia_' + tema + o.l : idMini(o), CADENAS[o.c].niveles[nivelReal(o) - 1][1]);
+}
 // El libro: los flotadores hasta la última llave y las conchas
 const LIBRO_MINI = [...Array.from({ length: MINI_FASES[MINI_FASES.length - 1].llave }, (_, k) => ({ c: MINI_SERIE, l: k + 1 })),
   ...MINI_CONCHAS.map((_, k) => ({ c: 'concha', l: k + 1 }))];
@@ -374,7 +388,7 @@ function abrirLibroMini() {
   $('panel').innerHTML = `<div class="caja mini mareaV avisoM libro"><span class="mrFondo"></span>${tituloV('tesoros', 'Libro de tesoros')}<button class="cerrar" title="Cerrar">✕</button><span class="mrMarco"></span>
     <div class="sub">${M.vistos.length} de ${totalMini()} descubiertos · cada uno trae un premio</div>
     ${pend.length > 1 ? `<button class="mrBoton todo" data-mcobtodo="1">¡Cobrar todo! (${pend.length})</button>` : ''}
-    <h3>Flotadores</h3><div class="lGrid">${LIBRO_MINI.filter(o => o.c === MINI_SERIE).map(item).join('')}</div>
+    <h3>${rutasMarea[temaMarea()]?.titulo || 'Flotadores'}</h3><div class="lGrid">${LIBRO_MINI.filter(o => o.c === MINI_SERIE).map(item).join('')}</div>
     <h3>Conchas</h3><div class="lGrid">${LIBRO_MINI.filter(o => o.c === 'concha').map(item).join('')}</div>
     <button class="mrBoton" data-mseguir="1">Volver al tablero</button></div>`;
   $('panel').classList.add('ver'); ajustarMini();
@@ -410,7 +424,7 @@ $('panel').addEventListener('pointerdown', e => {
   const i = +c.dataset.i, o = S.mini.b[i];
   if (!o) return;
   if (o.arena) { arenaMini(i); return mInfo('Arena: une algo al lado para destaparla 🏖️'); }
-  if (o.atr) { mMarca(i, 'sacude'); return mInfo(`${nombreMini(o)} medio enterrada: tráele una igual para sacarla`); }
+  if (o.atr) { mMarca(i, 'sacude'); return mInfo(`${nombreMini(o)} en la arena: trae una pieza igual para liberarla`); }
   e.preventDefault();
   const r = c.getBoundingClientRect();
   mArr = { i, x0: e.clientX, y0: e.clientY, movio: false, tam: r.width };

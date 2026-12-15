@@ -71,5 +71,4 @@
 #perroBtn.misterio,#perroBtn.misterio.alerta{width:64px;height:68px;border:0;background:none;box-shadow:none;display:block;animation:none}
 #perroBtn.misterio>.pic{width:100%;height:100%;font-size:44px;transform-origin:50% 95%;animation:rascaL 2.4s ease-in-out infinite}
 #perroBtn[hidden]{display:none}
-#app.sinNani #retosFila,html.tableta #app.sinNani #retosFila{top:calc(var(--bajoBarra,64px) + 52px)}
 @media (prefers-reduced-motion:reduce){.llBulto,.llEsc .ll_manta,.llSol,[class^=llMari],[class^=llMari] .pic,.llMano,.llMima,#perroBtn.misterio>.pic{animation:none}.llRas{animation:none;opacity:1}#cuento.abierta .llRayos{animation:none;opacity:.6}}

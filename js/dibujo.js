@@ -224,7 +224,7 @@ function dibujarBarra() {
     poner('reloj', Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0'));
   } else poner('reloj', 'lleno');
   poner('monedas', S.monedas - enCamino.monedas);
-  // «!» en la libreta y el taladro: la tarea ya se puede cobrar o ya alcanzan las monedas. Si no, la flecha manda a ganar monedas
+  // «!» en la libreta y la casita: la tarea ya se puede cobrar o ya alcanzan las monedas. Si no, la flecha manda a ganar monedas
   const et = estadoTarea();
   $('tareasBtn').classList.toggle('alerta', !!et || misionEspera());
   $('modoBtn').classList.toggle('alerta', !!et || hayVivo());   // v3.68: también si hay algo que atender

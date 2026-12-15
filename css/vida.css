@@ -133,7 +133,10 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
  .cliente.postal.sale .retratoVisita img{animation:saludaVisita 1.2s steps(1)}
  .cliente.reacciona.curiosa .cara .pic{animation:miraPlato 1.55s ease-in-out}
  .cliente.reacciona.lista .cara .pic{animation:saltoListo var(--ritmo) .1s ease-out}
- .cliente.reacciona.lista .cara::before{animation:abreOro .65s .14s both}
+ .cliente.reacciona.lista .cara::before{animation:abreOro .65s .14s both,resplandorBahia 9s .8s linear infinite}
+ @keyframes resplandorBahia{to{rotate:1turn}}
+ .cliente.reacciona.lista .bandeja{animation:alzaBandeja .48s ease-out}
+ @keyframes alzaBandeja{38%{translate:0 -4px}72%{translate:0 1px}}
  .cliente.lista .cara::after{animation:titilaListo 1.3s ease-in-out infinite alternate}
  .cliente.reacciona.lista .servir{animation:botonServir .48s .28s both}
  .cliente .obj.ok::after,.celda.ok::after{animation:botonServir .36s ease-out}

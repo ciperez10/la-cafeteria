@@ -1874,6 +1874,12 @@ const OBRA = (() => {
       if (VISITA) { if (golpe(x, y, ['perro'])) { SON.guau(); chispas(-1, dedoEn(x, y)); } return; }   // de visita solo se saluda a su perrita
       let g = golpe(x, y, ['popoP', 'regaloP', 'perro', 'vivo']);
       if (g && g.ref === 'letrero') g = golpe(x, y, ['popoP', 'regaloP', 'perro']) || g;   // v3.84: junto a la puerta, el letrero se llevaba el toque de la perrita
+      if (!g && S.invitaciones?.length) {
+        for (const q of quienEsta(Date.now()).caras) {
+          const [cx, arriba] = aPantalla(q.u, q.v, q.h), cuello = aPantalla(q.u, q.v, q.cuello)[1];
+          if (Math.abs(x - cx) < (cuello - arriba) * .68 && y >= arriba && y <= cuello + (cuello - arriba) && invitaEnMapa(q.id)) return;
+        }
+      }
       if (!g) { const k = golpe(x, y, ['cosa']); if (k && banos.length && /^(inodoro|lavamanos)$/.test(porN[k.ref].id)) tocaVivo('bano', dedoEn(x, y)); return; }   // v3.68: el baño se abre tocándolo
       if (g.tipo === 'vivo') return tocaVivo(g.ref, dedoEn(x, y));
       if (g.tipo === 'popoP') { barrer(g.u, g.v); return limpiarPopo(g.k); }
@@ -2495,7 +2501,7 @@ const enCafe = () => $('app').classList.contains('cafe');
 $('telon').innerHTML = Array.from({ length: 14 }, (_, k) => `<i class="burbuja" style="left:${(k * 37) % 100}%;--s:${1.4 + k % 4 * .8}cqw;--v:${3 + k % 5 * .7}s;--r:-${k * .53}s"></i>`).join('') + '<div id="telonN"></div>';
 let cambiando = false, yaLlegaron = false;
 const espera = ms => new Promise(r => setTimeout(r, ms));
-// Taladro: tablero → cafetería. Batidor: cafetería → tablero. El telón baja, se cambia la vista detrás y sube
+// Casita: tablero → cafetería. Batidor: cafetería → tablero. El telón baja, se cambia la vista detrás y sube
 function cambiarModo() {
   const aCafe = !enCafe();
   return conTelon(nombreCafe(), aCafe ? 'Bienvenidos a' : 'La cocina de', () => {
@@ -2505,7 +2511,7 @@ function cambiarModo() {
     if (aCafe) { alVolverCafe(); dibujarCafe(); OBRA.centrar(); }
     // La primera vez que se ve el tablero, los clientes llegan saludando
     else if (!yaLlegaron) { yaLlegaron = true; S.pedidos.forEach((_, k) => llegada(k, 450 + k * 300)); dibujar(); }
-    if (!aCafe) medirEventos();
+    medirEventos();
   }, aCafe ? 'cafeVista' : 'zona');
 }
 // Baja el telón con un nombre en su letrero, hace el cambio detrás (`hacer`) y sube; `vista` = lo que se acomoda al subir
@@ -2526,6 +2532,7 @@ function conTelon(nombre, arriba, hacer, vista) {
     .then(() => { tel.style.display = 'none'; cambiando = false; });
 }
 $('modoBtn').addEventListener('click', cambiarModo);
+$('centrarBtn').addEventListener('click', () => { SON.toc(); OBRA.centrar(); });
 $('batidorBtn').addEventListener('click', cambiarModo);
 $('tareasBtn').addEventListener('click', () => { SON.toc(); abrirMisiones(); });
 $('construirBtn').addEventListener('click', () => { SON.toc(); OBRA.entrar(herrDeTarea(tareaActual())); });
@@ -2564,7 +2571,7 @@ $('clientes').addEventListener('scroll', () => { $('filaClientes').style.setProp
 // La fila también se desliza arrastrando: con el mouse en la PC, y con el dedo o el mouse encima de las tarjetas de eventos
 // (las tarjetas van por encima de la fila, así que el deslizar normal del teléfono no las mueve)
 const arrastreFila = { x: null, izq: 0, movio: false, fin: 0 };
-const empiezaArrastre = e => Object.assign(arrastreFila, { x: e.clientX, izq: $('clientes').scrollLeft, movio: false });
+const empiezaArrastre = e => Object.assign(arrastreFila, { x: e.clientX, izq: $('clientes').scrollLeft, tarjetas: e.currentTarget === $('eventos') ? $('eventos').scrollLeft : null, movio: false });
 $('clientes').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') empiezaArrastre(e); });
 $('eventos').addEventListener('pointerdown', e => { if (!$('app').classList.contains('cafe')) empiezaArrastre(e); });
 // Si fue un arrastre, al soltar no se abre la tarjeta
@@ -2573,7 +2580,15 @@ addEventListener('pointermove', e => {
   if (arrastreFila.x === null) return;
   const dx = (e.clientX - arrastreFila.x) / ESC;
   if (Math.abs(dx) > 5) arrastreFila.movio = true;
-  if (arrastreFila.movio) $('clientes').scrollLeft = arrastreFila.izq - dx;
+  if (!arrastreFila.movio) return;
+  // Agota primero las tarjetas ocultas y pasa el resto del gesto a las bandejas.
+  let avance = -dx;
+  if (arrastreFila.tarjetas !== null) {
+    const ev = $('eventos');
+    ev.scrollLeft = arrastreFila.tarjetas + avance;
+    avance -= ev.scrollLeft - arrastreFila.tarjetas;
+  }
+  $('clientes').scrollLeft = arrastreFila.izq + avance;
 });
 const sueltaFila = () => { if (arrastreFila.x !== null && arrastreFila.movio) arrastreFila.fin = Date.now(); arrastreFila.x = null; };
 addEventListener('pointerup', sueltaFila); addEventListener('pointercancel', sueltaFila);

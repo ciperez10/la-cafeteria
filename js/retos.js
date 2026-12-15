@@ -66,7 +66,7 @@ function abrirSemana(d = diaSemana(), desdePts) {
     p.innerHTML = `<div class="caja mini semanaV"><span class="smFondo"><i class="smLuz"></i></span><span class="smMarco"></span>
       <div class="smEscena"><div class="smPlaya"><span class="smSol"></span><span class="smBrillo"></span><span class="smOla"></span><span class="smGaviota"></span><span class="smPalma"></span><span class="smPalma der"></span></div></div>
       <div class="smChris"><span><i class="mano"></i><i class="cuerpo"></i><i class="ojos"></i></span></div><div class="smMonton"><i></i><i></i><i></i><i></i></div>
-      <h2 class="smTitulo" aria-label="Retos de la semana"></h2><span class="smPlaca">${icono('cronometro')}<b>${tiempoCorto(periodo(7).fin - Date.now())}</b></span><div class="smGlobo"></div>
+      <h2 class="smTitulo"><b>Objetivos del restaurante</b></h2><span class="smPlaca">${icono('cronometro')}<b>${tiempoCorto(periodo(7).fin - Date.now())}</b></span><div class="smGlobo"></div>
       <button class="cerrar" title="Cerrar">✕</button>
       <div class="smBarra"><span class="sPts0"><b>${desdePts ?? W.pts}</b></span><div class="smTubo"><span class="smVidrio"><i style="--pct:${jugoSemana(desdePts ?? W.pts).toFixed(3)}"></i></span></div>
         <div class="smNums">${SEMANA_PREMIOS.slice(0, -1).map((x, k) => `<b style="left:${xPremio(k)}">${x.pts}</b>`).join('')}</div><div id="smPremios"></div></div>
@@ -79,14 +79,14 @@ function abrirSemana(d = diaSemana(), desdePts) {
     return `<button class="sPremio${grande ? ' grande' : ''}${ya ? ' ya' : ''}${puede ? ' puede' : ''}" data-sp="${k}" style="--x:${xPremio(k)}">${vistaPremio(x.premio)}${ya ? `<span class="pic hecho">${icono('tarea_lista')}</span>` : ''}${grande ? `<b>${x.pts}</b>` : ''}</button>`; }));
   const luz = p.querySelector('.smLuz'); luz.className = `smLuz${d === hoy ? ' hoy' : d > hoy ? ' cerrado' : ''}`; luz.style.setProperty('--xl', xDia(d));
   parchar($('smDias'), SEMANA_RETOS.map((_, k) => { const hay = k <= hoy && SEMANA_RETOS[k].some((x, j) => !retoHecho(W, k, j) && retoCumplido(W, k, j)), x = (k - 3) / 3;
-    return `<button class="sDia${k === hoy ? ' hoy' : ''}${k === d ? ' on' : ''}${k > hoy ? ' cerrado' : ''}" data-sd="${k}" aria-label="Día ${k + 1}" style="--x:${xDia(k)}%;--y:calc(var(--u)*${(1.5 - x * x * 1.5).toFixed(2)})"><span><b>${k + 1}</b></span>${hay ? '<i>!</i>' : ''}</button>`; }));
+    return `<button class="sDia${k === hoy ? ' hoy' : ''}${k === d ? ' on' : ''}${k > hoy ? ' cerrado' : ''}" data-sd="${k}" aria-label="Día ${k + 1}" style="--x:${xDia(k)}%;--y:calc(var(--u)*${(1.5 - x * x * 1.5).toFixed(2)})"><span><b>${k + 1}</b></span>${k > hoy ? icono('candado') : ''}${hay ? '<i>!</i>' : ''}</button>`; }));
   // v3.46 (video del original): los cobrados bajan al final
   const orden = SEMANA_RETOS[d].map((_, k) => k).sort((a, b) => retoHecho(W, d, a) - retoHecho(W, d, b) || a - b);
   parchar($('smRetos'), orden.map(k => { const [t, m, pts] = retoDe(W, d, k), n = Math.min(m, W.c[t] || 0), hecho = retoHecho(W, d, k), listo = !hecho && n >= m && d <= hoy;
     return `<div class="sReto${hecho ? ' hecho' : ''}${listo ? ' listo' : ''}${d > hoy ? ' cerrado' : ''}" data-rk="${k}"><span class="sIco">${picReto(t)}</span>
       <div class="sTxt"><b>${SEMANA_TXT[t](m)}</b><span class="smRiel"><i style="width:${Math.round(n / m * 100)}%"></i><b>${n}/${m}</b></span></div>
-      ${hecho ? '<span class="smSello"></span>' : listo ? `<button class="cobrar" data-sr="${k}" aria-label="Cobrar ${pts} puntos">+${pts}</button>`
-        : `<span class="sPts">${d > hoy ? icono('candado') : ''}<b>+${pts}</b></span>`}</div>`; }));
+      ${hecho ? '<span class="smSello"></span>' : listo ? `<button class="cobrar" data-sr="${k}" aria-label="Cobrar ${pts} puntos y ${pts * SEMANA_MONEDAS} monedas">Cobrar</button>`
+        : `<span class="smBotin"><span class="sPts"><b>${pts}</b></span><span class="sPts">${icono('moneda')}<b>${pts * SEMANA_MONEDAS}</b></span></span>`}</div>`; }));
   if (nueva) ajustarSemana();
   // Los boletos del día caen de su pinza uno tras otro y se quedan meciendo
   if (nueva || otro) [...$('smRetos').children].forEach((f, k) => animaP(f, [{ opacity: 0, translate: '0 -14px', rotate: '-2.2deg' }, { opacity: 1, translate: '0 3px', rotate: '1.4deg', offset: .5 }, { translate: '0 0', rotate: '-.7deg', offset: .78 }, { opacity: 1, translate: '0 0', rotate: '0deg' }], 520, { delay: (nueva ? 160 : 0) + k * 55, fill: 'backwards' }));

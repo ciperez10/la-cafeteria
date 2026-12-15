@@ -12,7 +12,7 @@ function estadoBano() {
 }
 const proximaEstrella = () => S.nivel >= ESTRELLAS.desde && ESTRELLAS.niveles[vivo().estrellas] || null;
 let estrellaLista = false;
-// ¿Hay algo que atender en la cafetería? (el «!» del taladro)
+// ¿Hay algo que atender en la cafetería? (el «!» de la casita)
 const hayVivo = () => !!vivo().suc || /sucio|cobrar/.test(estadoBano()) || estrellaLista;
 // Desde el reloj de inicio.js, cada segundo
 function vidaCafe() {
