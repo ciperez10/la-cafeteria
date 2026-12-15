@@ -91,9 +91,9 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
       <div class="pill"><span class="ico" id="icoEnergia"></span><div><span id="energia">0</span><small id="reloj"></small></div><button class="mas" id="masEnergia" title="Cambiar monedas por energía">+</button></div>
       <div class="pill"><span class="ico" id="icoMoneda"></span><span id="monedas">0</span></div>
       <div class="pill"><span class="ico" id="icoDiamante"></span><span id="diamantes">0</span></div>
-      <button id="tienda" title="Tienda"></button>
+      <button id="tienda" title="Tienda" aria-label="Tienda"></button>
     </div>
-    <!-- El retrato abre el perfil. El engranaje y las estrellas se pueden tocar desde las dos vistas. -->
+    <!-- Perfil y estrellas en ambas vistas. Ajustes solo en la cafetería. -->
     <div id="filaNivel">
       <div class="grupo"><button id="ajustesBtn" class="redondo" title="Ajustes" aria-label="Ajustes">
         <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dienteAj" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#acdeef"/></linearGradient></defs>

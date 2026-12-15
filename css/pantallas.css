@@ -9,7 +9,7 @@
   #filaClientes #clientes{margin:0 -6px;padding-left:calc(var(--anchoEv) + 6px);scroll-padding-left:calc(var(--anchoEv) + 6px)}
   #escena::before{height:20px}
   .pill{height:32px;font-size:15px;border-image-width:0 16px}.pill .ico{width:22px;height:22px;font-size:18px}
-  #avatar{width:44px;height:44px;padding:5px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:36px;height:36px;padding:6px;font-size:20px}
+  #avatar{width:44px;height:44px;padding:5px;font-size:26px}#estrellaNivel{width:26px;height:26px;left:-9px;bottom:-9px}#nivel{font-size:11px}#tienda{width:36px;height:36px;font-size:20px}
   .redondo,#turboBtn{width:28px;height:28px;margin-top:3px}.redondo .ico{width:20px;height:20px;font-size:16px}#turboBtn{font-size:12px}
   .cliente .cara .emo{margin-bottom:0}
   #info{height:70px;padding:7px 12px 7px 14px}#tareasBtn{width:50px;font-size:24px}

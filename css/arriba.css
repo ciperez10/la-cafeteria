@@ -21,11 +21,12 @@
 .pill .mas{margin-left:auto;background:var(--g-verde);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;font-weight:700;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 0 var(--verdeS);padding:0}
 #avatar{cursor:pointer;border:0;background:none}
 /* Tienda (carrito) en la esquina y, debajo, el medidor de caritas (reseñas de los clientes) */
-#tienda{background:var(--ui-boton_tienda) center/100% 100%;border:0;border-radius:12px;width:42px;height:42px;font-size:24px;cursor:pointer;flex:0 0 auto;padding:7px;filter:drop-shadow(0 2px 2px #0003)}
+#tienda{background:none;border:0;width:42px;height:42px;font-size:24px;cursor:pointer;flex:0 0 auto;padding:0;filter:drop-shadow(0 2px 2px #0004)}
 /* Ajustes y hora feliz a la izquierda, prestigio en medio y accesos a la derecha */
 #filaNivel{position:relative;z-index:3;height:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 2px 0 30px}
 #filaNivel .grupo{display:flex;align-items:flex-start;gap:5px}
 #app.cafe #filaNivel{pointer-events:auto}
+#app:not(.cafe) #ajustesBtn{display:none}
 #filaNivel #ajustesBtn{background:var(--g-caja);border:2px solid #fff7d8;box-shadow:0 2px 0 var(--turqS);margin-right:4px}
 #ajustesBtn svg{width:86%;height:86%;pointer-events:none}
 #ajustesBtn::after{content:'';position:absolute;inset:-5px}

@@ -534,6 +534,8 @@ def p_inventario(b, url):
     pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(a[0] + 15, a[1] + 15, steps=3); pg.mouse.move(*z, steps=8); pg.mouse.up()
     pg.wait_for_timeout(500)
     assert pg.evaluate("S.inv.length === 1 && !S.b[window._i]"), 'arrastrar al inventario no lo guardó'
+    assert pg.locator('#inventario .cuenta').inner_text() == '1'
+    pg.tap('#inventario'); pg.wait_for_selector('#panel.ver .inventarioV', timeout=4000)
     assert not pg.errores, pg.errores
     c.close()
 
@@ -549,6 +551,9 @@ def p_perfil(b, url):
             r = pg.evaluate("() => [$('eventos').getBoundingClientRect().right, document.querySelector('#clientes .cliente').getBoundingClientRect().left]")
             assert r[0] <= r[1], f'las tarjetas tapan al primer cliente (tarjetas hasta {r[0]}, cliente desde {r[1]})'
         assert not pg.evaluate("!!document.getElementById('deco')"), 'quedan adornos viejos en el tablero'
+        assert not pg.is_visible('#ajustesBtn'), 'Ajustes debe aparecer solo en la cafetería'
+        assert pg.evaluate("getComputedStyle($('tienda')).backgroundImage === 'none' && !!$('tienda').querySelector('img')")
+        pg.screenshot(path=str(CAPTURAS / f'unir_{aparato["viewport"]["width"]}.png'), scale='css')
         pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(300)
         r = pg.evaluate("""() => { const p = $('panel'), alto = () => p.querySelector('.caja').offsetHeight, foto = alto(); borrador.tab = 'marco'; abrirPerfil(); const marco = alto(); borrador.tab = 'avatar'; abrirPerfil();
           const fila = [...p.querySelectorAll('.avs button')];   // offset…: la ventana todavía entra con rebote
@@ -561,7 +566,8 @@ def p_perfil(b, url):
         assert not r['viejos'], 'quedan copiar/pegar partida o el texto de «te faltan»'
         assert r['aros'], 'la foto grande lleva un marco cuadrado además de su aro (v3.90, el dueño: «o uno o el otro»)'
         assert not r['sesion'] and not pg.locator('.perfilV [data-p=borrar],.perfilV .ajOpcion').count()
-        pg.evaluate(CERRAR); pg.click('#ajustesBtn'); pg.wait_for_timeout(700)
+        pg.evaluate(CERRAR); pg.click('#modoBtn'); pg.wait_for_function("enCafe() && !cambiando")
+        pg.click('#ajustesBtn', timeout=4000); pg.wait_for_timeout(700)
         pg.screenshot(path=str(CAPTURAS / f'ajustes_{aparato["viewport"]["width"]}.png'), scale='css')
         assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight + 1") and pg.locator('.ajustesV [data-p=sesion]').count()
         for clave in ('sonido', 'musica', 'vibrar'):
@@ -1111,7 +1117,8 @@ def p_ofertas(b, url):
     """Ofertas del día en la tienda: salen de las cadenas de tus generadores, se compran con diamantes, van a la caja de regalos y no cambian en el día."""
     c, pg = abrir(b, url, TELEFONO)
     pg.evaluate(CERRAR)
-    pg.evaluate("() => { S.diamantes = 60; S.regalos = []; abrirTienda(); }")
+    pg.evaluate("() => { S.diamantes = 60; S.regalos = []; }")
+    pg.tap('#tienda')
     pg.wait_for_timeout(300)
     r = pg.evaluate("""() => { const tope = {}; S.b.filter(o => o && o.t === 'gen' && GENERADORES[o.id].produce).forEach(o => GENERADORES[o.id].produce.forEach(x => { tope[x.c] = Math.max(tope[x.c] || 0, x.obj[1]); }));
         return { n: document.querySelectorAll('#panel [data-o]').length, bien: S.compras.ofertas.every(x => tope[x.c] && x.l > tope[x.c] && x.l <= CADENAS[x.c].niveles.length), rara: S.compras.ofertas.filter(x => x.rara).length }; }""")

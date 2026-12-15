@@ -18,7 +18,11 @@ function dibujarInventario() {
   g.classList.toggle('lleno', invAbierto() && n >= S.invEsp);
   if (g.dataset.k === k) return;
   g.dataset.k = k;
-  g.innerHTML = (archivoDe('boton_inventario') ? `<img class="invIco" src="${archivoDe('boton_inventario')}" alt="">` : invSVG) +   // v3.36: el armario dibujado
+  // Mostrar solo el armario del dibujo original, sin el marco azul. El botón conserva toda su zona de arrastre.
+  const armario = archivoDe('boton_inventario');
+  g.innerHTML = (armario ? `<svg class="invIco" viewBox="195 155 863 735" aria-hidden="true">
+    <clipPath id="siluetaInv"><path d="M199 358 Q199 288 323 354 L323 340 C285 333 289 282 325 277 C393 273 362 183 511 210 C563 137 694 147 756 210 C899 185 866 267 932 279 C971 287 965 337 926 344 L926 355 Q1055 287 1055 351 V805 Q1055 855 944 802 L940 804 Q940 835 918 836 Q918 886 879 886 H862 Q823 886 822 836 H418 Q417 886 380 886 H358 Q324 886 323 836 Q302 835 302 804 Q199 855 199 805 Z"/></clipPath>
+    <image href="${armario}" x="112" y="62" width="1030" height="1130" clip-path="url(#siluetaInv)"/></svg>` : invSVG) +
      (!invAbierto() ? `<span class="candado">${icono('candado')}<b>Nv. ${INVENTARIO_DESDE}</b></span>` : n ? `<span class="cuenta">${n}</span>` : '');
 }
 function guardarInv(i) {
