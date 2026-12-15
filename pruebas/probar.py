@@ -858,8 +858,9 @@ def p_guia(b, url):
         ya('volver'); toca()
         pg.wait_for_function('() => !enCafe() && !cambiando', timeout=6000)
         assert pg.evaluate("[S.tarea, OBRA.cuanto('caja'), S.consejos.slice(0, 2), S.clases]") == [1, 1, ['camino', 'volver'], {'sabe': {'muebles': 1, 'vista': 1}, 'no': 0}], pg.evaluate('[S.consejos, S.clases]')
-        # tocar un consejo lo esconde un rato, no para siempre
-        r = pg.evaluate("() => { S.clases.no = 3; leccion = null; S.consejos = CONSEJOS.map(x => x.id).filter(x => x !== 'regalos'); S.regalos = [{ t: 'esp', id: 'cofre_1' }]; dibujar(); vidaGuia(); const a = consejo && consejo.id; $('guia').querySelector('.gGlobo').click(); vidaGuia(); const b = consejo; conCalma.regalos = 1; vidaGuia(); const d = consejo && consejo.id; $('regalos').click(); return [a, b, d, S.consejos.includes('regalos')]; }")
+        # Al simular que ya vio todos los consejos salvo regalos, quitar también el de tienda si el reloj ya lo abrió.
+        # Tocar el de regalos lo esconde un rato, no para siempre.
+        r = pg.evaluate("() => { S.clases.no = 3; leccion = null; consejo = null; S.consejos = CONSEJOS.map(x => x.id).filter(x => x !== 'regalos'); S.regalos = [{ t: 'esp', id: 'cofre_1' }]; dibujar(); vidaGuia(); const a = consejo && consejo.id; $('guia').querySelector('.gGlobo').click(); vidaGuia(); const b = consejo; conCalma.regalos = 1; vidaGuia(); const d = consejo && consejo.id; $('regalos').click(); return [a, b, d, S.consejos.includes('regalos')]; }")
         assert r == ['regalos', None, 'regalos', True], (r, pg.evaluate("[S.clases, leccion, pasoL && pasoL.id, consejo && consejo.id, $('panel').className, $('premio').className, enCuento(), !!cambiando, S.regalos.length, S.b.filter(o => !o).length, $('regalos').offsetWidth, enCafe()]"))
         # el regalo del día esperó a que terminara
         pg.evaluate("() => { S.consejos = CONSEJOS.map(x => x.id); consejo = null; dibujarGuia(); regaloDia(); }"); assert pg.evaluate("$('panel').querySelector('.regaloV') !== null"), 'no llegó el regalo del día'
@@ -3313,6 +3314,8 @@ def p_bienvenida(b, url):
         S.monedas = 475; S.diamantes = 27; dibujar();
     }""")
     pg.click('#tienda')
+    cara = pg.locator('#panel.ver .estrenoB .pbCara img')
+    assert cara.evaluate("im => im.decode().then(() => im.getAttribute('src') !== archivoDe('es_fiorella_1'))", timeout=4000), 'Fiorella sin el brazo de la tienda'
     pg.click('#panel.ver .estrenoB .pbIr', timeout=4000)
     boton = pg.locator('.primerCofre .compra')
     i = int(boton.get_attribute('data-i', timeout=3000))
@@ -3331,6 +3334,13 @@ def p_bienvenida(b, url):
     pg.click('.ctAyuda')
     pg.click('.estrenoB .cerrar')
     assert ev("!!document.querySelector('#panel.ver [data-asob]') && S.album.sobres === 1"), (ev("[$('panel').className,S.album]"), pg.errores)
+    ev(CERRAR)
+    antes = ev('[S.xp, S.monedas, S.diamantes, S.regalos]')
+    pg.click('#ftbono', timeout=4000)
+    assert ev("document.querySelector('.bnPide b').textContent === 'nivel 16' && document.querySelectorAll('.bnRegalos > .pic').length === regalosDeNivel(16).length")
+    pg.click('#ftV .bnIr', timeout=4000)
+    pg.wait_for_selector('.caminoV', timeout=4000)
+    assert ev('[S.xp, S.monedas, S.diamantes, S.regalos]') == antes, 'ver el bono cambió los premios'
     assert not pg.errores, pg.errores
     c.close()
 
