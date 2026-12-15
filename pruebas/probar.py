@@ -998,8 +998,8 @@ def p_pared(b, url):
     # v2.98: lo que ya está en el tablero lleva el ✓ verde de las bandejas (antes un puntico); lo que falta, nada
     pg.evaluate("() => { S.b = S.b.map(o => o && o.t === 'obj' ? null : o); S.b[20] = { t: 'obj', c: 'cafe', l: 1 }; S.pedidos[0].items.push({ c: 'pan', l: 3 }); dibujar(); OBRA.pintar(); }")
     pg.wait_for_function("() => document.querySelectorAll('#pedidosCafe [data-k=\"0\"] .obj').length === 2", timeout=10000)
-    r = pg.evaluate("""() => [...document.querySelectorAll('#pedidosCafe [data-k="0"] .obj')].map(o => o.classList.contains('ok') ? getComputedStyle(o, '::after').content : '')""")
-    assert r == ['"✓"', ''], f'las burbujas no marcan con ✓ lo que ya está en el tablero: {r}'
+    r = pg.evaluate("""() => [...document.querySelectorAll('#pedidosCafe [data-k="0"] .obj')].map(o => { const m = getComputedStyle(o, '::after'); return m.content !== 'none' && m.backgroundImage.includes('image/svg+xml') && parseFloat(m.width) >= 9; })""")
+    assert r == [True, False], f'las burbujas no marcan con ✓ lo que ya está en el tablero: {r}'
     pg.click('#pedidosCafe [data-k="1"]', force=True)
     pg.wait_for_function("() => !enCafe() && senal && senal.k === 1", timeout=15000)
     assert pg.evaluate("() => $('clientes').children[1].classList.contains('senalado') || Date.now() > senal.hasta"), 'no se señaló el cliente'
@@ -2859,11 +2859,16 @@ def p_visitas_cartas(b, url):
             pg.evaluate("() => { llegaVisita(); dibujar(); }")
         assert pg.evaluate("S.pedidos.filter(Boolean).map(p => p.visita)") == [id_]
         assert pg.evaluate("document.querySelector('.postalB b').textContent") == '×' + str(cartas)
+        pg.wait_for_function("""id => { const r = document.querySelector('.postal .retratoVisita img');
+            return r && r.src.includes('visita_' + id) && r.naturalWidth > 0 && r.naturalWidth === r.naturalHeight * 2 &&
+                   Math.abs(r.offsetWidth - r.offsetHeight) < 2; }""", arg=id_, timeout=6000)
         r = pg.evaluate("""() => {
             const k = S.pedidos.findIndex(p => p?.visita), p = S.pedidos[k];
             servir(k); const antes = sobresDisponibles();
             p.items.forEach((it,j) => { S.b[j] = {t:'obj', ...it}; dibujar(); });
-            const listo = $('clientes').children[k].matches('.lista:has(.servir)');
+            const cli = $('clientes').children[k];
+            const listo = cli.matches('.lista:has(.servir)') && cli.querySelectorAll('.obj.ok').length === p.items.length &&
+                getComputedStyle(cli.querySelector('.obj.ok'), '::after').backgroundImage.includes('image/svg+xml');
             servir(k); servir(k);
             S.album = JSON.parse(JSON.stringify(S.album));
             const tras = sobresDisponibles(), sale = sacarSobre(temporadaDe().T);

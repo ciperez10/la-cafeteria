@@ -153,10 +153,14 @@ function servir(k) {
     (S.album.postales ||= []).push(p.visita);
     const destino = $('albumBtn').getBoundingClientRect();
     if (band && destino.width) vuela(sobreP(), band, destino, { tam: 36, arco: 55, dur: 680, retraso: entrega + 300 });
-    setTimeout(() => { if (nadaAbierto() && S.album.postales?.length) aviso('¡Sobre para tu álbum!<br>' + detalleVisita(p.visita)); }, 1700);
+    const visita = CLIENTES.find(c => c.id === p.visita);
+    setTimeout(() => {
+      if (nadaAbierto() && S.album.postales?.includes(p.visita)) aviso(`¡Un sobre de ${visita.nombre}!<br>${detalleVisita(p.visita)}`,
+        `<span class="recuerdoVisita" data-de="${visita.id}">${pic('visita_' + visita.id, visita.emo)}${sobreP()}</span>`);
+    }, 1700);
   }
   if (p.sobre) { S.album.sobres += p.sobre; setTimeout(() => { if (!$('premio').classList.contains('ver')) avisoPremio('¡Gran encargo cumplido!', { sobre: p.sobre }); }, 1500); }
-  S.pedidos[k] = null; saliendo[k] = p.q; saleExtra[k] = p.extra; if (p.extra) extrasVan.add(k); agradece[k] = p.extra === 'encargo' ? '¡Quedó perfecto!' : propina ? '¡Propina sorpresa!' : despedidas[CLIENTES[p.q].id] || GRACIAS[azar(0, GRACIAS.length - 1)];
+  S.pedidos[k] = null; saliendo[k] = p.visita ? CLIENTES.findIndex(c => c.id === p.visita) : p.q; saleExtra[k] = p.extra; if (p.extra) extrasVan.add(k); agradece[k] = p.extra === 'encargo' ? '¡Quedó perfecto!' : propina ? '¡Propina sorpresa!' : despedidas[p.visita || CLIENTES[p.q].id] || GRACIAS[azar(0, GRACIAS.length - 1)];
   SON.sirve();
   contar('servir'); sirveAmigo(CLIENTES[p.q].id, band); sumarPuntos('cl'); sumarEvento('servir', Math.min(15, p.gotas || 1), band); contar('monedas', p.monedas); sumarLogro('pedidos');
   sumarXP(p.xp);

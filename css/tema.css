@@ -35,6 +35,7 @@
   --ui-aviso_flor:url(../imagenes/aviso_flor.webp);
   --ui-aviso_marco:url(../imagenes/aviso_marco.webp);
   --ui-bandeja:url(../imagenes/bandeja.webp);
+  --ui-marca_lista:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 74'%3E%3Cdefs%3E%3ClinearGradient id='v' x2='0' y2='1'%3E%3Cstop stop-color='%23ddff56'/%3E%3Cstop offset='.4' stop-color='%23abf818'/%3E%3Cstop offset='1' stop-color='%2354c405'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M5 38 Q2 35 5 32 L15 22 Q18 19 21 22 L39 37 L79 3 Q82 1 85 4 L94 14 Q97 17 94 20 L45 62 Q39 67 34 62 Z' transform='translate(0 6)' fill='%2334840c' stroke='%23287515' stroke-width='2'/%3E%3Cpath d='M5 38 Q2 35 5 32 L15 22 Q18 19 21 22 L39 37 L79 3 Q82 1 85 4 L94 14 Q97 17 94 20 L45 62 Q39 67 34 62 Z' fill='url(%23v)' stroke='%235aba11' stroke-width='2'/%3E%3Cpath d='M9 34L18 25L36 40Q39 43 43 40L82 7' stroke='%23f3ffad' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M8 39L35 61Q39 64 44 60L93 18' stroke='%2390e51b' stroke-width='3' fill='none'/%3E%3C/svg%3E");
 
   --ui-barra_capsula:url(../imagenes/barra_capsula.webp);
 

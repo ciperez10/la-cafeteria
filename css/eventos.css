@@ -41,7 +41,7 @@ html.tableta #panel .eventoV.m_carrera{--H:560px}
 #panel .evCom{position:relative;width:calc(50% - 2px);max-width:48px;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer}
 #panel .evPide.n1 .evCom{width:72%;max-width:72px}html.tableta #panel .evCom{max-width:66px}html.tableta #panel .evPide.n1 .evCom{max-width:92px}
 .evCom .pic{width:100%;height:100%;font-size:32px}
-.evCom.ok::after{content:'';position:absolute;right:-1px;bottom:-1px;width:15px;height:15px;border-radius:50%;background:#4fb83f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.4 5.2l1.8 1.8 3.4-3.8' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;box-shadow:0 0 0 1.5px #fff}
+.evCom.ok::after{width:min(26px,52%);right:-1px;bottom:-1px}
 .evCaja.ya .evPide{opacity:.4}.evCaja.ya .evCom::after{display:none}
 #panel .evDar{width:100%;margin:0;padding:7px 2px;border-radius:13px;font-size:15px;font-weight:700;background:var(--g-verde);color:#fff;box-shadow:0 3px 0 var(--verdeS)}
 #panel .evDar:disabled{background:#f3e3c6;color:#7a5530;box-shadow:none;opacity:1}

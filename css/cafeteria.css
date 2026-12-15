@@ -160,13 +160,13 @@ html.tableta #obraPanel .pista.corta{flex-basis:170px;font-size:13px}
 #pedidosCafe .obj{position:relative;display:block;line-height:0}
 #pedidosCafe .obj .pic{width:15px;height:15px;font-size:12px}
 /* La comida que ya está en el tablero lleva el mismo ✓ verde que en las bandejas (v2.98; antes era un puntico) */
-#pedidosCafe .obj.ok::after{content:"✓";position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;background:var(--g-verde);color:#fff;font-size:5.5px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid #fff;box-shadow:0 1px 0 #0003}
+#pedidosCafe .obj.ok::after{width:10px;right:-2px;bottom:-1px}
 #pedidosCafe .listo .globo{background:#eaffef;box-shadow:0 0 0 1.5px #3fae5a,0 2px 4px #0003;animation:cajaSalta 1.8s ease-in-out infinite}
 #pedidosCafe .listo .globo::after{border-top-color:#eaffef}
 /* v3.64: la que va debajo de la cabeza lleva el piquito arriba */
 #pedidosCafe .abajo .globo::after{bottom:auto;top:-4px;border-top:0;border-bottom:5px solid #fffaf0}
 #pedidosCafe .abajo.listo .globo::after{border-bottom-color:#eaffef}
 html.tableta #pedidosCafe .obj .pic{width:19px;height:19px;font-size:15px}
-html.tableta #pedidosCafe .obj.ok::after{width:9px;height:9px;font-size:6.5px}
+html.tableta #pedidosCafe .obj.ok::after{width:12px}
 #luzLienzo{position:absolute;left:0;top:0;display:none;pointer-events:none;mix-blend-mode:multiply}   /* v3.41: la luz de la tarde y la noche */
 #solTarde{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at 100% 0,rgba(255,170,95,.34),rgba(255,170,95,.12) 40%,rgba(255,170,95,0) 75%)}   /* v3.41: el sol de la tarde */

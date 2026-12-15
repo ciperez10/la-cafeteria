@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.09 · 15 dic 2026';
+const VERSION = '4.10 · 15 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1308,9 +1308,7 @@ yaneth: Y otra cosa: esta postal. Tampoco dice quién la manda.
 majo: ¡El mismo dibujo! ¿Quién me escribe?
 yaneth: Yo solo las reparto. No las leo.
 christian: ¿Nunca?
-yaneth: …La de la semana pasada, un poquito.
-majo: ¡Yaneth! Mira, mejor ayúdame a escoger la pintura.
-yaneth: ¿De qué color te imaginas la pared detrás de Doña Hoja?` },
+yaneth: …La de la semana pasada, un poquito.` },
       { pide: { tarea: 5 }, quien: 'mayer', dice: 'Esas paredes pálidas dan sueño. Ponles plantas y color.', premio: { monedas: 80 }, escena: `
 heriberto: Turquesa mar picado. Lo mezclábamos en una cubeta, a mano.
 christian: ¿«Mezclábamos», papi?

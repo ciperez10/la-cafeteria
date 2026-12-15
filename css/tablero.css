@@ -135,7 +135,7 @@ html:not(.tableta) #info .tit .nv{padding-inline:3px}
 html:not(.tableta) #info .venta{padding-left:3px}
 #info .tit .ver{border:1.5px solid #fff;background:linear-gradient(#47bfea,#1887bf);color:white;box-shadow:0 2px 0 #0b638c;border-radius:50%;width:21px;height:21px;font-size:14px;font-weight:bold;flex:none;line-height:1;padding:0}
 
-#tablero .celda.ok::after{width:min(17px,calc(var(--cell)*.34));height:min(17px,calc(var(--cell)*.34));font-size:min(12px,calc(var(--cell)*.25));border-width:1.5px;bottom:0;right:0}
+#tablero .celda.ok::after{width:min(28px,calc(var(--cell)*.49));bottom:1px;right:1px}
 @media(max-width:360px){
  #info .tit b{white-space:normal;line-height:var(--renL);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
  #info .txt span{line-height:var(--renL);font-size:11px}

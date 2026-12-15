@@ -266,8 +266,10 @@ function dibujar(animar = -1) {
   parchar($('clientes'), S.pedidos.map((p, k) => {
     const q = p ? p.q : saliendo[k], cl = CLIENTES[q];
     if (!cl) return `<div class="cliente vacio"><div class="cara">${pic('christian', '👤')}</div><div class="bandeja"><div class="espera">Ya viene alguien</div></div></div>`;
-    const gesto = !p && DIBUJOS[cl.id + '_agradece'] && !pocoMovimiento.matches ? pic(cl.id + '_agradece', cl.emo, 'recibe') : '';
-    const cara = `<div class="cara" data-rostro="${cl.id}" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${picViva(cl.id, cl.emo)}${gesto}</div>`;
+    const visita = p?.visita || (!p && saleExtra[k] === 'postal' && cl.id);
+    const retrato = visita && DIBUJOS['visita_' + visita] ? pic('visita_' + visita, cl.emo, 'retratoVisita') : picViva(cl.id, cl.emo);
+    const gesto = !p && !visita && DIBUJOS[cl.id + '_agradece'] && !pocoMovimiento.matches ? pic(cl.id + '_agradece', cl.emo, 'recibe') : '';
+    const cara = `<div class="cara" data-rostro="${cl.id}" title="${cl.nombre}" style="--d:-${fase(3.2, q * .9)}s;--k:${cl.cara || 1}">${retrato}${gesto}</div>`;
     if (!p) return `<div class="cliente sale${saleExtra[k] ? ' ' + saleExtra[k] : ''}">${cara}${agradece[k] ? `<div class="dice">${agradece[k]}</div>` : ''}<div class="bandeja"></div></div>`;
     const lg = llegadas[k] && Date.now() - llegadas[k].desde < 2600 ? llegadas[k] : null;
     const llega = lg ? ` llega" style="--t:${((lg.desde - Date.now()) / 1000).toFixed(2)}s` : '';

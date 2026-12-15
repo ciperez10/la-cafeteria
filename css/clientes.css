@@ -69,7 +69,8 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente{container-type:inline-size;--obj:60px}
 .cliente .obj{--tam:min(var(--obj), calc((100cqw - 24px) / 3));position:relative;flex:0 0 auto;width:var(--tam);height:var(--tam);margin-bottom:-5px;font-size:calc(var(--tam) * .75);cursor:pointer}
 .cliente .obj .pic{filter:drop-shadow(2px 4px 2px #00000073);transform:scale(1.14);transform-origin:50% 90%}
-.cliente .obj.ok::after,.celda.ok::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:var(--g-verde);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 0 #0003}
+.cliente .obj.ok::after,.celda.ok::after,#pedidosCafe .obj.ok::after,.evCom.ok::after{content:"";position:absolute;aspect-ratio:100/74;background:var(--ui-marca_lista) center/contain no-repeat;filter:drop-shadow(0 1px 1px #48361c73);pointer-events:none}
+.cliente .obj.ok::after{width:clamp(19px,55%,24px);bottom:-4px;right:-3px}
 .cliente .servir{position:absolute;left:50%;translate:-50% 0;bottom:50px;z-index:3;transform-origin:50% 50%;background:var(--g-coral);color:#fff;border:2px solid #fff;border-radius:14px;padding:5px 14px;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 3px 0 #c9432f;white-space:nowrap}
 /* Puesto vacío mientras llega el siguiente: una silueta suave que respira y un letrero en la bandeja */
 .cliente.vacio .cara .pic img{filter:brightness(0) invert(1) drop-shadow(0 0 3px #4f9fc4);opacity:.8}
@@ -91,24 +92,42 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 
 html #filaClientes #clientes .cliente.postal,html #filaClientes #clientes .cliente.encargo{flex-basis:170px}
 #clientes .cliente .cara{right:30px}
-#clientes .cliente.postal .cara{right:37px}
+#clientes .cliente.postal .cara{right:62px;top:28px;bottom:29px}
+html.tableta #clientes .cliente.postal .cara{bottom:37px}
+.cliente.postal .cara .retratoVisita img{aspect-ratio:1;object-fit:cover;object-position:0% 50%;height:100%}
 #clientes .cliente .premios{bottom:calc(42px + 6%);right:1px;gap:1px;pointer-events:none}
 #clientes .cliente.lista .premios{bottom:42px}
 html.tableta #clientes .cliente .premios{bottom:52px}
 #clientes .cliente .servir{left:32%;padding-inline:8px}
-#clientes .cliente.postal .servir{left:34%;bottom:38px}
+#clientes .cliente.postal .servir{left:80%;bottom:41px;padding:2px 6px;font-size:14px}
 html.tableta #clientes .cliente .servir{bottom:47px;font-size:14px;padding:3px 9px}
-html.tableta #clientes .cliente.lista .cara{bottom:47px}
+html.tableta #clientes .cliente.lista:not(.postal) .cara{bottom:47px}
 #clientes .cliente .chip{font-size:12px;padding-inline:2px 4px;min-width:38px}
 #clientes .cliente .chip .pic{width:14px;height:14px}
 #clientes .cliente:not(.sale) .dice:not(.larga){left:1px;max-width:58%;padding-inline:4px}
 #clientes .cliente .dice.larga{max-width:64%;font-size:11px}
 #clientes .cliente.sale .dice{max-width:90%;left:6%;bottom:34px;padding:3px 6px}
-#clientes .cliente.postal .dice{max-width:68%;font-size:11px;padding:3px 4px}
+/* A la derecha de la visita hay espacio para el saludo y los premios, sin cruzar la fila de estrellas. */
+#clientes .cliente.postal .chip{height:16px}
+#clientes .cliente.postal .premios{bottom:39px}
+#clientes .cliente.postal.lista .premios{bottom:71px}
+html.tableta #clientes .cliente.postal .premios{bottom:47px}
+html.tableta #clientes .cliente.postal.lista .premios{bottom:79px}
+#clientes .cliente.postal.llega:not(.sale) .dice,#clientes .cliente.postal.sale .dice{left:auto;right:1px;bottom:76px;max-width:40%;font-size:11px;padding:2px 4px}
+html.tableta #clientes .cliente.postal.llega .dice{bottom:84px}
+#clientes .cliente.postal.sale .dice{bottom:54px}
+#clientes .cliente.postal .dice::after{left:-11px;top:5px;border:6px solid transparent;border-right-color:#fff}
 #clientes .cliente.postal .postalB{right:-9px}
-#clientes .cliente .obj.ok::after{width:13px;height:13px;font-size:10px;bottom:-4px;right:-2px;border-width:1.5px}
 #clientes .cliente .gotaB{width:19px;height:19px}
 #clientes .cliente .gotaB b{font-size:11px;right:-6px}
 #clientes .cliente .gotaB .pic{width:12px;height:12px}
 #aviso .avCosas>span.muestraCarta{min-width:0;width:17%;--k:0}
 #aviso .avCosas>span.muestraCarta>.pic{width:100%;height:auto;aspect-ratio:1}
+
+/* El sobre que deja la visita lleva su retrato de agradecimiento. */
+#aviso .avCosas>span.recuerdoVisita{--k:0;position:relative;width:150px;align-items:flex-start;--fondo:#68dcd7}
+#aviso .recuerdoVisita[data-de=odilio]{--fondo:#ffc951}
+#aviso .recuerdoVisita[data-de=fiorella]{--fondo:#ff9cb5}
+#aviso .avCosas .recuerdoVisita>.pic:first-child{width:108px;height:108px;overflow:hidden;border-radius:50%;background:linear-gradient(#fff9db,var(--fondo));border:3px solid white;box-shadow:0 0 0 2px var(--oro2),0 3px 6px #6d341c44;animation:none}
+#aviso .recuerdoVisita>.pic:first-child img{object-fit:cover;object-position:100% center}
+#aviso .avCosas .recuerdoVisita>.sobreP{position:absolute;right:0;bottom:4px;rotate:12deg;--k:1;filter:drop-shadow(0 3px 2px #8a512656)}

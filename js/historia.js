@@ -156,11 +156,6 @@ function finCuento() {
 function cerrarCuento(luego) { cuento = null; return olaCuento(() => { $('cuento').className = ''; $('cuento').innerHTML = ''; dibujar(); if (enCafe()) dibujarCafe(); }).then(() => luego && luego()); }
 $('cuento').addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (b?.dataset.tono) {
-    SON.toc(); OBRA.elegirTono(b.dataset.tono);
-    for (const muestra of b.parentElement.children) muestra.setAttribute('aria-pressed', String(muestra === b));
-    return;
-  }
   if (b && b.classList.contains('cuSalta')) { SON.toc(); if (cuento && !cuento.ocupado) { cuento.k = cuento.filas.length; finCuento(); } return; }
   if (b && b.dataset.cu === 'arma') { SON.toc(); return cierraArma(); }
   if (b && b.dataset.cu) { SON.toc(); return tocaCuento(b.dataset.cu, b); }
@@ -169,10 +164,7 @@ $('cuento').addEventListener('click', e => {
 
 // ---------- Una misión: al cumplirse cuenta su pedacito, paga y enseña la que sigue ----------
 const premiosH = p => picsPremio(p).map(([h, n]) => `<span>${h}<b>${n}</b></span>`).join('');
-// Una muestra solo elige el pincel. Pintar y pagar siguen requiriendo tocar la pared en Construir.
-const paletaCuento = p => tareaDePaso(p)?.pide.pintada ? `<div class="cuPaleta">${ACABADOS.slice(1, 4).map(a =>
-  `<button data-tono="${a.id}" aria-pressed="false" style="--muestra:${a.c}">${a.nombre}</button>`).join('')}</div>` : '';
-const sigueP = p => `<div class="cuSig">${caraH(quienPaso(p))}<div><small>Sigue</small><b>${textoPaso(p)}</b></div></div>${paletaCuento(p)}`;
+const sigueP = p => `<div class="cuSig">${caraH(quienPaso(p))}<div><small>Sigue</small><b>${textoPaso(p)}</b></div></div>`;
 // La tarjeta de abajo al terminar un cuento: lo ganado y lo que sigue
 function finMision(m, sig) {
   if (sig && sig.h !== undefined && MISIONES[sig.h].pide.perrita) bajarLlegada();   // lo que sigue es la llegada de Nani: que esté lista

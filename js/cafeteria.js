@@ -2094,7 +2094,7 @@ const OBRA = (() => {
     const b = e.target.closest('button'); if (!b) return;
     SON.toc();
     if (b.dataset.ab) { opcion.abertura = b.dataset.ab; sel = null; sacarAbre(b.dataset.ab); pintarPanel(); }   // como un mueble: sale en una pared para moverla y ✓
-    else if (b.dataset.ac) { opcion.acabado = b.dataset.ac; if (S.tonoPincel) S.tonoPincel = opcion.acabado; pintarPanel(); }
+    else if (b.dataset.ac) { opcion.acabado = b.dataset.ac; pintarPanel(); }
     else if (b.dataset.pi) { opcion.piso = b.dataset.pi; pintarPanel(); }
     else if ('ob' in b.dataset) { elegirHerr(b.dataset.ob || 'obra'); $('obraPanel').scrollLeft = 0; }
     else if ('cat' in b.dataset) { opcion.cat = b.dataset.cat || null; pintarPanel(); $('obraPanel').scrollLeft = 0; }
@@ -2321,7 +2321,6 @@ const OBRA = (() => {
   function entrar(h = 'mirar') {
     if (!S) return; al();
     $('app').classList.add('obra'); $('panel').classList.remove('ver');
-    if (h === 'pintar' && S.tonoPincel) opcion.acabado = S.tonoPincel;
     elegirHerr(h); pintarArriba(); medirLienzo();
     if (h === 'muebles') {   // si la tarea pide un mueble (o mesas y asientos), el catálogo abre en su categoría
       const t = tareaActual(), id = t && Object.keys(t.pide).map(x => x === 'mesas' || x === 'asientos' ? 'mesa' : x).find(x => MUEBLES[x]);
@@ -2462,7 +2461,6 @@ const OBRA = (() => {
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
     camino: () => { al(); return camino; }, puerta: () => puertaC, sitioLibre, aPantalla,   // v3.88 (js/afuera.js)
     otra: () => { perro = null; vistoSilla.clear(); vistoPie.clear(); olvidaPasos(); olvidaRonda(); olvidaCalle(); olvidaLimpieza(); },   // cambió de cafetería (js/visita.js): nadie se queda de la de antes
-    elegirTono: id => { if (ACABADOS.some(a => a.id === id)) { S.tonoPincel = opcion.acabado = id; guardar(); } },
     clase: CLASE, centrar, cuanto, enMano: () => !!fant, construyendo: () => !!herr,
     // Para la cafetería viva (v3.68, js/vivo.js): el primer baño, las caras que se ven, una casilla libre adentro (cerca de una silla) y el retrato de alguien
     bano: () => { al(); return banos[0] || null; }, caras: () => { al(); return quienEsta(Date.now()).caras; },

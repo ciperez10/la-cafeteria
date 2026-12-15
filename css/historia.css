@@ -156,10 +156,6 @@ html.tableta .cuFila .cuCara{width:92px;height:106px}html.tableta .cuFila .cuCar
 .cuFila.yo .cuGlobo{rotate:1deg}
 .cuFila .cuGlobo>span{display:block}
 .cuFila .cuSonrie{opacity:0}
-#cuento .cuPaleta{display:flex;justify-content:center;gap:6px;margin:9px auto 0}
-#cuento .cuPaleta button{background:var(--muestra);border:2px solid #fff;border-radius:16px;color:#472619;padding:7px 10px;font:inherit;font-weight:700;cursor:pointer}
-#cuento .cuPaleta [aria-pressed=true]{box-shadow:0 0 0 3px #ffbd27}
-#cuento .cuPaleta [aria-pressed=true]::before{content:"✓ "}
 @media(prefers-reduced-motion:no-preference){
  .cuFila:not(.quieta)[data-gesto=pregunta] .cuCara>.pic{animation:cuPregunta 1.25s .26s ease-in-out}
  .cuFila:not(.quieta)[data-gesto=celebra] .cuCara>.pic{animation:cuFesteja .74s .28s ease-out}
