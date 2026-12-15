@@ -25,11 +25,13 @@ function gesto3D(que, espera = 0) {
 const m3foto = id => { if (!m3foto[id]) { const i = m3foto[id] = new Image(); i.src = archivoDe(id); } return m3foto[id]; };   // que la hoja de los gestos esté lista cuando haga falta
 const gestoAhora = t => { const H = gestoM.que && de3D(encargado()), a = H && (t - gestoM.t0) / H.gestos.de[gestoM.que][2]; return H && a >= 0 && a < 1 ? a : -1; };
 // gesto y desde: lo que hace quien no atiende (saludar al pasar, comentar un mueble) y cuándo empezó · hacia: −1 o 1, el lado de la pantalla al que mira (0 = el suyo)
-function dePie3D(m, id, u, v, { gesto = '', desde = 0, hacia = 0 } = {}) {
+function dePie3D(m, id, u, v, { gesto = '', desde = 0, hacia = 0, deEspaldas = false } = {}) {
   const t = Date.now(), H = de3D(id), mio = idPaseo(id) === idPaseo(encargado()), dura = H.pie.de.pie[2], o = { espejo: !!hacia && hacia !== H.pie.mira };
   let a = mio ? gestoAhora(t) : gesto ? (t - desde) / H.gestos.de[gesto][2] : -1, acabo = mio ? gestoM.ya : gesto ? desde + H.gestos.de[gesto][2] : 0; if (mio) gesto = gestoM.que;
-  if (m.quieto) return pinta3D(m, id, 'pie', 'pie', 0, u, v, o);
-  return a >= 0 && a < 1 && pinta3D(m, id, 'gestos', gesto, a, u, v, o) || pinta3D(m, id, 'pie', 'pie', (t - acabo) / dura + (gesto === 'contenta' ? 0 : .5), u, v, o);   // el gesto termina como sigue respirando: sin brincos
+  if (!m.quieto && a >= 0 && a < 1 && pinta3D(m, id, 'gestos', gesto, a, u, v, o)) return true;
+  const n = m.quieto ? 0 : (t - acabo) / dura + (gesto === 'contenta' ? 0 : .5);   // el gesto termina como sigue respirando: sin brincos
+  if (deEspaldas) return pinta3D(m, id, 'pie', 'atras', n, u, v, { espejo: hacia < 0 });
+  return pinta3D(m, id, 'pie', 'pie', n, u, v, o);
 }
 const camina3D = (m, id, u, v, s, atras, espejo) => pinta3D(m, id, 'paso', atras ? 'atras' : 'frente', s / de3D(id).paso.de.frente[2], u, v, { espejo });
 // ---------- En la silla ----------

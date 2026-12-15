@@ -238,9 +238,15 @@ const OBRA = (() => {
   const enBano = (u, v) => banos.some(b => b.q === cuartos.get(u + ',' + v));   // ahí no se para nadie
   // Majo se para detrás del mostrador; si detrás no se puede (pared, otro mueble o terreno que no es tuyo), a un lado del mostrador.
   // Si no hay mostrador, en el cuartico. Nunca donde una pared la tape
+  let puntoCobro = null;
   function lugarMajo() {
+    puntoCobro = null;
     const libre = (u, v) => mia(u, v) && !(ocup[u + ',' + v] || {}).normal && !enBano(u, v) && !tapada(u + .5, v + .5, 1.2, u + v + 1.01);
-    const junto = (a, b, du, dv) => libre(a + du, b + dv) && !paredEntre(a, b, a + du, b + dv) ? [a + du, b + dv] : null;
+    const junto = (a, b, du, dv) => {
+      if (!libre(a + du, b + dv) || paredEntre(a, b, a + du, b + dv)) return null;
+      puntoCobro = [a, b];   // Mira al mostrador desde que llega, aunque todavía no haya fila.
+      return [a + du, b + dv];
+    };
     const barras = E.cosas.filter(k => k.id === 'mostrador');
     for (const k of barras) {   // detrás
       const [fu, fv] = FRENTE[k.g];
@@ -317,8 +323,12 @@ const OBRA = (() => {
       return Math.hypot(x - ax - t * dx, y - ay - t * dy) < r;
     });
   }
-  function persona(s, uc, vc) {
-    if (en3D(s.id)) return dePie3D(pincel, s.id, uc, vc);
+  function persona(s, u, v, mira) {
+    const uc = u + .5, vc = v + .5;
+    if (en3D(s.id)) {
+      const du = mira ? mira[0] - u : 0, dv = mira ? mira[1] - v : 0;
+      return dePie3D(pincel, s.id, uc, vc, { hacia: Math.sign(du - dv), deEspaldas: du + dv < 0 });
+    }
     if (!s.img) s.img = traer('cuerpo_' + s.id);
     if (!s.img.complete || !s.img.naturalWidth) return;
     const alt = OJOS * M / (1 - s.ojos) * (s.grande || 1), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
@@ -1306,12 +1316,12 @@ const OBRA = (() => {
     if (fuera) esta.mueve = true;
     if (majo && yo && ag > 0 && !fuera) hayGente.push([majo[0] + .5, majo[1] + .5, 1]);
     if (majo && yo && ag > 0 && !fuera) { const [x, y] = P(majo[0] + .5, majo[1] + .5);
-      lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, dentro: interior.has(majo[0] + ',' + majo[1]), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(yo, majo[0] + .5, majo[1] + .5); c.globalAlpha = g0; },
+      lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, dentro: interior.has(majo[0] + ',' + majo[1]), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(yo, majo[0], majo[1], puntoCobro); c.globalAlpha = g0; },
         g: !herr && { tipo: 'vivo', ref: 'yo', pol: [[x - 13, y - 70], [x + 13, y - 70], [x + 13, y - 34], [x - 13, y - 34]] } }); }   // tocarla: saluda
     for (const x of dePie(esta.pie, ahora)) {   // los clientes de la fila que esperan de pie
       if (x.al < 1) funde = true;
       if (ag > 0) hayGente.push([x.u + .5, x.v + .5, x.al]);
-      if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u + .5, x.v + .5); c.globalAlpha = g0; } });
+      if (ag > 0) lista.push({ k: x.u + x.v + 1.01, o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * x.al * ag; persona(x.s, x.u, x.v, majo); c.globalAlpha = g0; } });
     }
     if (S.mascota && ag > 0) {   // la perrita y sus cosas
       horasPerro();

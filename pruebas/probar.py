@@ -1264,6 +1264,17 @@ def p_caja(b, url):
     pg.wait_for_function("() => OBRA.prueba.gente() === 0", timeout=5000)
     pg.evaluate("() => { $('panel').classList.remove('ver'); OBRA.salir(); }")
     pg.wait_for_function("() => OBRA.prueba.gente() === 1", timeout=5000)
+    # Aunque todavía no haya clientes, Majo mira al frente del mostrador al girarlo.
+    pg.evaluate("""() => { S.obra.cosas.length = 1; S.pedidos = []; S.perfil.avatar = AVATARES.findIndex(a => a.id === 'jugadora');
+        const pintar = pinta3D; pinta3D = (m, id, hoja, mov, a, u, v, o) => {
+            const sale = pintar(m, id, hoja, mov, a, u, v, o);
+            if (sale && id === 'jugadora' && hoja === 'pie') window.mirada = [mov, (mov === 'atras' ? 1 : de3D(id).pie.mira) * (o.espejo ? -1 : 1)];
+            return sale;
+        }; }""")
+    for giro, lado in enumerate([-1, 1, 1, -1]):
+        pg.evaluate("g => { window.mirada = 0; S.obra.cosas[0].g = g; OBRA.prueba.rehacer(); OBRA.pedir(); }", giro)
+        pg.wait_for_function("() => mirada !== 0", timeout=5000)
+        assert pg.evaluate("mirada") == ['pie' if giro < 2 else 'atras', lado], giro
     assert not pg.errores, pg.errores
     c.close()
 
