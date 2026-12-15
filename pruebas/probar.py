@@ -1491,19 +1491,29 @@ def p_nombre(b, url):
         pg.evaluate("() => { S.nivel = 1; S.cafe = ''; if (!enCafe()) cambiarModo(); }"); pg.wait_for_timeout(500)
         assert pg.evaluate("[nombreCafe(), cosasVivas(Date.now()).some(x => x.pieza === 'letrero')]") == ['Café Majo', True]
         pg.wait_for_function('() => !cambiando'); pg.evaluate("tocaVivo('letrero')"); pg.wait_for_selector('#caNombre'); pg.wait_for_timeout(700)
-        pg.fill('#caNombre', 'El Rinconcito de Majo y de todos'); assert pg.evaluate("[$('caNombre').value, document.querySelector('.leT b').scrollWidth <= document.querySelector('.leT').clientWidth]") == ['El Rinconcito de Majo ', True]
+        assert pg.evaluate("ideaCafe('Christian')") == 'Christian'
+        pg.fill('#caNombre', 'W' * 15)
+        assert pg.evaluate("[$('caNombre').value, document.querySelector('.leT b').scrollWidth <= document.querySelector('.leT').clientWidth]") == ['W' * 12, True]
+        pg.fill('#caNombre', 'Café del Mar y más'); assert pg.evaluate("[$('caNombre').value, document.querySelector('.leT b').textContent]") == ['Café del Mar', 'Café del Mar']
+        assert pg.evaluate("[...document.querySelectorAll('[data-idea]')].every(b => b.textContent.length <= 12)")
         pg.screenshot(path=str(CAPTURAS / f'nombre_{aparato["viewport"]["width"]}.png')); pg.click('[data-cu=nombrar]'); pg.wait_for_function('() => !enCuento()', timeout=6000)
-        assert pg.evaluate("[S.cafe, conNombres('{cafe}')]") == ['El Rinconcito de Majo', '<b>El Rinconcito de Majo</b>']
+        assert pg.evaluate("[S.cafe, conNombres('{cafe}')]") == ['Café del Mar', '<b>Café del Mar</b>']
+        # Las partidas anteriores conservan su nombre, incluso al visitarlas.
+        pg.evaluate("S.cafe = 'El Rinconcito de Majo'")
+        assert pg.evaluate("cafeDe(S)") == 'El Rinconcito de Majo'
         # «Dejarlo como está» no cambia nada; desde el nivel de las estrellas, se cambia con el lápiz de su ventana
         pg.evaluate("() => { S.nivel = 9; tocaVivo('letrero'); }"); pg.wait_for_selector('#panel.ver .esNombre'); pg.wait_for_timeout(500); assert pg.evaluate("$('panel').scrollHeight <= $('panel').clientHeight + 1"), 'la ventana de las estrellas no cabe'
-        pg.click('.esNombre'); pg.wait_for_selector('#caNombre'); pg.wait_for_timeout(700); pg.fill('#caNombre', 'Otro'); pg.click('[data-cu=dejar]'); pg.wait_for_function('() => !enCuento()', timeout=6000); assert pg.evaluate('S.cafe') == 'El Rinconcito de Majo'
-        # El jardín se aparta del camino y los clientes rodean las cuatro casillas de flores.
+        pg.click('.esNombre'); pg.wait_for_selector('#caNombre'); pg.wait_for_timeout(700)
+        assert pg.evaluate("escritoCafe()") == 'El Rinconcito de Majo'
+        pg.fill('#caNombre', 'Otro'); pg.click('[data-cu=dejar]'); pg.wait_for_function('() => !enCuento()', timeout=6000); assert pg.evaluate('S.cafe') == 'El Rinconcito de Majo'
+        # Solo dos casillas de flores. Las dos de los extremos quedan libres para caminar.
         pg.evaluate(ARMA, SALON)
         pg.evaluate("""() => { S.cafe = 'Sol y Café'; vivo().estrellas = 3; vivo().camino = 3; OBRA.prueba.hora(10);
           climaFijo = { llueve: 0, charcos: 0, arco: 0 }; dibujar(); OBRA.centrar(); }""")
         pg.wait_for_timeout(1600)
-        assert pg.evaluate("""() => { const [x,y] = LETRERO, r = OBRA.ruta([x-3.5,y], [x+3.5,y]);
-          return !OBRA.camino().some(([u,v]) => v === Math.floor(y) && Math.abs(u+.5-x)<2) && r && r.some(p => Math.abs(p[1]-y)>.7); }""")
+        assert pg.evaluate("""() => { const [x,y] = LETRERO, r = OBRA.ruta([x-1.5,y], [x+1.5,y]);
+          return !OBRA.camino().some(([u,v]) => OBRA.prueba.enJardin(u,v)) && r && r.some(p => Math.abs(p[1]-y)>.7); }""")
+        assert pg.evaluate("[-2,-1,0,1].map(i => OBRA.prueba.enJardin(LETRERO[0]+i, Math.floor(LETRERO[1])))") == [False, True, True, False]
         assert pg.locator('#estrellasBtn[data-n="3"] svg').count() == 5
         ancho = aparato['viewport']['width']
         pg.screenshot(path=str(CAPTURAS / f'jardin_{ancho}.png'), scale='css')
@@ -1511,10 +1521,10 @@ def p_nombre(b, url):
         medidas = pg.evaluate("""async () => { const im = new Image(); im.src = archivoDe('jardin_cafe_3d'); await im.decode();
           return [im.naturalWidth / FOTO_ESCALA, im.naturalHeight / FOTO_ESCALA]; }""")
         assert medidas == [160, 140], medidas
-        pg.evaluate("S.cafe = 'El Rinconcito de Majo'; OBRA.prueba.hora(21)")
+        pg.evaluate("S.cafe = 'Café del Mar'; OBRA.prueba.hora(21)")
         pg.wait_for_timeout(1000); pg.screenshot(path=str(CAPTURAS / f'jardin_noche_{ancho}.png'), scale='css')
         pg.evaluate("S.cafe = 'Sol y Café'; OBRA.prueba.hora(10)"); pg.wait_for_timeout(450)
-        x, y, objetivo = pg.evaluate("""() => { const [x,y] = OBRA.enPantalla(...LETRERO,1);
+        x, y, objetivo = pg.evaluate("""() => { const [x,y] = OBRA.enPantalla(...LETRERO,.62);
           return [x,y,document.elementFromPoint(x,y)?.id]; }""")
         assert objetivo == 'lienzo', (ancho, x, y, objetivo)
         pg.touchscreen.tap(x, y); pg.wait_for_selector('#panel.ver .esNombre', timeout=4000)
@@ -2535,7 +2545,7 @@ def p_noche(b, url):
     assert pg.evaluate("OBRA.prueba.luzVisible()") is False, 'al mediodía no debería haber capa de luz'
     pg.evaluate("() => OBRA.prueba.hora(22)"); pg.wait_for_timeout(900)
     r = pg.evaluate("""() => ({ visible: OBRA.prueba.luzVisible(), mezcla: getComputedStyle($('luzLienzo')).mixBlendMode, lampara: OBRA.prueba.luz(13.5, 19.5),
-        rincon: OBRA.prueba.luz(10.5, 20.5), pared: OBRA.prueba.luz(12.5, 18, 1.2), afuera: OBRA.prueba.luz(18.5, 25), letrero: OBRA.prueba.luz(LETRERO[0], LETRERO[1], 1.9), vidrio: OBRA.prueba.luz(11.5, 18.06, 1.45) })""")
+        rincon: OBRA.prueba.luz(10.5, 20.5), pared: OBRA.prueba.luz(12.5, 18, 1.2), afuera: OBRA.prueba.luz(18.5, 25), letrero: OBRA.prueba.luz(LETRERO[0], LETRERO[1], .62), vidrio: OBRA.prueba.luz(11.5, 18.06, 1.45) })""")
     assert r['visible'] and r['mezcla'] == 'multiply', f'de noche la capa de luz no se ve: {r}'
     assert sum(r['lampara']) > sum(r['afuera']) + 250, f'la lámpara no alumbra el piso: {r}'
     assert sum(r['letrero']) > sum(r['afuera']) + 150, f'el letrero con el nombre no se lee de noche (v3.80): {r}'

@@ -61,7 +61,7 @@ function globosVivos(esta) {
   const gd = s && s.t === 'derrame' && globoDerrame(s); if (gd) r.push(gd);
   if (s && s.t === 'foto') { const q = quienFoto(esta.caras); if (q) r.push({ k: 'suceso', quien: q.id, u: q.u, v: q.v, h: q.h, cuello: q.cuello, ...hay(icono('camara')) }); }
   const ev = mundoEvento().find(x => x[4]), M = ev && miEvento(); if (M && avisaEvento(M)) r.push({ k: 'evento', u: ev[2], v: ev[3], h: 2.2, cuello: 0, ...hay(pic('icono_tareas', '📋')) });
-  if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 1.9, cuello: 0, ...hay(icono('estrella')) });
+  if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 1, cuello: 0, ...hay(icono('estrella')) });
   r.push(...globosAfuera(), ...globosPasos(esta), ...globosCalle());   // v3.88; v3.92
   return r;
 }

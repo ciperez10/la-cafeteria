@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.05 · 15 dic 2026';
+const VERSION = '4.06 · 15 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1174,7 +1174,7 @@ const QUEJAS = { desde: 3, bano: 8, asientos: 4, cada: 24, dura: 5, descansa: 10
   yaBano: ['¡Ahora sí hay baño!'], yaLuz: ['¡Ahora sí se ve!'] };
 // ---------- El nombre de la cafetería (v3.80, js/historia.js) ----------
 // largo: cuántas letras caben · ideas: las que salen para tocar, además de «Café» y el nombre de Majo
-const CAFE = { largo: 22, ideas: ['Dulce Marea', 'Sol y Café', 'Brisa y Canela'],
+const CAFE = { largo: 12, largoAnterior: 22, ideas: ['Dulce Marea', 'Sol y Café', 'Café Canela'],
   frases: ['¡Ya extrañaba {cafe}!', '¡Todos hablan de {cafe}!', '¡Qué lindo es {cafe}!'] };   // lo que a veces dicen los clientes al llegar
 // ---------- Modo historia (v3.70; historia de amor desde v3.80, js/historia.js) ----------
 // La historia siempre es la de Majo: cómo abrió La Perla y cómo se enamoraron ella y Christian. Quien juega puede escoger cualquier cara: si no es la de Majo,

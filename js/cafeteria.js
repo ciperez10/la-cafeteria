@@ -158,14 +158,14 @@ const OBRA = (() => {
       const [a, b, e] = clave.split(','); puertaC = e === 'a' ? [+a + .5, +b - (ia ? .3 : -.3)] : [+a - (ia ? .3 : -.3), +b + .5];
     }
   }
-  // Primero la puerta y su camino. Luego cuatro casillas libres en la grama, nunca en la acera ni sobre una construcción.
-  const enJardin = (u, v) => v === Math.floor(LETRERO[1]) && Math.abs(u + .5 - LETRERO[0]) < 2;
+  // Dos casillas contiguas en la grama, junto al camino y fuera de la acera.
+  const enJardin = (u, v) => v === Math.floor(LETRERO[1]) && Math.abs(u + .5 - LETRERO[0]) < 1;
   function situarJardin() {
     const v = PAR * TER_V - 1, entrada = (camino[0]?.[0] ?? 12) + .5;
     const libres = [], piedras = new Set(camino.filter(x => x[1] === v).map(x => x[0]));
     for (let u = -2; u <= PAR * TER_U + 2; u++) {
-      if (Math.abs(u - entrada) < 3) continue;
-      const bien = [-2, -1, 0, 1].every(i => {
+      if (Math.abs(u - entrada) < 2) continue;
+      const bien = [-1, 0].every(i => {
         const x = u + i, k = x + ',' + v;
         return !ocup[k] && !E.pisos[k] && !interior.has(k) && !piedras.has(x) && !FRENTE.some(([a, b]) => paredEntre(x, v, x + a, v + b));
       });
@@ -215,7 +215,7 @@ const OBRA = (() => {
     const libre = (u, v) => { const k = u + ',' + v; return !ocup[k] && !E.pisos[k] && !interior.has(k) && !piedras.has(k) && !FRENTE.some(([a, b]) => paredEntre(u, v, u + a, v + b)); };
     for (let v = 12; v < PAR * TER_V - 1; v++) for (let u = -4; u < PAR * TER_U + 2; u++) {
       let bien = true; for (let a = 0; a < 3 && bien; a++) for (let b = 0; b < 2; b++) if (!libre(u + a, v + b)) { bien = false; break; }
-      const x = u + 1.8, y = v + .9; if (!bien || Math.abs(x - LETRERO[0]) < 3.8 && y > 20 || tapada(x, y, 1, x + y)) continue;
+      const x = u + 1.8, y = v + .9; if (!bien || Math.abs(x - LETRERO[0]) < 2.8 && y > 20 || tapada(x, y, 1, x + y)) continue;
       if (PALMAS.some(([a, b]) => Math.hypot(a - x, b - y) < 2.4) || FLORES.some(([a, b]) => !mia(a, b) && Math.hypot(a - x, b - y) < 1.9)) continue;
       l.push([x, y, Math.abs(x - cu - 6) + (PAR * TER_V - 2 - v) * 1.3 + (x < cu ? 4 : 0)]);
     }
@@ -893,7 +893,7 @@ const OBRA = (() => {
     }
     for (const L of lucesAfuera()) r.push(L);   // v3.88
     for (const [pieza, , u, v] of mundoEvento()) { const L = LUCES[pieza]; if (L) r.push({ u, v, h: L[0], R: L[1], s: L[2], col: L[3] || '255,232,200' }); }   // v3.69: los faroles de un evento
-    r.push({ u: LETRERO[0], v: LETRERO[1], h: 1.4, R: 2.2, s: 1, col: '255,238,209' });   // La tabla y las flores, iluminadas por los farolitos
+    r.push({ u: LETRERO[0], v: LETRERO[1], h: .7, R: 1.25, s: 1, col: '255,238,209' });   // La tabla y las flores, iluminadas por los farolitos
     return r;
   }
   function charco(x, f, a, soloPiso) {   // la luz de una lámpara: en el piso (un círculo) y en el aire (paredes, muebles y gente cerca)
@@ -1015,16 +1015,18 @@ const OBRA = (() => {
     if (!voltear) { c.drawImage(im, x - ax / s * esc, y - ay / s * esc, w / s * esc, hh / s * esc); return; }
     c.save(); c.translate(x, y); c.scale(-1, 1); c.drawImage(im, -ax / s, -ay / s, w / s, hh / s); c.restore();
   }
-  // Jardín de Blender. Cámara B, 160 × 140 en el mundo, centro de la base en (80, 98).
+  // La base original de Blender mide 4,066 casillas. Al 49 % ocupa 1,99 × 0,54.
+  const escalaJardin = .49;
   let puntaJardin;
   function bordeJardin(u, v) {
     const [x, y] = P(u, v);
-    return [[-72, -18], [-72, -49], [-47, -62], [-46, -77], [-35, -89], [-3, -85], [47, -58], [55, -40], [55, -26], [72, -21], [72, 26], [62, 35], [38, 34]].map(([a, b]) => [x + a, y + b]);
+    return [[-72, -18], [-72, -49], [-47, -62], [-46, -77], [-35, -89], [-3, -85], [47, -58], [55, -40], [55, -26], [72, -21], [72, 26], [62, 35], [38, 34]].map(([a, b]) => [x + a * escalaJardin, y + b * escalaJardin]);
   }
   function dJardin(u, v, color) {
     const im = imgFoto('jardin_cafe_3d');
-    if (!im) return dMundo('letrero', color, 0, u, v);
+    if (!im) return dMundo('letrero', color, 0, u, v, 0, false, escalaJardin);
     const [x, y] = P(u, v), t = nombreCafe(), pal = t.split(' ');
+    c.save(); c.translate(x, y); c.scale(escalaJardin, escalaJardin); c.translate(-x, -y);
     c.drawImage(im, x - 80, y - 98, 160, 140);
     if (encendido && !enMascara) {
       c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= encendido;
@@ -1040,17 +1042,17 @@ const OBRA = (() => {
     letra = letra || getComputedStyle(document.body).fontFamily;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#642B10'; c.font = `700 100px ${letra}`;
     const ancho = l => Math.max(...l.map(r => c.measureText(r).width));
-    const tam = l => Math.min(l.length > 1 ? 8.7 : 15.2, 7640 / ancho(l));
+    const tam = l => Math.min(l.length > 1 ? 9 : 16, 8100 / ancho(l));
     let lineas = [t];
     for (let k = 1; k < pal.length; k++) {
       const l = [pal.slice(0, k).join(' '), pal.slice(k).join(' ')];
       if (lineas.length === 1 ? tam(l) > tam(lineas) : ancho(l) < ancho(lineas)) lineas = l;
     }
-    const n = tam(lineas); c.font = `700 ${n}px ${letra}`;
-    lineas.forEach((r, k) => c.fillText(r, 0, (k - (lineas.length - 1) / 2) * n + n * .045, 77));
+    const n = Math.max(tam(lineas), lineas.length === 1 ? 13 : 9); c.font = `700 ${n}px ${letra}`;
+    lineas.forEach((r, k) => c.fillText(r, 0, (k - (lineas.length - 1) / 2) * n + n * .045, 81));
     c.restore();
     puntaJardin ||= new Path2D(formaPrestigio);
-    c.save(); c.translate(...P(u - .85, v + .05, .74)); c.transform(1, H / W, 0, 1, 0, 0);
+    c.translate(...P(u - .85, v + .05, .74)); c.transform(1, H / W, 0, 1, 0, 0);
     c.scale(.105, .105); c.lineJoin = 'round'; c.lineWidth = 9;
     const gema = c.createLinearGradient(0, -45, 0, 45); gema.addColorStop(0, '#ffceff'); gema.addColorStop(.5, '#ff51dc'); gema.addColorStop(1, '#b415a5');
     for (let k = 0; k < ESTRELLAS.niveles.length; k++) {
@@ -2481,7 +2483,7 @@ const OBRA = (() => {
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).flatMap(k => { const x = nombreFoto(k.id, k.e, k.g)[0]; return MUEBLES[k.id].nani === 'camita' ? [x, x.replace('camita_nani', 'camita_nani_frente')] : [x]; })
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
-    prueba: { aPantalla, rehacer, vender, hora: h => { horaFija = h; pedir(); }, luzVisible: () => luzVisible,
+    prueba: { aPantalla, rehacer, vender, enJardin, hora: h => { horaFija = h; pedir(); }, luzVisible: () => luzVisible,
       luz: (u, v, h = 0) => { const [x, y] = P(u, v, h), d = cvLuz.getContext('2d').getImageData(Math.floor((x * cam.z + cam.x) / LUZ_PX), Math.floor((y * cam.z + cam.y) / LUZ_PX), 1, 1).data; return [d[0], d[1], d[2]]; }, porQueNoAbre: m => { al(); return porQueNoAbre(m); }, altoBase: n => { al(); return altoBase(porN[n]); }, acerca: n => acercaSilla(porN[n]), tieneEncima: n => tieneEncima(porN[n]), letreros: () => letreros.map(l => ({ x: l.x, y: l.y, h: l.h, k: l.k, f: l.f })), centroTerreno: (k, f) => { const [x, y] = P(k * PAR + PAR / 2, f * PAR + PAR / 2); return [x * cam.z + cam.x, y * cam.z + cam.y]; },
       popo: () => sitioCerca('popo' + S.mascota.popos[0]), perro: () => perro && { u: perro.u, v: perro.v }, mano: () => fant && { ...fant }, casillaEn: (u, v) => { const [px, py] = P(u + .5, v + .5); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, perroEn: () => { if (!perro) return null; const [px, py] = P(perro.u + .5, perro.v + .5, .15); return [px * cam.z + cam.x, py * cam.z + cam.y]; }, aPantalla, enLaMano: () => abre, paredEn: (x, y) => { const g = golpe(x, y, ['pared']); return g && g.ref; }, herramienta: () => herr, cabe: (...x) => { al(); return cabe(...x); }, quienEsta: t => { al(); return quienEsta(t || Date.now()); }, gente: () => alfaGente(Date.now()), baja: clave => { al(); return cortada(clave); }, bajita: clave => { al(); return bajita(clave); }, atiende: () => (atiende() || {}).id || null },   // para las pruebas automáticas
   };

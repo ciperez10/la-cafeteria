@@ -233,20 +233,34 @@ const contarInicio = cubre => contarCuento((encargado() !== 'jugadora' ? HISTORI
 // ---------- El nombre de la cafetería (v3.80, el dueño: «que se pueda poner nombre a la cafetería, cositas así hacen especial al juego») ----------
 // S.cafe = cómo se llama (no cambia el formato). Se pone al terminar el principio y se cambia tocando el letrero de la entrada.
 // Sale en ese letrero (dJardin() en js/cafeteria.js), en el telón, en la historia ({cafe}), en las fotos y en lo que dicen los clientes
-const ideaCafe = () => `Café ${nombreH('majo')}`.slice(0, CAFE.largo);
+function ideaCafe(nombre = nombreH('majo')) {
+  const idea = `Café ${nombre}`;
+  if (idea.length <= CAFE.largo) return idea;
+  return nombre.length <= CAFE.largo ? nombre : 'Mi café';
+}
 const nombreCafe = () => S.cafe || ideaCafe();
-const letreroCafe = (nom, arriba) => `<div class="letreroC" style="--n:${nom.length}"><svg viewBox="0 0 200 46"><path d="M22 46 100 8l78 38"/><circle cx="100" cy="8" r="7"/></svg><div class="leT"><small>${arriba}</small><b>${sinHtml(nom)}</b></div><i class="leFlor"></i><i class="leFlor otra"></i></div>`;
+const medidaCafe = document.createElement('canvas').getContext('2d');
+function letrasCafe(nom) {
+  // El tamaño de .letreroC reserva el borde de madera incluso con mayúsculas anchas.
+  medidaCafe.font = `700 100px ${getComputedStyle(document.body).fontFamily}`;
+  return Math.max(nom.length, medidaCafe.measureText(nom).width / 52);
+}
+const letreroCafe = (nom, arriba) => `<div class="letreroC" style="--n:${letrasCafe(nom)}"><svg viewBox="0 0 200 46"><path d="M22 46 100 8l78 38"/><circle cx="100" cy="8" r="7"/></svg><div class="leT"><small>${arriba}</small><b>${sinHtml(nom)}</b></div><i class="leFlor"></i><i class="leFlor otra"></i></div>`;
 function pantallaCafe() {
   armarCuento('crea bautiza'); fondoCuento('hi_llegada'); const ideas = [ideaCafe(), ...CAFE.ideas];
   $('cuento').querySelector('.cuLista').innerHTML = `<h2>¿Cómo se llama la cafetería?</h2>${letreroCafe(nombreCafe(), 'Bienvenidos a')}<div class="caIdeas">${ideas.map(i => `<button data-idea>${sinHtml(i)}</button>`).join('')}</div>
-    <label class="crNombre"><span>O escribe el tuyo</span><input id="caNombre" maxlength="${CAFE.largo}" autocomplete="off" enterkeyhint="done"></label>`;
+    <label class="crNombre"><span>O escribe el tuyo (máx. ${CAFE.largo} caracteres)</span><input id="caNombre" maxlength="${CAFE.largo}" autocomplete="off" enterkeyhint="done"></label>`;
   $('cuento').querySelector('.cuPie').innerHTML = `<div class="cuBotones"><button class="cuBoton" data-cu="nombrar">¡Así se llama!</button>${S.cafe ? '<button class="cuLuego" data-cu="dejar">Dejarlo como está</button>' : ''}</div>`;
   $('caNombre').value = S.cafe || ''; $('caNombre').placeholder = ideas[0]; $('caNombre').addEventListener('input', pintarNombreCafe);
   animaP($('cuento').querySelector('.cuLista'), [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], 380);
 }
-const escritoCafe = () => $('caNombre').value.trim().replace(/\s+/g, ' ') || $('caNombre').placeholder;
+function escritoCafe() {
+  const campo = $('caNombre');
+  if (S.cafe && campo.value === S.cafe) return S.cafe;   // Conserva los nombres anteriores si no se cambian.
+  return campo.value.trim().replace(/\s+/g, ' ').slice(0, CAFE.largo).trimEnd() || campo.placeholder;
+}
 function pintarNombreCafe() {
-  const t = escritoCafe(), l = $('cuento').querySelector('.letreroC'); l.style.setProperty('--n', t.length); l.querySelector('b').textContent = t;
+  const t = escritoCafe(), l = $('cuento').querySelector('.letreroC'); l.style.setProperty('--n', letrasCafe(t)); l.querySelector('b').textContent = t;
   $('cuento').querySelectorAll('[data-idea]').forEach(b => b.classList.toggle('on', b.textContent === t));
 }
 $('cuento').addEventListener('click', e => { const b = e.target.closest('[data-idea]'); if (!b) return; SON.toc(); $('caNombre').value = b.textContent; pintarNombreCafe(); animaP($('cuento').querySelector('.leT b'), [{ scale: '.86' }, { scale: '1.08', offset: .6 }, { scale: '1' }], 280); });

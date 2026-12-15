@@ -12,7 +12,7 @@ const horasT = s => s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : `${Mat
 // La casita junto a cada quien en el concurso: avisa que se puede visitar
 const casaV = f => f.yo ? '' : '<i class="vjCasa"><svg viewBox="0 0 24 24"><path d="M12 3.6 2.8 11.4h2.6v8.4h5v-5.6h3.2v5.6h5v-8.4h2.6z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></i>';
 let fichaDe = null;   // la fila del concurso que se tocó
-const cafeDe = f => String(f.cafe || '').slice(0, CAFE.largo) || `Café ${String(f.nom).split(' ')[0]}`.slice(0, CAFE.largo);
+const cafeDe = f => String(f.cafe || '').slice(0, CAFE.largoAnterior) || ideaCafe(String(f.nom).split(' ')[0]);
 function fichaJug(f) {
   if (!f) return; fichaDe = f;
   const jug = f.yo ? jugadoYa() : f.jug, lugar = tablaConcurso().filas.findIndex(x => x.id === f.id) + 1, r = personaDe(f.foto).id, rincon = r === 'jugadora' ? 'majo' : r;
