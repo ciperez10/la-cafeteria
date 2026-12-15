@@ -71,13 +71,13 @@
 #panel .amCamino::-webkit-scrollbar{display:none}
 #panel .amPaso{position:relative;flex:0 0 64px;display:flex;align-items:center;gap:8px;padding:0 6px 0 0;border:0;border-radius:16px;background:linear-gradient(90deg,transparent 36px,#ffeac7 36px,#fffaf1);color:var(--tinta2);font:inherit;cursor:pointer}
 #panel .amPaso:not(:first-child)::before{content:'';position:absolute;left:11px;top:-42px;width:5px;height:72px;background:var(--hueso)}
-#panel .amEstado{flex:1;font-size:14px;line-height:1.06;padding:3px 0;text-wrap:balance}
+#panel .amEstado{flex:1;font-size:14px;line-height:var(--ren);padding:3px 0;text-wrap:balance}
 #panel .amEstado b{display:block;color:#884f3a;font-size:13px;margin:3px auto 0}
 #panel .amPaso.listo .amEstado b{border-radius:14px;padding:4px;color:white;background:linear-gradient(#85db55,#209448);box-shadow:0 2px #12633b;text-shadow:0 1px 1px #17512c}
 #panel .amPaso.ya .amEstado b{color:#268054}
 #panel .amPista{margin:8px auto 2px;font-size:13px;color:#7a3d30;text-wrap:balance}
 #panel .amLugar{cursor:pointer;border:1px solid white;min-height:32px}
-#panel .amFicha{position:absolute;inset:0;background:#321632df;display:grid;align-content:center;justify-items:center;gap:7px;padding:6px 10px;color:#fff9e8;line-height:1.13;font-size:15px;text-wrap:balance}
+#panel .amFicha{position:absolute;inset:0;background:#321632df;display:grid;align-content:center;justify-items:center;gap:7px;padding:6px 10px;color:#fff9e8;line-height:var(--renL);font-size:15px;text-wrap:balance}
 #panel .amFicha b{color:#ffde6b;font-size:18px}
 #panel .amFicha button{padding:6px 22px;background:var(--g-turq);color:white;border:2px solid white;border-radius:20px;cursor:pointer}
 #panel .amQuien:has(.amGracias)>.pic:first-child{visibility:hidden}

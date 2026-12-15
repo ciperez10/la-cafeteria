@@ -44,7 +44,7 @@
 .pbTitulo{margin:-3% auto 0;width:80%;padding:3% 3%;border-radius:28px 28px 16px 16px;background:linear-gradient(#ff7b57 1%,#e93941 34%,#b21143);border:3px solid #ffda72;box-shadow:inset 0 3px 0 #fff7,0 4px 0 #902741,0 8px 6px #40162466;text-shadow:0 2px #952323;font-size:6cqw;line-height:1.05;font-weight:900;text-wrap:balance}
 .pbSello{display:inline-block;margin-top:1%;padding:1.1% 5%;color:#fffbda;background:linear-gradient(#159ead,#075177);border-radius:20px;border:2px solid #ffe492;font-size:4.45cqw;box-shadow:0 3px #052f54}
 #panel .estrenoB .cerrar{top:2%;right:-2%;width:max(36px,11cqw);height:max(36px,11cqw)}
-.estrenoB section{position:absolute;bottom:4%;left:5%;right:5%;padding:4% 4% 0;background:linear-gradient(#fff9df,#ffe2ac);border-radius:20px;border:3px solid #fff9dc;box-shadow:0 4px #dd8d42,0 6px 12px #0005;font-size:5.05cqw;line-height:1.14;color:#60384b;text-wrap:balance}
+.estrenoB section{position:absolute;bottom:4%;left:5%;right:5%;padding:4% 4% 0;background:linear-gradient(#fff9df,#ffe2ac);border-radius:20px;border:3px solid #fff9dc;box-shadow:0 4px #dd8d42,0 6px 12px #0005;font-size:5.05cqw;line-height:var(--renL);color:#60384b;text-wrap:balance}
 .estrenoB section b{color:#006e86}
 #panel .pbIr{display:block;margin:4% auto -4%;min-width:79%;padding:2.6% 4%;border-radius:17px;border:3px solid #f6ffe3;background:linear-gradient(#b8ff76,#65d93c 42%,#21933d 97%);color:#fff;font-weight:900;font-size:5.9cqw;text-shadow:0 2px 1px #205822;box-shadow:inset 0 3px 0 #fff7,0 4px 0 #115f46,0 7px 6px #27052070;cursor:pointer}
 #panel .pbIr:active{translate:0 3px}

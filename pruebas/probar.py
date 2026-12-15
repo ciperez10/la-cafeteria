@@ -928,7 +928,7 @@ def p_ya_casi(b, url):
     r = pg.evaluate("""() => { S.sel = -1; S.diamantes = 20; S.xp = xpNecesaria() - 5; dibujar(); const a = yaCasi(); const t = $('info').innerText;
         S.xp = 0; S.pase.pts = 0; S.res.n = 0; S.monedas = 0; S.metas.lista.forEach(m => m.n = 0); S.pedidos.forEach(p => { if (p) p.items = [{ c: 'cafe', l: 12 }]; });
         S.pedidos[0].items = [{ c: 'cafe', l: 9 }, { c: 'pan', l: 6 }]; S.b = S.b.map(o => o && o.t === 'gen' ? o : null); S.b[0] = { t: 'obj', c: 'cafe', l: 9 }; dibujar();
-        const d = yaCasi(); S.b[0] = null; dibujar(); const nada = [yaCasi() === undefined, $('info').innerText.includes('Tu cafetería')]; S.b[0] = { t: 'obj', c: 'cafe', l: 9 }; dibujar();
+        const d = yaCasi(); S.b[0] = null; dibujar(); const nada = [yaCasi() === undefined, $('info').innerText.includes('Toca un objeto para ver más información')]; S.b[0] = { t: 'obj', c: 'cafe', l: 9 }; dibujar();
         return [a.abre, t.includes('¡Ya casi!'), d.abre, ...nada]; }""")
     assert r == ['nivel', True, 'pan_6', True, True], r
     pg.click('#info .yaCasi'); pg.wait_for_timeout(500)
