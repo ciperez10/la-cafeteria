@@ -11,7 +11,7 @@ const agradece = {}, GRACIAS = ['¡Gracias!', '¡Qué rico!', '¡Delicioso!', '�
 // Quién llega: uno del elenco que no atienda (clientesPosibles) y que no esté ya en la fila; si se puede, tampoco el que se está yendo (v3.65:
 // contaba igual que los que esperan y con 5 puestos casi siempre llegaba un repetido). Con más puestos que personas vuelve quien menos veces esté
 function quienLlega() {
-  const estan = S.pedidos.filter(Boolean).map(p => p.q), seVan = Object.values(saliendo), puede = clientesPosibles(), dueno = quienHora(), otros = puede.filter(k => CLIENTES[k].id !== dueno), pueden = otros.length > S.pedidos.length ? otros : puede;   // v3.88: quien está afuera con lo de la hora (js/afuera.js) no llega a la fila
+  const estan = S.pedidos.concat(S.invitaciones || []).filter(Boolean).map(p => p.q), seVan = Object.values(saliendo), puede = clientesPosibles(), dueno = quienHora(), otros = puede.filter(k => CLIENTES[k].id !== dueno), pueden = otros.length > S.pedidos.length ? otros : puede;   // v3.88: quien está afuera con lo de la hora (js/afuera.js) no llega a la fila
   const veces = k => estan.filter(q => q === k).length * 10 + seVan.filter(q => q === k).length, menos = Math.min(...pueden.map(veces)), libres = pueden.filter(k => veces(k) === menos);
   return libres[azar(0, libres.length - 1)];
 }
@@ -20,13 +20,19 @@ function quienLlega() {
 function soltarEncargado() {
   const pueden = clientesPosibles(), ya = new Set();
   S.pedidos.forEach(p => { if (!p) return; if (!pueden.includes(p.q) || ya.has(p.q)) { p.q = -1; p.q = quienLlega(); } ya.add(p.q); });
+  // Al cambiar de avatar, la visita de quien ahora atiende queda disponible para otra ocasión.
+  if (S.invitaciones) S.invitaciones = S.invitaciones.filter(p => {
+    if (pueden.includes(p.q) && !ya.has(p.q)) return true;
+    if (p.visita) return false;
+    p.q = quienLlega(); return true;
+  });
 }
 // La fila tiene los puestos que tocan: los que sobran (partidas de antes tenían 8) se van y los nuevos llegan saludando
 function ajustarFila(animar = false) {
   const n = clientesEnFila() + S.pedidos.filter(p => p && p.extra).length + extrasVan.size, antes = S.pedidos.length;   // los de más (v3.78) tienen su propio puesto
   if (antes > n) S.pedidos = [...S.pedidos.filter(Boolean), ...S.pedidos.filter(p => !p)].slice(0, n);
   for (let k = S.pedidos.length; k < n; k++) { S.pedidos.push(nuevoPedido()); if (animar) llegada(k, 900 + (k - antes) * 400); }
-  ponEncargo(animar);
+  ponEncargo();
 }
 // ---------- Los clientes de más (v3.78): el gran encargo y el antojo (ENCARGO y ANTOJO en config.js) ----------
 // Van siempre al final de S.pedidos, en un puesto que se quita cuando se van. extrasVan: los que ya se sirvieron y se están despidiendo
@@ -34,28 +40,84 @@ const extrasVan = new Set();
 function llegaExtra(p, animar, frase) { S.pedidos.push(p); if (animar) llegada(S.pedidos.length - 1, 700, frase); }
 // Cada visita usa un puesto adicional. No se cambia un pedido que ya se está preparando.
 function llegaVisita() {
-  if (!albumAbierto() || S.tuto >= 0 || S.pedidos.some(p => p?.visita)) return;
+  if (!albumAbierto() || S.tuto >= 0 || S.pedidos.some(p => p?.visita) || S.invitaciones?.some(p => p.visita)) return;
   const t = temporadaDe(); if (!t.hay) return;
   const abiertas = cadenasAbiertas(), posibles = clientesPosibles();
   for (const [id, v] of Object.entries(VISITAS_CARTAS)) {
     const q = CLIENTES.findIndex(c => c.id === id);
     if (S.album.visitados?.[id] === t.clave || !posibles.includes(q) || quienHora() === id ||
-        S.pedidos.some(p => p?.q === q) || Object.values(saliendo).includes(q)) continue;
+        S.pedidos.concat(S.invitaciones || []).some(p => p?.q === q) || Object.values(saliendo).includes(q)) continue;
     if (!v.items.every(it => abiertas.includes(it.c) && maxNivel(it.c) >= it.l &&
         !S.pedidos.some(p => p?.items.some(x => x.c === it.c && x.l === it.l)))) continue;
     const items = v.items.map(it => ({ ...it }));
     const pedido = { q, items, visita: id, extra: 'postal', tipo: 'reto', especial: true,
       monedas: Math.round(monedasDe(items) * efectoEvento('propina')), xp: items.reduce((s, i) => s + i.l, 0),
       gotas: GOTAS_PEDIDO(costoPedido(items)), diamantes: items.reduce((s, i) => s + DIAMANTES_COMIDA(i.l), 0) };
-    (S.album.visitados ||= {})[id] = t.clave;
-    llegaExtra(pedido, true, v.nombre);
+    (S.invitaciones ||= []).unshift(pedido);
     return;
   }
 }
 // Un gran encargo por nivel. Si el anterior sigue esperando, el nuevo llega al terminarlo.
-function ponEncargo(animar) {
-  if (S.nivel < ENCARGO.desde || S.encargo >= S.nivel || S.pedidos.some(p => p && p.extra === 'encargo')) return;
-  const p = nuevoEncargo(); if (p) { S.encargo = S.nivel; llegaExtra(p, animar, '¡Algo grande!'); }
+function ponEncargo() {
+  if (S.nivel < ENCARGO.desde || S.encargo >= S.nivel || S.invitaciones?.some(p => p.extra === 'encargo') || S.pedidos.some(p => p && p.extra === 'encargo')) return;
+  const p = nuevoEncargo(); if (p) { S.encargo = S.nivel; (S.invitaciones ||= []).push(p); }
+}
+// Hasta tocar Comenzar, las invitaciones guardan su cliente y su encargo fuera de la fila.
+function pintarInvitacion() {
+  const p = S.tuto < 0 && S.invitaciones?.[0], cl = p && CLIENTES[p.q];
+  for (const b of [$('invitaCafe'), $('invitaUnir')]) {
+    b.hidden = !cl;
+    if (!cl) continue;
+    const foto = p.visita ? 'visita_' + p.visita : cl.id, n = S.invitaciones.length;
+    if (b.dataset.foto === foto + n) continue;
+    b.dataset.foto = foto + n;
+    b.setAttribute('aria-label', 'Pedido especial de ' + cl.nombre + (n > 1 ? ' y otro encargo' : ''));
+    b.innerHTML = `<span>${pic(foto, cl.emo, p.visita ? 'doble' : '')}</span><b>${n > 1 ? n : '!'}</b>`;
+  }
+}
+const escenaPedido = p => p.visita ? 'postal_' + p.visita : 'rincon_' + CLIENTES[p.q].id;
+function abrirInvitacion(p) {
+  const cl = CLIENTES[p.q], v = VISITAS_CARTAS[p.visita], otro = S.invitaciones.find(x => x !== p);
+  const titulo = v ? v.nombre : 'Gran encargo', foto = escenaPedido(p);
+  const comida = new Intl.ListFormat('es').format(p.items.map(it => datos({ t: 'obj', ...it }).nombre));
+  const panel = $('panel');
+  panel.innerHTML = `<div class="caja invitada" role="dialog" aria-label="Pedido especial de ${cl.nombre}">
+    <button class="cerrar" aria-label="Cerrar">✕</button>
+    <div class="fotoPedido">${pic(foto, cl.emo)}${v ? '' : pic(cl.id, cl.emo, 'anfitrion')}</div>
+    <strong>${titulo}</strong>
+    <h3>${cl.nombre} te espera</h3><p>${comida}</p>
+    <div class="detalleP">${sobreP()}${v ? detalleVisita(p.visita) : (p.sobre === 1 ? '1 sobre' : p.sobre + ' sobres') + ' · Sin límite de tiempo'}</div>
+    <button class="aceptarP">Comenzar</button>
+    ${otro ? `<button class="otroP">Ver el pedido de ${CLIENTES[otro.q].nombre} ›</button>` : ''}
+  </div>`;
+  panel.classList.add('ver'); SON.toc();
+  if (otro) panel.querySelector('.otroP').onclick = () => abrirInvitacion(otro);
+  panel.querySelector('.aceptarP').onclick = e => {
+    if (e.currentTarget.disabled) return;
+    e.currentTarget.disabled = true;
+    if (p.visita) revisarCartas();
+    const i = S.invitaciones.indexOf(p);
+    if (i < 0) { panel.classList.remove('ver'); dibujar(); return; }
+    S.invitaciones.splice(i, 1);
+    if (v) (S.album.visitados ||= {})[p.visita] = temporadaDe().clave;
+    // Guardar ya el pedido por si se cierra el juego a mitad del diálogo.
+    llegaExtra(p, false); guardar(); pintarInvitacion();
+    const frases = v ? v.charla : [MOTIVO_ENCARGO[cl.id], '¿Qué te preparo?', `${comida}. ¡Me harías el día!`, 'Cuenta conmigo. Te aviso en cuanto esté listo.'];
+    const texto = [cl.id + ': ' + frases[0], encargado() + ': ' + frases[1], '[' + foto + ']', cl.id + ': ' + frases[2], encargado() + ': ' + frases[3]].join('\n');
+    contarCuento(texto, foto, () => '<div class="cuFin"><div class="cuBotones"><button class="cuBoton" data-cu="pedido">Ver pedido</button></div></div>');
+    cuento.pedido = p;
+  };
+}
+$('invitaCafe').onclick = $('invitaUnir').onclick = () => abrirInvitacion(S.invitaciones[0]);
+function verPedidoEspecial(p) {
+  if (enCafe()) { OBRA.salir(); $('app').classList.remove('cafe'); yaLlegaron = true; medirEventos(); }
+  const k = S.pedidos.indexOf(p);
+  p.visto = 1;
+  llegada(k, 680, p.visita ? VISITAS_CARTAS[p.visita].nombre : '¡Algo grande!');
+  return cerrarCuento(() => {
+    const fila = $('clientes'), el = fila.children[S.pedidos.indexOf(p)];
+    if (el) fila.scrollTo({ left: el.offsetLeft - fila.offsetLeft - (fila.clientWidth - el.offsetWidth) / 2, behavior: pocoMovimiento.matches ? 'instant' : 'smooth' });
+  });
 }
 // Lo que va hecho de un encargo (0 a 1): cada pieza suelta de sus cadenas cuenta por lo que costó
 function avanceEncargo(p) {
@@ -160,16 +222,17 @@ function servir(k) {
     }, 1700);
   }
   if (p.sobre) { S.album.sobres += p.sobre; setTimeout(() => { if (!$('premio').classList.contains('ver')) avisoPremio('¡Gran encargo cumplido!', { sobre: p.sobre }); }, 1500); }
+  FEST.servir(p, band, entrega);
   S.pedidos[k] = null; saliendo[k] = p.visita ? CLIENTES.findIndex(c => c.id === p.visita) : p.q; saleExtra[k] = p.extra; if (p.extra) extrasVan.add(k); agradece[k] = p.extra === 'encargo' ? '¡Quedó perfecto!' : propina ? '¡Propina sorpresa!' : despedidas[p.visita || CLIENTES[p.q].id] || GRACIAS[azar(0, GRACIAS.length - 1)];
   SON.sirve();
-  contar('servir'); sirveAmigo(CLIENTES[p.q].id, band); sumarPuntos('cl'); sumarEvento('servir', Math.min(15, p.gotas || 1), band); contar('monedas', p.monedas); sumarLogro('pedidos');
+  contar('servir'); sirveAmigo(CLIENTES[p.q].id, band); sumarPuntos('cl'); sumarEvento('servir', cantidadEvento(p), $('clientes').children[k]?.querySelector('.fichaB')?.getBoundingClientRect() || band); contar('monedas', p.monedas); sumarLogro('pedidos');
   sumarXP(p.xp);
   guia('sirve');
   // El que se fue deja el puesto libre un ratito y llega otra persona; el puesto de uno de más se va con él (cuando nadie más se esté despidiendo)
   setTimeout(() => {
     if (!p.extra && !S.pedidos[k] && k < S.pedidos.length) { S.pedidos[k] = nuevoPedido(); llegada(k); } delete saliendo[k]; delete saleExtra[k]; delete agradece[k];
     if (extrasVan.size && !Object.keys(saliendo).length) { S.pedidos = S.pedidos.filter((x, i) => x || !extrasVan.has(i)); extrasVan.clear(); }
-    ponEncargo(true);
+    ponEncargo();
     if (!p.extra) llegaVisita();
     dibujar();
   }, 1800);

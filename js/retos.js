@@ -71,7 +71,7 @@ function abrirSemana(d = diaSemana(), desdePts) {
       <div class="smBarra"><span class="sPts0"><b>${desdePts ?? W.pts}</b></span><div class="smTubo"><span class="smVidrio"><i style="--pct:${jugoSemana(desdePts ?? W.pts).toFixed(3)}"></i></span></div>
         <div class="smNums">${SEMANA_PREMIOS.slice(0, -1).map((x, k) => `<b style="left:${xPremio(k)}">${x.pts}</b>`).join('')}</div><div id="smPremios"></div></div>
       <div class="smFaroles" id="smDias"></div><div class="sRetos" id="smRetos"></div>
-      <div class="smEstante"><i class="cafe"><s></s><s></s><s></s></i><i class="fruta"></i></div></div>`;
+      <div class="smEstante"><button class="verMetas" data-hoy>Metas de hoy · ${metasDeHoy().lista.filter(x => x.cobrada).length}/5</button><i class="cafe"><s></s><s></s><s></s></i><i class="fruta"></i></div></div>`;
     p.classList.add('ver');
   }
   diceSemana(d > hoy ? `¡Estos retos se abren ${d - hoy === 1 ? 'mañana' : `en ${d - hoy} días`}!` : listosSemana(W, hoy) || SEMANA_DICE);
@@ -235,7 +235,7 @@ function cobrarConcurso(el) {
 // el Pase, Tesoros de la marea y la oferta. Los retos de la semana van en su tarjeta, solo al unir (#tarjSemana, la pinta dibujarFilaNivel()).
 function pintarRetos() {
   const f = $('retosFila'); if (!f) return;
-  pintarAlbum(); pintarPaquete(); pintarAmigosBtn();
+  pintarAlbum(); pintarPaquete(); pintarAmigosBtn(); FEST.pintar();
   if (!f.dataset.listo) { f.dataset.listo = 1; $('concursoBtn').querySelector('.ico').innerHTML = icono('copa'); }
   // Concurso: tu lugar en el ranking
   const cb = $('concursoBtn'), cOk = S.nivel >= CONCURSO.desde;
@@ -248,12 +248,13 @@ $('concursoBtn').addEventListener('click', () => {
   SON.toc(); abrirConcurso(); rankingT = 0; pedirRanking(() => ventanaAbierta('.concursoV') && abrirConcurso());
 });
 $('tarjSemana').addEventListener('click', () => {
-  if (S.nivel < SEMANA_DESDE) { SON.error(); return aviso(`Retos de la semana<br>Se abren en el nivel ${SEMANA_DESDE}`); }
+  if (S.nivel < SEMANA_DESDE) { SON.toc(); return abrirMetas(); }
   SON.toc(); abrirSemana();
 });
 $('albumBtn').addEventListener('click', () => { SON.toc(); if (sobresDisponibles()) abrirSobre(() => abrirAlbum()); else abrirAlbum(); });
 $('panel').addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('[data-hoy]')) { SON.toc(); return abrirMetas(); }
   if (t.closest('[data-sd]')) { SON.toc(); abrirSemana(+t.closest('[data-sd]').dataset.sd); }
   else if (t.closest('[data-sr]')) cobrarReto(+t.closest('[data-sr]').dataset.sr, t.closest('[data-sr]'));
   else if (t.closest('[data-sp]')) cobrarPremioSemana(+t.closest('[data-sp]').dataset.sp, t.closest('[data-sp]'));

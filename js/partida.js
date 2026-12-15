@@ -315,7 +315,7 @@ function armarComidas(tipo, yaPedido) {
 // Lo que pagan unas comidas: varias juntas, un 20 % extra; y la propina por el encanto ✨ de la cafetería, 1 % más por cada punto (hasta ENCANTO_MAX %)
 const monedasDe = items => items.reduce((s, i) => s + MONEDAS_COMIDA(i.l), 0) * (items.length > 1 ? 1.2 : 1) * (1 + OBRA.propina() / 100);
 function nuevoPedido() {
-  const tipo = tipoNuevo(), yaPedido = new Set((S.pedidos || []).filter(Boolean).flatMap(p => p.items.map(i => `${i.c}_${i.l}`)));   // dos clientes nunca piden lo mismo
+  const tipo = tipoNuevo(), yaPedido = new Set((S.pedidos || []).concat(S.invitaciones || []).filter(Boolean).flatMap(p => p.items.map(i => `${i.c}_${i.l}`)));   // dos clientes nunca piden lo mismo
   const items = armarComidas(tipo, yaPedido), especial = tipo === 'reto' && S.nivel >= ESPECIAL_DESDE;
   // Cliente con prisa: uno a la vez, nunca el fácil. Tiene reloj, paga más y trae reseñas
   const prisa = S.nivel >= PRISA_DESDE && tipo !== 'facil' && !(S.pedidos || []).some(p => p && p.prisa) && Math.random() < PRISA_PROB

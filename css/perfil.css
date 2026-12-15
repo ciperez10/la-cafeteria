@@ -101,3 +101,13 @@
 .construyeV .s1{animation:suSalta 3.2s ease-in-out infinite}.construyeV .s2{animation:suFlota 1.5s ease-in-out infinite alternate}.construyeV .s3{animation:suMece 2.6s ease-in-out infinite alternate}.construyeV .s4{animation:suSalta 3.2s 1.6s ease-in-out infinite}
 @media (max-height:640px){.construyeV .sueltaV{width:84px}.sueltaV.nubeT{display:none}}
 @media (prefers-reduced-motion:reduce){.e-perfil .perfil .foto,.sueltaV,.bsBolso .pz{animation:none!important}}
+
+.ajAtajos{display:flex;justify-content:center;gap:8px;margin:15px auto -6px}
+.ajAtajos button,.verMetas{display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;background:linear-gradient(#ffdf88,#ffbb4e);color:#66371a;border:2px solid white;border-radius:15px;font:inherit;font-size:14px;font-weight:700;padding:6px;box-shadow:0 3px #cd7e32}
+.ajAtajos .pic{width:26px;height:26px}
+.estrellasV{display:flex;justify-content:center;gap:1%;margin:14px 0 7px;padding:9px 4px;background:linear-gradient(#a24727,#cb733d);border-radius:18px;box-shadow:inset 0 3px 6px #7f371f}
+.estrellasV button{flex:0 0 18%;aspect-ratio:1;background:none;cursor:pointer;padding:0;border:0;filter:grayscale(1) brightness(.85);transition:scale .15s}
+.estrellasV button.oro{filter:drop-shadow(0 2px 2px #792612);scale:1.08}
+.estrellasV button .pic{display:block}
+.valorarV .otroP[hidden]{display:none}.valorarV .aceptarP{margin-top:14px}
+@media(max-height:650px){.ajAtajos{margin-top:10px}.ajOpciones button{height:46px}.ajAtajos button{font-size:13px;padding:4px}}

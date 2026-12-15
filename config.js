@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.10 · 15 dic 2026';
+const VERSION = '4.11 · 15 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -204,6 +204,9 @@ const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { 
 const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 5 * k } : { monedas: 2 * k };
 // Pase de temporada: dura PASE_DIAS; cada tanta experiencia (PASE_COSTO según el nivel con que empieza la temporada) abre el premio siguiente.
 // v3.66: antes eran 25 siempre y en el nivel 17 se llenaba en 3 días; ahora dura casi toda la temporada. Una empezada antes sigue con 25 (PASE_ANTES)
+// Festival de los faroles. Solo usa recursos propios y se renueva con el pase.
+const FESTIVAL = { horno: 6, rio: 7, isla: 9, tope: 12, recarga: 3 * 60000, paso: 3,
+  muelles: [3, 7, 13, 21, 32, 46, 64], giros: [1, 1, 2, 2, 3, 4, 6] };
 const PASE_DIAS = 14, PASE_COSTO = nv => Math.min(80, 30 + 5 * nv), PASE_ANTES = 25;
 const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
   if (n === 30) return { id: 'cofre_girasol', diamantes: 4, feliz: true };
@@ -734,7 +737,7 @@ odilio: Quería terminarlo contigo.` },
     { id: 'arma', hueco: 'media', molde: 'arma', nombre: 'Recuerdos de casa', gracias: '¡Quedó como nuevo!',
       ficha: 'arma_caja_abierta', fondo: 'arma_mesa', figuras: ['arma_caja'], mundo: [['radio_vieja', 'unico', 19.6, 25, 1]], recuerdo: 'radio_vieja',
       efecto: { caja: 1.5, ico: ['icono_moneda', '🪙'], dice: 'Vienen a mirar: la caja junta 50 % más' }, frases: ['¿Eso todavía sirve?', '¡Mi abuela tenía uno igual!', '¡Qué recuerdos!'] },
-    { id: 'cometas', hueco: 'finde', molde: 'carrera', cuenta: 'servir', nombre: 'Feria de cometas', como: 'Sirve pedidos: los más difíciles dan más puntos', gracias: '¡Todas las cometas volaron!',
+    { id: 'cometas', hueco: 'finde', molde: 'carrera', cuenta: 'servir', nombre: 'Feria de cometas', como: 'Sirve pedidos: cada cometa vale un punto', gracias: '¡Todas las cometas volaron!',
       ficha: 'feria_rombo', fondo: 'feria_paisaje', figuras: ['feria_rombo', 'feria_chichigua', 'feria_pez', 'feria_cayena', 'feria_taza', 'feria_sol'], recuerdo: 'cometa_poste',
       vuelan: [['sol', 10.2, 21.3, 3.2, 0], ['mar', 10.3, 18.3, 4.2, 2.1], ['flor', 12.9, 17.7, 3.4, 4], ['mar', 22, 8, 4.6, 1.2], ['sol', 27, 12, 4.4, 3.3], ['flor', 3, 24, 4.2, 5.2]],
       efecto: { sucesos: 2, ico: ['icono_confeti', '🎉'], dice: 'Día de feria: el doble de sorpresas' }, frases: ['¡Mira esa cometa!', '¡Qué viento más rico!', '¡Yo quiero volar una!'] },
@@ -746,7 +749,7 @@ odilio: Quería terminarlo contigo.` },
       ficha: 'cava_t11', fondo: 'cava_playa', figuras: ['cava_pala', 'cava_monton'], mundo: [['casita_nani', 'unico', 19.6, 25, 1]], recuerdo: 'casita_nani',
       efecto: { sucesos: 2, ico: ['icono_confeti', '🎉'], dice: 'Día de playa: el doble de sorpresas' }, frases: ['¡Encontré una huella!', '¿Qué habrá debajo?', '¡Traigo arena en los zapatos!'] },
     // Las fechas especiales (v3.88), una vez al año: `cada` dice de qué día a qué día. Esa semana los de siempre le dejan su sitio. dura = cuántas veces más larga es su meta
-    { id: 'amor', cada: a => [new Date(a, 1, 10), new Date(a, 1, 16)], dura: 2, molde: 'carrera', cuenta: 'servir', nombre: 'San Valentín', como: 'Sirve pedidos y enciende la noche', gracias: '¡Qué noche más linda!', clase: 'ev_fecha ev_amor', vida: 9,
+    { id: 'amor', cada: a => [new Date(a, 1, 10), new Date(a, 1, 16)], dura: 2, molde: 'carrera', cuenta: 'servir', nombre: 'San Valentín', como: 'Sirve pedidos y reúne cartas de amor', gracias: '¡Qué noche más linda!', clase: 'ev_fecha ev_amor', vida: 9,
       ficha: 'fe_amor_carta', fondo: 'fe_amor_fondo', figuras: ['fe_amor_carta', 'fe_amor_corona', 'fe_amor_regalo', 'fe_amor_vela', 'fe_amor_mariposa', 'fe_amor_petalos'], mundo: [['arco_amor', 'unico', 19.6, 25, 1]], recuerdo: 'arco_amor',
       efecto: { propina: 1.15, ico: ['icono_moneda', '🪙'], dice: 'De amor: los pedidos pagan 15 % más' }, frases: ['¿Me pones dos cucharitas?', '¡Es nuestra primera cita!', '¡Le escribí una carta!'] },
     { id: 'carnaval', cada: a => [new Date(a, 1, 21), new Date(a, 1, 27)], dura: 2, molde: 'carrera', cuenta: 'unir', nombre: '¡Carnaval!', como: 'Une en el tablero y arma la comparsa', gracias: '¡Qué comparsa!', clase: 'ev_fecha ev_carnaval', vida: 14,
@@ -759,10 +762,17 @@ odilio: Quería terminarlo contigo.` },
 };
 const FIN_BIENVENIDA = 5;   // Último nivel que muestra los regalos con progreso de bienvenida
 // Visitas de la bahía. Una de cada tipo por temporada, sin reloj ni coste de entrada.
+const MOTIVO_ENCARGO = {
+  majo: 'Hoy vienen mis amigas a conocer la cafetería.', christian: '¡Terminamos la terraza! Quiero invitar al equipo.',
+  mary: 'Voy a dar una sorpresa en la merienda familiar.', mayer: 'Hoy reuní al club de lectura en el jardín.',
+  odilio: 'Se nos hizo tarde en el ensayo. ¡Qué hambre!', heriberto: 'De camino a casa quiero llevar algo para compartir.',
+  laura: 'Vamos de paseo a la playa. Me toca llevar la merienda.', fiorella: 'Quiero retratar tu plato estrella con la luz del atardecer.',
+  yaneth: 'Tengo invitados en casa y me falta el toque final.', gabriella: 'Nos reunimos en el muelle para ver la puesta de sol.', sasha: '¡Hoy celebramos un cumpleaños en la bahía!'
+};
 const VISITAS_CARTAS = {
-  mayer: { nombre: 'Merienda especial', reto: 'Alta', cartas: 1, min: 2, items: [{ c: 'cafe', l: 8 }] },
-  odilio: { nombre: 'Serenata', reto: 'Muy alta', cartas: 2, min: 3, items: [{ c: 'pan', l: 9 }, { c: 'tefrio', l: 6 }] },
-  fiorella: { nombre: 'Sesión de fotos', reto: 'Experta', cartas: 4, min: 4, items: [{ c: 'cafe', l: 10 }, { c: 'naranja', l: 7 }, { c: 'pan', l: 7 }] },
+  mayer: { nombre: 'Merienda especial', charla: ['Aparté la mesita junto a las flores para nuestra merienda.', '¿Te hago el capuchino que te gusta?', '¡Sí! ¿Me dibujas una flor en la espuma?', 'Una flor para ti. Guárdame la silla de al lado.'], reto: 'Alta', cartas: 1, min: 2, items: [{ c: 'cafe', l: 8 }] },
+  odilio: { nombre: 'Serenata', charla: ['Esta noche estreno una canción en la terraza.', '¿Me dejas oír un pedacito?', '¡Claro! Pero primero, un sándwich y algo frío para la voz.', 'Yo preparo la merienda. Tú afina esa guitarra.'], reto: 'Muy alta', cartas: 2, min: 3, items: [{ c: 'pan', l: 9 }, { c: 'tefrio', l: 6 }] },
+  fiorella: { nombre: 'Sesión de fotos', charla: ['¡Mira cómo entra el sol por esa ventana!', '¿Trajiste la cámara?', 'Sí. Quiero una foto del moka, el pastel y el sándwich juntos.', '¡Perfecto! Preparo los tres y tú eliges el ángulo.'], reto: 'Experta', cartas: 4, min: 4, items: [{ c: 'cafe', l: 10 }, { c: 'naranja', l: 7 }, { c: 'pan', l: 7 }] },
 };
 const ALBUM = {
   desde: 3, porSobre: 3, porNivel: 1, repetida: 5,

@@ -95,7 +95,7 @@ function pintarFeria(M, nueva) {
   const P = pasosEvento(M.ev, M.E), hay = porCobrarEvento(M), fin = acaboEvento(M), sig = P.findIndex(x => M.E.n < x), de = sig > 0 ? P[sig - 1] : 0, a = sig < 0 ? 1 : (M.E.n - de) / (P[sig] - de);
   FERIA.forEach((_, k) => { const el = v.querySelector(`[data-evcob="${k}"]`), ya = M.E.cob.includes(k), lista = hay.includes(k); el.classList.toggle('ya', ya); el.classList.toggle('lista', lista); el.classList.toggle('falta', !ya && !lista); el.classList.toggle('sig', k === sig && !hay.length); });
   const rueda = () => v.querySelector('.feRanura').style.setProperty('--va', a.toFixed(3)); if (nueva) setTimeout(rueda, 420); else rueda();
-  v.querySelector('.feCuenta').innerHTML = sig < 0 ? '<i></i>' : `${picsPremio(premiosEvento(M.ev)[sig])[0][0]}<span>${M.E.n - de}/${P[sig] - de}</span>`;
+  v.querySelector('.feCuenta').innerHTML = sig < 0 ? '<i></i>' : `${pic(M.ev.ficha, '🪁')}<span>${M.E.n - de}/${P[sig] - de}</span>`;
   clearTimeout(feDice); const [que, suma] = M.ev.como.split(': ');
   if (fin) feTexto(v, M.ev.gracias, proximoEvento(M.clave)); else if (hay.length) feTexto(v, '¡Ganaste un premio!', 'Toca la canasta que brilla'); else feTexto(v, `${que} y gana el premio`, suma);
   hilosFeria(v, M); if (nueva) entraFeria(v);

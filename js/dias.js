@@ -62,7 +62,7 @@ function contar(t, n = 1) {
   x.n = Math.min(x.meta, x.n + n);
   if (x.n >= x.meta) pagarMetas();
 }
-// v3.60 (pedido del dueño): las metas ya no tienen tarjeta ni ventana. Cada una se paga sola al cumplirse: baja su letrerito y el premio
+// La lista de hoy muestra el avance. Cada meta se paga sola al cumplirse: baja su letrerito y el premio
 // vuela a su contador; con las 5 llegan el cofre (a la caja de regalos) y la hora feliz
 function pagarMetas() {
   const m = metasDeHoy(); let hubo = false;
@@ -75,6 +75,25 @@ function pagarMetas() {
     letreroLogro(`${ESPECIALES[COFRE_METAS.id].nombre} en tus regalos y ${FELIZ_MINUTOS} min de hora feliz`, 0, '¡Las 5 metas del día!', pic(COFRE_METAS.id, '🧰'));
   }
   if (hubo) setTimeout(dibujar);   // quien contó puede estar a mitad de una jugada: los contadores se ponen al día después
+}
+
+// Consultar el progreso nunca entrega premios.
+function abrirMetas() {
+  const m = metasDeHoy(), n = m.lista.filter(x => x.cobrada).length;
+  const filas = m.lista.map(x => {
+    const d = METAS[x.t], [ico, cantidad] = picsPremio(d.premio)[0];
+    return `<div class="metaHoy${x.cobrada ? ' hecha' : ''}">
+      ${d.pic === 'xp' ? xpIco() : pic(...d.pic)}
+      <div><b>${d.txt(x.meta)}</b><div class="rielHoy"><i style="width:${100 * x.n / x.meta}%"></i><span>${x.n}/${x.meta}</span></div></div>
+      <span class="premioHoy">${ico}<b>${cantidad}</b></span></div>`;
+  }).join('');
+  $('panel').innerHTML = `<div class="caja invitada metasHoy" role="dialog" aria-label="Metas de hoy">
+    <button class="cerrar" aria-label="Cerrar">✕</button>
+    <strong>Metas de hoy</strong><div class="cofreHoy">${pic(COFRE_METAS.id, '🎁')}<div><b>${m.cofre ? '¡Cofre en tus regalos!' : 'Cofre dorado · ' + n + '/5'}</b><br>${FELIZ_MINUTOS} min de hora feliz</div></div>
+    ${filas}<p>Recibes cada premio al completar su meta.</p>
+    <button class="aceptarP">${S.nivel >= SEMANA_DESDE ? 'Retos de la semana' : 'Entendido'}</button></div>`;
+  $('panel').classList.add('ver');
+  $('panel').querySelector('.aceptarP').onclick = () => { SON.toc(); if (S.nivel >= SEMANA_DESDE) abrirSemana(); else $('panel').classList.remove('ver'); };
 }
 
 // Regalo por entrar cada día seguido
@@ -224,8 +243,23 @@ function logrosAtrasados() {
 // Turbo de los generadores: x1 → x2 (desde TURBO_DESDE) → x4 (desde TURBO4_DESDE)
 const turbosAbiertos = () => TURBOS.filter(t => t === 1 || S.nivel >= (t === 2 ? TURBO_DESDE : TURBO4_DESDE));
 const turboActual = () => turbosAbiertos().filter(t => t <= (S.turbo || 1)).pop();
+function explicarTurbo(t) {
+  const nivel = t === 2 ? TURBO_DESDE : TURBO4_DESDE, abierto = S.nivel >= nivel, sube = t === 2 ? 1 : 2;
+  const ejemplo = l => `<div>${pic('cafe_' + l, '☕')}<b>Nv. ${l}</b></div>`;
+  const panel = $('panel');
+  panel.innerHTML = `<div class="caja invitada turboV" role="dialog" aria-label="Turbo x${t}">
+    <button class="cerrar" aria-label="Cerrar">✕</button><strong>Turbo x${t}</strong>
+    <div class="demoTurbo">${ejemplo(1)}${pic('icono_energia', '⚡')}${ejemplo(1 + sube)}</div>
+    <h3>${abierto ? '¡Turbo desbloqueado!' : 'Se abre en el nivel ' + nivel}</h3>
+    <p>Con el x${t}, cada toque al generador gasta <b>${t} de energía</b> y la comida sale ${sube === 1 ? 'un nivel' : 'dos niveles'} más alta.</p>
+    <div class="detalleP">${abierto ? `Toca el botón x${turboActual()} de arriba para cambiar de potencia. Vuelve a x1 para ahorrar energía.` : 'Sigue sirviendo pedidos para desbloquear el turbo.'}</div>
+    <button class="aceptarP">${abierto ? '¡Genial!' : 'Entendido'}</button></div>`;
+  panel.classList.add('ver');
+  if (abierto) { S.turboVisto = Math.max(S.turboVisto || 1, t); guardar(); }
+  panel.querySelector('.aceptarP').onclick = () => { SON.toc(); panel.classList.remove('ver'); if (abierto) animaP($('turboBtn'), [{ scale: '1' }, { scale: '1.3' }, { scale: '1' }], 420); };
+}
 $('turboBtn').addEventListener('click', () => {
-  if (S.nivel < TURBO_DESDE) { SON.error(); return aviso(`Turbo x2 ⚡<br>Se abre en el nivel ${TURBO_DESDE}`); }
+  if (S.nivel < TURBO_DESDE) { SON.toc(); return explicarTurbo(2); }
   const ab = turbosAbiertos(); S.turbo = ab[(ab.indexOf(turboActual()) + 1) % ab.length];
   SON.toc(); dibujar();
   aviso(S.turbo === 1 ? 'Turbo apagado<br>Cada toque gasta 1 ⚡' : `Turbo x${S.turbo} ⚡<br>Cada toque gasta ${S.turbo} ⚡ y saca cosas<br>${S.turbo === 2 ? '1 nivel' : '2 niveles'} más alto${S.turbo === 2 && S.nivel < TURBO4_DESDE ? `<br>El x4 llega en el nivel ${TURBO4_DESDE}` : ''}`);
@@ -272,6 +306,7 @@ $('panel').addEventListener('click', e => {
 // ¡Combo! Unir una vez tras otra sin parar (cada 5 seguidas, +2 de energía)
 const combo = { n: 0, hasta: 0 };
 function unio(i) {
+  FEST.unir();
   contar('unir'); sumarEvento('unir', 1); if (S.b[i] && S.b[i].t === 'obj') contarHistoria(S.b[i].c, S.b[i].l);
   const ahora = Date.now();
   combo.n = ahora < combo.hasta ? combo.n + 1 : 1; combo.hasta = ahora + 2500;

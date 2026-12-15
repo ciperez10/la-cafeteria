@@ -83,6 +83,20 @@ function finRonda(M) {
 }
 // ---------- Molde «carrera»: puntos por servir o unir; cada premio cuelga de algo del cielo ----------
 // Lo llaman servir() y unio(). de: de dónde sale el dibujito que vuela a la tarjeta
+// Las bandejas y la entrega comparten el mismo cálculo de fichas por pedido.
+const cantidadEvento = p => Math.min(15, p.gotas || 1);
+function fichaAlServir(M) {
+  if (!M || acaboEvento(M)) return null;
+  const ev = M.ev;
+  if (ev.molde === 'cava') return { id: 'cava_pala', nombre: 'Palas' };
+  if (ev.cuenta === 'servir') return { id: ev.ficha, nombre: ev.id === 'amor' ? 'Cartas de amor' : 'Cometas' };
+  return null;
+}
+function fichaBandeja(f, p) {
+  if (!f) return '';
+  const n = cantidadEvento(p);
+  return `<button class="fichaB" aria-label="${f.nombre} al servir, ${n}. Ver evento">${pic(f.id, '🎁')}<b>${n}</b></button>`;
+}
 function sumarEvento(t, n, de) {
   const M = miEvento(); if (!M || acaboEvento(M)) return;
   if (M.ev.molde === 'cava' && t === 'servir') { M.E.palas += n; const b = $('tarjEvento'), r = b.getBoundingClientRect(); if (de && r.width) vuela(pic('cava_pala', '⛏️'), de, r, { tam: 30, grande: 1.4, chico: .8, arco: 40, dur: 620, retraso: 820 }).then(() => animaP(b, [{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], 300)); return; }   // cada pedido trae palas
@@ -167,6 +181,15 @@ $('panel').addEventListener('click', e => {
 // En el tablero ocupa el sitio del Pase mientras dura (el Pase sigue en la cafetería); al completarlo, el Pase vuelve
 function pintarEvento() {
   const M = miEvento(), b = $('tarjEvento'), ver = !!M && !acaboEvento(M), man = ver ? null : visperaEvento(), hay = ver || !!man, ev = ver ? M.ev : man;
+  const ficha = fichaAlServir(M);
+  if (b.dataset.ficha !== (ficha?.id || '')) {
+    b.dataset.ficha = ficha?.id || '';
+    // También se actualizan las bandejas si el evento cambia con el tablero abierto.
+    for (const [k, el] of [...$('clientes').children].entries()) {
+      el.querySelector('.fichaB')?.remove();
+      if (ficha && S.pedidos[k]) el.querySelector('.bandeja')?.insertAdjacentHTML('beforeend', fichaBandeja(ficha, S.pedidos[k]));
+    }
+  }
   if (b.hidden === hay) b.hidden = !hay;
   $('app').classList.toggle('conEvento', ver); b.classList.toggle('manana', !!man);
   if (!hay) return; if (ver && ev.molde === 'arma' && ventanaAbierta('.armaV')) pintarArma(M);   // el reloj de su caja

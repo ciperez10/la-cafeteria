@@ -260,7 +260,7 @@ const reaccionPedido = new WeakMap();   // cargar una foto o deslizar la fila no
 function dibujar(animar = -1) {
   // Pedidos: cada puesto de la fila con quien lo pide (solo se cambia el puesto que cambió: nada parpadea ni salta)
   S.pedidos = S.pedidos.map(p => p || null);
-  const pedidosAbiertos = [];
+  const pedidosAbiertos = [], ficha = fichaAlServir(miEvento());
   $('clientes').classList.toggle('muchos', S.pedidos.length > 3);
   const antesX = [...$('clientes').children].map(el => el.getBoundingClientRect().left);
   parchar($('clientes'), S.pedidos.map((p, k) => {
@@ -278,7 +278,7 @@ function dibujar(animar = -1) {
     const objs = p.items.map((it, n) => `<div class="obj ${idx[n] >= 0 ? 'ok' : ''}" data-c="${it.c}" data-l="${it.l}" title="${datos({ t: 'obj', ...it }).nombre}">${picDe({ t: 'obj', ...it })}</div>`).join('');
     return `<div class="cliente${listo ? ' lista' : idx.some(i => i >= 0) ? ' curiosa' : ''}${p.especial ? ' especial' : ''}${p.extra ? ' ' + p.extra : ''}${p.prisa ? ' prisa' : ''}${senalado(k) ? ' senalado' : ''}${llega}">${p.extra ? '<i class="solX"></i>' : ''}${cara}${lg && !listo && !p.prisa ? `<div class="dice${lg.frase.length > 16 ? ' larga' : ''}">${lg.frase}</div>` : ''}${p.prisa && !listo ? `<span class="prisaB" title="Tiene prisa: si se acaba el tiempo, se va">${icono('prisa')}<b data-prisa="${k}"></b></span>` : ''}
       ${listo ? `<button class="servir" data-k="${k}">¡Servir!</button>` : ''}<div class="premios">${p.resenas && S.nivel >= RESENA_DESDE ? `<span class="chip xp" title="Reseñas">${pic('icono_carita', '😊')}+${p.resenas}</span>` : ''}<span class="chip monedas">${pic('icono_moneda', '🪙')}+${p.monedas}</span>${p.diamantes ? `<span class="chip diam">${pic('icono_diamante', '💎')}+${p.diamantes}</span>` : ''}</div>
-      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${icono('gota')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}${p.visita ? `<button class="postalB" data-visita="${p.visita}" aria-label="${detalleVisita(p.visita)}">${sobreP()}<b>×${VISITAS_CARTAS[p.visita].cartas}</b></button>` : ''}${p.extra === 'encargo' ? `<span class="avanceE" data-avance="${k}" title="Cuánto va hecho"><b></b><i><i></i></i></span>` : ''}</div></div>`;
+      <div class="bandeja">${S.nivel >= MINI_DESDE ? `<span class="gotaB" title="Gotas para Tesoros de la marea">${icono('gota')}<b>${p.gotas || p.items.length}</b></span>` : ''}${objs}${p.visita ? `<button class="postalB" data-visita="${p.visita}" aria-label="${detalleVisita(p.visita)}">${sobreP()}<b>×${VISITAS_CARTAS[p.visita].cartas}</b></button>` : ''}${p.extra === 'encargo' ? `<span class="avanceE" data-avance="${k}" title="Cuánto va hecho"><b></b><i><i></i></i></span>` : ''}${fichaBandeja(ficha, p)}${FEST.bandeja(p)}</div></div>`;
   }));
   S.pedidos.forEach((p, i) => {
     if (!p) return;
@@ -286,7 +286,7 @@ function dibujar(animar = -1) {
     if (estado && reaccionPedido.get(p) !== estado && !pocoMovimiento.matches) el.classList.add('reacciona');
     reaccionPedido.set(p, estado);
   });
-  ordenarFila(antesX); relojesPrisa(); pintarAvance();
+  ordenarFila(antesX); relojesPrisa(); pintarAvance(); pintarInvitacion();
   // Tablero: el ✓ solo para lo que pide un cliente que se ve ahora en la fila
   const pedidos = pedidosVisibles();
   // Lo que ya apareció en el tablero o en un pedido se marca como descubierto

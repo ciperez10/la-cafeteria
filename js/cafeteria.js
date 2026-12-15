@@ -2549,6 +2549,7 @@ $('panel').addEventListener('pointerup', e => {
 
 $('clientes').addEventListener('click', e => {
   if (Date.now() - arrastreFila.fin < 250) return;  // fue un arrastre con el mouse, no un toque
+  if (e.target.closest('.fichaB')) { SON.toc(); return abrirEvento(); }
   const sobre = e.target.closest('.postalB');
   if (sobre) {
     const id = sobre.dataset.visita, v = VISITAS_CARTAS[id];

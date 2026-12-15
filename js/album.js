@@ -22,6 +22,7 @@ function revisarCartas() {
   const A = S.album, t = temporadaDe(), hoy = t.hay ? t.clave : ''; if (A.t === hoy) return;
   const antes = ALBUM.temporadas.find(T => A.t && A.t.startsWith(T.id));
   if (antes) pagarOlvidados(listosAlbum(antes).map(k => premioAlbum(antes, k)), antes.nombre, sobreP());
+  if (S.invitaciones) { S.invitaciones = S.invitaciones.filter(p => !p.visita); pintarInvitacion(); }
   A.c = {}; A.hechos = []; A.t = hoy; nuevasAlbum.clear();
   const sobran = t.hay ? Math.max(0, A.sobres - ALBUM.guarda) : 0;
   if (sobran) { A.sobres -= sobran; darPremio({ monedas: sobran * ALBUM.sobra }); letreroLogro('Tus sobres de más, en monedas', { monedas: sobran * ALBUM.sobra }, '¡Cartas nuevas!', sobreP()); }

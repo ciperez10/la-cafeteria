@@ -241,6 +241,16 @@ def p_pedidos(b, url):
     c.close()
 
 
+def iniciar_invitacion(pg):
+    pg.evaluate("() => $(enCafe() ? 'invitaCafe' : 'invitaUnir').click()")
+    pg.wait_for_selector('#panel.ver .aceptarP', timeout=3000)
+    pg.locator('.aceptarP').click(timeout=4000)
+    pg.wait_for_function("() => cuento && !cuento.ocupado", timeout=5000)
+    pg.locator('.cuSalta').click(timeout=4000)
+    pg.locator('[data-cu=pedido]').click(timeout=4000)
+    pg.wait_for_function("() => !enCafe() && !enCuento() && getComputedStyle($('olaH')).display === 'none'", timeout=5000)
+
+
 def p_encargo(b, url):
     """v3.78: el gran encargo (uno por nivel, en un puesto de más, sin reloj), el antojo (al terminar una cadena que nadie pedía) y la víspera de un evento."""
     c, pg = abrir(b, url); a_unir(pg, 24)
@@ -249,7 +259,10 @@ def p_encargo(b, url):
       S.nivel = 24; const m = (a, z) => c.slice(a, z).reduce((s, x) => s + x, 0) / (z - a); return { mal, sube: m(16, 20) < m(20, 30) && m(20, 30) < m(30, 40) && m(30, 40) < m(40, 50), antes: encargoDeNivel(15).length, aviso: avisosDeNivel(24).some(a => a.etq === 'Gran encargo') }; }""")
     assert r == {'mal': [], 'sube': True, 'antes': 0, 'aviso': True}, r
     # Llega en un puesto de más, sin quitarle el suyo a nadie; uno por nivel, y si se sube de nivel sin terminarlo se queda esperando
-    r = pg.evaluate("""() => { ENCARGO.desde = 999; ajustarFila(); ENCARGO.desde = 16; const n = S.pedidos.length; ajustarFila(true); ajustarFila(true); const E = S.pedidos.filter(p => p.extra); S.nivel = 25; ajustarFila(true); dibujar();
+    assert pg.evaluate("""() => { ENCARGO.desde = 999; ajustarFila(); ENCARGO.desde = 16; ajustarFila(true); ajustarFila(true); dibujar();
+      return S.invitaciones.length === 1 && !S.pedidos.some(p => p.extra) && !$('invitaUnir').hidden; }""")
+    iniciar_invitacion(pg)
+    r = pg.evaluate("""() => { const n = clientesEnFila(); const E = S.pedidos.filter(p => p.extra); S.nivel = 25; ajustarFila(true); dibujar();
       const el = [...$('clientes').children].find(x => x.classList.contains('encargo')), p = S.pedidos[S.pedidos.length - 1], px = PRECIO_YA(p.items[0].l);
       return [S.pedidos.length - n, E.length, S.pedidos.filter(p => p.extra).length, p.extra, S.encargo, !p.prisa, p.diamantes < px, !!el.querySelector('.avanceE b').textContent, n === clientesEnFila()]; }""")
     assert r == [1, 1, 1, 'encargo', 24, True, True, True, True], r
@@ -263,6 +276,8 @@ def p_encargo(b, url):
       return [S.monedas - m >= p.monedas, S.diamantes - d >= p.diamantes, S.album.sobres - s, $('clientes').children[k].querySelector('.dice').textContent.length > 3]; }""".replace('PROPINA = 0; ', ''))
     assert r == [True, True, 1, True], r
     pg.wait_for_timeout(2600)
+    assert pg.evaluate("S.invitaciones.length === 1 && !S.pedidos.some(p => p.extra)")
+    iniciar_invitacion(pg)
     r = pg.evaluate("() => [S.pedidos.length - clientesEnFila(), S.pedidos.every(Boolean), S.encargo, S.pedidos.filter(p => p.extra).length, new Set(S.pedidos.map(p => p.q)).size === S.pedidos.length]")
     assert r == [1, True, 25, 1, True], r
     # Dos que se despiden a la vez (el de más y uno de la fila): ningún puesto se queda vacío
@@ -274,7 +289,10 @@ def p_encargo(b, url):
       S.antojo = 0; limpia(); S.pedidos[0].items = [{ c: 'tefrio', l: 7 }]; une(); const pedida = hay(); limpia(); une(); const si = hay(), p = S.pedidos.find(x => x.extra), listo = asignar(p).every(i => i >= 0); S.pedidos = S.pedidos.filter(x => !x.extra); dibujar(); une(); return [pedida, si, listo, hay()]; }""")
     assert r == [0, 1, True, 0], r
     # Se presenta una sola vez, con su nombre, y solo con el tablero quieto
-    pg.evaluate("() => { S.encargo = 0; ajustarFila(); dibujar(); ultimoToque = 0; avisoHasta = 0; document.querySelectorAll('.ver').forEach(x => x.classList.remove('ver')); presentaEncargo(); }")
+    pg.evaluate("() => { S.encargo = 0; ajustarFila(); dibujar(); }")
+    iniciar_invitacion(pg)
+    # Al recargar durante la charla, el pedido guardado todavía no se ha presentado.
+    pg.evaluate("() => { delete S.pedidos.find(p => p.extra).visto; ultimoToque = 0; avisoHasta = 0; document.querySelectorAll('.ver').forEach(x => x.classList.remove('ver')); presentaEncargo(); }")
     r = pg.evaluate("() => { const p = S.pedidos.find(x => x.extra); return [p.visto, $('aviso').classList.contains('ver'), $('aviso').textContent.includes(datos({ t: 'obj', ...p.items[0] }).nombre)]; }"); assert r == [1, True, True], r
     # La víspera: el día antes sale su tarjeta en la cafetería (no en el tablero) y cuenta qué llega
     r = pg.evaluate("""() => { const E = EVENTO.lista, dos = n => String(n).padStart(2, '0'), x = new Date(); x.setDate(x.getDate() + 1); const d = `${x.getFullYear()}-${dos(x.getMonth() + 1)}-${dos(x.getDate())}`; EVENTO.desde = 5; EVENTO.huecos = {}; E.forEach(e => { delete e.desde; delete e.hasta; }); E[1].desde = E[1].hasta = d; S.evento = null; S.tuto = -1; $('app').classList.remove('cafe'); dibujar();
@@ -898,7 +916,7 @@ def p_avisos(b, url):
         const e = S.energia; contar(x.t); const una = S.energia - e === p.energia; contar(x.t, 5); const otra = S.energia - e === p.energia, n = S.regalos.length;
         for (const y of m.lista) contar(y.t, y.meta);
         return [una, otra, m.lista.every(y => y.cobrada), m.cofre, S.regalos.length > n, felizActiva(), $('aviso').classList.contains('ver'), !!$('tarjMetas'), typeof abrirMetas]; }""")
-    assert r == [True, True, True, True, True, True, False, False, 'undefined'], r
+    assert r == [True, True, True, True, True, True, False, False, 'function'], r
     pg.wait_for_function("() => !!document.querySelector('.logro .dm.energia')", timeout=4000)
     pg.evaluate("() => { document.querySelectorAll('.logro').forEach(x => x.remove()); S.metas.lista.forEach(y => { y.cobrada = true; }); }")
     # Tienda: la energía comprada vuela desde su botón
@@ -2745,8 +2763,7 @@ def p_retos(b, url):
     pg.click('#panel [data-cc]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.diamantes, S.regalos.some(x => x.id === 'cofre_dorado'), S.concurso.cob, typeof abrirRegaloNv, !!$('regaloNvBtn')]")
     assert r == [15, True, True, 'undefined', False], r
-    # Los botones (v3.62, pedido del dueño): en la cafetería, a la izquierda solo la perrita, el concurso y la gente de la bahía (v3.88); a la derecha, de arriba abajo, el Pase, Tesoros y la
-    # oferta, sin chocar (la semana solo se ve en el tablero); el álbum y las paredes junto a la carita. En el tablero no sale la oferta ni los de la izquierda
+    # v4.11: juegos a la izquierda, premios y ofertas a la derecha. Comunidad y cartas junto a tareas.
     pg.evaluate("() => { S.nivel = 12; PAQUETES.desde = 4; S.paq.visto = paqueteAhora().clave; dibujar(); pintarRetos(); }"); pg.wait_for_timeout(200)
     for _ in range(2):
         r = pg.evaluate("""() => { const vis = x => !!x.getBoundingClientRect().width;
@@ -2754,10 +2771,11 @@ def p_retos(b, url):
           const izq = [...$('retosFila').children].filter(vis).map(x => x.id), der = $('tarjMini').getBoundingClientRect().left > innerWidth / 2;
           const ev = [...$('eventos').querySelectorAll('.tarjeta')].filter(vis).map(x => x.id);
           if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), vis($('paredesBtn')), ev];
-          const al = $('albumBtn').getBoundingClientRect(), pa = $('paredesBtn').getBoundingClientRect(), ca = $('nivelBtn').getBoundingClientRect();
-          return ['cafe', izq, der && col(['perroBtn', 'concursoBtn', 'amigosBtn']) && col(['tarjPase', 'tarjMini', 'paqueteBtn']), ev, pa.right <= al.left + 1 && al.right <= ca.left + 1 && Math.abs(al.top - ca.top) < 12]; }""")
+          const [ta,am,al] = ['tareasBtn','amigosBtn','albumBtn'].map(id => $(id).getBoundingClientRect());
+          return ['cafe', izq, der && col(['ftruleta','fthorno','ftrio','ftisla','concursoBtn','perroBtn']) && col(['ftbono','tarjPase','tarjMini','paqueteBtn','ftmetas']), ev,
+            ta.right <= am.left && am.right <= al.left && Math.abs(al.top - am.top) < 12 && al.top > innerHeight * .7 && vis($('paredesBtn')) && vis($('ajustesBtn')) && !vis($('turboBtn'))]; }""")
         if r[0] == 'tablero': assert r == ['tablero', False, False, False, ['tarjSemana', 'tarjMini', 'tarjPase']], r
-        else: assert r == ['cafe', ['concursoBtn', 'amigosBtn'], True, ['tarjMini', 'tarjPase', 'paqueteBtn'], True], r
+        else: assert r == ['cafe', ['concursoBtn', 'ftruleta', 'fthorno', 'ftrio', 'ftisla'], True, ['tarjMini', 'tarjPase', 'paqueteBtn'], True], r
         pg.screenshot(path=str(CAPTURAS / f'retos_{r[0]}.png'))
         pg.evaluate("() => cambiarModo()"); pg.wait_for_timeout(1500)
     assert not pg.errores, pg.errores
@@ -2844,6 +2862,134 @@ def p_semana(b, url):
         c.close()
 
 
+def p_festival(b, url):
+    """Circuito del festival en una partida de prueba. El saldo, la energía y el tablero principal son independientes."""
+    c, pg = abrir(b, url)
+    ev = pg.evaluate
+    pg.set_default_timeout(5000)
+    a_unir(pg, 5)
+    assert ev("() => !$('clientes').querySelector('.ftBotin') && $('ftisla').hidden && $('fthorno').hidden")
+    assert ev("""() => { S.nivel=6; dibujar(); const a=[$('fthorno').hidden,$('ftrio').hidden];
+      S.nivel=7; dibujar(); return a.concat([$('ftrio').hidden,$('ftisla').hidden]); }""") == [False,True,False,True]
+    r = ev("""() => {
+      S.nivel=15; S.energia=81; S.recarga=Date.now(); S.pedidos=[]; llenarPedidos(); S.b.fill(null);
+      const p=S.pedidos[0]; p.items=[{c:'pan',l:3}]; p.gotas=3; dibujar(); servir(0);
+      const f=S.festival, antes=f.barco;
+      S.b[24]={t:'obj',c:'pan',l:3}; dibujar(); servir(0); servir(0);
+      return [antes,f.barco,f.pedidos]; }""")
+    assert r == [0,3,1],r
+    pg.wait_for_timeout(2200)
+    ev(CERRAR)
+    estado = '[S.energia,S.diamantes,S.monedas,JSON.stringify(S.b)]'
+    saldo = ev(estado)
+    ev("document.querySelector('.ftBotin [data-ft=rio]').click()")
+    pg.click('#ftV nav [data-ft=cobrar]')
+    assert ev('[S.festival.boleto,S.festival.muelle]') == [1,1]
+    pg.click('#ftV [data-ft=ruleta]')
+    ev("() => {const b=$('ftV').querySelector('[data-ft=girar]');b.click();b.click()}")
+    pg.wait_for_function("() => $('ftGanado').textContent.includes('Ganaste')")
+    assert ev("S.festival.boleto === (S.festival.ultimo[0]==='boleto'?2:0)")
+    def ver(k):
+        ev("k => $('ft'+k).click()", k)
+        pg.wait_for_timeout(350)
+    def accion(k):
+        ev("k => $('ftV').querySelector('nav [data-ft='+k+']').click()", k)
+    ver('horno')
+    ev("() => { S.festival.guante=8; S.pase.pts=costoPase(); }")
+    for _ in range(2): accion('sacar')
+    pg.wait_for_timeout(450)
+    pg.drag_and_drop('[data-ftcelda="0"]','[data-ftcelda="1"]')
+    assert ev("S.festival.horno.slice(0,2)") == [0,2]
+    ev("() => {S.pase.pts=7*costoPase(); S.festival.guante=2;}")
+    for _ in range(2): accion('sacar')
+    ev("""() => { const x = $('ftV').querySelectorAll('[data-ftcelda]'); x[0].click(); x[2].click();
+      S.formato=FORMATO_PARTIDA; S=leerPartida(JSON.stringify(S)); }""")
+    assert ev("[S.festival.panes,S.festival.guante,S.festival.horno[1]]") == [1,0,2]
+    ver('metas')
+    ev("""() => {for(let i=0;i<2;i++) $('ftV').querySelector('[data-num="2"]').click()}""")
+    assert ev("S.festival.cobros") == [2]
+    ev("() => { S.festival.rayo=0; S.festival.marca=Date.now(); }")
+    ver('isla')
+    accion('paso')
+    assert ev("S.festival.paso") == 0
+    for k in range(2):
+        ev("() => {S.festival.marca-=20*FESTIVAL.recarga; FEST.pintar()}")
+        assert ev("S.festival.rayo") == 12
+        for _ in range(4): accion('paso')
+        assert ev("S.festival.rayo") == 0
+    accion('bolsa')
+    for _ in range(8): accion('sacar')
+    ev("""() => {for (const [i,j] of [[0,1],[2,3],[4,5],[6,7],[1,3],[5,7],[3,7]]) {
+        const x=$('ftV').querySelectorAll('[data-ftcelda]'); x[i].click(); x[j].click(); } }""")
+    assert ev("[S.festival.paso,S.festival.piezas,S.festival.luces]") == [8,0,1]
+    assert ev(estado) == saldo
+    ev("() => {S.festival.t--; FEST.pintar();}")
+    assert ev("[S.festival.paso,S.festival.luces,S.festival.boleto]") == [0,0,0]
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_invitaciones(b, url):
+    """El pedido sobrevive a una recarga. Solo servir entrega fichas y las pantallas de ayuda no gastan recursos."""
+    c, pg = abrir(b, url + '?dia=2026-12-20')
+    a_unir(pg, 18)
+    pg.set_default_timeout(6000)
+    r = pg.evaluate("""() => {
+      S.pedidos = []; S.album = albumNuevo(); revisarCartas(); S.perfil.avatar = 0;
+      llegaVisita(); ENCARGO.desde = 16; ajustarFila(); dibujar();
+      S.formato = FORMATO_PARTIDA; S = leerPartida(JSON.stringify(S)); llenarPedidos(); dibujar();
+      const todos = S.pedidos.concat(S.invitaciones);
+      return [S.invitaciones.length, S.invitaciones[0].visita, todos.length === new Set(todos.map(p => p.q)).size, S.pedidos.length === clientesEnFila()];
+    }""")
+    assert r == [2, 'mayer', True, True], r
+    pg.click('#invitaUnir'); pg.click('.aceptarP')
+    pg.wait_for_function("() => cuento && !cuento.ocupado")
+    assert pg.evaluate("leerPartida(JSON.stringify(S)).pedidos.filter(p => p?.visita === 'mayer').length") == 1
+    for _ in range(4): pg.click('#cuento .cuLista')
+    pg.wait_for_function("() => document.querySelector('.postalChat img')?.naturalWidth > 0")
+    pg.click('[data-cu=pedido]')
+    pg.wait_for_function("() => !enCuento() && getComputedStyle($('olaH')).display === 'none'")
+    assert pg.evaluate("S.invitaciones.length === 1 && S.invitaciones[0].extra === 'encargo' && !$('invitaUnir').hidden")
+    pg.evaluate("() => { ENCARGO.desde=999; S.invitaciones=[]; S.pedidos=[]; S.b.fill(null); llenarPedidos(); dibujar(); }")
+    for ev, clave, f, cant in [('cometas','n','feria_rombo',2),('amor','n','fe_amor_carta',33),('cava','palas','cava_pala',3)]:
+        pg.evaluate(PON_EVENTO, [ev,18])
+        r = pg.evaluate("""([k,n]) => { const p=S.pedidos[0]; p.gotas=n; p.items=[{c:'pan',l:3}]; dibujar();
+          const btn=document.querySelector('.fichaB'), E=miEvento().E, inicio=E[k];
+          servir(0); const sin=E[k]-inicio;
+          S.b[24]={t:'obj',c:'pan',l:3}; dibujar(); servir(0); servir(0);
+          return [sin, +btn.querySelector('b').textContent, E[k]-inicio, btn.querySelector('img').src];
+        }""", [clave,cant])
+        assert r[:3] == [0,min(15,cant),min(15,cant)] and f in r[3], r
+        pg.wait_for_timeout(1950)
+    pg.evaluate(PON_EVENTO,['faroles',18])
+    assert not pg.locator('.fichaB').count()
+    pg.evaluate(CERRAR)
+    pg.evaluate("() => { S.nivel=9; S.turbo=1; dibujar(); }")
+    energia = pg.evaluate("S.energia")
+    pg.click('#turboBtn'); pg.click('.turboV .aceptarP')
+    assert pg.evaluate('[turboActual(), S.energia]') == [1,energia]
+    pg.evaluate("() => { S.nivel=10; S.premios=1; mostrarPremio(); }")
+    pg.evaluate("document.querySelector('.recoger').click()")
+    pg.wait_for_selector('.turboV .aceptarP:visible')
+    pg.click('.turboV .aceptarP')
+    assert pg.evaluate('turboActual()') == 1
+    pg.click('#turboBtn')
+    assert pg.evaluate('turboActual()') == 2
+    pg.evaluate("abrirAjustes()")
+    saldo = pg.evaluate('[S.monedas,S.diamantes,S.energia,S.regalos.length]')
+    pg.click('[data-p=hoy]')
+    assert pg.locator('.metaHoy').count() == 5
+    pg.click('.metasHoy .aceptarP'); pg.click('[data-hoy]')
+    assert pg.evaluate('[S.monedas,S.diamantes,S.energia,S.regalos.length]') == saldo
+    pg.evaluate("abrirAjustes()"); pg.click('[data-p=valorar]')
+    assert pg.locator('.valorarV .aceptarP').is_disabled()
+    pg.click('[data-valor="4"]'); pg.click('.valorarV .aceptarP')
+    assert pg.evaluate('leerPartida(JSON.stringify(S)).valoracion') == 4
+    assert pg.locator('.estrellasV .oro').count() == 4
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_visitas_cartas(b, url):
     """Los pedidos con sobre no ocupan otro pedido. Se guardan, se entregan una vez y respetan la rareza aun con duplicados."""
     c, pg = abrir(b, url + '?dia=2026-12-20')
@@ -2857,6 +3003,12 @@ def p_visitas_cartas(b, url):
         if i:
             pg.wait_for_timeout(1950)
             pg.evaluate("() => { llegaVisita(); dibujar(); }")
+        assert pg.evaluate("S.invitaciones.map(p => p.visita)") == [id_]
+        assert pg.evaluate("!S.pedidos.some(p => p?.visita) && !S.album.visitados?.[S.invitaciones[0].visita]")
+        pg.evaluate("() => { $('invitaCafe').click(); $('panel').querySelector('.cerrar').click(); }")
+        assert pg.evaluate("!$('invitaCafe').hidden && !$('panel').classList.contains('ver')")
+        iniciar_invitacion(pg)
+        assert pg.evaluate("$('invitaCafe').hidden && $('invitaUnir').hidden")
         assert pg.evaluate("S.pedidos.filter(Boolean).map(p => p.visita)") == [id_]
         assert pg.evaluate("document.querySelector('.postalB b').textContent") == '×' + str(cartas)
         pg.wait_for_function("""id => { const r = document.querySelector('.postal .retratoVisita img');
@@ -3401,6 +3553,8 @@ PRUEBAS = [
     ('Tareas por tipo: luces, plantas y cosas en la pared', p_tipos),
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
     ('Visitas especiales y cantidades y estrellas de las cartas', p_visitas_cartas),
+    ('Invitaciones, fichas al servir, turbo, metas y valoración', p_invitaciones),
+    ('Festival, ruleta, energía de viaje y dos tableros separados', p_festival),
 ]
 
 if __name__ == '__main__':

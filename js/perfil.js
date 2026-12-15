@@ -31,6 +31,7 @@ function abrirAjustes() {
       ${interruptor('musica', 'Música', MUSICA.quiere(), 'musica')}
       ${interruptor('vibrar', 'Vibración', !sinVibrar, 'vibrar')}
     </div>
+    <div class="ajAtajos"><button data-p="hoy">${pic(COFRE_METAS.id, '🎁')}Metas de hoy</button><button data-p="valorar">${pic('bahia_estrella', '⭐')}Valóranos</button></div>
     <div class="ajPie"><button class="borrarP" data-p="borrar">Empezar de cero</button><small>Versión ${VERSION}</small></div>
   </div>`;
   $('panel').classList.add('ver');
@@ -79,6 +80,8 @@ $('panel').addEventListener('click', e => {
   if (mc) { borrador.marco = +mc.dataset.mc; SON.toc(); return abrirPerfil(); }
   if (a === 'avatar' || a === 'marco') { borrador.tab = a; return abrirPerfil(); }
   if (a === 'globo') { borrador.globo = !borrador.globo; return abrirPerfil(); }
+  if (a === 'hoy') { SON.toc(); return abrirMetas(); }
+  if (a === 'valorar') { SON.toc(); return abrirValoracion(); }
   if (a === 'camino') { SON.toc(); return abrirCamino(); }
   if (a === 'editar') { e.preventDefault(); const i = $('nombreP'); i.focus(); i.select(); return; }
   if (a === 'copiar') { try { navigator.clipboard.writeText(S.perfil.id).then(() => aviso('ID copiado'), () => aviso(`Tu ID: ${S.perfil.id}`)); } catch (er) { aviso(`Tu ID: ${S.perfil.id}`); } return; }
@@ -98,3 +101,38 @@ $('panel').addEventListener('click', e => {
     borrador = null; $('panel').classList.remove('ver'); pintarAvatar(); dibujar(); SON.une(); guardar(); aviso('¡Perfil guardado!');
   }
 });
+
+function abrirValoracion() {
+  const panel = $('panel');
+  panel.innerHTML = `<div class="caja invitada valorarV" role="dialog" aria-label="Valóranos">
+    <button class="cerrar" aria-label="Cerrar">✕</button>
+    <div class="fotoPedido">${pic('rincon_mary', '☕')}${pic('jugadora', '👩🏽', 'anfitrion')}</div>
+    <strong>Valóranos</strong><h3>¿Qué tal tu cafetería?</h3>
+    <div class="estrellasV">${[1,2,3,4,5].map(n => `<button aria-label="${n} ${n === 1 ? 'estrella' : 'estrellas'}" data-valor="${n}">${pic('bahia_estrella', '⭐')}</button>`).join('')}</div>
+    <p aria-live="polite"></p><button class="aceptarP">Guardar</button>
+    <button class="otroP" hidden>Compartir opinión</button></div>`;
+  const guardarV = panel.querySelector('.aceptarP'), compartir = panel.querySelector('.otroP'), nota = panel.querySelector('p');
+  let valor = S.valoracion || 0;
+  function marcar(n) {
+    valor = n;
+    panel.querySelectorAll('[data-valor]').forEach(b => { b.classList.toggle('oro', +b.dataset.valor <= n); b.setAttribute('aria-pressed', +b.dataset.valor === n); });
+    const ya = S.valoracion === n;
+    guardarV.disabled = !n; guardarV.textContent = ya ? 'Listo' : 'Guardar';
+    compartir.hidden = !ya || !(navigator.share || navigator.clipboard?.writeText);
+    compartir.textContent = navigator.share ? 'Compartir opinión' : 'Copiar opinión';
+    nota.textContent = ya ? '¡Gracias! Tu valoración está guardada en tu partida.' : n ? n + ' de 5 · Se guarda en tu partida.' : 'Elige de una a cinco estrellas.';
+  }
+  panel.querySelectorAll('[data-valor]').forEach(b => b.onclick = () => { SON.brota(+b.dataset.valor); marcar(+b.dataset.valor); });
+  guardarV.onclick = () => {
+    SON.toc(); if (S.valoracion === valor) return abrirAjustes();
+    S.valoracion = valor; guardar(); marcar(valor);
+  };
+  compartir.onclick = async () => {
+    const text = `Mi valoración de La Cafetería es ${valor} de 5 estrellas.`;
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else { await navigator.clipboard.writeText(text); nota.textContent = 'Opinión copiada.'; }
+    } catch (e) { if (e.name !== 'AbortError') nota.textContent = text; }
+  };
+  marcar(valor); panel.classList.add('ver');
+}

@@ -118,13 +118,14 @@ async function contarCuento(texto, fondo, fin, cubre = true) {
 const caraH = (id, viva) => { const p = personaH(id); return (viva ? picViva : pic)(p.id, p.emo); };
 function filaCuento(f) {
   if (f.t === 'nar') return `<p class="cuNar">${conNombres(f.txt)}</p>`;
-  if (f.t === 'vin') return `<div class="cuVin"><div>${pic(f.img, '✨')}${f.img === 'hi_carta' ? `<em>${sinHtml(nombreH('majo'))}</em>` : ''}</div></div>`;   // la carta es para Majo
+  if (f.t === 'vin') return `<div class="cuVin${f.img.startsWith('postal_') ? ' postalChat' : ''}"><div>${pic(f.img, '✨')}${f.img === 'hi_carta' ? `<em>${sinHtml(nombreH('majo'))}</em>` : ''}</div></div>`;   // la carta es para Majo
   if (f.t === 'rec') return `<div class="cuRec"><b>${conNombres(f.tit)}</b><div>${escenaH(f.img)}</div><p>${conNombres(f.txt)}</p></div>`;
   const id = papel(f.rol), yo = id === cuento.lado;
   const gesto = /[¿?]/.test(f.txt) ? 'pregunta' : /gracias|[¡!]/i.test(f.txt) ? 'celebra' : 'cuenta';
   const sonrisa = (id === 'jugadora' ? 'majo' : id) + '_agradece';
-  const foto = gesto === 'celebra' && DIBUJOS[sonrisa] && !pocoMovimiento.matches ? pic(sonrisa, '', 'cuSonrie') : '';
-  return `<div class="cuFila${yo ? ' yo' : ''}${f.cel ? ' cel' : ''}" style="--c:${HISTORIA.colores[id]}" data-quien="${id}" data-gesto="${gesto}"><div class="cuCara">${caraH(id, true)}${foto}<em>${nombreH(f.rol).replace(/</g, '&lt;')}</em></div><div class="cuGlobo">${f.cel ? '<i class="cuCel"><i></i><i></i><i></i></i>' : ''}<span>${conNombres(f.txt)}</span></div></div>`;
+  const visita = cuento.pedido?.visita === id;
+  const foto = !visita && gesto === 'celebra' && DIBUJOS[sonrisa] && !pocoMovimiento.matches ? pic(sonrisa, '', 'cuSonrie') : '';
+  return `<div class="cuFila${yo ? ' yo' : ''}${f.cel ? ' cel' : ''}" style="--c:${HISTORIA.colores[id]}" data-quien="${id}" data-gesto="${gesto}"><div class="cuCara">${visita ? pic('visita_' + id, '', 'doble') : caraH(id, true)}${foto}<em>${nombreH(f.rol).replace(/</g, '&lt;')}</em></div><div class="cuGlobo">${f.cel ? '<i class="cuCel"><i></i><i></i><i></i></i>' : ''}<span>${conNombres(f.txt)}</span></div></div>`;
 }
 function sigueCuento() {
   if (!cuento || cuento.ocupado) return;
@@ -196,6 +197,7 @@ function repetirCuento(k) {
 }
 function tocaCuento(q, b) {
   if (b.disabled) return; b.disabled = true;
+  if (q === 'pedido') return verPedidoEspecial(cuento.pedido);
   if (q === 'cobrar' || q === 'luego') {
     if (q === 'luego') { S.historia.luego = 1; guardar(); } else if (misionLista()) { cuento = null; return contarMision(); }   // la que sigue ya está cumplida: un cuento detrás del otro
     const p = MISIONES[S.historia.m - 1].premio, r = $('cuento').querySelector('.cuPremios').getBoundingClientRect();

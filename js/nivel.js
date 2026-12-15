@@ -74,6 +74,8 @@ $('premio').addEventListener('click', e => {
   const nv = S.nivel, toque = ultimoToque;
   setTimeout(() => {
     if (S.nivel !== nv || ultimoToque !== toque || !nadaAbierto() || Date.now() < avisoHasta) return;
+    const turbo = nv >= TURBO4_DESDE ? 4 : nv >= TURBO_DESDE ? 2 : 1;
+    if (turbo > (S.turboVisto || 1) && nv - n < (turbo === 4 ? TURBO4_DESDE : TURBO_DESDE)) return explicarTurbo(turbo);
     aviso(`${siguiente} · nivel ${nv + 1}<br>Sirve pedidos · faltan ${xpNecesaria() - S.xp} XP<br>${enCafe() ? 'Toca el batidor para ver tus regalos' : 'Tus regalos están arriba a la izquierda'}`, S.nivel < FIN_BIENVENIDA ? `<span class="nvProximo">${regaloBahia()}<small>${S.xp} / ${xpNecesaria()}</small></span>` : '');
   }, pocoMovimiento.matches ? 1 : 1640);
 });

@@ -131,3 +131,45 @@ html.tableta #clientes .cliente.postal.llega .dice{bottom:84px}
 #aviso .avCosas .recuerdoVisita>.pic:first-child{width:108px;height:108px;overflow:hidden;border-radius:50%;background:linear-gradient(#fff9db,var(--fondo));border:3px solid white;box-shadow:0 0 0 2px var(--oro2),0 3px 6px #6d341c44;animation:none}
 #aviso .recuerdoVisita>.pic:first-child img{object-fit:cover;object-position:100% center}
 #aviso .avCosas .recuerdoVisita>.sobreP{position:absolute;right:0;bottom:4px;rotate:12deg;--k:1;filter:drop-shadow(0 3px 2px #8a512656)}
+
+/* El retrato se queda junto a la libreta o al inventario hasta aceptar la visita. */
+.invitacion:not([hidden]){position:relative;align-self:center;display:block;flex:0 0 auto;width:52px;aspect-ratio:1;border:0;padding:4px;cursor:pointer;background:linear-gradient(#fff9ab,#ffaf25 85%);border-radius:50%;box-shadow:0 3px 0 #ac5219,0 5px 5px #53270666,inset 0 0 0 2px #fff9d1}
+.invitacion>span{display:block;position:absolute;inset:4px;overflow:hidden;border-radius:50%;background:radial-gradient(#fff,#66cde9 80%);box-shadow:inset 0 2px 3px #0b6e9d}
+.invitacion .pic img{object-fit:cover;object-position:50% 23%}
+.invitacion .doble img{object-position:0 50%}
+.invitacion>b{position:absolute;right:-4px;top:-5px;display:grid;place-items:center;background:linear-gradient(#ff8463,#ed263e);color:white;width:21px;height:21px;font-size:15px;line-height:1;border:2px solid white;border-radius:50%;box-shadow:0 2px 2px #88152c80}
+@media(prefers-reduced-motion:no-preference){.invitacion>b{animation:late .85s infinite alternate}}
+#abajo .invitacion{width:44px}
+@media(max-width:380px){#cafe .invitacion:not([hidden])~#construirBtn{font-size:16px;padding:0 7px;height:46px;gap:2px}#cafe .invitacion{width:44px}#abajo:has(.invitacion:not([hidden])){gap:3px;margin-inline:4px}#abajo .invitacion:not([hidden])~#info{padding-inline:10px;gap:3px}}
+#panel .caja.invitada{max-width:354px;padding:6px 6px 19px;border:5px solid #148878;border-radius:29px;background:linear-gradient(#fff9e2,#ffefcc);box-shadow:0 6px 0 #075951,inset 0 0 0 3px white,inset 0 0 0 5px #f7dbaa;filter:drop-shadow(0 12px 20px #002d3666);color:#503453}
+#panel .invitada .cerrar{right:-9px;top:-12px;width:40px;height:40px}
+.fotoPedido{position:relative;aspect-ratio:16/9;width:100%;border-radius:19px 19px 10px 10px;overflow:hidden;background:#56b9bc}
+.fotoPedido>.pic:first-child img{object-fit:cover}
+.fotoPedido .anfitrion{position:absolute;inset:-12% 0 0;width:100%;height:121%;filter:drop-shadow(2px 4px 6px #42152b44)}
+.invitada>strong{position:relative;display:inline-block;margin-top:-22px;padding:5px 24px 7px;border-radius:30px;background:linear-gradient(#37c4ae,#03847a 75%);border:3px solid #ffcf64;box-shadow:inset 0 2px #fff7,0 3px #b6702c;font-size:20px;color:white;text-shadow:0 2px #005059}
+.invitada h3{margin:14px 0 3px;font-size:23px;line-height:var(--ren)}
+.invitada p{margin:5px auto;max-width:92%;font-size:16px;line-height:var(--ren);color:#784e40}
+.detalleP{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px auto 14px;padding:6px;width:90%;font-size:15px;font-weight:700;border-radius:14px;background:#ffdfaf;color:#823b33;box-shadow:inset 0 2px 3px #a25b2030}
+.detalleP .pic{width:36px;height:38px;flex-shrink:0}
+.aceptarP{display:block;min-width:64%;margin:auto;cursor:pointer;border:3px solid white;border-radius:18px;padding:8px 15px;font:inherit;font-size:22px;font-weight:700;color:white;background:var(--g-verde);text-shadow:0 2px #256918;box-shadow:0 3px 0 var(--verdeS),inset 0 3px #fff6,inset 0 -3px #26732255}
+.aceptarP:disabled{filter:grayscale(1);opacity:.7}.aceptarP:active{scale:.96}
+.otroP{display:block;margin:12px auto -8px;padding:7px;background:none;border:0;color:#026b78;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#cuento .cuVin.postalChat>div{aspect-ratio:16/9}
+#cuento .cuCara .doble img{top:0;width:100%;height:100%;object-fit:cover;object-position:left}
+@media(prefers-reduced-motion:no-preference){#cuento .cuFila:not(.quieta) .doble img{animation:parpadeaP 3.1s step-end infinite}}
+@keyframes parpadeaP{0%,67%{object-position:left}63%{object-position:right}}
+
+.cliente .fichaB{position:absolute;z-index:3;bottom:-11px;left:13px;display:flex;align-items:center;gap:2px;border:1.5px solid #fff8be;border-radius:16px;background:linear-gradient(#795acf,#443184);color:white;box-shadow:0 2px 3px #37164377;cursor:pointer;padding:0 5px 0 0;font:inherit;font-size:12px;line-height:1;text-shadow:0 1px #3a205a}
+.cliente .fichaB .pic{width:19px;height:19px;scale:1.16;filter:drop-shadow(0 1px 1px #460e4f66)}
+.cliente .fichaB::after{content:"";position:absolute;inset:-7px -3px}
+
+/* Los objetos de canje se apoyan debajo de los platos, sin tapar las marcas verdes. */
+#clientes:has(.fichaB){padding-bottom:21px;margin-bottom:-21px}
+#clientes .cliente .bandeja:has(.fichaB) .gotaB,#clientes .cliente .fichaB{bottom:-29px}
+#clientes .cliente .fichaB{left:17px}
+@media(max-width:500px){
+  #abajo:has(.invitacion:not([hidden])){position:relative}
+  #abajo:has(.invitacion:not([hidden])) #inventario{align-self:flex-end;width:43px;height:42px}
+  #abajo .invitacion:not([hidden]){position:absolute;left:2px;top:-3px;width:38px}
+  #abajo .invitacion>b{width:17px;height:17px;font-size:12px}
+}
