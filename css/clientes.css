@@ -87,7 +87,7 @@ html.tableta #filaClientes #clientes .cliente{flex-basis:150px}  /* ancho fijo: 
 .cliente.postal .obj{--tam:min(var(--obj),calc((100cqw - 65px)/3))}
 .cliente .postalB{position:absolute;right:-12px;bottom:-10px;width:36px;height:42px;border:none;background:none;cursor:pointer;z-index:3;padding:0}
 .cliente .postalB .pic{width:30px;height:32px;transform:rotate(9deg);filter:drop-shadow(1px 1px 1px #84493d88)}
-.cliente .postalB b{position:absolute;bottom:0;right:1px;font-size:12px;background:linear-gradient(#b564f4,#783fc8);border:1px solid white;border-radius:9px;padding:0 3px;color:white;line-height:1.18}
+.cliente .postalB b{position:absolute;bottom:0;right:1px;font-size:12px;background:linear-gradient(#b564f4,#783fc8);border:1px solid white;border-radius:9px;padding:0 3px;color:white;line-height:var(--renL)}
 
 html #filaClientes #clientes .cliente.postal,html #filaClientes #clientes .cliente.encargo{flex-basis:170px}
 #clientes .cliente .cara{right:30px}
