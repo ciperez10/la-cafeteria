@@ -96,7 +96,7 @@
 /* Una sola fila desplazable para misiones, eventos y bandejas. El mapa conserva sus columnas. */
 #filaClientes{position:relative}
 #eventos{position:absolute;left:2px;bottom:2px;z-index:2;display:flex;gap:9px}
-#app:not(.cafe) #filaClientes{position:absolute;inset:calc(45 * var(--u) + var(--cielo)) 0 0;display:flex;align-items:flex-end;gap:calc(12 * var(--u));padding:0 8px var(--pieFila);overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;overflow-anchor:none}
+#app:not(.cafe) #filaClientes{position:absolute;inset:var(--inicioFila) 0 0;display:flex;align-items:flex-end;gap:calc(12 * var(--u));padding:0 8px var(--pieFila);overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;overflow-anchor:none}
 #filaClientes::-webkit-scrollbar{display:none}
 #app:not(.cafe) #eventos{position:static;flex:none;gap:calc(9 * var(--u));--h:calc(96 * var(--u));align-items:flex-end}
 #app:not(.cafe) #eventos .tarjeta{aspect-ratio:78/96}

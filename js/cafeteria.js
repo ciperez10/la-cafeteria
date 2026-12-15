@@ -2532,7 +2532,10 @@ function conTelon(nombre, arriba, hacer, vista) {
     .then(() => { tel.style.display = 'none'; cambiando = false; });
 }
 $('modoBtn').addEventListener('click', cambiarModo);
-$('centrarBtn').addEventListener('click', () => { SON.toc(); OBRA.centrar(); });
+$('centrarBtn').addEventListener('click', () => {
+  OBRA.centrar();
+  if (!VISITA) tocaVivo('letrero');
+});
 $('batidorBtn').addEventListener('click', cambiarModo);
 $('tareasBtn').addEventListener('click', () => { SON.toc(); abrirMisiones(); });
 $('construirBtn').addEventListener('click', () => { SON.toc(); OBRA.entrar(herrDeTarea(tareaActual())); });

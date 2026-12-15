@@ -385,6 +385,9 @@ def p_bandejas(b, url):
         pg.wait_for_timeout(950)
         fallos = pg.evaluate("""() => {
           const r = el => el.getBoundingClientRect(), mal = [];
+          const caja = id => r($(id));
+          if (caja('estrellasBtn').right + 3 > caja('nivelXP').left || caja('nivelXP').right + 3 > caja('nivelBtn').left ||
+              caja('tienda').bottom + 3 > caja('turboBtn').top || caja('nivelBtn').bottom + 4 > caja('filaClientes').top) mal.push('barra');
           for (const el of $('clientes').children) {
             const premios = r(el.querySelector('.premios')), fichas = [...el.querySelectorAll('.gotaB,.fichaB,.ftBotin button')].map(r).sort((a,b) => a.left-b.left);
             if (premios.top <= r($('turboBtn')).bottom || premios.bottom >= r(el.querySelector('.bandeja')).top) mal.push('premios');
@@ -2823,7 +2826,11 @@ def p_retos(b, url):
           return ['cafe', izq, der && col(izq) && col(['ftbono','tarjPase','ftmetas','paqueteBtn']), ev,
             fila(['tareasBtn','centrarBtn','albumBtn','construirBtn','batidorBtn']) && fila(cafe) && !unir.some(id=>vis($(id)))]; }""")
         if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','uRio','uHorno','uIsla','tarjMini','tarjPase']], r
-        else: assert r == ['cafe', ['perroBtn','ftruleta','fthorno','tarjMini','ftrio','ftisla','amigosBtn'], True, ['tarjPase','paqueteBtn'], True], r
+        else: assert r == ['cafe', ['perroBtn','ftruleta','fthorno','ftrio','ftisla','amigosBtn'], True, ['tarjPase','paqueteBtn'], True], r
+        if r[0] == 'cafe':
+            pg.locator('#centrarBtn').click()
+            pg.wait_for_selector('#panel.ver .estrellasV', timeout=3000)
+            pg.evaluate(CERRAR)
         pg.screenshot(path=str(CAPTURAS / f'retos_{r[0]}.png'))
         pg.evaluate("() => cambiarModo()"); pg.wait_for_timeout(1500)
     assert not pg.errores, pg.errores

@@ -199,7 +199,7 @@ function pintarAlbum() {
   if (b.hidden) return;
   const n = sobresDisponibles(), t = temporadaDe(), puesta = t.hay && S.album.t === t.clave;
   b.classList.toggle('alerta', t.hay && (n > 0 || S.album.vista !== t.clave || puesta && listosAlbum(t.T).length > 0));
-  poner('albumBtnT', n ? `${n} ${n === 1 ? 'sobre' : 'sobres'}` : puesta ? `${cuantasDe(todasCartas(t.T))}/36` : 'Cartas');
+  poner('albumBtnT', n ? `${n} ${n === 1 ? 'sobre' : 'sobres'}` : puesta ? `${cuantasDe(todasCartas(t.T))}/36` : '');
 }
 
 $('panel').addEventListener('click', e => {

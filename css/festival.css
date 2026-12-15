@@ -20,9 +20,13 @@
 #app.cafe #eventos #ftbono{order:-4}
 #app.cafe #eventos #tarjPase{order:-3}
 #app.cafe #eventos #ftmetas{order:-1}
-/* Siete accesos y, si hay un juego de calendario, ocho. El tamaño se calcula sobre el espacio libre del mapa. */
-#app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 35px);bottom:max(87px,calc(75px + env(safe-area-inset-bottom)));container-type:size;gap:clamp(13px,1.85vh,21px);--ftIcon:clamp(36px,calc(14.28cqh - 16px),56px)}
-#app.cafe #retosFila:has(#tarjEvento:not([hidden])){--ftIcon:clamp(35px,calc(12.5cqh - 17px),54px)}
+/* Nani, cuatro juegos y Gente de la Bahía. Los accesos repetidos siguen en Unir.
+   El evento de calendario comparte sitio con el horno o, a la derecha, con los retos del horno. */
+#app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 35px);bottom:max(87px,calc(75px + env(safe-area-inset-bottom)));container-type:size;gap:clamp(13px,1.85vh,21px);--ftIcon:clamp(36px,calc(16.66cqh - 17px),56px)}
+#app.cafe #retosFila:has(#ftisla:not([hidden])) #tarjMini,
+#app.cafe #retosFila:has(#tarjEvento:not([hidden])) #fthorno,
+#app.cafe #eventos:has(#tarjEvento:not([hidden])):has(#paqueteBtn:not([hidden])) #ftmetas,
+#albumBtnT:empty{display:none}
 #app.cafe #retosFila>button{pointer-events:auto;flex:none}
 #app.cafe #retosFila #perroBtn{position:relative;top:auto;left:auto;width:calc(var(--ftIcon)*.9);height:calc(var(--ftIcon)*1.04);margin-bottom:3px}
 #app.cafe #retosFila #perroBtn .nom{bottom:-8px}
