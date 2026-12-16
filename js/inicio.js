@@ -20,16 +20,18 @@ function archivosDelJuego() {
 // v3.58 (el dueño: «que el juego no se abra hasta que esté cargado»): ya no hay un máximo de tiempo y un dibujo que falla vuelve a la cola hasta que
 // llega. Solo si en 20 s no llega NADA (se cayó internet) sigue con lo que hay, para no dejarla afuera; lo que falte queda en FALTAN y lo trae completar()
 const FALTAN = new Set();
-// Carga más ligera (v3.66): la primera vez no se espera por lo que en este nivel todavía no se usa. esLuego(u) dice cuáles son y LUEGO los guarda;
-// cargarLuego() los baja apenas abre el juego. Lo que ya está guardado en el aparato nunca se deja para luego: sale al instante
+// El salón y el tablero tienen prioridad. Los dibujos de las otras ventanas se guardan después.
 const LUEGO = [];
 function esLuego(u) {
   const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
+  // Solo se espera por la gente presente. El lienzo pide las poses que se ven en la partida.
+  if (es3D(id)) return id !== de3D(encargado())?.pie.f;
+  if (/^(fest_|postal_|visita_|recuerdo_|ev_|tarjeta_ev_|m3d_evento_|m3d_calle_)|_agradece$/.test(id)) return true;
+  if (/^icono_bahia_/.test(id) && !/^icono_bahia_(bono(_n)?|trineo|semana|mini|tareas|inventario|obra|cartas|unir)$/.test(id)) return true;
   return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_fondo_ipad') ? 'portada_fondo' : 'portada_fondo_ipad')
-    || !S.mascota && /^(perro|nani|croquetas)_/.test(id) || /^nani_(sentada|triste|dormida)_(?!barro)/.test(id) && !ropaNani().some(r => id.endsWith('_' + r)) || gen > nv || /^marea_/.test(id) && nv <= MINI_DESDE || /^sem_/.test(id) && nv <= SEMANA_DESDE || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
-    || /^temporada_/.test(id) && (nv < SEMANA_DESDE || id === 'temporada_navidad')
+    || !S.mascota && /^(perro|nani|croquetas)_/.test(id) || /^nani_(sentada|triste|dormida)_(?!barro)/.test(id) && !ropaNani().some(r => id.endsWith('_' + r)) || gen > nv || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
+    || /^(temporada|sem|marea)_/.test(id)
     || /^hi_/.test(id) && !(S.tuto >= 0 && /^hi_(guagua|casita|llave|postal|llegada)(_gente)?$/.test(id))   // la historia: solo el principio, si la partida es nueva
-    || es3D(id) && !/_(pie|silla)_\w+$/.test(id)   // La gente en 3D: de pie y sentados, desde el principio; lo demás, después
     || /^(rincon|mo|detalle|amigo|carta|camina|hora|cava|fe|arma|arreglo|es)_/.test(id)   // la gente de la bahía, las cartas y las ventanas como lugares (es_*): llegan con el juego ya abierto
     || /^bano_/.test(id) && !S.obra.cosas.some(k => k.id === 'inodoro') || /^m3d_(camioneta|suceso)/.test(id) && nv <= SUCESOS.desde;
 }
@@ -38,18 +40,36 @@ const guardados = async () => { try { return navigator.serviceWorker?.controller
 // Llegó una foto viva: con el juego ya abierto, quien la espera toma vida en el momento
 const yaViva = u => {
   const m = /\/(\w+_anim)\.\w+$/.exec(u); if (!m) return;
-  VIVAS.add(m[1]); if (!$('carga') || $('carga').classList.contains('fuera')) { pintarAvatar(); dibujar(); }
+  VIVAS.add(m[1]);
+  if ($('carga') && !$('carga').classList.contains('fuera')) return;
+  if (m[1] === fotoViva(encargado())) pintarAvatar();
+  if (S.pedidos.some(p => p && fotoViva(CLIENTES[p.q].id) === m[1])) dibujar();
 };
 async function cargarLuego() {
-  // Primero las fotos vivas de los que están en pantalla, después lo demás
-  const aqui = new Set([encargado(), ...S.pedidos.filter(Boolean).map(p => CLIENTES[p.q].id)].map(fotoViva)), peso = u => aqui.has(u.split('/').pop().replace(/\.\w+$/, '')) ? 0 : /_anim/.test(u) ? 1 : 2;
+  // Primero los retratos visibles y las actividades que se pueden abrir desde la cafetería.
+  const aqui = new Set([encargado(), ...S.pedidos.filter(Boolean).map(p => CLIENTES[p.q].id)].map(fotoViva));
+  const peso = u => {
+    const id = u.split('/').pop().replace(/\.\w+$/, '');
+    if (/^es_(tienda|amigos|misiones)_lugar$/.test(id) || S.nivel >= SEMANA_DESDE && /^temporada_/.test(id)) return 0;
+    if (aqui.has(id)) return 1;
+    if (/^(marea_|sem_|es_tienda_|amigo_|es_amigo)/.test(id)) return 2;
+    return /_anim$/.test(id) ? 3 : 4;
+  };
   LUEGO.sort((a, b) => peso(a) - peso(b));
-  const sig = async () => { for (let u; (u = LUEGO.shift());) { if (await llega(u)) yaViva(u); else FALTAN.add(u); } };
-  await Promise.all([sig(), sig(), sig()]); completar();
+  const sig = async () => { for (let u; (u = LUEGO.shift());) { if (await llega(u,'low')) yaViva(u); else FALTAN.add(u); } };
+  await Promise.all([sig(), sig()]); completar();
 }
 async function cargarTodo(alAvanzar) {
-  const hay = await guardados(), todo = archivosDelJuego(), cola = todo.filter(u => hay.has(u) || !esLuego(u)), total = cola.length + 1, fallo = new Set();  // +1: la letra
-  LUEGO.push(...todo.filter(u => !cola.includes(u)));
+  const hay = await guardados(), cola = [], fallo = new Set();
+  const visibles = new Set([...OBRA.dibujosPedidos(), ...[...document.images].map(i => i.currentSrc || i.src)]);
+  for (const u of archivosDelJuego()) {
+    // Lo guardado sale de la copia cuando se usa. No volver a abrir cientos de imágenes al entrar.
+    if (hay.has(u)) yaViva(u);
+    else if (visibles.has(u) || !esLuego(u)) cola.push(u);
+    else LUEGO.push(u);
+  }
+  if (VIVAS.size) { pintarAvatar(); dibujar(); }
+  const total = cola.length + 1;   // +1 por la letra
   let listos = 0, ultimo = Date.now(), ya = false; cola.forEach(u => FALTAN.add(u));
   return new Promise(fin => {
     const acaba = () => { if (pidiendo) return; ya = true;   // falta un css: la página está por pedirse otra vez (index.html), no se abre sin él
@@ -66,7 +86,7 @@ async function cargarTodo(alAvanzar) {
     Promise.race([letraLista(), espera(12000)]).then(uno, uno);
   });
 }
-const llega = u => new Promise(f => { const im = new Image(); im.onload = () => f(true); im.onerror = () => f(false); im.src = u; });
+const llega = (u, prioridad = 'auto') => new Promise(f => { const im = new Image(); im.fetchPriority = prioridad; im.onload = () => f(true); im.onerror = () => f(false); im.src = u; });
 // Un dibujo que llegó tarde (o que cambió en internet) se pone en lo que ya está en pantalla: las <img> y, si es una pieza de los css, su variable --ui-…
 // (a un fondo de css que falló, el navegador no lo vuelve a pedir solo)
 function refrescaDibujo(u) {
@@ -80,7 +100,7 @@ async function completar() {
   if (FALTAN.size) setTimeout(completar, 5000);
 }
 // La letra (viene de Google): primero su hoja y después sus tres gruesos. Si Google no contesta, a los 12 s se abre con la del teléfono
-const letraLista = () => new Promise(f => { const l = $('letraG'); if (l.sheet) return f(); l.addEventListener('load', f); l.addEventListener('error', f); })
+const letraLista = () => new Promise(f => { const l = $('letraG'); if (l.sheet || l.dataset.fallo) return f(); l.addEventListener('load', f); l.addEventListener('error', f); })
   .then(() => Promise.all([500, 600, 700].map(g => document.fonts.load(`${g} 20px Fredoka`))));
 // Ya bajó todo: espera a que la cafetería esté pintada y lo que se ve al abrir esté listo para mostrarse (si no, en iPhone aparece un instante después)
 async function pintadoListo() {
@@ -93,11 +113,13 @@ async function pintadoListo() {
 // así la primera vez que abre una ventana también está todo
 async function cargarResto() {
   if (!navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
-  const ya = new Set(archivosDelJuego());
+  const ya = await guardados();
+  for (const u of archivosDelJuego()) ya.add(u);
+  for (const u of hojasTodas(true)) if (ya.has(new URL(u, location.href).href)) bajarNani.ya.add(u);
   await bajarNani(true);   // sus movimientos y todo su vestidor, para que también estén sin internet
   for (const id in DIBUJOS) {
-    const u = new URL(archivoDe(id), location.href).href; if (ya.has(u) || await caches.match(u)) continue;
-    await llega(u);
+    const u = new URL(archivoDe(id), location.href).href; if (ya.has(u)) continue;
+    await llega(u,'low');
   }
 }
 
@@ -192,7 +214,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   // Antes se preguntaba con el juego ya abierto y se recargaba en la cara. Si en 8 s no contestan, se sigue
   const alDia = Promise.race([Promise.all([revisarVersion(), bajarNube()]), espera(8000)]);
   // La carga empieza ya, mientras se ve la dedicatoria. La barra muestra lo que de verdad va bajando y solo llega a 100 cuando
-  // están todos los dibujos, la letra y la cafetería pintada
+  // están los dibujos de entrada, la letra y la cafetería pintada
   let real = 0, p = (window.sigueEn || 0) / 100;   // sigueEn: venía cargando y se recargó (index.html): la barra sigue donde iba, sin dedicatoria
   cargarTodo(f => { real = f * .96; }).then(() => alDia).then(() => cambiaVersion || recargando ? new Promise(() => {}) : pintadoListo()).catch(() => {}).then(() => { real = 1; });
   const ded = c.querySelector('.estudio');
@@ -201,7 +223,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
     ded.classList.add('fuera');
   }
   await new Promise(fin => (function paso() {
-    p = Math.max(p, p + (real - p) * .25); if (Math.abs(real - p) < .004) p = real;  // la barra corre suave hasta lo que ya cargó, nunca se adelanta
+    p = Math.max(p, p + (real - p) * .35); if (Math.abs(real - p) < .004) p = real;  // la barra corre suave hasta lo que ya cargó, nunca se adelanta
     barra.style.width = p * 100 + '%';
     txt.textContent = Math.floor(p * 100) + '%';
     if (p >= 1) fin(); else setTimeout(paso, 33);

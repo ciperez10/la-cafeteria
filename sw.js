@@ -22,16 +22,16 @@ self.addEventListener('fetch', e => {
   }
   const clave = url.origin + url.pathname;  // sin ?n=… (con eso la página pide de nuevo un dibujo que cambió)
   // Si guardar la copia falla (hay navegadores que no dejan), el dibujo igual se entrega desde internet
-  const red = () => fetch(clave, { cache: 'no-cache' }).then(res => {
+  const red = (prioridad = 'auto') => fetch(clave, { cache: 'no-cache', priority: prioridad }).then(res => {
     if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put(clave, c)).catch(() => {}); }
     return res;
   });
   e.respondWith(caches.open(CACHE).then(k => k.match(clave)).catch(() => null).then(x => {
     // Sin copia guardada y la red falla: otro intento antes de darlo por perdido (v3.58: un fondo de css que falla no se vuelve a pedir)
-    if (!x) return red().then(res => res.ok ? res : Promise.reject()).catch(() => new Promise(f => setTimeout(f, 800)).then(red));
+    if (!x) return red().then(res => res.ok ? res : Promise.reject()).catch(() => new Promise(f => setTimeout(f, 800)).then(() => red()));
     if (!revisados.has(clave)) {
       revisados.add(clave);
-      e.waitUntil(red().then(res => {
+      e.waitUntil(red('low').then(res => {
         if (res.ok && !igual(x, res)) return self.clients.matchAll().then(cs => cs.forEach(c => c.postMessage({ tipo: 'dibujoNuevo', url: clave })));
       }).catch(() => {}));
     }

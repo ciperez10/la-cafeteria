@@ -39,7 +39,7 @@ async function bajarNani(todo) {
   if (bajandoNani) { await bajandoNani; if (!todo) return; }
   // El vestidor entero (unos 20 MB) solo si en el aparato sobra sitio: que nunca empuje afuera lo demás del juego ni la partida
   if (todo) try { const e = await navigator.storage.estimate(); if (e.quota - e.usage < 120e6) todo = false; } catch (e) { /* no lo dice: se baja */ }
-  return bajandoNani = (async () => { for (const u of hojasTodas(todo)) if (!bajarNani.ya.has(u) && await llega(u)) bajarNani.ya.add(u); })().finally(() => { bajandoNani = null; });
+  return bajandoNani = (async () => { for (const u of hojasTodas(todo)) if (!bajarNani.ya.has(u) && await llega(u,'low')) bajarNani.ya.add(u); })().finally(() => { bajandoNani = null; });
 }
 bajarNani.ya = new Set();
 // Dibujos para los lienzos: se piden la primera vez y mientras llegan devuelve null. Las hojas grandes se sueltan al cerrar su ventana

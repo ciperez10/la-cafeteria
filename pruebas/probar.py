@@ -164,7 +164,10 @@ def p_carga(b, url):
         faltan = [x for x in pg.evaluate(todos.replace('FILTRO', '.filter(u => !esLuego(u))')) if x not in dados]
         assert not faltan, f'abrió sin estos dibujos: {faltan[:8]}'
         luego = pg.evaluate("() => archivosDelJuego().filter(esLuego).map(u => u.split('/').pop())")
-        assert 80 < len(luego) < 650 and 'mary_anim.webp' in luego and 'sem_cerrar.webp' in luego and not any(x.startswith(('cafe_', 'icono_', 'boton_', 'cuerpo_')) for x in luego), luego
+        assert {'mary_anim.webp','sem_cerrar.webp','fest_taller.webp','temporada_taller.webp'} <= set(luego)
+        assert not any(x.startswith(('cafe_', 'icono_moneda.', 'boton_', 'cuerpo_')) for x in luego), luego
+        assert pg.evaluate("() => !esLuego(archivoDe(de3D(encargado()).pie.f)) && esLuego(archivoDe(de3D('cano').silla.f))")
+        assert sum((CARPETA/x).stat().st_size for x in pg.evaluate(todos.replace('FILTRO', '.filter(u => !esLuego(u))')) if (CARPETA/x).is_file()) < 8000000, 'la entrada del nivel 1 volvió a superar 8 MB'
         pg.wait_for_function("() => !LUEGO.length && !FALTAN.size && ELENCO.every(id => VIVAS.has(fotoViva(id)))", timeout=60000)
         faltan = [x for x in pg.evaluate(todos.replace('FILTRO', '')) if x not in dados]
         assert not faltan and pg.evaluate("[...document.querySelectorAll('#clientes .cara img, #avatar img')].every(i => i.src.includes('_anim'))"), f'después de abrir no llegaron: {faltan[:8]}'

@@ -26,7 +26,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- La letra no frena la página (media="print" hasta que llega): si Google tarda, la portada sale igual y cargarTodo() la espera con la barra (v3.58) -->
-<link id="letraG" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link id="letraG" onerror="this.dataset.fallo=1" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <!-- Cómo se ve, por temas (el orden importa: lo de después gana). Mapa en CLAUDE.md -->
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/tema.css">

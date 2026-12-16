@@ -2481,6 +2481,7 @@ const OBRA = (() => {
     deNani: que => { al(); return deNani(que); },
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
     caja: () => { ponerCaja(); revisarSillas(); },   // el reloj de inicio.js las pone al día cada segundo (monedas y clientes)
+    dibujosPedidos: () => PEDIDAS.map(i => i.src),
     listo: () => PEDIDAS.every(i => i.complete && i.naturalWidth) && (!naniAqui || naniAqui.listo),   // ya llegaron todos los dibujos que pidió el canvas
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).flatMap(k => { const x = nombreFoto(k.id, k.e, k.g)[0]; return MUEBLES[k.id].nani === 'camita' ? [x, x.replace('camita_nani', 'camita_nani_frente')] : [x]; })
@@ -2517,13 +2518,13 @@ function conTelon(nombre, arriba, hacer, vista) {
   const tel = $('telon'), lento = matchMedia('(prefers-reduced-motion:reduce)').matches;
   $('telonN').innerHTML = letreroCafe(nombre, arriba); tel.style.display = 'block'; SON.telonBaja();   // v3.80: con el nombre de la cafetería
   return tel.animate([{ transform: 'translateY(-102%)' }, { transform: 'translateY(3%)', offset: .78 }, { transform: 'translateY(-1%)', offset: .9 }, { transform: 'translateY(0)' }],
-    { duration: lento ? 1 : 400, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards' }).finished
-    .then(hacer).then(() => espera(lento ? 0 : 160))
+    { duration: lento ? 1 : 255, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards' }).finished
+    .then(hacer).then(() => espera(lento ? 0 : 80))
     .then(() => {
       SON.telonSube();
       // La vista nueva se acomoda un poquito (como si la cámara se acercara)
       if (!lento) $(vista).animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
-      return tel.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-102%)' }], { duration: lento ? 1 : 420, easing: 'cubic-bezier(.6,0,.8,.45)', fill: 'forwards' }).finished;
+      return tel.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-102%)' }], { duration: lento ? 1 : 265, easing: 'cubic-bezier(.6,0,.8,.45)', fill: 'forwards' }).finished;
     })
     .then(() => { tel.style.display = 'none'; cambiando = false; });
 }
