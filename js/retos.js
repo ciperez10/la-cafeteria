@@ -2,11 +2,25 @@
 // ---------- Retos de la semana ----------
 // La semana empieza el lunes (periodo(7)). Cada día se abre un grupo de 5 retos (SEMANA_RETOS); lo que se cuenta es de
 // toda la semana (S.semana.c), así que un reto de un día que todavía no se abre puede estar ya cumplido: se cobra al abrirse.
-// Cada reto solo da puntos para la barra de premios de la temporada (SEMANA_PREMIOS).
+// Los números de las misiones cobradas también sirven de recibos para las flores, incluida la semana ya empezada.
+const floresSemana = W => W.hechos.length - (W.cofres || 0) * COFRE_TEMPORADA.flores;
+const cofresSemana = W => Math.floor(floresSemana(W) / COFRE_TEMPORADA.flores);
+function tomarCofreSemana(W) {
+  if (W !== semanaActual() || cofresSemana(W) < 1) return false;
+  W.cofres = (W.cofres || 0) + 1;
+  W.pts += COFRE_TEMPORADA.puntos;
+  darPremio(COFRE_TEMPORADA.premio);
+  guardar();
+  return true;
+}
 function semanaActual() {
   const P = periodo(7);
+  if (S.semana?.pts != null && S.semana.cofres == null) {
+    S.semana.pts *= ESCALA_TEMPORADA;
+    S.semana.cofres = 0;
+  }
   if (!S.semana || S.semana.id !== P.id) {
-    const antes = S.semana; S.semana = { id: P.id, c: {}, hechos: [], pts: 0, cob: [], hoy: '', nv: S.nivel };
+    const antes = S.semana; S.semana = { id: P.id, c: {}, hechos: [], pts: 0, cofres: 0, cob: [], hoy: '', nv: S.nivel };
     if (antes && antes.pts != null) semanaOlvidada(antes);
   }
   const W = S.semana, hoy = claveDia();
@@ -15,9 +29,12 @@ function semanaActual() {
 }
 // Al terminar la semana: los retos cumplidos que no se cobraron suman sus puntos, y se pagan los premios a los que llegó (v3.61)
 function semanaOlvidada(W) {
-  let pts = 0;
-  SEMANA_RETOS.forEach((dia, d) => dia.forEach((x, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) pts += x[2]; }));
-  pagarOlvidados(SEMANA_PREMIOS.filter((p, k) => W.pts + pts >= p.pts && !W.cob.includes(k)).map(p => p.premio), '¡Terminó la semana!', icono('copa'));
+  let pts = 0, flores = floresSemana(W);
+  SEMANA_RETOS.forEach((dia, d) => dia.forEach((x, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) { pts += x[2]; flores++; } }));
+  const cofres = Math.floor(flores / COFRE_TEMPORADA.flores);
+  pts += cofres * COFRE_TEMPORADA.puntos;
+  const premios = SEMANA_PREMIOS.filter((p, k) => W.pts + pts >= p.pts && !W.cob.includes(k)).map(p => p.premio);
+  pagarOlvidados(premios.concat(Array(cofres).fill(COFRE_TEMPORADA.premio)), '¡Terminó la semana!', icono('copa'));
 }
 // Qué día de la semana es (0 = lunes … 6 = domingo): hasta ahí están abiertos
 const diaSemana = () => 6 - Math.floor((periodo(7).fin - Date.now()) / 864e5);
@@ -85,8 +102,8 @@ function abrirSemana(d = diaSemana(), desdePts) {
   parchar($('smRetos'), orden.map(k => { const [t, m, pts] = retoDe(W, d, k), n = Math.min(m, W.c[t] || 0), hecho = retoHecho(W, d, k), listo = !hecho && n >= m && d <= hoy;
     return `<div class="sReto${hecho ? ' hecho' : ''}${listo ? ' listo' : ''}${d > hoy ? ' cerrado' : ''}" data-rk="${k}"><span class="sIco">${picReto(t)}</span>
       <div class="sTxt"><b>${SEMANA_TXT[t](m)}</b><span class="smRiel"><i style="width:${Math.round(n / m * 100)}%"></i><b>${n}/${m}</b></span></div>
-      ${hecho ? '<span class="smSello"></span>' : listo ? `<button class="cobrar" data-sr="${k}" aria-label="Cobrar ${pts} puntos">Cobrar</button>`
-        : `<span class="smBotin"><span class="sPts"><b>${pts}</b></span></span>`}</div>`; }));
+      ${hecho ? '<span class="smSello"></span>' : listo ? `<button class="cobrar" data-sr="${k}" aria-label="Cobrar ${pts} puntos y una flor">Cobrar</button>`
+        : `<span class="smBotin"><span class="sPts"><b>${pts}</b></span><span class="sPts">${pic('temporada_flor','🌺')}<b>1</b></span></span>`}</div>`; }));
   if (nueva) ajustarSemana();
   // Los boletos del día caen de su pinza uno tras otro y se quedan meciendo
   if (nueva || otro) [...$('smRetos').children].forEach((f, k) => animaP(f, [{ opacity: 0, translate: '0 -14px', rotate: '-2.2deg' }, { opacity: 1, translate: '0 3px', rotate: '1.4deg', offset: .5 }, { translate: '0 0', rotate: '-.7deg', offset: .78 }, { opacity: 1, translate: '0 0', rotate: '0deg' }], 520, { delay: (nueva ? 160 : 0) + k * 55, fill: 'backwards' }));

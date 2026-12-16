@@ -2787,7 +2787,7 @@ def p_retos(b, url):
     pg.wait_for_function("""() => !$('panel').classList.contains('abre') && !document.querySelector('[data-sr="1"]').closest('.sReto').getAnimations().some(a => a.effect.getComputedTiming().iterations !== Infinity && a.playState === 'running')""")
     pg.click('#panel [data-sr="1"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.semana.pts, S.monedas, S.semana.hechos.includes(1), $('panel').scrollHeight - $('panel').clientHeight, document.querySelectorAll('#panel .sDia.cerrado').length, diaSemana()]")
-    assert r[:3] == [10, pg.evaluate('METAS.servir.premio.monedas'), True], r   # el reto y la meta del día de servir
+    assert r[:3] == [150, pg.evaluate('METAS.servir.premio.monedas'), True], r   # el reto y la meta del día de servir
     assert r[3] <= 4, f'hay que deslizar los retos de la semana ({r[3]} px)'
     assert r[4] == 6 - r[5], r
     # v3.59: al cobrar cae el sello, el boleto baja al final y la ventana no se arma de nuevo (Christian y los faroles siguen en lo suyo)
@@ -2796,10 +2796,10 @@ def p_retos(b, url):
     pg.wait_for_timeout(1100)
     r = pg.evaluate("""() => { const p = $('panel'), f = [...p.querySelectorAll('.sReto')].map(x => x.dataset.rk); p.querySelector('.sDia[data-sd="6"]').click();
       const cerrado = diaSemana() < 6 ? p.querySelector('.smGlobo').textContent.includes('se abren') : true; p.querySelector('.sDia[data-sd="0"]').click(); p.querySelector('[data-sp="5"]').click();
-      return [f[4], p.querySelector('.sPts0').textContent, window.chris === p.querySelector('.smChris'), p.querySelectorAll('.sDia').length, p.querySelectorAll('.sDia.hoy').length, cerrado, p.querySelector('.smGlobo').textContent.startsWith('Con 500 puntos')]; }""")
-    assert r == ['1', '10', True, 7, 1, True, True], r
+      return [f[4], p.querySelector('.sPts0').textContent, window.chris === p.querySelector('.smChris'), p.querySelectorAll('.sDia').length, p.querySelectorAll('.sDia.hoy').length, cerrado, p.querySelector('.smGlobo').textContent.startsWith('Con 7500 puntos')]; }""")
+    assert r == ['1', '150', True, 7, 1, True, True], r
     pg.screenshot(path=str(CAPTURAS / 'retos_semana.png'))
-    pg.evaluate("() => { S.semana.pts = 40; S.energia = 0; abrirSemana(0); }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => { S.semana.pts = 600; S.energia = 0; abrirSemana(0); }"); pg.wait_for_timeout(200)
     pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.energia, S.semana.cob]")
     assert r == [pg.evaluate('SEMANA_PREMIOS[0].premio.energia'), [0]], r
@@ -2921,7 +2921,7 @@ def p_semana(b, url):
           for (let d = 0; d < 7; d++) { abrirSemana(d); c.querySelectorAll('.sTxt>b').forEach(b => { if (b.scrollWidth > b.clientWidth + 1) larga.push(d + ': ' + b.textContent); }); }
           const jugo = SEMANA_PREMIOS.slice(0, -1).map((x, i) => { const v = q('.smVidrio'), s = c.querySelector(`[data-sp="${i}"]`).getBoundingClientRect(); return Math.abs(v.left + v.width * jugoSemana(x.pts) - (s.left + s.width / 2)) / k.width * 100; });
           const bol = [...c.querySelectorAll('.sReto')].map(x => x.getBoundingClientRect()), g = q('.smGlobo');
-          return { desliza: p.scrollHeight - p.clientHeight, ancho: getComputedStyle(p).overflowX === 'hidden' ? 0 : p.scrollWidth - p.clientWidth, larga, jugo: Math.max(...jugo), lleno: jugoSemana(500), alto: k.bottom <= innerHeight + 1 && k.top >= 0, boletos: bol.length, junto: bol[4].bottom <= q('.smEstante').top + 2 && bol[0].top >= q('.smFaroles').bottom - 2,
+          return { desliza: p.scrollHeight - p.clientHeight, ancho: getComputedStyle(p).overflowX === 'hidden' ? 0 : p.scrollWidth - p.clientWidth, larga, jugo: Math.max(...jugo), lleno: jugoSemana(7500), alto: k.bottom <= innerHeight + 1 && k.top >= 0, boletos: bol.length, junto: bol[4].bottom <= q('.smEstante').top + 2 && bol[0].top >= q('.smFaroles').bottom - 2,
             globo: g.right <= k.right && g.top >= q('.smPlaca').top, quieto: document.getAnimations().filter(a => a.playState === 'running' && a.effect.target && a.effect.target.closest('.semanaV')).length }; }""")
         assert r['desliza'] <= 2 and r['ancho'] <= 2 and r['alto'], (n, r)
         assert not r['larga'] and r['jugo'] < 1.2 and r['lleno'] == 1 and r['boletos'] == 5 and r['junto'] and r['globo'] and r['quieto'] == 0, (n, r)
@@ -3361,6 +3361,12 @@ def p_pase(b, url):
           return [uno,postal,sale.length,S.album.sobres===sobres,S.album.postales.length];
         }""")
         assert r == [True, ['ruta'], 1, True, 0], r
+        assert pg.evaluate("""() => {
+          const p=paseActual(); p.pts=5*p.costo; sumarSellos(7);
+          const cruza=sellosGanados()===27 && avanceTramo()===2 && metaTramo()===10;
+          p.pts=p.costo*29.5; sumarSellos(15);
+          return cruza && escalonPase()===30 && marcaSellos()==='✓' && sellosGanados()===META_SELLOS.at(-1);
+        }""")
         assert not pg.errores, pg.errores
         c.close()
 
@@ -3372,7 +3378,7 @@ def p_temporada(b, url):
         ev = pg.evaluate
         ev(CERRAR)
         ev("""() => { S.nivel=15; S.tuto=-1; S.semana=null; $('app').classList.add('cafe');
-          const W=semanaActual(); W.pts=30; S.energia=10; S.paq.visto=paqueteAhora()?.clave; dibujar(); }""")
+          const W=semanaActual(); W.pts=450; S.energia=10; S.paq.visto=paqueteAhora()?.clave; dibujar(); }""")
         pg.click('#temporadaBtn', timeout=4000)
         pg.click('[data-tdia="0"]', timeout=4000)
         assert ev("""() => {const v=$('panel').querySelector('.temporadaV'), l=v.querySelector('.paseLista'), r=v.querySelector('.tpRetos');
@@ -3389,7 +3395,32 @@ def p_temporada(b, url):
           S.formato=FORMATO_PARTIDA; S=leerPartida(JSON.stringify(S)); abrirTemporada(0);
           return [S.semana.pts, S.semana.hechos, S.semana.cob, S.monedas, S.energia,
             $('panel').querySelector('[data-tpremio="0"]').disabled,$('panel').querySelector('[data-treto="0"]').disabled]; }""")
-        assert r == [40,[0],[0],antes[0],antes[2]+4,True,True], (r,pg.errores)
+        assert r == [600,[0],[0],antes[0],antes[2]+4,True,True], (r,pg.errores)
+        # Semana ya empezada. Cada misión da una flor, sin pérdida de sobrantes ni doble cobro.
+        r=ev("""() => {
+          const w=S.semana; delete w.cofres; w.pts=40;
+          w.hechos=Array.from({length:23},(_,i)=>Math.floor(i/5)*10+i%5);
+          const antes=[S.energia,S.regalos.length]; abrirTemporada();
+          const q=s=>$('panel').querySelector(s);
+          q('[data-cofresem]').click();
+          const abrir=q('[data-abrircofre]'); abrir.click(); abrir.click();
+          const uno=[w.pts,floresSemana(w),w.cofres];
+          q('.tpDetalle [data-cerrarcofre]').click(); q('[data-cofresem]').click(); q('[data-abrircofre]').click();
+          S=leerPartida(JSON.stringify(S)); const fin=semanaActual();
+          return [uno,fin.pts,floresSemana(fin),fin.cofres,tomarCofreSemana(fin),S.energia-antes[0],
+            S.regalos.slice(antes[1]).map(o=>o.id),fin.cob]; }""")
+        assert r == [[1350,12,1],2100,1,2,False,60,['caja_sorpresa','caja_sorpresa'],[0]], r
+        ev(CERRAR)
+        a_unir(pg)
+        r=ev("""() => {
+          S.nivel=15; S.semana=null; const w=semanaActual();
+          const meta=retoDe(w,0,1)[1]; w.c.servir=meta-1;
+          S.pedidos[0]=nuevoPedido(); S.pedidos[0].items.forEach(it=>{S.b[S.b.findIndex(o=>!o)]={t:'obj',c:it.c,l:it.l};});
+          servir(0);
+          const tras=[w.c.servir===meta,w.pts,floresSemana(w)];
+          abrirTemporada(0); $('panel').querySelector('[data-treto="1"]').click();
+          return [tras,w.pts,floresSemana(w),tomarReto(w,0,1),tomarCofreSemana(w)]; }""")
+        assert r == [[True,0,0],150,1,False,False],r
         assert not pg.errores and not pg.malas, (pg.errores,pg.malas)
         c.close()
 
@@ -3529,7 +3560,7 @@ def p_revision(b, url):
     r = pg.evaluate("""async () => { S.monedas = 0; S.diamantes = 0; S.energia = 0; S.gotas = 0; window.letreros = []; letreroLogro = (t, p, ti) => letreros.push([ti, p]);
         S.pase = { t: 'viejo', pts: PASE_ANTES * 4, cob: [1] }; const antes = S.regalos.length; paseActual(); const pase = [S.monedas, S.energia, S.diamantes, S.gotas, S.regalos.slice(antes).map(o=>datos(o).id)];
         const [t, m, pts] = SEMANA_RETOS[0][0]; S.monedas = 0; S.energia = 0;
-        S.semana = { id: 'vieja', c: { [t]: m }, hechos: [], pts: 40 - pts, cob: [], hoy: '' }; semanaActual(); const sem = [S.monedas, S.energia];
+        S.semana = { id: 'vieja', c: { [t]: m }, hechos: [], pts: 40 - pts / ESCALA_TEMPORADA, cob: [], hoy: '' }; semanaActual(); const sem = [S.monedas, S.energia];
         await new Promise(r => setTimeout(r, 1700)); return { pase, sem, pts, n: letreros.length, paseNuevo: S.pase.pts - S.pase.costo, semNueva: S.semana.pts }; }""")
     assert r['pase'] == [0, pg.evaluate('PASE[2].energia'), 0, 0, ['pan_4','cafe_4']] and r['sem'][0] == 0 and r['sem'][1] == pg.evaluate('SEMANA_PREMIOS[0].premio.energia') and r['n'] == 2 and r['paseNuevo'] == r['semNueva'] == 0, r
     # Los números de los premios van debajo del dibujo, nunca encima (el dueño), y el dibujo no se sale de su cuadrito
