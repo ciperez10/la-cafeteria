@@ -1319,7 +1319,7 @@ def p_camita(b, url):
     # Una partida de antes (formato 15): la camita sigue donde estaba; si ahí hay un mueble, vuelve a lo de ella
     r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 15; g.mascota.tiene = ['camita', 'platito']; g.mascota.cosas = { camita: [12, 20], platito: [13, 21] };
         g.obra.cosas = [{ n: 1, id: 'mesa_horquilla', u: 13, v: 21, g: 0, e: 0 }]; g.obra.sig = 2; const x = leerPartida(JSON.stringify(g)); return [x.formato, x.obra.cosas.map(k => [k.n, k.id, k.u, k.v]), x.obra.sig, x.mascota.tiene, 'cosas' in x.mascota]; }""")
-    assert r == [18, [[1, 'mesa_horquilla', 13, 21], [2, 'camita_nani', 12, 20]], 3, ['camita', 'platito'], False], r
+    assert r == [pg.evaluate('FORMATO_PARTIDA'), [[1, 'mesa_horquilla', 13, 21], [2, 'camita_nani', 12, 20]], 3, ['camita', 'platito'], False], r
     assert not pg.errores, pg.errores
     c.close()
 
@@ -2440,7 +2440,7 @@ def p_nani(b, url):
     # Partida de antes (formato 16): gana agua y energía, conserva lo demás; sin perrita sigue sin perrita
     r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 16; const m = g.mascota; for (const k of ['agua', 'energia', 'siesta']) delete m[k]; Object.assign(m, { comida: 33, feliz: 44, higiene: 55, ropa: 'sueter', t: Date.now() });
       const h = leerPartida(JSON.stringify(g)), x = h.mascota; g.mascota = null; return [h.formato, x.agua, x.energia, x.siesta, x.comida, x.feliz, x.higiene, x.ropa, h.monedas === S.monedas, leerPartida(JSON.stringify(g)).mascota]; }""")
-    assert r == [18, 85, 85, 0, 33, 44, 55, 'sueter', True, None], r
+    assert r == [pg.evaluate('FORMATO_PARTIDA'), 85, 85, 0, 33, 44, 55, 'sueter', True, None], r
     assert not pg.errores and not pg.malas, (pg.errores, pg.malas)
     c.close()
     # Si una hoja no llega, sigue viéndose y se vuelve a pedir hasta que aparece
@@ -2508,7 +2508,7 @@ def p_cuartos(b, url):
     r = pg.evaluate("""() => { const g = JSON.parse(JSON.stringify(S)); g.formato = 16; g.monedas = 321; const m = g.mascota; for (const k of ['cuartos', 'cuarto', 'estilo', 'agua', 'energia', 'siesta']) delete m[k]; Object.assign(m, { comida: 33, feliz: 44, higiene: 55, t: Date.now() });
       const h = leerPartida(JSON.stringify(g)), x = h.mascota, n = leerPartida(JSON.stringify(S)).mascota; const f = JSON.parse(JSON.stringify(S)); f.mascota.cuarto = 'nani_marte'; f.mascota.cuartos.push('nani_marte'); const y = leerPartida(JSON.stringify(f)), o = S; S = y; const p = cuartoPuesto(); S = o;
       return [h.formato, h.monedas, x.cuarto, x.cuartos, x.comida, x.feliz, x.higiene, x.ropa, x.tiene.join(), [n.cuarto, n.cuartos.join()], [p, y.mascota.cuarto, y.mascota.cuartos.length]]; }""")
-    assert r == [18, 321, 'nani_playa', [], 33, 44, 55, 'vestido', 'camita,platito,dona,vestido', ['nani_nieve', 'nani_nieve'], ['nani_playa', 'nani_marte', 2]], r
+    assert r == [pg.evaluate('FORMATO_PARTIDA'), 321, 'nani_playa', [], 33, 44, 55, 'vestido', 'camita,platito,dona,vestido', ['nani_nieve', 'nani_nieve'], ['nani_playa', 'nani_marte', 2]], r
     assert not pg.errores and not pg.malas, (pg.errores, pg.malas)
     c.close()
     # Si un fondo no llega, se queda el que estaba (o el incluido) y se vuelve a pedir
@@ -2796,7 +2796,7 @@ def p_retos(b, url):
     pg.wait_for_timeout(1100)
     r = pg.evaluate("""() => { const p = $('panel'), f = [...p.querySelectorAll('.sReto')].map(x => x.dataset.rk); p.querySelector('.sDia[data-sd="6"]').click();
       const cerrado = diaSemana() < 6 ? p.querySelector('.smGlobo').textContent.includes('se abren') : true; p.querySelector('.sDia[data-sd="0"]').click(); p.querySelector('[data-sp="5"]').click();
-      return [f[4], p.querySelector('.sPts0').textContent, window.chris === p.querySelector('.smChris'), p.querySelectorAll('.sDia').length, p.querySelectorAll('.sDia.hoy').length, cerrado, p.querySelector('.smGlobo').textContent.startsWith('Con 7500 puntos')]; }""")
+      return [f[4], p.querySelector('.sPts0').textContent, window.chris === p.querySelector('.smChris'), p.querySelectorAll('.sDia').length, p.querySelectorAll('.sDia.hoy').length, cerrado, p.querySelector('.smGlobo').textContent.startsWith('Con '+RUTA_TEMPORADA[5].pts+' puntos')]; }""")
     assert r == ['1', '150', True, 7, 1, True, True], r
     pg.screenshot(path=str(CAPTURAS / 'retos_semana.png'))
     pg.evaluate("() => { S.semana.pts = 600; S.energia = 0; abrirSemana(0); }"); pg.wait_for_timeout(200)
@@ -2919,7 +2919,7 @@ def p_semana(b, url):
         pg.evaluate(CERRAR); pg.wait_for_timeout(300)
         r = pg.evaluate("""() => { guardar = () => {}; S.nivel = 12; S.semana = null; abrirSemana(); const p = $('panel'), c = p.querySelector('.semanaV'), q = s => c.querySelector(s).getBoundingClientRect(), k = c.getBoundingClientRect(), larga = [];
           for (let d = 0; d < 7; d++) { abrirSemana(d); c.querySelectorAll('.sTxt>b').forEach(b => { if (b.scrollWidth > b.clientWidth + 1) larga.push(d + ': ' + b.textContent); }); }
-          const jugo = SEMANA_PREMIOS.slice(0, -1).map((x, i) => { const v = q('.smVidrio'), s = c.querySelector(`[data-sp="${i}"]`).getBoundingClientRect(); return Math.abs(v.left + v.width * jugoSemana(x.pts) - (s.left + s.width / 2)) / k.width * 100; });
+          const jugo = tramoQuiosco(S.semana).slice(0, -1).map((x, i) => { const v = q('.smVidrio'), s = c.querySelector(`[data-sp="${i}"]`).getBoundingClientRect(); return Math.abs(v.left + v.width * jugoSemana(x.pts) - (s.left + s.width / 2)) / k.width * 100; });
           const bol = [...c.querySelectorAll('.sReto')].map(x => x.getBoundingClientRect()), g = q('.smGlobo');
           return { desliza: p.scrollHeight - p.clientHeight, ancho: getComputedStyle(p).overflowX === 'hidden' ? 0 : p.scrollWidth - p.clientWidth, larga, jugo: Math.max(...jugo), lleno: jugoSemana(7500), alto: k.bottom <= innerHeight + 1 && k.top >= 0, boletos: bol.length, junto: bol[4].bottom <= q('.smEstante').top + 2 && bol[0].top >= q('.smFaroles').bottom - 2,
             globo: g.right <= k.right && g.top >= q('.smPlaca').top, quieto: document.getAnimations().filter(a => a.playState === 'running' && a.effect.target && a.effect.target.closest('.semanaV')).length }; }""")
@@ -3380,9 +3380,12 @@ def p_temporada(b, url):
         ev("""() => { S.nivel=15; S.tuto=-1; S.semana=null; $('app').classList.add('cafe');
           const W=semanaActual(); W.pts=450; S.energia=10; S.paq.visto=paqueteAhora()?.clave; dibujar(); }""")
         pg.click('#temporadaBtn', timeout=4000)
-        pg.click('[data-tdia="0"]', timeout=4000)
+        assert ev("""() => !document.querySelector('.tpDias,.tpMarca small') &&
+          $('tpReloj').textContent==='17d 9h' && $('temporadaBtnT').textContent===$('tpReloj').textContent &&
+          $('temporadaBtn').dataset.dibujo==='trineo' && document.querySelectorAll('.tpFila .tpGratis .tpLote>.pic').length===50 &&
+          [2,3].every(n=>document.querySelector('.tpVIP .tpLote.n'+n))""")
         assert ev("""() => {const v=$('panel').querySelector('.temporadaV'), l=v.querySelector('.paseLista'), r=v.querySelector('.tpRetos');
-          return v.querySelectorAll('.tpFila').length===6 && v.querySelectorAll('.tpFicha').length===5 &&
+          return v.querySelectorAll('.tpFila').length===50 && v.querySelectorAll('.tpFicha').length===5*(diaSemana()+1) &&
             l.scrollHeight>l.clientHeight && r.scrollWidth>r.clientWidth && $('tpDia').textContent && $('tpReloj').textContent}""")
         antes=ev('[S.monedas,S.diamantes,S.energia]')
         pg.click('.tpEtiquetas [data-tvip]',timeout=3500)
@@ -3421,6 +3424,33 @@ def p_temporada(b, url):
           abrirTemporada(0); $('panel').querySelector('[data-treto="1"]').click();
           return [tras,w.pts,floresSemana(w),tomarReto(w,0,1),tomarCofreSemana(w)]; }""")
         assert r == [[True,0,0],150,1,False,False],r
+        # Siete días de misiones, 417 horas de premios. Un lunes no reinicia el cofre.
+        r=ev("""() => {
+          S.semana=null; S.nivel=15;
+          const w=semanaActual(), inicio=Date.now(), fin=w.fin;
+          w.pts=2700; w.cob=[0,2]; w.hechos=[0,1,2]; w.c={};
+          const fecha=window.Date;
+          const avanzar=t=>{window.Date=class extends fecha{constructor(...a){super(...(a.length?a:[t]))} static now(){return t}}};
+          try {
+            avanzar(inicio+7*864e5);
+            const a=semanaActual(), datos=[a.pts,a.fin===fin,floresSemana(a),a.cob, a.hechos.length];
+            a.c={}; a.pts=0;
+            avanzar(fin-1); const sigue=semanaActual().fin===fin;
+            avanzar(fin); const nueva=semanaActual();
+            return [Math.round((fin-inicio)/36e5),datos,sigue,nueva.fin===fin+417*36e5,nueva.pts,floresSemana(nueva)];
+          } finally { window.Date=fecha }
+        }""")
+        assert r == [417,[2700,True,3,[0,2],0],True,True,0,0],r
+        assert ev("""() => {
+          S.semana=null;
+          const w=semanaActual(); delete w.fin; w.pts=7500; w.cob=[0,1,2,3,4,5];
+          const g=leerPartida(JSON.stringify({...S,formato:18}));
+          return g.semana.pts===7500 && g.semana.cob.every((k,i) => k===HITOS_ANTERIORES[i]-1 &&
+            RUTA_TEMPORADA[k].pts===SEMANA_PREMIOS[i].pts) &&
+            RUTA_TEMPORADA.every(({pts,premio,vip},k)=> (k===0||pts>RUTA_TEMPORADA[k-1].pts) &&
+            picsPremio(premio).length===1 && [].concat(vip).every(x=>picsPremio(x).length===1 &&
+              (!x.comida||CADENAS[x.comida.c].niveles[x.comida.l-1])));
+        }""")
         assert not pg.errores and not pg.malas, (pg.errores,pg.malas)
         c.close()
 

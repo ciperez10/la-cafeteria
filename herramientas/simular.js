@@ -32,7 +32,9 @@ vm.runInContext(lee('config.js') + `
     // Lo que llega al día sin contar los pedidos. Metas: salen 2 fijas y 3 de las otras 4
     const otras = Object.entries(METAS).filter(([k]) => !METAS_FIJAS.includes(k)), metas = METAS_FIJAS.map(k => vale(METAS[k].premio)).concat(otras.map(([, x]) => vale(x.premio, 3 / otras.length)));
     const regaloNani = MASCOTA.regalo.premios.map(x => vale(x.premio, 3 * x.p / 100)), mt = MASCOTA.racha.metas;
-    const fuentes = { metas: metas.concat(vale(COFRE_METAS)), racha: [suma(RACHA, 7), suma(DIAS_TOTAL.map(x => x.premio), 30)], semana: [suma(SEMANA_PREMIOS.map(x => x.premio), 7)], cofreTemporada: [vale(COFRE_TEMPORADA.premio, Math.floor(SEMANA_RETOS.flat().length / COFRE_TEMPORADA.flores) / 7)], nani: regaloNani.concat(vale(MASCOTA.racha.diaria), suma(Object.values(mt), 30)),
+    const diasTemporada = HORAS_TEMPORADA / 24, ruta = RUTA_TEMPORADA.map(x => x.premio);
+    const cofres = Math.floor(SEMANA_RETOS.flat().length * diasTemporada / 7 / COFRE_TEMPORADA.flores);
+    const fuentes = { metas: metas.concat(vale(COFRE_METAS)), racha: [suma(RACHA, 7), suma(DIAS_TOTAL.map(x => x.premio), 30)], semana: [suma(ruta, diasTemporada)], cofreTemporada: [vale(COFRE_TEMPORADA.premio, cofres / diasTemporada)], nani: regaloNani.concat(vale(MASCOTA.racha.diaria), suma(Object.values(mt), 30)),
       cofreGratis: [vale({ id: 'cofre_sencillo' })], felices: [vale({ energia: FELIZ_ENERGIA * o.it * FELIZ_MINUTOS / 5 })],
       // v3.68: el baño (3 limpiezas al día, desde que la tarea lo pide, por el nivel 15) y los imprevistos (entra 4 veces al día: atiende 4)
       vivo: [...Object.values(SUCESOS.tipos).map(x => vale(x.premio, nivel >= SUCESOS.desde ? 1 : 0)), vale(BANO.premio, nivel >= 15 ? 3 : 0)],
@@ -68,7 +70,7 @@ vm.runInContext(lee('config.js') + `
     // cartas individuales como fracciones de sobre, sin darle valor extra a la rareza garantizada.
     const abiertas = cadenasAbiertas(), visitas = Object.values(VISITAS_CARTAS).filter(v => v.items.every(it => abiertas.includes(it.c) && maxNivel(it.c) >= it.l));
     const postales = visitas.reduce((s,v) => s + v.cartas,0) / ALBUM.porSobre / T0.dias;
-    const sob = l => l.reduce((s, p) => s + ((p || {}).sobre || (p?.carta ? 1 / ALBUM.porSobre : 0)), 0), sobres = postales + sob(premiosPase) / PASE_DIAS + (sob(SEMANA_PREMIOS.map(x => x.premio)) + (nivel < EVENTO.desde ? 0 : Object.keys(EVENTO.huecos).reduce((s, h) => { const l = EVENTO.lista.filter(e => e.hueco === h); return s + l.reduce((t, e) => t + sob(EVENTO[e.molde].premios), 0) / l.length; }, 0))) / 7 + (ALBUM.porNivel + (enc ? enc.sobre || 0 : 0)) / dNiv;
+    const sob = l => l.reduce((s, p) => s + ((p || {}).sobre || (p?.carta ? 1 / ALBUM.porSobre : 0)), 0), sobres = postales + sob(premiosPase) / PASE_DIAS + sob(RUTA_TEMPORADA.map(x => x.premio)) * 24 / HORAS_TEMPORADA + ((nivel < EVENTO.desde ? 0 : Object.keys(EVENTO.huecos).reduce((s, h) => { const l = EVENTO.lista.filter(e => e.hueco === h); return s + l.reduce((t, e) => t + sob(EVENTO[e.molde].premios), 0) / l.length; }, 0))) / 7 + (ALBUM.porNivel + (enc ? enc.sobre || 0 : 0)) / dNiv;
     return { nivel, sobres, diasCartas: colecta() / sobres, gastoPedido: o.e, pedidos: ped, energiaBase: gratis.e - detalle.cofreTemporada.e, energiaCofre: detalle.cofreTemporada.e, energiaGratis: gratis.e, monedas: ped * o.m * sube('propina') + gratis.m + (CAJA_CAFE.base * 3 + CAJA_CAFE.porAsiento * 3 * 12) * sube('caja'), diamantes: ped * o.d + gratis.d, dPedidos: ped * o.d, diasPase: dPase, diasSemana: dSem, diasTesoros: dTes, diasNivel: dNiv, encargo: cEnc, masAlta: Math.max(o.alto, ...(enc ? enc.items.map(i => i.l) : [])), detalle };
   }
   // v3.70: la historia paga una sola vez en toda la partida (no entra en lo de cada día)
@@ -83,7 +85,7 @@ vm.runInContext(lee('config.js') + `
 // v3.72 (el dueño: «hay que ajustar las energías, diamantes y monedas más todavía»): antes 70 a 130 de energía, 12 a 30 diamantes y 1200 a 4200 monedas
 // v3.78: menos pedidos al día porque cuestan más y el gran encargo se lleva su parte; Tesoros se tiene que poder terminar en sus 3 días y ningún nivel dura más de 5 y medio
 // v3.81 (el dueño: «ajusta demasiado más la dificultad, dinero, monedas, diamantes, energías»): todo a la mitad; antes 50 a 95 de energía, 10 a 22 diamantes y 1200 a 2700 monedas
-// La base conserva el límite anterior. Las 35 misiones permiten ganar como máximo tres cofres de 30.
+// El ritmo de cinco misiones al día deja siete cofres completos en las 417 horas.
 const META = { energiaBase: [30, 55], energiaCofre: [0, 90/7], energiaGratis: [30, 55 + 90/7], pedidos: [7, 28], diamantes: [7, 13], monedas: [900, 1500], diasPase: [6, 14], diasSemana: [3, 7], diasTesoros: [1.2, 2.9], diasNivel: [.4, 5.5], diasCartas: [9, 20] };
 const filas = [3, 6, 10, 14, 17, 20, 25, 32, 40, 50].map(c.X.simular), mal = [];
 const cols = ['nivel', 'gastoPedido', 'pedidos', 'energiaBase', 'energiaCofre', 'energiaGratis', 'monedas', 'diamantes', 'diasPase', 'diasSemana', 'diasTesoros', 'diasNivel', 'encargo', 'masAlta', 'sobres', 'diasCartas'];

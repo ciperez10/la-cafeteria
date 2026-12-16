@@ -49,6 +49,10 @@
 #cafe .abajoC :is(#amigosBtn,#construirBtn,#albumBtn,#tareasBtn){filter:drop-shadow(0 2px 2px #5336206b)}
 #cafe .abajoC :is(#construirBtn,#tareasBtn) .pic{width:100%;height:100%}
 #cafe .abajoC #albumBtn .libroA{inset:0;background:none}
+/* Los tres dibujos secundarios se reducen sin mover ni encoger los botones. */
+#cafe .abajoC :is(#amigosBtn .ico,#albumBtn .libroA,#construirBtn .pic){scale:.8}
+#cafe .abajoC :is(#amigosBtn,#albumBtn).alerta::after{right:0;top:0}
+#app.cafe #albumBtn small{bottom:calc(10% - 6px)}
 #cafe .abajoC #amigosBtn:active{scale:.93}
 @media(max-height:680px){
   #app.cafe #retosFila{gap:12px;bottom:75px}

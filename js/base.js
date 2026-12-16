@@ -6,7 +6,7 @@ const GUARDADO = 'cafeteria_v2';
 // Número de formato de la partida guardada. Si cambias cómo se guarda algo, súbelo y agrega al final de
 // leerPartida() su paso:  if (g.formato < 2) { …pasar lo viejo a lo nuevo… }
 // Así cada partida hace solo los pasos que le faltan, en orden, y la de Majo nunca se rompe.
-const FORMATO_PARTIDA = 18;
+const FORMATO_PARTIDA = 19;
 let S;
 let VISITA = null;   // de visita en la cafetería de otra jugadora (js/visita.js): { mia: tu partida, … } y S es la de ella
 const miS = () => VISITA ? VISITA.mia : S;

@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.21 · 16 dic 2026';
+const VERSION = '4.22 · 16 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -635,7 +635,7 @@ const SEMANA_TXT = { dias: n => n === 1 ? 'Entra al juego' : `Entra ${n} días`,
   generar: n => `Genera ${n} cosas`, monedas: n => `Gana ${n} monedas`, caritas: n => `Gana ${n} de experiencia`, cofres: n => `Abre ${n} cofres`,
   resenas: n => `Junta ${n} reseñas`, tareas: n => n === 1 ? 'Haz 1 tarea' : `Haz ${n} tareas`,
   sobres: n => n === 1 ? 'Abre 1 sobre' : `Abre ${n} sobres`, cromos: n => `Saca ${n} cartas` };
-// La barra de premios de la semana: con tantos puntos, este premio (el último es el grande)
+// Se conservan los seis premios ya concedidos y sus umbrales al migrar de la v4.21.
 const SEMANA_PREMIOS = [
   { pts: 40,  premio: { energia: 4 },                      vip: { energia: 12 } },
   { pts: 100, premio: { comida: { c: 'pan', l: 6 } },     vip: { comida: { c: 'pan', l: 8 } } },
@@ -644,6 +644,33 @@ const SEMANA_PREMIOS = [
   { pts: 380, premio: { carta: 1 },                       vip: { carta: 3 } },
   { pts: 500, premio: { id: 'cofre_girasol' },            vip: { id: 'regalo_3' } },
 ].map(r => ({...r, pts: r.pts * ESCALA_TEMPORADA}));
+// Temporada de Majo. Una sola ruta de cobro para la cafetería y el quiosco.
+const HORAS_TEMPORADA = 17 * 24 + 9;
+const HITOS_ANTERIORES = [1,5,10,15,20,25];
+const RUTA_TEMPORADA = Array.from({length:50}, (_,k) => {
+  const n = k+1, anterior = HITOS_ANTERIORES.indexOf(n);
+  const plato = (c,l) => ({ comida:{c,l} });
+  const premio = vip => {
+    if (anterior >= 0) return SEMANA_PREMIOS[anterior][vip ? 'vip' : 'premio'];
+    if (n === 50) return {id:vip?'regalo_3':'cofre_girasol'};
+    if (n === 30) return plato('pan',vip?10:8);
+    if (n === 40) return {id:vip?'cofre_girasol':'cofre_sencillo'};
+    if ([36,38,43,47].includes(n)) return {carta:vip?3:1};
+    if ([35,48].includes(n)) return {diamantes:vip?4:1};
+    if ([3,19,31,49].includes(n)) return {energia:(n<30?1:2)*(vip?3:1)};
+    const c = ['naranja','cafe','papas','pan','tefrio','pan','cafe'][n%7];
+    return plato(c,Math.min(CADENAS[c].niveles.length-2,3+Math.floor(n/13))+(vip?2:0));
+  };
+  const pts = n<=5 ? 600+(n-1)*225 : n<=10 ? 1500+(n-5)*240 :
+    n<=20 ? 2700+(n-10)*300 : n<=25 ? 5700+(n-20)*360 : 7500+(n-25)*450;
+  let vip = premio(true);
+  if ([6,10,12,16,17,18,20,24,36,43,50].includes(n)) {
+    const bebida = vip.comida?.c==='cafe' ? 'tefrio' : 'cafe';
+    vip = [vip,plato(bebida,n<25?6:7)];
+    if ([10,36,43,50].includes(n)) vip.push(plato('pan',n<25?7:8));
+  }
+  return {pts, premio:premio(false), vip};
+});
 // Lo que dice Christian en la ventana cuando no hay nada para cobrar (si hay, avisa cuántos)
 const SEMANA_DICE = '¡Cada día te traigo retos nuevos!';
 // Concurso de cocina (v3.49, js/retos.js): el ranking de todas las cuentas de la nube por nivel, desde el nivel `desde`.

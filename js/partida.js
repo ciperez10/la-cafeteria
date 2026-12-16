@@ -241,7 +241,11 @@ function leerPartida(texto) {
       for (const k in r) g[k] += r[k];
       g.album = { ...albumNuevo(), sobres: A.sobres, ...(r.monedas ? { pago: r } : {}) };
     }
-    // if (g.formato < 19) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 19: las seis recompensas antiguas conservan su cobro en la nueva ruta.
+    if (g.formato < 19 && g.semana?.cob && !g.semana.fin) {
+      g.semana.cob = g.semana.cob.map(k => HITOS_ANTERIORES[k] - 1);
+    }
+    // if (g.formato < 20) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;

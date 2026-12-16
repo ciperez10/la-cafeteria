@@ -3,7 +3,7 @@
 // La semana empieza el lunes (periodo(7)). Cada día se abre un grupo de 5 retos (SEMANA_RETOS); lo que se cuenta es de
 // toda la semana (S.semana.c), así que un reto de un día que todavía no se abre puede estar ya cumplido: se cobra al abrirse.
 // Los números de las misiones cobradas también sirven de recibos para las flores, incluida la semana ya empezada.
-const floresSemana = W => W.hechos.length - (W.cofres || 0) * COFRE_TEMPORADA.flores;
+const floresSemana = W => (W.floresPrevias || 0) + W.hechos.length - (W.cofres || 0) * COFRE_TEMPORADA.flores;
 const cofresSemana = W => Math.floor(floresSemana(W) / COFRE_TEMPORADA.flores);
 function tomarCofreSemana(W) {
   if (W !== semanaActual() || cofresSemana(W) < 1) return false;
@@ -19,22 +19,41 @@ function semanaActual() {
     S.semana.pts *= ESCALA_TEMPORADA;
     S.semana.cofres = 0;
   }
-  if (!S.semana || S.semana.id !== P.id) {
-    const antes = S.semana; S.semana = { id: P.id, c: {}, hechos: [], pts: 0, cofres: 0, cob: [], hoy: '', nv: S.nivel };
-    if (antes && antes.pts != null) semanaOlvidada(antes);
+  const antes = S.semana, ahora = Date.now(), finAnterior = antes?.fin;
+  if (antes && antes.id === P.id && !antes.fin) antes.fin = ahora + HORAS_TEMPORADA * 36e5;
+  if (!antes || antes.id !== P.id || ahora >= antes.fin) {
+    const nueva = {id:P.id, c:{}, hechos:[], pts:0, cofres:0, cob:[], hoy:'', nv:S.nivel, fin:ahora + HORAS_TEMPORADA * 36e5};
+    S.semana = nueva;
+    if (antes?.pts != null) {
+      // El lunes renueva misiones. La temporada conserva sus puntos, flores y recibos durante las 417 horas.
+      const sigue = antes.fin > ahora;
+      const hasta = antes.fin ? Math.min(6, Math.floor((Math.min(ahora,antes.fin)-1 - inicioSemana(antes.id)) / 864e5)) : 6;
+      SEMANA_RETOS.forEach((dia,d) => {
+        if (d <= hasta) dia.forEach((_,k) => tomarReto(antes,d,k,hasta));
+      });
+      if (sigue) {
+        Object.assign(nueva, {fin:antes.fin, pts:antes.pts, cob:antes.cob, floresPrevias:floresSemana(antes)});
+      } else {
+        // Si el cambio cae a media semana, no volver a pagar las misiones ya recogidas.
+        if (antes.id === P.id) Object.assign(nueva, {c:antes.c, hoy:antes.hoy, nv:antes.nv, hechos:antes.hechos, floresPrevias:-antes.hechos.length});
+        semanaOlvidada(antes);
+      }
+    }
   }
   const W = S.semana, hoy = claveDia();
   if (W.hoy !== hoy) { W.hoy = hoy; W.c.dias = (W.c.dias || 0) + 1; }   // «Entra N días»: cuenta una vez por día
+  if (finAnterior !== W.fin || antes !== W) guardar();
   return W;
 }
-// Al terminar la semana: los retos cumplidos que no se cobraron suman sus puntos, y se pagan los premios a los que llegó (v3.61)
+function inicioSemana(id) {
+  const lunes = new Date(INICIO_EVENTOS);
+  return lunes.setDate(lunes.getDate() + id*7);
+}
+// Se pagan una sola vez los cofres completos y los niveles conseguidos que quedaron por recoger.
 function semanaOlvidada(W) {
-  let pts = 0, flores = floresSemana(W);
-  SEMANA_RETOS.forEach((dia, d) => dia.forEach((x, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) { pts += x[2]; flores++; } }));
-  const cofres = Math.floor(flores / COFRE_TEMPORADA.flores);
-  pts += cofres * COFRE_TEMPORADA.puntos;
-  const premios = SEMANA_PREMIOS.filter((p, k) => W.pts + pts >= p.pts && !W.cob.includes(k)).map(p => p.premio);
-  pagarOlvidados(premios.concat(Array(cofres).fill(COFRE_TEMPORADA.premio)), '¡Terminó la semana!', icono('copa'));
+  const cofres = cofresSemana(W), pts = W.pts + cofres * COFRE_TEMPORADA.puntos;
+  const premios = RUTA_TEMPORADA.filter((p,k) => (W.fin || HITOS_ANTERIORES.includes(k+1)) && pts >= p.pts && !W.cob.includes(k)).map(p => p.premio);
+  pagarOlvidados(premios.concat(Array(cofres).fill(COFRE_TEMPORADA.premio)), '¡Terminó la temporada!', icono('copa'));
 }
 // Qué día de la semana es (0 = lunes … 6 = domingo): hasta ahí están abiertos
 const diaSemana = () => 6 - Math.floor((periodo(7).fin - Date.now()) / 864e5);
@@ -54,7 +73,7 @@ function retosListos() {
   if (S.nivel < SEMANA_DESDE) return 0;
   const W = semanaActual(), hasta = diaSemana(); let n = 0;
   for (let d = 0; d <= hasta; d++) SEMANA_RETOS[d].forEach((_, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) n++; });
-  return n + SEMANA_PREMIOS.filter((p, k) => W.pts >= p.pts && !W.cob.includes(k)).length;
+  return n + RUTA_TEMPORADA.filter((p, k) => W.pts >= p.pts && !W.cob.includes(k)).length;
 }
 // Lo que dice Christian (v3.55): si hay retos para cobrar, lo avisa; si no, SEMANA_DICE
 function listosSemana(W, hoy) {
@@ -69,15 +88,22 @@ function diceSemana(dice) {
 let diaVisto = -1;   // el día que se está mirando en la ventana (al abrir, hoy)
 // Dónde va cada premio sobre el tubo (0 a 1; el último, la campana, es el final): así el jugo llega justo debajo del platillo al alcanzar sus puntos
 const SITIO_PREMIO = [.1, .3, .5, .7, .9, 1];
-function jugoSemana(pts) {
-  let x0 = 0, p0 = 0;
-  for (const [k, p] of SEMANA_PREMIOS.entries()) { if (pts < p.pts) return x0 + (SITIO_PREMIO[k] - x0) * (pts - p0) / (p.pts - p0); x0 = SITIO_PREMIO[k]; p0 = p.pts; }
+// El quiosco tiene seis huecos. Siempre incluye el primer premio que queda por recoger.
+function tramoQuiosco(W) {
+  const k = RUTA_TEMPORADA.findIndex((_,i) => !W.cob.includes(i));
+  const inicio = Math.min(RUTA_TEMPORADA.length-6, k<0 ? RUTA_TEMPORADA.length : Math.floor(k/6)*6);
+  return RUTA_TEMPORADA.slice(inicio,inicio+6);
+}
+function jugoSemana(pts, tramo = tramoQuiosco(S.semana)) {
+  let x0 = 0, p0 = RUTA_TEMPORADA[RUTA_TEMPORADA.indexOf(tramo[0])-1]?.pts || 0;
+  for (const [k, p] of tramo.entries()) { if (pts < p.pts) return x0 + (SITIO_PREMIO[k] - x0) * (pts - p0) / (p.pts - p0); x0 = SITIO_PREMIO[k]; p0 = p.pts; }
   return 1;
 }
 // v3.59 (dibujos del dueño, css/semana.css): el quiosco de Christian por capas. La ventana se arma una sola vez y después solo cambia lo que cambió
 // (parchar), así al cobrar o mirar otro día Christian y los faroles siguen en lo suyo. desdePts = los puntos de antes: el jugo sube desde ahí
 function abrirSemana(d = diaSemana(), desdePts) {
   const W = semanaActual(), hoy = diaSemana(), p = $('panel'), otro = d !== diaVisto; diaVisto = d;
+  const tramo = tramoQuiosco(W);
   const nueva = !p.classList.contains('ver') || !p.querySelector('.semanaV');
   if (nueva) {
     p.innerHTML = `<div class="caja mini semanaV"><span class="smFondo"><i class="smLuz"></i></span><span class="smMarco"></span>
@@ -86,14 +112,15 @@ function abrirSemana(d = diaSemana(), desdePts) {
       <h2 class="smTitulo"><b>Objetivos del restaurante</b></h2><span class="smPlaca">${icono('cronometro')}<b>${tiempoCorto(periodo(7).fin - Date.now())}</b></span><div class="smGlobo"></div>
       <button class="cerrar" title="Cerrar">✕</button>
       <div class="smBarra"><span class="sPts0"><b>${desdePts ?? W.pts}</b></span><div class="smTubo"><span class="smVidrio"><i style="--pct:${jugoSemana(desdePts ?? W.pts).toFixed(3)}"></i></span></div>
-        <div class="smNums">${SEMANA_PREMIOS.slice(0, -1).map((x, k) => `<b style="left:${xPremio(k)}">${x.pts}</b>`).join('')}</div><div id="smPremios"></div></div>
+        <div class="smNums"></div><div id="smPremios"></div></div>
       <div class="smFaroles" id="smDias"></div><div class="sRetos" id="smRetos"></div>
       <div class="smEstante"><button class="verMetas" data-hoy>Metas de hoy · ${metasDeHoy().lista.filter(x => x.cobrada).length}/5</button><i class="cafe"><s></s><s></s><s></s></i><i class="fruta"></i></div></div>`;
     p.classList.add('ver');
   }
   diceSemana(d > hoy ? `¡Estos retos se abren ${d - hoy === 1 ? 'mañana' : `en ${d - hoy} días`}!` : listosSemana(W, hoy) || SEMANA_DICE);
-  parchar($('smPremios'), SEMANA_PREMIOS.map((x, k) => { const ya = W.cob.includes(k), puede = W.pts >= x.pts && !ya, grande = k === SEMANA_PREMIOS.length - 1;
-    return `<button class="sPremio${grande ? ' grande' : ''}${ya ? ' ya' : ''}${puede ? ' puede' : ''}" data-sp="${k}" style="--x:${xPremio(k)}">${vistaPremio(x.premio)}${ya ? `<span class="pic hecho">${icono('tarea_lista')}</span>` : ''}${grande ? `<b>${x.pts}</b>` : ''}</button>`; }));
+  parchar(p.querySelector('.smNums'), tramo.slice(0,-1).map((x,k) => `<b style="left:${xPremio(k)}">${x.pts}</b>`));
+  parchar($('smPremios'), tramo.map((x, k) => { const indice = RUTA_TEMPORADA.indexOf(x), ya = W.cob.includes(indice), puede = W.pts >= x.pts && !ya, grande = k === tramo.length - 1;
+    return `<button class="sPremio${grande ? ' grande' : ''}${ya ? ' ya' : ''}${puede ? ' puede' : ''}" data-sp="${indice}" style="--x:${xPremio(k)}">${vistaPremio(x.premio)}${ya ? `<span class="pic hecho">${icono('tarea_lista')}</span>` : ''}${grande ? `<b>${x.pts}</b>` : ''}</button>`; }));
   const luz = p.querySelector('.smLuz'); luz.className = `smLuz${d === hoy ? ' hoy' : d > hoy ? ' cerrado' : ''}`; luz.style.setProperty('--xl', xDia(d));
   parchar($('smDias'), SEMANA_RETOS.map((_, k) => { const hay = k <= hoy && SEMANA_RETOS[k].some((x, j) => !retoHecho(W, k, j) && retoCumplido(W, k, j)), x = (k - 3) / 3;
     return `<button class="sDia${k === hoy ? ' hoy' : ''}${k === d ? ' on' : ''}${k > hoy ? ' cerrado' : ''}" data-sd="${k}" aria-label="Día ${k + 1}" style="--x:${xDia(k)}%;--y:calc(var(--u)*${(1.5 - x * x * 1.5).toFixed(2)})"><span><b>${k + 1}</b></span>${k > hoy ? icono('candado') : ''}${hay ? '<i>!</i>' : ''}</button>`; }));
@@ -142,8 +169,8 @@ function moverFilas(antes, cobrada) {
 const picReto = t => t === 'dias' ? icono('llamita') : t === 'sobres' ? sobreP() : t === 'cromos' ? pic('carta_dorso', '🃏') : t === 'resenas' ? pic('icono_carita', '😊') : t === 'tareas' ? icono('tarea_lista')
   : t === 'caritas' ? xpIco() : pic(...METAS[t].pic);
 // El quiosco y la temporada comparten una única lista de cobros.
-function tomarReto(W, d, k) {
-  if (retoHecho(W, d, k) || !retoCumplido(W, d, k) || d > diaSemana()) return false;
+function tomarReto(W, d, k, hasta = diaSemana()) {
+  if (retoHecho(W, d, k) || !retoCumplido(W, d, k) || d > hasta) return false;
   const pts = SEMANA_RETOS[d][k][2];
   W.hechos.push(d * 10 + k); W.pts += pts;
   return true;
@@ -169,13 +196,13 @@ function cobrarReto(k, el) {
   }, 640);
 }
 function tomarPremioSemana(W,k) {
-  const p = SEMANA_PREMIOS[k];
+  const p = RUTA_TEMPORADA[k];
   if (!p || W.cob.includes(k) || W.pts < p.pts) return false;
   W.cob.push(k); darPremio(p.premio);
   return true;
 }
 function cobrarPremioSemana(k, el) {
-  const W = semanaActual(), p = SEMANA_PREMIOS[k];
+  const W = semanaActual(), p = RUTA_TEMPORADA[k];
   if (!p || W.cob.includes(k)) return;
   if (W.pts < p.pts) return diceSemana(`Con ${p.pts} puntos:<small>${textoPremio(p.premio).split(' · ').map(x => `<span>${x}</span>`).join('<span>&nbsp;·</span> ')}</small>`);
   if (!tomarPremioSemana(W,k)) return;

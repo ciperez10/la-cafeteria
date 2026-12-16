@@ -72,7 +72,7 @@
 .semanaV .smVidrio i::before,.semanaV .smVidrio i::after{content:'';position:absolute;border-radius:50%;bottom:8%;right:12%;width:calc(var(--u)*1.2);aspect-ratio:1;background:radial-gradient(circle at 35% 30%,#fffbe0,#ffe98a70 60%,#ffe98a00);animation:smBurbuja 2.4s linear infinite}
 .semanaV .smVidrio i::after{right:34%;width:calc(var(--u)*.8);animation-duration:3.1s;animation-delay:-1.4s}
 @keyframes smBurbuja{0%{transform:translate(0,40%);opacity:0}20%{opacity:1}80%{opacity:.9}100%{transform:translate(calc(var(--u)*1.6),calc(var(--u)*-4.4));opacity:0}}
-.semanaV .smNums b{position:absolute;z-index:1;top:calc(var(--u)*17.7);translate:-50% -50%;font-weight:700;font-size:calc(var(--u)*3.5);color:#fff;-webkit-text-stroke:calc(var(--u)*.85) #6b3410;paint-order:stroke fill}
+.semanaV .smNums b{position:absolute;z-index:1;top:calc(var(--u)*17.7);translate:-50% -50%;font-weight:700;font-size:calc(var(--u)*3.1);color:#fff;-webkit-text-stroke:calc(var(--u)*.85) #6b3410;paint-order:stroke fill}
 /* Cada platillo: el premio encima; si se puede cobrar, brilla y salta; cobrado, queda el platillo con su ✓ */
 #panel .semanaV .sPremio{position:absolute;top:calc(var(--u)*3.4);left:var(--x);translate:-50% 0;width:calc(var(--u)*11.6);height:calc(var(--u)*11);background:var(--ui-sem_platillo) 50% 100%/100% calc(var(--u)*3.4) no-repeat}
 #panel .semanaV .sPremio>.pic{position:absolute;left:50%;bottom:calc(var(--u)*1.3);translate:-50% 0;width:calc(var(--u)*9);height:calc(var(--u)*9);font-size:calc(var(--u)*7);filter:drop-shadow(0 calc(var(--u)*.35) calc(var(--u)*.3) #0005);transform-origin:50% 100%}

@@ -45,7 +45,7 @@ function dibujarFilaNivel() {
   const sem = $('tarjSemana'), sinSem = S.nivel < SEMANA_DESDE, hay = !sinSem && retosListos() > 0;
   sem.classList.toggle('bloq', sinSem); sem.classList.toggle('alerta', hay);
   poner('tarjSemanaT', sinSem ? `Nv ${SEMANA_DESDE}` : tiempoCorto(periodo(7).fin - Date.now())); poner('tarjSemanaN', hay ? '!' : '');
-  const pts = sinSem ? 0 : S.semana.pts, prox = SEMANA_PREMIOS.find(x => x.pts > pts)?.pts;
+  const pts = sinSem ? 0 : S.semana.pts, prox = RUTA_TEMPORADA.find(x => x.pts > pts)?.pts;
   tarjetaBahia(sem, 'semana', sinSem ? 'Metas' : prox ? pts + '/' + prox : '✓', sinSem ? 0 : prox ? pts / prox : 1);
   const tb = $('turboBtn'), t = turboActual();
   tb.classList.toggle('bloq', S.nivel < TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
