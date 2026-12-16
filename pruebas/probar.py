@@ -297,7 +297,7 @@ def p_encargo(b, url):
     pg.evaluate("() => { delete S.pedidos.find(p => p.extra).visto; ultimoToque = 0; avisoHasta = 0; document.querySelectorAll('.ver').forEach(x => x.classList.remove('ver')); presentaEncargo(); }")
     r = pg.evaluate("() => { const p = S.pedidos.find(x => x.extra); return [p.visto, $('aviso').classList.contains('ver'), $('aviso').textContent.includes(datos({ t: 'obj', ...p.items[0] }).nombre)]; }"); assert r == [1, True, True], r
     # La víspera: el día antes sale su tarjeta en la cafetería (no en el tablero) y cuenta qué llega
-    r = pg.evaluate("""() => { const E = EVENTO.lista, dos = n => String(n).padStart(2, '0'), x = new Date(); x.setDate(x.getDate() + 1); const d = `${x.getFullYear()}-${dos(x.getMonth() + 1)}-${dos(x.getDate())}`; EVENTO.desde = 5; EVENTO.huecos = {}; E.forEach(e => { delete e.desde; delete e.hasta; }); E[1].desde = E[1].hasta = d; S.evento = null; S.tuto = -1; $('app').classList.remove('cafe'); dibujar();
+    r = pg.evaluate("""() => { EVENTOS_EXTRA.calendario = EVENTOS_EXTRA.sellos = true; const E = EVENTO.lista, dos = n => String(n).padStart(2, '0'), x = new Date(); x.setDate(x.getDate() + 1); const d = `${x.getFullYear()}-${dos(x.getMonth() + 1)}-${dos(x.getDate())}`; EVENTO.desde = 5; EVENTO.huecos = {}; E.forEach(e => { delete e.desde; delete e.hasta; }); E[1].desde = E[1].hasta = d; S.evento = null; S.tuto = -1; $('app').classList.remove('cafe'); dibujar();
       const b = $('tarjEvento'), tablero = b.offsetWidth, pase = $('tarjPase').offsetWidth > 0; $('app').classList.add('cafe'); dibujar(); const cafe = b.offsetWidth > 0, t = $('tarjEventoT').textContent; b.click();
       const v = $('panel').querySelector('.visperaV'); return [tablero, pase, cafe, t, !!v && v.textContent.includes(E[1].nombre) && v.textContent.includes(MUEBLES[E[1].recuerdo].nombre), $('panel').scrollHeight <= $('panel').clientHeight + 1]; }""")
     assert r == [0, True, True, 'Mañana', True, True], r
@@ -340,7 +340,7 @@ def p_guardar(b, url):
 def p_tarjetas(b, url):
     c, pg = abrir(b, url)
     a_unir(pg, 5)
-    for t in ['tarjSemana', 'tarjMini', 'tarjPase']:
+    for t in ['tarjSemana', 'tarjMini']:
         pg.evaluate(f"() => $('{t}').click()"); pg.wait_for_timeout(500)
         assert pg.evaluate("$('panel').classList.contains('ver')"), f'{t} no abre su ventana'
         pg.evaluate(CERRAR); pg.wait_for_timeout(200)
@@ -435,7 +435,7 @@ def p_deslizar(b, url):
     extremo = pg.evaluate("() => $('clientes').getBoundingClientRect().right - $('filaClientes').getBoundingClientRect().right")
     assert -22 <= extremo <= 1, f'la última bandeja termina a {extremo} px del borde'
     pg.evaluate("() => { $('app').classList.add('cafe'); dibujarCafe(); }"); pg.wait_for_timeout(300)
-    assert pg.evaluate("() => $('tarjPase').getBoundingClientRect().left") > 0, 'en la cafetería las tarjetas quedaron corridas'
+    assert pg.evaluate("() => $('temporadaBtn').getBoundingClientRect().left") > 0, 'en la cafetería las tarjetas quedaron corridas'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -927,7 +927,7 @@ def p_ya_casi(b, url):
     c, pg = abrir(b, url, TELEFONO)
     a_unir(pg, 17)
     r = pg.evaluate("""() => { S.sel = -1; S.diamantes = 20; S.xp = xpNecesaria() - 5; dibujar(); const a = yaCasi(); const t = $('info').innerText;
-        S.xp = 0; S.pase.pts = 0; S.res.n = 0; S.monedas = 0; S.metas.lista.forEach(m => m.n = 0); S.pedidos.forEach(p => { if (p) p.items = [{ c: 'cafe', l: 12 }]; });
+        S.xp = 0; S.res.n = 0; S.monedas = 0; S.metas.lista.forEach(m => m.n = 0); S.pedidos.forEach(p => { if (p) p.items = [{ c: 'cafe', l: 12 }]; });
         S.pedidos[0].items = [{ c: 'cafe', l: 9 }, { c: 'pan', l: 6 }]; S.b = S.b.map(o => o && o.t === 'gen' ? o : null); S.b[0] = { t: 'obj', c: 'cafe', l: 9 }; dibujar();
         const d = yaCasi(); S.b[0] = null; dibujar(); const nada = [yaCasi() === undefined, $('info').innerText.includes('Toca un objeto para ver más información')]; S.b[0] = { t: 'obj', c: 'cafe', l: 9 }; dibujar();
         return [a.abre, t.includes('¡Ya casi!'), d.abre, ...nada]; }""")
@@ -984,7 +984,7 @@ def p_avisos(b, url):
         return [S.energia > e, document.querySelectorAll('.vuela.recurso').length > n, $('aviso').classList.contains('ver')]; }""")
     assert r == [True, True, False], r
     # Lo que no tiene contador arriba (gotas, cofres) queda para el aviso; sin desde dónde volar, todo en texto
-    r = pg.evaluate("""() => { const rc = $('tarjPase').getBoundingClientRect(); return [premioVuela({ diamantes: 1, gotas: 3 }, rc), premioVuela({ monedas: 5 }, rc), premioVuela({ monedas: 5 })]; }""")
+    r = pg.evaluate("""() => { const rc = $('tarjMini').getBoundingClientRect(); return [premioVuela({ diamantes: 1, gotas: 3 }, rc), premioVuela({ monedas: 5 }, rc), premioVuela({ monedas: 5 })]; }""")
     assert r[0].startswith('+3 ') and r[1] == '' and r[2].startswith('+5 '), r
     # Servir: sin aviso; el cliente da las gracias en su globito mientras se va
     r = pg.evaluate("""() => { $('panel').classList.remove('ver'); S.pedidos = S.pedidos.map(() => nuevoPedido()); dibujar(); const p = S.pedidos[0];
@@ -1479,7 +1479,7 @@ def p_cafe_viva(b, url):
     c.close()
 
 
-PON_EVENTO = """([ev, nivel]) => { EVENTO.desde = 5; EVENTO.lista.forEach(e => { delete e.desde; delete e.hasta; delete e.cada; }); const d = new Date(), dos = n => String(n).padStart(2, '0'), z = n => { const x = new Date(d); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${dos(x.getMonth() + 1)}-${dos(x.getDate())}`; };
+PON_EVENTO = """([ev, nivel]) => { EVENTOS_EXTRA.calendario = true; EVENTO.desde = 5; EVENTO.lista.forEach(e => { delete e.desde; delete e.hasta; delete e.cada; }); const d = new Date(), dos = n => String(n).padStart(2, '0'), z = n => { const x = new Date(d); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${dos(x.getMonth() + 1)}-${dos(x.getDate())}`; };
   const e = EVENTO.lista.find(x => x.id === ev); e.desde = z(0); e.hasta = z(1); S.nivel = nivel; S.evento = null; ofrecerEvento = () => {}; dibujar(); }"""
 
 
@@ -2525,6 +2525,7 @@ def p_equis(b, url):
     llegaba el click, pasó en el pase); el click de después no toca lo que estaba debajo, y la ✕ de la sesión vuelve a Ajustes."""
     c, pg = abrir(b, url, TELEFONO)
     pg.evaluate(CERRAR)
+    pg.evaluate('EVENTOS_EXTRA.sellos = true')
     for f in ('abrirPase()', 'abrirTienda()', 'abrirPerfil()'):
         pg.evaluate(CERRAR); pg.evaluate(f); pg.wait_for_timeout(500)
         x, y, w = pg.evaluate("(() => { const r = $('panel').querySelector('.cerrar').getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2, r.width]; })()")
@@ -2821,25 +2822,31 @@ def p_retos(b, url):
     pg.click('#panel [data-cc]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.diamantes, S.regalos.some(x => x.id === 'cofre_dorado'), S.concurso.cob, typeof abrirRegaloNv, !!$('regaloNvBtn')]")
     assert r == [15, True, True, 'undefined', False], r
-    # v4.12: comprobar ambos menús con todos los accesos abiertos y sin un evento de calendario.
-    pg.evaluate("() => { S.nivel = 12; S.tuto = -1; EVENTO.desde = 999; S.mascota = perritaNueva('Nani'); PAQUETES.desde = 4; S.paq.visto = paqueteAhora().clave; dibujar(); pintarPerroBtn(); pintarRetos(); }"); pg.wait_for_timeout(200)
+    # Los cuatro accesos activos en la cafetería y solo las dos tarjetas del tablero.
+    pg.evaluate("""() => { S.nivel=12; S.tuto=-1; S.mascota=perritaNueva('Nani'); EVENTO.desde=5;
+      S.festival={t:-1,barco:11}; S.evento={k:'en pausa'}; S.pase={t:-1,pts:400,cob:[1]};
+      dibujar(); pintarPerroBtn(); pintarRetos(); }"""); pg.wait_for_timeout(350)
+    assert pg.evaluate("""() => {
+        const p=S.pedidos.find(Boolean); FEST.servir(p); FEST.unir(); sumarSellos(5);
+        return !miEvento() && !eventoAhora() && !visperaEvento() && !paqueteAhora() && !accesoSellos() &&
+          !FEST.bandeja(p) && !$('clientes').querySelector('.ftBotin,.fichaB') && S.festival.barco===11 &&
+          S.evento.k==='en pausa' && S.pase.pts===400 && !avisosDeNivel(6).some(x=>x.etq==='Festival');
+    }""")
     for _ in range(2):
         r = pg.evaluate("""() => { const vis = x => !!x.getBoundingClientRect().width;
           const col = l => { const r = l.map(id => $(id).getBoundingClientRect()); return r.every((a, i) => !i || a.top >= r[i - 1].bottom + 4) && r[r.length - 1].bottom < innerHeight; };
-          const izq = [...$('retosFila').children].filter(vis).map(x => x.id), der = $('tarjPase').getBoundingClientRect().left > innerWidth / 2;
+          const izq = [...$('retosFila').children].filter(vis).map(x => x.id), der = $('temporadaBtn').getBoundingClientRect().left > innerWidth / 2;
           const ev = [...$('eventos').querySelectorAll('.tarjeta')].filter(vis).map(x => x.id);
           const unir = ['nivelBtn','estrellasBtn','turboBtn','libretaBtn'], cafe = ['paredesBtn','concursoBtn','ajustesBtn'];
           if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), cafe.some(id=>vis($(id))), unir.every(id=>vis($(id))), ev];
           const fila = ids => ids.every((id,i) => vis($(id)) && (!i || $(ids[i-1]).getBoundingClientRect().right <= $(id).getBoundingClientRect().left));
-          return ['cafe', izq, der && col(izq) && col(['temporadaBtn','tarjPase','ftrecarga','paqueteBtn']) && !$('ftmetas') && !$('ftbono'), ev,
+          return ['cafe', izq, der && col(izq) && col(['temporadaBtn','tarjSemana']) && !vis($('ftrecarga')) && !$('ftmetas') && !$('ftbono'), ev,
             fila(['tareasBtn','amigosBtn','albumBtn','construirBtn','batidorBtn']) && fila(cafe) && !unir.some(id=>vis($(id)))]; }""")
-        if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','uRio','uHorno','uIsla','tarjMini','tarjPase']], r
-        else: assert r == ['cafe', ['perroBtn','ftruleta','fthorno','ftrio','ftisla'], True, ['tarjPase','paqueteBtn','temporadaBtn'], True], r
+        if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','tarjMini']], r
+        else: assert r == ['cafe', ['perroBtn','tarjMini'], True, ['tarjSemana','temporadaBtn'], True], r
         if r[0] == 'cafe':
-            assert pg.evaluate("""() => [['tarjPase','sellos'],['ftrecarga','recarga']].every(([id, arte]) =>
-              $(id).querySelector('img').src.endsWith('icono_bahia_' + arte + '.webp') && $(id + 'T').textContent && $(id + 'T').textContent === $('ftislaT').textContent)""")
-            pg.locator('#ftrecarga').click()
-            pg.wait_for_selector('#panel.ver .recargaV', timeout=3000)
+            pg.locator('#tarjSemana').click()
+            pg.wait_for_selector('#panel.ver .semanaV', timeout=4000)
             pg.evaluate(CERRAR)
             pg.locator('#amigosBtn').click()
             pg.wait_for_selector('#panel.ver .amTarj', timeout=3000)
@@ -2935,6 +2942,7 @@ def p_festival(b, url):
     c, pg = abrir(b, url)
     ev = pg.evaluate
     pg.set_default_timeout(5000)
+    ev('EVENTOS_EXTRA.festival = EVENTOS_EXTRA.sellos = true')
     a_unir(pg, 5)
     assert ev("() => !$('clientes').querySelector('.ftBotin') && $('ftisla').hidden && $('ftrecarga').hidden && $('fthorno').hidden")
     assert ev("""() => { S.nivel=6; dibujar(); const a=[$('fthorno').hidden,$('ftrio').hidden];
@@ -3323,7 +3331,7 @@ def p_pase(b, url):
     for vista in (TELEFONO, IPAD):
         c, pg = abrir(b, url, vista)
         pg.evaluate(CERRAR); pg.wait_for_timeout(300)
-        r = pg.evaluate("""async () => { guardar = () => {}; S.nivel=10; S.pase=null; const P = paseActual(); const nueva = [P.pts === P.costo, P.costo === PASE_COSTO(S.nivel), costoPase({ pts: 9 }) === 25]; P.pts = 3 * P.costo + 5; P.cob = [1];
+        r = pg.evaluate("""async () => { guardar = () => {}; EVENTOS_EXTRA.sellos=true; S.nivel=10; S.pase=null; const P = paseActual(); const nueva = [P.pts === P.costo, P.costo === PASE_COSTO(S.nivel), costoPase({ pts: 9 }) === 25]; P.pts = 3 * P.costo + 5; P.cob = [1];
           abrirPase(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
           const p = $('panel'), filas = p.querySelectorAll('.pFila');
           const a = [filas.length, p.querySelectorAll('.pCarta.vip').length, p.querySelectorAll('.pCarta.gratis.listo').length, p.querySelectorAll('.pFila.alc').length, p.scrollHeight - p.clientHeight <= 2];
@@ -3424,6 +3432,19 @@ def p_temporada(b, url):
           abrirTemporada(0); $('panel').querySelector('[data-treto="1"]').click();
           return [tras,w.pts,floresSemana(w),tomarReto(w,0,1),tomarCofreSemana(w)]; }""")
         assert r == [[True,0,0],150,1,False,False],r
+        # Ruta corta, la misma cuenta para todas las metas y sin triplicar las uniones.
+        assert ev("""() => {
+          const w={nv:10,c:{servir:5,unir:10,generar:15,dias:1},hechos:[],pts:0};
+          for(const k of [0,1,2]) tomarReto(w,0,k,0);
+          const metas=SEMANA_RETOS.slice(0,4).flatMap((dia,d)=>dia.map((_,k)=>retoDe(w,d,k))).filter(x=>x[0]==='servir');
+          const g=leerPartida(JSON.stringify({...S,formato:19,semana:{...w,c:{monedas:750}}}));
+          const avanzada=leerPartida(JSON.stringify({...S,formato:19,semana:{...w,nv:36,c:{resenas:4,monedas:600}}}));
+          return w.pts===450 && RUTA_TEMPORADA[2].pts===450 && RUTA_TEMPORADA[9].pts===1875 &&
+            RUTA_TEMPORADA.at(-1).pts===18750 && metas.map(x=>x[1]).join()==='3,5,7,10,13,16,22,31,41' &&
+            retoCumplido(avanzada.semana,1,4) && !retoCumplido(avanzada.semana,2,2) &&
+            retoCumplido(g.semana,2,2) && g.semana.pts===450 && g.semana.hechos.join()==='0,1,2' &&
+            !tomarReto(w,0,2,0) && retoDe(w,2,1)[1]===50 && retoDe(w,2,3)[1]===75;
+        }""")
         # Siete días de misiones, 417 horas de premios. Un lunes no reinicia el cofre.
         r=ev("""() => {
           S.semana=null; S.nivel=15;
@@ -3446,7 +3467,7 @@ def p_temporada(b, url):
           const w=semanaActual(); delete w.fin; w.pts=7500; w.cob=[0,1,2,3,4,5];
           const g=leerPartida(JSON.stringify({...S,formato:18}));
           return g.semana.pts===7500 && g.semana.cob.every((k,i) => k===HITOS_ANTERIORES[i]-1 &&
-            RUTA_TEMPORADA[k].pts===SEMANA_PREMIOS[i].pts) &&
+            RUTA_TEMPORADA[k].pts<=SEMANA_PREMIOS[i].pts && RUTA_TEMPORADA[k].premio===SEMANA_PREMIOS[i].premio) &&
             RUTA_TEMPORADA.every(({pts,premio,vip},k)=> (k===0||pts>RUTA_TEMPORADA[k-1].pts) &&
             picsPremio(premio).length===1 && [].concat(vip).every(x=>picsPremio(x).length===1 &&
               (!x.comida||CADENAS[x.comida.c].niveles[x.comida.l-1])));
@@ -3505,7 +3526,7 @@ def p_paquetes(b, url):
     c, pg = abrir(b, url)
     pg.evaluate(CERRAR); pg.wait_for_timeout(300)
     r = pg.evaluate("""() => { guardar = () => {}; const g = JSON.parse(JSON.stringify(S)); g.formato = 12; delete g.paq; const h = leerPartida(JSON.stringify(g));
-      PAQUETES.desde = 4; S.paq = paqNuevo(); S.nivel = 3; const antes = paqueteAhora(); S.nivel = 6; const A = paqueteAhora();
+      EVENTOS_EXTRA.ofertas = true; PAQUETES.desde = 4; S.paq = paqNuevo(); S.nivel = 3; const antes = paqueteAhora(); S.nivel = 6; const A = paqueteAhora();
       return [JSON.stringify(h.paq), h.formato === FORMATO_PARTIDA, antes, A.clave, Math.round((A.fin - Date.now()) / 3600e3)]; }""")
     assert r == ['{"franja":-1,"bienv":0,"bienvB":false,"visto":""}', True, None, 'bienvenida', 48], r
     # Se abre sola una vez (con nada más en pantalla), y no vuelve a salir al cerrarla
@@ -3596,8 +3617,8 @@ def p_revision(b, url):
     # Los números de los premios van debajo del dibujo, nunca encima (el dueño), y el dibujo no se sale de su cuadrito
     r = pg.evaluate("""async () => { const mal = [], mira = (caja, sel) => { for (const q of $('panel').querySelectorAll(sel)) { const d = q.querySelector('.pic').getBoundingClientRect(), n = q.querySelector('b').getBoundingClientRect(), c = (caja ? q : q.parentElement).getBoundingClientRect();
             if (n.top < d.bottom - 1 || d.left < c.left - 1 || d.right > c.right + 1 || n.bottom > c.bottom + 1) mal.push(sel); } return $('panel').querySelectorAll(sel).length; };
-        PAQUETES.desde = 4; S.nivel = 12; S.paq.bienvB = true; abrirPaquete(); await new Promise(r => setTimeout(r, 900)); const a = mira(1, '.pqCosa'); const T = temporadaDe; temporadaDe = () => T(new Date(2026, 11, 20)); revisarCartas(); abrirAlbum(null); await new Promise(r => setTimeout(r, 900)); const b = mira(0, '.ctPremio>span:has(b:not(:empty))'); temporadaDe = T; revisarCartas();
-        PAQUETES.desde = 999; $('panel').classList.remove('ver'); return [a > 1, b > 1, mal.join()]; }""")
+        EVENTOS_EXTRA.ofertas = true; PAQUETES.desde = 4; S.nivel = 12; S.paq.bienvB = true; abrirPaquete(); await new Promise(r => setTimeout(r, 900)); const a = mira(1, '.pqCosa'); const T = temporadaDe; temporadaDe = () => T(new Date(2026, 11, 20)); revisarCartas(); abrirAlbum(null); await new Promise(r => setTimeout(r, 900)); const b = mira(0, '.ctPremio>span:has(b:not(:empty))'); temporadaDe = T; revisarCartas();
+        EVENTOS_EXTRA.ofertas = false; PAQUETES.desde = 999; $('panel').classList.remove('ver'); return [a > 1, b > 1, mal.join()]; }""")
     assert r == [True, True, ''], r
     # Si pasa la medianoche jugando, el regalo del día sale solo
     pg.evaluate(CERRAR)

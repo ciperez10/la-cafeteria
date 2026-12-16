@@ -4,7 +4,7 @@ const paqNuevo = () => ({ franja: -1, bienv: 0, bienvB: false, visto: '' });
 const HORA = 3600e3;
 // El paquete de ahora: { p, fin, clave, comprado } o null. Primero el de bienvenida (una sola vez); si no, el de la franja
 function paqueteAhora() {
-  if (S.nivel < PAQUETES.desde) return null;
+  if (!EVENTOS_EXTRA.ofertas || S.nivel < PAQUETES.desde) return null;
   const B = PAQUETES.bienvenida, ahora = Date.now();
   if (S.nivel >= B.nivel && !S.paq.bienvB) {
     if (!S.paq.bienv) S.paq.bienv = ahora;

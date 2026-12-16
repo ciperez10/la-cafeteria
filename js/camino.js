@@ -14,10 +14,10 @@ function avisosDeNivel(nv) {
   if (nv === RESENA_DESDE) t.push({ etq: 'Novedad', tit: 'Reseñas', txt: 'Algunos clientes dejan reseñas. Llena la carita y gana cosas.', ico: pic('icono_carita', '😊'), linea: 'Reseñas 😊: llena la carita y gana cosas' });
   if (nv === AMISTAD.desde) t.push({ etq: 'Novedad', tit: 'La gente de la bahía', txt: 'Visítalos, hazles regalos y abre sus momentos.', ico: pic('amigos_boton', '💞'), linea: 'La gente de la bahía 💞: regalos, premios y momentos con cada quien' });
   if (nv === TURBO_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo x2', txt: 'Los generadores sacan cosas 1 nivel más alto.', ico: pic('icono_energia', '⚡'), linea: 'Turbo x2 para los generadores ⚡' });
-  if (nv === EVENTO.desde) t.push({ etq: 'Novedad', tit: 'Eventos', txt: 'Llegan visitas con premios y un recuerdo para tu cafetería.', ico: pic('ev_guagua', '🚌'), linea: 'Eventos: cada semana llegan visitas con premios 🎈' });
-  if (nv === FESTIVAL.horno) t.push({ etq: 'Festival', tit: 'Horno de Majo', txt: 'Sirve pedidos y usa los guantes para hornear.', ico: pic('fest_guante','🧤'), linea: 'Horno de Majo y retos del festival' });
-  if (nv === FESTIVAL.rio) t.push({ etq: 'Festival', tit: 'Río de los faroles', txt: 'Reúne barquitos y gana boletos para la ruleta.', ico: pic('fest_cauce','⛵'), linea: 'Río de los faroles y ruleta' });
-  if (nv === FESTIVAL.isla) t.push({ etq: 'Festival', tit: 'Camino al faro', txt: 'Los rayos de la isla se recargan cada 3 minutos.', ico: pic('fest_mapa','🗺️'), linea: 'Camino al faro y mochila' });
+  if (EVENTOS_EXTRA.calendario && nv === EVENTO.desde) t.push({ etq: 'Novedad', tit: 'Eventos', txt: 'Llegan visitas con premios y un recuerdo para tu cafetería.', ico: pic('ev_guagua', '🚌'), linea: 'Eventos: cada semana llegan visitas con premios 🎈' });
+  if (EVENTOS_EXTRA.festival && nv === FESTIVAL.horno) t.push({ etq: 'Festival', tit: 'Horno de Majo', txt: 'Sirve pedidos y usa los guantes para hornear.', ico: pic('fest_guante','🧤'), linea: 'Horno de Majo y retos del festival' });
+  if (EVENTOS_EXTRA.festival && nv === FESTIVAL.rio) t.push({ etq: 'Festival', tit: 'Río de los faroles', txt: 'Reúne barquitos y gana boletos para la ruleta.', ico: pic('fest_cauce','⛵'), linea: 'Río de los faroles y ruleta' });
+  if (EVENTOS_EXTRA.festival && nv === FESTIVAL.isla) t.push({ etq: 'Festival', tit: 'Camino al faro', txt: 'Los rayos de la isla se recargan cada 3 minutos.', ico: pic('fest_mapa','🗺️'), linea: 'Camino al faro y mochila' });
   if (nv === PRISA_DESDE) t.push({ etq: 'Novedad', tit: 'Clientes con prisa', txt: 'Pagan más, pero si tardas se van.', ico: icono('prisa'), linea: `Clientes con prisa ${iconoT('prisa')}: pagan más, pero si tardas se van` });
   if (MUEBLES_NIVEL[nv]) { const n = MUEBLES_NIVEL[nv].map(id => MUEBLES[id].nombre), que = n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1];   // v3.42
     t.push({ etq: 'Muebles nuevos', arriba: 'Ya los puedes comprar', tit: '¡Muebles nuevos!', txt: `${que}.`, ico: icono('sofa'), linea: `¡Muebles nuevos! ${que}` }); }
@@ -41,7 +41,7 @@ function dibujarFilaNivel() {
   pintarPrestigio();
   pintarRetos();   // los botones de la semana y el concurso (js/retos.js)
   // Botón de la carita: la ronda de reseñas (el nivel se ve en el perfil)
-  // Retos de la semana (v3.60, solo al unir): cuánto le queda a la semana y «!» si hay algo por cobrar
+  // Retos de la semana (cafetería y Unir): cuánto le queda a la semana y «!» si hay algo por cobrar
   const sem = $('tarjSemana'), sinSem = S.nivel < SEMANA_DESDE, hay = !sinSem && retosListos() > 0;
   sem.classList.toggle('bloq', sinSem); sem.classList.toggle('alerta', hay);
   poner('tarjSemanaT', sinSem ? `Nv ${SEMANA_DESDE}` : tiempoCorto(periodo(7).fin - Date.now())); poner('tarjSemanaN', hay ? '!' : '');

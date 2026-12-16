@@ -17,12 +17,13 @@
 #app.cafe #eventos{--h:clamp(45px,8.1vh,70px);gap:clamp(12px,2vh,20px);align-items:center;right:4px;top:60px}
 #app.cafe #paqueteBtn{filter:drop-shadow(0 0 4px #fff293) drop-shadow(0 3px 2px #7f3a02a6)}
 #app.cafe #paqueteBtnR{right:-6px;top:-4px;rotate:6deg;box-shadow:0 2px 0 #98252a}
-#app.cafe #eventos #temporadaBtn{order:-4;width:calc(var(--h)*.98)}
+#app.cafe #eventos :is(#temporadaBtn,#tarjSemana){width:calc(var(--h)*.98)}
+#app.cafe #eventos #temporadaBtn{order:-4}
 #app:not(.cafe) #temporadaBtn{display:none}
 #app.cafe #eventos #tarjPase{order:-3}
 #app.cafe #eventos #ftrecarga{order:-2;width:calc(var(--h)*.98);height:var(--h);margin:0}
 #app.cafe #eventos #ftrecarga .ico{bottom:7%}
-#app.cafe #eventos :is(#temporadaBtnT,#tarjPaseT,#ftrecargaT,#paqueteBtnT){bottom:-4px;min-width:95%;white-space:nowrap;line-height:var(--ren);font-size:clamp(10px,1.6vh,13px);padding:1px 4px;color:#12604c;background:linear-gradient(#fffefa,#ffedbf);border:1.5px solid #ad7934;box-shadow:inset 0 1px 1px white,0 2px 2px #59311470}
+#app.cafe #eventos :is(#temporadaBtnT,#tarjSemanaT,#tarjPaseT,#ftrecargaT,#paqueteBtnT){bottom:-4px;min-width:95%;white-space:nowrap;line-height:var(--ren);font-size:clamp(10px,1.6vh,13px);padding:1px 4px;color:#12604c;background:linear-gradient(#fffefa,#ffedbf);border:1.5px solid #ad7934;box-shadow:inset 0 1px 1px white,0 2px 2px #59311470}
 #app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 35px);bottom:max(87px,calc(75px + env(safe-area-inset-bottom)));container-type:size;gap:clamp(13px,1.85vh,21px);--ftIcon:clamp(36px,calc(16.66cqh - 17px),56px)}
 #app.cafe #retosFila:has(#ftisla:not([hidden])) #tarjMini,
 #app.cafe #retosFila:has(#tarjEvento:not([hidden])) #fthorno,

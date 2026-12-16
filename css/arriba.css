@@ -125,7 +125,7 @@ html.columna #app:not(.cafe) #filaClientes{mask-image:linear-gradient(90deg,tran
 #app.cafe #eventos :is(#tarjEvento,#tarjPase,#paqueteBtn){width:calc(var(--h)*.98)}
 #app.cafe #eventos .tarjeta .cuenta{top:0}
 #app.cafe #eventos #paqueteBtn .cuenta{right:-1px}
-#app.cafe #tarjSemana{display:none}  /* v3.60 (pedido del dueño): los retos de la semana solo se ven al unir */
+#app.cafe #tarjSemana.bloq{display:none}
 #app.cafe #tarjPase{order:-1}
 #paqueteBtn .cuenta{background:var(--coral)}
 .tarjeta[hidden],#app:not(.cafe) #paqueteBtn{display:none}
@@ -133,7 +133,7 @@ html.columna #app:not(.cafe) #filaClientes{mask-image:linear-gradient(90deg,tran
 .tarjeta .tiempo{position:absolute;left:50%;bottom:calc(var(--h) * -.05);translate:-50% 0;height:calc(var(--h) * .2);padding:0 calc(var(--h) * .07);border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fffaf0;box-shadow:0 0 0 1.5px #d9a441;color:#5a2e17;font-size:max(10px,calc(var(--h) * .14));font-weight:700;line-height:1;white-space:nowrap}
 .tarjeta .cuenta{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2a8ee0;color:#fff;border:2px solid #fff;font-size:10px;font-style:normal;font-weight:700;line-height:14px;text-align:center}
 .tarjeta .cuenta:empty{display:none}
-#app.cafe .tarjeta.alerta:not(#tarjPase,#temporadaBtn),#app.cafe :is(#tarjPase,#temporadaBtn).alerta .cuenta,#app.cafe #ftrecarga.alerta::after{animation:late .8s infinite alternate}
+#app.cafe .tarjeta.alerta:not(#tarjPase,#temporadaBtn,#tarjSemana),#app.cafe :is(#tarjPase,#temporadaBtn,#tarjSemana).alerta .cuenta,#app.cafe #ftrecarga.alerta::after{animation:late .8s infinite alternate}
 #app:not(.cafe) .tarjeta.alerta .cuenta{animation:late .8s infinite alternate}
 .tarjeta.alerta .cuenta{background:var(--coral)}
 .tarjeta.bloq{filter:grayscale(1) drop-shadow(0 3px 2px #0004);opacity:.85}

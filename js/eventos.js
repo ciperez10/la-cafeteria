@@ -15,13 +15,13 @@ function eventoDel(fecha) {
   const l = EVENTO.lista.filter(e => e.hueco === h), sem = Math.floor(Math.round((hoy - INICIO_EVENTOS) / 864e5) / 7), ev = l[sem % l.length];
   return ev ? { ev, clave: ev.id + sem, fin: mas(hoy, EVENTO.huecos[h][1] - dia) } : null;
 }
-const eventoAhora = () => S && S.nivel >= EVENTO.desde && S.tuto < 0 ? eventoDel(Date.now()) : null;
+const eventoAhora = () => EVENTOS_EXTRA.calendario && S && S.nivel >= EVENTO.desde && S.tuto < 0 ? eventoDel(Date.now()) : null;
 // Lo que el evento cambia en la cafetería: { caja, propina, sucesos } (por cuánto se multiplica)
 const efectoEvento = k => { const A = eventoAhora(); return A && A.ev.efecto[k] || 1; };
 // S.evento (se arma solo, no cambia el formato): k = cuál es; nv = nivel con que empezó; n = rondas hechas o puntos; cajas = las 3 de esta ronda
 // ({ items, monedas, ya }); cob = premios cobrados. Devuelve { ev, clave, fin, E } o null
 function miEvento() {
-  if (!S) return null;   // todavía se está leyendo la partida
+  if (!EVENTOS_EXTRA.calendario || !S) return null;   // todavía se está leyendo la partida
   const A = eventoAhora(), v = S.evento;
   if (v && (!A || v.k !== A.clave)) { S.evento = null; pagarFaltaba(v); }
   if (!A) return null;
@@ -206,7 +206,7 @@ $('tarjEvento').addEventListener('click', () => { SON.toc(); const man = $('tarj
 // ---------- La víspera (v3.78) ----------
 // El día antes de un evento su tarjeta ya sale en la cafetería (en el tablero no: ahí sigue el Pase) y, al tocarla, dice qué llega y qué se gana
 function visperaEvento() {
-  if (!S || S.nivel < EVENTO.desde || S.tuto >= 0) return null;
+  if (!EVENTOS_EXTRA.calendario || !S || S.nivel < EVENTO.desde || S.tuto >= 0) return null;
   const x = new Date(); x.setDate(x.getDate() + 1); const A = eventoDel(x), hoy = eventoDel(Date.now());
   return A && (!hoy || hoy.clave !== A.clave) ? A.ev : null;
 }

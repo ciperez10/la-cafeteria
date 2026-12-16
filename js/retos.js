@@ -52,8 +52,9 @@ function inicioSemana(id) {
 // Se pagan una sola vez los cofres completos y los niveles conseguidos que quedaron por recoger.
 function semanaOlvidada(W) {
   const cofres = cofresSemana(W), pts = W.pts + cofres * COFRE_TEMPORADA.puntos;
-  const premios = RUTA_TEMPORADA.filter((p,k) => (W.fin || HITOS_ANTERIORES.includes(k+1)) && pts >= p.pts && !W.cob.includes(k)).map(p => p.premio);
-  pagarOlvidados(premios.concat(Array(cofres).fill(COFRE_TEMPORADA.premio)), '¡Terminó la temporada!', icono('copa'));
+  const premios = W.fin ? RUTA_TEMPORADA.filter((p,k) => pts >= p.pts && !W.cob.includes(k)) :
+    SEMANA_PREMIOS.filter((p,k) => pts >= p.pts && !W.cob.includes(HITOS_ANTERIORES[k]-1));
+  pagarOlvidados(premios.map(p=>p.premio).concat(Array(cofres).fill(COFRE_TEMPORADA.premio)), '¡Terminó la temporada!', icono('copa'));
 }
 // Qué día de la semana es (0 = lunes … 6 = domingo): hasta ahí están abiertos
 const diaSemana = () => 6 - Math.floor((periodo(7).fin - Date.now()) / 864e5);
@@ -64,8 +65,12 @@ function contarSemana(t, n = 1) {
   const W = semanaActual(), antes = retosListos(); W.c[t] = (W.c[t] || 0) + n;
   if (retosListos() > antes) pintarRetos();
 }
-// El reto k del día d: [qué, cuánto, puntos]. Lo de jugar pide más según el nivel con que empezó la semana (W.nv, v3.66); una semana de antes no lo trae
-const retoDe = (W, d, k) => { const [t, m, pts] = SEMANA_RETOS[d][k], v = SEMANA_CRECE(t, W.nv || 1), n = m * v, r = n < 30 ? 1 : n < 200 ? 5 : 50; return [t, v !== 1 ? Math.round(n / r) * r : m, pts]; };
+// El mismo contador y el mismo recibo para la temporada y el quiosco.
+function retoDe(W,d,k) {
+  const [t,m,pts] = SEMANA_RETOS[d][k], anterior = W.anteriores?.[d*10+k];
+  if (anterior) return [...anterior,pts];
+  return [t,Math.round(m*SEMANA_CRECE(t,W.nv || 1)),pts];
+}
 const retoHecho = (W, d, k) => W.hechos.includes(d * 10 + k);
 const retoCumplido = (W, d, k) => { const [t, m] = retoDe(W, d, k); return (W.c[t] || 0) >= m; };
 // Cuántos retos abiertos se pueden cobrar ya, y cuántos premios de la barra
@@ -288,8 +293,7 @@ function cobrarConcurso(el) {
 }
 
 // ---------- Los botones de la cafetería ----------
-// A la izquierda (v3.62, pedido del dueño): solo la perrita y el concurso (la copa con tu lugar). A la derecha, las tarjetas de #eventos:
-// el Pase, Tesoros de la marea y la oferta. Los retos de la semana van en su tarjeta, solo al unir (#tarjSemana, la pinta dibujarFilaNivel()).
+// Nani y Tesoros en la izquierda. La temporada y sus objetivos a la derecha.
 function pintarRetos() {
   const f = $('retosFila'); if (!f) return;
   pintarAlbum(); pintarPaquete(); pintarAmigosBtn(); FEST.pintar();

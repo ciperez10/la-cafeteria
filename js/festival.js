@@ -13,7 +13,7 @@ const FEST = (() => {
     const fin = new Date(p.fin - 1);
     return (fin.getMonth() === 11 && fin.getDate() >= 24 || fin.getMonth() === 0 && fin.getDate() <= 13) ? '_n' : '';
   }
-  const disponible = k => S.nivel >= accesos[k][0];
+  const disponible = k => (k === 'bono' || EVENTOS_EXTRA.festival) && S.nivel >= accesos[k][0];
   function feria() {
     const t = periodo(PASE_DIAS).id, ahora = Date.now();
     if (S.festival?.t !== t) S.festival = { t, guante: 2, barco: 0, boleto: 0, rayo: FESTIVAL.tope, marca: ahora, paso: 0,
@@ -67,9 +67,9 @@ const FEST = (() => {
   function pintar() {
     const p = periodo(PASE_DIAS), tiempo = tiempoCorto(p.fin - Date.now());
     const f = disponible('horno') && feria(), tema = traje(p);
-    for (const [k,[nv]] of Object.entries(accesos)) {
+    for (const k of Object.keys(accesos)) {
       const b = $('ft' + k); if (!b || k === 'bono') continue;
-      b.hidden = S.nivel < nv; if (b.hidden) continue;
+      b.hidden = !disponible(k); if (b.hidden) continue;
       if (b.dataset.traje !== tema) {
         b.dataset.traje = tema;
         b.firstElementChild.innerHTML = pic('icono_bahia_' + k + (k === 'recarga' ? '' : tema),'✨');

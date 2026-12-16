@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.22 · 16 dic 2026';
+const VERSION = '4.23 · 16 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -183,6 +183,8 @@ const RESENA_SUPER = { cada: 3, minutos: 120, extra: 1.6 };
 const PRISA_DESDE = 11, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { monedas: 1.5, diamantes: 0, resenas: 2 };
 // Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar. Una sola serie (los flotadores) en 4 fases:
 // cada fase pide un flotador más alto (llave); lo que sobra pasa a la reserva 🎒 de la fase siguiente.
+// En pausa hasta rediseñar cada evento. Sus partidas permanecen guardadas.
+const EVENTOS_EXTRA = { calendario:false, festival:false, sellos:false, ofertas:false };
 const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, MINI_COMPRA = { gotas: 10, diamantes: 3 };
 const MINI_SERIE = 'flotador';
 // Multiplicador del generador: ×N gasta N gotas y saca de una vez la pieza que valen (×8 = una de nivel 4)
@@ -616,26 +618,24 @@ for (const [id, m] of Object.entries(MUEBLES)) {
 // Cada reto: [qué se cuenta, cuánto, puntos]. Lo que se cuenta es de toda la semana. Cada reto da puntos para la temporada y una flor para su cofre.
 // Qué se cuenta: 'dias' (días que entras), 'servir', 'unir', 'generar', 'monedas', 'caritas' (experiencia), 'cofres', 'resenas', 'tareas',
 // 'sobres' (sobres de cartas abiertos) y 'cromos' (cartas sacadas, repetidas también)
-// v3.66: lo de jugar pide más según el nivel con que empezó la semana (S.semana.nv), para que la semana dure la semana: por cuánto se multiplica cada cosa.
-// Mientras más nivel, menos pedidos se sirven al día (cuestan más), por eso baja (desde el 20 pide menos que la tabla)
-const SEMANA_CRECE = (t, nv) => t === 'unir' || t === 'generar' ? nv < 6 ? 1 : 3 : t === 'servir' || t === 'resenas' ? nv < 6 ? 1 : nv < 16 ? 1.4 : nv < 20 ? 1 : nv < 36 ? .8 : .6
-  : t === 'caritas' ? Math.max(1, Math.min(5, nv / 4)) : t === 'monedas' ? Math.max(1, Math.min(1.5, nv / 12)) : 1;   // (monedas, v3.81: los pedidos pagan la mitad)
+// El mismo pedido suma en toda la escalera. Los pedidos tardíos cuestan más en los niveles altos.
+const SEMANA_CRECE = (t,nv) => t === 'servir' || t === 'resenas' ? nv < 20 ? 1 : nv < 36 ? .8 : .6 : 1;
 const SEMANA_DESDE = 3, ESCALA_TEMPORADA = 15;   // misma proporción de progreso para partidas anteriores
 const COFRE_TEMPORADA = { flores: 11, puntos: 750, premio: { energia: 30, id: 'caja_sorpresa' } };
 const SEMANA_RETOS = [
-  [['dias', 1, 10], ['servir', 8, 10], ['unir', 30, 10], ['generar', 50, 10], ['monedas', 200, 15]],
-  [['dias', 2, 10], ['servir', 20, 15], ['caritas', 60, 15], ['cofres', 2, 10], ['resenas', 6, 15]],
-  [['dias', 3, 10], ['unir', 120, 15], ['monedas', 600, 20], ['generar', 180, 15], ['tareas', 1, 15]],
-  [['dias', 4, 15], ['servir', 40, 20], ['resenas', 15, 20], ['caritas', 150, 15], ['cofres', 5, 15]],
-  [['dias', 5, 15], ['unir', 250, 20], ['monedas', 1200, 25], ['sobres', 2, 20], ['tareas', 2, 20]],
-  [['dias', 6, 15], ['servir', 70, 25], ['resenas', 25, 25], ['cromos', 12, 20], ['cofres', 8, 20]],
-  [['dias', 7, 20], ['unir', 400, 25], ['monedas', 2000, 30], ['servir', 90, 30], ['tareas', 3, 25]],
+  [['dias', 1, 10], ['servir', 3, 10], ['unir', 10, 10], ['generar', 15, 10], ['servir', 5, 15]],
+  [['dias', 2, 10], ['servir', 7, 15], ['servir', 10, 15], ['cofres', 1, 10], ['servir', 13, 15]],
+  [['dias', 3, 10], ['unir', 50, 15], ['servir', 16, 20], ['generar', 75, 15], ['servir', 22, 15]],
+  [['dias', 4, 15], ['servir', 31, 20], ['resenas', 8, 20], ['servir', 41, 15], ['cofres', 3, 15]],
+  [['dias', 5, 15], ['unir', 100, 20], ['monedas', 500, 25], ['sobres', 1, 20], ['tareas', 1, 20]],
+  [['dias', 6, 15], ['servir', 60, 25], ['resenas', 15, 25], ['cromos', 6, 20], ['cofres', 5, 20]],
+  [['dias', 7, 20], ['unir', 200, 25], ['monedas', 1000, 30], ['servir', 90, 30], ['tareas', 2, 25]],
 ].map(dia => dia.map(([t,m,p]) => [t,m,p * ESCALA_TEMPORADA]));
 const SEMANA_TXT = { dias: n => n === 1 ? 'Entra al juego' : `Entra ${n} días`, servir: n => `Sirve ${n} pedidos`, unir: n => `Haz ${n} uniones`,
   generar: n => `Genera ${n} cosas`, monedas: n => `Gana ${n} monedas`, caritas: n => `Gana ${n} de experiencia`, cofres: n => `Abre ${n} cofres`,
   resenas: n => `Junta ${n} reseñas`, tareas: n => n === 1 ? 'Haz 1 tarea' : `Haz ${n} tareas`,
   sobres: n => n === 1 ? 'Abre 1 sobre' : `Abre ${n} sobres`, cromos: n => `Saca ${n} cartas` };
-// Se conservan los seis premios ya concedidos y sus umbrales al migrar de la v4.21.
+// Los umbrales originales se usan al liquidar semanas de la v4.21.
 const SEMANA_PREMIOS = [
   { pts: 40,  premio: { energia: 4 },                      vip: { energia: 12 } },
   { pts: 100, premio: { comida: { c: 'pan', l: 6 } },     vip: { comida: { c: 'pan', l: 8 } } },
@@ -661,8 +661,9 @@ const RUTA_TEMPORADA = Array.from({length:50}, (_,k) => {
     const c = ['naranja','cafe','papas','pan','tefrio','pan','cafe'][n%7];
     return plato(c,Math.min(CADENAS[c].niveles.length-2,3+Math.floor(n/13))+(vip?2:0));
   };
-  const pts = n<=5 ? 600+(n-1)*225 : n<=10 ? 1500+(n-5)*240 :
-    n<=20 ? 2700+(n-10)*300 : n<=25 ? 5700+(n-20)*360 : 7500+(n-25)*450;
+  // Tres misiones iniciales bastan para el nivel 3. El nivel 50 sigue en 18 750.
+  const pts = n<=5 ? n*150 : n<=10 ? 750+(n-5)*225 :
+    n<=20 ? 1875+(n-10)*300 : n<=25 ? 4875+(n-20)*375 : 6750+(n-25)*480;
   let vip = premio(true);
   if ([6,10,12,16,17,18,20,24,36,43,50].includes(n)) {
     const bebida = vip.comida?.c==='cafe' ? 'tefrio' : 'cafe';

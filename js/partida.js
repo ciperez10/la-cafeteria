@@ -245,7 +245,18 @@ function leerPartida(texto) {
     if (g.formato < 19 && g.semana?.cob && !g.semana.fin) {
       g.semana.cob = g.semana.cob.map(k => HITOS_ANTERIORES[k] - 1);
     }
-    // if (g.formato < 20) { … } ← aquí van los pasos nuevos, uno por formato
+    // Formato 20. Al sustituir seis metas por pedidos, guardar las que ya se habían ganado.
+    if (g.formato < 20 && g.semana?.c) {
+      const w = g.semana, nv = w.nv || 1;
+      const escala = { monedas: Math.max(1,Math.min(1.5,nv/12)), caritas: Math.max(1,Math.min(5,nv/4)),
+        resenas: nv < 6 ? 1 : nv < 16 ? 1.4 : nv < 20 ? 1 : nv < 36 ? .8 : .6, tareas: 1 };
+      for (const [i,t,m] of [[4,'monedas',200],[12,'caritas',60],[14,'resenas',6],[22,'monedas',600],[24,'tareas',1],[33,'caritas',150]]) {
+        const meta = m*escala[t], paso = meta < 30 ? 1 : meta < 200 ? 5 : 50;
+        const n = escala[t] === 1 ? m : Math.round(meta/paso)*paso;
+        if (w.c[t] >= n && !w.hechos?.includes(i)) (w.anteriores ||= {})[i] = [t,n];
+      }
+    }
+    // if (g.formato < 21) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;

@@ -15,9 +15,9 @@ const metaTramo = (e = escalonPase()) => (META_SELLOS[e] || 0) - (META_SELLOS[e-
 const avanceTramo = () => Math.floor((paseActual().pts / costoPase() - escalonPase()) * metaTramo() + 1e-7);
 const sellosGanados = () => (META_SELLOS[escalonPase()-1] || 0) + avanceTramo();
 const marcaSellos = () => escalonPase() === PASE.length ? '✓' : avanceTramo() + '/' + metaTramo();
-const accesoSellos = () => `<button class="paAcceso" data-sellos title="Sellos de la bahía">${pic('icono_bahia_sellos','🎟️')}<b>${marcaSellos()}</b></button>`;
+const accesoSellos = () => !EVENTOS_EXTRA.sellos ? '' : `<button class="paAcceso" data-sellos title="Sellos de la bahía">${pic('icono_bahia_sellos','🎟️')}<b>${marcaSellos()}</b></button>`;
 function sumarSellos(n) {
-  if (S.nivel < MINI_DESDE || escalonPase() === PASE.length) return;
+  if (!EVENTOS_EXTRA.sellos || S.nivel < MINI_DESDE || escalonPase() === PASE.length) return;
   const antes = escalonPase(), P = paseActual();
   const total = sellosGanados() + n, siguiente = META_SELLOS.findIndex(meta => meta > total);
   P.pts = costoPase() * (siguiente < 0 ? PASE.length : siguiente + (total - META_SELLOS[siguiente-1]) / metaTramo(siguiente));
@@ -29,7 +29,7 @@ function sumarSellos(n) {
 function pintarSellos() {
   const b = $('tarjPase'), p = periodo(PASE_DIAS);
   pintarTemporada();
-  b.hidden = S.nivel < MINI_DESDE;
+  b.hidden = !EVENTOS_EXTRA.sellos || S.nivel < MINI_DESDE;
   if (b.hidden) return;
   const cobrar = porCobrarPase().length > 0, fin = escalonPase() === PASE.length;
   tarjetaBahia(b, 'sellos', marcaSellos(), fin ? 1 : avanceTramo() / metaTramo());
@@ -109,7 +109,7 @@ function mostrarMuestraVIP(v, boton) {
   v.querySelector('[data-cerrarvip]').focus({preventScroll:true});
 }
 function abrirPase() {
-  if (S.nivel < MINI_DESDE) return;
+  if (!EVENTOS_EXTRA.sellos || S.nivel < MINI_DESDE) return;
   const P = paseActual(), e = escalonPase(), p = periodo(PASE_DIAS), cob = porCobrarPase(), ganados = sellosGanados();
   const filas = PASE.map((r, k) => filaRuta({
     n:k+1, titulo:k ? 'Reúne '+META_SELLOS[k]+' sellos' : 'Bienvenida', pts:k ? ganados : e, meta:k ? META_SELLOS[k] : 1, hecho:P.cob.includes(k+1), prox:k===e,
@@ -217,7 +217,7 @@ function verCofreSemana(v,W,abierto=false) {
   const cosa = (id,n,t) => `<div aria-label="${n} ${t}" role="img"><b>${n}×</b>${pic(id,'')}</div>`;
   boton.setAttribute('aria-expanded','true');
   v.querySelector('.tpPie').insertAdjacentHTML('afterbegin',`<section class="tpDetalle" role="dialog" aria-label="${abierto?'Premios recogidos':'Contenido del cofre'}">
-    <div class="tpContenido">${cosa('bahia_estrella',puntos,'puntos')}${cosa('icono_energia',premio.energia,'de energía')}${cosa('temporada_caja',1,'caja sorpresa')}</div>
+    <div class="tpContenido">${cosa('icono_estrella',puntos,'puntos')}${cosa('icono_energia',premio.energia,'de energía')}${cosa('temporada_caja',1,'caja sorpresa')}</div>
     ${abierto?'<button data-cerrarcofre>Listo</button>':listo?'<button data-abrircofre>Abrir cofre</button>':''}</section>`);
   animaP(v.querySelector('.tpDetalle'),[{scale:'.9',opacity:.25},{scale:'1.03',offset:.7},{scale:'1',opacity:1}],230);
 }
@@ -229,6 +229,7 @@ function dibujoTemporada(r) {
     return img+(num && num!=='+1' ? `<b>×${num.slice(1)}</b>` : '');
   }).join('')}</span>`;
 }
+const estrellaTemporada = () => `<span class="tpSello">${pic('icono_estrella','⭐')}</span>`;
 function abrirTemporada(conservar = false) {
   if (S.nivel < SEMANA_DESDE) return;
   const W = semanaActual(), hoy = diaSemana(), frio = navidadBahia(W);
@@ -245,26 +246,28 @@ function abrirTemporada(conservar = false) {
       <button class="tpVIP" data-tvip aria-label="Ver VIP del nivel ${k+1}">${dibujoTemporada(vip)}${pic('icono_candado','','tpCandado')}</button>
     </div>`;
   }).join('');
-  // Se reúnen los pendientes de días anteriores sin obligar a buscarlos en pestañas.
+  // Primero lo que se puede cobrar, luego la escalera de pedidos y los demás retos por cercanía.
   const misiones = SEMANA_RETOS.slice(0,hoy+1).flatMap((dia,d) => dia.map((_,k) => {
-    const hecho = retoHecho(W,d,k), listo = !hecho && retoCumplido(W,d,k);
-    return {d,k,hecho,listo, orden: listo?0:hecho?3:d===hoy?1:2};
-  }));
-  const retos = misiones.sort((a,b) => a.orden-b.orden).map(({d,k,hecho,listo}) => {
     const [tipo,meta,pts] = retoDe(W,d,k), valor = Math.min(meta,W.c[tipo]||0);
+    const hecho = retoHecho(W,d,k), listo = !hecho && valor >= meta;
+    const orden = hecho ? 4 : listo ? 0 : tipo==='servir' ? 1 : tipo==='dias' ? 3 : 2;
+    return {d,k,hecho,listo,tipo,meta,pts,valor,orden};
+  }));
+  misiones.sort((a,b) => a.orden-b.orden || (a.orden===1 ? a.meta-b.meta : b.valor/b.meta-a.valor/a.meta));
+  const retos = misiones.map(({d,k,hecho,listo,tipo,meta,pts,valor}) => {
     return `<button class="tpFicha${listo?' listo':''}" data-treto="${10*d+k}" ${!listo?'disabled':''}>
       ${pic(frio?'temporada_majo':'majo','Majo')}<span>${SEMANA_TXT[tipo](meta)}</span>
       <strong><i style="width:${valor/meta*100}%"></i><em>${valor}/${meta}</em></strong>
-      ${hecho ? pic('icono_tarea_lista','✓','tpListo') : listo ? '<b>Recoger</b>' : `<small>${pic('bahia_estrella','⭐')}${pts} ${pic('temporada_flor','🌺')}</small>`}
+      ${hecho ? pic('icono_tarea_lista','✓','tpListo') : listo ? '<b>Recoger</b>' : `<small><span class="tpPuntos">${estrellaTemporada()}<span class="tpValor">${pts}</span></span>${pic('temporada_flor','🌺')}</small>`}
     </button>`;
   }).join('');
   const old = $('panel').querySelector('.temporadaV'), y = old?.querySelector('.paseLista').scrollTop, x = old?.querySelector('.tpRetos').scrollLeft;
   const titulo = frio ? 'Navidad en la bahía' : 'Temporada del sol';
   const v = abrirLugar('pase','paseV temporadaV'+(frio?' invierno':''), null,
-    `<div class="paNoche" style="background-image:url('${archivoDe(frio?'temporada_navidad':'fest_taller')}')"></div>${cintaSellos(titulo)}
+    `<div class="paNoche" style="background-image:url('${archivoDe(frio?'temporada_navidad':'fest_taller')}')" aria-hidden="true"><span class="tpBrisa"></span>${frio?'<i class="tpLucero"></i><i class="tpLucero"></i><i class="tpLucero"></i>':''}</div>${cintaSellos(titulo)}
     <span class="paseReloj">${icono('cronometro')}<b id="tpReloj"></b></span>
     <div class="tpEtiquetas"><b>Gratis</b><button data-tvip aria-label="Vista previa del pase VIP">Pase VIP<small>Ver ventajas</small></button></div>
-    <div class="tpAvance">${pic('bahia_estrella','⭐')}<i style="width:${100*avance/fin}%"></i><b>${avance}/${fin}</b><span class="tpMarca" aria-label="Nivel ${kMeta+1}"><b>${kMeta+1}</b></span></div>
+    <div class="tpAvance">${estrellaTemporada()}<i style="width:${100*avance/fin}%"></i><b>${avance}/${fin}</b><span class="tpMarca" aria-label="Nivel ${kMeta+1}"><b>${kMeta+1}</b></span></div>
     <div class="paseLista">${filas}
     <button class="tpExtra" data-tvip><strong>Cofre extra VIP<small>Vista previa</small></strong>${pic('temporada_abierto','🎁')}${pic('icono_candado','','tpCandado')}</button></div>
     <div class="tpPie"><div class="tpTiempo">${periodo(1).fin<W.fin?'Nuevas misiones en':'Termina en'} <b id="tpDia"></b></div>
@@ -296,7 +299,7 @@ function tocarTemporada(e,v) {
     verCofreSemana(nuevo,W,true); celebraE(nuevo); chispas(-1,r);
     const iconos = nuevo.querySelectorAll('.tpContenido .pic');
     recursoVuela('energia',COFRE_TEMPORADA.premio.energia,iconos[1].getBoundingClientRect());
-    vuela(pic('bahia_estrella','⭐'),iconos[0].getBoundingClientRect(),nuevo.querySelector('.tpAvance').getBoundingClientRect(),{dur:520,arco:50,tam:34});
+    vuela(pic('icono_estrella','⭐'),iconos[0].getBoundingClientRect(),nuevo.querySelector('.tpAvance').getBoundingClientRect(),{dur:520,arco:50,tam:34});
     return;
   }
   let premio;
@@ -304,7 +307,7 @@ function tocarTemporada(e,v) {
     const clave = +b.dataset.treto, d = Math.floor(clave/10), k = clave%10;
     if (!tomarReto(W,d,k)) return;
     vuela(pic('temporada_flor','🌺'),r,v.querySelector('.tpFlores>.pic').getBoundingClientRect(),{dur:450,arco:32,tam:26});
-    vuela(pic('bahia_estrella','⭐'),r,v.querySelector('.tpAvance').getBoundingClientRect(),{dur:480,arco:50,tam:30});
+    vuela(pic('icono_estrella','⭐'),r,v.querySelector('.tpAvance').getBoundingClientRect(),{dur:480,arco:50,tam:30});
   } else if (b.hasAttribute('data-tpremio')) {
     const k = +b.dataset.tpremio;
     if (W.pts < RUTA_TEMPORADA[k].pts) return aviso('Te faltan '+(RUTA_TEMPORADA[k].pts-W.pts)+' puntos');
