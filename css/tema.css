@@ -3,6 +3,9 @@
    Un evento (TEMAS en config.js, js/tema.js) cambia los dibujos que trae en imagenes/temas/<evento>/ y los colores que pida;
    lo que no trae se queda como aquí. Guía completa: taller/linea_grafica/LINEA_GRAFICA.md */
 :root{
+  --ui-temporada_taller:url(../imagenes/temporada_taller.webp);
+  --ui-temporada_niveles:url(../imagenes/temporada_niveles.webp);
+  --ui-temporada_fichas:url(../imagenes/temporada_fichas.webp);
   /* Qué quiere decir cada color (un botón del mismo color hace siempre lo mismo):
      verde = la acción principal (Guardar, Comprar, Hacer) · oro = cobrar un premio · turquesa = ver, ir, abrir
      coral = cuidado o salir (Empezar de cero, avisos) · morado = lo especial que cuesta diamantes */

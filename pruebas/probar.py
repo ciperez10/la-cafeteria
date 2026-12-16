@@ -2802,8 +2802,8 @@ def p_retos(b, url):
     pg.screenshot(path=str(CAPTURAS / 'retos_semana.png'))
     pg.evaluate("() => { S.semana.pts = 600; S.energia = 0; abrirSemana(0); }"); pg.wait_for_timeout(200)
     pg.click('#panel [data-sp="0"]', force=True); pg.wait_for_timeout(300)
-    r = pg.evaluate("() => [S.energia, S.semana.cob]")
-    assert r == [pg.evaluate('SEMANA_PREMIOS[0].premio.energia'), [0]], r
+    r = pg.evaluate("() => [S.energia, S.semana.cob, S.regalos.at(-1)?.id]")
+    assert r == [0, [0], 'cofre_energia'], r
     # Concurso (v3.88): ranking de la semana por puntos (clientes, eventos y construcciones). Cada foto lleva su nivel en la estrella (v3.90). Quien no ha jugado esta semana va con 0; tu fila va con los de este aparato
     pg.evaluate(CERRAR)
     r = pg.evaluate("""() => { const sem = periodo(7).id; S.puntos = null; const cero = puntosSemana().t; rankingT = Date.now();
@@ -2838,9 +2838,9 @@ def p_retos(b, url):
           const izq = [...$('retosFila').children].filter(vis).map(x => x.id), der = $('temporadaBtn').getBoundingClientRect().left > innerWidth / 2;
           const ev = [...$('eventos').querySelectorAll('.tarjeta')].filter(vis).map(x => x.id);
           const unir = ['nivelBtn','estrellasBtn','turboBtn','libretaBtn'], cafe = ['paredesBtn','concursoBtn','ajustesBtn'];
-          if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), cafe.some(id=>vis($(id))), unir.every(id=>vis($(id))), ev];
+          if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), vis($('bonoMapa')) || cafe.some(id=>vis($(id))), unir.every(id=>vis($(id))), ev];
           const fila = ids => ids.every((id,i) => vis($(id)) && (!i || $(ids[i-1]).getBoundingClientRect().right <= $(id).getBoundingClientRect().left));
-          return ['cafe', izq, der && col(izq) && col(['temporadaBtn','tarjSemana']) && !vis($('ftrecarga')) && !$('ftmetas') && !$('ftbono'), ev,
+          return ['cafe', izq, der && col(izq) && vis($('bonoMapa')) && col(['bonoMapa','temporadaBtn','tarjSemana']) && !vis($('ftrecarga')) && !$('ftmetas') && !$('ftbono'), ev,
             fila(['tareasBtn','amigosBtn','albumBtn','construirBtn','batidorBtn']) && fila(cafe) && !unir.some(id=>vis($(id)))]; }""")
         if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','tarjMini']], r
         else: assert r == ['cafe', ['perroBtn','tarjMini'], True, ['tarjSemana','temporadaBtn'], True], r
@@ -3395,6 +3395,18 @@ def p_temporada(b, url):
         assert ev("""() => {const v=$('panel').querySelector('.temporadaV'), l=v.querySelector('.paseLista'), r=v.querySelector('.tpRetos');
           return v.querySelectorAll('.tpFila').length===50 && v.querySelectorAll('.tpFicha').length===5*(diaSemana()+1) &&
             l.scrollHeight>l.clientHeight && r.scrollWidth>r.clientWidth && $('tpDia').textContent && $('tpReloj').textContent}""")
+        # Las vistas previas de las dos columnas no gastan recursos ni entregan premios.
+        assert ev("""() => {
+          const v=document.querySelector('.temporadaV'), w=JSON.stringify(S.semana);
+          for(const b of v.querySelectorAll('.tpFila [data-tvip]')){
+            b.click();
+            if(!v.querySelector('.tpAviso,.tpConsulta')) return false;
+            v.querySelector('[data-cerrarvip]')?.click();
+          }
+          return w===JSON.stringify(S.semana) && RUTA_TEMPORADA.every(({premio,vip}) =>
+            [premio].concat(vip).every(p => textoPremio(p) && picsPremio(p).length===1));
+        }""")
+        azules=ev("S.regalos.filter(x=>x.id==='cofre_energia').length")
         antes=ev('[S.monedas,S.diamantes,S.energia]')
         pg.click('.tpEtiquetas [data-tvip]',timeout=3500)
         pg.click('[data-cerrarvip]', timeout=3500)
@@ -3405,8 +3417,9 @@ def p_temporada(b, url):
           cobrarReto(0,null); cobrarPremioSemana(0,null);
           S.formato=FORMATO_PARTIDA; S=leerPartida(JSON.stringify(S)); abrirTemporada(0);
           return [S.semana.pts, S.semana.hechos, S.semana.cob, S.monedas, S.energia,
-            $('panel').querySelector('[data-tpremio="0"]').disabled,$('panel').querySelector('[data-treto="0"]').disabled]; }""")
-        assert r == [600,[0],[0],antes[0],antes[2]+4,True,True], (r,pg.errores)
+            $('panel').querySelector('[data-tpremio="0"].cobrado .tpHecho')!==null,$('panel').querySelector('[data-treto="0"]').disabled]; }""")
+        assert r == [600,[0],[0],antes[0],antes[2],True,True], (r,pg.errores)
+        assert ev("S.regalos.filter(x=>x.id==='cofre_energia').length")==azules+1
         # Semana ya empezada. Cada misión da una flor, sin pérdida de sobrantes ni doble cobro.
         r=ev("""() => {
           const w=S.semana; delete w.cofres; w.pts=40;
@@ -3467,7 +3480,8 @@ def p_temporada(b, url):
           const w=semanaActual(); delete w.fin; w.pts=7500; w.cob=[0,1,2,3,4,5];
           const g=leerPartida(JSON.stringify({...S,formato:18}));
           return g.semana.pts===7500 && g.semana.cob.every((k,i) => k===HITOS_ANTERIORES[i]-1 &&
-            RUTA_TEMPORADA[k].pts<=SEMANA_PREMIOS[i].pts && RUTA_TEMPORADA[k].premio===SEMANA_PREMIOS[i].premio) &&
+            RUTA_TEMPORADA[k].pts<=SEMANA_PREMIOS[i].pts && RUTA_TEMPORADA[k].premio) &&
+            RUTA_TEMPORADA[0].premio.id==='cofre_energia' && RUTA_TEMPORADA[4].premio.energia===40 &&
             RUTA_TEMPORADA.every(({pts,premio,vip},k)=> (k===0||pts>RUTA_TEMPORADA[k-1].pts) &&
             picsPremio(premio).length===1 && [].concat(vip).every(x=>picsPremio(x).length===1 &&
               (!x.comida||CADENAS[x.comida.c].niveles[x.comida.l-1])));

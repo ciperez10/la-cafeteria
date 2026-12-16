@@ -68,7 +68,7 @@ const FEST = (() => {
     const p = periodo(PASE_DIAS), tiempo = tiempoCorto(p.fin - Date.now());
     const f = disponible('horno') && feria(), tema = traje(p);
     for (const k of Object.keys(accesos)) {
-      const b = $('ft' + k); if (!b || k === 'bono') continue;
+      const b = k === 'bono' ? $('bonoMapa') : $('ft' + k); if (!b) continue;
       b.hidden = !disponible(k); if (b.hidden) continue;
       if (b.dataset.traje !== tema) {
         b.dataset.traje = tema;
@@ -77,7 +77,7 @@ const FEST = (() => {
       const alerta = k === 'rio' && conPremio(f) || k === 'metas' && desafios(f).some((a,i) => porRecoger(f,a,i)) || k === 'recarga' && recargas(f).length > 0;
       b.classList.toggle('alerta', alerta);
       if (k === 'ruleta' || k === 'horno') b.dataset.cant = k === 'horno' ? f.guante : f.boleto;
-      poner(b.id + 'T', k === 'bono' ? 'Nv. ' + (S.nivel + 1) : tiempo);
+      if (k !== 'bono') poner(b.id + 'T', tiempo);
     }
     for (const [k,[id,tipo]] of Object.entries(fichas)) {
       const b = $(id);

@@ -91,13 +91,13 @@ function mostrarMuestraVIP(v, boton) {
   }
   const viaje = v.classList.contains('recargaV'), temporada = v.classList.contains('temporadaV');
   const fila = boton.closest('.pFila,.tpFila') || v.querySelector('.pFila:has(.listo),.tpFila:has(.listo)') ||
-    v.querySelector('.pFila.prox,.tpFila.sigue') || v.querySelector('.pFila:last-child,.tpFila:last-child');
+    v.querySelector('.pFila.prox,.tpFila.sigue') || v.querySelector('.pFila:last-child,.tpFila:last-of-type');
   const n = +fila.dataset.n, k = n-1;
   const base = viaje ? RAYOS_RUTA : temporada ? RUTA_TEMPORADA[k] : { premio: PASE[k], vip: PASE_VIP[k] };
   const rotulo = r => r.viaje ? (r.viaje===1 ? 'Rayo de viaje' : 'Rayos de viaje') :
     r.comida ? datos({t:'obj', ...r.comida}).nombre : r.id ? ESPECIALES[r.id].nombre :
-    r.carta ? 'Una carta' : r.energia ? 'Energía' : 'Diamantes';
-  const beneficio = Array.isArray(base.vip) ? base.vip.length+' artículos en un solo premio' : base.vip.comida ? 'Alimento dos niveles más alto' : base.vip.carta ? 'Carta de 3 estrellas o más' :
+    r.carta ? 'Una carta' : r.sobre ? (r.sobre===1 ? 'Sobre de cartas' : 'Sobres de cartas') : r.energia ? 'Energía' : 'Diamantes';
+  const beneficio = temporada ? 'Un premio adicional por nivel' : Array.isArray(base.vip) ? base.vip.length+' artículos en un solo premio' : base.vip.comida ? 'Alimento dos niveles más alto' : base.vip.carta ? 'Carta de 3 estrellas o más' :
     base.vip.id ? 'Un cofre con más usos' : base.vip.diamantes ? 'Cuatro veces más diamantes' :
     viaje ? 'El triple de rayos de viaje' : 'El triple de energía';
   const ficha = (r,t) => `<div><strong>${t}</strong>${Array.isArray(r) ? dibujoTemporada(r) : premiosRuta(r)}<span>${Array.isArray(r)?'Lote especial':rotulo(r)}</span></div>`;
@@ -203,10 +203,13 @@ function pintarTemporada() {
   poner('tpReloj', tiempo);
   poner('tpDia', tiempoCorto(Math.min(periodo(1).fin,W.fin)-Date.now()));
 }
+const fichaTemporada = (frio, copo=false) => frio ?
+  `<span class="pic tpCristal${copo?' tpCopo':''}" aria-hidden="true"></span>` :
+  pic(copo?'temporada_flor':'icono_estrella',copo?'🌺':'⭐');
 function barraFlores(W) {
   const n = floresSemana(W), meta = COFRE_TEMPORADA.flores, listos = cofresSemana(W);
-  return `<button class="tpFlores${listos?' llena':''}" data-cofresem aria-expanded="false" aria-label="Cofre de la bahía. ${n} flores. Ver premios">
-    ${pic('temporada_flor','🌺')}<span><i style="width:${Math.min(100,100*n/meta)}%"></i><b>${Math.min(n,meta)}/${meta}</b></span>
+  return `<button class="tpFlores${listos?' llena':''}" data-cofresem aria-expanded="false" aria-label="Cofre de la bahía. ${n} ${navidadBahia(W)?'copos':'flores'}. Ver premios">
+    ${fichaTemporada(navidadBahia(W),true)}<span><i style="width:${Math.min(100,100*n/meta)}%"></i><b>${Math.min(n,meta)}/${meta}</b></span>
     ${pic('temporada_cofre','🎁')}<em>${listos || 'i'}</em></button>`;
 }
 
@@ -214,10 +217,10 @@ function verCofreSemana(v,W,abierto=false) {
   const previo = v.querySelector('.tpDetalle'), boton = v.querySelector('[data-cofresem]');
   if (previo) { previo.remove(); boton.setAttribute('aria-expanded','false'); return; }
   const {puntos,premio} = COFRE_TEMPORADA, listo = cofresSemana(W)>0;
-  const cosa = (id,n,t) => `<div aria-label="${n} ${t}" role="img"><b>${n}×</b>${pic(id,'')}</div>`;
+  const cosa = (id,n,t) => `<div aria-label="${n} ${t}" role="img"><b>×${n}</b>${id?pic(id,''):fichaTemporada(navidadBahia(W))}</div>`;
   boton.setAttribute('aria-expanded','true');
   v.querySelector('.tpPie').insertAdjacentHTML('afterbegin',`<section class="tpDetalle" role="dialog" aria-label="${abierto?'Premios recogidos':'Contenido del cofre'}">
-    <div class="tpContenido">${cosa('icono_estrella',puntos,'puntos')}${cosa('icono_energia',premio.energia,'de energía')}${cosa('temporada_caja',1,'caja sorpresa')}</div>
+    <div class="tpContenido">${cosa('',puntos,'puntos')}${cosa('icono_energia',premio.energia,'de energía')}${cosa(premio.id,1,'caja sorpresa')}</div>
     ${abierto?'<button data-cerrarcofre>Listo</button>':listo?'<button data-abrircofre>Abrir cofre</button>':''}</section>`);
   animaP(v.querySelector('.tpDetalle'),[{scale:'.9',opacity:.25},{scale:'1.03',offset:.7},{scale:'1',opacity:1}],230);
 }
@@ -229,10 +232,10 @@ function dibujoTemporada(r) {
     return img+(num && num!=='+1' ? `<b>×${num.slice(1)}</b>` : '');
   }).join('')}</span>`;
 }
-const estrellaTemporada = () => `<span class="tpSello">${pic('icono_estrella','⭐')}</span>`;
-function abrirTemporada(conservar = false) {
+function abrirTemporada(conservar = false, puntosAntes) {
   if (S.nivel < SEMANA_DESDE) return;
   const W = semanaActual(), hoy = diaSemana(), frio = navidadBahia(W);
+  const sello = `<span class="tpSello">${fichaTemporada(frio)}</span>`;
   const prox = RUTA_TEMPORADA.findIndex(r => r.pts > W.pts);
   const kMeta = prox < 0 ? RUTA_TEMPORADA.length-1 : prox;
   const anterior = RUTA_TEMPORADA[kMeta-1]?.pts || 0, fin = RUTA_TEMPORADA[kMeta].pts - anterior;
@@ -240,10 +243,10 @@ function abrirTemporada(conservar = false) {
   const filas = RUTA_TEMPORADA.map(({pts,premio,vip},k) => {
     const hecho = W.cob.includes(k), listo = W.pts >= pts && !hecho;
     return `<div data-n="${k+1}" class="tpFila${prox===k?' sigue':''}${W.pts>=pts?' alcanza':''}">
-      <button class="tpGratis${listo?' listo':''}" data-tpremio="${k}" ${hecho?'disabled':''} aria-label="${hecho?'Recogido':listo?'Recoger':'Gratis'} · Nivel ${k+1} · ${textoPremio(premio)}">
-        ${dibujoTemporada(premio)}${hecho ? pic('icono_tarea_lista','✓','tpHecho') : listo ? '<strong>Recoger</strong>' : ''}</button>
+      <button class="tpGratis${listo?' listo':''}${hecho?' cobrado':''}" data-tpremio="${k}" aria-label="${hecho?'Recogido':listo?'Recoger':'Gratis'} · Nivel ${k+1} · ${textoPremio(premio)}">
+        ${dibujoTemporada(premio)}${hecho ? '<i class="tpHecho"></i>' : ''}</button>
       <span class="tpMarca"><b>${k+1}</b></span>
-      <button class="tpVIP" data-tvip aria-label="Ver VIP del nivel ${k+1}">${dibujoTemporada(vip)}${pic('icono_candado','','tpCandado')}</button>
+      <button class="tpVIP" data-tvip aria-label="Ver VIP del nivel ${k+1}"><i class="tpHalo"></i>${dibujoTemporada(vip)}${pic('icono_candado','','tpCandado')}</button>
     </div>`;
   }).join('');
   // Primero lo que se puede cobrar, luego la escalera de pedidos y los demás retos por cercanía.
@@ -258,16 +261,16 @@ function abrirTemporada(conservar = false) {
     return `<button class="tpFicha${listo?' listo':''}" data-treto="${10*d+k}" ${!listo?'disabled':''}>
       ${pic(frio?'temporada_majo':'majo','Majo')}<span>${SEMANA_TXT[tipo](meta)}</span>
       <strong><i style="width:${valor/meta*100}%"></i><em>${valor}/${meta}</em></strong>
-      ${hecho ? pic('icono_tarea_lista','✓','tpListo') : listo ? '<b>Recoger</b>' : `<small><span class="tpPuntos">${estrellaTemporada()}<span class="tpValor">${pts}</span></span>${pic('temporada_flor','🌺')}</small>`}
+      ${hecho ? pic('icono_tarea_lista','✓','tpListo') : `<small><span class="tpPuntos">${sello}<span class="tpValor">${pts}</span></span>${fichaTemporada(frio,true)}</small>`}
     </button>`;
   }).join('');
   const old = $('panel').querySelector('.temporadaV'), y = old?.querySelector('.paseLista').scrollTop, x = old?.querySelector('.tpRetos').scrollLeft;
   const titulo = frio ? 'Navidad en la bahía' : 'Temporada del sol';
   const v = abrirLugar('pase','paseV temporadaV'+(frio?' invierno':''), null,
-    `<div class="paNoche" style="background-image:url('${archivoDe(frio?'temporada_navidad':'fest_taller')}')" aria-hidden="true"><span class="tpBrisa"></span>${frio?'<i class="tpLucero"></i><i class="tpLucero"></i><i class="tpLucero"></i>':''}</div>${cintaSellos(titulo)}
+    `<div class="paNoche" style="background-image:url('${archivoDe(frio?'temporada_navidad':'fest_taller')}')" aria-hidden="true"><span class="tpBrisa"></span>${frio?'<i class="tpLucero"></i><i class="tpLucero"></i><i class="tpLucero"></i>':''}</div>${frio?'<div class="tpCorona">'+titulo+'</div>':cintaSellos(titulo)}
     <span class="paseReloj">${icono('cronometro')}<b id="tpReloj"></b></span>
-    <div class="tpEtiquetas"><b>Gratis</b><button data-tvip aria-label="Vista previa del pase VIP">Pase VIP<small>Ver ventajas</small></button></div>
-    <div class="tpAvance">${estrellaTemporada()}<i style="width:${100*avance/fin}%"></i><b>${avance}/${fin}</b><span class="tpMarca" aria-label="Nivel ${kMeta+1}"><b>${kMeta+1}</b></span></div>
+    <div class="tpEtiquetas"><b><span>Gratis</span></b><button data-tvip aria-label="Pase VIP. Desbloquear aún no disponible"><span>Pase VIP</span><small>Desbloquear</small></button></div>
+    <div class="tpAvance" role="status">${sello}<i style="width:${100*avance/fin}%"></i><b>${avance}/${fin}</b><span class="tpMarca" aria-label="Nivel ${kMeta+1}"><b>${kMeta+1}</b></span></div>
     <div class="paseLista">${filas}
     <button class="tpExtra" data-tvip><strong>Cofre extra VIP<small>Vista previa</small></strong>${pic('temporada_abierto','🎁')}${pic('icono_candado','','tpCandado')}</button></div>
     <div class="tpPie"><div class="tpTiempo">${periodo(1).fin<W.fin?'Nuevas misiones en':'Termina en'} <b id="tpDia"></b></div>
@@ -277,7 +280,31 @@ function abrirTemporada(conservar = false) {
   const l = v.querySelector('.paseLista'), meta = l.querySelector('.listo')?.parentElement || l.querySelector('.sigue') || l.lastElementChild;
   l.scrollTop = conservar ? y : meta.offsetTop + meta.offsetHeight - l.clientHeight + 10;
   if (conservar) v.querySelector('.tpRetos').scrollLeft = x;
+  if (puntosAntes < W.pts) {
+    const nuevas = [...l.querySelectorAll('.alcanza')].filter(f => RUTA_TEMPORADA[f.dataset.n-1].pts > puntosAntes);
+    nuevas.forEach((f,i) => {
+      f.style.setProperty('--demoraTramo', i * 460 + 'ms');
+      f.classList.add('tpNueva');
+    });
+    const ultima = nuevas.at(-1);
+    if (ultima) l.scrollTop = Math.max(ultima.offsetTop + ultima.offsetHeight - l.clientHeight + 6, Math.min(l.scrollTop, ultima.offsetTop));
+  }
   return v;
+}
+// Consultar un cofre o una caja no crea objetos ni decide el contenido de la caja.
+function detalleTemporada(v, premio, texto) {
+  const id = premio?.id, caja = ESPECIALES[id], t = caja?.suelta;
+  const opciones = t ? t.tabla.map(x => {
+    const o = {t:'esp',id:x.id};
+    return `<span title="${datos(o).nombre}">${picDe(o)}<strong>${x.p.toFixed(1).replace('.',',')}%</strong></span>`;
+  }).join('') : '';
+  const eleccion = id === 'caja_elige';
+  const cuerpo = t ? `<p>Objetos que contiene · ${t.usos}</p><b>Puede dar</b><div class="tpOpciones">${opciones}</div>` :
+    eleccion ? '<p>Elige uno de tres objetos al abrir la caja en Unir. Las opciones dependen de tus pedidos.</p>' : '';
+  v.insertAdjacentHTML('beforeend',`<div class="paMuestra tpConsulta"><section role="dialog" aria-label="Detalle del premio">
+    <div class="tpCorona">${caja?.nombre || 'Premio de temporada'}</div>
+    ${dibujoTemporada(premio)}${cuerpo}<p>${texto}</p><button data-cerrarvip>OK</button></section></div>`);
+  v.querySelector('[data-cerrarvip]').focus({preventScroll:true});
 }
 function tocarTemporada(e,v) {
   const b = e.target.closest('button');
@@ -289,31 +316,54 @@ function tocarTemporada(e,v) {
     if (!b?.hasAttribute('data-tvip')) return;
   }
   if (!b || b.disabled || b.classList.contains('cerrar')) return;
-  if (b.hasAttribute('data-tvip')) return mostrarMuestraVIP(v,b);
+  v.querySelector('.tpAviso')?.remove();
+  if (b.hasAttribute('data-tvip')) {
+    const n = +b.closest('.tpFila')?.dataset.n;
+    if (!n) return mostrarMuestraVIP(v,b);
+    const fila = RUTA_TEMPORADA[n-1], txt = (W.pts<fila.pts ? 'Alcanza el nivel '+n+'. ' : '')+'El pase VIP aún no está disponible.';
+    if (fila.vip.id) return detalleTemporada(v,fila.vip,txt);
+    const globo = document.createElement('div');
+    globo.className='tpAviso'; globo.textContent=txt; globo.setAttribute('role','status');
+    const l=v.querySelector('.paseLista');
+    globo.style.top=(l.offsetTop + b.parentElement.offsetTop - l.scrollTop + 5)+'px';
+    v.append(globo);
+    const quitar=()=>{globo.remove();l.removeEventListener('scroll',quitar);};
+    l.addEventListener('scroll',quitar);
+    setTimeout(quitar,3100);
+    return;
+  }
   const r = b.getBoundingClientRect();
+  const antes = W.pts;
   if (b.hasAttribute('data-cofresem')) { SON.toc(); return verCofreSemana(v,W); }
   if (b.hasAttribute('data-abrircofre')) {
     if (!b.isConnected || !tomarCofreSemana(W)) return;
     SON.nivel(); dibujar();
-    const nuevo = abrirTemporada(true);
+    const nuevo = abrirTemporada(true,antes);
     verCofreSemana(nuevo,W,true); celebraE(nuevo); chispas(-1,r);
     const iconos = nuevo.querySelectorAll('.tpContenido .pic');
     recursoVuela('energia',COFRE_TEMPORADA.premio.energia,iconos[1].getBoundingClientRect());
-    vuela(pic('icono_estrella','⭐'),iconos[0].getBoundingClientRect(),nuevo.querySelector('.tpAvance').getBoundingClientRect(),{dur:520,arco:50,tam:34});
+    vuela(fichaTemporada(navidadBahia(W)),iconos[0].getBoundingClientRect(),nuevo.querySelector('.tpAvance').getBoundingClientRect(),{dur:520,arco:50,tam:34});
     return;
   }
   let premio;
   if (b.hasAttribute('data-treto')) {
     const clave = +b.dataset.treto, d = Math.floor(clave/10), k = clave%10;
     if (!tomarReto(W,d,k)) return;
-    vuela(pic('temporada_flor','🌺'),r,v.querySelector('.tpFlores>.pic').getBoundingClientRect(),{dur:450,arco:32,tam:26});
-    vuela(pic('icono_estrella','⭐'),r,v.querySelector('.tpAvance').getBoundingClientRect(),{dur:480,arco:50,tam:30});
+    vuela(fichaTemporada(navidadBahia(W),true),r,v.querySelector('.tpFlores>.pic').getBoundingClientRect(),{dur:450,arco:32,tam:26});
+    vuela(fichaTemporada(navidadBahia(W)),r,v.querySelector('.tpAvance').getBoundingClientRect(),{dur:480,arco:50,tam:30});
   } else if (b.hasAttribute('data-tpremio')) {
     const k = +b.dataset.tpremio;
-    if (W.pts < RUTA_TEMPORADA[k].pts) return aviso('Te faltan '+(RUTA_TEMPORADA[k].pts-W.pts)+' puntos');
+    const fila = RUTA_TEMPORADA[k];
+    if (W.cob.includes(k)) return detalleTemporada(v,fila.premio,'Ya recogiste este premio.');
+    if (W.pts < fila.pts) return detalleTemporada(v,fila.premio,'Alcanza el nivel '+(k+1)+' para recogerlo.');
     if (!tomarPremioSemana(W,k)) return;
     premio = RUTA_TEMPORADA[k].premio;
   } else return;
-  guardar(); SON.monedas(); chispas(-1,r); dibujar(); abrirTemporada(true);
-  if (premio && premioVuela(premio,r)) avisoPremio('¡Premio de temporada!',premio,true);
+  guardar(); SON.monedas(); chispas(-1,r); dibujar();
+  if (!premio) return abrirTemporada(true,antes);
+  b.classList.remove('listo'); b.classList.add('cobrado');
+  b.setAttribute('aria-label',b.getAttribute('aria-label').replace('Recoger','Recogido'));
+  b.insertAdjacentHTML('beforeend','<i class="tpHecho"></i>');
+  animaP(b.lastElementChild,[{scale:'.3',opacity:0},{scale:'1.19'},{scale:'.94'},{scale:'1'}],380);
+  if (premioVuela(premio,r)) aviso(premio.sobre?'¡Sobre en el álbum!':'¡En tu caja de regalos!');
 }

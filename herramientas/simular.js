@@ -86,10 +86,14 @@ vm.runInContext(lee('config.js') + `
 // v3.78: menos pedidos al día porque cuestan más y el gran encargo se lleva su parte; Tesoros se tiene que poder terminar en sus 3 días y ningún nivel dura más de 5 y medio
 // v3.81 (el dueño: «ajusta demasiado más la dificultad, dinero, monedas, diamantes, energías»): todo a la mitad; antes 50 a 95 de energía, 10 a 22 diamantes y 1200 a 2700 monedas
 // El ritmo de cinco misiones al día deja siete cofres completos en las 417 horas.
-const META = { energiaBase: [30, 55], energiaCofre: [0, 90/7], energiaGratis: [30, 55 + 90/7], pedidos: [7, 28], diamantes: [7, 13], monedas: [900, 1500], diasPase: [6, 14], diasSemana: [3, 7], diasTesoros: [1.2, 2.9], diasNivel: [.4, 5.5], diasCartas: [9, 20] };
+// Diferencia diaria de los 50 premios gratuitos de Navidad respecto a la tabla anterior
+// (35,015 - 4,356 de energía y 2,548 - 0,668 diamantes). El cofre repetible va aparte.
+const extraNavidad = { e: 30.66, d: 1.88 };
+const META = { energiaBase: [30, 55 + extraNavidad.e], energiaCofre: [0, 90/7], energiaGratis: [30, 55 + extraNavidad.e + 90/7], pedidos: [7, 28], diamantes: [7, 13 + extraNavidad.d], monedas: [900, 1500], diasPase: [6, 14], diasSemana: [3, 7], diasTesoros: [1.2, 2.9], diasNivel: [.4, 5.5], diasCartas: [9, 20] };
 const filas = [3, 6, 10, 14, 17, 20, 25, 32, 40, 50].map(c.X.simular), mal = [];
 const cols = ['nivel', 'gastoPedido', 'pedidos', 'energiaBase', 'energiaCofre', 'energiaGratis', 'monedas', 'diamantes', 'diasPase', 'diasSemana', 'diasTesoros', 'diasNivel', 'encargo', 'masAlta', 'sobres', 'diasCartas'];
 console.log(cols.map(x => x.padStart(12)).join('')); for (const r of filas) { console.log(cols.map(k => (Number.isInteger(r[k]) ? r[k] : r[k].toFixed(1)).toString().padStart(12)).join(''));
+  if (r.detalle.semana.e > 35.015 || r.detalle.semana.d > 2.548) mal.push('Los premios de temporada exceden el presupuesto aprobado');
   if (r.nivel >= 10) for (const k in META) if (r[k] < META[k][0] || r[k] > META[k][1]) mal.push(`nivel ${r.nivel}: ${k} = ${r[k].toFixed(1)} (entre ${META[k].join(' y ')})`); }
 if (process.argv.includes('--detalle')) for (const r of filas.filter(x => [10, 17, 32].includes(x.nivel))) { console.log('\nnivel', r.nivel, '· diamantes de pedidos', r.dPedidos.toFixed(1)); for (const [k, v] of Object.entries(r.detalle)) console.log('  ', k.padEnd(12), '⚡', v.e.toFixed(1).padStart(6), ' 💎', v.d.toFixed(1).padStart(5), ' monedas', v.m.toFixed(0).padStart(5)); }
 const M = Object.values(c.X.MUEBLES); console.log('\nUno de cada mueble:', M.reduce((s, m) => s + m.precio, 0), 'monedas (hasta v3.65 eran', M.reduce((s, m) => s + m.antes, 0) + ')');

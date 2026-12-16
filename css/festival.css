@@ -19,6 +19,9 @@
 #app.cafe #paqueteBtnR{right:-6px;top:-4px;rotate:6deg;box-shadow:0 2px 0 #98252a}
 #app.cafe #eventos :is(#temporadaBtn,#tarjSemana){width:calc(var(--h)*.98)}
 #app.cafe #eventos #temporadaBtn{order:-4}
+#app.cafe #eventos #bonoMapa{order:-5;width:var(--h);height:var(--h)}
+#app.cafe #eventos #bonoMapa small{font-size:clamp(9px,1.35vh,11px);white-space:nowrap;bottom:-4px;padding:2px 3px}
+#app.cafe #eventos #bonoMapa .ico{bottom:9%}
 #app:not(.cafe) #temporadaBtn{display:none}
 #app.cafe #eventos #tarjPase{order:-3}
 #app.cafe #eventos #ftrecarga{order:-2;width:calc(var(--h)*.98);height:var(--h);margin:0}
