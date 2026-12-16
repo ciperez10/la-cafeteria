@@ -105,8 +105,8 @@
 /* Quién es esa persona en la historia (HISTORIA.quienes): siempre ocupa lo mismo, así nada salta al cambiar de cara */
 #cuento .crQuien{margin:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:15.5px;line-height:var(--renL);text-align:center;white-space:nowrap;color:#fff3d6;text-shadow:0 1px 4px #000a}
 #cuento .crQuien b{font-size:18px;color:#ffd76a}
-#cuento .crFila{--g:min(1.8cqw,10px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g);width:min(100%,396px + 5*var(--g))}
-#cuento .crFila button{position:relative;flex:0 0 min(66px,(100% - 5*var(--g))/6);min-width:0;aspect-ratio:1;padding:0;border:3px solid #ffffffb0;border-radius:50%;background:radial-gradient(#fff,#cfeffb);overflow:hidden;cursor:pointer;transition:scale .2s,border-color .2s}
+#cuento .crFila{--g:min(1.25cqw,8px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g);width:min(100%,462px + 6*var(--g))}
+#cuento .crFila button{position:relative;flex:0 0 min(66px,(100% - 6*var(--g))/7);min-width:0;aspect-ratio:1;padding:0;border:3px solid #ffffffb0;border-radius:50%;background:radial-gradient(#fff,#cfeffb);overflow:hidden;cursor:pointer;transition:scale .2s,border-color .2s}
 #cuento .crFila button.on{border-color:#ffc93c;scale:1.14;box-shadow:0 0 0 3px #ffc93c66}
 #cuento .crFila .pic{position:absolute;inset:0;font-size:30px}
 #cuento .crFila .pic img{inset:auto;left:50%;top:-2px;width:auto;height:116%;max-width:none;transform:translateX(-50%)}

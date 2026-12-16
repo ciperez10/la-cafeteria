@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.18 · 15 dic 2026';
+const VERSION = '4.19 · 16 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -768,7 +768,8 @@ const MOTIVO_ENCARGO = {
   mary: 'Voy a dar una sorpresa en la merienda familiar.', mayer: 'Hoy reuní al club de lectura en el jardín.',
   odilio: 'Se nos hizo tarde en el ensayo. ¡Qué hambre!', heriberto: 'De camino a casa quiero llevar algo para compartir.',
   laura: 'Vamos de paseo a la playa. Me toca llevar la merienda.', fiorella: 'Quiero retratar tu plato estrella con la luz del atardecer.',
-  yaneth: 'Tengo invitados en casa y me falta el toque final.', gabriella: 'Nos reunimos en el muelle para ver la puesta de sol.', sasha: '¡Hoy celebramos un cumpleaños en la bahía!'
+  yaneth: 'Tengo invitados en casa y me falta el toque final.', gabriella: 'Nos reunimos en el muelle para ver la puesta de sol.', sasha: '¡Hoy celebramos un cumpleaños en la bahía!',
+  cano: 'Hoy toca dominó. Yo llevo la merienda.', erito: 'Prometí llevar algo para el partido.', jose: 'Vamos a ver el atardecer en el muelle. ¿Me preparas algo para compartir?'
 };
 const VISITAS_CARTAS = {
   mayer: { nombre: 'Merienda especial', charla: ['Aparté la mesita junto a las flores para nuestra merienda.', '¿Te hago el capuchino que te gusta?', '¡Sí! ¿Me dibujas una flor en la espuma?', 'Una flor para ti. Guárdame la silla de al lado.'], reto: 'Alta', cartas: 1, min: 2, items: [{ c: 'cafe', l: 8 }] },
@@ -1068,11 +1069,14 @@ const CLIENTES = [
   { id: 'odilio',    nombre: 'Odilio',        emo: '👨🏽‍🦱' },
   // Heriberto (v3.64): el papá de Christian, con sus 3 dibujos y su video
   { id: 'heriberto', nombre: 'Heriberto',     emo: '👨🏽‍🦳' },
+  { id: 'cano',      nombre: 'Cano',          emo: '👴🏽', rincon: 'mary' },
+  { id: 'erito',     nombre: 'Erito',         emo: '🧔🏽', rincon: 'christian' },
+  { id: 'jose',      nombre: 'José',          emo: '👨🏽‍🦱', rincon: 'majo' },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
 // Quiénes están en el juego (v3.18; desde v3.63, los únicos): los que tienen todo (foto, foto con vida, de pie, sentados de frente y de
 // espaldas). Se eligen en el perfil en este orden; el elegido atiende y los demás llegan como clientes. Para sumar uno, agrega su id aquí
-const ELENCO = ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha'];
+const ELENCO = ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose'];
 // Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).
 // TABLETA se decide por el aparato (no por la ventana): así al girar el iPad nada se reacomoda
 const TABLETA = Math.min(screen.width, screen.height) >= 700;
@@ -1212,13 +1216,14 @@ const CAFE = { largo: 12, largoAnterior: 22, ideas: ['Dulce Marea', 'Sol y Café
 const HISTORIA = {
   activa: !window.SIN_HISTORIA,   // las pruebas la apagan
   version: 2,
-  colores: { jugadora: '#e0559a', christian: '#2f8fd6', mary: '#8a5bd0', mayer: '#e07a2f', odilio: '#3a9d5d', heriberto: '#b5563a', laura: '#16a39a', fiorella: '#5b6ee0', yaneth: '#c9285f', gabriella: '#b8860b', sasha: '#9b3f86' },
+  colores: { jugadora: '#e0559a', christian: '#2f8fd6', mary: '#8a5bd0', mayer: '#e07a2f', odilio: '#3a9d5d', heriberto: '#b5563a', laura: '#16a39a', fiorella: '#5b6ee0', yaneth: '#c9285f', gabriella: '#b8860b', sasha: '#9b3f86', cano: '#425795', erito: '#167887', jose: '#b15b33' },
   quienes: {
     jugadora: 'Llega con una maleta y una llave.', christian: 'Pinta la casita todos los años.',
     mary: 'Mamá de Christian. Se entera de todo.', heriberto: 'Papá de Christian. Guarda un secreto.',
     mayer: 'Mamá de Majo. Todo lo cronometra.', odilio: 'Papá de Majo. Vino por dos días.',
     laura: 'Amiga de Majo. Siempre con la cámara.', fiorella: 'Amiga de Majo. Todo lo publica.',
     sasha: 'Amiga de Majo. Pregunta de más.', gabriella: 'Amiga de Majo. Se fija en todo.', yaneth: 'Reparte las cartas. Casi no las lee.',
+    cano: 'Papá de Mary y abuelo de Christian.', erito: 'Primo de Christian.', jose: 'Hermano de Majo. Tiene 21 años.',
   },
   // Escenas que todavía no tienen dibujo: mientras tanto ese renglón se lee como los de «*». Al llegar uno, quítalo de aquí (pedido: taller/pedidos/historia_escenas)
   porLlegar: [],

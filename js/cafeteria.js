@@ -20,19 +20,20 @@ const OBRA = (() => {
   // Sentados: sus dibujos NO traen silla; se sientan en la silla del juego, de frente (giros 0 y 1) o de espaldas (2 y 3).
   // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad).
   // Todos salen de la misma plantilla, por eso llevan las mismas medidas
+  const familia = [{ id: 'cano' }, { id: 'erito' }, { id: 'jose' }];
   const SENTADOS = [
     { id: 'christian' }, { id: 'majo' }, { id: 'mary' }, { id: 'heriberto' }, { id: 'odilio' }, { id: 'mayer' }, { id: 'fiorella' }, { id: 'laura' },   // desde v3.98: en 3D, con sus propias hojas (js/gente3d.js)
     // Yaneth (v3.73): la dibujaron un 5 % más cerca que la plantilla
     { id: 'yaneth', frente: { id: 'yaneth_sentada', pxm: 428, x: 274, y: 662 }, espalda: { id: 'yaneth_espalda', pxm: 472, x: 190, y: 716 } },
     // Gabriella y Sasha (v3.73): a la misma distancia; Gabriella es más ancha y se apoya un poquito más afuera
     { id: 'gabriella', frente: { id: 'gabriella_sentada', pxm: 428, x: 280, y: 668 }, espalda: { id: 'gabriella_espalda', pxm: 472, x: 180, y: 712 } },
-    { id: 'sasha', frente: { id: 'sasha_sentada', pxm: 428, x: 276, y: 660 }, espalda: { id: 'sasha_espalda', pxm: 472, x: 192, y: 722 } }];
+    { id: 'sasha', frente: { id: 'sasha_sentada', pxm: 428, x: 276, y: 660 }, espalda: { id: 'sasha_espalda', pxm: 472, x: 192, y: 722 } }, ...familia];
   // De pie (v2.79): los clientes de la fila de unir que no encuentran silla esperan de pie frente al mostrador (ojos medidos en cada dibujo)
   const DE_PIE = [
     { id: 'christian' }, { id: 'majo' }, { id: 'mary' }, { id: 'heriberto' }, { id: 'odilio' }, { id: 'mayer' }, { id: 'fiorella' }, { id: 'laura' },   // en 3D (js/gente3d.js)
     { id: 'yaneth', ojos: .1625 },   // Yaneth (v3.73)
     { id: 'gabriella', ojos: .1616 },   // Gabriella (v3.73)
-    { id: 'sasha', ojos: .1453 }];   // Sasha (v3.73)
+    { id: 'sasha', ojos: .1453 }, ...familia];   // Sasha (v3.73)
   const MAJO = { id: 'jugadora' }, OJOS = 1.44;
   // Quién atiende detrás del mostrador (v3.01): la persona de la foto del perfil
   const atiende = () => { const id = encargado(); return id === 'jugadora' ? MAJO : DE_PIE.find(x => x.id === id); };

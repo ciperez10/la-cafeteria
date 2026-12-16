@@ -41,8 +41,9 @@ function abrirPerfil() {
   const b = borrador = borrador || { ...S.perfil, tab: 'avatar', globo: false };
   const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m));
   const premios = [pic('icono_energia', '⚡'), pic('icono_diamante', '💎'), ...regalosDeNivel(S.nivel + 1).map(picDe)].join('');
+  const elegido = personaDe(b.avatar);
   const opciones = b.tab === 'avatar'
-    ? ordenFotos().map(k => `<button class="${personaDe(b.avatar) === AVATARES[k] ? 'on' : ''}" data-av="${k}">${fotoDe(k)}${pz('casa_6')}</button>`).join('')
+    ? ordenFotos().map(k => `<button class="${elegido === AVATARES[k] ? 'on' : ''}" data-av="${k}" title="${AVATARES[k].nombre}">${fotoDe(k)}${pz('casa_6')}</button>`).join('')
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
   abrirLugar('perfil', 'perfilV', null, `<div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco, true)}</div>
       <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">${icono('lapiz')}</button></label>
@@ -52,7 +53,7 @@ function abrirPerfil() {
       <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}<i class="info">!</i></button>
       ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}</div>` : ''}</div>
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
-    <div class="avs${b.tab === 'avatar' ? '' : ' marcos'}">${opciones}</div>
+    <div class="avs${b.tab === 'avatar' ? '' : ' marcos'}">${opciones}${b.tab === 'avatar' ? `<div class="quienP"><b>${elegido.nombre}</b>${HISTORIA.quienes[elegido.id]}</div>` : ''}</div>
     <button class="guardar" data-p="guardar">Guardar</button>
     <div class="pieP">Versión ${VERSION}</div>`);
 }

@@ -15,7 +15,7 @@ let fichaDe = null;   // la fila del concurso que se tocó
 const cafeDe = f => String(f.cafe || '').slice(0, CAFE.largoAnterior) || ideaCafe(String(f.nom).split(' ')[0]);
 function fichaJug(f) {
   if (!f) return; fichaDe = f;
-  const jug = f.yo ? jugadoYa() : f.jug, lugar = tablaConcurso().filas.findIndex(x => x.id === f.id) + 1, r = personaDe(f.foto).id, rincon = r === 'jugadora' ? 'majo' : r;
+  const jug = f.yo ? jugadoYa() : f.jug, lugar = tablaConcurso().filas.findIndex(x => x.id === f.id) + 1, persona = personaDe(f.foto), r = persona.id, rincon = r === 'jugadora' ? 'majo' : persona.rincon || r;
   $('panel').innerHTML = `<div class="caja grandeV vjFicha"><button class="cerrar" title="Cerrar">✕</button><h2>${sinHtml(String(f.nom))}</h2>
     <div class="vjEsc">${pic('rincon_' + rincon, '')}${picViva(r, '🙂')}${nivelFoto(f)}<button class="amVolver" data-vj="atras" title="Al concurso">‹</button></div>
     ${letreroCafe(f.yo ? nombreCafe() : cafeDe(f), f.yo ? 'Tu cafetería' : 'Su cafetería')}

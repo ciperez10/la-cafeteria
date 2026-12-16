@@ -676,7 +676,7 @@ def p_encargado(b, url):
     pg.evaluate("q => { S.pedidos[0].q = q; dibujar(); }", mary)
     pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(200)
     orden = pg.evaluate("[...document.querySelectorAll('#panel .avs button')].map(b => AVATARES[+b.dataset.av].id)")
-    assert orden == ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha'], orden
+    assert orden == ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose'], orden
     # Mary está en la fila y se elige su foto: atiende ella, su pedido se lo queda otro y ya no llega
     pg.click(f'#panel [data-av="{av_mary}"]'); pg.click('#panel [data-p=guardar]'); pg.wait_for_timeout(300)
     r = pg.evaluate("q => ({ av: S.perfil.avatar, enFila: S.pedidos.some(p => p && p.q === q), atiende: OBRA.prueba.atiende() })", mary)
@@ -703,7 +703,7 @@ def p_encargado(b, url):
         r.dibujos = DIBUJOS.christian && en3D('christian'); return r; }""")
     assert r == {'silla': True, 'pie': True, 'atiende': 'christian', 'dibujos': True}, r
     # v3.18: Mary igual que Christian (sus 4 dibujos, sin silla); v3.60: y Mayer, que además puede atender; v3.64: y Odilio y Heriberto; v3.67: y Laura; v3.73: y Fiorella, Yaneth, Gabriella y Sasha
-    for quien in ('mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha'):
+    for quien in ('mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose'):
       r = pg.evaluate("""quien => { const q = CLIENTES.findIndex(c => c.id === quien), r = {};
         S.perfil.avatar = 0; S.pedidos[0].q = q;
         const E = JSON.parse(JSON.stringify(S.obra)); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 },
@@ -753,7 +753,7 @@ def p_elenco(b, url):
     c, pg = abrir(b, url, TELEFONO)
     a_unir(pg, 20)
     r = pg.evaluate("""() => {
-        const elenco = new Set(['majo', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha']), id = q => CLIENTES[q].id, r = {};
+        const elenco = new Set(['majo', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose']), id = q => CLIENTES[q].id, r = {};
         r.todos = ELENCO.every(x => DIBUJOS[x] && fotoViva(x)) && TAREAS.every(t => elenco.has(t.quien));
         // una partida de antes: 5 pedidos de gente que ya no está
         S.pedidos = [0, 1, 2, 5, 12].map(q => ({ items: [{ c: 'cafe', l: 14 }], monedas: 77, xp: 1, q })); llenarPedidos(); dibujar();
@@ -762,7 +762,7 @@ def p_elenco(b, url):
         const fila = () => [...document.querySelectorAll('#clientes .cliente')].sort((a, b) => a.style.order - b.style.order).map(e => e.querySelector('.cara').title);
         r.juntos = 0; for (let n = 0; n < 300; n++) { const k = azar(0, 4); S.pedidos[k] = null; S.pedidos[k] = nuevoPedido(); if (n % 3) S.b[20 + n % 9] = { t: 'obj', ...S.pedidos[azar(0, 4)].items[0] };
           dibujar(); const f = fila(); if (f.some((x, i) => i && x === f[i - 1])) r.juntos++; }
-        r.vivas = [...document.querySelectorAll('#clientes .cara img')].every(i => /(christian|mary|mayer|odilio|heriberto|laura|fiorella|yaneth|gabriella|sasha)_anim/.test(i.src)) && /majo_anim/.test($('avatar').querySelector('img').src);
+        r.vivas = [...document.querySelectorAll('#clientes .cara img')].every(i => /(christian|mary|mayer|odilio|heriberto|laura|fiorella|yaneth|gabriella|sasha|cano|erito|jose)_anim/.test(i.src)) && /majo_anim/.test($('avatar').querySelector('img').src);
         return r; }""")
     assert r == {'todos': True, 'antes': True, 'distintos': 5, 'juntos': 0, 'vivas': True}, r
     # v3.65 (el dueño: «si ya hay más personajes, se repitieron los clientes»): una fila guardada con repetidos se arregla al abrir sin perder
@@ -781,7 +781,7 @@ def p_elenco(b, url):
     # Con movimiento reducido van las fotos quietas
     c, pg = abrir(b, url, {**TELEFONO, 'reduced_motion': 'reduce'})
     a_unir(pg)
-    assert pg.evaluate("() => [...document.querySelectorAll('#clientes .cara img, #avatar img')].every(i => !i.src.includes('_anim'))"), 'con movimiento reducido se ve la foto viva'
+    assert pg.evaluate("() => ELENCO.every(id => !fotoViva(id)) && [...document.querySelectorAll('#clientes .cara img, #avatar img')].every(i => !i.src.includes('_anim'))"), 'con movimiento reducido se ve la foto viva'
     assert not pg.errores, pg.errores
     c.close()
 
@@ -2831,11 +2831,16 @@ def p_retos(b, url):
           const unir = ['nivelBtn','estrellasBtn','turboBtn','libretaBtn'], cafe = ['paredesBtn','concursoBtn','ajustesBtn'];
           if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), cafe.some(id=>vis($(id))), unir.every(id=>vis($(id))), ev];
           const fila = ids => ids.every((id,i) => vis($(id)) && (!i || $(ids[i-1]).getBoundingClientRect().right <= $(id).getBoundingClientRect().left));
-          return ['cafe', izq, der && col(izq) && col(['ftbono','tarjPase','ftmetas','paqueteBtn']), ev,
+          return ['cafe', izq, der && col(izq) && col(['ftbono','tarjPase','ftrecarga','paqueteBtn']) && !vis($('ftmetas')), ev,
             fila(['tareasBtn','amigosBtn','albumBtn','construirBtn','batidorBtn']) && fila(cafe) && !unir.some(id=>vis($(id)))]; }""")
         if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','uRio','uHorno','uIsla','tarjMini','tarjPase']], r
         else: assert r == ['cafe', ['perroBtn','ftruleta','fthorno','ftrio','ftisla'], True, ['tarjPase','paqueteBtn'], True], r
         if r[0] == 'cafe':
+            assert pg.evaluate("""() => [['tarjPase','sellos'],['ftrecarga','recarga']].every(([id, arte]) =>
+              $(id).querySelector('img').src.endsWith('icono_bahia_' + arte + '.webp') && $(id + 'T').textContent && $(id + 'T').textContent === $('ftislaT').textContent)""")
+            pg.locator('#ftrecarga').click()
+            pg.wait_for_selector('#panel.ver .recargaV', timeout=3000)
+            pg.evaluate(CERRAR)
             pg.locator('#amigosBtn').click()
             pg.wait_for_selector('#panel.ver .amTarj', timeout=3000)
             pg.evaluate(CERRAR)
@@ -2931,7 +2936,7 @@ def p_festival(b, url):
     ev = pg.evaluate
     pg.set_default_timeout(5000)
     a_unir(pg, 5)
-    assert ev("() => !$('clientes').querySelector('.ftBotin') && $('ftisla').hidden && $('fthorno').hidden")
+    assert ev("() => !$('clientes').querySelector('.ftBotin') && $('ftisla').hidden && $('ftrecarga').hidden && $('fthorno').hidden")
     assert ev("""() => { S.nivel=6; dibujar(); const a=[$('fthorno').hidden,$('ftrio').hidden];
       S.nivel=7; dibujar(); return a.concat([$('ftrio').hidden,$('ftisla').hidden]); }""") == [False,True,False,True]
     r = ev("""() => {
@@ -3584,7 +3589,7 @@ def p_majo(b, url):
     # Cada hoja mide lo que dicen sus medidas y cada movimiento cabe en ella
     r = pg.evaluate("""async () => { const mal = [], medida = {}; for (const [q, hojas] of Object.entries(HOJAS3D)) for (const [n, H] of Object.entries(hojas)) { const i = new Image(); i.src = archivoDe(H.f); await i.decode(); const total = Math.max(...Object.values(H.de).map(([a, q]) => a + q));
         if (i.naturalWidth !== H.w * H.c || i.naturalHeight !== H.h * Math.ceil(total / H.c) || Math.max(i.naturalWidth, i.naturalHeight) > 4096) mal.push([q, n, i.naturalWidth, i.naturalHeight]); medida[n] = [...(medida[n] || []), Object.keys(H.de).join()]; }
-      return [mal, Object.entries(medida).filter(([, l]) => l.length !== 8 || new Set(l).size > 1), Object.keys(DIBUJOS).filter(d => /^majo_(risa|duda|sorpresa|guino)|^cuerpo_jugadora/.test(d) || en3D((/^(?:cuerpo|camina)_([a-z]+)/.exec(d) || [])[1]))]; }"""); assert r == [[], [], []], r   # v3.97: el 3D es solo para la cafetería; sus fotos y sus ventanas son dibujos
+      return [mal, Object.entries(medida).filter(([, l]) => l.length !== 11 || new Set(l).size > 1), Object.keys(DIBUJOS).filter(d => /^majo_(risa|duda|sorpresa|guino)|^cuerpo_jugadora/.test(d) || en3D((/^(?:cuerpo|camina)_([a-z]+)/.exec(d) || [])[1]))]; }"""); assert r == [[], [], []], r   # v3.97: el 3D es solo para la cafetería; sus fotos y sus ventanas son dibujos
     # v4.00: el nombre de cada hoja lleva la marca de lo que trae. Si cambia con el mismo nombre, el teléfono usa la vieja que tiene guardada con las medidas nuevas (Majo salía partida)
     import hashlib
     for f in pg.evaluate("Object.values(HOJAS3D).flatMap(H => Object.values(H).map(h => h.f))"): m = hashlib.sha1((CARPETA / 'imagenes' / f'{f}.webp').read_bytes()).hexdigest()[:6]; assert f.endswith('_' + m), f'{f}: cambió su dibujo y no su nombre (armar.py se lo pone): {m}'

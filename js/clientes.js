@@ -6,7 +6,7 @@ const clientesEnFila = (nv = S.nivel) => FILA_POR_NIVEL.filter(x => nv >= x.desd
 const saliendo = {}, saleExtra = {};
 // v3.29 (Majo: «feos esos carteles de más 25»): al irse, el servido lo dice en su globito, como al llegar (antes salía el aviso
 // «¡Gracias! +25»; las monedas, la experiencia y lo demás ya vuelan a su contador)
-const despedidas = { majo: '¡Me encanta!', christian: '¡Qué bien!', odilio: '¡Una maravilla!', heriberto: 'Muy bueno.', mary: '¡Exquisito!', mayer: 'Qué delicia', fiorella: '¡De foto!', laura: '¡Mil gracias!' };
+const despedidas = { majo: '¡Me encanta!', christian: '¡Qué bien!', odilio: '¡Una maravilla!', heriberto: 'Muy bueno.', mary: '¡Exquisito!', mayer: 'Qué delicia', fiorella: '¡De foto!', laura: '¡Mil gracias!', cano: '¡Qué sabroso!', erito: '¡Tremendo!', jose: '¡Te pasaste!' };
 const agradece = {}, GRACIAS = ['¡Gracias!', '¡Qué rico!', '¡Delicioso!', '¡Riquísimo!', '¡Volveré!'];
 // Quién llega: uno del elenco que no atienda (clientesPosibles) y que no esté ya en la fila; si se puede, tampoco el que se está yendo (v3.65:
 // contaba igual que los que esperan y con 5 puestos casi siempre llegaba un repetido). Con más puestos que personas vuelve quien menos veces esté
@@ -79,7 +79,7 @@ function invitaEnMapa(id) {
   if (!p) return false;
   abrirInvitacion(p); return true;
 }
-const escenaPedido = p => p.visita ? 'postal_' + p.visita : 'rincon_' + CLIENTES[p.q].id;
+const escenaPedido = p => p.visita ? 'postal_' + p.visita : 'rincon_' + (CLIENTES[p.q].rincon || CLIENTES[p.q].id);
 function abrirInvitacion(p) {
   const cl = CLIENTES[p.q], v = VISITAS_CARTAS[p.visita], otro = S.invitaciones.find(x => x !== p);
   const titulo = v ? v.nombre : 'Gran encargo', foto = escenaPedido(p);
@@ -134,7 +134,8 @@ const cierreEncargo = {
   mary:'Cuando destapé la bandeja, todos aplaudieron.', mayer:'El club se quedó a leer un capítulo más.',
   odilio:'¡Ya podemos ensayar el último coro!', heriberto:'Me guardaron un sitio en la mesa para compartirlo.',
   laura:'En la playa no quedó ni una miguita.', fiorella:'La foto quedó preciosa con esa luz.',
-  yaneth:'Mis invitados me pidieron tu dirección.', gabriella:'¡Llegamos justo a la puesta de sol!', sasha:'¡Fue la sorpresa del cumpleaños!'
+  yaneth:'Mis invitados me pidieron tu dirección.', gabriella:'¡Llegamos justo a la puesta de sol!', sasha:'¡Fue la sorpresa del cumpleaños!',
+  cano:'¡Hasta soltaron las fichas para probarlo!', erito:'Nos lo comimos todo antes del descanso.', jose:'¡La comida se acabó antes de que se pusiera el sol!'
 };
 function mostrarFinalPedido() {
   if (!finalesPedido.length || arr || cambiando || document.hidden || !nadaAbierto()) return;
@@ -366,7 +367,7 @@ function destinoTarjeta(b) {
 }
 function situarJuegos() {
   const mini = $('tarjMini'), ev = $('tarjEvento'), fila = $('eventos'), izq = $('retosFila');
-  const juego = enCafe() && ev.classList.contains('juegoPropio');
+  const juego = enCafe() && (ev.classList.contains('juegoPropio') || (!$('ftrecarga').hidden && !$('paqueteBtn').hidden));
   if (ev.parentNode !== (juego ? izq : fila)) (juego ? izq : fila).insertBefore(ev, juego ? null : $('tarjPase'));
   if (mini.parentNode !== (enCafe() ? izq : fila)) {
     if (enCafe()) izq.insertBefore(mini, $('ftrio'));

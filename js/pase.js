@@ -11,7 +11,7 @@ function paseActual() {
 const escalonPase = () => Math.min(PASE.length, Math.floor(paseActual().pts / costoPase()));
 const porCobrarPase = () => { const P = paseActual(), e = escalonPase(); return Array.from({ length: e }, (_, k) => k + 1).filter(k => !P.cob.includes(k)); };
 const marcaSellos = () => escalonPase() === PASE.length ? '✓' : paseActual().pts % costoPase() + '/' + costoPase();
-const accesoSellos = () => `<button class="paAcceso" data-sellos title="Sellos de la bahía">${pic('icono_bahia_pase'+FEST.traje(),'🎟️')}<b>${marcaSellos()}</b></button>`;
+const accesoSellos = () => `<button class="paAcceso" data-sellos title="Sellos de la bahía">${pic('icono_bahia_sellos','🎟️')}<b>${marcaSellos()}</b></button>`;
 function sumarSellos(n) {
   if (S.nivel < MINI_DESDE || escalonPase() === PASE.length) return;
   const antes = escalonPase(), P = paseActual();
@@ -26,7 +26,7 @@ function pintarSellos() {
   b.hidden = S.nivel < MINI_DESDE;
   if (b.hidden) return;
   const cobrar = porCobrarPase().length > 0, fin = escalonPase() === PASE.length;
-  tarjetaBahia(b, 'pase' + FEST.traje(), marcaSellos(), fin ? 1 : paseActual().pts % costoPase() / costoPase());
+  tarjetaBahia(b, 'sellos', marcaSellos(), fin ? 1 : paseActual().pts % costoPase() / costoPase());
   const tiempo = tiempoCorto(p.fin - Date.now());
   poner('tarjPaseT', tiempo); poner('tarjPaseN', cobrar ? '!' : ''); b.classList.toggle('alerta', cobrar);
   const v = $('panel').querySelector('.e-pase');
@@ -79,7 +79,7 @@ function abrirPase() {
   const frase = e === PASE.length ? '¡Completaste la ruta!' : '¡Descubre piezas y gana sellos!';
   const v = abrirLugar('pase','paseV',null,`<div class="paBocadillo">${frase}</div>
     <span class="paseReloj">${icono('cronometro')}<b id="paTiempo">${tiempoCorto(p.fin-Date.now())}</b></span>
-    <div class="paEtq"><b>${icono('ticket')} Sellos</b><b>Gratis</b><b>VIP</b></div>
+    <div class="paEtq"><b>${pic('icono_bahia_pase'+FEST.traje(),'🎟️')} Sellos</b><b>Gratis</b><b>VIP</b></div>
     <div class="paseLista">${filas}</div>${dondeSellos()}
     <div class="paseProx"><button data-juegos>Jugar</button>
       <button class="paTodo" data-pasetodo ${cob.length ? '' : 'disabled'}>${cob.length ? (cob.length===1 ? 'Recoger' : 'Recoger todo')+' ('+cob.length+')' : e===PASE.length ? '¡Completado!' : '¡Al día!'}</button>

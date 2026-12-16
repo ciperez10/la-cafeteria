@@ -72,9 +72,9 @@ const FEST = (() => {
       b.hidden = S.nivel < nv; if (b.hidden) continue;
       if (b.dataset.traje !== tema) {
         b.dataset.traje = tema;
-        b.firstElementChild.innerHTML = pic('icono_bahia_' + k + tema,'✨');
+        b.firstElementChild.innerHTML = pic('icono_bahia_' + k + (k === 'recarga' ? '' : tema),'✨');
       }
-      const alerta = k === 'rio' && conPremio(f) || k === 'metas' && desafios(f).some((a,i) => porRecoger(f,a,i)) || (k === 'isla' || k === 'metas') && disponible('isla') && recargas(f).length > 0;
+      const alerta = k === 'rio' && conPremio(f) || k === 'metas' && desafios(f).some((a,i) => porRecoger(f,a,i)) || k === 'recarga' && recargas(f).length > 0;
       b.classList.toggle('alerta', alerta);
       if (k === 'ruleta' || k === 'horno') b.dataset.cant = k === 'horno' ? f.guante : f.boleto;
       poner(b.id + 'T', k === 'bono' ? 'Nv. ' + (S.nivel + 1) : tiempo);
@@ -185,7 +185,7 @@ const FEST = (() => {
     const hecho = f.paso === ruta.length, habla = f.paso % 2 ? 'Christian' : 'Majo';
     const camino = traje() ? [[46,87],[43,75],[34,65],[43,50],[62,46],[54,37],[60,29],[76,27]] : ruta;
     const nodos = camino.map(([x,y],i) => `<button class="ftNodo ${i===f.paso?'cerca':''}" style="left:${x}%;top:${y}%" data-ft="paso" ${i!==f.paso?'disabled':''}>${i<f.paso?'✓':i+1}</button>`).join('');
-    return `<div class="ftMapa">${boton('recarga',arte('farol')+'Recarga'+(recargas(f).length?'<i>!</i>':''),'ftRecarga')}${nodos}${f.luces?'<i class="ftLuz"></i>':''}
+    return `<div class="ftMapa">${boton('recarga',arte('icono_bahia_recarga')+'Recarga'+(recargas(f).length?'<i>!</i>':''),'ftRecarga')}${nodos}${f.luces?'<i class="ftLuz"></i>':''}
       <span class="ftEnergia" title="Energía de viaje">${arte('rayo')}<b id="ftCarga"></b></span></div>` +
       pie(`<div class="ftHabla">${pic(habla.toLowerCase(),'☀️')}<span><b>${habla}</b>${(traje() ? cuentoFrio : relato)[f.paso + f.luces]}</span></div>`,
         boton('bolsa',arte('bolsa') + ' Mochila · ' + f.piezas,'ftSec') + (hecho ? enlace('metas') :

@@ -80,15 +80,17 @@
 #panel .e-perfil .tabs{position:absolute;z-index:2;left:44px;right:44px;top:303px;margin:0;display:flex;gap:7px}
 #panel .e-perfil .tabs button{flex:1;height:44px;box-sizing:border-box;border-radius:15px;background:linear-gradient(#f9e7c9,#f5e4c1 76%,#d1a063 82%) 50%/calc(100% - 4px) calc(100% - 4px) no-repeat border-box;border:solid transparent;border-width:12px;border-image:var(--ui-pestana_off) 36 fill/12px stretch;padding:0;font-weight:700;font-size:18px;line-height:18px;color:#8a6a45;cursor:pointer}
 #panel .e-perfil .tabs button.on{border-image-source:var(--ui-pestana_on);background-image:linear-gradient(#1d498e,#153674 76%,#0a1d42 84%);color:#fff;text-shadow:0 2px 0 #071d4d}
-.e-perfil .avs{position:absolute;z-index:2;left:50px;right:50px;top:360px;display:grid;grid-template-columns:repeat(4,68px);justify-content:space-between;gap:13px 0}
-#panel .e-perfil .avs button{position:relative;width:68px;height:68px;padding:0;border:0;background:none;font-size:34px;cursor:pointer}
+.e-perfil .avs{position:absolute;z-index:2;left:50px;right:50px;top:360px;display:grid;grid-template-columns:repeat(5,54px);justify-content:space-between;gap:18px 0}
+#panel .e-perfil .avs button{position:relative;width:54px;height:54px;padding:0;border:0;background:none;font-size:34px;cursor:pointer}
 #panel .e-perfil .avs button>.pic{position:absolute;inset:9%;width:auto;height:auto;border-radius:8px;overflow:hidden;background:linear-gradient(#e9fbff,#bfe9f5)}.e-perfil .avs button>.pz{left:0;bottom:0;width:100%}
 .e-perfil .avs button.on::before{content:'';position:absolute;inset:-5px;border-radius:15px;background:#ffd84a;box-shadow:0 0 0 2px #fff,0 0 14px 5px #fff3a8}
 .e-perfil .avs button.on::after{content:'';position:absolute;right:-8px;bottom:-8px;width:28px;height:28px;background:var(--ui-icono_tarea_lista) center/contain no-repeat}
+.e-perfil .avs .quienP{grid-column:1/-1;text-align:center;color:#69300e;font-size:15px;line-height:var(--ren);text-shadow:0 1px #fff4ce}
+.e-perfil .avs .quienP b{display:block;font-size:21px}
 .e-perfil .avs.marcos{grid-template-columns:repeat(2,118px);justify-content:space-evenly;gap:14px 0}#panel .e-perfil .avs.marcos button{width:118px;height:118px}#panel .e-perfil .avs.marcos button.on::before{border-radius:50%;inset:-3px}
 #panel .e-perfil .guardar{position:absolute;z-index:2;left:50%;top:calc(var(--y-repisa) - 91px);width:200px;height:50px;margin:0 0 0 -100px;padding:0 0 4px;border:0;border-radius:0;background:var(--ui-boton_verde) center/100% 100% no-repeat;box-shadow:none;font-size:23px;text-shadow:0 2px 0 #0c5a22}
 .e-perfil .pieP{position:absolute;left:0;right:0;top:calc(var(--y-repisa) + 14px);font-size:13px;font-weight:700;color:#fff;-webkit-text-stroke:3px #8a4a16;paint-order:stroke fill}
-@container lugar (max-height:775px){.e-perfil .perfil{top:40px}.e-perfil .perfil .foto{left:141px;width:108px;height:108px}.e-perfil .datos{top:117px}#panel .e-perfil .nivelP{top:197px}#panel .e-perfil .tabs{top:243px}#panel .e-perfil .tabs button{height:38px}.e-perfil .avs{top:293px;grid-template-columns:repeat(4,62px);gap:11px 0}#panel .e-perfil .avs button{width:62px;height:62px}
+@container lugar (max-height:775px){.e-perfil .perfil{top:40px}.e-perfil .perfil .foto{left:141px;width:108px;height:108px}.e-perfil .datos{top:117px}#panel .e-perfil .nivelP{top:197px}#panel .e-perfil .tabs{top:243px}#panel .e-perfil .tabs button{height:38px}.e-perfil .avs{top:293px;grid-template-columns:repeat(5,52px);gap:11px 0}#panel .e-perfil .avs button{width:52px;height:52px}
   .e-perfil .avs.marcos{grid-template-columns:repeat(2,100px)}#panel .e-perfil .avs.marcos button{width:100px;height:100px}#panel .e-perfil .guardar{height:44px;top:calc(var(--y-repisa) - 81px);font-size:20px}}
 /* ---- Los dibujos de las ventanas que eran solo letras (es_suelta_*): cada uno hace su gesto ---- */
 .sueltaV{position:relative;display:block;width:150px;margin:0 auto 8px;transform-origin:50% 100%}.sueltaV .pz{position:relative;width:100%}
