@@ -245,7 +245,7 @@ function mGenerar() {
     const n = M.multi;
     if ((S.gotas || 0) < n) { no(); animaP(document.querySelector('#panel .mrBase .mGotas'), [{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: .4 }, { transform: 'scale(1)' }], 420);
       return mInfo(S.gotas > 0 ? `Te faltan gotas para ×${n}: baja el multiplicador` : `¡Sin gotas! ${iconoT('gota')} Sirve pedidos para ganar más`); }
-    S.gotas -= n; sumarSellos(n * SELLOS.gota);
+    S.gotas -= n; sumarSellos(n);
     const l = Math.log2(n) + 1, extra = Math.random() < MINI_NIVEL2 && l + 1 < F.llave ? 1 : 0;
     o = { c: MINI_SERIE, l: l + extra };
   }
@@ -276,7 +276,7 @@ function mSoltar(a, b, g) {
     const libero = !!B.atr;
     M.b[a] = null; M.b[b] = o;
     const nuevo = verMini(o), dest = destaparMini(b);
-    if (nuevo) sumarSellos(SELLOS.nuevo);
+    if (nuevo) sumarSellos(1);
     // Unir flotadores grandes a veces suelta una concha (al lado, o a la reserva si no hay espacio)
     let concha = null;
     if (o.c === MINI_SERIE && o.l >= 3 && !M.perla && Math.random() < MINI_CONCHA_PROB) {

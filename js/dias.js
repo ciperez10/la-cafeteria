@@ -12,6 +12,8 @@ function darPremio(r) {
   if (r.diamantes) S.diamantes += r.diamantes;
   if (r.gotas) S.gotas = (S.gotas || 0) + r.gotas;
   if (r.id) S.regalos.push({ t: 'esp', id: r.id });
+  if (r.comida) S.regalos.push({ t: 'obj', ...r.comida });
+  if (r.carta) (S.album.postales ||= []).push('ruta');
   if (r.sobre) S.album.sobres += r.sobre;
   for (const d of detallesDe(r)) amigosS().r[d]++;   // un regalo para un amigo (js/amigos.js)
   if (r.mueble) { const c = S.recuerdos = S.recuerdos || {}; c[r.mueble] = (c[r.mueble] || 0) + 1; }   // un recuerdo de un evento (v3.69)
@@ -19,12 +21,12 @@ function darPremio(r) {
 }
 // Los dibujitos de un premio con su cantidad: [[html, cantidad], …]
 const picsPremio = r => [r.energia && [pic('icono_energia', '⚡'), '+' + r.energia], r.monedas && [pic('icono_moneda', '🪙'), '+' + r.monedas],
-  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [icono('gota'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.sobre && [sobreP(), '+' + r.sobre], ...detallesDe(r).map(d => [picDetalle(d), '']), r.feliz && [icono('confeti'), ''], r.mueble && [picMueble(r.mueble), '']].filter(Boolean);
+  r.diamantes && [pic('icono_diamante', '💎'), '+' + r.diamantes], r.gotas && [icono('gota'), '+' + r.gotas], r.id && [picDe({ t: 'esp', id: r.id }), ''], r.comida && [picDe({ t: 'obj', ...r.comida }), ''], r.carta && [pic('carta_dorso', '🃏'), ''], r.sobre && [sobreP(), '+' + r.sobre], ...detallesDe(r).map(d => [picDetalle(d), '']), r.feliz && [icono('confeti'), ''], r.mueble && [picMueble(r.mueble), '']].filter(Boolean);
 const picMueble = id => pic('recuerdo_' + id, '🎈');   // un recuerdo de un evento: su dibujo sin sombra
 // Qué es cada uno de picsPremio (mismo orden): adónde vuela al recogerlo
-const tiposPremio = r => [r.energia && 'energia', r.monedas && 'monedas', r.diamantes && 'diamantes', r.gotas && 'gotas', r.id && 'regalo', r.sobre && 'sobre', ...detallesDe(r).map(() => 'det'), r.feliz && 'feliz', r.mueble && 'mueble'].filter(Boolean);
+const tiposPremio = r => [r.energia && 'energia', r.monedas && 'monedas', r.diamantes && 'diamantes', r.gotas && 'gotas', (r.id || r.comida) && 'regalo', (r.carta || r.sobre) && 'sobre', ...detallesDe(r).map(() => 'det'), r.feliz && 'feliz', r.mueble && 'mueble'].filter(Boolean);
 const textoPremio = r => [r.energia && `+${r.energia} ⚡`, r.monedas && `+${r.monedas} ${monedaT()}`, r.diamantes && `+${r.diamantes} 💎`, r.gotas && `+${r.gotas} ${iconoT('gota')}`,
-  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.sobre && `${r.sobre} ${r.sobre > 1 ? 'sobres' : 'sobre'} de cartas`, ...detallesDe(r).map(d => AMISTAD.regalos[d][0].toLowerCase()), r.feliz && `hora feliz ${iconoT('confeti')}`, r.mueble && MUEBLES[r.mueble].nombre.toLowerCase()].filter(Boolean).join(' · ');
+  r.id && ESPECIALES[r.id].nombre.toLowerCase(), r.comida && datos({ t: 'obj', ...r.comida }).nombre, r.carta && '1 carta para el álbum', r.sobre && `${r.sobre} ${r.sobre > 1 ? 'sobres' : 'sobre'} de cartas`, ...detallesDe(r).map(d => AMISTAD.regalos[d][0].toLowerCase()), r.feliz && `hora feliz ${iconoT('confeti')}`, r.mueble && MUEBLES[r.mueble].nombre.toLowerCase()].filter(Boolean).join(' · ');
 // v3.29 (Majo: «feos esos carteles de más 25»): lo que tiene contador arriba (energía, monedas, diamantes) vuela desde rect con su «+N»
 // (recursoVuela). Devuelve el texto de lo demás (gotas, cofres, hora feliz) para el aviso, '' si no queda nada. Sin rect, todo en texto
 function premioVuela(r, rect) {
@@ -35,7 +37,7 @@ function premioVuela(r, rect) {
 // v3.62: el cartel de un premio: cada cosa dibujada en grande con su nombre debajo. Si volo (lo que tiene contador ya salió volando), solo lo demás
 function avisoPremio(titulo, r, volo, nota = '') {
   const q = volo ? { ...r, energia: 0, monedas: 0, diamantes: 0 } : r, tipos = tiposPremio(q);
-  const dice = { regalo: () => ESPECIALES[q.id].nombre, sobre: () => `${q.sobre} ${q.sobre > 1 ? 'sobres' : 'sobre'}`, gotas: () => `${q.gotas} ${q.gotas > 1 ? 'gotas' : 'gota'}`, feliz: () => 'Hora feliz', det: k => AMISTAD.regalos[detallesDe(q)[k - tipos.indexOf('det')]][0], mueble: () => MUEBLES[q.mueble].nombre };
+  const dice = { regalo: () => q.comida ? datos({ t: 'obj', ...q.comida }).nombre : ESPECIALES[q.id].nombre, sobre: () => q.carta ? '1 carta para el álbum' : `${q.sobre} ${q.sobre > 1 ? 'sobres' : 'sobre'}`, gotas: () => `${q.gotas} ${q.gotas > 1 ? 'gotas' : 'gota'}`, feliz: () => 'Hora feliz', det: k => AMISTAD.regalos[detallesDe(q)[k - tipos.indexOf('det')]][0], mueble: () => MUEBLES[q.mueble].nombre };
   aviso(titulo + (nota && '<br>' + nota), picsPremio(q).map(([h, n], k) => `<span style="--k:${k}">${h}<small>${dice[tipos[k]] ? dice[tipos[k]](k) : n}</small></span>`).join(''));
 }
 // Un aviso que espera a que se vaya el que está en pantalla (t: el texto, o una función que lo saca)
@@ -228,8 +230,8 @@ function siguienteLogro() {
 // Espera a que se vea el juego: quien pregunta por el pase puede estar todavía en la portada
 function pagarOlvidados(premios, titulo, ico) {
   const r = {}; let cosas = 0;
-  for (const p of premios) { darPremio(p); if (p.id || p.sobre || p.gotas || p.det) cosas++; for (const k of Object.keys(RECURSO)) if (p[k]) r[k] = (r[k] || 0) + p[k]; }
-  const espera = () => $('carga') ? setTimeout(espera, 1000) : (letreroLogro(cosas ? 'Lo que faltaba cobrar está en tu caja 🎁' : 'Te di lo que faltaba por cobrar', r, titulo, ico), dibujar(), guardar());
+  for (const p of premios) { darPremio(p); if (p.id || p.comida || p.sobre || p.carta || p.gotas || p.det) cosas++; for (const k of Object.keys(RECURSO)) if (p[k]) r[k] = (r[k] || 0) + p[k]; }
+  const espera = () => $('carga') ? setTimeout(espera, 1000) : (letreroLogro(cosas ? '¡Recibiste los premios pendientes! 🎁' : 'Te di lo que faltaba por cobrar', r, titulo, ico), dibujar(), guardar());
   if (premios.length) setTimeout(espera, 1500);
 }
 // Al abrir: los logros que ya se habían cumplido antes de que existieran (se dieron al leer la partida), en un solo letrero

@@ -51,7 +51,7 @@ function abrirPerfil() {
     <div class="nivelP"><span class="est">${estrellaSVG}<b>${S.nivel}</b></span>
       <div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>
       <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}<i class="info">!</i></button>
-      ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}</div>` : ''}</div>
+      ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}${S.nivel >= 2 ? '<button id="ftbono" data-ft="bono">Bono de nivel</button>' : ''}</div>` : ''}</div>
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
     <div class="avs${b.tab === 'avatar' ? '' : ' marcos'}">${opciones}${b.tab === 'avatar' ? `<div class="quienP"><b>${elegido.nombre}</b>${HISTORIA.quienes[elegido.id]}</div>` : ''}</div>
     <button class="guardar" data-p="guardar">Guardar</button>

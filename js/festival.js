@@ -68,7 +68,7 @@ const FEST = (() => {
     const p = periodo(PASE_DIAS), tiempo = tiempoCorto(p.fin - Date.now());
     const f = disponible('horno') && feria(), tema = traje(p);
     for (const [k,[nv]] of Object.entries(accesos)) {
-      const b = $('ft' + k); if (!b) continue;
+      const b = $('ft' + k); if (!b || k === 'bono') continue;
       b.hidden = S.nivel < nv; if (b.hidden) continue;
       if (b.dataset.traje !== tema) {
         b.dataset.traje = tema;
@@ -161,20 +161,20 @@ const FEST = (() => {
   function recarga(f,p) {
     const gastados = f.paso * FESTIVAL.paso, hay = recargas(f).length;
     const filas = FESTIVAL.paradasRecarga.map((paso,i) => filaRuta({
-      n:i+1, titulo:paso*FESTIVAL.paso+' rayos', pts:gastados, meta:paso*FESTIVAL.paso, hecho:recogida(f,paso),
+      n:i+1, titulo:'Usa '+paso*FESTIVAL.paso+' rayos de viaje', pts:gastados, meta:paso*FESTIVAL.paso, hecho:recogida(f,paso),
       prox:!recogida(f,paso) && paso === FESTIVAL.paradasRecarga.find(n=>n>f.paso),
-      regalo:`<div class="pRegs n1"><span>${arte('rayo')} +1</span></div>`, accion:`data-ft="cargar" data-parada="${paso}"`,
-      vip:premiosRuta(PASE_VIP[i]), ver:'data-ft="verVip"'
+      regalo:premiosRuta(RAYOS_RUTA.premio), accion:`data-ft="cargar" data-parada="${paso}"`,
+      vip:premiosRuta(RAYOS_RUTA.vip), ver:'data-ft="verVip"'
     })).join('');
     const texto = hay ? '¡Recoge tu energía de viaje!' : f.luces ? '¡La bahía vuelve a brillar!' :
       f.paso === ruta.length ? '¡Une las piezas de tu mochila!' : 'Usa rayos en el mapa y recupera energía.';
-    const v = abrirLugar('pase','paseV recargaV',null,`<div class="paBocadillo">${texto}</div>
+    const v = abrirLugar('pase','paseV recargaV',null,`<div class="paBocadillo">${texto}</div><button class="paBolsa" data-ft="bolsa" aria-label="Mochila">${arte('bolsa')}</button>
       <span class="paseReloj">${icono('cronometro')}<b id="paTiempo">${tiempoCorto(p.fin-Date.now())}</b></span>
       <div class="paEtq"><b>${arte('rayo')} Viaje</b><b>Gratis</b><b>VIP</b></div>
       <div class="paseLista">${filas}</div>
       <div class="paseProx"><button data-ft="isla">Mapa</button>
         <button data-ft="cargar" class="paTodo" ${hay?'':'disabled'}>${hay ? (hay===1?'Recoger':'Recoger todo ('+hay+')') : '¡Al día!'}</button>
-        <button data-ft="bolsa">${arte('bolsa')} Mochila</button></div>`,
+        <button data-ft="verVip">Ver VIP</button></div>`,
       `${cintaSellos('Recarga del faro')}<div class="paNoche" style="background-image:url('${archivoDe('fest_isla'+traje(p))}')"></div>${personaE('sasha')}<i class="paDestello"></i>`);
     v.dataset.turno = p.id;
     const l = v.querySelector('.paseLista');
@@ -333,13 +333,13 @@ const FEST = (() => {
     if (estacion) {
       const p = periodo(PASE_DIAS), f = feria();
       if (+estacion.dataset.turno !== p.id) return abrir('recarga');
-      if (a==='verVip') return aviso('Vista previa VIP · Aún no está a la venta');
+      if (a==='verVip') return mostrarMuestraVIP(estacion,b);
       if (a!=='cargar') return;
       const pendientes = recargas(f).filter(n => !b.dataset.parada || n===+b.dataset.parada);
       if (!pendientes.length) return;
       const rect = b.getBoundingClientRect();
       f.cobros.push(...pendientes.map(n=>'rayo'+n));
-      dar(f,'rayo',pendientes.length); guardar(); SON.nivel(); chispas(-1,rect); celebraE(recarga(f,p));
+      dar(f,'rayo',pendientes.length * RAYOS_RUTA.premio.viaje); guardar(); SON.nivel(); chispas(-1,rect); celebraE(recarga(f,p)); pintar();
       return;
     }
     const el = $('ftV'); if (!el || !el.contains(b) || b.disabled) return;
@@ -361,7 +361,7 @@ const FEST = (() => {
       const k = v==='horno'?'guante':'piezas', i = f[v].indexOf(0);
       if (i<0 || f[k]<1) return;
       f[k]--; f[v][i] = v==='horno' ? potencia() : 1; objetivo = `[data-ftcelda="${i}"]`;
-      if (v==='horno') sumarSellos(SELLOS.guante);
+      if (v==='horno') sumarSellos(1);
     } else return;
     if (a==='meta' || a==='cobrar') { SON.nivel(); chispas(-1,b.getBoundingClientRect()); }
     else SON.toc();
@@ -375,7 +375,7 @@ const FEST = (() => {
     if (t[j] && t[i]!==t[j]) { origen.classList.remove('elegida'); destino.classList.add('elegida'); return; }
     const unir = !!t[j];
     // Una pieza solo desaparece al formar otra mayor. Tras la primera final ya se conoció toda la serie.
-    if (unir && !(v==='horno' ? f.panes : f.luces) && !t.some(n=>n>t[i])) sumarSellos(SELLOS.nuevo);
+    if (unir && !(v==='horno' ? f.panes : f.luces) && !t.some(n=>n>t[i])) sumarSellos(1);
     t[j] = t[i] + Number(unir); t[i] = 0;
     if (t[j]===4) {
       t[j] = 0;

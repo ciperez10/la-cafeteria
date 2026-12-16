@@ -2,7 +2,7 @@
 // ---------- Retos de la semana ----------
 // La semana empieza el lunes (periodo(7)). Cada día se abre un grupo de 5 retos (SEMANA_RETOS); lo que se cuenta es de
 // toda la semana (S.semana.c), así que un reto de un día que todavía no se abre puede estar ya cumplido: se cobra al abrirse.
-// Cada reto da sus puntos (llenan la barra de premios, SEMANA_PREMIOS) y unas monedas.
+// Cada reto solo da puntos para la barra de premios de la temporada (SEMANA_PREMIOS).
 function semanaActual() {
   const P = periodo(7);
   if (!S.semana || S.semana.id !== P.id) {
@@ -13,11 +13,11 @@ function semanaActual() {
   if (W.hoy !== hoy) { W.hoy = hoy; W.c.dias = (W.c.dias || 0) + 1; }   // «Entra N días»: cuenta una vez por día
   return W;
 }
-// Al terminar la semana: los retos cumplidos que no se cobraron suman sus puntos y sus monedas, y se pagan los premios a los que llegó (v3.61)
+// Al terminar la semana: los retos cumplidos que no se cobraron suman sus puntos, y se pagan los premios a los que llegó (v3.61)
 function semanaOlvidada(W) {
   let pts = 0;
   SEMANA_RETOS.forEach((dia, d) => dia.forEach((x, k) => { if (!retoHecho(W, d, k) && retoCumplido(W, d, k)) pts += x[2]; }));
-  pagarOlvidados([...(pts ? [{ monedas: pts * SEMANA_MONEDAS }] : []), ...SEMANA_PREMIOS.filter((p, k) => W.pts + pts >= p.pts && !W.cob.includes(k)).map(p => p.premio)], '¡Terminó la semana!', icono('copa'));
+  pagarOlvidados(SEMANA_PREMIOS.filter((p, k) => W.pts + pts >= p.pts && !W.cob.includes(k)).map(p => p.premio), '¡Terminó la semana!', icono('copa'));
 }
 // Qué día de la semana es (0 = lunes … 6 = domingo): hasta ahí están abiertos
 const diaSemana = () => 6 - Math.floor((periodo(7).fin - Date.now()) / 864e5);
@@ -85,8 +85,8 @@ function abrirSemana(d = diaSemana(), desdePts) {
   parchar($('smRetos'), orden.map(k => { const [t, m, pts] = retoDe(W, d, k), n = Math.min(m, W.c[t] || 0), hecho = retoHecho(W, d, k), listo = !hecho && n >= m && d <= hoy;
     return `<div class="sReto${hecho ? ' hecho' : ''}${listo ? ' listo' : ''}${d > hoy ? ' cerrado' : ''}" data-rk="${k}"><span class="sIco">${picReto(t)}</span>
       <div class="sTxt"><b>${SEMANA_TXT[t](m)}</b><span class="smRiel"><i style="width:${Math.round(n / m * 100)}%"></i><b>${n}/${m}</b></span></div>
-      ${hecho ? '<span class="smSello"></span>' : listo ? `<button class="cobrar" data-sr="${k}" aria-label="Cobrar ${pts} puntos y ${pts * SEMANA_MONEDAS} monedas">Cobrar</button>`
-        : `<span class="smBotin"><span class="sPts"><b>${pts}</b></span><span class="sPts">${icono('moneda')}<b>${pts * SEMANA_MONEDAS}</b></span></span>`}</div>`; }));
+      ${hecho ? '<span class="smSello"></span>' : listo ? `<button class="cobrar" data-sr="${k}" aria-label="Cobrar ${pts} puntos">Cobrar</button>`
+        : `<span class="smBotin"><span class="sPts"><b>${pts}</b></span></span>`}</div>`; }));
   if (nueva) ajustarSemana();
   // Los boletos del día caen de su pinza uno tras otro y se quedan meciendo
   if (nueva || otro) [...$('smRetos').children].forEach((f, k) => animaP(f, [{ opacity: 0, translate: '0 -14px', rotate: '-2.2deg' }, { opacity: 1, translate: '0 3px', rotate: '1.4deg', offset: .5 }, { translate: '0 0', rotate: '-.7deg', offset: .78 }, { opacity: 1, translate: '0 0', rotate: '0deg' }], 520, { delay: (nueva ? 160 : 0) + k * 55, fill: 'backwards' }));
@@ -124,12 +124,19 @@ function moverFilas(antes, cobrada) {
 // Dibujo de cada tipo de reto
 const picReto = t => t === 'dias' ? icono('llamita') : t === 'sobres' ? sobreP() : t === 'cromos' ? pic('carta_dorso', '🃏') : t === 'resenas' ? pic('icono_carita', '😊') : t === 'tareas' ? icono('tarea_lista')
   : t === 'caritas' ? xpIco() : pic(...METAS[t].pic);
+// El quiosco y la temporada comparten una única lista de cobros.
+function tomarReto(W, d, k) {
+  if (retoHecho(W, d, k) || !retoCumplido(W, d, k) || d > diaSemana()) return false;
+  const pts = SEMANA_RETOS[d][k][2];
+  W.hechos.push(d * 10 + k); W.pts += pts;
+  return true;
+}
 function cobrarReto(k, el) {
-  const W = semanaActual(), d = diaVisto, [, , pts] = SEMANA_RETOS[d][k];
-  if (retoHecho(W, d, k) || !retoCumplido(W, d, k) || d > diaSemana()) return;
-  const antesPts = W.pts; W.hechos.push(d * 10 + k); W.pts += pts;
-  const fila = el.closest('.sReto'), r = el.getBoundingClientRect(), mon = pts * SEMANA_MONEDAS; S.monedas += mon;
-  chispas(-1, r); recursoVuela('monedas', mon, fila.querySelector('.sIco').getBoundingClientRect());   // las monedas salen del platillo: así se ve caer el sello
+  const W = semanaActual(), d = diaVisto;
+  const antesPts = W.pts;
+  if (!tomarReto(W, d, k)) return;
+  const fila = el.closest('.sReto'), r = el.getBoundingClientRect();
+  chispas(-1, r);
   SON.une(); guardar(); pintarRetos();
   // v3.46 (video del original): la medalla vuela a los puntos y después el boleto baja al final. v3.59: antes, el sello cae y lo marca
   const meta = $('panel').querySelector('.sPts0'), sello = document.createElement('span');
@@ -144,11 +151,17 @@ function cobrarReto(k, el) {
     animaP($('panel').querySelector('.sPts0'), [{ scale: '1' }, { scale: '1.3' }, { scale: '1' }], 320);
   }, 640);
 }
+function tomarPremioSemana(W,k) {
+  const p = SEMANA_PREMIOS[k];
+  if (!p || W.cob.includes(k) || W.pts < p.pts) return false;
+  W.cob.push(k); darPremio(p.premio);
+  return true;
+}
 function cobrarPremioSemana(k, el) {
   const W = semanaActual(), p = SEMANA_PREMIOS[k];
   if (!p || W.cob.includes(k)) return;
   if (W.pts < p.pts) return diceSemana(`Con ${p.pts} puntos:<small>${textoPremio(p.premio).split(' · ').map(x => `<span>${x}</span>`).join('<span>&nbsp;·</span> ')}</small>`);
-  W.cob.push(k); darPremio(p.premio);
+  if (!tomarPremioSemana(W,k)) return;
   const queda = premioVuela(p.premio, el.getBoundingClientRect());
   chispas(-1, el.getBoundingClientRect()); SON.nivel(); guardar(); dibujar(); abrirSemana(diaVisto); pintarRetos();
   if (queda) avisoPremio('¡Premio de la semana!', p.premio, true);

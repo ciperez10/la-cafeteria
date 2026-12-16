@@ -126,7 +126,7 @@ La cafetería se construye (v2.68). Todo está en `config.js`:
 - `CATEGORIAS`: las tarjetas del catálogo de Muebles, en orden (nombre, el mueble que sale en la tarjeta (`muestra`) y la lista `ids`). **Un mueble nuevo va en la lista de su categoría**; si no está en ninguna, sale en Decoración. Para una categoría nueva, agrega una fila.
 - `RACHA` (los 7 premios del Regalo del día) y `DIAS_TOTAL` (la caja a los 7, 15, 22 y 30 días de entrar; una sola cosa en cada una).
 - `ELIGE` (v3.60): qué sale en la Caja tú eliges (`tope` y `niveles` de los objetos, y la lista de `ayudas`).
-- `SEMANA_RETOS` (v3.45): los 5 retos de cada día de la semana, `[qué se cuenta, cuánto, puntos]`; `SEMANA_PREMIOS`: los premios de la barra (puntos que piden y qué dan); `SEMANA_MONEDAS`: monedas por cada punto de un reto. Para que sea más fácil, baja los «cuánto»; para dar más, sube los premios.
+- `SEMANA_RETOS` define los cinco retos de cada día. Solo conceden puntos de temporada. `SEMANA_PREMIOS` guarda el umbral, un premio gratuito y una vista previa VIP por nivel. La temporada y el quiosco comparten `S.semana`. Las misiones y los premios tienen registros de cobro independientes.
 - `CONCURSO` (v3.45): cada cuántos días hay concurso y cuántos dura, los 4 rivales (`meta` = sus puntos al final, más o menos) y el premio de cada lugar (`premios`, del 1.º al 5.º).
 - `BURBUJA` (v3.46): la copia en burbuja que sale a veces al unir. `prob` = qué tan seguido (0,05 = 5 de cada 100), `desde` = nivel mínimo del objeto, `nivel` = nivel de la jugadora, `segundos` = cuánto dura, `por` = diamantes por nivel del objeto para reventarla.
 - `ALBUM` (v3.46): el álbum de recuerdos. Cada grupo con su nombre, su premio y sus cromos (`quien` = un cliente, `obj: 'cadena_nivel'` = una comida u objeto, `est` = estrellas de 1 a 5). `suerte` dice qué tan seguido sale cada cantidad de estrellas. Para dar sobres en un premio, ponle `sobre: 1`. Nunca cambies el `id` de un cromo; los grupos nuevos van al final.
@@ -193,7 +193,7 @@ En `config.js`:
 - `CARITAS_POR_NIVEL` dice cuánta experiencia pide cada nivel. Hoy está pensado para que, desde el 20, cada nivel dure de 2 a 5 días y el 40 llegue en 2 o 3 meses jugando varias veces al día. Súbelo para que se avance más lento y bájalo para que vaya más rápido.
 
 - `MONEDAS_COMIDA` y `DIAMANTES_COMIDA` dicen cuánto paga cada comida según su nivel.
-- `PASE_COSTO` es cuánta experiencia pide cada premio del pase y `SEMANA_CRECE` por cuánto se multiplican los retos de la semana, según el nivel.
+- `SELLOS_POR_TRAMO` fija los sellos necesarios para el siguiente premio. `PASE_COSTO` conserva la escala interna de cada partida. Se gana un sello por gota o guante gastado en el minijuego y por nivel nuevo descubierto al unir. `SEMANA_CRECE` adapta los objetivos de la temporada al nivel de la semana.
 
 **Antes de publicar un cambio de números, corre `node herramientas/simular.js`.** Saca una tabla por nivel: pedidos, energía regalada, monedas y diamantes al día, y cuántos días duran el pase, la semana y cada nivel. Si algo se sale de lo sano (`META`, en ese archivo) lo dice y termina en error; las pruebas también lo revisan. Con `--detalle` dice de dónde sale cada cosa.
 

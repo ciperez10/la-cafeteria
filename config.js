@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.19 · 16 dic 2026';
+const VERSION = '4.20 · 16 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -204,26 +204,25 @@ const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { 
 const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 5 * k } : { monedas: 2 * k };
 // Sellos de la bahía: cada tablero entrega sellos al usar herramientas y descubrir niveles al unir.
 // Se conservan los 30 tramos, su coste y los puntos y cobros guardados, también en rutas antiguas.
-const SELLOS = { gota: 3, guante: 5, nuevo: 10 };
+const SELLOS_POR_TRAMO = 5;
 // Festival de los faroles. Solo usa recursos propios y se renueva con la ruta de sellos.
 const FESTIVAL = { horno: 6, rio: 7, isla: 9, tope: 12, recarga: 3 * 60000, paso: 3, paradasRecarga: [1, 3, 5, 7],
   muelles: [3, 7, 13, 21, 32, 46, 64], giros: [1, 1, 2, 2, 3, 4, 6] };
+const RAYOS_RUTA = { premio: { viaje: 1 }, vip: { viaje: 3 } };   // el VIP es una vista previa
 const PASE_DIAS = 14, PASE_COSTO = nv => Math.min(80, 30 + 5 * nv), PASE_ANTES = 25;
-const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
-  if (n === 30) return { id: 'cofre_girasol', diamantes: 4, feliz: true };
-  if (n % 10 === 0) return { id: 'cofre_dorado', diamantes: 1, feliz: true };
-  if (n % 5 === 0) return { id: n < 25 ? 'cofre_sencillo' : 'cofre_lazo' };
-  return [{ energia: 2 + Math.ceil(n / 6) }, { monedas: 10 + n * 2 }, { gotas: 5 + Math.floor(n / 4) * 2 }, { diamantes: 1 }][(n - 1) % 4];
-});
-// Pase VIP (v3.54, pedido del dueño: «ir preparando todo para cuando tenga cosas de paga»): la segunda columna del pase, un premio
-// más grande en cada escalón. Todavía no se puede comprar (se ve con candado y «Desbloquear» avisa que llega pronto); cuando haya
-// pagos, la partida dirá si lo tiene y se cobrará igual que la columna gratis
-const PASE_VIP = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
-  if (n === 30) return { id: 'cofre_girasol', diamantes: 30, sobre: 3 };
-  if (n % 10 === 0) return { id: 'cofre_girasol', diamantes: 15, sobre: 2 };
-  if (n % 5 === 0) return { id: 'cofre_dorado', diamantes: 8 };
-  return [{ diamantes: 3 + Math.floor(n / 10) }, { energia: 15 + n * 2 }, { sobre: 1 }, { monedas: 80 + n * 10 }][(n - 1) % 4];
-});
+// Cada casilla muestra y paga una sola cosa. Los alimentos ayudan a preparar pedidos
+// de las dos cadenas iniciales. A partir de la mitad llegan las gemas y al final, las cartas.
+function premioSellos(n, vip) {
+  if (n === 30) return { id: vip ? 'regalo_3' : 'cofre_girasol' };
+  if (n % 10 === 0) return { id: vip ? 'cofre_girasol' : 'cofre_dorado' };
+  if (n % 5 === 0) return { id: n >= 15 ? (vip ? 'cofre_girasol' : 'cofre_lazo') : (vip ? 'cofre_lazo' : 'cofre_sencillo') };
+  if ([21, 26, 29].includes(n)) return { carta: vip ? 3 : 1 };
+  if ([16, 19, 23, 28].includes(n)) return { diamantes: vip ? 4 : 1 };
+  if (n % 2 === 0) return { comida: { c: n % 4 ? 'pan' : 'cafe', l: 4 + Math.floor(n / 8) + (vip ? 2 : 0) } };
+  return { energia: (2 + Math.ceil(n / 6)) * (vip ? 3 : 1) };
+}
+const PASE = Array.from({ length: 30 }, (_, k) => premioSellos(k + 1, false));
+const PASE_VIP = Array.from({ length: 30 }, (_, k) => premioSellos(k + 1, true));   // solo vista previa
 // Metas del día: cada día salen 5 (servir y unir siempre, las otras 3 al azar); crecen con el nivel.
 // Cada meta cumplida se paga sola (v3.60: baja un letrerito y el premio vuela a su contador); con las 5 llegan el cofre y la hora feliz
 const METAS = {
@@ -612,14 +611,14 @@ for (const [id, m] of Object.entries(MUEBLES)) {
   m.precio = Math.round(m.precio * (NIVEL_MUEBLE[id] ? 3 + (NIVEL_MUEBLE[id] - 16) / 6 : m.precio <= 35 || id === 'mostrador' || id === 'cafetera' ? 1 : 2.5) / 5) * 5 || m.precio;
 }
 // Retos de la semana (v3.45, idea del juego original; diseño propio, js/retos.js): cada día de la semana (lunes = día 1) abre 5 retos.
-// Cada reto: [qué se cuenta, cuánto, puntos]. Lo que se cuenta es de toda la semana. Cada reto da sus puntos y otras tantas monedas (SEMANA_MONEDAS).
+// Cada reto: [qué se cuenta, cuánto, puntos]. Lo que se cuenta es de toda la semana. Cada reto solo da puntos para la temporada.
 // Qué se cuenta: 'dias' (días que entras), 'servir', 'unir', 'generar', 'monedas', 'caritas' (experiencia), 'cofres', 'resenas', 'tareas',
 // 'sobres' (sobres de cartas abiertos) y 'cromos' (cartas sacadas, repetidas también)
 // v3.66: lo de jugar pide más según el nivel con que empezó la semana (S.semana.nv), para que la semana dure la semana: por cuánto se multiplica cada cosa.
 // Mientras más nivel, menos pedidos se sirven al día (cuestan más), por eso baja (desde el 20 pide menos que la tabla)
 const SEMANA_CRECE = (t, nv) => t === 'unir' || t === 'generar' ? nv < 6 ? 1 : 3 : t === 'servir' || t === 'resenas' ? nv < 6 ? 1 : nv < 16 ? 1.4 : nv < 20 ? 1 : nv < 36 ? .8 : .6
   : t === 'caritas' ? Math.max(1, Math.min(5, nv / 4)) : t === 'monedas' ? Math.max(1, Math.min(1.5, nv / 12)) : 1;   // (monedas, v3.81: los pedidos pagan la mitad)
-const SEMANA_DESDE = 3, SEMANA_MONEDAS = 1;   // monedas por cada punto de un reto (v3.81: antes 2)
+const SEMANA_DESDE = 3;
 const SEMANA_RETOS = [
   [['dias', 1, 10], ['servir', 8, 10], ['unir', 30, 10], ['generar', 50, 10], ['monedas', 200, 15]],
   [['dias', 2, 10], ['servir', 20, 15], ['caritas', 60, 15], ['cofres', 2, 10], ['resenas', 6, 15]],
@@ -635,8 +634,12 @@ const SEMANA_TXT = { dias: n => n === 1 ? 'Entra al juego' : `Entra ${n} días`,
   sobres: n => n === 1 ? 'Abre 1 sobre' : `Abre ${n} sobres`, cromos: n => `Saca ${n} cartas` };
 // La barra de premios de la semana: con tantos puntos, este premio (el último es el grande)
 const SEMANA_PREMIOS = [
-  { pts: 40, premio: { energia: 4 } }, { pts: 100, premio: { monedas: 30, sobre: 1 } }, { pts: 180, premio: { id: 'cofre_1', energia: 4 } },
-  { pts: 280, premio: { diamantes: 1, sobre: 1 } }, { pts: 380, premio: { id: 'tijeras', energia: 6 } }, { pts: 500, premio: { id: 'cofre_dorado', diamantes: 3, feliz: true } },
+  { pts: 40,  premio: { energia: 4 },                      vip: { energia: 12 } },
+  { pts: 100, premio: { comida: { c: 'pan', l: 6 } },     vip: { comida: { c: 'pan', l: 8 } } },
+  { pts: 180, premio: { id: 'cofre_sencillo' },           vip: { id: 'cofre_lazo' } },
+  { pts: 280, premio: { diamantes: 1 },                   vip: { diamantes: 4 } },
+  { pts: 380, premio: { carta: 1 },                       vip: { carta: 3 } },
+  { pts: 500, premio: { id: 'cofre_girasol' },            vip: { id: 'regalo_3' } },
 ];
 // Lo que dice Christian en la ventana cuando no hay nada para cobrar (si hay, avisa cuántos)
 const SEMANA_DICE = '¡Cada día te traigo retos nuevos!';

@@ -32,7 +32,7 @@ vm.runInContext(lee('config.js') + `
     // Lo que llega al día sin contar los pedidos. Metas: salen 2 fijas y 3 de las otras 4
     const otras = Object.entries(METAS).filter(([k]) => !METAS_FIJAS.includes(k)), metas = METAS_FIJAS.map(k => vale(METAS[k].premio)).concat(otras.map(([, x]) => vale(x.premio, 3 / otras.length)));
     const regaloNani = MASCOTA.regalo.premios.map(x => vale(x.premio, 3 * x.p / 100)), mt = MASCOTA.racha.metas;
-    const fuentes = { metas: metas.concat(vale(COFRE_METAS)), racha: [suma(RACHA, 7), suma(DIAS_TOTAL.map(x => x.premio), 30)], semana: [suma(SEMANA_PREMIOS.map(x => x.premio), 7), vale({ monedas: SEMANA_RETOS.flat().reduce((s, r) => s + r[2], 0) * SEMANA_MONEDAS / 7 })], nani: regaloNani.concat(vale(MASCOTA.racha.diaria), suma(Object.values(mt), 30)),
+    const fuentes = { metas: metas.concat(vale(COFRE_METAS)), racha: [suma(RACHA, 7), suma(DIAS_TOTAL.map(x => x.premio), 30)], semana: [suma(SEMANA_PREMIOS.map(x => x.premio), 7)], nani: regaloNani.concat(vale(MASCOTA.racha.diaria), suma(Object.values(mt), 30)),
       cofreGratis: [vale({ id: 'cofre_sencillo' })], felices: [vale({ energia: FELIZ_ENERGIA * o.it * FELIZ_MINUTOS / 5 })],
       // v3.68: el baño (3 limpiezas al día, desde que la tarea lo pide, por el nivel 15) y los imprevistos (entra 4 veces al día: atiende 4)
       vivo: [...Object.values(SUCESOS.tipos).map(x => vale(x.premio, nivel >= SUCESOS.desde ? 1 : 0)), vale(BANO.premio, nivel >= 15 ? 3 : 0)],
@@ -52,8 +52,9 @@ vm.runInContext(lee('config.js') + `
       if (enc) junta('encargo', [{ e: 0, d: enc.diamantes / dNiv, m: enc.monedas / dNiv }]); if (ant) junta('antojo', [{ e: 0, d: ant.diamantes, m: ant.monedas }]);
       // Ruta de sellos: las gotas se usan hasta terminar el tablero. Estimamos un guante por pedido y la serie de la marea.
       const gotasDia = Math.min(ped * o.g + extra('gotas'), gotasTodo / MINI_DIAS) + MINI_GOTAS_INICIO / MINI_DIAS;
-      const sellosDia = gotasDia * SELLOS.gota + (nivel >= FESTIVAL.horno ? ped * SELLOS.guante : 0) + MINI_FASES.at(-1).llave * SELLOS.nuevo / MINI_DIAS;
-      dPase = 29 * PASE_COSTO(nivel) / sellosDia; junta('pase', [suma(PASE.slice(0, Math.min(30, 1 + Math.floor(PASE_DIAS / dPase * 29))), PASE_DIAS)]);
+      const sellosDia = gotasDia + (nivel >= FESTIVAL.horno ? ped : 0) + MINI_FASES.at(-1).llave / MINI_DIAS;
+      dPase = (PASE.length - 1) * SELLOS_POR_TRAMO / sellosDia;
+      junta('pase', [suma(PASE.slice(0, 1 + Math.floor(PASE_DIAS / dPase * (PASE.length - 1))), PASE_DIAS)]);
       dTes = gotasTodo / (ped * o.g + extra('gotas')); const hechas = dTes <= MINI_DIAS ? 4 : 3;
       junta('tesoros', [suma([...MINI_FASES.slice(0, hechas).flatMap(f => [f.premio, ...f.extra.map(id => ({ id }))]), hechas === 4 && MINI_PERLA, ...[...Array(8)].map((_, k) => MINI_LIBRO('flotador', k + 1))], MINI_DIAS)]);
       junta('propinas', [vale({ id: PROPINA_ENERGIA }, ped * PROPINA_PROB / 3), vale({ diamantes: 1, monedas: o.m }, ped * PROPINA_PROB / 3)]);
@@ -62,7 +63,7 @@ vm.runInContext(lee('config.js') + `
     const xEnc = k => (enc ? enc[k] / dNiv : 0) + (ant ? ant[k] : 0), todaE = recarga + gratis.e, dSem = Math.max(...SEMANA_RETOS.flat().map(([t, m]) => m * SEMANA_CRECE(t, nivel) / ({ servir: ped + (ant ? 1 : 0), monedas: ped * o.m + xEnc('monedas'), caritas: xpDia, resenas: ped * o.res || 1e9, generar: todaE, unir: todaE * .8 }[t] || 1e9)));
     // Lo que los eventos suben la caja y los pedidos, en promedio de los días que duran
     const sube = k => { const H = EVENTO.huecos; return nivel < EVENTO.desde ? 1 : 1 + Object.keys(H).reduce((s, h) => { const l = EVENTO.lista.filter(e => e.hueco === h); return s + l.reduce((t, e) => t + ((e.efecto[k] || 1) - 1), 0) / l.length * (H[h][1] - H[h][0]) / 7; }, 0); };
-    const sob = l => l.reduce((s, p) => s + ((p || {}).sobre || 0), 0), sobres = (sob(SEMANA_PREMIOS.map(x => x.premio)) + (nivel < EVENTO.desde ? 0 : Object.keys(EVENTO.huecos).reduce((s, h) => { const l = EVENTO.lista.filter(e => e.hueco === h); return s + l.reduce((t, e) => t + sob(EVENTO[e.molde].premios), 0) / l.length; }, 0))) / 7 + (ALBUM.porNivel + (enc ? enc.sobre || 0 : 0)) / dNiv;
+    const sob = l => l.reduce((s, p) => s + ((p || {}).sobre || (p?.carta ? 1 / ALBUM.porSobre : 0)), 0), sobres = sob(PASE.slice(0, 1 + Math.floor(PASE_DIAS / dPase * (PASE.length - 1)))) / PASE_DIAS + (sob(SEMANA_PREMIOS.map(x => x.premio)) + (nivel < EVENTO.desde ? 0 : Object.keys(EVENTO.huecos).reduce((s, h) => { const l = EVENTO.lista.filter(e => e.hueco === h); return s + l.reduce((t, e) => t + sob(EVENTO[e.molde].premios), 0) / l.length; }, 0))) / 7 + (ALBUM.porNivel + (enc ? enc.sobre || 0 : 0)) / dNiv;
     return { nivel, sobres, diasCartas: colecta() / sobres, gastoPedido: o.e, pedidos: ped, energiaGratis: gratis.e, monedas: ped * o.m * sube('propina') + gratis.m + (CAJA_CAFE.base * 3 + CAJA_CAFE.porAsiento * 3 * 12) * sube('caja'), diamantes: ped * o.d + gratis.d, dPedidos: ped * o.d, diasPase: dPase, diasSemana: dSem, diasTesoros: dTes, diasNivel: dNiv, encargo: cEnc, masAlta: Math.max(o.alto, ...(enc ? enc.items.map(i => i.l) : [])), detalle };
   }
   // v3.70: la historia paga una sola vez en toda la partida (no entra en lo de cada día)

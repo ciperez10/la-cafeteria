@@ -10,12 +10,14 @@ function paseActual() {
 }
 const escalonPase = () => Math.min(PASE.length, Math.floor(paseActual().pts / costoPase()));
 const porCobrarPase = () => { const P = paseActual(), e = escalonPase(); return Array.from({ length: e }, (_, k) => k + 1).filter(k => !P.cob.includes(k)); };
-const marcaSellos = () => escalonPase() === PASE.length ? '✓' : paseActual().pts % costoPase() + '/' + costoPase();
+// Las partidas guardan los puntos en su escala original. Cinco acciones equivalen a un tramo.
+const sellosGanados = () => Math.max(0, Math.floor(paseActual().pts * SELLOS_POR_TRAMO / costoPase()) - SELLOS_POR_TRAMO);
+const marcaSellos = () => escalonPase() === PASE.length ? '✓' : sellosGanados() % SELLOS_POR_TRAMO + '/' + SELLOS_POR_TRAMO;
 const accesoSellos = () => `<button class="paAcceso" data-sellos title="Sellos de la bahía">${pic('icono_bahia_sellos','🎟️')}<b>${marcaSellos()}</b></button>`;
 function sumarSellos(n) {
   if (S.nivel < MINI_DESDE || escalonPase() === PASE.length) return;
   const antes = escalonPase(), P = paseActual();
-  P.pts = Math.min(PASE.length * costoPase(), P.pts + n);
+  P.pts = Math.min(PASE.length * costoPase(), P.pts + n * costoPase() / SELLOS_POR_TRAMO);
   const b = $('panel').querySelector('.paAcceso b');
   if (b) { b.textContent = marcaSellos(); animaP(b, [{scale:'1.3'},{scale:'1'}],360); }
   if (escalonPase() > antes) { const a = $('tarjPase'); a.classList.remove('sube'); void a.offsetWidth; a.classList.add('sube'); }
@@ -23,14 +25,15 @@ function sumarSellos(n) {
 }
 function pintarSellos() {
   const b = $('tarjPase'), p = periodo(PASE_DIAS);
+  pintarTemporada();
   b.hidden = S.nivel < MINI_DESDE;
   if (b.hidden) return;
   const cobrar = porCobrarPase().length > 0, fin = escalonPase() === PASE.length;
-  tarjetaBahia(b, 'sellos', marcaSellos(), fin ? 1 : paseActual().pts % costoPase() / costoPase());
+  tarjetaBahia(b, 'sellos', marcaSellos(), fin ? 1 : (sellosGanados()%SELLOS_POR_TRAMO) / SELLOS_POR_TRAMO);
   const tiempo = tiempoCorto(p.fin - Date.now());
   poner('tarjPaseT', tiempo); poner('tarjPaseN', cobrar ? '!' : ''); b.classList.toggle('alerta', cobrar);
   const v = $('panel').querySelector('.e-pase');
-  if (v && $('panel').classList.contains('ver')) {
+  if (v && !v.classList.contains('temporadaV') && $('panel').classList.contains('ver')) {
     if (+v.dataset.turno !== p.id) return v.classList.contains('recargaV') ? FEST.abrir('recarga') : abrirPase();
     poner('paTiempo', tiempo);
   }
@@ -52,13 +55,16 @@ function cintaSellos(titulo = 'Sellos de la bahía') {
 }
 function dondeSellos() {
   const fila = (id, ico, nv, titulo, frase) => `<button data-jugar="${id}" ${S.nivel < nv ? 'disabled' : ''}>${pic(ico,'🎟️')}<span><b>${titulo}</b>${frase}</span><strong>${S.nivel < nv ? 'Nv. '+nv : 'Ir ›'}</strong></button>`;
-  return `<div class="paModos" hidden>${fila('marea','icono_bahia_mini',MINI_DESDE,'Tesoros de la marea','+'+SELLOS.gota+' por gota al sacar piezas.')}
-    ${fila('horno','fest_guante',FESTIVAL.horno,'Horno de Majo','+'+SELLOS.guante+' por guante al hornear.')}
-    ${fila('bolsa','fest_bolsa',FESTIVAL.isla,'Mochila del faro','Une los hallazgos del viaje.')}</div>`;
+  return `<div class="paModos" hidden>${fila('marea','icono_bahia_mini',MINI_DESDE,'Tesoros de la marea','Cada gota usada da un sello.')}
+    ${fila('horno','fest_guante',FESTIVAL.horno,'Horno de Majo','Cada guante usado da un sello.')}
+    ${fila('bolsa','fest_bolsa',FESTIVAL.isla,'Mochila del faro','Descubre niveles al unir.')}</div>`;
 }
+// Los dos lados se dibujan con los mismos datos que usa la comparación del candado.
 function premiosRuta(r) {
-  const l = picsPremio(r);
-  return `<div class="pRegs n${l.length}">${l.map(([h,q])=>`<span>${h}${q ? `<small>${q}</small>` : ''}</span>`).join('')}</div>`;
+  const [h, q] = r.viaje ? [pic('fest_rayo','⚡'), '+'+r.viaje] : picsPremio(r)[0];
+  const usos = ESPECIALES[r.id]?.suelta?.usos;
+  const nota = r.comida ? 'Nv. '+r.comida.l : r.carta ? r.carta+'★+' : usos ? usos+' usos' : '';
+  return `<div class="pRegs n1"><span>${h}${nota ? `<small class="paDato">${nota}</small>` : q ? `<small>${q}</small>` : ''}</span></div>`;
 }
 function filaRuta({n,titulo,pts,meta,hecho,regalo,accion,vip,ver,prox}) {
   const listo = hecho || pts >= meta, valor = Math.min(meta,Math.max(0,pts));
@@ -67,19 +73,40 @@ function filaRuta({n,titulo,pts,meta,hecho,regalo,accion,vip,ver,prox}) {
     : listo ? `<button class="pCarta gratis listo" ${accion} aria-label="Recoger premio del tramo ${n}">${regalo}<b class="pCobrar">Recoger</b></button>`
     : `<div class="pCarta gratis">${regalo}</div>`;
   return `<div class="pFila${listo?' alc':''}${prox?' prox':''}" data-n="${n}">${marca}${gratis}
-    <button class="pCarta vip" ${ver} aria-label="Ver VIP del tramo ${n}">${vip}${pic('icono_candado','','pCandado')}</button></div>`;
+    <button class="pCarta vip" ${ver} aria-label="Ver VIP del tramo ${n}">${vip}${listo ? '<b class="pCobrar">Ver VIP</b>' : ''}${pic('icono_candado','','pCandado')}</button></div>`;
+}
+function mostrarMuestraVIP(v, boton) {
+  if (v.querySelector('.paMuestra')) return;
+  const viaje = v.classList.contains('recargaV'), temporada = v.classList.contains('temporadaV');
+  const fila = boton.closest('.pFila,.tpFila') || v.querySelector('.pFila:has(.listo),.tpFila:has(.listo)') ||
+    v.querySelector('.pFila.prox,.tpFila.sigue') || v.querySelector('.pFila:last-child,.tpFila:last-child');
+  const n = +fila.dataset.n, k = n-1;
+  const base = viaje ? RAYOS_RUTA : temporada ? SEMANA_PREMIOS[k] : { premio: PASE[k], vip: PASE_VIP[k] };
+  const rotulo = r => r.viaje ? (r.viaje===1 ? 'Rayo de viaje' : 'Rayos de viaje') :
+    r.comida ? datos({t:'obj', ...r.comida}).nombre : r.id ? ESPECIALES[r.id].nombre :
+    r.carta ? 'Una carta' : r.energia ? 'Energía' : 'Diamantes';
+  const beneficio = base.vip.comida ? 'Alimento dos niveles más alto' : base.vip.carta ? 'Carta de 3 estrellas o más' :
+    base.vip.id ? 'Un cofre con más usos' : base.vip.diamantes ? 'Cuatro veces más diamantes' :
+    viaje ? 'El triple de rayos de viaje' : 'El triple de energía';
+  const ficha = (r,t) => `<div><strong>${t}</strong>${premiosRuta(r)}<span>${rotulo(r)}</span></div>`;
+  v.insertAdjacentHTML('beforeend', `<div class="paMuestra"><section role="dialog" aria-label="Vista previa VIP">
+    ${pz('pase_8')}<b>Premio del nivel ${n}</b>
+    <div class="paCompara">${ficha(base.premio,'Gratis')}${ficha(base.vip,'VIP')}</div>
+    <strong>${beneficio}</strong><p>El VIP aún no está a la venta. Puedes seguir por la ruta gratis.</p>
+    <button data-cerrarvip>Entendido</button></section></div>`);
+  v.querySelector('[data-cerrarvip]').focus({preventScroll:true});
 }
 function abrirPase() {
   if (S.nivel < MINI_DESDE) return;
-  const P = paseActual(), e = escalonPase(), p = periodo(PASE_DIAS), cob = porCobrarPase(), c = costoPase();
+  const P = paseActual(), e = escalonPase(), p = periodo(PASE_DIAS), cob = porCobrarPase(), ganados = sellosGanados();
   const filas = PASE.map((r, k) => filaRuta({
-    n:k+1, titulo:'Tramo '+(k+1), pts:P.pts-k*c, meta:c, hecho:P.cob.includes(k+1), prox:k===e,
+    n:k+1, titulo:k ? 'Reúne '+(k*SELLOS_POR_TRAMO)+' sellos' : 'Bienvenida', pts:k ? ganados : e, meta:k ? k*SELLOS_POR_TRAMO : 1, hecho:P.cob.includes(k+1), prox:k===e,
     regalo:premiosRuta(r), accion:`data-pase="${k+1}"`, vip:premiosRuta(PASE_VIP[k]), ver:`data-pasevip="${k+1}"`
   })).join('');
-  const frase = e === PASE.length ? '¡Completaste la ruta!' : '¡Descubre piezas y gana sellos!';
+  const frase = e === PASE.length ? '¡Completaste la ruta!' : '¡Usa guantes o gotas y descubre piezas!';
   const v = abrirLugar('pase','paseV',null,`<div class="paBocadillo">${frase}</div>
     <span class="paseReloj">${icono('cronometro')}<b id="paTiempo">${tiempoCorto(p.fin-Date.now())}</b></span>
-    <div class="paEtq"><b>${pic('icono_bahia_pase'+FEST.traje(),'🎟️')} Sellos</b><b>Gratis</b><b>VIP</b></div>
+    <div class="paEtq"><b>${pic('icono_bahia_sellos','🎟️')} Sellos</b><b>Gratis</b><b>VIP</b></div>
     <div class="paseLista">${filas}</div>${dondeSellos()}
     <div class="paseProx"><button data-juegos>Jugar</button>
       <button class="paTodo" data-pasetodo ${cob.length ? '' : 'disabled'}>${cob.length ? (cob.length===1 ? 'Recoger' : 'Recoger todo')+' ('+cob.length+')' : e===PASE.length ? '¡Completado!' : '¡Al día!'}</button>
@@ -89,48 +116,46 @@ function abrirPase() {
   const L = v.querySelector('.paseLista'), f = L.querySelector('.pCarta.listo')?.parentElement || L.querySelector('.prox') || L.lastElementChild;
   L.scrollTop = (f.previousElementSibling || f).offsetTop - 8;
 }
-// El VIP es solo una vista previa. No cobra ni entrega premios.
-function abrirPaseVip() {
-  const cosa = (h, t, cls = '') => `<span class="vipCosa ${cls}">${h}<b>${t}</b></span>`;
-  const ticket = pz('pase_8', 'vipT'), rayo = pic('icono_energia', '⚡'), diam = pic('icono_diamante', '💎');
-  const op = (cls, nom, cosas, marca) => `<div class="vipOp ${cls}"><b class="vipNom">${nom}</b>${marca ? `<span class="vipMarca"><i>${marca}</i></span>` : ''}
-    <div class="vipCosas">${cosas.join('')}</div><button class="vipPronto" data-vippronto="1">Pronto</button></div>`;
-  const vuela = [['icono_diamante', '💎', 'a'], ['icono_energia', '⚡', 'b'], ['icono_moneda', '🪙', 'c'], ['icono_diamante', '💎', 'd']]
-    .map(([id, em, k]) => `<span class="vipVuela ${k}">${pic(id, em)}</span>`).join('');
-  abrirLugar('vip', 'paseV vipV', ['pase_1', 'Sellos VIP'], `<div class="vipOps">${op('vip', 'VIP', [cosa(ticket, 'Columna VIP', 'ancha'), cosa(rayo, '×150', 'ancha')])}
-      ${op('super', 'Súper VIP', [cosa(ticket, 'Columna VIP', 'ancha'), cosa(rayo, '×300'), cosa(diam, '×50'), cosa(xpIco() + '<i class="vipSube">▲</i>', '+50 %'), cosa(pic('cofre_lazo', '🎁'), 'Cofres<br>sin fin')], '¡El mejor!')}</div>
-    <button class="vipVolver" data-pasevolver="1">‹ Volver a los sellos</button>`,
-    `<i class="vipLuz"></i><i class="vipLuz d"></i><span class="vipRayos"></span>${vuela}<span class="vipVuela i">${sobreP()}</span><span class="vipVuela t">${pz('pase_8')}</span><span class="vipCofre">${pz('pase_9')}</span>`);
-}
 $('tarjPase').addEventListener('click', () => { SON.toc(); abrirPase(); });
 function cobrarPase(ns, rect) {
-  const P = paseActual(), r = {};
-  ns.forEach(n => { if (P.cob.includes(n) || n > escalonPase()) return; P.cob.push(n); darPremio(PASE[n - 1]);
-    Object.entries(PASE[n - 1]).forEach(([k, v]) => { if (typeof v === 'number') r[k] = (r[k] || 0) + v; else if (k === 'id') r.id = r.id ? r.id : v; else r[k] = v; }); });
-  SON.monedas(); dibujar(); abrirPase(); celebraE($('panel').querySelector('.escV')); if (rect) chispas(-1, rect);
-  // v3.29: energía, monedas y diamantes vuelan a su contador; el aviso solo con lo demás (gotas, cofres, hora feliz)
-  const resto = premioVuela(r, rect);
-  if (resto) avisoPremio('¡Premio de la ruta!', r, rect, r.id ? 'Está en tu caja de regalos' : '');
+  const P = paseActual(), premios = [];
+  for (const n of ns) {
+    if (!PASE[n-1] || P.cob.includes(n) || n > escalonPase()) continue;
+    P.cob.push(n); darPremio(PASE[n-1]); premios.push(PASE[n-1]);
+  }
+  if (!premios.length) return;
+  guardar(); SON.monedas(); dibujar(); abrirPase(); celebraE($('panel').querySelector('.escV')); if (rect) chispas(-1, rect);
+  if (premios.length === 1) {
+    const r = premios[0];
+    if (premioVuela(r, rect)) avisoPremio('¡Premio de la ruta!', r, rect, r.id || r.comida ? 'Está en tu caja de regalos' : '');
+    return;
+  }
+  const suma = {};
+  for (const r of premios) for (const k in RECURSO) if (r[k]) suma[k] = (suma[k] || 0) + r[k];
+  premioVuela(suma, rect);
+  const caja = premios.filter(r => r.id || r.comida).length, cartas = premios.filter(r => r.carta).length;
+  aviso(['¡Recogiste ' + premios.length + ' premios!', caja && caja + ' en la caja de regalos', cartas && cartas + ' en el álbum'].filter(Boolean).join('<br>'));
 }
 $('panel').addEventListener('click', e => {
   if (e.target.closest('[data-sellos]')) { SON.toc(); return abrirPase(); }
   const v = e.target.closest('.e-pase');
+  if (e.target.closest('[data-cerrarvip]')) { e.target.closest('.paMuestra').remove(); return; }
+  if (v?.classList.contains('temporadaV')) return tocarTemporada(e,v);
   if (v && !v.classList.contains('recargaV') && +v.dataset.turno !== periodo(PASE_DIAS).id && !e.target.closest('.cerrar')) return abrirPase();
   const guia = e.target.closest('[data-juegos]');
   if (guia) {
     SON.toc();
     const jugar = v.classList.toggle('jugar');
     v.querySelector('.paModos').hidden = !jugar;
-    v.querySelector('.paBocadillo').textContent = jugar ? `+${SELLOS.nuevo} por descubrir un nivel nuevo al unir.` : escalonPase()===PASE.length ? '¡Completaste la ruta!' : '¡Descubre piezas y gana sellos!';
+    v.querySelector('.paBocadillo').textContent = jugar ? '¡Un sello extra por cada nivel nuevo al unir!' : escalonPase()===PASE.length ? '¡Completaste la ruta!' : '¡Usa guantes o gotas y descubre piezas!';
     guia.textContent = jugar ? 'Premios' : 'Jugar';
     return;
   }
   const juego = e.target.closest('[data-jugar]');
   if (juego) { SON.toc(); return juego.dataset.jugar === 'marea' ? abrirMini() : FEST.abrir(juego.dataset.jugar); }
   const a = e.target.closest('[data-pase]'); if (a) return cobrarPase([+a.dataset.pase], a.getBoundingClientRect());
-  if (e.target.closest('[data-pasevip]')) { SON.toc(); return abrirPaseVip(); }
-  if (e.target.closest('[data-pasevolver]')) { SON.toc(); return abrirPase(); }
-  if (e.target.closest('[data-vippronto]')) { SON.toc(); return aviso(`¡Muy pronto! ${iconoT('ticket')}<br>Los premios VIP aún no están a la venta`); }
+  const vip = e.target.closest('[data-pasevip]');
+  if (vip) { SON.toc(); return mostrarMuestraVIP(v,vip); }
   const t = e.target.closest('[data-pasetodo]'); if (t && !t.disabled) return cobrarPase(porCobrarPase(), t.getBoundingClientRect());
   if (e.target.closest('[data-mseguir]')) { SON.toc(); const vuelan = premiosFase(); abrirMini(); return vuelan(); }
   const mc = e.target.closest('[data-mcomprar]');
@@ -145,3 +170,86 @@ $('panel').addEventListener('click', e => {
     return mInfo(`+${MINI_COMPRA.gotas} ${iconoT('gota')} ¡A seguir uniendo!`);
   }
 });
+
+// Temporada de la bahía. Las dos vistas usan la misma semana y el mismo registro de premios.
+$('temporadaBtn').addEventListener('click', () => { SON.toc(); abrirTemporada(); });
+function pintarTemporada() {
+  const b = $('temporadaBtn');
+  b.hidden = S.nivel < SEMANA_DESDE;
+  if (b.hidden) return;
+  const p = periodo(7), tiempo = tiempoCorto(p.fin - Date.now()), listos = retosListos();
+  tarjetaBahia(b, 'pase' + FEST.traje(p), '');
+  poner('temporadaBtnT', tiempo); poner('temporadaBtnN', listos ? '!' : '');
+  b.classList.toggle('alerta', listos > 0);
+  const v = $('panel').querySelector('.temporadaV');
+  if (!v || !$('panel').classList.contains('ver')) return;
+  if (+v.dataset.turno !== p.id || +v.dataset.diaActual !== diaSemana()) return abrirTemporada();
+  poner('tpReloj', tiempo);
+  poner('tpDia', tiempoCorto(periodo(1).fin - Date.now()));
+}
+function abrirTemporada(d, conservar = false) {
+  if (S.nivel < SEMANA_DESDE) return;
+  const W = semanaActual(), p = periodo(7), hoy = diaSemana(), frio = FEST.traje(p);
+  const pendiente = dia => SEMANA_RETOS[dia].some((_,k) => !retoHecho(W,dia,k) && retoCumplido(W,dia,k));
+  const primero = SEMANA_RETOS.findIndex((_,i) => i <= hoy && pendiente(i));
+  if (d == null) d = primero < 0 ? hoy : primero;
+  const prox = SEMANA_PREMIOS.findIndex(r => r.pts > W.pts);
+  const fin = SEMANA_PREMIOS[prox < 0 ? SEMANA_PREMIOS.length - 1 : prox].pts;
+  const filas = SEMANA_PREMIOS.map(({pts,premio,vip},k) => {
+    const hecho = W.cob.includes(k), listo = W.pts >= pts && !hecho;
+    return `<div data-n="${k+1}" class="tpFila${prox===k?' sigue':''}${W.pts>=pts?' alcanza':''}">
+      <button class="tpGratis${listo?' listo':''}" data-tpremio="${k}" ${hecho?'disabled':''} aria-label="Premio gratis de ${pts} puntos">
+        ${premiosRuta(premio)}${hecho ? pic('icono_tarea_lista','✓','tpHecho') : listo ? '<b>Recoger</b>' : ''}</button>
+      <span class="tpMarca"><b>${k+1}</b><small>${pts} pts</small></span>
+      <button class="tpVIP" data-tvip aria-label="Ver premio VIP ${k+1}">${premiosRuta(vip)}${pic('icono_candado','','tpCandado')}</button>
+    </div>`;
+  }).join('');
+  const dias = SEMANA_RETOS.map((_,i) => `<button data-tdia="${i}" ${i>hoy?'disabled':''} aria-label="Día ${i+1}" aria-pressed="${i===d}">${i+1}${i<=hoy && pendiente(i)?'<i></i>':''}</button>`).join('');
+  const retos = SEMANA_RETOS[d].map((_,k) => {
+    const [tipo,meta,pts] = retoDe(W,d,k), valor = Math.min(meta,W.c[tipo]||0);
+    const hecho = retoHecho(W,d,k), listo = !hecho && valor >= meta;
+    return `<button class="tpFicha${listo?' listo':''}" data-treto="${k}" ${!listo?'disabled':''}>
+      ${picReto(tipo)}<span>${SEMANA_TXT[tipo](meta)}</span>
+      <strong><i style="width:${valor/meta*100}%"></i><em>${valor}/${meta}</em></strong>
+      ${hecho ? '<b>✓ Listo</b>' : listo ? '<b>Recoger</b>' : `<small>${pic('bahia_estrella','⭐')} +${pts} pts</small>`}
+    </button>`;
+  }).join('');
+  const old = $('panel').querySelector('.temporadaV'), y = old?.querySelector('.paseLista').scrollTop, x = old?.querySelector('.tpRetos').scrollLeft;
+  const titulo = frio ? 'Navidad en la bahía' : 'Temporada de sol';
+  const v = abrirLugar('pase','paseV temporadaV'+(frio?' invierno':''), null,
+    `<div class="paNoche" style="background-image:url('${archivoDe('fest_taller'+frio)}')"></div>${cintaSellos(titulo)}
+    <span class="paseReloj">${icono('cronometro')}<b id="tpReloj"></b></span>
+    <div class="tpEtiquetas"><b>Gratis</b>${pic('icono_bahia_pase'+frio,'🎟️')}<button data-tvip>Ver pase VIP</button></div>
+    <div class="tpAvance">${pic('bahia_estrella','⭐')}<i style="width:${Math.min(100,100*W.pts/fin)}%"></i><b>${prox<0?'¡Temporada completa!':W.pts+' / '+fin+' puntos'}</b></div>
+    <div class="paseLista">${filas}</div>
+    <div class="tpPie"><div class="tpDias"><b>Día</b>${dias}</div>
+    <div class="tpTiempo">${hoy===6?'Fin de temporada':'Nuevas misiones en'} <b id="tpDia"></b></div>
+    <div class="tpRetos">${retos}</div></div>`);
+  v.dataset.turno = p.id; v.dataset.diaActual = hoy; v.dataset.dia = d;
+  pintarTemporada();
+  const l = v.querySelector('.paseLista'), meta = l.querySelector('.listo')?.parentElement || l.querySelector('.sigue') || l.lastElementChild;
+  l.scrollTop = conservar ? y : meta.offsetTop - 10;
+  if (conservar) v.querySelector('.tpRetos').scrollLeft = x;
+  return v;
+}
+function tocarTemporada(e,v) {
+  const b = e.target.closest('button');
+  if (!b || b.disabled || b.classList.contains('cerrar')) return;
+  if (+v.dataset.turno !== periodo(7).id || +v.dataset.diaActual !== diaSemana()) return abrirTemporada();
+  if (b.hasAttribute('data-tvip')) return mostrarMuestraVIP(v,b);
+  if (b.hasAttribute('data-tdia')) { SON.toc(); return abrirTemporada(+b.dataset.tdia); }
+  const W = semanaActual(), d = +v.dataset.dia, r = b.getBoundingClientRect();
+  let premio;
+  if (b.hasAttribute('data-treto')) {
+    const k = +b.dataset.treto;
+    if (!tomarReto(W,d,k)) return;
+    vuela(pic('bahia_estrella','⭐'),r,v.querySelector('.tpAvance').getBoundingClientRect(),{dur:480,arco:50,tam:30});
+  } else if (b.hasAttribute('data-tpremio')) {
+    const k = +b.dataset.tpremio;
+    if (W.pts < SEMANA_PREMIOS[k].pts) return aviso('Te faltan '+(SEMANA_PREMIOS[k].pts-W.pts)+' puntos');
+    if (!tomarPremioSemana(W,k)) return;
+    premio = SEMANA_PREMIOS[k].premio;
+  } else return;
+  guardar(); SON.monedas(); chispas(-1,r); dibujar(); abrirTemporada(d,true);
+  if (premio && premioVuela(premio,r)) avisoPremio('¡Premio de temporada!',premio,true);
+}

@@ -58,13 +58,14 @@ function cartaAlAzar(T, desde = 1) {
   const min = Math.min(...faltan.map(x => x.est)); return uno(faltan.filter(x => x.est === min));
 }
 // Abre un sobre: suma las cartas (las repetidas dan monedas) y devuelve qué salió
+const contenidoPostal = id => id === 'ruta' ? { cartas: 1, min: 1 } : VISITAS_CARTAS[id];
 const detalleVisita = id => {
-  const v = VISITAS_CARTAS[id];
+  const v = contenidoPostal(id);
   return (v.cartas === 1 ? '1 carta de ' : v.cartas + ' cartas · una de ') + v.min + ' ★ o más';
 };
 const sobresDisponibles = () => S.album.sobres + (S.album.postales?.length || 0);
 function sacarSobre(T) {
-  const v = VISITAS_CARTAS[S.album.postales?.shift()];
+  const v = contenidoPostal(S.album.postales?.shift());
   if (!v) S.album.sobres--;
   const sale = [];
   for (let i = 0; i < (v ? v.cartas : ALBUM.porSobre); i++) {

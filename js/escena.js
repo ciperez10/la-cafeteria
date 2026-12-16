@@ -12,7 +12,6 @@ const LUGAR = {
   concurso: { al: 1872, quita: [[.47, .8]], min: 735, y: { alto: .268, medio: .294, bajo: .31, repisa: .375, tabla: .435, pie: .985 } },
   nivel: { al: 1872, quita: [[.2, .4], [.8, .97]], min: 690, y: { tarima: .6, borde: .735, pie: .985 } },
   pase: { al: 1872, quita: [[.3, .93]], min: 564, max: 732 },
-  vip: { al: 1872, quita: [[.4, .74, .7], [.83, .97]], min: 650, max: 740, y: { arco: .262, piso: .768, alfo: .8 } },
   paquete: { al: 1872, quita: [[.08, .2, .9], [.585, .642, .8], [.72, .79, .6]], min: 690, y: { estera: .535, borde: .64, tabla: .69, pie: .968 } },
   resenas: { al: 1400 }, estrellas: { al: 1400 }, inventario: { al: 1400 }, receta: { al: 1400 },   // caben enteros en cualquier teléfono: no se les quita nada
   perfil: { al: 1872, quita: [[.495, .86]], min: 722, y: { repisa: .917 } },
@@ -46,7 +45,6 @@ const ENTRA = {
   energia: [['.enHam', { translate: '0 -60px', rotate: '5deg', opacity: 0 }, 80], ['.art', { translate: '0 60px', opacity: 0 }, 220, 90], ['.mientras button', { scale: '0' }, 420, 70]],
   tienda: [['.esG', { translate: '0 40%', opacity: 0 }, 120], ['.hojaT:not([hidden]) .art', { scale: '.4', opacity: 0 }, 200, 45]],
   pase: [['.esG', { translate: '-80px 0', opacity: 0 }, 160], ['.paTesoro', { translate: '90px 0', opacity: 0 }, 260], ['.paEtq', { scale: '0' }, 320, 90], ['.paseProx', { translate: '0 60px' }, 320]],
-  vip: [['.vipOp', { translate: '0 60px', opacity: 0 }, 260, 140], ['.vipCosa', { scale: '0' }, 480, 60], ['.vipVuela', { scale: '0', translate: '0 60px' }, 420, 70]],
   resenas: [['.rsNota', { translate: '0 -46px', rotate: '22deg', opacity: 0 }, 260, 45], ['.rsBuzon', { translate: '0 -60px', opacity: 0 }, 180], ['.rsRegalo,.rsRie', { scale: '0' }, 420], ['.rsPared>*', { translate: '40px 0', opacity: 0 }, 320, 80], ['.cobrar', { scale: '.4', opacity: 0 }, 900]],
   estrellas: [['.esNombre', { translate: '0 -70px', opacity: 0 }, 60], ['.esFila>span', { scale: '0', rotate: '-120deg' }, 260, 90], ['.elPiz>*', { opacity: 0, translate: '-14px 0' }, 420, 80]],
   inventario: [['.invC.lleno,.invC.nuevo', { translate: '0 -34px', opacity: 0 }, 620, 35]],

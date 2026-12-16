@@ -367,7 +367,7 @@ function destinoTarjeta(b) {
 }
 function situarJuegos() {
   const mini = $('tarjMini'), ev = $('tarjEvento'), fila = $('eventos'), izq = $('retosFila');
-  const juego = enCafe() && (ev.classList.contains('juegoPropio') || (!$('ftrecarga').hidden && !$('paqueteBtn').hidden));
+  const juego = enCafe();
   if (ev.parentNode !== (juego ? izq : fila)) (juego ? izq : fila).insertBefore(ev, juego ? null : $('tarjPase'));
   if (mini.parentNode !== (enCafe() ? izq : fila)) {
     if (enCafe()) izq.insertBefore(mini, $('ftrio'));

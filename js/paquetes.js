@@ -27,12 +27,16 @@ function abrirPaquete() {
   paqMostrado = A.clave;
   const { p } = A, [n, ico] = precioPaq(p), alcanza = p.monedas ? S.monedas >= p.monedas : S.diamantes >= p.diamantes;
   const trae = picsPremio(p.trae).map(([h, q]) => `<div class="pqCosa">${pz('paquete_6', 'pqPlato')}${h}<b>${q || '×1'}</b></div>`).join('');
-  const estaba = ventanaAbierta('.e-paquete'), v = abrirLugar('paquete', `paqV${A.clave === 'bienvenida' ? ' bienv' : ''}`, ['paquete_1', p.nombre], `<div class="esReloj pqReloj">${iconoT('cronometro')} Termina en ${tiempoCorto(A.fin - Date.now())}</div>
+  const inicio = A.clave === 'bienvenida', invierno = FEST.traje();
+  const titulo = inicio ? 'Pack de inicio' : invierno ? 'Especial de Navidad' : p.nombre;
+  const estaba = ventanaAbierta('.e-paquete'), v = abrirLugar('paquete', `paqV ${inicio?'bienv':''}`, ['paquete_1', titulo], `
+    ${invierno ? `<div class="pqInvierno" style="background-image:url('${archivoDe('fest_taller_n')}')"></div>` : ''}
+    <div class="esReloj pqReloj">${iconoT('cronometro')} Termina en <span id="pqCuenta">${tiempoCorto(A.fin-Date.now())}</span></div>
     <i class="pqRayos"></i>${pic('es_fiorella_4', '', 'pqFiorella')}<div class="pqCan">${pz('paquete_3')}${artePaq(p)}${pz('paquete_2', 'pqCerrado')}${pz('paquete_4', 'pqTapa')}</div>
     <span class="pqRebaja">${pz('paquete_5')}<b>-${rebajaPaq(p)}%</b></span>
     <div class="pqTrae">${trae}</div>
     ${A.comprado ? `<p class="pqYa">¡Ya lo compraste!<br>El próximo sale en ${tiempoCorto(A.fin - Date.now())}</p>`
-      : `<button class="pqComprar${alcanza ? '' : ' no'}" data-pq="1">${n} ${ico}</button>`}`);
+      : `<button class="pqComprar${alcanza ? '' : ' no'}" data-pq="1">Comprar · ${n} ${ico}</button>`}`);
   if (!estaba) destapaPaquete(v);
 }
 // v3.89: el macuto tiembla, salta la tapa y cada cosa sale volando hasta su platito
@@ -88,6 +92,10 @@ function ofrecerPaquete() {
 function pintarPaquete() {
   const b = $('paqueteBtn'); if (!b) return;
   const A = paqueteAhora();
+  if ($('pqCuenta') && ventanaAbierta('.e-paquete')) {
+    if (A && A.clave === paqMostrado) poner('pqCuenta', tiempoCorto(A.fin - Date.now()));
+    else if (A) abrirPaquete();
+  }
   b.hidden = !A || A.comprado;
   if (b.hidden) return;
   poner('paqueteBtnR', `-${rebajaPaq(A.p)}%`); poner('paqueteBtnT', tiempoCorto(A.fin - Date.now()));

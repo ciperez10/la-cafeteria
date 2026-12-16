@@ -111,3 +111,4 @@
 .estrellasV button .pic{display:block}
 .valorarV .otroP[hidden]{display:none}.valorarV .aceptarP{margin-top:14px}
 @media(max-height:650px){.ajAtajos{margin-top:10px}.ajOpciones button{height:46px}.ajAtajos button{font-size:13px;padding:4px}}
+#panel .globoR #ftbono{width:100%;font-size:15px;color:#fff;text-shadow:0 2px #12786e;border:2px solid white;border-radius:12px;background:var(--g-turq);padding:6px 2px;cursor:pointer}
