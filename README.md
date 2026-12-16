@@ -90,7 +90,23 @@ En `config.js` → `GUIA` (lo primero que enseña Majo, paso a paso) y `CONSEJOS
 En `config.js` → `CLASES`. `txt` es lo que dice Majo en cada paso (corto, que quepa en 3 renglones), `temas` son los del botón «?» y `porque`, la razón que da al empezar. Salen solas a quien nunca ha hecho eso; para verlas todas: construye y toca el botón «?».
 
 ### Los personajes: quién está y quién falta
-En el juego están los de `ELENCO` (`config.js`): **Majo, Christian, Mary, Mayer, Odilio, Heriberto, Laura, Fiorella, Yaneth, Gabriella y Sasha**. El de la foto del perfil atiende y los demás llegan como clientes.
+En el juego están los de `ELENCO` (`config.js`): **Majo, Christian, Mary, Mayer, Odilio, Heriberto, Laura, Fiorella, Yaneth, Gabriella, Sasha, Cano, Erito y José**. El de la foto del perfil atiende y los demás llegan como clientes.
+
+#### Estilo de personajes
+
+Estos siete retratos son la referencia aprobada para los nuevos personajes. Abre cada imagen para verla a tamaño completo.
+
+| Majo | Christian | Laura | Fiorella | Cano | Erito | José |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ![Majo](imagenes/majo.webp) | ![Christian](imagenes/christian.webp) | ![Laura](imagenes/laura.webp) | ![Fiorella](imagenes/fiorella.webp) | ![Cano](imagenes/cano.webp) | ![Erito](imagenes/erito.webp) | ![José](imagenes/jose.webp) |
+
+- **Majo y Christian** marcan el encuadre de busto, el tamaño de los ojos y la luz cálida sobre el rostro. Fíjate en cómo se leen los ojos de Christian a través de los lentes.
+- **Laura y Fiorella** muestran cómo distinguir una mirada y una expresión con las cejas, el giro de la cabeza y los reflejos del pelo.
+- **Cano, Erito y José** muestran cómo conservar la edad y el parecido. En Cano se leen las canas bajo la gorra y las líneas suaves de expresión. En Erito destacan la barba y los rizos cortos. En José, el flequillo y los brackets sobre un rostro joven.
+
+Al dibujar a alguien nuevo, conserva sus propios rasgos y su tono de piel. Compara su retrato con estos siete también en miniatura. En movimiento, combina respiración y parpadeo con un gesto propio. Deja que la expresión descanse entre sonrisas.
+
+#### Incorporar personajes
 
 **Pendientes** (fuera del juego hasta tener sus dibujos en el formato nuevo): Mariela, Doña Inés, Sofi, Tía Rosa, Don Pedro, y Capitán Beto. A cada uno le faltan 5 cosas:
 1. foto de perfil (plantilla de 2000 px, mirando a la derecha),
