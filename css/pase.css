@@ -223,8 +223,8 @@
 .tpConsulta section{position:relative;padding:42px 14px 16px;border-color:#249359}
 .tpConsulta .tpCorona{width:110%;height:78px;top:-40px;font-size:17px}
 .tpOpciones{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
-.tpOpciones span{display:grid;justify-items:center;background:linear-gradient(#99faff,#63d9e7);border-radius:12px;padding:5px 0;font-size:13px}
-#panel .tpOpciones .pic{width:43px;height:43px}
+.tpOpciones>span{display:grid;justify-items:center;gap:4px;background:linear-gradient(#99faff,#63d9e7);border-radius:12px;padding:5px 0;font-size:13px}
+#panel .tpOpciones>span>.pic{width:43px;height:43px}
 #panel .tpExtra{position:relative;background:linear-gradient(#fc9742,#b74e33);border:3px solid #ffdd65;color:#fff7ac;border-radius:20px;width:95%;margin:15px auto;padding:12px;display:flex;align-items:center;justify-content:center;text-shadow:0 2px #95263e;font-size:19px;scroll-snap-align:end}
 #panel .tpExtra small{display:block;color:white;font-size:14px}
 #panel .tpExtra>.pic:first-of-type{width:95px;height:90px}
