@@ -150,7 +150,7 @@ const deUno = t => t.replace(/\b1 uniones/, '1 unión').replace(/\b1 (pedido|cos
 function yaCasi() {
   const l = [], pon = (hay, total, ico, txt, abre) => { if (total > 0 && hay < total) l.push({ p: hay / total, falta: total - hay, ico, txt: txt(total - hay), abre }); };
   pon(S.xp, xpNecesaria(), xpIco(), n => `Te ${falta(n)} para el nivel ${S.nivel + 1}`, 'nivel');
-  const P = paseActual(), c = costoPase(P), e = escalonPase(); if (e < PASE.length) pon(P.pts - e * c, c, pic('tarjeta_pase', '🎟️'), n => `Te ${falta(n)} para otro premio del pase`, 'pase');
+  const P = paseActual(), c = costoPase(P), e = escalonPase(); if (S.nivel >= MINI_DESDE && e < PASE.length) pon(P.pts - e * c, c, icono('ticket'), n => `Te ${falta(n)} ${n===1?'sello':'sellos'} para otro premio`, 'pase');
   const V = miEvento(); if (V && V.ev.molde === 'carrera') { const P = pasosEvento(V.ev, V.E), k = P.findIndex(x => V.E.n < x), de = k > 0 ? P[k - 1] : 0; if (k >= 0) pon(V.E.n - de, P[k] - de, pic(V.ev.ficha, '🎈'), n => `Te ${falta(n)} para otro premio del evento`, 'evento'); }
   if (V && V.ev.molde === 'cava' && !acaboEvento(V) && V.E.palas) l.push({ p: .95, ico: pic('cava_pala', '⛏️'), txt: `Tienes <b>${V.E.palas}</b> ${V.E.palas === 1 ? 'pala' : 'palas'} para cavar en la playa`, abre: 'evento' });
   const t = tareaActual(); if (t && !progresoTarea(t).lista) pon(S.monedas, t.cuesta, pic('icono_tareas', '📋'), n => `Te ${falta(n)} ${monedaT()} para la tarea de ${t.quien === 'jugadora' ? 'Majo' : CLIENTES.find(q => q.id === t.quien).nombre.split(' ')[0]}`, 'tarea');

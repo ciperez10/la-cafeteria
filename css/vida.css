@@ -99,8 +99,8 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 @keyframes pasaBrillo{0%,50%{transform:translateX(0);opacity:0}62%,76%{opacity:1}88%,100%{transform:translateX(var(--pb,210%));opacity:0}}
 /* El botón principal de cada ventana (v3.89): un brillo lo cruza cada tanto. contain lo hace su marco sin tocar cómo está puesto cada uno */
 @media (prefers-reduced-motion:no-preference){
-  :is(#panel :is(.hacer,.pqComprar,.guardar,.elQuiero,.mrBoton,.ctAbrir,.ajCuenta,.bnIr),#panel .e-resenas .cobrar,#premio .recoger,#cuento .cuBoton){contain:layout}
-  :is(#panel :is(.hacer,.pqComprar,.guardar,.elQuiero,.mrBoton,.ctAbrir,.ajCuenta,.bnIr),#panel .e-resenas .cobrar,#premio .recoger,#cuento .cuBoton)::after{content:'';position:absolute;inset:12% auto 18% 7%;width:12%;--pb:600%;opacity:0;pointer-events:none;background:linear-gradient(105deg,transparent 18%,#ffffff80 50%,transparent 82%);animation:pasaBrillo 4.4s ease-in-out infinite}}
+  :is(#panel :is(.hacer,.pqComprar,.guardar,.elQuiero,.mrBoton,.ctAbrir,.ajCuenta,.bnIr,.paTodo:not(:disabled)),#panel .e-resenas .cobrar,#premio .recoger,#cuento .cuBoton){contain:layout}
+  :is(#panel :is(.hacer,.pqComprar,.guardar,.elQuiero,.mrBoton,.ctAbrir,.ajCuenta,.bnIr,.paTodo:not(:disabled)),#panel .e-resenas .cobrar,#premio .recoger,#cuento .cuBoton)::after{content:'';position:absolute;inset:12% auto 18% 7%;width:12%;--pb:600%;opacity:0;pointer-events:none;background:linear-gradient(105deg,transparent 18%,#ffffff80 50%,transparent 82%);animation:pasaBrillo 4.4s ease-in-out infinite}}
 .tarjeta::before{content:"";position:absolute;inset:5% auto 7% 6%;width:28%;pointer-events:none;
   background:linear-gradient(105deg,transparent 18%,#ffffff8c 50%,transparent 82%);animation:pasaBrillo 5.5s ease-in-out infinite;animation-delay:var(--tb,0s)}
 #tarjMini::before{--tb:-1.8s}#tarjPase::before{--tb:-3.6s}#paqueteBtn::before{--tb:-.7s}

@@ -63,5 +63,3 @@
    (portada_fondo_ipad, 1200×1600) a todo el alto; en el teléfono se corta un poco a los lados, en la PC quedan bordes borrosos */
 @media (min-width:700px),(min-aspect-ratio:13/25){#carga .arteP{--w:75dvh;aspect-ratio:1500/2000;top:0}#carga{--po:var(--ui-portada_fondo_ipad)}#carga .arteP{--xl:21cqw;--yl:1.5cqw;--wl:58cqw;--xm:12cqw;--ym:36cqw;--wm:44cqw;--xc:49cqw;--yc:49cqw;--wc:38cqw;--xn:14cqw;--yn:88cqw;--wn:20cqw;--xf:46cqw;--yf:97cqw;--wf:21cqw;--mesa:71.4%;--bc:9.5%;--tc:3.7cqw}
 .poFlor{clip-path:polygon(0 0,42% 0,44% 9%,36% 14.5%,22% 17%,12% 23%,9% 40%,14% 52%,14% 58%,0 60%)}.poToldo{clip-path:polygon(64% 0,100% 0,100% 17.7%,38% 17.7%,38% 12%)}#carga .poCarga{-webkit-text-stroke-width:.8cqw}.poMar i{width:2.6cqw;height:.6cqw}.poPetalos i{width:1.7cqw;height:1.3cqw}#carga .barraC{left:26.87%;top:90.5%;width:46.47%;height:2.7%}#carga .barraC b{font-size:2.6cqw;-webkit-text-stroke:.3cqw #21420f}}
-#panel .verCamino{border:0;background:none;padding:0;color:#2a8ee0;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
-#panel .globoR .verCamino{flex:1 0 100%;margin-top:4px;font-size:13px}

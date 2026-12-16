@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.17 · 15 dic 2026';
+const VERSION = '4.18 · 15 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -202,10 +202,11 @@ const MINI_FASES = [
 const MINI_CONCHAS = [1, 2, 4, 6, 9, 12], MINI_CONCHA_PROB = .4, MINI_PERLA = { diamantes: 1, id: 'cofre_dorado' };
 // Libro: cada cosa nueva que descubres se cobra una vez
 const MINI_LIBRO = (c, k) => c === 'concha' ? { monedas: 5 * k } : { monedas: 2 * k };
-// Pase de temporada: dura PASE_DIAS; cada tanta experiencia (PASE_COSTO según el nivel con que empieza la temporada) abre el premio siguiente.
-// v3.66: antes eran 25 siempre y en el nivel 17 se llenaba en 3 días; ahora dura casi toda la temporada. Una empezada antes sigue con 25 (PASE_ANTES)
-// Festival de los faroles. Solo usa recursos propios y se renueva con el pase.
-const FESTIVAL = { horno: 6, rio: 7, isla: 9, tope: 12, recarga: 3 * 60000, paso: 3,
+// Sellos de la bahía: cada tablero entrega sellos al usar herramientas y descubrir niveles al unir.
+// Se conservan los 30 tramos, su coste y los puntos y cobros guardados, también en rutas antiguas.
+const SELLOS = { gota: 3, guante: 5, nuevo: 10 };
+// Festival de los faroles. Solo usa recursos propios y se renueva con la ruta de sellos.
+const FESTIVAL = { horno: 6, rio: 7, isla: 9, tope: 12, recarga: 3 * 60000, paso: 3, paradasRecarga: [1, 3, 5, 7],
   muelles: [3, 7, 13, 21, 32, 46, 64], giros: [1, 1, 2, 2, 3, 4, 6] };
 const PASE_DIAS = 14, PASE_COSTO = nv => Math.min(80, 30 + 5 * nv), PASE_ANTES = 25;
 const PASE = Array.from({ length: 30 }, (_, k) => { const n = k + 1;
@@ -741,7 +742,7 @@ odilio: Quería terminarlo contigo.` },
       ficha: 'feria_rombo', fondo: 'feria_paisaje', figuras: ['feria_rombo', 'feria_chichigua', 'feria_pez', 'feria_cayena', 'feria_taza', 'feria_sol'], recuerdo: 'cometa_poste',
       vuelan: [['sol', 10.2, 21.3, 3.2, 0], ['mar', 10.3, 18.3, 4.2, 2.1], ['flor', 12.9, 17.7, 3.4, 4], ['mar', 22, 8, 4.6, 1.2], ['sol', 27, 12, 4.4, 3.3], ['flor', 3, 24, 4.2, 5.2]],
       efecto: { sucesos: 2, ico: ['icono_confeti', '🎉'], dice: 'Día de feria: el doble de sorpresas' }, frases: ['¡Mira esa cometa!', '¡Qué viento más rico!', '¡Yo quiero volar una!'] },
-    { id: 'faroles', hueco: 'finde', molde: 'carrera', cuenta: 'unir', nombre: 'Noche de faroles', como: 'Une en el tablero: cada unión suma 1', gracias: '¡Encendiste todos los faroles!',
+    { id: 'faroles', hueco: 'finde', molde: 'carrera', cuenta: 'unir', nombre: 'Noche de faroles', como: 'Une piezas para encender los faroles', gracias: '¡Encendiste todos los faroles!',
       ficha: 'ev_farol', fondo: 'ev_noche', figuras: ['ev_farol'], clase: 'ev_faroles', recuerdo: 'farolito',
       mundo: [4, 8, 17.5, 21.5, 25.5, 29.5].map((u, k) => ['farolito', ['coral', 'sol', 'mar'][k % 3], u, 24.6]),
       efecto: { caja: 1.5, ico: ['icono_moneda', '🪙'], dice: 'De paseo: la caja junta 50 % más' }, frases: ['¡Qué lindos los faroles!', '¡Parece un cuento!', '¡La calle está preciosa!'] },

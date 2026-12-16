@@ -56,3 +56,8 @@
 @keyframes pbEntra{from{translate:-7% 9%;opacity:.25}to{translate:0}}
 @keyframes pbSube{to{translate:0 -5%;rotate:3deg}}
 @keyframes pbChispa{from{scale:.4;opacity:.45}to{scale:1.2}}
+
+/* El paisaje del muelle queda detrás del mostrador de sellos. */
+.e-pase .esF{inset:8px 8px auto;height:calc(var(--cab) - 25px);border-radius:36px 36px 10px 10px;box-shadow:0 -2px 1px #da7626}
+.e-pase .esF .esP{transform-origin:50% 0;scale:1.27;translate:0 -19px}
+.e-pase .esF::after{content:'';position:absolute;inset:0;background:linear-gradient(#fff3a5a8,#fff6bd35 60%,#ffb82b80),repeating-conic-gradient(from 6deg at 54% 86%,#fff5c852 0deg 8deg,transparent 9deg 20deg)}

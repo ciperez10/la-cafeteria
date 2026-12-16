@@ -1657,6 +1657,8 @@ def p_eventos(b, url):
     pg.evaluate(CERRAR); pg.evaluate(PON_EVENTO, ['faroles', 17]); r = pg.evaluate("() => { sumarEvento('servir', 3); const a = S.evento.n; sumarEvento('unir', 1); return [a, S.evento.n]; }"); assert r == [0, 1], r
     r = pg.evaluate("() => { const P = pasosEvento(miEvento().ev, S.evento); S.evento.n = P[2]; abrirEvento(); const m = S.monedas; cobrarEvento(0); cobrarEvento(0); cobrarEvento(4); return [P.length, S.monedas - m, S.evento.cob]; }")
     assert r == [6, pg.evaluate('EVENTO.carrera.premios[0].monedas'), [0]], r
+    pg.evaluate("document.querySelector('.faRecarga').click()")
+    assert pg.evaluate("!!document.querySelector('.recargaV') && S.evento.cob.join()==='0'")
     pg.evaluate(CERRAR); r = pg.evaluate("() => { const d = S.monedas, s = S.album.sobres; EVENTO.desde = 999; miEvento(); return [S.evento, S.monedas - d, S.album.sobres - s]; }"); assert r == [None, 0, 1], r   # el tercero es un detalle de amistad (v3.88)
     # La Feria de cometas (v3.74) tiene su ventana por capas: la cinta dice qué hacer, la que sigue va despejada y las demás tras su nube; cada canasta paga una vez,
     # ningún hilo se cruza con otro y, con movimiento reducido, nada se mueve
@@ -2959,10 +2961,13 @@ def p_festival(b, url):
         ev("k => $('ftV').querySelector('nav [data-ft='+k+']').click()", k)
     ver('horno')
     ev("() => { S.festival.guante=8; S.pase.pts=costoPase(); }")
+    inicial = ev("S.pase.pts")
     for _ in range(2): accion('sacar')
+    assert ev("S.pase.pts") == inicial + 10
     pg.wait_for_timeout(450)
     pg.drag_and_drop('[data-ftcelda="0"]','[data-ftcelda="1"]')
     assert ev("S.festival.horno.slice(0,2)") == [0,2]
+    assert ev("S.pase.pts") == inicial + 20
     ev("() => {S.pase.pts=7*costoPase(); S.festival.guante=2;}")
     for _ in range(2): accion('sacar')
     ev("""() => { const x = $('ftV').querySelectorAll('[data-ftcelda]'); x[0].click(); x[2].click();
@@ -2988,6 +2993,30 @@ def p_festival(b, url):
     assert ev(estado) == saldo
     ev("() => {S.festival.t--; FEST.pintar();}")
     assert ev("[S.festival.paso,S.festival.luces,S.festival.boleto]") == [0,0,0]
+    # Las cuatro recargas cuentan solo energía de viaje gastada. Compartimos el cobro con Retos.
+    r = ev("""() => {
+      const q = s => $('panel').querySelector(s), f = S.festival, sellos = paseActual().pts;
+      FEST.abrir('recarga'); const vacia = q('.paTodo').disabled;
+      q('[data-ft=isla]').click(); f.rayo=12;
+      for (let i=0;i<4;i++) $('ftPaso').click();
+      q('.ftRecarga').click();
+      const hay = $('panel').querySelectorAll('[data-parada]').length;
+      q('[data-ft=verVip]').click();
+      const sinGasto = f.rayo===0 && paseActual().pts===sellos;
+      q('[data-parada]').click(); q('.paTodo').click(); q('.paTodo').click();
+      const primero = f.rayo;
+      FEST.abrir('metas'); q('[data-ft=recarga]').click(); const alDia = q('.paTodo').disabled;
+      f.rayo=12; FEST.abrir('isla');
+      for (let i=0;i<3;i++) $('ftPaso').click();
+      q('.ftRecarga').click(); q('.paTodo').click();
+      S.formato = FORMATO_PARTIDA; S = leerPartida(JSON.stringify(S));
+      FEST.abrir('recarga');
+      const total = [S.festival.rayo, q('.paTodo').disabled, S.festival.cobros.length];
+      S.festival.cobros=[5]; S.festival.paso=4; FEST.abrir('recarga');
+      return [vacia,hay,sinGasto,primero,alDia,total,q('.paTodo').disabled,$('panel').querySelectorAll('.pCarta.hecho').length];
+    }""")
+    assert r == [True,2,True,2,True,[5,True,4],True,4],r
+    assert ev(estado) == saldo
     assert not pg.errores, pg.errores
     c.close()
 
@@ -3285,12 +3314,11 @@ def p_kit(b, url):
 
 
 def p_pase(b, url):
-    """v3.54: el pase en dos columnas (Gratis y VIP) con el número en el medio; cobrar la gratis da su premio y la VIP abre la
-    ventana de los pases de paga (todavía «Pronto»), que vuelve al pase. Las dos ventanas caben sin deslizar."""
+    """Sellos de la bahía. Solo la lista se desplaza y el VIP es una vista previa."""
     for vista in (TELEFONO, IPAD):
         c, pg = abrir(b, url, vista)
         pg.evaluate(CERRAR); pg.wait_for_timeout(300)
-        r = pg.evaluate("""async () => { guardar = () => {}; const P = paseActual(); const nueva = [P.pts === P.costo, P.costo === PASE_COSTO(S.nivel), costoPase({ pts: 9 }) === 25]; P.pts = 3 * P.costo + 5; P.cob = [1];
+        r = pg.evaluate("""async () => { guardar = () => {}; S.nivel=10; S.pase=null; const P = paseActual(); const nueva = [P.pts === P.costo, P.costo === PASE_COSTO(S.nivel), costoPase({ pts: 9 }) === 25]; P.pts = 3 * P.costo + 5; P.cob = [1];
           abrirPase(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
           const p = $('panel'), filas = p.querySelectorAll('.pFila');
           const a = [filas.length, p.querySelectorAll('.pCarta.vip').length, p.querySelectorAll('.pCarta.gratis.listo').length, p.querySelectorAll('.pFila.alc').length, p.scrollHeight - p.clientHeight <= 2];
@@ -3301,6 +3329,23 @@ def p_pase(b, url):
           p.querySelector('[data-pasevolver]').click();
           return [a, b2, c2, !!p.querySelector('.paseLista'), nueva]; }""")
         assert r == [[30, 30, 2, 3, True], ['1,2', 10 + 2 * 2], [2, True], True, [True, True, True]], r   # v3.66: el costo sale del nivel y el primer premio ya viene ganado
+        r = pg.evaluate("""() => {
+          const P = paseActual(), q = s => $('panel').querySelector(s);
+          q('[data-pasetodo]').click(); const cob = P.cob.join();
+          q('[data-pasetodo]').click(); const unaVez = P.cob.join()===cob;
+          q('[data-juegos]').click(); q('[data-jugar=marea]').click();
+          const m = S.mini, ini = P.pts;
+          m.vistos=[]; m.b.fill(null); m.multi=2; m.reserva=[]; S.gotas=0;
+          sumarXP(1); mGenerar(); const vacio = P.pts;
+          S.gotas=2; mGenerar(); const gasto = P.pts;
+          m.vistos=[]; m.b.fill(null);
+          for (let i=0;i<4;i++) m.b[i]={c:MINI_SERIE,l:1};
+          dibujarMini(); mSoltar(0,1); mSoltar(2,3);
+          q('[data-sellos]').click();
+          return [cob,unaVez,vacio===ini,gasto-vacio,P.pts-gasto,!!q('.paseLista')];
+        }""")
+        assert r == ['1,2,3', True, True, 6, 10, True], r
+        assert not pg.errores, pg.errores
         c.close()
 
 
@@ -3338,8 +3383,9 @@ def p_bienvenida(b, url):
     antes = ev('[S.xp, S.monedas, S.diamantes, S.regalos]')
     pg.click('#ftbono', timeout=4000)
     assert ev("document.querySelector('.bnPide b').textContent === 'nivel 16' && document.querySelectorAll('.bnRegalos > .pic').length === regalosDeNivel(16).length")
+    assert pg.locator('#ftV .bnIr').inner_text() == 'OK'
     pg.click('#ftV .bnIr', timeout=4000)
-    pg.wait_for_selector('.caminoV', timeout=4000)
+    pg.wait_for_selector('#panel.ver', state='hidden', timeout=4000)
     assert ev('[S.xp, S.monedas, S.diamantes, S.regalos]') == antes, 'ver el bono cambió los premios'
     assert not pg.errores, pg.errores
     c.close()
@@ -3607,7 +3653,7 @@ PRUEBAS = [
     ('Kit de un evento: cinta, adornos del marco y patrón; sin dibujos no se enciende', p_kit),
     ('Primer cofre gratuito y guía de cartas sin gastar sobres', p_bienvenida),
     ('Paquetes de oferta: bienvenida, uno por franja, botón y anuncio en la tienda', p_paquetes),
-    ('Pase en dos columnas: Gratis y VIP (VIP todavía «Pronto»)', p_pase),
+    ('Sellos de la bahía y vista previa VIP', p_pase),
     ('El juego abre sin errores y con todos sus archivos', p_abre),
     ('Con internet lento (los archivos llegan uno por uno) abre sin errores', p_lento),
     ('Si un archivo del juego no llega, lo vuelve a pedir y abre', p_archivo_falla),

@@ -136,7 +136,7 @@ function htmlPieEvento(M) {
   const fin = acaboEvento(M), prox = fin ? proximoEvento(M.clave) : '';
   if (fin) return [`<div class="evFin"><b>${M.ev.gracias}</b>${prox ? `<span>${prox}</span>` : ''}</div>`];
   if (M.ev.molde !== 'carrera') return [`<div class="evRondas">${premiosEvento(M.ev).map((p, k) => `<span class="evRonda${k < M.E.n ? ' ya' : ''}${k === M.E.n ? ' hoy' : ''}">${premioHtml(p)}${k < M.E.n ? palomita : ''}</span>`).join('<i></i>')}</div>`];
-  const P = pasosEvento(M.ev, M.E), k = P.findIndex(x => M.E.n < x), de = k > 0 ? P[k - 1] : 0, a = k < 0 ? 1 : (M.E.n - de) / (P[k] - de);
+  const P = pasosEvento(M.ev, M.E), k = P.findIndex(x => M.E.n < x), de = k > 0 && M.ev.id !== 'faroles' ? P[k - 1] : 0, a = k < 0 ? 1 : (M.E.n - de) / (P[k] - de);
   return [`<div class="barraR"><i style="width:${Math.round(a * 100)}%"></i><b>${k < 0 ? '¡Completo!' : `${M.E.n - de}/${P[k] - de}`}</b></div>`,
     `<p>${M.ev.como}</p>`];
 }

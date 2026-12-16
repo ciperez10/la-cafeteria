@@ -1,7 +1,4 @@
-// La Cafetería · línea de nivel y camino de niveles.
-// ---------- Línea de nivel y camino de niveles ----------
-// Lo nuevo que llega con un nivel (además de los regalos)
-// Lo nuevo que trae un nivel: etiqueta, título, texto y dibujo (la ventana de nivel los muestra en recuadros; el camino, en una línea)
+// La Cafetería · novedades de nivel y accesos a eventos y reseñas.
 function avisosDeNivel(nv) {
   const t = [], k = Object.keys(GEN_DESDE).find(x => GEN_DESDE[x] === nv && nv > 1);
   if (k) { const g = GENERADORES[k + '_4'], que = cadenasDe(k).map(c => CADENAS[c].nombre).join(' y ');
@@ -60,13 +57,8 @@ function dibujarFilaNivel() {
     poner('tarjMiniN', M.fase > MINI_FASES.length || !g ? '' : g > 99 ? '99+' : g); }
   tarjetaBahia($('tarjMini'), !bloq && S.mini && temaMarea() === 'mar_n' ? 'mar_n8' : 'mini', bloq ? 'Gotas' : '×' + (S.gotas || 0), 0, icono('gota'));
   pintarEvento();   // el evento de ahora (js/eventos.js)
-  // Pase de temporada: reloj y «!» si hay premios por cobrar
-  const cobrarPase = porCobrarPase().length > 0;
-  const nvP = escalonPase(), ptsP = paseActual().pts % costoPase();
-  tarjetaBahia($('tarjPase'), 'pase' + FEST.traje(), nvP === PASE.length ? '✓' : ptsP + '/' + costoPase(), nvP === PASE.length ? 1 : ptsP / costoPase());
+  pintarSellos();
   if (!$('paqueteBtn').hidden) tarjetaBahia($('paqueteBtn'), 'oferta' + FEST.traje(), '');
-  poner('tarjPaseT', tiempoCorto(periodo(PASE_DIAS).fin - Date.now()));
-  poner('tarjPaseN', cobrarPase ? '!' : ''); $('tarjPase').classList.toggle('alerta', cobrarPase);
   // Ronda de reseñas en la carita: cuántas lleva; «súper» brilla mientras le queda tiempo; llena, avisa para cobrar
   const rb = $('nivelBtn'), R = S.res, abierta = S.nivel >= RESENA_DESDE;
   rb.classList.toggle('bloq', !abierta);
@@ -82,27 +74,5 @@ function dibujarFilaNivel() {
   const fz = $('felizChip'), quedan = Math.ceil(((S.feliz || 0) - Date.now()) / 1000);
   fz.classList.toggle('ver', quedan > 0);
   if (quedan > 0) poner('felizT', `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, '0')}`);
-}
-// Camino de niveles (v3.89, dibujos del dueño, css/camino.css): el caminito de piedras sube hasta el faro. Cada claro es un nivel de los que vienen, con lo que trae;
-// tu carita va saltando por las piedras hasta donde llevas la experiencia
-const CA_PIEDRAS = [[.43, .915], [.4, .872], [.35, .833], [.285, .79]];   // del nivel de ahora al que sigue, en partes del dibujo
-function abrirCamino() {
-  const m = xpNecesaria(), pct = Math.min(100, Math.round(100 * S.xp / m)), nv0 = S.nivel + 1;
-  const claro = nv => {
-    const avisos = avisosDeNivel(nv), dib = h => h.match(/src="([^"]+)/)?.[1] || h, vistos = new Set(), unaVez = h => !vistos.has(dib(h)) && vistos.add(dib(h));   // el mismo dibujo sale una sola vez
-    const regs = regalosDeNivel(nv).map(o => picDe(o)).filter(unaVez).map(h => `<span>${h}</span>`).join('');
-    if (nv === nv0) return `<div class="barraR"><i style="width:${pct}%"></i><b>${nv <= FIN_BIENVENIDA ? '<span class="caCofre">' + regaloBahia() + '</span>' : ''}${S.xp}/${m}</b></div><div class="regs"><span>${pic('icono_energia', '⚡')}<b>+${ENERGIA_POR_NIVEL}</b></span><span>${pic('icono_diamante', '💎')}<b>+${DIAMANTES_POR_NIVEL}</b></span>${regs}</div>
-      ${avisos.slice(0, 2).map(a => `<div class="nov">${a.ico}<b>${a.tit}</b></div>`).join('')}`;
-    return `<div class="regs">${regs}${avisos.filter(a => unaVez(a.ico)).map(a => `<span>${a.ico}</span>`).join('')}</div>${avisos.length ? `<div class="nov"><b>${avisos[0].tit}</b></div>` : ''}`;
-  };
-  const v = abrirLugar('camino', 'caminoV', ['camino_1', 'Camino de niveles'], `<div class="caVista">` + Array.from({ length: 5 }, (_, k) => nv0 + k).map((nv, k) =>
-    `<div class="caClaro c${k + 1}">${claro(nv)}</div><span class="caPie p${k + 1}${k ? '' : ' prox'}">${pz(k ? 'camino_3' : 'camino_2')}<b>${nv}</b></span>`).join('') +
-    `<div class="caBase">${pz('camino_5')}<div><span>Faltan <b>${m - S.xp}</b> ${xpT()}<br>para el nivel ${nv0}</span></div></div></div>`,
-    `<div class="caVista"><i class="caFaro"></i><i class="caFaro b"></i>${pz('camino_6', 'caNube n1')}${pz('camino_6', 'caNube n2')}</div><span class="caPie p0">${pz('camino_4')}<b>${S.nivel}</b></span><span class="caYo">${fotoRanking({ foto: S.perfil.avatar })}</span>`);
-  // La carita sube de piedra en piedra hasta donde va la experiencia
-  const yo = v.querySelector('.caYo'), al = ESC_AN * LUGAR.camino.al / 864, fin = pct / 100 * (CA_PIEDRAS.length - 1) * .6, hasta = Math.floor(fin), P = CA_PIEDRAS.slice(0, hasta + 1), a = CA_PIEDRAS[hasta], b = CA_PIEDRAS[hasta + 1];
-  if (b && fin > hasta) P.push([a[0] + (b[0] - a[0]) * (fin - hasta), a[1] + (b[1] - a[1]) * (fin - hasta)]);
-  const [x, y] = P.at(-1); yo.style.left = x * ESC_AN + 'px'; yo.style.top = y * al + 'px';
-  if (P.length > 1) animaP(yo, P.flatMap(([px, py], k) => { const q = [(px - x) * ESC_AN, (py - y) * al], s = P[k + 1]; return [{ translate: `${q[0]}px ${q[1]}px` }, ...(s ? [{ translate: `${(q[0] + (s[0] - x) * ESC_AN) / 2}px ${(q[1] + (s[1] - y) * al) / 2 - 26}px` }] : [])]; }), 420 * (P.length - 1), { delay: 620, fill: 'backwards', easing: 'ease-in-out' });
 }
 $('nivelBtn').addEventListener('click', () => { SON.toc(); if (S.nivel < RESENA_DESDE) return aviso(`Las reseñas 😊 llegan en el nivel ${RESENA_DESDE}`); abrirResenas(); });

@@ -1,5 +1,5 @@
 // La Cafetería · eventos con reloj y el minijuego Tesoros de la marea.
-// ---------- Eventos con reloj: el minijuego (cada 3 días) y el pase de temporada (cada 14 días) ----------
+// ---------- Eventos con reloj: el minijuego (cada 3 días) y la ruta de sellos (cada 14 días) ----------
 const INICIO_EVENTOS = new Date(2026, 0, 5);  // un lunes: de ahí se cuentan los turnos
 function periodo(dias) {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
@@ -126,7 +126,7 @@ function abrirMini() {
     ${caletaMini(`${boyasMini()}<button class="mrAlmeja" data-malmeja="1" title="La almeja del tesoro">${almejaMini}</button>`)}
     <span class="mrMarco"></span><span class="mrRed izq"></span><span class="mrRed der"></span>
     <span class="mrReloj">${tiempoCorto(p.fin - Date.now())}</span><h2 class="mrCartel" aria-label="Tesoros de la marea"></h2>
-    <button class="mrAyuda" data-mayuda="1" title="Cómo se juega"></button><button class="cerrar" title="Cerrar">✕</button>${libroB}
+    <button class="mrAyuda" data-mayuda="1" title="Cómo se juega"></button><button class="cerrar" title="Cerrar">✕</button>${libroB}${accesoSellos()}
     <div class="mrTabla"><i class="fondoT"></i><div class="mCadena" id="mCadena">${cadenaMini(serie, '')}</div><div class="mrRiel"><i id="mBarra"></i></div>
       <div class="mCadena conchas" id="mConchas">${M.perla ? '<span class="perlaYa">🐚 ¡Concha con perla lista!</span>' : cadenaMini(conchas, `<span class="llave">${pic('cofre_dorado', '🧰')}</span>`)}</div><span class="mrLlave"></span></div>
     <div class="mrMesa"><div id="mTab"></div></div>
@@ -245,7 +245,7 @@ function mGenerar() {
     const n = M.multi;
     if ((S.gotas || 0) < n) { no(); animaP(document.querySelector('#panel .mrBase .mGotas'), [{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: .4 }, { transform: 'scale(1)' }], 420);
       return mInfo(S.gotas > 0 ? `Te faltan gotas para ×${n}: baja el multiplicador` : `¡Sin gotas! ${iconoT('gota')} Sirve pedidos para ganar más`); }
-    S.gotas -= n;
+    S.gotas -= n; sumarSellos(n * SELLOS.gota);
     const l = Math.log2(n) + 1, extra = Math.random() < MINI_NIVEL2 && l + 1 < F.llave ? 1 : 0;
     o = { c: MINI_SERIE, l: l + extra };
   }
@@ -276,6 +276,7 @@ function mSoltar(a, b, g) {
     const libero = !!B.atr;
     M.b[a] = null; M.b[b] = o;
     const nuevo = verMini(o), dest = destaparMini(b);
+    if (nuevo) sumarSellos(SELLOS.nuevo);
     // Unir flotadores grandes a veces suelta una concha (al lado, o a la reserva si no hay espacio)
     let concha = null;
     if (o.c === MINI_SERIE && o.l >= 3 && !M.perla && Math.random() < MINI_CONCHA_PROB) {

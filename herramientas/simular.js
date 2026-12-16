@@ -50,7 +50,10 @@ vm.runInContext(lee('config.js') + `
       Object.assign(gratis, base);
       xpDia = ped * o.xp + (enc ? enc.xp / dNiv : 0) + (ant ? ant.xp : 0); dNiv = CARITAS_POR_NIVEL(nivel) / xpDia; const extra = k => (enc ? enc[k] / dNiv : 0) + (ant ? ant[k] : 0);
       if (enc) junta('encargo', [{ e: 0, d: enc.diamantes / dNiv, m: enc.monedas / dNiv }]); if (ant) junta('antojo', [{ e: 0, d: ant.diamantes, m: ant.monedas }]);
-      dPase = 29 * (PASE_COSTO(nivel)) / xpDia; junta('pase', [suma(PASE.slice(0, Math.min(30, 1 + Math.floor(PASE_DIAS / dPase * 29))), PASE_DIAS)]);
+      // Ruta de sellos: las gotas se usan hasta terminar el tablero. Estimamos un guante por pedido y la serie de la marea.
+      const gotasDia = Math.min(ped * o.g + extra('gotas'), gotasTodo / MINI_DIAS) + MINI_GOTAS_INICIO / MINI_DIAS;
+      const sellosDia = gotasDia * SELLOS.gota + (nivel >= FESTIVAL.horno ? ped * SELLOS.guante : 0) + MINI_FASES.at(-1).llave * SELLOS.nuevo / MINI_DIAS;
+      dPase = 29 * PASE_COSTO(nivel) / sellosDia; junta('pase', [suma(PASE.slice(0, Math.min(30, 1 + Math.floor(PASE_DIAS / dPase * 29))), PASE_DIAS)]);
       dTes = gotasTodo / (ped * o.g + extra('gotas')); const hechas = dTes <= MINI_DIAS ? 4 : 3;
       junta('tesoros', [suma([...MINI_FASES.slice(0, hechas).flatMap(f => [f.premio, ...f.extra.map(id => ({ id }))]), hechas === 4 && MINI_PERLA, ...[...Array(8)].map((_, k) => MINI_LIBRO('flotador', k + 1))], MINI_DIAS)]);
       junta('propinas', [vale({ id: PROPINA_ENERGIA }, ped * PROPINA_PROB / 3), vale({ diamantes: 1, monedas: o.m }, ped * PROPINA_PROB / 3)]);

@@ -14,7 +14,7 @@ function abrirFiesta(M) {
       <div class="cuTras"><div class="cuMary">${pz('mary_1', 'cu')}${pz('mary_2', 'oj')}${pz('mary_4', 'ce')}</div></div><i class="cuManos"></i><div class="evFig cuBiz"><div>${pz('cumple_5')}<i class="cuVela v1"></i><i class="cuVela v2"></i><i class="cuVela v3"></i></div></div>`,
     faroles: () => `<i class="faReflejo"></i><i class="faReflejo dos"></i><i class="faEstrella"></i><i class="faEstrella"></i><i class="faEstrella"></i><i class="faEstrella"></i><div class="evCielo"></div><i class="faBarco">${pz('faroles_2')}</i>${personaE('sasha')}` }[id]();
   const v = abrirLugar(id, `eventoV fiestaV m_${ev.molde}`, [FIESTA[id].cartel, ev.nombre], `<span class="esReloj">${iconoT('cronometro')} ${tiempoCorto(M.fin - Date.now())}</span>
-    <div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div><div class="evPie"></div>${ev.molde === 'entrega' ? cajas : ''}`, escena);
+    <div class="evEfecto">${pic(...ev.efecto.ico)}<span>${ev.efecto.dice}</span></div><div class="evPie"></div>${id==='faroles' && S.nivel>=FESTIVAL.isla ? '<button data-ft="recarga" class="faRecarga">'+pic('fest_rayo','⚡')+'Recarga del faro ›</button>' : ''}${ev.molde === 'entrega' ? cajas : ''}`, escena);
   pintarVentanaEvento(); entraFiesta(v, id);
 }
 // Lo que cambia además de las cajas y los premios: las velitas, el brazo de Sasha
@@ -26,7 +26,7 @@ function pintarFiesta(v, M) {
 // Cada farol: apagado y, encima, encendido; su premio va en el platito
 const htmlFaroles = M => { const P = pasosEvento(M.ev, M.E), hay = porCobrarEvento(M);
   return premiosEvento(M.ev).map((p, k) => { const ya = M.E.cob.includes(k), lista = hay.includes(k);
-    return `<button class="evCosa c${k + 1}${ya ? ' ya' : ''}${lista ? ' lista' : ''}${M.E.n < P[k] ? ' falta' : ''}" data-evcob="${k}" style="--k:${k}"><span class="evCol"><i class="faLuz"></i>${pz(`farola_${k + 1}`, 'ap')}${pz(`farol_${k + 1}`, 'en')}<span class="evPremio">${premioHtml(p)}${ya ? palomita : ''}</span></span></button>`; }); };
+    return `<button class="evCosa c${k + 1}${ya ? ' ya' : ''}${lista ? ' lista' : ''}${M.E.n < P[k] ? ' falta' : ''}" data-evcob="${k}" style="--k:${k}"><span class="evCol"><i class="faLuz"></i>${pz(`farola_${k + 1}`, 'ap')}${pz(`farol_${k + 1}`, 'en')}<span class="evPremio">${premioHtml(p)}${ya ? palomita : ''}</span><span class="faMeta">${ya ? '✓' : lista ? '¡Listo!' : P[k]}</span></span></button>`; }); };
 // Al entregar, la caja ya cerrada sube a la guagua (o la bandeja va a la mesa)
 function llevaCaja(id, carta) {
   const de = carta.querySelector('.evTapa').getBoundingClientRect(), a = $('panel').querySelector(id === 'guagua' ? '.guFig' : '.cuBiz').getBoundingClientRect();

@@ -208,7 +208,7 @@ function asignar(p) {
 }
 // Suma experiencia; si alcanza, sube de nivel y luego sale el premio
 function sumarXP(x) {
-  S.xp += x; contar('caritas', x); sumarPase(x);
+  S.xp += x; contar('caritas', x);
   let subio = 0;
   while (S.xp >= xpNecesaria()) { S.xp -= xpNecesaria(); S.nivel++; subio++; }
   if (subio) { S.premios += subio; ajustarFila(true); setTimeout(function ve() { enCuento() ? setTimeout(ve, 600) : mostrarPremio(); }, Object.keys(saliendo).length ? 1710 : 900); }   // v3.88: la ventana del nivel espera a que termine el cuento

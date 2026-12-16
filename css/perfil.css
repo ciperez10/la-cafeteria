@@ -86,12 +86,10 @@
 .e-perfil .avs button.on::before{content:'';position:absolute;inset:-5px;border-radius:15px;background:#ffd84a;box-shadow:0 0 0 2px #fff,0 0 14px 5px #fff3a8}
 .e-perfil .avs button.on::after{content:'';position:absolute;right:-8px;bottom:-8px;width:28px;height:28px;background:var(--ui-icono_tarea_lista) center/contain no-repeat}
 .e-perfil .avs.marcos{grid-template-columns:repeat(2,118px);justify-content:space-evenly;gap:14px 0}#panel .e-perfil .avs.marcos button{width:118px;height:118px}#panel .e-perfil .avs.marcos button.on::before{border-radius:50%;inset:-3px}
-#panel .e-perfil .guardar{position:absolute;z-index:2;left:50%;top:calc(var(--y-repisa) - 130px);width:200px;height:50px;margin:0 0 0 -100px;padding:0 0 4px;border:0;border-radius:0;background:var(--ui-boton_verde) center/100% 100% no-repeat;box-shadow:none;font-size:23px;text-shadow:0 2px 0 #0c5a22}
-#panel .e-perfil .rutaPerfil{position:absolute;z-index:3;top:calc(var(--y-repisa) - 50px);left:50%;width:244px;height:50px;margin:0 0 0 -122px;display:flex;gap:6px;justify-content:center;align-items:center;white-space:nowrap}
-.e-perfil .rutaPerfil .pic{width:29px;height:29px}
+#panel .e-perfil .guardar{position:absolute;z-index:2;left:50%;top:calc(var(--y-repisa) - 91px);width:200px;height:50px;margin:0 0 0 -100px;padding:0 0 4px;border:0;border-radius:0;background:var(--ui-boton_verde) center/100% 100% no-repeat;box-shadow:none;font-size:23px;text-shadow:0 2px 0 #0c5a22}
 .e-perfil .pieP{position:absolute;left:0;right:0;top:calc(var(--y-repisa) + 14px);font-size:13px;font-weight:700;color:#fff;-webkit-text-stroke:3px #8a4a16;paint-order:stroke fill}
 @container lugar (max-height:775px){.e-perfil .perfil{top:40px}.e-perfil .perfil .foto{left:141px;width:108px;height:108px}.e-perfil .datos{top:117px}#panel .e-perfil .nivelP{top:197px}#panel .e-perfil .tabs{top:243px}#panel .e-perfil .tabs button{height:38px}.e-perfil .avs{top:293px;grid-template-columns:repeat(4,62px);gap:11px 0}#panel .e-perfil .avs button{width:62px;height:62px}
-  .e-perfil .avs.marcos{grid-template-columns:repeat(2,100px)}#panel .e-perfil .avs.marcos button{width:100px;height:100px}#panel .e-perfil .guardar{height:44px;top:calc(var(--y-repisa) - 116px);font-size:20px}}
+  .e-perfil .avs.marcos{grid-template-columns:repeat(2,100px)}#panel .e-perfil .avs.marcos button{width:100px;height:100px}#panel .e-perfil .guardar{height:44px;top:calc(var(--y-repisa) - 81px);font-size:20px}}
 /* ---- Los dibujos de las ventanas que eran solo letras (es_suelta_*): cada uno hace su gesto ---- */
 .sueltaV{position:relative;display:block;width:150px;margin:0 auto 8px;transform-origin:50% 100%}.sueltaV .pz{position:relative;width:100%}
 @keyframes suMece{from{transform:rotate(-2deg)}to{transform:rotate(2.4deg)}}@keyframes suFlota{from{transform:translateY(-3px)}to{transform:translateY(4px)}}@keyframes suSalta{0%,70%,100%{transform:none}80%{transform:translateY(-7px) rotate(-2deg)}90%{transform:scale(1.04,.95)}}

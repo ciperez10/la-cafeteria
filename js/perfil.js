@@ -44,18 +44,16 @@ function abrirPerfil() {
   const opciones = b.tab === 'avatar'
     ? ordenFotos().map(k => `<button class="${personaDe(b.avatar) === AVATARES[k] ? 'on' : ''}" data-av="${k}">${fotoDe(k)}${pz('casa_6')}</button>`).join('')
     : MARCOS.map((_, k) => `<button class="mc${k === b.marco ? ' on' : ''}" data-mc="${k}">${fotoConMarco(b.avatar, k)}</button>`).join('');
-  // En la repisa quedan el camino de niveles y la versión.
   abrirLugar('perfil', 'perfilV', null, `<div class="perfil"><div class="foto">${fotoConMarco(b.avatar, b.marco, true)}</div>
       <div class="datos"><label class="campo"><input id="nombreP" maxlength="16" value="${b.nombre.replace(/"/g, '&quot;')}"><button data-p="editar" title="Cambiar nombre">${icono('lapiz')}</button></label>
       <div class="campo"><span>ID: ${S.perfil.id}</span><button data-p="copiar" title="Copiar ID">${icono('copiar')}</button></div></div></div>
     <div class="nivelP"><span class="est">${estrellaSVG}<b>${S.nivel}</b></span>
       <div class="barraR"><i style="width:${pct}%"></i><b>${S.xp}/${m}</b></div>
       <button class="regaloN" data-p="globo" title="Recompensas">${pic('caja_sorpresa', '🎁')}<i class="info">!</i></button>
-      ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}<button class="verCamino" data-p="camino">Ver camino de niveles ›</button></div>` : ''}</div>
+      ${b.globo ? `<div class="globoR"><b class="t">Recompensas del nivel ${S.nivel + 1}</b>${premios}</div>` : ''}</div>
     <div class="tabs"><button data-p="avatar" class="${b.tab === 'avatar' ? 'on' : ''}">Foto</button><button data-p="marco" class="${b.tab === 'marco' ? 'on' : ''}">Marco</button></div>
     <div class="avs${b.tab === 'avatar' ? '' : ' marcos'}">${opciones}</div>
     <button class="guardar" data-p="guardar">Guardar</button>
-    <button class="ajuste rutaPerfil" data-p="camino">${xpIco()} Camino de niveles ›</button>
     <div class="pieP">Versión ${VERSION}</div>`);
 }
 // Empezar de cero: una ventana aparte con su maleta (v3.89). Hasta v3.88 era un segundo toque en el mismo botoncito
@@ -82,7 +80,6 @@ $('panel').addEventListener('click', e => {
   if (a === 'globo') { borrador.globo = !borrador.globo; return abrirPerfil(); }
   if (a === 'hoy') { SON.toc(); return abrirMetas(); }
   if (a === 'valorar') { SON.toc(); return abrirValoracion(); }
-  if (a === 'camino') { SON.toc(); return abrirCamino(); }
   if (a === 'editar') { e.preventDefault(); const i = $('nombreP'); i.focus(); i.select(); return; }
   if (a === 'copiar') { try { navigator.clipboard.writeText(S.perfil.id).then(() => aviso('ID copiado'), () => aviso(`Tu ID: ${S.perfil.id}`)); } catch (er) { aviso(`Tu ID: ${S.perfil.id}`); } return; }
   if (a === 'sonido') { mudo = !mudo; localStorage.setItem('cafeteria_mudo', mudo ? '1' : '0'); if (!mudo) SON.toc(); MUSICA.revisar(); aviso(mudo ? 'Sonido apagado' : 'Sonido encendido'); pulsado.setAttribute('aria-pressed', !mudo); pulsado.querySelector('.pic').outerHTML = icono(mudo ? 'mudo' : 'sonido'); return; }
