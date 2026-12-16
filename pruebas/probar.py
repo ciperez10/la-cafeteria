@@ -399,7 +399,7 @@ def p_bandejas(b, url):
             const premios = r(el.querySelector('.premios')), fichas = [...el.querySelectorAll('.gotaB,.fichaB,.ftBotin button')].map(r).sort((a,b) => a.left-b.left);
             if (premios.top <= r($('turboBtn')).bottom || premios.bottom >= r(el.querySelector('.bandeja')).top) mal.push('premios');
             if ([...el.querySelectorAll('.chip')].some(ch => ch.scrollWidth > ch.clientWidth+1)) mal.push('cifras');
-            if (fichas.length !== 4 || fichas.some((f,i) => f.right > r(el).right+1 || i && f.left < fichas[i-1].right-1)) mal.push('fichas '+fichas.length);
+            if (fichas.length !== 2 || fichas.some((f,i) => f.right > r(el).right+1 || i && f.left < fichas[i-1].right-1)) mal.push('fichas '+fichas.length);
           }
           return mal;
         }""")
@@ -418,7 +418,7 @@ def p_deslizar(b, url):
     # El borde entre la última tarjeta y la bandeja se desplaza como una sola pieza.
     medidas = """() => {
       const f = $('filaClientes'), e = $('eventos'), c = $('clientes');
-      const ultima = Math.max(...[...e.children].map(el => el.getBoundingClientRect().right));
+      const ultima = Math.max(...[...e.children].filter(el => el.getClientRects().length).map(el => el.getBoundingClientRect().right));
       const primera = Math.min(...[...c.children].map(el => el.getBoundingClientRect().left));
       return [f.scrollLeft, ultima, primera, e.scrollLeft, c.scrollLeft, $('panel').classList.contains('ver')];
     }"""
@@ -1654,7 +1654,7 @@ def p_eventos(b, url):
         pg.wait_for_timeout(1500)
     assert pg.evaluate("[acaboEvento(miEvento()), $('tarjEvento').hidden, !!document.querySelector('.evFin')]") == [True, True, True]
     # Carrera: servir y unir suman; cada premio se cobra una vez y lo que quede sin cobrar llega solo
-    pg.evaluate(CERRAR); pg.evaluate(PON_EVENTO, ['faroles', 17]); r = pg.evaluate("() => { sumarEvento('servir', 3); const a = S.evento.n; sumarEvento('unir', 1); return [a, S.evento.n]; }"); assert r == [0, 1], r
+    pg.evaluate(CERRAR); pg.evaluate('EVENTOS_EXTRA.festival = true'); pg.evaluate(PON_EVENTO, ['faroles', 17]); r = pg.evaluate("() => { sumarEvento('servir', 3); const a = S.evento.n; sumarEvento('unir', 1); return [a, S.evento.n]; }"); assert r == [0, 1], r
     r = pg.evaluate("() => { const P = pasosEvento(miEvento().ev, S.evento); S.evento.n = P[2]; abrirEvento(); const m = S.monedas; cobrarEvento(0); cobrarEvento(0); cobrarEvento(4); return [P.length, S.monedas - m, S.evento.cob]; }")
     assert r == [6, pg.evaluate('EVENTO.carrera.premios[0].monedas'), [0]], r
     pg.evaluate("document.querySelector('.faRecarga').click()")
@@ -2058,7 +2058,7 @@ def p_llegada(b, url):
     pone = """k => { guardar = () => {}; $('cuento').className = ''; $('cuento').innerHTML = ''; cuento = null; S.tuto = -1; S.cafe = 'Café de prueba'; S.cuento = HISTORIA.version; S.nivel = 6; S.monedas = 0; S.mascota = null;
       const E = obraNueva(); E.intro = 1; S.obra = E; window.K = MISIONES.findIndex(m => m.pide.perrita); S.historia = { m: K + k, n: 0 }; consejo = null; vidaHistoria = () => {}; dibujar();
       document.querySelectorAll('.ver').forEach(e => ['panel', 'premio'].includes(e.id) && e.classList.remove('ver')); $('app').classList.add('cafe'); OBRA.centrar(); dibujarCafe(); pintarPerroBtn(); }"""
-    boton = "() => { const b = $('perroBtn'), r = b.getBoundingClientRect(), c = $('fthorno').getBoundingClientRect(); return [r.width > 0, b.classList.contains('misterio'), !!b.querySelector('.naniQ'), Math.round(c.top), Math.floor(r.height)]; }"
+    boton = "() => { const b = $('perroBtn'), r = b.getBoundingClientRect(), c = $('tarjMini').getBoundingClientRect(); return [r.width > 0, b.classList.contains('misterio'), !!b.querySelector('.naniQ'), Math.round(c.top), Math.floor(r.height)]; }"
     for aparato, quieto in ((TELEFONO, False), ({**TELEFONO, 'viewport': {'width': 375, 'height': 667}}, True)):
         c, pg = abrir(b, url, {**aparato, 'service_workers': 'block', **({'reduced_motion': 'reduce'} if quieto else {})}, historia=True)
         fallan = []; c.route('**/llega_manta.webp*', lambda ruta: (fallan.append(1), ruta.abort())[1] if len(fallan) < 2 else ruta.continue_())   # la manta falla dos veces: se vuelve a pedir
