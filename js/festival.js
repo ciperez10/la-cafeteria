@@ -2,6 +2,7 @@
 // viven en la partida, separados del inventario y de la energía de la cafetería.
 const FEST = (() => {
   const accesos = {
+    guantes: [FESTIVAL.horno, 'guante', 'Manos al horno'],
     horno: [FESTIVAL.horno, 'guante', 'Horno de Majo'], rio: [FESTIVAL.rio, 'cauce', 'Río de los faroles'],
     ruleta: [FESTIVAL.rio, 'ruleta', 'Ruleta de la bahía'], isla: [FESTIVAL.isla, 'mapa', 'Camino al faro'],
     bolsa: [FESTIVAL.isla, 'bolsa', 'Mochila de viaje'], metas: [FESTIVAL.horno, 'farol', 'Retos del festival'],
@@ -13,9 +14,19 @@ const FEST = (() => {
     const fin = new Date(p.fin - 1);
     return (fin.getMonth() === 11 && fin.getDate() >= 24 || fin.getMonth() === 0 && fin.getDate() <= 13) ? '_n' : '';
   }
-  const disponible = k => (k === 'bono' || EVENTOS_EXTRA.festival) && S.nivel >= accesos[k][0];
+  const soloHorno = () => EVENTOS_EXTRA.horno && !EVENTOS_EXTRA.festival;
+  function disponible(k) {
+    if (S.nivel < accesos[k][0]) return false;
+    if (k === 'bono') return true;
+    if (k === 'guantes') return soloHorno();
+    return EVENTOS_EXTRA.festival || k === 'horno' && soloHorno();
+  }
   function feria() {
     const t = periodo(PASE_DIAS).id, ahora = Date.now();
+    if (soloHorno()) {
+      if (S.hornoMajo?.t !== t) S.hornoMajo = FESTIN.nuevo(t);
+      return S.hornoMajo;
+    }
     if (S.festival?.t !== t) S.festival = { t, guante: 2, barco: 0, boleto: 0, rayo: FESTIVAL.tope, marca: ahora, paso: 0,
       pedidos: 0, uniones: 0, cobros: [], muelle: 0, piezas: 0, luces: 0, panes: 0, horno: Array(25).fill(0), bolsa: Array(25).fill(0) };
     const f = S.festival;
@@ -44,18 +55,23 @@ const FEST = (() => {
   function botin(p) {
     if (!disponible('horno')) return [];
     const n = p.gotas || p.items.length, lista = [];
+    if (soloHorno()) {
+      if (!p.extra && n===1 && p.items.length===1 && p.q%3===0) return [];
+      return [['guante',Math.min(8,Math.max(p.extra ? 2 : 1,n)),'horno']];
+    }
     if (disponible('rio')) lista.push(['barco', Math.min(3, Math.max(1, n)), 'rio']);
     lista.push(disponible('isla') && (p.q + n) % 3 === 1 && !feria().luces ? ['rayo', 2, 'isla'] : ['guante', p.extra ? 2 : 1, 'horno']);
     return lista;
   }
   function bandeja(p) {
     if (!disponible('horno')) return '';
-    return `<span class="ftBotin">${botin(p).map(([k,n,v]) => `<button data-ft="${v}" aria-label="${accesos[v][2]} +${n}">${arte(k)}<b>${n}</b></button>`).join('')}</span>`;
+    const premios = botin(p); if (!premios.length) return '';
+    return `<span class="ftBotin">${premios.map(([k,n,v]) => `<button data-ft="${v}" aria-label="${accesos[v][2]} +${n}">${arte(k)}<b>${n}</b></button>`).join('')}</span>`;
   }
   const fichas = { rio: ['uRio','barco'], horno: ['uHorno','guante'], isla: ['uIsla','rayo'] };
   function servir(p, band, entrega) {
     if (!disponible('horno')) return;
-    const f = feria(); f.pedidos++;
+    const f = feria(); if (!soloHorno()) f.pedidos++;
     botin(p).forEach(([k,n,v], i) => {
       dar(f, k, n);
       if (!band?.width) return;
@@ -72,9 +88,9 @@ const FEST = (() => {
       b.hidden = !disponible(k); if (b.hidden) continue;
       if (b.dataset.traje !== tema) {
         b.dataset.traje = tema;
-        b.firstElementChild.innerHTML = pic('icono_bahia_' + k + (k === 'recarga' ? '' : tema),'✨');
+        b.firstElementChild.innerHTML = k === 'guantes' ? arte('guante') : k==='horno' && soloHorno() ? arte('festin_27') : pic('icono_bahia_' + k + (k === 'recarga' ? '' : tema),'✨');
       }
-      const alerta = k === 'rio' && conPremio(f) || k === 'metas' && desafios(f).some((a,i) => porRecoger(f,a,i)) || k === 'recarga' && recargas(f).length > 0;
+      const alerta = k === 'guantes' && pendientesHorno(f).length > 0 || k === 'rio' && conPremio(f) || k === 'metas' && desafios(f).some((a,i) => porRecoger(f,a,i)) || k === 'recarga' && recargas(f).length > 0;
       b.classList.toggle('alerta', alerta);
       if (k === 'ruleta' || k === 'horno') b.dataset.cant = k === 'horno' ? f.guante : f.boleto;
       if (k !== 'bono') poner(b.id + 'T', tiempo);
@@ -87,12 +103,16 @@ const FEST = (() => {
       const n = f[tipo], m = k === 'rio' ? siguiente(f) : k === 'isla' ? FESTIVAL.tope : 0;
       tarjetaBahia(b, k + tema, m && n <= m ? n + '/' + m : '×' + n, m ? n / m : 0, tipo === 'guante' ? '' : arte(tipo));
       poner(id + 'T', tiempo);
-      const listo = k === 'rio' && conPremio(f) || k === 'isla' && recargas(f).length > 0;
+      const listo = k === 'horno' && soloHorno() && pendientesHorno(f).length > 0 || k === 'rio' && conPremio(f) || k === 'isla' && recargas(f).length > 0;
       b.classList.toggle('alerta', listo);
       const marca = listo ? '!' : '';
       if (b.lastElementChild.textContent !== marca) b.lastElementChild.textContent = marca;
     }
-    if (!$('panel').classList.contains('ver') || !$('ftV')) return;
+    if (!$('panel').classList.contains('ver')) return;
+    const g = $('panel').querySelector('.guantesV');
+    if (g && +g.dataset.turno !== p.id) return abrir('guantes');
+    if (g) return poner('ftReloj', tiempo);
+    if (!$('ftV')) return;
     if (+$('ftV').dataset.t !== p.id) return abrir($('ftV').dataset.v);
     poner('ftReloj', tiempo);
     if ($('ftCarga')) {
@@ -157,6 +177,31 @@ const FEST = (() => {
     'Ahora abre la mochila y une las conchas iguales hasta formar un farol.',
     '¡Se encendió el faro! Desde aquí se ven todos los barquitos de la bahía.'
   ];
+  // Solo hornear gasta un guante. Las entregas y los cobros aumentan el saldo, nunca los usos.
+  const pendientesHorno = f => RUTA_HORNO.filter(r => r.meta <= f.usos && !f.cobros.includes(r.meta));
+  function guantes(f,p) {
+    const hay = pendientesHorno(f).length;
+    const filas = RUTA_HORNO.map((r,i) => filaRuta({
+      n:i+1, titulo:'Usa '+r.meta+' guantes', pts:f.usos, meta:r.meta, hecho:f.cobros.includes(r.meta),
+      prox:f.usos >= (RUTA_HORNO[i-1]?.meta || 0) && f.usos < r.meta,
+      regalo:premiosRuta(r.premio), accion:`data-ft="devolver" data-meta="${r.meta}"`,
+      vip:premiosRuta(r.vip), ver:'data-ft="verVip"'
+    })).join('');
+    const frase = hay ? '¡Recoge tus guantes y sigue horneando!' : f.usos >= RUTA_HORNO.at(-1).meta ? '¡Qué delicia! Completaste toda la ruta.' :
+      !f.guante ? '¡Sirve pedidos con guantes para conseguir más!' : '¡Cada guante que uses en el horno cuenta!';
+    const v = abrirLugar('pase','paseV guantesV',null,`<div class="paBocadillo">${frase}</div>
+      <span class="paseReloj">${icono('cronometro')}<b id="ftReloj">${tiempoCorto(p.fin-Date.now())}</b></span>
+      <div class="paEtq"><b>${arte('guante')} ${f.usos} usos</b><b>Gratis</b><b>VIP</b></div>
+      <div class="paseLista">${filas}</div>
+      <div class="paseProx"><button data-ft="horno">Hornear<br>×${f.guante}</button>
+        <button data-ft="devolver" class="paTodo" ${hay?'':'disabled'}>Recoger todo</button>
+        <button data-ft="verVip">Ver VIP</button></div>`,
+      `${cintaSellos('Manos al horno')}<div class="paNoche" style="background-image:url('${archivoDe('festin_nani')}')"></div><i class="paDestello"></i>`);
+    v.dataset.turno = p.id;
+    const l = v.querySelector('.paseLista'), fila = l.querySelector('.pFila:has(.listo)') || l.querySelector('.prox') || l.lastElementChild;
+    l.scrollTop = (fila.previousElementSibling || fila).offsetTop - 8;
+    return v;
+  }
   // Los rayos gastados se deducen de las paradas. Regenerar, recibir rayos o abrir el mapa no cuenta.
   function recarga(f,p) {
     const gastados = f.paso * FESTIVAL.paso, hay = recargas(f).length;
@@ -191,7 +236,7 @@ const FEST = (() => {
         boton('bolsa',arte('bolsa') + ' Mochila · ' + f.piezas,'ftSec') + (hecho ? enlace('metas') :
           boton('paso','Avanzar · ' + FESTIVAL.paso + arte('rayo'),'','id="ftPaso"')));
   }
-  const potencia = () => escalonPase() >= 7 ? 3 : escalonPase() >= 3 ? 2 : 1;
+  const potencia = () => !EVENTOS_EXTRA.sellos ? 1 : escalonPase() >= 7 ? 3 : escalonPase() >= 3 ? 2 : 1;
   // Cada temporada usa los mismos niveles guardados, con una receta y una luz propias.
   const objeto = (k,n) => {
     const p = periodo(PASE_DIAS), frio = traje(p);
@@ -307,6 +352,8 @@ const FEST = (() => {
   function abrir(v) {
     if (!disponible(v)) return;
     const p = periodo(PASE_DIAS), f = v === 'bono' ? null : feria();
+    if (v==='horno' && soloHorno()) return FESTIN.abrir(f,p);
+    if (v==='guantes') return guantes(f,p);
     if (v==='recarga') return recarga(f,p);
     const fondo = v==='isla' || v==='bolsa' ? 'isla' : v==='horno' || v==='metas' ? 'taller' : 'rio';
     const cuerpo = v==='horno' || v==='bolsa' ? tablero(f,v) : ({rio,ruleta,isla,metas,bono})[v](f);
@@ -326,8 +373,26 @@ const FEST = (() => {
     const a = b.dataset.ft;
     if (accesos[a]) {
       SON.toc();
+      if (soloHorno() && (a==='horno' || a==='guantes')) return abrir(a);
       if (disponible(a) && b.closest('#retosFila,#eventos') && a !== 'bono') return portadaFestival(a);
       return abrir(a);
+    }
+    const rutaHorno = b.closest('.guantesV');
+    if (rutaHorno) {
+      const p = periodo(PASE_DIAS);
+      if (!disponible('guantes') || !$('panel').contains(b)) return;
+      if (+rutaHorno.dataset.turno !== p.id) return abrir('guantes');
+      if (a==='verVip') return mostrarMuestraVIP(rutaHorno,b);
+      if (a!=='devolver') return;
+      const f = feria(), premios = pendientesHorno(f).filter(r => !b.dataset.meta || +b.dataset.meta === r.meta);
+      if (!premios.length) return;
+      const rect = b.getBoundingClientRect(), pos = rutaHorno.querySelector('.paseLista').scrollTop;
+      for (const r of premios) { f.cobros.push(r.meta); f.guante += r.premio.guante; }
+      guardar(); SON.nivel(); chispas(-1,rect);
+      const v = guantes(f,p);
+      v.querySelector('.paseLista').scrollTop = pos;
+      celebraE(v); pintar();
+      return;
     }
     const estacion = b.closest('.recargaV');
     if (estacion) {
@@ -348,6 +413,7 @@ const FEST = (() => {
     if (+el.dataset.t !== periodo(PASE_DIAS).id) return abrir(v);
     if (a==='pase') return abrirPase();
     const f = feria(); let objetivo = '';
+    if (v==='horno' && soloHorno()) return FESTIN.tocar(f,b);
     if (a==='girar') return girar(f,b);
     if (a==='cobrar' && conPremio(f)) {
       f.boleto += FESTIVAL.giros[f.muelle++];
@@ -371,6 +437,7 @@ const FEST = (() => {
     const el = $('ftV'), v = el.dataset.v;
     if (+el.dataset.t !== periodo(PASE_DIAS).id) return abrir(v);
     const f = feria(), t = f[v], i = +origen.dataset.ftcelda, j = +destino.dataset.ftcelda;
+    if (v==='horno' && soloHorno()) return FESTIN.juntar(f,i,j);
     if (!t[i] || i===j) return;
     if (t[j] && t[i]!==t[j]) { origen.classList.remove('elegida'); destino.classList.add('elegida'); return; }
     const unir = !!t[j];
@@ -393,13 +460,15 @@ const FEST = (() => {
   // El mismo gesto sirve en los dos minijuegos. También se pueden tocar dos casillas.
   $('panel').addEventListener('pointerdown', e => {
     const b = e.target.closest('[data-ftcelda]'); if (!b || !b.firstChild || !e.isPrimary) return;
+    if (b.closest('.fnHielo')) return;
     b.setPointerCapture(e.pointerId);
     b.onpointermove = a => {
       const el = b.firstChild;
-      el.style.translate = `${(a.clientX-e.clientX)/ESC}px ${(a.clientY-e.clientY)/ESC}px`;
+      const escala = b.getBoundingClientRect().width / b.offsetWidth;
+      el.style.translate = `${(a.clientX-e.clientX)/escala}px ${(a.clientY-e.clientY)/escala}px`;
       el.style.zIndex = 5;
     };
-    b.onpointercancel = () => { b.onpointermove = null; b.firstChild.removeAttribute('style'); };
+    b.onpointercancel = () => { b.onpointermove = null; b.firstChild?.removeAttribute('style'); };
     b.onpointerup = a => {
       b.onpointercancel();
       const d = document.elementFromPoint(a.clientX,a.clientY)?.closest('[data-ftcelda]');
@@ -410,9 +479,10 @@ const FEST = (() => {
     const b = e.target.closest('[data-ft]');
     if (b) return tocar(b);
     const d = e.target.closest('[data-ftcelda]'); if (!d) return;
-    const o = $('ftV').querySelector('.elegida');
+    const o = $('ftV')?.querySelector('.elegida');
     if (o && o!==d) juntar(o,d);
+    else if (d.classList.contains('fnHielo')) $('ftV').querySelector('.fnTexto').textContent = 'Lleva una pieza igual hasta aquí para romper el hielo.';
     else if (d.firstChild) d.classList.toggle('elegida');
   });
-  return { abrir, pintar, servir, bandeja, traje, unir() { if (disponible('horno')) feria().uniones++; } };
+  return { abrir, pintar, servir, bandeja, traje, unir() { if (EVENTOS_EXTRA.festival && disponible('horno')) feria().uniones++; } };
 })();

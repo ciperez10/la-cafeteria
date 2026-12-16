@@ -64,7 +64,7 @@ function dondeSellos() {
 }
 // Los dos lados se dibujan con los mismos datos que usa la comparación del candado.
 function premiosRuta(r) {
-  const [h, q] = r.viaje ? [pic('fest_rayo','⚡'), '+'+r.viaje] : picsPremio(r)[0];
+  const [h, q] = r.guante ? [pic('fest_guante',''), '×'+r.guante] : r.viaje ? [pic('fest_rayo','⚡'), '+'+r.viaje] : picsPremio(r)[0];
   const usos = ESPECIALES[r.id]?.suelta?.usos;
   const nota = r.comida ? 'Nv. '+r.comida.l : r.carta ? r.carta+'★+' : usos ? usos+' usos' : '';
   return `<div class="pRegs n1"><span>${h}${nota ? `<small class="paDato">${nota}</small>` : q ? `<small>${q}</small>` : ''}</span></div>`;
@@ -93,16 +93,17 @@ function mostrarMuestraVIP(v, boton) {
   const fila = boton.closest('.pFila,.tpFila') || v.querySelector('.pFila:has(.listo),.tpFila:has(.listo)') ||
     v.querySelector('.pFila.prox,.tpFila.sigue') || v.querySelector('.pFila:last-child,.tpFila:last-of-type');
   const n = +fila.dataset.n, k = n-1;
-  const base = viaje ? RAYOS_RUTA : temporada ? RUTA_TEMPORADA[k] : { premio: PASE[k], vip: PASE_VIP[k] };
-  const rotulo = r => r.viaje ? (r.viaje===1 ? 'Rayo de viaje' : 'Rayos de viaje') :
+  const horno = v.classList.contains('guantesV');
+  const base = horno ? RUTA_HORNO[k] : viaje ? RAYOS_RUTA : temporada ? RUTA_TEMPORADA[k] : { premio: PASE[k], vip: PASE_VIP[k] };
+  const rotulo = r => r.guante ? (r.guante===1 ? 'Guante' : 'Guantes') : r.viaje ? (r.viaje===1 ? 'Rayo de viaje' : 'Rayos de viaje') :
     r.comida ? datos({t:'obj', ...r.comida}).nombre : r.id ? ESPECIALES[r.id].nombre :
     r.carta ? 'Una carta' : r.sobre ? (r.sobre===1 ? 'Sobre de cartas' : 'Sobres de cartas') : r.energia ? 'Energía' : 'Diamantes';
-  const beneficio = temporada ? 'Un premio adicional por nivel' : Array.isArray(base.vip) ? base.vip.length+' artículos en un solo premio' : base.vip.comida ? 'Alimento dos niveles más alto' : base.vip.carta ? 'Carta de 3 estrellas o más' :
+  const beneficio = horno ? 'Premio extra al usar '+base.meta+' guantes' : temporada ? 'Un premio adicional por nivel' : Array.isArray(base.vip) ? base.vip.length+' artículos en un solo premio' : base.vip.comida ? 'Alimento dos niveles más alto' : base.vip.carta ? 'Carta de 3 estrellas o más' :
     base.vip.id ? 'Un cofre con más usos' : base.vip.diamantes ? 'Cuatro veces más diamantes' :
     viaje ? 'El triple de rayos de viaje' : 'El triple de energía';
   const ficha = (r,t) => `<div><strong>${t}</strong>${Array.isArray(r) ? dibujoTemporada(r) : premiosRuta(r)}<span>${Array.isArray(r)?'Lote especial':rotulo(r)}</span></div>`;
   v.insertAdjacentHTML('beforeend', `<div class="paMuestra"><section role="dialog" aria-label="Vista previa VIP">
-    ${pz('pase_8')}<b>Premio del nivel ${n}</b>
+    ${pz('pase_8')}<b>${horno ? 'Manos al horno' : 'Premio del nivel '+n}</b>
     <div class="paCompara">${ficha(base.premio,'Gratis')}${ficha(base.vip,'VIP')}</div>
     <strong>${beneficio}</strong><p>El VIP aún no está a la venta. Puedes seguir por la ruta gratis.</p>
     <button data-cerrarvip>Entendido</button></section></div>`);

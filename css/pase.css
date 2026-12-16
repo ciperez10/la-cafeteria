@@ -266,3 +266,23 @@
 #panel .tpFicha.listo b{width:auto;color:white;font-size:13px;padding:1px 6px;line-height:var(--ren)}
 #panel .tpFicha.listo{background:#edffbf;cursor:pointer}
 .tpFicha.listo strong i{background:var(--g-verde)}
+
+/* Manos al horno. El guante de la bandeja y el de la ruta son el mismo. */
+#panel .caja.escV.guantesV{--cab:216px}
+.guantesV .paNoche{background-size:100% 100%;height:164px;top:21px}
+.guantesV #paRosa stop:nth-child(3){stop-color:#ff4b89}
+.guantesV .paseReloj{background:var(--g-oro);color:#793618}
+.guantesV .paseLista{background:linear-gradient(110deg,#f8b777,#ffe3a5,#eba05c)}
+#panel .guantesV .paseProx [data-ft=verVip]{font-size:15px;line-height:var(--renT);background:var(--g-verde);text-shadow:0 2px #176025}
+#panel .guantesV .paseProx button.paTodo:disabled{background:linear-gradient(#ded2c0,#978471);text-shadow:0 2px #594236;border-color:#fff3db}
+#panel .guantesV .pCarta.vip .pCobrar{background:var(--g-verde);text-shadow:0 2px #127338}
+#panel .guantesV .pCarta .pCandado{width:24px;height:24px;top:3px;right:4px}
+.guantesV .paBocadillo{left:180px;top:69px;width:172px;font-size:16px}
+.guantesV .paDestello{top:51px;right:38px}
+.guantesV .pNum b{max-width:110px;text-wrap:balance;line-height:var(--renT)}
+#panel .guantesV .paseProx button:first-child{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;line-height:var(--renT);font-size:15px}
+#panel .guantesV .pCarta.hecho .pRegs{opacity:.46}
+#panel .guantesV .pCarta.hecho .pVisto{width:41px;height:41px;bottom:15%;right:23%}
+.fnV .paCinta{top:-7px;width:81%;left:9.5%}
+.fnV #paRosa stop:nth-child(3){stop-color:#cb162f}
+.fnV .paseReloj{top:46px;color:#702813}

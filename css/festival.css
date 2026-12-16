@@ -24,9 +24,9 @@
 #app.cafe #eventos #bonoMapa .ico{bottom:9%}
 #app:not(.cafe) #temporadaBtn{display:none}
 #app.cafe #eventos #tarjPase{order:-3}
-#app.cafe #eventos #ftrecarga{order:-2;width:calc(var(--h)*.98);height:var(--h);margin:0}
-#app.cafe #eventos #ftrecarga .ico{bottom:7%}
-#app.cafe #eventos :is(#temporadaBtnT,#tarjSemanaT,#tarjPaseT,#ftrecargaT,#paqueteBtnT){bottom:-4px;min-width:95%;white-space:nowrap;line-height:var(--ren);font-size:clamp(10px,1.6vh,13px);padding:1px 4px;color:#12604c;background:linear-gradient(#fffefa,#ffedbf);border:1.5px solid #ad7934;box-shadow:inset 0 1px 1px white,0 2px 2px #59311470}
+#app.cafe #eventos :is(#ftrecarga,#ftguantes){order:-2;width:calc(var(--h)*.98);height:var(--h);margin:0}
+#app.cafe #eventos :is(#ftrecarga,#ftguantes) .ico{bottom:7%}
+#app.cafe #eventos :is(#temporadaBtnT,#tarjSemanaT,#tarjPaseT,#ftrecargaT,#ftguantesT,#paqueteBtnT){bottom:-4px;min-width:95%;white-space:nowrap;line-height:var(--ren);font-size:clamp(10px,1.6vh,13px);padding:1px 4px;color:#12604c;background:linear-gradient(#fffefa,#ffedbf);border:1.5px solid #ad7934;box-shadow:inset 0 1px 1px white,0 2px 2px #59311470}
 #app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 35px);bottom:max(87px,calc(75px + env(safe-area-inset-bottom)));container-type:size;gap:clamp(13px,1.85vh,21px);--ftIcon:clamp(36px,calc(16.66cqh - 17px),56px)}
 #app.cafe #retosFila:has(#ftisla:not([hidden])) #tarjMini,
 #app.cafe #retosFila:has(#tarjEvento:not([hidden])) #fthorno,
@@ -221,3 +221,89 @@
 
 #ftV .ftBtn.ftRecarga{position:absolute;left:3%;top:calc(2% + 39px);padding:0 9px 1px 5px;min-height:34px;background:var(--g-morado);border-color:#ffe891;text-shadow:0 2px #3b1a84;font-size:14px}
 .ftRecarga i{position:absolute;top:-7px;right:-7px;color:white;background:#f53352;width:20px;height:20px;border:2px solid white;border-radius:50%;font-style:normal;font-size:14px}
+
+/* El festín de Nani. Tablero de siete por siete, independiente de Unir. */
+#panel:has(>.fnV){padding:max(env(safe-area-inset-top),18px) max(3%,50% - 268px) max(env(safe-area-inset-bottom),12px);background:#180a19dd}
+#panel #ftV.fnV{border-radius:28px;box-shadow:0 0 0 4px #ffc250,0 7px 0 3px #9f4124,0 15px 24px #270d16b3;background-size:cover;background-position:center;color:#fff6ce;font-weight:700;line-height:var(--renT);text-align:center}
+.fnV::before{display:none}
+#panel #ftV.fnV .cerrar,.fnInfo,.fnSalir{position:absolute;z-index:8;top:22px;right:2px;width:36px;height:36px;padding:0;border:3px solid #ffbc3d;border-radius:50%;background:linear-gradient(#ff8653,#e31d26);box-shadow:inset 0 2px #ffb786,0 3px #87250f;color:#fff2a2;text-shadow:0 2px #932112;font-size:22px}
+.fnInfo{left:2px}
+.fnTexto{position:absolute;top:75px;left:7%;width:86%;height:44px;display:flex;align-items:center;justify-content:center;font-size:15px;background:#54170dc4;box-shadow:0 0 8px 4px #54170dc4;border-radius:20px;text-shadow:0 2px 2px #631b0e;text-wrap:balance;padding:2px 11px}
+#panel .fnTexto .pic{width:30px;height:30px;flex:none}
+.fnFila,.fnTab{position:absolute;left:10px;right:10px;border:5px solid #f8ae41;box-shadow:inset 0 0 5px #6b2a12,0 0 0 2px #9f381a,0 5px 0 #953411,0 8px 10px #57230b85}
+.fnFila{top:130px;height:52px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#1f9b54,#12604d);border-radius:20px 20px 6px 6px}
+.fnFila button,.fnPie button{background:none;border:0;padding:0;color:white;position:relative;font-size:14px;text-shadow:0 2px 1px #57220b}
+.fnFila button{width:61px;height:61px;flex:none;bottom:7px;z-index:3;background:linear-gradient(#ffcf52,#dd5322);border-radius:50% 50% 16px 16px;border:3px solid #ffda61;box-shadow:0 3px 1px #a94218}
+#panel .fnFila button .pic{width:45px;height:45px;margin-top:-9px;filter:drop-shadow(0 1px 1px #5f270a88)}
+.fnFila b,.fnLlave b{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:3px #6d2411}
+.fnCamino{display:flex;gap:2px;flex:1;justify-content:center;min-width:0}
+#panel .fnCamino .pic{width:31px;height:31px;filter:drop-shadow(0 2px 1px #0b4c38)}
+#panel .fnCamino .fnFalta .pic{filter:brightness(.12);opacity:.44}
+.fnAviso::after{content:'!';position:absolute;right:-4px;top:-4px;width:22px;height:22px;line-height:20px;z-index:5;background:linear-gradient(#ff725a,#ed163a);font-size:17px;border:2px solid white;border-radius:50%;box-shadow:0 2px 2px #6e230966}
+.fnTab{top:182px;aspect-ratio:1;background:#a1c579;display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);border-radius:9px;touch-action:none;isolation:isolate}
+#panel .fnTab button{position:relative;border:0;margin:0;min-width:0;min-height:0;padding:4px;background:#91ba77}
+#panel .fnTab button:nth-child(odd){background:#80ab69}
+#panel .fnTab button.fnNube{background:radial-gradient(ellipse at 39% 32%,#fff 21%,#f8f6ff 52%,#dce6fc 83%,#bacce9);box-shadow:0 4px 3px #46609370;border-radius:26%;transform:scale(1.08);z-index:1}
+#panel .fnTab button.fnOro{background:linear-gradient(#ffdf4b,#efb125);box-shadow:inset 0 0 0 1px #d48929}
+.fnOro::after{content:'✦';font-size:29px;color:#cf722942}
+#panel .fnTab button.fnHielo{background:linear-gradient(145deg,#ffffffec,#b9e7fc8f 45%,#fff6 60%,#def9ff);box-shadow:inset 0 0 0 2px white;opacity:.8}
+#panel .fnTab button.elegida{box-shadow:inset 0 0 0 4px #fff460;background:#c6dc65}
+#panel .fnTab .pic{position:relative;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 3px 1px #2a401d54)}
+#panel .fnTab button.fnLlave{position:absolute;top:14.28%;left:35.71%;width:53px;height:53px;z-index:2;padding:6px;background:linear-gradient(#fff,#938de9);border-radius:50%;box-shadow:0 3px #6262ad,inset 0 0 0 2px white;transform:translate(-50%,-50%);font-size:14px;color:white}
+#panel .fnTab button.fnPaso0{left:50%;top:35.71%}
+#panel .fnTab button.fnPaso2{left:85.71%}
+.fnLlave b{bottom:-4px;-webkit-text-stroke:3px #45407f}
+.fnPie{position:absolute;left:0;right:0;bottom:0;height:132px;background:linear-gradient(#f7cf8e00,#fed98fb8 32%,#f3ae5a);border-radius:0 0 26px 26px}
+#panel .fnPie button{position:absolute;bottom:9px}
+#panel .fnPie .fnNani{width:92px;height:116px;left:3px}
+#panel .fnNani>.pic{width:98%;height:86%;margin-bottom:25px;filter:drop-shadow(0 4px 3px #701e15aa)}
+.fnNani b,.fnHornos b{display:flex;align-items:center;justify-content:center;gap:4px;border:2px solid #fff2a2;border-radius:20px;background:var(--g-verde);box-shadow:0 3px 0 #904321;position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 9px;font-size:16px}
+.fnNani b{background:linear-gradient(#fff1b2,#febb42);color:#963b1c;text-shadow:none}
+#panel .fnHornos b .pic,#panel .fnNani b .pic{width:24px;height:24px}
+#panel .fnPie .fnHornos{left:93px;height:126px;width:205px;--lado:74px}
+#panel .fnPie .fnX1{--lado:90px}
+#panel .fnPie .fnX4{--lado:65px}
+.fnHornos::before{content:'';position:absolute;top:8px;left:28px;width:134px;height:134px;transform:translate(6px,-25px) scaleY(.47) rotate(45deg);background:repeating-linear-gradient(90deg,#71331b 0 3px,#9c4623 4px,#c86534 17px,#9e4823 21px);border:4px solid #ec934e;box-shadow:5px 5px 0 #6e2913,8px 8px 9px #8f451999;border-radius:11px}
+.fnCubo{position:absolute;width:var(--lado);height:var(--lado);left:calc(50% + var(--x));top:calc(47px + var(--y));translate:-50% -50%;filter:drop-shadow(0 3px 1px #57160691)}
+.fnCubo .pic{width:100%;height:100%}
+#panel .fnFila button .fnInsignia{position:absolute;bottom:9px;right:-2px;width:31px;height:31px;rotate:15deg}
+#panel .fnFila .fnRuta{background:linear-gradient(#ffada1,#f93662);box-shadow:0 2px #85203c,0 0 8px #ffcf3f}
+#panel .fnPie .fnSaldo{bottom:62px;right:6px;rotate:6deg;display:flex;align-items:center;padding:3px 5px;border:4px solid #ae512b;font-size:19px;color:#7a3023;background:linear-gradient(#fff9dc,#ffd597);text-shadow:0 1px white;border-radius:10px;box-shadow:0 4px 1px #6f321d}
+#panel .fnSaldo .pic{width:28px;height:32px}
+.fnVelo{position:absolute;inset:0;display:grid;place-items:center;background:#220812bf;border-radius:inherit;z-index:12}
+.fnCaja{position:relative;width:93%;background:linear-gradient(#ffb83e,#db6432);padding:14px 10px 12px;border-radius:23px;box-shadow:inset 0 3px #fff8b5,0 0 0 3px #a84217,0 6px 0 #793614;color:#953810}
+.fnCaja>strong{display:block;color:#fff2a0;font-size:23px;text-shadow:0 2px 2px #8c240e;background:linear-gradient(#ff6456,#cb1940);border-radius:19px;padding:8px;margin:-22px auto 8px;width:80%;box-shadow:0 2px #aa350c;border:2px solid #ffeb77}
+.fnSalir{right:-4px;top:-5px}
+.fnGrupos{border-radius:14px;max-height:457px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.fnGrupo,.fnAyuda{padding:8px 7px 11px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:linear-gradient(#fff0ca,#fffbef);border-radius:14px}
+.fnGrupo+.fnGrupo{margin-top:10px}
+.fnGrupo>div{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.fnGrupo small,.fnTotal,.fnPremios,.fnGrupo small span,.fnTotal span,.fnPremios span,.fnAyuda>div{display:flex;align-items:center;justify-content:center}
+#panel .fnGrupo small .pic,#panel .fnTotal .pic{width:25px;height:25px}
+.fnTotal,.fnPremios{gap:16px;padding:6px;color:white;text-shadow:0 2px #713217;font-size:18px}
+#panel .fnGrupo button{position:relative;min-width:0;width:100%;height:59px;padding:4px;border:0;border-radius:12px;background:linear-gradient(#ffe571,#ffad31);box-shadow:0 2px 1px #b35e17;font-size:30px;color:white;aspect-ratio:1}
+#panel .fnGrupo button:disabled{background:#ecd2ac;box-shadow:inset 0 2px 2px #b1742866}
+#panel .fnGrupo button:disabled:has(.pic){background:#a4d7ff}
+#panel .fnGrupo button .pic{width:100%;height:100%}
+#panel .fnGrupo button .fnEnergia{position:absolute;width:25px;height:25px;right:-3px;bottom:-4px}
+.fnNota{font-size:14px;margin-top:9px;color:white}
+.fnAyuda{display:flex;flex-direction:column;gap:5px}
+.fnAyuda>div{gap:6px;text-align:left;font-size:16px;color:#694065;line-height:var(--ren)}
+#panel .fnAyuda .pic,#panel .fnPremios .pic{width:55px;height:55px;flex:none}
+.fnOk{padding:8px 35px;background:var(--g-verde);border-radius:14px;font-size:19px;border:2px solid white;color:white;box-shadow:0 3px #682813;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){
+ .fnNani>.pic{animation:fnRespira 2s ease-in-out infinite alternate}
+ .fnCubo .pic{animation:fnLuz 2.1s infinite alternate}
+ @keyframes fnLuz{to{filter:brightness(1.16) drop-shadow(0 0 4px #ffcf51)}}
+ .fnAviso::after,.fnEnergia{animation:late .85s infinite alternate}
+ @keyframes fnRespira{to{translate:0 -4px;rotate:2deg}}
+}
+
+#panel .fnHornos>.fnDedo{position:absolute;right:25px;top:46px;width:48px;height:48px;pointer-events:none}
+#panel .fnTab button.fnNube::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 22% 58%,#fff 15%,transparent 37%),radial-gradient(ellipse at 68% 42%,white 21%,#fcfbff66 51%,transparent 74%)}
+@media(prefers-reduced-motion:no-preference){
+ #panel .fnHornos>.fnDedo{animation:fnToca 1s ease-in-out infinite alternate}
+ @keyframes fnToca{to{transform:translate(-10px,-10px) scale(.9)}}
+ .fnV .fnNube::before{animation:fnRespira 2.2s ease-in-out infinite alternate}
+ .fnV .fnNube:nth-child(even)::before{animation-delay:-1s}
+}

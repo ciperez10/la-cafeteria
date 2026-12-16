@@ -384,7 +384,7 @@ def p_bandejas(b, url):
         }""")
         assert aro[0] == aro[1] and 'conic-gradient' in aro[2], aro
         assert tam and len(set(tam)) == 1, f'{nom}: las comidas miden distinto {tam}'
-        # Hasta tres premios junto al rostro y cuatro fichas debajo, sin pisar el turbo ni la siguiente bandeja.
+        # Hasta tres premios junto al rostro y tres fichas debajo, sin pisar el turbo ni la siguiente bandeja.
         pg.evaluate(PON_EVENTO, ['cava', 15])
         pg.evaluate("""() => {
           const base = S.pedidos.find(Boolean);
@@ -402,7 +402,7 @@ def p_bandejas(b, url):
             const premios = r(el.querySelector('.premios')), fichas = [...el.querySelectorAll('.gotaB,.fichaB,.ftBotin button')].map(r).sort((a,b) => a.left-b.left);
             if (premios.top <= r($('turboBtn')).bottom || premios.bottom >= r(el.querySelector('.bandeja')).top) mal.push('premios');
             if ([...el.querySelectorAll('.chip')].some(ch => ch.scrollWidth > ch.clientWidth+1)) mal.push('cifras');
-            if (fichas.length !== 2 || fichas.some((f,i) => f.right > r(el).right+1 || i && f.left < fichas[i-1].right-1)) mal.push('fichas '+fichas.length);
+            if (fichas.length !== 3 || fichas.some((f,i) => f.right > r(el).right+1 || i && f.left < fichas[i-1].right-1)) mal.push('fichas '+fichas.length);
           }
           return mal;
         }""")
@@ -2825,14 +2825,14 @@ def p_retos(b, url):
     pg.click('#panel [data-cc]', force=True); pg.wait_for_timeout(300)
     r = pg.evaluate("() => [S.diamantes, S.regalos.some(x => x.id === 'cofre_dorado'), S.concurso.cob, typeof abrirRegaloNv, !!$('regaloNvBtn')]")
     assert r == [15, True, True, 'undefined', False], r
-    # Los cuatro accesos activos en la cafetería y solo las dos tarjetas del tablero.
+    # El horno y sus guantes no reactivan los demás eventos del festival.
     pg.evaluate("""() => { S.nivel=12; S.tuto=-1; S.mascota=perritaNueva('Nani'); EVENTO.desde=5;
       S.festival={t:-1,barco:11}; S.evento={k:'en pausa'}; S.pase={t:-1,pts:400,cob:[1]};
       dibujar(); pintarPerroBtn(); pintarRetos(); }"""); pg.wait_for_timeout(350)
     assert pg.evaluate("""() => {
         const p=S.pedidos.find(Boolean); FEST.servir(p); FEST.unir(); sumarSellos(5);
         return !miEvento() && !eventoAhora() && !visperaEvento() && !paqueteAhora() && !accesoSellos() &&
-          !FEST.bandeja(p) && !$('clientes').querySelector('.ftBotin,.fichaB') && S.festival.barco===11 &&
+          FEST.bandeja({...p,gotas:2}).includes('data-ft="horno"') && !$('clientes').querySelector('.fichaB') && S.festival.barco===11 &&
           S.evento.k==='en pausa' && S.pase.pts===400 && !avisosDeNivel(6).some(x=>x.etq==='Festival');
     }""")
     for _ in range(2):
@@ -2843,10 +2843,10 @@ def p_retos(b, url):
           const unir = ['nivelBtn','estrellasBtn','turboBtn','libretaBtn'], cafe = ['paredesBtn','concursoBtn','ajustesBtn'];
           if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), vis($('bonoMapa')) || cafe.some(id=>vis($(id))), unir.every(id=>vis($(id))), ev];
           const fila = ids => ids.every((id,i) => vis($(id)) && (!i || $(ids[i-1]).getBoundingClientRect().right <= $(id).getBoundingClientRect().left));
-          return ['cafe', izq, der && col(izq) && vis($('bonoMapa')) && col(['bonoMapa','temporadaBtn','tarjSemana']) && !vis($('ftrecarga')) && !$('ftmetas') && !$('ftbono'), ev,
+          return ['cafe', izq, der && col(izq) && vis($('bonoMapa')) && col(['bonoMapa','temporadaBtn','ftguantes','tarjSemana']) && !vis($('ftrecarga')) && !$('ftmetas') && !$('ftbono'), ev,
             fila(['tareasBtn','amigosBtn','albumBtn','construirBtn','batidorBtn']) && fila(cafe) && !unir.some(id=>vis($(id)))]; }""")
-        if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','tarjMini']], r
-        else: assert r == ['cafe', ['perroBtn','tarjMini'], True, ['tarjSemana','temporadaBtn'], True], r
+        if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','uHorno','tarjMini']], r
+        else: assert r == ['cafe', ['perroBtn','fthorno','tarjMini'], True, ['tarjSemana','temporadaBtn'], True], r
         if r[0] == 'cafe':
             pg.locator('#tarjSemana').click()
             pg.wait_for_selector('#panel.ver .semanaV', timeout=4000)
@@ -2938,6 +2938,62 @@ def p_semana(b, url):
         pg.screenshot(path=str(CAPTURAS / f'semana_{n}.png'))
         assert not pg.errores and not pg.malas, (pg.errores, pg.malas)
         c.close()
+
+
+def p_festin(b, url):
+    """Horno independiente. Un guante produce una pieza por horno y un solo uso."""
+    c, pg = abrir(b, url)
+    ev = pg.evaluate
+    ev(CERRAR)
+    ev("() => {S.nivel=5; S.tuto=-1; $('app').classList.remove('cafe'); dibujar()}")
+    assert ev("!S.hornoMajo && $('uHorno').hidden && $('ftguantes').hidden")
+    r = ev("""() => {
+      S.nivel=6; S.pedidos=[]; llenarPedidos(); S.b.fill(null);
+      const p=S.pedidos[0]; p.items=[{c:'pan',l:3}]; p.gotas=3; dibujar(); servir(0);
+      const f=S.hornoMajo, antes=f.guante;
+      S.b[24]={t:'obj',c:'pan',l:3}; dibujar(); servir(0); servir(0);
+      return [antes,f.guante,f.usos,FEST.bandeja({q:0,items:[{}]}),f.horno.length];
+    }""")
+    assert r == [2,5,0,'',49],r
+    pg.wait_for_timeout(2000)
+    ev(CERRAR)
+    ev("FEST.abrir('horno')")
+    pg.locator('.fnHornos').click()
+    assert ev('[S.hornoMajo.usos,S.hornoMajo.guante]') == [1,4]
+    for e,postre in enumerate([4,7,10],2):
+        ev("""n=>{const f=S.hornoMajo; f.horno[30]=f.horno[31]=n-1; FEST.abrir('horno')}""",postre)
+        pg.locator('[data-ftcelda="30"]').click()
+        pg.locator('[data-ftcelda="31"]').click()
+        r = ev("""()=>{const f=S.hornoMajo, a=f.horno.filter(Boolean).length;
+          document.querySelector('.fnHornos').click();
+          return [f.horno.filter(Boolean).length-a,f.guante,f.usos,f.horno[31]]}""")
+        assert r == [e,5-e,e,postre],r
+    r = ev("""()=>{ const f=S.hornoMajo;
+      f.horno.fill(1); FEST.abrir('horno'); document.querySelector('.fnHornos').click();
+      const a=[f.usos,f.guante]; f.horno.fill(0); f.guante=0; document.querySelector('.fnHornos').click();
+      f.horno[21]=26; document.querySelector('.fnNani').click();
+      return [...a, f.usos, f.guante, f.horno[21],f.canjes]; }""")
+    assert r == [4,1,4,0,13,1],r
+    r = ev("""()=>{const f=S.hornoMajo; f.guante=1; f.usos=29; f.cobros=[5,10,15,20]; FEST.abrir('horno');
+      const clic=s=>$('panel').querySelector(s).click();
+      clic('.fnHornos'); clic('.fnRuta');
+      const antes=JSON.stringify(S); clic('.pFila[data-n="5"] .vip'); clic('[data-cerrarvip]');
+      const igual=antes===JSON.stringify(S); clic('[data-meta="25"]'); clic('.paTodo'); clic('.paTodo');
+      const copia=JSON.parse(localStorage.getItem(GUARDADO)).hornoMajo;
+      return [igual,f.usos,f.guante,copia.cobros,copia.guante,!!document.querySelector('.paTodo:disabled')];}""")
+    assert r == [True,30,2,[5,10,15,20,25,30],2,True], r
+    r = ev("""()=>{const f=S.hornoMajo; f.vistos=Array.from({length:36},(_,i)=>i+1); FEST.abrir('horno');
+      const a=S.energia, d=S.diamantes, s=S.album.sobres;
+      const clic=q=>$('ftV').querySelector(q).click();
+      clic('.fnLibro');
+      for(let i=1;i<=36;i++){ const q='[data-id="'+i+'"]'; clic(q); clic(q); $('ftV').querySelector('.fnOk')?.click(); }
+      const faltas=[...$('ftV').querySelectorAll('.fnGrupo')].some(x=>x.scrollWidth>x.clientWidth+1);
+      const premios=[S.energia-a,S.diamantes-d,S.album.sobres-s,f.guante,f.libro.length,faltas];
+      f.t--; FEST.pintar(); return premios.concat(S.hornoMajo.usos,S.hornoMajo.guante,S.hornoMajo.libro.length);
+    }""")
+    assert r == [306,10,2,10,36,False,0,2,0], r
+    assert not pg.errores, pg.errores
+    c.close()
 
 
 def p_festival(b, url):
@@ -3864,6 +3920,7 @@ PRUEBAS = [
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
     ('Visitas especiales y cantidades y estrellas de las cartas', p_visitas_cartas),
     ('Invitaciones, fichas al servir, turbo, metas y valoración', p_invitaciones),
+    ('El festín de Nani y Manos al horno', p_festin),
     ('Festival, ruleta, energía de viaje y dos tableros separados', p_festival),
 ]
 

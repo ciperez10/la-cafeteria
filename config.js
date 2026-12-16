@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.26 · 16 dic 2026';
+const VERSION = '4.27 · 16 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -184,7 +184,7 @@ const PRISA_DESDE = 11, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { m
 // Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar. Una sola serie (los flotadores) en 4 fases:
 // cada fase pide un flotador más alto (llave); lo que sobra pasa a la reserva 🎒 de la fase siguiente.
 // En pausa hasta rediseñar cada evento. Sus partidas permanecen guardadas.
-const EVENTOS_EXTRA = { calendario:false, festival:false, sellos:false, ofertas:false };
+const EVENTOS_EXTRA = { calendario:false, festival:false, horno:true, sellos:false, ofertas:false };
 const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, MINI_COMPRA = { gotas: 10, diamantes: 3 };
 const MINI_SERIE = 'flotador';
 // Multiplicador del generador: ×N gasta N gotas y saca de una vez la pieza que valen (×8 = una de nivel 4)
@@ -212,6 +212,24 @@ for (let i = 1; i < 30; i++) META_SELLOS.push(META_SELLOS[i-1] + 5 * Math.ceil(i
 // Festival de los faroles. Solo usa recursos propios y se renueva con la ruta de sellos.
 const FESTIVAL = { horno: 6, rio: 7, isla: 9, tope: 12, recarga: 3 * 60000, paso: 3, paradasRecarga: [1, 3, 5, 7],
   muelles: [3, 7, 13, 21, 32, 46, 64], giros: [1, 1, 2, 2, 3, 4, 6] };
+// El festín de Nani. Cada dibujo se cobra una vez, aunque se vuelva a crear.
+const RECETARIO_NANI = {
+  final: 100,
+  colecciones: [
+    ['Postres de la bahía',1,12,{energia:20,guante:4,sobre:1}],
+    ['Juguetes de madera',13,21,{energia:80,sobre:1}],
+    ['Asados de Majo',22,26,{energia:10,guante:2}],
+    ['Regalos de Nani',27,31,{energia:30,guante:2}],
+    ['Bolas de nieve',32,36,{energia:30,diamantes:10}]
+  ]
+};
+// Manos al horno. Usos acumulados, guantes de vuelta y muestra VIP sin cobro.
+const RUTA_HORNO = [
+  [5,1,{ energia:15 }], [10,1,{ diamantes:5 }], [15,1,{ id:'cofre_1' }],
+  [20,1,{ id:'caja_sorpresa' }], [25,1,{ energia:50 }], [30,1,{ id:'cofre_adivino_1' }],
+  [40,2,{ carta:2 }], [55,2,{ diamantes:15 }], [70,2,{ energia:75 }],
+  [90,2,{ id:'cofre_3' }], [115,3,{ carta:3 }], [145,3,{ energia:100 }]
+].map(([meta,guante,vip]) => ({ meta, premio:{ guante }, vip }));
 const RAYOS_RUTA = { premio: { viaje: 1 }, vip: { viaje: 3 } };   // el VIP es una vista previa
 const PASE_DIAS = 14, PASE_COSTO = nv => Math.min(80, 30 + 5 * nv), PASE_ANTES = 25;
 // Cada casilla muestra y paga una sola cosa. Los alimentos ayudan a preparar pedidos

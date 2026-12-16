@@ -26,7 +26,7 @@ function esLuego(u) {
   const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
   // Solo se espera por la gente presente. El lienzo pide las poses que se ven en la partida.
   if (es3D(id)) return id !== de3D(encargado())?.pie.f;
-  if (/^(fest_|postal_|visita_|recuerdo_|ev_|tarjeta_ev_|m3d_evento_|m3d_calle_)|_agradece$/.test(id)) return true;
+  if (/^(festin_|fest_|postal_|visita_|recuerdo_|ev_|tarjeta_ev_|m3d_evento_|m3d_calle_)|_agradece$/.test(id)) return true;
   if (/^icono_bahia_/.test(id) && !/^icono_bahia_(bono(_n)?|trineo|semana|mini|tareas|inventario|obra|cartas|unir)$/.test(id)) return true;
   return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_fondo_ipad') ? 'portada_fondo' : 'portada_fondo_ipad')
     || !S.mascota && /^(perro|nani|croquetas)_/.test(id) || /^nani_(sentada|triste|dormida)_(?!barro)/.test(id) && !ropaNani().some(r => id.endsWith('_' + r)) || gen > nv || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3

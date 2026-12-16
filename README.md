@@ -194,6 +194,7 @@ En `config.js`:
 - `CARITAS_POR_NIVEL` dice cuánta experiencia pide cada nivel. Hoy está pensado para que, desde el 20, cada nivel dure de 2 a 5 días y el 40 llegue en 2 o 3 meses jugando varias veces al día. Súbelo para que se avance más lento y bájalo para que vaya más rápido.
 
 - `MONEDAS_COMIDA` y `DIAMANTES_COMIDA` dicen cuánto paga cada comida según su nivel.
+- **El festín de Nani** se enciende con `EVENTOS_EXTRA.horno` desde el nivel `FESTIVAL.horno`. En `config.js`, `RUTA_HORNO` indica cuántos usos se piden, cuántos guantes devuelve cada tramo y qué se ve en VIP. `RECETARIO_NANI` contiene los premios por colección y el final. El progreso del horno se guarda aparte. Para probar usa `python pruebas/probar.py p_festin p_retos p_bandejas`.
 - `META_SELLOS` reúne los umbrales crecientes de los 30 tramos. `PASE_COSTO` conserva la escala interna de cada partida. Se gana un sello por gota o guante gastado en el minijuego y por nivel nuevo descubierto al unir. `SEMANA_CRECE` adapta los objetivos de la temporada al nivel de la semana.
 
 **Antes de publicar un cambio de números, corre `node herramientas/simular.js`.** Saca una tabla por nivel: pedidos, energía regalada, monedas y diamantes al día, y cuántos días duran el pase, la semana y cada nivel. Si algo se sale de lo sano (`META`, en ese archivo) lo dice y termina en error; las pruebas también lo revisan. Con `--detalle` dice de dónde sale cada cosa.
