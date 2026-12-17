@@ -88,6 +88,15 @@ function gentePasando(m, ahora, esta, ag, lista) {
 // ---------- Cada hora, algo distinto ----------
 // AFUERA.horas: coco frío en la mañana, un castillo de arena en la tarde (solo, sin nadie) y guitarra en la noche. Va en un pedazo de grama libre cerca de la puerta (OBRA.sitioLibre())
 const GUITARRA_ODILIO = 'hora_odilio_8aaad8';   // Odilio-guitarra.blend · 80 cuadros, 10 por fila, 20 por segundo
+const COCO_HERIBERTO = 'hora_heriberto_coco';   // Blender, 80 cuadros de 230 × 340 a 16 por segundo
+let ofertaCoco = null;
+function cuadroCoco(ahora) {
+  if (!ofertaCoco) return Math.floor(ahora * .016) % 80;
+  // Desde la postura visible, acerca el coco y asiente antes de retomar la vuelta.
+  const { inicio, desde } = ofertaCoco, t = (ahora - inicio) / 850;
+  if (t < 1) return Math.round(desde + (41 - desde) * t * t * (3 - 2 * t));
+  return (41 + Math.floor((ahora - inicio - 850) * .016)) % 80;
+}
 let horaYa = null, hechoHora = 0, diceHora = ''; const DICE_H = 2400;   // lo que dura el globito, en ms
 const quienHora = () => horaYa ? idPaseo(horaYa.quien || '') : '';
 function loDeLaHora(m, ahora, esta, ag, lista) {
@@ -120,7 +129,18 @@ function loDeLaHora(m, ahora, esta, ag, lista) {
     }) });
     return;
   }
-  // El del coco saluda al tocarlo y cada tanto ofrece, con la mano abierta.
+  const coco = id === 'coco' && m.foto(COCO_HERIBERTO);
+  if (coco) {
+    const [x, y] = m.P(pu, pv), n = m.quieto ? 0 : cuadroCoco(ahora);
+    const pol = [[x-22,y-51],[x-10,y-69],[x+9,y-69],[x+14,y-51],[x+12,y+3],[x-12,y+3],[x-13,y-32],[x-22,y-32]];
+    lista.push({ k: pu + pv + .01, o: 2, mundo: 1, g: { tipo: 'vivo', ref: 'hora', pol }, f: pinta(() => {
+      sombra3D(m, pu, pv, 1);
+      // El mismo tamaño y punto de apoyo que Heriberto al caminar.
+      m.c.drawImage(coco, n % 10 * 230, Math.floor(n / 10) * 340, 230, 340, x - 126 * .2487, y - 305 * .2487, 230 * .2487, 340 * .2487);
+    }) });
+    return;
+  }
+  // Mientras llega la animación se conserva el saludo de pie.
   const toco = hechoHora - DICE_H, turno = ahora - ahora % 11e3, gesto = turno > toco + 2600 ? { gesto: 'habla', desde: turno } : { gesto: 'saluda', desde: toco };
   lista.push({ k: pu + pv + .01, o: 2, mundo: 1, f: pinta(() => dePie3D(m, horaYa.quien, pu, pv, gesto)) });
 }
@@ -204,7 +224,9 @@ function tocaAfuera(que, rect) {   // true = era de aquí
   if (que === 'hora') {
     if (!horaYa || horaYa.solo) { SON.toc(); return true; }
     if (invitaEnMapa(quienHora())) return true;
-    hechoHora = Date.now() + DICE_H; diceHora = horaYa.dice[azar(0, horaYa.dice.length - 1)];
+    const ahora = Date.now();
+    if (horaYa.id === 'coco') ofertaCoco = { inicio: ahora, desde: cuadroCoco(ahora) };
+    hechoHora = ahora + DICE_H; diceHora = horaYa.dice[azar(0, horaYa.dice.length - 1)];
     if (horaYa.id === 'guitarra') [196, 247, 294, 392, 494, 587].forEach((f, k) => nota(f, { d: .9, tipo: 'triangle', vol: .07, ret: k * .07 })); else SON.brota(2);
     OBRA.pedir(); return true;
   }

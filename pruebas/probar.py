@@ -1749,6 +1749,23 @@ def p_afuera(b, url):
     # Cada hora, lo suyo
     for h, quien in ((9, 'coco'), (15, 'juegos'), (20, 'guitarra'), (3, None)):
         pg.evaluate("h => OBRA.prueba.hora(h)", h); pg.wait_for_function("q => (horaYa ? horaYa.id : null) === q", arg=quien, timeout=8000); pg.wait_for_timeout(500); pg.screenshot(path=str(CAPTURAS / f'afuera_{h}h.png'))
+    # El coco se mueve con Heriberto. El carrito se queda aun si está dentro o su hoja todavía no llegó.
+    r = pg.evaluate("""async () => {
+      const i = new Image(); i.src = archivoDe(COCO_HERIBERTO); await i.decode();
+      const c = document.createElement('canvas').getContext('2d'), vistos = [];
+      c.drawImage = (im, x, y) => vistos.push([x, y]);
+      function muestra(ms, quieto = false, dentro = false, carga = false) {
+        const lista = [], m = { c, hora: 9, quieto, P: OBRA.aPantalla,
+          foto: id => !carga && id === COCO_HERIBERTO && i, dMundo: () => vistos.push('carrito') };
+        loDeLaHora(m, ms, { ids: new Set(dentro ? ['heriberto'] : []) }, 1, lista);
+        lista.forEach(x => x.f());
+      }
+      muestra(0); muestra(2500); muestra(5000); muestra(2500,true); muestra(2500,false,true); muestra(2500,false,false,true);
+      const antes = cuadroCoco(4000); ofertaCoco = { inicio:4000, desde:antes };
+      const alTocar = [cuadroCoco(4000),cuadroCoco(4850),cuadroCoco(5100)]; ofertaCoco=null;
+      return [i.naturalWidth,i.naturalHeight,alTocar,vistos];
+    }""")
+    assert r == [2300,2720,[64,41,45],['carrito',[0,0],'carrito',[0,1360],'carrito',[0,0],'carrito',[0,0],'carrito','carrito']], r
     # Odilio y la guitarra son una sola toma. No superponer el puesto vacío ni la pose de pie.
     r = pg.evaluate("""async () => {
       const i = new Image(); i.src = archivoDe(GUITARRA_ODILIO); await i.decode();
