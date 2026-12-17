@@ -3119,14 +3119,14 @@ def p_festival(b, url):
     pg.wait_for_timeout(2200)
     ev(CERRAR)
     estado = '[S.energia,S.diamantes,S.monedas,JSON.stringify(S.b)]'
-    saldo = ev(estado)
     ev("document.querySelector('.ftBotin [data-ft=rio]').click()")
     pg.click('#ftV nav [data-ft=cobrar]')
     assert ev('[S.festival.boleto,S.festival.muelle]') == [1,1]
     pg.click('#ftV [data-ft=ruleta]')
     ev("() => {const b=$('ftV').querySelector('[data-ft=girar]');b.click();b.click()}")
     pg.wait_for_function("() => $('ftGanado').textContent.includes('Ganaste')")
-    assert ev("S.festival.boleto === (S.festival.ultimo[0]==='boleto'?2:0)")
+    assert ev("S.festival.boleto===0 && S.festival.rueda.vistos.length===1 && S.festival.rueda.extras.length===1")
+    saldo = ev(estado)   # el giro sí puede entregar energía. El viaje y el horno siguen separados.
     def ver(k):
         ev("k => $('ft'+k).click()", k)
         if k in ('horno', 'isla'):
@@ -3192,6 +3192,39 @@ def p_festival(b, url):
     }""")
     assert r == [True,2,True,2,True,[5,True,4],True,4],r
     assert ev(estado) == saldo
+    # Se descuenta un giro, los premios no se repiten, el VIP no cobra y cada canje se entrega una vez.
+    pg.emulate_media(reduced_motion='reduce')
+    r = ev("""() => {
+      const q=k=>$('ftV').querySelector('.ruVelo [data-ft='+k+']') || $('ftV').querySelector('[data-ft='+k+']');
+      const clic=k=>q(k).click();
+      FEST.abrir('ruleta');
+      const f=S.festival, r=f.rueda;
+      f.boleto=56; FEST.abrir('ruleta');
+      const niveles=[];
+      for (let i=1;i<=24;i++) {
+        clic('girar');
+        if (new Set(r.vistos).size!==i%8) return 'casilla repetida';
+        if (i%8===0) niveles.push([r.nivel,f.boleto]);
+      }
+      const saldo=JSON.stringify([S.energia,S.monedas,S.diamantes,S.regalos,f.boleto,r.cupon]);
+      clic('extraR'); clic('salirR'); clic('ayudaR'); clic('probR'); clic('ayudaR'); clic('salirR');
+      if (saldo!==JSON.stringify([S.energia,S.monedas,S.diamantes,S.regalos,f.boleto,r.cupon])) return 'cobro por mirar';
+      r.cupon=0; clic('tiendaR'); clic('verR');
+      if (!q('canjeR').disabled) return 'canje sin saldo';
+      clic('tiendaR'); r.cupon=RULETA.fases.flat().reduce((s,[n])=>s+n,0);
+      for (let j=0;j<18;j++) {
+        const productos=$('ftV').querySelectorAll('[data-ft=verR]');
+        if (productos[j].disabled || (j<15 && !productos[j+3].disabled)) return 'fase incorrecta';
+        productos[j].click(); const boton=q('canjeR'); boton.click(); boton.click();
+        clic('tiendaR');
+      }
+      const n=S.regalos.length;
+      clic('cofreR'); const fin=q('finalR'); fin.click(); fin.click();
+      S.formato=FORMATO_PARTIDA; S=leerPartida(JSON.stringify(S));
+      const guardada=S.festival.rueda;
+      return [niveles,guardada.extras.length,guardada.canjes.length,guardada.cupon,guardada.cofre,S.regalos.length-n];
+    }""")
+    assert r == [[[1,48],[2,32],[2,0]],24,18,0,True,1],r
     assert not pg.errores, pg.errores
     c.close()
 

@@ -23,7 +23,7 @@ const FIESTAS = (() => {
     }
     if (n >= FESTIVAL.isla && !EVENTOS_EXTRA.festival && EVENTOS_EXTRA.horno)
       pon('nvFaro',p.fin,'Estación de recarga','fiesta_faro','¡Enciende el faro! Usa energía rosa en el viaje y recupera 15 rayos en cada meta.');
-    if (EVENTOS_EXTRA.ruleta && n>=FESTIVAL.rio) pon('ftruleta',p.fin,'Ruleta de la bahía','fest_rio','Sirve pedidos para reunir barquitos y canjéalos por giros en el río.');
+    if (EVENTOS_EXTRA.ruleta && n>=FESTIVAL.rio) pon('ftruleta',p.fin,'Ruleta de la bahía','fest_ruleta_plaza','Sirve pedidos, recoge fichas en el río y gira para ganar premios y cupones.');
     if (EVENTOS_EXTRA.marea && n >= MINI_DESDE) pon('tarjMini',periodo(MINI_DIAS).fin,'Tesoros de la marea','fiesta_cristal','Consigue gotas con los pedidos y une los tesoros que trae la marea.');
     if (n >= SEMANA_DESDE) {
       const w = semanaActual(), nav = navidadBahia(w);

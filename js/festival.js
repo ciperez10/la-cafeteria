@@ -101,7 +101,7 @@ const FEST = (() => {
       if (k === 'horno') b.dataset.cant = f.guante;
       if (k === 'ruleta') {
         const rueda = S.festival?.t === p.id && S.festival;
-        if (rueda?.boleto) b.dataset.cant = rueda.boleto; else delete b.dataset.cant;
+        if (rueda?.boleto) b.dataset.cant = rueda.boleto*10; else delete b.dataset.cant;
         b.classList.toggle('alerta',!!rueda && conPremio(rueda));
       }
       if (k !== 'bono') poner(b.id + 'T', tiempo);
@@ -143,39 +143,182 @@ const FEST = (() => {
     const m = siguiente(f);
     return `<div class="ftAgua">${FESTIVAL.muelles.map((n,i) => `<button data-ft="cobrar" class="ftMuelle ${i < f.muelle ? 'hecho' : i === f.muelle ? 'cerca' : ''}"
       style="left:${i===6 ? 50 : i%2 ? 67 : 33}%;bottom:${4 + i*11.7}%" ${i !== f.muelle || !conPremio(f) ? 'disabled' : ''}>
-      ${arte('boleto')}<b>${i < f.muelle ? '✓' : '×' + FESTIVAL.giros[i]}</b><small>${arte('barco')}${n}</small></button>`).join('')}</div>` +
-      pie(m ? `${barra(Math.min(f.barco,m),m)} ${conPremio(f) ? '¡Muelle alcanzado! · ' + f.barco + ' barquitos' : 'Sirve pedidos para reunir barquitos.'}` : '¡Llegaste al último muelle!', (conPremio(f) ? boton('cobrar','Recoger ' + arte('boleto') + ' ×' + FESTIVAL.giros[f.muelle]) : '') + enlace('ruleta'));
+      ${arte('boleto')}<b>${i < f.muelle ? '✓' : '×' + FESTIVAL.giros[i]*10}</b><small>${arte('barco')}${n}</small></button>`).join('')}</div>` +
+      pie(m ? `${barra(Math.min(f.barco,m),m)} ${conPremio(f) ? '¡Muelle alcanzado! · ' + f.barco + ' barquitos' : 'Sirve pedidos para reunir barquitos.'}` : '¡Llegaste al último muelle!', (conPremio(f) ? boton('cobrar','Recoger ' + arte('boleto') + ' ×' + FESTIVAL.giros[f.muelle]*10) : '') + enlace('ruleta'));
   }
-  const premios = [['guante',3],['barco',2],['guante',1],['boleto',2],['guante',5],['barco',4],['guante',2],['barco',1]];
-  function premio(i) {
-    if (disponible('isla') && !feria().luces && (i === 1 || i === 6)) return ['rayo', i === 1 ? 5 : 2];
-    return premios[i];
+  // La rueda comparte turno y boletos con el río. Nunca vuelve a sortear una casilla marcada.
+  const puestos = RULETA.fases.flat();
+  function rueda(f) {
+    return f.rueda ||= { nivel:0, vistos:[], cupon:0, canjes:[], extras:[], cofre:false };
   }
+  const ficha = r => {
+    if (r.cupon) return [pic('icono_ticket','','ruCupon'), r.cupon, r.cupon+' cupones'];
+    if (r.guante) return [arte('guante'),r.guante,r.guante+' guantes'];
+    const [d,n] = picsPremio(r)[0];
+    return [d, n === '+1' ? '' : n.replace('+',''), r.id ? ESPECIALES[r.id].nombre : r.energia ? r.energia+' de energía' : r.diamantes ? r.diamantes+' diamantes' : r.sobre===1 ? 'Un sobre' : r.sobre+' sobres'];
+  };
+  function dibujo(r) {
+    const [d,n,txt] = ficha(r);
+    return `<span class="ruObjeto" aria-label="${txt}">${d}<b>${n}</b></span>`;
+  }
+  const peso = (r,i) => r.vistos.includes(i) ? 0 : RULETA.pesos[i];
+  const total = r => RULETA.pesos.reduce((s,_,i)=>s+peso(r,i),0);
+  const visto = () => pic('feria_palomita','✓','ruVisto');
+  const candado = () => pic('icono_candado','🔒','ruLlave');
+  const fase = r => Math.floor(r.canjes.length/3);
+  const canjeable = (r,i) => !r.canjes.includes(i) && Math.floor(i/3)===fase(r) && r.cupon>=puestos[i][0];
   function ruleta(f) {
-    return `<div class="ftCentro"><div class="ftAro"><div id="ftDisco">${premios.map((_,i) => {
-      const [k,n] = premio(i);
-      return `<span style="rotate:${i*45}deg">${arte(k)}<b>×${n}</b></span>`;
-    }).join('')}</div><strong>${arte('farol')}</strong></div>
-    <div id="ftGanado" role="status">${f.ultimo ? ganado(f.ultimo) : '¡Prueba tu suerte!'}</div></div>` +
-      pie(`${arte('boleto')} ${f.boleto} · Gana boletos en el río`, enlace('rio') + boton('girar', 'Girar · 1 ' + arte('boleto'), '', f.boleto ? '' : 'disabled'));
+    const r = rueda(f), nv = r.nivel, coste = RULETA.costes[nv], alcanza = f.boleto>=coste;
+    const tienda = puestos.some((_,i)=>canjeable(r,i)) || (r.canjes.length===puestos.length && !r.cofre);
+    return `<div class="ruPlaza" style="background-image:url('${archivoDe('fest_ruleta_plaza')}')">
+      <button data-ft="ayudaR" class="ruInfo" aria-label="Cómo jugar">i</button>
+      <div class="ruRotulo">${arte('festin_1')}Ruleta de la bahía${arte('icono_bahia_mar_n1')}<small id="ftReloj"></small></div>
+      <div class="ruBase"></div>
+      <div class="ruAro">
+       ${Array.from({length:24},(_,i)=>`<i style="rotate:${i*15}deg"></i>`).join('')}
+       <div id="ftDisco">${RULETA.interior[nv].map((p,i)=>`<div class="ruPorcion ${peso(r,i)?'':'usada'}" style="--casilla:${i*45}deg">
+         <div>${dibujo(RULETA.exterior[nv][i])}${candado()}</div><div>${dibujo(p)}${peso(r,i)?'':visto()}</div></div>`).join('')}</div>
+       <div class="ruAguja"></div><strong>Nv. ${nv+1}</strong>
+       <button class="ruVip" data-ft="extraR">${pic('cofre_lazo','')} VIP · Ver</button>
+      </div>
+      <div id="ftGanado" role="status">${alcanza?'¡Gira y gana!':'Consigue fichas en el río'}</div>
+      <div class="ruMandos">
+       <button data-ft="tiendaR" class="ruAcceso ${tienda?'alerta':''}" aria-label="Tienda de giros">${pic('icono_tienda','')}<b>${pic('icono_ticket','','ruCupon')}${r.cupon}</b></button>
+       <div><button data-ft="girar" ${alcanza?'':'disabled'}>Girar ${arte('boleto')}${coste*10}</button><small>${arte('boleto')}<b id="ruSaldo">${f.boleto*10}</b></small></div>
+       <button data-ft="rio" class="ruAcceso ${conPremio(f)?'alerta':''}">${arte('cauce')}<b>Río</b></button>
+      </div></div>`;
   }
-  const ganado = ([k,n]) => `¡Ganaste ${n} ${arte(k)}!`;
+  function celebrar(el) {
+    SON.nivel();
+    if (quietaP.matches) return;
+    chispas(-1,el.getBoundingClientRect());
+    const plaza = el.closest('.ruPlaza');
+    for (let i=0;i<32;i++) {
+      const papel = document.createElement('i');
+      papel.className='ruPapel'; papel.style.background=['#ffd437','#ff4267','#3fffc8','#fd90ff'][i%4];
+      plaza.append(papel);
+      const x=azar(-48,48);
+      animaP(papel,[{transform:'scale(.5)'},{transform:`translate(${x}cqw,-22cqh) rotate(150deg)`,offset:.28},{transform:`translate(${x*.82}cqw,78cqh) rotate(780deg)`}],azar(1050,1750),{easing:'linear'}).onfinish=()=>papel.remove();
+    }
+  }
   function girar(f,b) {
-    const disco = $('ftDisco'); if (!disco || !f.boleto || b.disabled) return;
-    const i = azar(0,7), [k,n] = premio(i);
-    b.disabled = true; f.boleto--; f.ultimo = [k,n]; dar(k==='guante' && soloHorno() ? feria() : f,k,n); guardar(); pintar();
-    const inicio = +(disco.dataset.angulo || 0), fin = inicio + 1440 - (inicio + i*45) % 360;
-    disco.dataset.angulo = fin;
-    $('ftGanado').textContent = '…';
-    const a = animaP(disco, [{transform:`rotate(${inicio}deg)`},{transform:`rotate(${fin}deg)`}], 2100, { easing:'cubic-bezier(.12,.65,.16,1)',fill:'forwards' });
-    const termina = () => {
-      if (!disco.isConnected || !$('panel').classList.contains('ver')) return;
-      $('ftGanado').innerHTML = ganado(f.ultimo); b.disabled = !f.boleto;
-      disco.closest('.festV').querySelector('footer div').innerHTML = `${arte('boleto')} ${f.boleto} · Gana boletos en el río`;
-      SON.nivel(); chispas(-1, $('ftGanado').getBoundingClientRect());
+    const disco=$('ftDisco'), r=rueda(f), coste=RULETA.costes[r.nivel];
+    if (!disco || f.boleto<coste || b.disabled) return;
+    const plaza=disco.closest('.ruPlaza'), estado=$('ftGanado');
+    const botones=plaza.querySelectorAll('button');
+    botones.forEach(x=>x.disabled=true);
+    let suerte=azar(1,total(r));
+    const i=RULETA.pesos.findIndex((_,k)=>(suerte-=peso(r,k))<=0);
+    const premio=RULETA.interior[r.nivel][i];
+    // Guardar una sola vez, incluso si se cierra la ventana durante el giro.
+    f.boleto-=coste;
+    f.ultimo=Object.entries(premio)[0];
+    r.vistos.push(i);
+    r.extras.push(RULETA.exterior[r.nivel][i]);
+    if (premio.cupon) r.cupon+=premio.cupon;
+    else if (premio.guante) dar(feria(),'guante',premio.guante);
+    else darPremio(premio);
+    const completa=r.vistos.length===RULETA.pesos.length;
+    if (completa) { r.nivel=Math.min(r.nivel+1,RULETA.costes.length-1); r.vistos=[]; }
+    guardar(); dibujar();
+    $('ruSaldo').textContent=f.boleto*10;
+    estado.textContent='¡Suerte!';
+    const inicio=+(disco.dataset.angulo||0), fin=inicio+1800-(inicio+i*45)%360;
+    disco.dataset.angulo=fin;
+    const orientar=()=>disco.style.setProperty('--arriba',i*45+'deg');
+    const a=animaP(disco,[{transform:`rotate(${inicio}deg)`},{transform:`rotate(${fin}deg)`}],3250,{easing:'cubic-bezier(.15,.52,.14,1)'});
+    const activa=()=>disco.isConnected && $('panel').classList.contains('ver');
+    function termina() {
+      if (!activa()) return;
+      disco.style.transform=`rotate(${fin}deg)`;
+      const casilla=disco.children[i];
+      casilla.classList.add('gano');
+      estado.innerHTML='¡Ganaste! '+dibujo(premio);
+      celebrar(estado);
+      const reponer=()=>{
+        if (!activa()) return;
+        if (completa) {
+          abrir('ruleta');
+          $('ftGanado').textContent='¡Nueva rueda! · Nivel '+(r.nivel+1);
+          animaP($('ftDisco'),[{scale:'.2',rotate:'-60deg'},{scale:'1',rotate:'0deg'}],480);
+          return;
+        }
+        casilla.classList.replace('gano','usada');
+        casilla.lastElementChild.insertAdjacentHTML('beforeend',visto());
+        botones.forEach(x=>x.disabled=false);
+        b.disabled=f.boleto<coste;
+        const tienda=plaza.querySelector('[data-ft=tiendaR]');
+        tienda.querySelector('b').innerHTML=pic('icono_ticket','','ruCupon')+r.cupon;
+        tienda.classList.toggle('alerta',puestos.some((_,j)=>canjeable(r,j)) || r.canjes.length===puestos.length&&!r.cofre);
+      };
+      if (a) setTimeout(reponer,950); else reponer();
+    }
+    if (!a) { orientar(); return termina(); }
+    setTimeout(orientar,350);
+    a.onfinish=termina;
+    let marca=0;
+    function tic() {
+      if (!activa() || a.playState==='finished') return;
+      const m=Math.round((a.effect.getComputedTiming().progress||0)*(fin-inicio)/45);
+      if (m!==marca) { marca=m; nota(790,{f2:410,d:.038,vol:.035}); }
+      requestAnimationFrame(tic);
+    }
+    tic();
+  }
+
+  function ventanaR(f,a,b) {
+    const r=rueda(f), plaza=b.closest('.ruPlaza');
+    const modal=(titulo,cuerpo,volver='salirR')=>{
+      plaza.querySelector('.ruVelo')?.remove();
+      plaza.insertAdjacentHTML('beforeend',`<div class="ruVelo"><div class="ruCaja" role="dialog" aria-label="${titulo}">
+        <div class="ruTitulo">${arte('festin_1')}${titulo}${arte('icono_bahia_mar_n1')}</div><button class="ruCerrar" aria-label="Volver" data-ft="${volver}">✕</button>${cuerpo}</div></div>`);
     };
-    if (a) a.onfinish = termina;
-    else { disco.style.transform = `rotate(${fin}deg)`; termina(); }
+    if (a==='salirR') return plaza.querySelector('.ruVelo').remove();
+    if (a==='ayudaR') return modal('Cómo jugar',`<div class="ruLista">
+      <p>${arte('barco')}Sirve pedidos y recoge las fichas de cada muelle en el río.</p>
+      <p>${arte('ruleta')}Gana un premio del anillo interior por giro. Completa los ocho para renovar la rueda.</p>
+      <p>${arte('boleto')}El giro cuesta 10, 20 y 40 fichas en los niveles 1, 2 y 3. El nivel 3 se repite.</p>
+      <p>${pic('icono_ticket','','ruCupon')}Canjea los cupones verdes en la tienda antes de que termine el evento.</p></div>
+      <button data-ft="probR" class="ftBtn">Probabilidades</button>`);
+    if (a==='probR') return modal('Probabilidades',`<div class="ruLista">${RULETA.interior[r.nivel].map((p,i)=>
+      `<p>${dibujo(p)}${ficha(p)[2]}<strong>${peso(r,i)?(peso(r,i)*100/total(r)).toFixed(2)+'%':visto()}</strong></p>`).join('')}</div>
+      <small>Los premios marcados salen del sorteo hasta renovar la rueda.</small>`,'ayudaR');
+    if (a==='extraR') return modal('Anillo VIP',`<p>Vista previa de los premios del anillo exterior. El VIP aún no está disponible.</p>
+      <div class="ruLista ruExtras">${(r.extras.length?r.extras:RULETA.exterior[r.nivel]).map(dibujo).join('')}</div><button data-ft="salirR" class="ftBtn">Entendido</button>`);
+    if (a==='tiendaR') {
+      modal('Tienda de giros',`<div class="ruCuenta">${pic('icono_ticket','','ruCupon')} ${r.cupon} ${barra(r.canjes.length,puestos.length)}
+        <button data-ft="cofreR" class="${r.canjes.length===puestos.length&&!r.cofre?'alerta':''}">${dibujo(RULETA.final)}${r.cofre?visto():''}</button></div>
+        <div class="ruLista ruTienda">${RULETA.fases.map((l,n)=>`<div>Fase ${n+1} ${n>fase(r)?candado():''}</div><article>${l.map(([precio,p],j)=>{
+          const i=n*3+j, comprado=r.canjes.includes(i);
+          return `<button data-ft="verR" data-num="${i}" ${comprado||n>fase(r)?'disabled':''}>${dibujo(p)}
+            <small>${comprado?visto():n>fase(r)?candado():pic('icono_ticket','','ruCupon')+precio}</small></button>`;
+        }).join('')}</article>`).join('')}</div>`);
+      const lista=plaza.querySelector('.ruTienda');
+      lista.scrollTop=lista.children[Math.min(fase(r),RULETA.fases.length-1)*2].offsetTop;
+      return;
+    }
+    const i=+b.dataset.num;
+    if (a==='cofreR') {
+      const listo=r.canjes.length===puestos.length&&!r.cofre;
+      return modal('Tesoro de la bahía',`<div class="ruGrande">${dibujo(RULETA.final)}</div><p>${r.cofre?'¡Ya recogiste tu cofre!':'Completa los 18 canjes para ganar un cofre girasol.'}</p>
+        <button class="ftBtn" data-ft="${listo?'finalR':'tiendaR'}">${listo?'Recoger':'Volver'}</button>`,'tiendaR');
+    }
+    if (a==='verR') {
+      const [precio,p]=puestos[i];
+      return modal('Usar cupones',`<div class="ruGrande">${dibujo(p)}</div><p>${ficha(p)[2]}</p>
+        <button class="ftBtn" data-ft="canjeR" data-num="${i}" ${canjeable(r,i)?'':'disabled'}>${canjeable(r,i)?'Canjear por '+precio:'Faltan '+(precio-r.cupon)} ${pic('icono_ticket','','ruCupon')}</button>`,'tiendaR');
+    }
+    let premio;
+    if (a==='canjeR' && canjeable(r,i)) {
+      r.cupon-=puestos[i][0]; r.canjes.push(i); premio=puestos[i][1];
+    } else if (a==='finalR' && r.canjes.length===puestos.length && !r.cofre) {
+      r.cofre=true; premio=RULETA.final;
+    } else return;
+    darPremio(premio); guardar(); dibujar();
+    abrir('ruleta');
+    const nueva=$('ftV').querySelector('.ruPlaza');
+    nueva.insertAdjacentHTML('beforeend',`<div class="ruVelo"><button data-ft="tiendaR" class="ruRecibo">¡Premio obtenido!<span class="ruGrande">${dibujo(premio)}</span>${ficha(premio)[2]}<small>Toca para continuar</small></button></div>`);
+    celebrar(nueva.querySelector('.ruGrande'));
   }
   // Una concha por parada. Con las ocho se hace la luz que falta en el faro.
   const ruta = [[46,80],[34,69],[65,58],[53,51],[23,44],[56,35],[46,28],[65,22]];
@@ -348,7 +491,7 @@ const FEST = (() => {
     const mensaje = {
       horno: 'Sirve pedidos con <b>guantes</b>. Usa uno para hornear y une dos piezas iguales.',
       rio: 'Los <b>barquitos</b> de los pedidos te llevan de muelle en muelle. Recoge boletos para la ruleta.',
-      ruleta: 'Consigue <b>boletos</b> en el río. Cada boleto te da un giro.',
+      ruleta: 'Consigue <b>boletos</b> en el río. Canjéalos por giros y consigue cupones.',
       isla: 'Cada parada usa <b>energía de viaje</b>. Toca Recarga para recuperar rayos y une tus hallazgos en la mochila.'
     }[v];
     if (!mensaje || f.presentados?.includes(v)) return abrir(v);
@@ -374,7 +517,7 @@ const FEST = (() => {
     const frio = traje(p), titulo = tituloFestival(v,p);
     const cerrar = '<button class="cerrar" aria-label="Cerrar">✕</button>';
     $('panel').innerHTML = `<div class="caja festV${frio ? ' nevada' : ''}${v==='bono'?' ftBono':''}" id="ftV" data-t="${p.id}" data-v="${v}">
-      ${cerrar}${v==='bono' ? cuerpo : `<header>${titulo}<small id="ftReloj"></small></header>
+      ${cerrar}${v==='bono' || v==='ruleta' ? cuerpo : `<header>${titulo}<small id="ftReloj"></small></header>
       <section style="background-image:url('${archivoDe('fest_'+fondo+(fondo==='rio'?'':frio))}')">${cuerpo}</section>`}</div>`;
     $('panel').classList.add('ver'); pintar();
   }
@@ -428,7 +571,7 @@ const FEST = (() => {
     if (a==='pase') return abrirPase();
     const f = feria(v); let objetivo = '';
     if (v==='horno' && soloHorno()) return FESTIN.tocar(f,b);
-    if (a==='girar') return girar(f,b);
+    if (v==='ruleta') return a==='girar' ? girar(f,b) : ventanaR(f,a,b);
     if (a==='cobrar' && conPremio(f)) {
       f.boleto += FESTIVAL.giros[f.muelle++];
       if (f.muelle === FESTIVAL.muelles.length) { f.barco -= FESTIVAL.muelles.at(-1); f.muelle = 0; }

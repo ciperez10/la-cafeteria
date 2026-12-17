@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.31 · 17 dic 2026';
+const VERSION = '4.32 · 17 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -212,6 +212,31 @@ for (let i = 1; i < 30; i++) META_SELLOS.push(META_SELLOS[i-1] + 5 * Math.ceil(i
 // Festival de los faroles. Solo usa recursos propios y se renueva con la ruta de sellos.
 // Una pieza de la mochila por parada. La energía rosa se recupera cada tres minutos.
 const VIAJE_ROSA = { tope:150, costes:[60,60,60,60,60,50,50,100], metas:[60,120,180,240,300,400,500], premio:15 };
+// Ruleta de la bahía. Cada boleto guardado equivale a diez fichas de giro.
+// Los cupones verdes solo se gastan en el puesto. El anillo exterior es una vista previa.
+const RULETA = {
+  costes: [1,2,4],
+  pesos: [28,21,27,9,9,4,1,1],
+  interior: [
+    [{cupon:30},{energia:10},{cupon:40},{cupon:50},{guante:2},{energia:20},{id:'cofre_sencillo'},{diamantes:5}],
+    [{cupon:45},{energia:15},{cupon:55},{cupon:65},{cupon:80},{energia:45},{id:'caja_elige'},{sobre:1}],
+    [{cupon:50},{energia:20},{cupon:70},{cupon:90},{cupon:110},{energia:50},{id:'cofre_lazo'},{id:'caja_elige'}]
+  ],
+  exterior: [
+    [{cupon:40},{energia:20},{cupon:50},{cupon:60},{cupon:70},{energia:40},{diamantes:10},{id:'cofre_dorado'}],
+    [{cupon:55},{energia:30},{cupon:65},{cupon:75},{cupon:100},{energia:70},{diamantes:25},{id:'cofre_girasol'}],
+    [{cupon:60},{energia:40},{cupon:80},{cupon:110},{cupon:130},{energia:80},{diamantes:25},{sobre:2}]
+  ],
+  fases: [
+    [[50,{id:'cofre_sencillo'}],[100,{energia:50}],[120,{sobre:1}]],
+    [[50,{id:'cofre_lazo'}],[100,{energia:50}],[150,{sobre:2}]],
+    [[80,{id:'cofre_dorado'}],[140,{energia:75}],[170,{sobre:2}]],
+    [[90,{id:'caja_elige'}],[150,{energia:80}],[180,{diamantes:10}]],
+    [[110,{id:'cofre_girasol'}],[170,{energia:90}],[200,{sobre:3}]],
+    [[120,{id:'cofre_dorado'}],[180,{energia:100}],[220,{diamantes:15}]]
+  ],
+  final: {id:'cofre_girasol'}
+};
 const FESTIVAL = { horno: 6, rio: 7, isla: 9, tope: 12, recarga: 3 * 60000, paso: 3, paradasRecarga: [1, 3, 5, 7],
   muelles: [3, 7, 13, 21, 32, 46, 64], giros: [1, 1, 2, 2, 3, 4, 6] };
 // El festín de Nani. Cada dibujo se cobra una vez, aunque se vuelva a crear.
