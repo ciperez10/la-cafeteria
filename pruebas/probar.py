@@ -1630,8 +1630,13 @@ def p_nombre(b, url):
 def p_eventos(b, url):
     """La fábrica de eventos (v3.69): el calendario se turna solo y a nada le falta un dibujo; cada evento cambia algo de la cafetería, se ve afuera,
     cabe en las tres pantallas, paga cada premio una sola vez y deja un recuerdo que se pone, se guarda y no se vende."""
-    r = subprocess.run(['node', 'herramientas/eventos.js'], cwd=str(CARPETA), capture_output=True, text=True, encoding='utf-8'); assert r.returncode == 0, r.stderr
-    lineas = [x for x in r.stdout.splitlines() if x]; assert len(lineas) >= 15 and len({x[17:40] for x in lineas}) == 6, r.stdout
+    # 53 semanas incluyen las tres fiestas anuales aunque hoy sea el día siguiente a una de ellas.
+    r = subprocess.run(['node', 'herramientas/eventos.js', '53'], cwd=str(CARPETA), capture_output=True, text=True, encoding='utf-8'); assert r.returncode == 0, r.stderr
+    lineas = [x for x in r.stdout.splitlines() if x]
+    nombres = {x.split('  ')[1].strip() for x in lineas}
+    assert len(lineas) >= 96, len(lineas)
+    assert nombres == {'¡Llegó la guagua!', 'Fiesta sorpresa', 'Recuerdos de casa', 'Feria de cometas',
+                       'Noche de faroles', 'Huellas en la arena', 'San Valentín', '¡Carnaval!', 'Día de las Madres'}, nombres
     for aparato in (TELEFONO, IPAD, {**TELEFONO, 'viewport': {'width': 320, 'height': 568}, 'screen': {'width': 320, 'height': 568}}):
         c, pg = abrir(b, url, aparato); pg.evaluate(CERRAR); nom = f"{aparato['viewport']['width']}"
         for ev in ('guagua', 'cumple', 'arma', 'cometas', 'faroles', 'cava', 'amor', 'carnaval', 'madres'):
