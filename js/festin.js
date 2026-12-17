@@ -40,7 +40,7 @@ const FESTIN = (() => {
   function pie(f) {
     const n = etapa(f)+1;
     // Fila posterior primero para que cada puerta quede delante del horno de atrás.
-    const sitios = [[],[[0,0]],[[-27,-11],[27,11]],[[-27,-10],[27,-10],[0,12]],[[0,-19],[-45,0],[45,0],[0,19]]][n];
+    const sitios = [[],[[0,0]],[[-40,-17],[40,17]],[[-36,-19],[36,-19],[0,14]],[[0,-31],[-54,-5],[54,-5],[0,21]]][n];
     const hornos = sitios.map(([x,y])=>`<span class="fnCubo" style="--x:${x}px;--y:${y}px">${pieza(27)}</span>`).join('');
     return `<button data-ft="canjear" class="fnNani ${f.horno.includes(26)?'fnAviso':''}" aria-label="Intercambiar pollo por juguetes">${pic('feria_nani','Nani')}<b>${pieza(26)} → ${pieza(13)}</b></button>
       <button data-ft="sacar" class="fnHornos fnX${n}" aria-label="Usar un guante en ${n} hornos">${hornos}
@@ -49,11 +49,12 @@ const FESTIN = (() => {
   }
   function abrir(f,p) {
     const panel = $('panel');
-    panel.innerHTML = `<div class="caja escV fnV" data-esc="festin" id="ftV" data-v="horno" data-t="${p.id}" style="background-image:url('${archivoDe('fest_taller_n')}')">
+    panel.innerHTML = `<div class="caja escV fnV" data-esc="festin" id="ftV" data-v="horno" data-t="${p.id}" style="--nieve:url('${new URL(archivoDe('feria_nube_1'),document.baseURI)}');--silueta:url('${new URL(archivoDe('festin_27'),document.baseURI)}')">
       ${cintaSellos('El festín de Nani')}<button class="cerrar" aria-label="Cerrar">✕</button><button class="fnInfo" data-ft="ayuda" aria-label="Cómo jugar">i</button>
       <div class="paseReloj">${icono('cronometro')}<b id="ftReloj"></b></div>
       <div class="fnTexto" role="status"></div><div class="fnFila"></div>
-      <div class="fnTab"></div><div class="fnPie"></div></div>`;
+      <div class="fnTab"></div><div class="fnPie"></div></div>
+      <div class="fnFondo" style="background-image:url('${archivoDe('fest_taller_n')}')"></div>`;
     panel.classList.add('ver'); ajustarEscena(); pintar(f);
   }
   function decir(txt) { $('ftV').querySelector('.fnTexto').innerHTML = txt; }
@@ -62,13 +63,13 @@ const FESTIN = (() => {
     v.querySelector('.fnFila').innerHTML = cabecera(f);
     v.querySelector('.fnTab').innerHTML = tablero(f);
     v.querySelector('.fnPie').innerHTML = pie(f);
-    if (f.usos===0) v.querySelector('.fnHornos').insertAdjacentHTML('beforeend','<span class="fnDedo">'+MANO_SVG+'</span>');
+    if (f.guante && !nuevos.length && !txt && huecos(f).length>etapa(f)) v.querySelector('.fnHornos').insertAdjacentHTML('beforeend','<span class="fnDedo">'+MANO_SVG+'</span>');
     decir(txt || (f.guante ? 'Toca el horno y une dos piezas iguales. ¡Cada zona nueva añade un horno!' : 'Sirve pedidos con guantes para volver a hornear.'));
-    for (const i of nuevos) {
+    for (const [k,i] of nuevos.entries()) {
       const el = v.querySelector(`[data-ftcelda="${i}"] .pic`);
       if (!el || pocoMovimiento.matches) continue;
-      const a = v.querySelector('.fnHornos').getBoundingClientRect(), b = el.getBoundingClientRect(), s = b.width/el.offsetWidth;
-      animaP(el,[{translate:`${(a.x+a.width/2-b.x)/s}px ${(a.y-b.y)/s}px`,scale:'.3'},{scale:'1.28',offset:.8},{translate:'0 0',scale:'1'}],360);
+      const a = v.querySelectorAll('.fnCubo')[k].getBoundingClientRect(), b = el.getBoundingClientRect(), s = b.width/el.offsetWidth;
+      animaP(el,[{translate:`${(a.x+(a.width-b.width)/2-b.x)/s}px ${(a.y+a.height*.55-b.y)/s}px`,scale:'.3'},{scale:'1.28',offset:.8},{translate:'0 0',scale:'1'}],360);
     }
     FEST.pintar();
   }
@@ -139,7 +140,7 @@ const FESTIN = (() => {
         const n = Math.random()<.24 ? 22+azar(0,Math.max(0,e-1)) : 1+azar(0,Math.max(0,2*e-2));
         f.horno[i]=n; descubrir(f,n);
       }
-      guardar(); SON.toc(); pintar(f,RUTA_HORNO.some(r=>r.meta===f.usos)?'¡Ganaste guantes! Toca el guante de arriba.':'',piezas);
+      guardar(); SON.toc(); pintar(f,RUTA_HORNO.some(r=>r.meta===f.usos)?'¡Hay guantes para ti! Toca Premios.':'',piezas);
     }
   }
   function juntar(f,i,j) {

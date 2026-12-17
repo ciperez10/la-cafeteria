@@ -182,18 +182,17 @@ const FEST = (() => {
   function guantes(f,p) {
     const hay = pendientesHorno(f).length;
     const filas = RUTA_HORNO.map((r,i) => filaRuta({
-      n:i+1, titulo:'Usa '+r.meta+' guantes', pts:f.usos, meta:r.meta, hecho:f.cobros.includes(r.meta),
+      n:i+1, titulo:arte('guante')+'Usa el horno<br>'+r.meta+' veces', pts:f.usos, meta:r.meta, hecho:f.cobros.includes(r.meta),
       prox:f.usos >= (RUTA_HORNO[i-1]?.meta || 0) && f.usos < r.meta,
       regalo:premiosRuta(r.premio), accion:`data-ft="devolver" data-meta="${r.meta}"`,
       vip:premiosRuta(r.vip), ver:'data-ft="verVip"'
     })).join('');
-    const frase = hay ? '¡Recoge tus guantes y sigue horneando!' : f.usos >= RUTA_HORNO.at(-1).meta ? '¡Qué delicia! Completaste toda la ruta.' :
-      !f.guante ? '¡Sirve pedidos con guantes para conseguir más!' : '¡Cada guante que uses en el horno cuenta!';
+    const frase = hay ? '¡Hay guantes para ti!' : f.usos >= RUTA_HORNO.at(-1).meta ? '¡Qué delicia! Completaste toda la ruta.' :
+      !f.guante ? '¡Sirve pedidos con guantes para conseguir más!' : '¡Un uso por guante!';
     const v = abrirLugar('pase','paseV guantesV',null,`<div class="paBocadillo">${frase}</div>
       <span class="paseReloj">${icono('cronometro')}<b id="ftReloj">${tiempoCorto(p.fin-Date.now())}</b></span>
-      <div class="paEtq"><b>${arte('guante')} ${f.usos} usos</b><b>Gratis</b><b>VIP</b></div>
       <div class="paseLista">${filas}</div>
-      <div class="paseProx"><button data-ft="horno">Hornear<br>×${f.guante}</button>
+      <div class="paseProx"><button data-ft="horno">Hornear ${arte('guante')} ×${f.guante}</button>
         <button data-ft="devolver" class="paTodo" ${hay?'':'disabled'}>Recoger todo</button>
         <button data-ft="verVip">Ver VIP</button></div>`,
       `${cintaSellos('Manos al horno')}<div class="paNoche" style="background-image:url('${archivoDe('festin_nani')}')"></div><i class="paDestello"></i>`);

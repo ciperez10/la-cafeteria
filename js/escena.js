@@ -11,7 +11,7 @@ const LUGAR = {
   tienda: { al: 1872, quita: [[.115, .15], [.47, .56, .33], [.66, .75, .33], [.843, .91, .9]], min: 715, y: { mostr: .339, tabla: .347, f1: .428, f1b: .603, f2: .62, f2b: .797, zoc: .832, pie: .925 } },
   concurso: { al: 1872, quita: [[.47, .8]], min: 735, y: { alto: .268, medio: .294, bajo: .31, repisa: .375, tabla: .435, pie: .985 } },
   nivel: { al: 1872, quita: [[.2, .4], [.8, .97]], min: 690, y: { tarima: .6, borde: .735, pie: .985 } },
-  festin: { al: 1560 },
+  festin: { al: 1650 },
   pase: { al: 1872, quita: [[.3, .93]], min: 564, max: 732 },
   paquete: { al: 1872, quita: [[.08, .2, .9], [.585, .642, .8], [.72, .79, .6]], min: 690, y: { estera: .535, borde: .64, tabla: .69, pie: .968 } },
   resenas: { al: 1400 }, estrellas: { al: 1400 }, inventario: { al: 1400 }, receta: { al: 1400 },   // caben enteros en cualquier teléfono: no se les quita nada

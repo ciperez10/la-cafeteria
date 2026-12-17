@@ -536,3 +536,4 @@ Decisión del dueño (8 dic 2026), para que cada cambio salga rápido:
 ## Para cambiar entre la PC y la nube
 - Antes de cambiar, sube todo a GitHub.
 - Al empezar en el otro lado, trae lo último de `main` antes de tocar nada.
+- **Comparar antes de publicar.** Cuando el dueño envíe una referencia visual, ponerla junto a una captura del juego en el mismo estado y a la misma escala. Comparar tamaños, separación, fondos, objetos y respuesta al tocar. Corregir las diferencias y repetir en teléfono y tableta. Enseñar el resultado junto a la referencia, manteniendo el arte de La Cafetería y sus premios aprobados.

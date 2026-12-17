@@ -26,7 +26,7 @@
 .pNum{display:flex;flex-direction:column;gap:8px;justify-content:center;align-items:center;background:linear-gradient(#fffcf2,#ffe6af);font-size:17px}
 .pNum>span{position:relative;width:86%;height:22px;border-radius:15px;background:#9c5539;box-shadow:inset 0 3px 3px #69271894,0 2px white;overflow:hidden;font-size:14px;color:white;text-shadow:0 2px 1px #723413}
 .pNum i{display:block;height:100%;background:var(--g-oro);border-radius:inherit}
-.alc .pNum i{background:var(--g-verde)}
+.alc .pNum i,.guantesV .pNum i{background:var(--g-verde)}
 .pNum strong{position:absolute;inset:0;display:grid;place-items:center;-webkit-text-stroke:2px #71381b;paint-order:stroke fill}
 #panel .pCarta{display:grid;place-content:center;position:relative;min-width:0;padding:0;margin:0;border:none;border-left:1px solid #ba743944;background:linear-gradient(130deg,#cbfcff,#86defb);color:#284271;font-size:19px}
 #panel .pCarta.vip{cursor:pointer;color:#982753;background:linear-gradient(130deg,#ffe1f4,#ff9dca)}
@@ -268,8 +268,31 @@
 .tpFicha.listo strong i{background:var(--g-verde)}
 
 /* Manos al horno. El guante de la bandeja y el de la ruta son el mismo. */
-#panel .caja.escV.guantesV{--cab:216px}
-.guantesV .paNoche{background-size:100% 100%;height:164px;top:21px}
+#panel .caja.escV.guantesV{--cab:177px;--pie:79px}
+#panel:has(>.guantesV){padding:max(env(safe-area-inset-top),8dvh) max(5%,50% - 222px) max(6dvh,env(safe-area-inset-bottom))}
+.guantesV .paCinta{width:88%;left:6%;top:-32px}
+.guantesV #paRosa stop:first-child{stop-color:#ffd1d0}
+.guantesV #paRosa stop:nth-child(2){stop-color:#ff84a7}
+.guantesV .pFila{grid-template-columns:35% 32.5% 32.5%;border:3px solid #ffdfad;box-shadow:0 3px #bd6e3d,0 5px 5px #b056276b}
+#panel .guantesV .pFila{height:83px}
+.guantesV .pNum{position:relative;font-size:14px;color:#5a527e;gap:7px}
+#panel .guantesV .pNum b .pic{position:absolute;width:35px;height:36px;bottom:0;left:1px;z-index:1;rotate:-14deg;filter:drop-shadow(0 2px 1px #b2503b73)}
+.guantesV .pNum>span{width:75%;margin-left:15%;height:19px}
+.guantesV .paseProx{grid-template-columns:1fr 1.1fr .86fr;padding:6px 12px 8px}
+#panel .guantesV .paseProx button{height:56px;font-size:17px}
+#panel .guantesV .paseProx button:first-child .pic{width:22px;height:22px}
+#panel .guantesV .pRegs>span{position:relative}
+#panel .guantesV .pRegs .pic{width:52px;height:52px}
+#panel .guantesV .pRegs small{position:absolute;bottom:0;right:-5px;color:white;font-size:18px;-webkit-text-stroke:3px #554e75;white-space:nowrap}
+#panel .guantesV .pCarta:has(.pCobrar){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+#panel .guantesV .pCarta:has(.pCobrar) .pRegs{z-index:1;margin:0}
+#panel .guantesV .pCarta:has(.pCobrar) .pic:not(.pCandado){width:37px;height:37px}
+#panel .guantesV .pCarta:has(.pCobrar) .pRegs small{font-size:15px}
+#panel .guantesV .pCarta .pCobrar{width:85%;height:62px;margin-top:-34px;padding:33px 1px 5px;font-size:15px;border-radius:13px}
+#panel .guantesV .pCarta.vip .pCandado{z-index:2}
+.guantesV .paseLista{border-top:6px solid #f7c679;border-radius:22px 22px 0 0}
+@container lugar (min-height:695px){#panel .guantesV .pFila{height:89px}}
+.guantesV .paNoche{background-size:100% 100%;height:168px;top:16px}
 .guantesV #paRosa stop:nth-child(3){stop-color:#ff4b89}
 .guantesV .paseReloj{background:var(--g-oro);color:#793618}
 .guantesV .paseLista{background:linear-gradient(110deg,#f8b777,#ffe3a5,#eba05c)}
@@ -277,12 +300,14 @@
 #panel .guantesV .paseProx button.paTodo:disabled{background:linear-gradient(#ded2c0,#978471);text-shadow:0 2px #594236;border-color:#fff3db}
 #panel .guantesV .pCarta.vip .pCobrar{background:var(--g-verde);text-shadow:0 2px #127338}
 #panel .guantesV .pCarta .pCandado{width:24px;height:24px;top:3px;right:4px}
-.guantesV .paBocadillo{left:180px;top:69px;width:172px;font-size:16px}
+.guantesV .paBocadillo{left:184px;top:72px;width:154px;font-size:16px}
 .guantesV .paDestello{top:51px;right:38px}
 .guantesV .pNum b{max-width:110px;text-wrap:balance;line-height:var(--renT)}
-#panel .guantesV .paseProx button:first-child{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;line-height:var(--renT);font-size:15px}
+#panel .guantesV .paseProx button:first-child{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px;line-height:var(--renT);font-size:14px}
 #panel .guantesV .pCarta.hecho .pRegs{opacity:.46}
-#panel .guantesV .pCarta.hecho .pVisto{width:41px;height:41px;bottom:15%;right:23%}
+#panel .guantesV .pCarta.hecho .pVisto{width:44px;height:44px;bottom:20%;right:24%}
 .fnV .paCinta{top:-7px;width:81%;left:9.5%}
 .fnV #paRosa stop:nth-child(3){stop-color:#cb162f}
 .fnV .paseReloj{top:46px;color:#702813}
+.fnV .paCinta{width:74%;left:13%;top:-3px}
+.fnV .paseReloj{top:48px}
