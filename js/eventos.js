@@ -222,7 +222,7 @@ function abrirVispera(ev) {
 // Como las ofertas: solo al entrar o al volver, con nada más en pantalla. Si se abrió el evento, la oferta espera a la próxima vez
 function ofrecerEvento() {
   const M = miEvento(), t = Date.now() - paqDesde;
-  if (!M || M.E.visto || t < 3000 || t > 90000 || document.hidden || !nadaAbierto()) return;
+  if (!M || M.E.visto || FIESTAS.pendiente() || t < 3000 || t > 90000 || document.hidden || !nadaAbierto()) return;
   M.E.visto = 1; paqDesde = 0; guardar(); abrirEvento();
 }
 // ---------- Lo que se ve en el mundo ----------

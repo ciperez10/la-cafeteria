@@ -296,7 +296,7 @@ function cobrarConcurso(el) {
 // Nani y Tesoros en la izquierda. La temporada y sus objetivos a la derecha.
 function pintarRetos() {
   const f = $('retosFila'); if (!f) return;
-  pintarAlbum(); pintarPaquete(); pintarAmigosBtn(); FEST.pintar();
+  pintarAlbum(); pintarPaquete(); pintarAmigosBtn(); FEST.pintar(); FIESTAS.pintar();
   if (!f.dataset.listo) { f.dataset.listo = 1; $('concursoBtn').querySelector('.ico').innerHTML = icono('copa'); }
   // Concurso: tu lugar en el ranking
   const cb = $('concursoBtn'), cOk = S.nivel >= CONCURSO.desde;

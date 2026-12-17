@@ -69,6 +69,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <link rel="stylesheet" href="css/inicio.css">
 <link rel="stylesheet" href="css/pantallas.css">
 <link rel="stylesheet" href="css/festival.css">
+<link rel="stylesheet" href="css/carteles.css">
 </head>
 <body>
 <div id="carga">
@@ -117,7 +118,11 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
         <button id="bonoMapa" class="retoB ftAcceso" data-ft="bono" aria-label="Bonificación de nivel" hidden><span class="ico"></span><small>¡Bonificación!</small></button>
         <button id="ftguantes" class="retoB ftAcceso" data-ft="guantes" aria-label="Manos al horno" title="Manos al horno" hidden><span class="ico"></span><small id="ftguantesT"></small></button>
         <button id="ftrecarga" class="retoB ftAcceso" data-ft="recarga" aria-label="Recarga del faro" title="Recarga del faro" hidden><span class="ico"></span><small id="ftrecargaT"></small></button>
-        <button id="temporadaBtn" class="tarjeta" title="Temporada de la bahía" hidden><b class="tiempo" id="temporadaBtnT"></b><i class="cuenta" id="temporadaBtnN"></i></button></div>
+        <button id="temporadaBtn" class="tarjeta" title="Temporada de la bahía" hidden><b class="tiempo" id="temporadaBtnT"></b><i class="cuenta" id="temporadaBtnN"></i></button>
+        <button id="nvFaro" class="retoB ftAcceso" aria-label="Estación de recarga" hidden></button>
+        <button id="nvCombo" class="retoB ftAcceso" aria-label="Oferta especial" hidden></button>
+        <button id="nvChef" class="retoB ftAcceso" aria-label="Novedades navideñas" hidden></button>
+        <button id="nvMas" hidden></button></div>
       <div id="clientes"></div>
     </div>
   </div>
@@ -220,6 +225,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
 <script src="js/clases.js"></script>
 <script src="js/festin.js"></script>
 <script src="js/festival.js"></script>
+<script src="js/carteles.js"></script>
 <script src="js/inicio.js"></script>
 </body>
 </html>

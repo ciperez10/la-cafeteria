@@ -21,23 +21,26 @@ const FEST = (() => {
     if (k === 'guantes') return soloHorno();
     return EVENTOS_EXTRA.festival || k === 'horno' && soloHorno();
   }
-  function feria() {
+  const viaje = v => soloHorno() && ['isla','bolsa','recarga'].includes(v);
+  const coste = f => soloHorno() ? VIAJE_ROSA.costes[f.paso] : FESTIVAL.paso;
+  function feria(v) {
     const t = periodo(PASE_DIAS).id, ahora = Date.now();
-    if (soloHorno()) {
+    if (soloHorno() && !viaje(v)) {
       if (S.hornoMajo?.t !== t) S.hornoMajo = FESTIN.nuevo(t);
       return S.hornoMajo;
     }
-    if (S.festival?.t !== t) S.festival = { t, guante: 2, barco: 0, boleto: 0, rayo: FESTIVAL.tope, marca: ahora, paso: 0,
+    const tope = viaje(v) ? VIAJE_ROSA.tope : FESTIVAL.tope;
+    if (S.festival?.t !== t) S.festival = { t, guante: 2, barco: 0, boleto: 0, rayo: tope, marca: ahora, paso: 0,
       pedidos: 0, uniones: 0, cobros: [], muelle: 0, piezas: 0, luces: 0, panes: 0, horno: Array(25).fill(0), bolsa: Array(25).fill(0) };
     const f = S.festival;
-    if (f.rayo < FESTIVAL.tope) {
+    if (f.rayo < tope) {
       const n = Math.floor((ahora - f.marca) / FESTIVAL.recarga);
-      if (n > 0) { f.rayo = Math.min(FESTIVAL.tope, f.rayo + n); f.marca += n * FESTIVAL.recarga; }
+      if (n > 0) { f.rayo = Math.min(tope, f.rayo + n); f.marca += n * FESTIVAL.recarga; }
     }
     return f;
   }
   const dar = (f, k, n) => {
-    if (k === 'rayo' && f.rayo >= FESTIVAL.tope) f.marca = Date.now();
+    if (k === 'rayo' && f.rayo >= (soloHorno() ? VIAJE_ROSA.tope : FESTIVAL.tope)) f.marca = Date.now();
     f[k] += n;
   };
   const siguiente = f => FESTIVAL.muelles[f.muelle];
@@ -116,9 +119,10 @@ const FEST = (() => {
     if (+$('ftV').dataset.t !== p.id) return abrir($('ftV').dataset.v);
     poner('ftReloj', tiempo);
     if ($('ftCarga')) {
-      const s = Math.max(0, Math.ceil((f.marca + FESTIVAL.recarga - Date.now()) / 1000));
-      poner('ftCarga', f.rayo + '/' + FESTIVAL.tope + (f.rayo >= FESTIVAL.tope ? '' : ' · ' + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0')));
-      if ($('ftPaso')) $('ftPaso').disabled = f.rayo < FESTIVAL.paso;
+      const energia = feria('isla'), maximo = soloHorno() ? VIAJE_ROSA.tope : FESTIVAL.tope;
+      const s = Math.max(0, Math.ceil((energia.marca + FESTIVAL.recarga - Date.now()) / 1000));
+      poner('ftCarga', energia.rayo + '/' + maximo + (energia.rayo >= maximo ? '' : ' · ' + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0')));
+      if ($('ftPaso')) $('ftPaso').disabled = energia.rayo < coste(energia);
     }
   }
   const boton = (v, txt, tipo = '', extra = '') => `<button class="ftBtn ${tipo}" data-ft="${v}" ${extra}>${txt}</button>`;
@@ -226,14 +230,15 @@ const FEST = (() => {
     return v;
   }
   function isla(f) {
+    const rayo = soloHorno() ? pic('icono_energia','','nv-rosa') : arte('rayo');
     const hecho = f.paso === ruta.length, habla = f.paso % 2 ? 'Christian' : 'Majo';
     const camino = traje() ? [[46,87],[43,75],[34,65],[43,50],[62,46],[54,37],[60,29],[76,27]] : ruta;
     const nodos = camino.map(([x,y],i) => `<button class="ftNodo ${i===f.paso?'cerca':''}" style="left:${x}%;top:${y}%" data-ft="paso" ${i!==f.paso?'disabled':''}>${i<f.paso?'✓':i+1}</button>`).join('');
-    return `<div class="ftMapa">${boton('recarga',arte('icono_bahia_recarga')+'Recarga'+(recargas(f).length?'<i>!</i>':''),'ftRecarga')}${nodos}${f.luces?'<i class="ftLuz"></i>':''}
-      <span class="ftEnergia" title="Energía de viaje">${arte('rayo')}<b id="ftCarga"></b></span></div>` +
+    return `<div class="ftMapa">${boton('recarga',arte('icono_bahia_recarga')+'Recarga'+((soloHorno()?FIESTAS.listos(f):recargas(f).length)?'<i>!</i>':''),'ftRecarga')}${nodos}${f.luces?'<i class="ftLuz"></i>':''}
+      <span class="ftEnergia" title="Energía de viaje">${rayo}<b id="ftCarga"></b></span></div>` +
       pie(`<div class="ftHabla">${pic(habla.toLowerCase(),'☀️')}<span><b>${habla}</b>${(traje() ? cuentoFrio : relato)[f.paso + f.luces]}</span></div>`,
-        boton('bolsa',arte('bolsa') + ' Mochila · ' + f.piezas,'ftSec') + (hecho ? enlace('metas') :
-          boton('paso','Avanzar · ' + FESTIVAL.paso + arte('rayo'),'','id="ftPaso"')));
+        boton('bolsa',arte('bolsa') + ' Mochila · ' + f.piezas,'ftSec') + (hecho ? enlace(soloHorno()?'recarga':'metas') :
+          boton('paso','Avanzar · ' + coste(f) + rayo,'','id="ftPaso"')));
   }
   const potencia = () => !EVENTOS_EXTRA.sellos ? 1 : escalonPase() >= 7 ? 3 : escalonPase() >= 3 ? 2 : 1;
   // Cada temporada usa los mismos niveles guardados, con una receta y una luz propias.
@@ -349,11 +354,11 @@ const FEST = (() => {
     return (frio ? { horno:'Horno de jengibre', bolsa:'Copos de Navidad', metas:'Fiesta de invierno', rio:'Río de las luces', ruleta:'Ruleta de invierno', isla:'Un faro en la nieve' } : { horno:p.id % 2 ? 'Pan de la bahía' : 'Dulces de la bahía', bolsa:'Conchas de luz' })[v] || accesos[v][2];
   }
   function abrir(v) {
-    if (!disponible(v)) return;
-    const p = periodo(PASE_DIAS), f = v === 'bono' ? null : feria();
+    if (viaje(v) ? S.nivel < FESTIVAL.isla : !disponible(v)) return;
+    const p = periodo(PASE_DIAS), f = v === 'bono' ? null : feria(v);
     if (v==='horno' && soloHorno()) return FESTIN.abrir(f,p);
     if (v==='guantes') return guantes(f,p);
-    if (v==='recarga') return recarga(f,p);
+    if (v==='recarga') return soloHorno() ? FIESTAS.estacion(f,p) : recarga(f,p);
     const fondo = v==='isla' || v==='bolsa' ? 'isla' : v==='horno' || v==='metas' ? 'taller' : 'rio';
     const cuerpo = v==='horno' || v==='bolsa' ? tablero(f,v) : ({rio,ruleta,isla,metas,bono})[v](f);
     const frio = traje(p), titulo = tituloFestival(v,p);
@@ -411,7 +416,7 @@ const FEST = (() => {
     const v = el.dataset.v;
     if (+el.dataset.t !== periodo(PASE_DIAS).id) return abrir(v);
     if (a==='pase') return abrirPase();
-    const f = feria(); let objetivo = '';
+    const f = feria(v); let objetivo = '';
     if (v==='horno' && soloHorno()) return FESTIN.tocar(f,b);
     if (a==='girar') return girar(f,b);
     if (a==='cobrar' && conPremio(f)) {
@@ -420,8 +425,8 @@ const FEST = (() => {
     } else if (a==='meta') {
       const i = +b.dataset.num, d = desafios(f)[i]; if (!d || !porRecoger(f,d,i)) return;
       dar(f,d[3],d[4]); f.cobros.push(i);
-    } else if (a==='paso' && f.rayo >= FESTIVAL.paso && f.paso < ruta.length) {
-      dar(f,'rayo',-FESTIVAL.paso); f.paso++; f.piezas++; objetivo = '.ftHabla';
+    } else if (a==='paso' && f.rayo >= coste(f) && f.paso < ruta.length) {
+      dar(f,'rayo',-coste(f)); f.paso++; f.piezas++; objetivo = '.ftHabla';
     } else if (a==='sacar') {
       const k = v==='horno'?'guante':'piezas', i = f[v].indexOf(0);
       if (i<0 || f[k]<1) return;
@@ -435,7 +440,7 @@ const FEST = (() => {
   function juntar(origen, destino) {
     const el = $('ftV'), v = el.dataset.v;
     if (+el.dataset.t !== periodo(PASE_DIAS).id) return abrir(v);
-    const f = feria(), t = f[v], i = +origen.dataset.ftcelda, j = +destino.dataset.ftcelda;
+    const f = feria(v), t = f[v], i = +origen.dataset.ftcelda, j = +destino.dataset.ftcelda;
     if (v==='horno' && soloHorno()) return FESTIN.juntar(f,i,j);
     if (!t[i] || i===j) return;
     if (t[j] && t[i]!==t[j]) { origen.classList.remove('elegida'); destino.classList.add('elegida'); return; }
@@ -483,5 +488,5 @@ const FEST = (() => {
     else if (d.classList.contains('fnHielo')) $('ftV').querySelector('.fnTexto').textContent = 'Lleva una pieza igual hasta aquí para romper el hielo.';
     else if (d.firstChild) d.classList.toggle('elegida');
   });
-  return { abrir, pintar, servir, bandeja, traje, unir() { if (EVENTOS_EXTRA.festival && disponible('horno')) feria().uniones++; } };
+  return { abrir, faro: () => feria('isla'), pintar, servir, bandeja, traje, unir() { if (EVENTOS_EXTRA.festival && disponible('horno')) feria().uniones++; } };
 })();

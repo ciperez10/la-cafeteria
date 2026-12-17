@@ -4,6 +4,7 @@
 //   al: alto del dibujo (todos miden 864 de ancho) · quita: pedazos lisos que se pueden acortar [desde, hasta], en partes del alto · min: hasta qué alto se puede acortar (en px de 390)
 //   y: sitios del dibujo que usa su css; cada uno sale como --y-<nombre>, ya con lo que se quitó
 const LUGAR = {
+  nvEstreno:{al:1300}, nvOferta:{al:1600}, nvHorno:{al:1480}, nvRuta:{al:1430},
   guagua: { al: 1872, quita: [[.13, .22], [.64, .87]], min: 700, y: { calle: .517, barra: .533, frente: .6 } },
   cumple: { al: 1872, quita: [[.437, .5], [.79, .91]], min: 700, y: { mesa: .408, filo: .5, piso: .575, mantel: .7, cae: .785 } },
   misiones: { al: 1872, quita: [[.2, .78]], min: 655, y: { hoja: .152, pie: .828, taza: .86 } },

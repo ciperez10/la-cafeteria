@@ -161,7 +161,7 @@ setInterval(() => {
   if (S.xp >= xpNecesaria() && nadaAbierto()) sumarXP(0);   // v3.78: los niveles altos piden menos: quien ya tenía de sobra sube aquí
   if (!$('carga')) revisarCartas();   // empezó o se acabó una colección de cartas (js/album.js)
   pagarConcurso();   // los regalos del concurso de la semana pasada (js/retos.js)
-  if (!faltaPrincipio()) { mostrarFinalPedido(); ofrecerEvento(); presentaEncargo(); ofrecerPaquete(); }   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
+  if (!faltaPrincipio()) { mostrarFinalPedido(); FIESTAS.avisar(); ofrecerEvento(); presentaEncargo(); ofrecerPaquete(); }   // el paquete de oferta nuevo se abre solo una vez (js/paquetes.js)
   vencerPompas();   // las burbujas que pasaron su hora se van (js/tablero.js)
   vidaClientes();   // cada tanto un cliente mira, salta o se balancea (js/dibujo.js)
   pintarPerroBtn(); if ($('panel').classList.contains('ver') && $('panel').querySelector('.perroV')) refrescarPerro(); soltarNani();   // el perrito (js/mascota.js)
@@ -233,6 +233,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   if (nueva) { $('app').classList.remove('cafe'); dibujar(); medir(); empezarHistoria(); }
   c.classList.add('fuera');
   if (!lento && !nueva) $('cafeVista').animate([{ scale: '1.05', opacity: .7 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  FIESTAS.entrada();
   setTimeout(() => c.remove(), 500);
   // Regalo del día (si es el primer rato de hoy)
   setTimeout(revisarRacha, 300); setTimeout(() => { logrosAtrasados(); pagarMetas(); }, 1200);
@@ -240,7 +241,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   { let m = ''; try { m = sessionStorage.getItem('cafeteria_msg'); sessionStorage.removeItem('cafeteria_msg'); } catch (e) {} if (m) setTimeout(() => letreroPartida(m), 900); }
 })();
 // Al volver a la app (otro día o después de un rato): regalo del día, metas nuevas y la energía al día
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('carga')) { revisarRacha(); dibujar(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('carga')) { revisarRacha(); dibujar(); FIESTAS.entrada(); } });
 // v3.33: la sombrita con flecha de «hay más abajo» en las ventanas largas
 (function () {
   const p = $('panel'), f = $('masAbajo');

@@ -2945,6 +2945,59 @@ def p_semana(b, url):
         c.close()
 
 
+def p_carteles(b, url):
+    """La estación solo cuenta el viaje, conserva los cobros y separa los avisos por edición."""
+    c, pg = abrir(b, url + '?dia=2026-12-23')
+    ev = pg.evaluate
+    ev(CERRAR)
+    ev("""() => { S.tuto=-1; S.nivel=9; $('app').classList.add('cafe'); dibujar(); $('nvMas').click(); }""")
+    assert ev("['nvCombo','nvChef','nvFaro'].every(k=>$(k).offsetWidth>0)")
+    r = ev("""() => {
+      const saldo=()=>JSON.stringify([S.energia,S.diamantes,S.monedas,S.regalos,S.hornoMajo.guante]);
+      const antes=saldo();
+      for (const k of ['nvCombo','nvChef']) {
+        $(k).click();
+        for (const b of $('panel').querySelectorAll('[data-nv]')) b.click();
+        $('panel').querySelector('.cerrar').click();
+      }
+      $('nvFaro').click();
+      const clic=s=>$('panel').querySelector(s).click();
+      clic('[data-nv=vip]'); clic('.nvViaje');
+      const f=S.festival;
+      $('ftPaso').click(); $('ftPaso').click();
+      const dos=[f.rayo,f.paso,f.piezas,$('ftPaso').disabled];
+      clic('[data-ft=recarga]');
+      const primero=$('panel').querySelector('[data-meta="60"]');
+      primero.click(); primero.click();
+      const uno=f.rayo;
+      clic('[data-nv=cobro]:not([data-meta])');
+      const todo=f.rayo;
+      for (let i=2;i<8;i++) {
+        f.marca=Date.now()-150*FESTIVAL.recarga;
+        clic('.nvViaje'); $('ftPaso').click(); clic('[data-ft=recarga]');
+      }
+      clic('[data-nv=cobro]:not([data-meta])');
+      return [antes===saldo(),dos,uno,todo,f.paso,f.piezas,f.cobros.length,FIESTAS.listos(f),$('panel').querySelectorAll('.nvHecho').length];
+    }""")
+    assert r == [True,[30,2,2,True],45,60,8,8,7,0,7], r
+    ev(CERRAR)
+    ev("""() => { S.nivel=3; FIESTAS.entrada(); }""")
+    pg.wait_for_timeout(3250)
+    r = ev("""() => {
+      const titulos=[];
+      FIESTAS.avisar();
+      for(let i=0;i<5 && $('panel').classList.contains('ver');i++) {
+        const b=$('panel').querySelector('[data-nv=bien]'); if(!b) break;
+        titulos.push($('panel').querySelector('header b').textContent); b.click();
+      }
+      FIESTAS.entrada(); return titulos;
+    }""")
+    assert r[:3]==['Tesoros de la marea','Navidad en la bahía','Objetivos del restaurante'],r
+    pg.wait_for_timeout(3200)
+    assert not ev("() => {FIESTAS.avisar();return !!document.querySelector('#panel.ver .nvEstreno')}")
+    assert not pg.errores and not pg.malas, (pg.errores,pg.malas)
+    c.close()
+
 def p_festin(b, url):
     """Horno independiente. Un guante produce una pieza por horno y un solo uso."""
     c, pg = abrir(b, url)
@@ -3925,6 +3978,7 @@ PRUEBAS = [
     ('Al publicar, se recarga sola con todos los archivos nuevos', p_actualiza),
     ('Visitas especiales y cantidades y estrellas de las cartas', p_visitas_cartas),
     ('Invitaciones, fichas al servir, turbo, metas y valoración', p_invitaciones),
+    ('Carteles, escaparate y energía del faro', p_carteles),
     ('El festín de Nani y Manos al horno', p_festin),
     ('Festival, ruleta, energía de viaje y dos tableros separados', p_festival),
 ]
