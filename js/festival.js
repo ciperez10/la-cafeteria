@@ -152,7 +152,7 @@ const FEST = (() => {
     return f.rueda ||= { nivel:0, vistos:[], cupon:0, canjes:[], extras:[], cofre:false };
   }
   const ficha = r => {
-    if (r.cupon) return [pic('icono_ticket','','ruCupon'), r.cupon, r.cupon+' cupones'];
+    if (r.cupon) return [pic('fest_ruleta_cupon','','ruCupon'), r.cupon, r.cupon+' cupones'];
     if (r.guante) return [arte('guante'),r.guante,r.guante+' guantes'];
     const [d,n] = picsPremio(r)[0];
     return [d, n === '+1' ? '' : n.replace('+',''), r.id ? ESPECIALES[r.id].nombre : r.energia ? r.energia+' de energía' : r.diamantes ? r.diamantes+' diamantes' : r.sobre===1 ? 'Un sobre' : r.sobre+' sobres'];
@@ -172,19 +172,19 @@ const FEST = (() => {
     const tienda = puestos.some((_,i)=>canjeable(r,i)) || (r.canjes.length===puestos.length && !r.cofre);
     return `<div class="ruPlaza" style="background-image:url('${archivoDe('fest_ruleta_plaza')}')">
       <button data-ft="ayudaR" class="ruInfo" aria-label="Cómo jugar">i</button>
-      <div class="ruRotulo">${arte('festin_1')}Ruleta de la bahía${arte('icono_bahia_mar_n1')}<small id="ftReloj"></small></div>
-      <div class="ruBase"></div>
+      <div class="ruRotulo">${arte('fest_ruleta_letrero')}<b>Ruleta de la bahía</b><small>${arte('icono_cronometro')}<span id="ftReloj"></span></small></div>
+      <div id="ftGanado" role="status">${alcanza?'¡Gira y gana regalos en la bahía!':'¡Recoge fichas en el río!'}</div>
+      <div class="ruBase">${arte('fest_ruleta_soporte')}</div>
       <div class="ruAro">
        ${Array.from({length:24},(_,i)=>`<i style="rotate:${i*15}deg"></i>`).join('')}
        <div id="ftDisco">${RULETA.interior[nv].map((p,i)=>`<div class="ruPorcion ${peso(r,i)?'':'usada'}" style="--casilla:${i*45}deg">
          <div>${dibujo(RULETA.exterior[nv][i])}${candado()}</div><div>${dibujo(p)}${peso(r,i)?'':visto()}</div></div>`).join('')}</div>
        <div class="ruAguja"></div><strong>Nv. ${nv+1}</strong>
-       <button class="ruVip" data-ft="extraR">${pic('cofre_lazo','')} VIP · Ver</button>
+       <button class="ruVip" data-ft="extraR">${pic('caja_elige','')} Ver VIP</button>
       </div>
-      <div id="ftGanado" role="status">${alcanza?'¡Gira y gana!':'Consigue fichas en el río'}</div>
       <div class="ruMandos">
-       <button data-ft="tiendaR" class="ruAcceso ${tienda?'alerta':''}" aria-label="Tienda de giros">${pic('icono_tienda','')}<b>${pic('icono_ticket','','ruCupon')}${r.cupon}</b></button>
-       <div><button data-ft="girar" ${alcanza?'':'disabled'}>Girar ${arte('boleto')}${coste*10}</button><small>${arte('boleto')}<b id="ruSaldo">${f.boleto*10}</b></small></div>
+       <button data-ft="tiendaR" class="ruAcceso ${tienda?'alerta':''}" aria-label="Tienda de giros">${arte('fest_ruleta_tienda')}</button>
+       <div><button data-ft="girar" aria-label="Girar por ${coste*10} fichas" ${alcanza?'':'disabled'}>${arte('boleto')}${coste*10}</button><small>${arte('boleto')}<b id="ruSaldo">${f.boleto*10}</b></small></div>
        <button data-ft="rio" class="ruAcceso ${conPremio(f)?'alerta':''}">${arte('cauce')}<b>Río</b></button>
       </div></div>`;
   }
@@ -248,7 +248,6 @@ const FEST = (() => {
         botones.forEach(x=>x.disabled=false);
         b.disabled=f.boleto<coste;
         const tienda=plaza.querySelector('[data-ft=tiendaR]');
-        tienda.querySelector('b').innerHTML=pic('icono_ticket','','ruCupon')+r.cupon;
         tienda.classList.toggle('alerta',puestos.some((_,j)=>canjeable(r,j)) || r.canjes.length===puestos.length&&!r.cofre);
       };
       if (a) setTimeout(reponer,950); else reponer();
@@ -270,28 +269,40 @@ const FEST = (() => {
     const r=rueda(f), plaza=b.closest('.ruPlaza');
     const modal=(titulo,cuerpo,volver='salirR')=>{
       plaza.querySelector('.ruVelo')?.remove();
-      plaza.insertAdjacentHTML('beforeend',`<div class="ruVelo"><div class="ruCaja" role="dialog" aria-label="${titulo}">
-        <div class="ruTitulo">${arte('festin_1')}${titulo}${arte('icono_bahia_mar_n1')}</div><button class="ruCerrar" aria-label="Volver" data-ft="${volver}">✕</button>${cuerpo}</div></div>`);
+      plaza.insertAdjacentHTML('beforeend',`<div class="ruVelo"><div class="ruCaja ${a==='tiendaR'?'ruPuesto':''}" role="dialog" aria-label="${titulo}">
+        <div class="ruTitulo">${a==='tiendaR'?arte('fest_ruleta_toldo'):''}<b>${titulo}</b></div><button class="ruCerrar" aria-label="Volver" data-ft="${volver}">✕</button>${cuerpo}</div></div>`);
     };
     if (a==='salirR') return plaza.querySelector('.ruVelo').remove();
-    if (a==='ayudaR') return modal('Cómo jugar',`<div class="ruLista">
-      <p>${arte('barco')}Sirve pedidos y recoge las fichas de cada muelle en el río.</p>
-      <p>${arte('ruleta')}Gana un premio del anillo interior por giro. Completa los ocho para renovar la rueda.</p>
-      <p>${arte('boleto')}El giro cuesta 10, 20 y 40 fichas en los niveles 1, 2 y 3. El nivel 3 se repite.</p>
-      <p>${pic('icono_ticket','','ruCupon')}Canjea los cupones verdes en la tienda antes de que termine el evento.</p></div>
-      <button data-ft="probR" class="ftBtn">Probabilidades</button>`);
-    if (a==='probR') return modal('Probabilidades',`<div class="ruLista">${RULETA.interior[r.nivel].map((p,i)=>
-      `<p>${dibujo(p)}${ficha(p)[2]}<strong>${peso(r,i)?(peso(r,i)*100/total(r)).toFixed(2)+'%':visto()}</strong></p>`).join('')}</div>
-      <small>Los premios marcados salen del sorteo hasta renovar la rueda.</small>`,'ayudaR');
+    if (a==='ayudaR') {
+      plaza.querySelector('.ruVelo')?.remove();
+      const cupon=pic('fest_ruleta_cupon',''), tienda=pic('fest_ruleta_tienda',''), flecha=pic('fest_ruleta_flecha','','ruFlecha');
+      plaza.insertAdjacentHTML('beforeend',`<div class="ruVelo ruAyuda" role="dialog" aria-label="Cómo jugar">
+        <button class="ruSigue" data-ft="salirR" aria-label="Toca para continuar"></button>
+        <strong>Cómo jugar</strong>
+        <div class="ruPedido"><div>${pic('majo','')}${pic('cafe_5','')}</div>${arte('barco')}${arte('boleto')}</div>
+        <p>Sirve pedidos y cambia tus ${arte('barco')}<br>por fichas ${arte('boleto')} en el río.</p>
+        ${flecha}
+        <div class="ruMini">${arte('icono_bahia_ruleta_n')}${cupon}${pic('icono_diamante','')}${pic('icono_energia','')}${cupon}</div>
+        <p>Gira para ganar premios y ${cupon}.<br>Con 8 premios renuevas la rueda.</p>
+        ${flecha}
+        <div class="ruCambio">${tienda}${cupon}${pic('fest_ruleta_botin','')}</div>
+        <p>Canjea tus ${cupon} por regalos<br>en la tienda de giros.</p>
+        <button class="ruProb" data-ft="probR">Probabilidades</button>
+        <small>Toca para continuar</small></div>`);
+      return;
+    }
+    if (a==='probR') return modal('Probabilidades',`<div class="ruLista ruPorcentajes">${RULETA.interior[r.nivel].map((p,i)=>
+      `<p class="${RULETA.pesos[i]<=4?'especial':''}">${dibujo(p)}<strong>${peso(r,i)?(peso(r,i)*100/total(r)).toFixed(2)+'%':visto()}</strong></p>`).join('')}</div>
+      <small>La probabilidad de cada premio cambia con cada giro.</small>`,'ayudaR');
     if (a==='extraR') return modal('Anillo VIP',`<p>Vista previa de los premios del anillo exterior. El VIP aún no está disponible.</p>
       <div class="ruLista ruExtras">${(r.extras.length?r.extras:RULETA.exterior[r.nivel]).map(dibujo).join('')}</div><button data-ft="salirR" class="ftBtn">Entendido</button>`);
     if (a==='tiendaR') {
-      modal('Tienda de giros',`<div class="ruCuenta">${pic('icono_ticket','','ruCupon')} ${r.cupon} ${barra(r.canjes.length,puestos.length)}
+      modal('Tienda de giros',`<div class="ruCuenta"><span>${pic('fest_ruleta_cupon','','ruCupon')} ${r.cupon}</span> ${barra(r.canjes.length,puestos.length)}
         <button data-ft="cofreR" class="${r.canjes.length===puestos.length&&!r.cofre?'alerta':''}">${dibujo(RULETA.final)}${r.cofre?visto():''}</button></div>
         <div class="ruLista ruTienda">${RULETA.fases.map((l,n)=>`<div>Fase ${n+1} ${n>fase(r)?candado():''}</div><article>${l.map(([precio,p],j)=>{
           const i=n*3+j, comprado=r.canjes.includes(i);
           return `<button data-ft="verR" data-num="${i}" ${comprado||n>fase(r)?'disabled':''}>${dibujo(p)}
-            <small>${comprado?visto():n>fase(r)?candado():pic('icono_ticket','','ruCupon')+precio}</small></button>`;
+            <small>${comprado?visto():n>fase(r)?candado():pic('fest_ruleta_cupon','','ruCupon')+precio}</small></button>`;
         }).join('')}</article>`).join('')}</div>`);
       const lista=plaza.querySelector('.ruTienda');
       lista.scrollTop=lista.children[Math.min(fase(r),RULETA.fases.length-1)*2].offsetTop;
@@ -305,8 +316,8 @@ const FEST = (() => {
     }
     if (a==='verR') {
       const [precio,p]=puestos[i];
-      return modal('Usar cupones',`<div class="ruGrande">${dibujo(p)}</div><p>${ficha(p)[2]}</p>
-        <button class="ftBtn" data-ft="canjeR" data-num="${i}" ${canjeable(r,i)?'':'disabled'}>${canjeable(r,i)?'Canjear por '+precio:'Faltan '+(precio-r.cupon)} ${pic('icono_ticket','','ruCupon')}</button>`,'tiendaR');
+      return modal('Usar cupones',`<div class="ruPrecio">${dibujo(p)}<b>${pic('fest_ruleta_cupon','')}${precio}</b></div>
+        <button class="ftBtn" data-ft="canjeR" data-num="${i}" ${canjeable(r,i)?'':'disabled'}>${canjeable(r,i)?'Canjear':'Faltan '+(precio-r.cupon)}</button>`,'tiendaR');
     }
     let premio;
     if (a==='canjeR' && canjeable(r,i)) {
