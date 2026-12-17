@@ -94,16 +94,24 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
       <div class="pill"><span class="ico" id="icoDiamante"></span><span id="diamantes">0</span></div>
       <button id="tienda" title="Tienda" aria-label="Tienda"></button>
     </div>
-    <!-- En la cafetería, muros, clasificación y ajustes. En Unir, estrellas, reseñas y turbo. -->
+    <!-- En la cafetería, cartas, muros, clasificación y ajustes. En Unir, estrellas, reseñas y turbo. -->
     <div id="filaNivel">
       <div class="grupo"><span id="felizChip" class="redondo" title="Hora feliz: cada pedido te da energía"><span class="ico">🎉</span><b id="felizT"></b></span></div>
       <button id="estrellasBtn" title="Estrellas de la cafetería" hidden></button>
       <!-- Paredes y ajustes solo en la cafetería -->
       <div class="grupo"><button id="nivelBtn" class="redondo" title="Reseñas"><span class="ico" id="icoCarita"></span><i class="excl">!</i></button>
         <button id="turboBtn" title="Turbo de los generadores"></button>
+        <button id="albumBtn" class="retoB" aria-label="Cartas de la bahía" title="Cartas de la bahía" hidden><span class="libroA"></span><small id="albumBtnT"></small></button>
         <button id="paredesBtn" title="Paredes recortadas"></button><button id="concursoBtn" class="retoB" title="Clasificación semanal" aria-label="Clasificación semanal" hidden><span class="ico"></span><small id="concursoBtnT"></small></button><button id="ajustesBtn" class="redondo" title="Ajustes" aria-label="Ajustes">
-        <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dienteAj" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#acdeef"/></linearGradient></defs>
-          <path fill="url(#dienteAj)" stroke="#185878" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M16 2h8l1 5 3 1 4-2 5 6-3 4 1 3 4 2-2 8-5-1-2 3v5l-7 2-2-4h-3l-3 4-7-3 1-5-2-2H2l-1-8 5-2 1-3-3-4 6-5 4 2 2-1z M26 20a6 6 0 1 0-12 0 6 6 0 1 0 12 0"/></svg>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><defs>
+          <filter id="esmalteBlanco" x="-15%" y="-15%" width="130%" height="130%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="silueta"/>
+            <feFlood flood-color="#217863"/><feComposite in2="silueta" operator="in" result="filo"/>
+            <feColorMatrix in="SourceGraphic" values=".45 .77 .13 0 -.08  .29 .53 .08 0 .28  .27 .53 .08 0 .35  0 0 0 1 0"/>
+            <feMerge><feMergeNode in="filo"/><feMergeNode/></feMerge>
+          </filter>
+          <linearGradient id="dienteAj" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e1ecff"/></linearGradient></defs>
+          <path fill="url(#dienteAj)" stroke="#217863" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M16 2h8l1 5 3 1 4-2 5 6-3 4 1 3 4 2-2 8-5-1-2 3v5l-7 2-2-4h-3l-3 4-7-3 1-5-2-2H2l-1-8 5-2 1-3-3-4 6-5 4 2 2-1z M26 20a6 6 0 1 0-12 0 6 6 0 1 0 12 0"/></svg>
       </button></div>
     </div>
     <div id="filaClientes">
@@ -121,8 +129,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
         <button id="temporadaBtn" class="tarjeta" title="Temporada de la bahía" hidden><b class="tiempo" id="temporadaBtnT"></b><i class="cuenta" id="temporadaBtnN"></i></button>
         <button id="nvFaro" class="retoB ftAcceso" aria-label="Estación de recarga" hidden></button>
         <button id="nvCombo" class="retoB ftAcceso" aria-label="Oferta especial" hidden></button>
-        <button id="nvChef" class="retoB ftAcceso" aria-label="Novedades navideñas" hidden></button>
-        <button id="nvMas" hidden></button></div>
+        <button id="nvChef" class="retoB ftAcceso" aria-label="Novedades navideñas" hidden></button></div>
       <div id="clientes"></div>
     </div>
   </div>
@@ -131,7 +138,7 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
   <div id="zona"><div id="tablero"></div></div>
   <div id="abajo"><button id="inventario" title="Inventario"></button><div id="info"></div><button id="modoBtn" title="Volver a la cafetería" aria-label="Volver a la cafetería"></button></div>
   <div id="cafe"><div id="cafeVista"><canvas id="lienzo"></canvas></div>
-    <div class="abajoC"><button id="tareasBtn" title="Tareas"></button><button id="amigosBtn" class="retoB" title="Relaciones de la bahía" aria-label="Relaciones de la bahía" hidden><span class="ico"></span></button><button id="albumBtn" class="retoB" title="Cartas de la bahía" hidden><span class="libroA"></span><small id="albumBtnT"></small></button><button class="invitacion" id="invitaCafe" hidden></button>
+    <div class="abajoC"><button id="tareasBtn" title="Tareas"></button><button id="amigosBtn" class="retoB" title="Relaciones de la bahía" aria-label="Relaciones de la bahía" hidden><span class="ico"></span></button><button class="invitacion" id="invitaCafe" hidden></button>
       <button id="construirBtn" title="Construir" aria-label="Construir"></button>
       <svg class="flecha" viewBox="0 0 40 40"><path d="M20 38 6 22h9V3h10v19h9z" fill="#fff" stroke="#1d5f66" stroke-width="2.5" stroke-linejoin="round"/></svg>
       <button id="batidorBtn" title="Volver a unir"></button></div>

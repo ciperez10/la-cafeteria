@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.29 · 17 dic 2026';
+const VERSION = '4.30 · 17 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -184,7 +184,7 @@ const PRISA_DESDE = 11, PRISA_PROB = .12, PRISA_MIN = [60, 90], PRISA_PAGA = { m
 // Minijuego «Tesoros de la marea»: dura MINI_DIAS y vuelve a empezar. Una sola serie (los flotadores) en 4 fases:
 // cada fase pide un flotador más alto (llave); lo que sobra pasa a la reserva 🎒 de la fase siguiente.
 // En pausa hasta rediseñar cada evento. Sus partidas permanecen guardadas.
-const EVENTOS_EXTRA = { calendario:false, festival:false, horno:true, sellos:false, ofertas:false };
+const EVENTOS_EXTRA = { marea:false, ruleta:true, calendario:false, festival:false, horno:true, sellos:false, ofertas:false };
 const MINI_DESDE = 2, MINI_DIAS = 3, MINI_GOTAS_INICIO = 15, MINI_NIVEL2 = .25, MINI_COMPRA = { gotas: 10, diamantes: 3 };
 const MINI_SERIE = 'flotador';
 // Multiplicador del generador: ×N gasta N gotas y saca de una vez la pieza que valen (×8 = una de nivel 4)

@@ -23,7 +23,8 @@ const FIESTAS = (() => {
     }
     if (n >= FESTIVAL.isla && !EVENTOS_EXTRA.festival && EVENTOS_EXTRA.horno)
       pon('nvFaro',p.fin,'Estación de recarga','fiesta_faro','¡Enciende el faro! Usa energía rosa en el viaje y recupera 15 rayos en cada meta.');
-    if (n >= MINI_DESDE) pon('tarjMini',periodo(MINI_DIAS).fin,'Tesoros de la marea','fiesta_cristal','Consigue gotas con los pedidos y une los tesoros que trae la marea.');
+    if (EVENTOS_EXTRA.ruleta && n>=FESTIVAL.rio) pon('ftruleta',p.fin,'Ruleta de la bahía','fest_rio','Sirve pedidos para reunir barquitos y canjéalos por giros en el río.');
+    if (EVENTOS_EXTRA.marea && n >= MINI_DESDE) pon('tarjMini',periodo(MINI_DIAS).fin,'Tesoros de la marea','fiesta_cristal','Consigue gotas con los pedidos y une los tesoros que trae la marea.');
     if (n >= SEMANA_DESDE) {
       const w = semanaActual(), nav = navidadBahia(w);
       pon('temporadaBtn',w.fin,nav?'Navidad en la bahía':'Temporada de la bahía',nav?'temporada_navidad':'temporada_taller','Completa misiones y reúne 11 fichas para abrir el cofre.');
@@ -126,6 +127,23 @@ const FIESTAS = (() => {
     }
   }
   function rotulo(el,txt) { if (el.textContent!==txt) el.textContent=txt; }
+  // Se mantienen los que ya están en pantalla hasta que acaba su edición.
+  const columnas = new Map();
+  function repartir(id,maximo) {
+    const botones = [...$(id).children].filter(b => b.tagName==='BUTTON' && !b.hidden &&
+      !b.classList.contains('recurso') && b.id!=='tarjSemana' && !b.classList.contains('bloq'));
+    const dentro = (columnas.get(id)||[]).filter(b=>botones.includes(b));
+    for (const b of botones) {
+      if (dentro.length<maximo && !dentro.includes(b)) dentro.push(b);
+      b.classList.toggle('nvEspera',!dentro.includes(b));
+    }
+    columnas.set(id,dentro);
+  }
+  function limites() {
+    if (!enCafe()) return;
+    repartir('retosFila',5);
+    repartir('eventos',6);
+  }
   function pintar() {
     const v = $('panel').querySelector('.nvV');
     if (!VISITA && v && $('panel').classList.contains('ver')) {
@@ -136,24 +154,20 @@ const FIESTAS = (() => {
       if (n && +v.dataset.hasta>Date.now()) rotulo(n,String(FEST.faro().rayo));
     }
     if (VISITA) return;
-    const e = ediciones(), barra = $('eventos');
+    const e = ediciones();
     for (const id of ['nvFaro','nvCombo','nvChef']) {
       const a = e[id], b = $(id); b.hidden = !a;
       if (!a) continue;
-      if (!b.firstChild) b.innerHTML = `<span class="ico">${foto(id==='nvFaro'?'icono_bahia_recarga':a.arte)}${id==='nvCombo'?'<b>1+4</b>':''}</span><small></small>`;
+      if (!b.firstChild) b.innerHTML = `<span class="ico">${foto(id==='nvFaro'?'icono_bahia_recarga':'icono_'+a.arte)}${id==='nvCombo'?'<b>1+4</b>':''}</span><small></small>`;
       rotulo(b.lastElementChild,tiempoCorto(a.fin-Date.now()));
       if (id === 'nvFaro') b.classList.toggle('alerta', S.festival?.t === periodo(PASE_DIAS).id && !!listos(S.festival));
     }
-    $('nvMas').hidden = !e.nvFaro;
-    if (!e.nvFaro) barra.classList.remove('nvPagina');
-    rotulo($('nvMas'),barra.classList.contains('nvPagina')?'‹ Volver':'Más ›');
   }
-  $('nvMas').onclick = () => { $('eventos').classList.toggle('nvPagina'); pintar(); };
   document.addEventListener('click',ev => {
     if (ev.target === $('panel') && $('panel').querySelector('.nvEstreno')) cola = [];
     const b = ev.target.closest('button'); if (!b || VISITA) return;
     const id = b.id==='uHorno' ? 'fthorno' : b.id;
-    if (['fthorno','ftguantes','tarjEvento','tarjMini','tarjSemana','temporadaBtn','albumBtn','nvChef','nvCombo','nvFaro'].includes(id)) {
+    if (['ftruleta','fthorno','ftguantes','tarjEvento','tarjMini','tarjSemana','temporadaBtn','albumBtn','nvChef','nvCombo','nvFaro'].includes(id)) {
       const a = ediciones()[id]; if (!a) return;
       visto(a);
       if (id==='nvFaro') FEST.abrir('recarga');
@@ -176,5 +190,5 @@ const FIESTAS = (() => {
     guardar(); SON.nivel(); chispas(-1,b.getBoundingClientRect());
     celebraE(estacion(f,p,v.querySelector('.nvLista').scrollTop)); pintar();
   },true);
-  return { entrada, avisar, pintar, estacion, listos, pendiente: () => cola.some(a=>a.id==='tarjEvento') };
+  return { entrada, avisar, pintar, limites, estacion, listos, pendiente: () => cola.some(a=>a.id==='tarjEvento') };
 })();

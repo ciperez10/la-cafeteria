@@ -10,13 +10,14 @@ function avisosDeNivel(nv) {
     t.push({ etq: 'Gran encargo', tit: enc.join(' y '), txt: espera ? 'Llega cuando termines el de ahora.' : 'Sin reloj: hazlo poco a poco.', ico: picDe({ t: 'obj', ...i }), linea: `Gran encargo: ${enc.join(' y ')}` }); }
   if (nv === ANTOJO.desde) t.push({ etq: 'Novedad', tit: 'Antojos', txt: 'Une una comida hasta la última y llegará alguien a comprarla.', ico: pic('icono_carita', '😋'), linea: 'Antojos: haz la última comida de una cadena y llegará alguien por ella' });
   if (nv === ESPECIAL_DESDE) t.push({ etq: 'Novedad', tit: 'Pedidos especiales', txt: 'Algunos clientes pagan con diamantes.', ico: pic('icono_diamante', '💎'), linea: 'Pedidos especiales que pagan 💎' });
-  if (nv === MINI_DESDE) t.push({ etq: 'Minijuego', tit: 'Tesoros de la marea', txt: 'Gana gotas al servir y úsalas para unir piezas.', ico: pic('aviso_minijuego', '🐚'), linea: `¡Minijuego: Tesoros de la marea! 🐚 Une con las gotas ${iconoT('gota')} que ganas sirviendo` });
+  if (EVENTOS_EXTRA.marea && nv === MINI_DESDE) t.push({ etq: 'Minijuego', tit: 'Tesoros de la marea', txt: 'Gana gotas al servir y úsalas para unir piezas.', ico: pic('aviso_minijuego', '🐚'), linea: `¡Minijuego: Tesoros de la marea! 🐚 Une con las gotas ${iconoT('gota')} que ganas sirviendo` });
   if (nv === RESENA_DESDE) t.push({ etq: 'Novedad', tit: 'Reseñas', txt: 'Algunos clientes dejan reseñas. Llena la carita y gana cosas.', ico: pic('icono_carita', '😊'), linea: 'Reseñas 😊: llena la carita y gana cosas' });
   if (nv === AMISTAD.desde) t.push({ etq: 'Novedad', tit: 'La gente de la bahía', txt: 'Visítalos, hazles regalos y abre sus momentos.', ico: pic('amigos_boton', '💞'), linea: 'La gente de la bahía 💞: regalos, premios y momentos con cada quien' });
   if (nv === TURBO_DESDE) t.push({ etq: 'Novedad', tit: 'Turbo x2', txt: 'Los generadores sacan cosas 1 nivel más alto.', ico: pic('icono_energia', '⚡'), linea: 'Turbo x2 para los generadores ⚡' });
   if (EVENTOS_EXTRA.calendario && nv === EVENTO.desde) t.push({ etq: 'Novedad', tit: 'Eventos', txt: 'Llegan visitas con premios y un recuerdo para tu cafetería.', ico: pic('ev_guagua', '🚌'), linea: 'Eventos: cada semana llegan visitas con premios 🎈' });
   if (EVENTOS_EXTRA.horno && nv === FESTIVAL.horno) t.push({ etq: 'Horno', tit: 'Manos al horno', txt: 'Sirve pedidos con guantes. Úsalos en el horno para ganar más.', ico: pic('fest_guante',''), linea: 'Horno de Majo y su ruta de guantes' });
   else if (EVENTOS_EXTRA.festival && nv === FESTIVAL.horno) t.push({ etq: 'Festival', tit: 'Horno de Majo', txt: 'Sirve pedidos y usa los guantes para hornear.', ico: pic('fest_guante','🧤'), linea: 'Horno de Majo y retos del festival' });
+  if (EVENTOS_EXTRA.ruleta && !EVENTOS_EXTRA.festival && nv === FESTIVAL.rio) t.push({ etq:'Minijuego', tit:'Ruleta de la bahía', txt:'Consigue barquitos con los pedidos. Cámbialos por boletos en el río.', ico:pic('fest_ruleta',''), linea:'Ruleta de la bahía' });
   if (EVENTOS_EXTRA.festival && nv === FESTIVAL.rio) t.push({ etq: 'Festival', tit: 'Río de los faroles', txt: 'Reúne barquitos y gana boletos para la ruleta.', ico: pic('fest_cauce','⛵'), linea: 'Río de los faroles y ruleta' });
   if (EVENTOS_EXTRA.festival && nv === FESTIVAL.isla) t.push({ etq: 'Festival', tit: 'Camino al faro', txt: 'Los rayos de la isla se recargan cada 3 minutos.', ico: pic('fest_mapa','🗺️'), linea: 'Camino al faro y mochila' });
   if (nv === PRISA_DESDE) t.push({ etq: 'Novedad', tit: 'Clientes con prisa', txt: 'Pagan más, pero si tardas se van.', ico: icono('prisa'), linea: `Clientes con prisa ${iconoT('prisa')}: pagan más, pero si tardas se van` });
@@ -52,13 +53,17 @@ function dibujarFilaNivel() {
   tb.classList.toggle('bloq', S.nivel < TURBO_DESDE); tb.classList.toggle('x2', t === 2); tb.classList.toggle('x4', t === 4);
   poner('turboBtn', `x${t}`);  // apagado o bloqueado dice x1
   // Minijuego: reloj del evento y las gotas que tienes
-  const bloq = S.nivel < MINI_DESDE; $('tarjMini').classList.toggle('bloq', bloq);
-  if (bloq) { poner('tarjMiniT', `Nv ${MINI_DESDE}`); poner('tarjMiniN', ''); }
-  else { const M = miniActual(), g = S.gotas || 0; poner('tarjMiniT', tiempoCorto(periodo(MINI_DIAS).fin - Date.now()));
-    poner('tarjMiniN', M.fase > MINI_FASES.length || !g ? '' : g > 99 ? '99+' : g); }
-  tarjetaBahia($('tarjMini'), !bloq && S.mini && temaMarea() === 'mar_n' ? 'mar_n8' : 'mini', bloq ? 'Gotas' : '×' + (S.gotas || 0), 0, icono('gota'));
+  $('tarjMini').hidden = !EVENTOS_EXTRA.marea;
+  if (EVENTOS_EXTRA.marea) {
+    const bloq = S.nivel < MINI_DESDE; $('tarjMini').classList.toggle('bloq', bloq);
+    if (bloq) { poner('tarjMiniT', `Nv ${MINI_DESDE}`); poner('tarjMiniN', ''); }
+    else { const M = miniActual(), g = S.gotas || 0; poner('tarjMiniT', tiempoCorto(periodo(MINI_DIAS).fin - Date.now()));
+      poner('tarjMiniN', M.fase > MINI_FASES.length || !g ? '' : g > 99 ? '99+' : g); }
+    tarjetaBahia($('tarjMini'), !bloq && S.mini && temaMarea() === 'mar_n' ? 'mar_n8' : 'mini', bloq ? 'Gotas' : '×' + (S.gotas || 0), 0, icono('gota'));
+  }
   pintarEvento();   // el evento de ahora (js/eventos.js)
   pintarSellos();
+  FIESTAS.limites();
   if (!$('paqueteBtn').hidden) tarjetaBahia($('paqueteBtn'), 'oferta' + FEST.traje(), '');
   // Ronda de reseñas en la carita: cuántas lleva; «súper» brilla mientras le queda tiempo; llena, avisa para cobrar
   const rb = $('nivelBtn'), R = S.res, abierta = S.nivel >= RESENA_DESDE;

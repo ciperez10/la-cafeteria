@@ -343,6 +343,7 @@ def p_guardar(b, url):
 def p_tarjetas(b, url):
     c, pg = abrir(b, url)
     a_unir(pg, 5)
+    pg.evaluate('() => { EVENTOS_EXTRA.marea=true; dibujar(); }')
     for t in ['tarjSemana', 'tarjMini']:
         pg.evaluate(f"() => $('{t}').click()"); pg.wait_for_timeout(500)
         assert pg.evaluate("$('panel').classList.contains('ver')"), f'{t} no abre su ventana'
@@ -462,7 +463,7 @@ def p_mini(b, url):
     generador es el botón grande, comprar gotas pide dos toques y la llave vuela a la almeja."""
     c, pg = abrir(b, url)
     a_unir(pg)
-    pg.evaluate("() => $('tarjMini').click()"); pg.wait_for_timeout(500)
+    pg.evaluate("() => { EVENTOS_EXTRA.marea=true; dibujar(); $('tarjMini').click(); }"); pg.wait_for_timeout(500)
     r = pg.evaluate("""() => {
       const ev = S.mini.ev, o = { c: MINI_SERIE, l: 8 }, id = idMini(o);
       const lista = [114,117,108].map(k => {
@@ -2066,7 +2067,7 @@ def p_llegada(b, url):
     pone = """k => { guardar = () => {}; $('cuento').className = ''; $('cuento').innerHTML = ''; cuento = null; S.tuto = -1; S.cafe = 'Café de prueba'; S.cuento = HISTORIA.version; S.nivel = 6; S.monedas = 0; S.mascota = null;
       const E = obraNueva(); E.intro = 1; S.obra = E; window.K = MISIONES.findIndex(m => m.pide.perrita); S.historia = { m: K + k, n: 0 }; consejo = null; vidaHistoria = () => {}; dibujar();
       document.querySelectorAll('.ver').forEach(e => ['panel', 'premio'].includes(e.id) && e.classList.remove('ver')); $('app').classList.add('cafe'); OBRA.centrar(); dibujarCafe(); pintarPerroBtn(); }"""
-    boton = "() => { const b = $('perroBtn'), r = b.getBoundingClientRect(), c = $('tarjMini').getBoundingClientRect(); return [r.width > 0, b.classList.contains('misterio'), !!b.querySelector('.naniQ'), Math.round(c.top), Math.floor(r.height)]; }"
+    boton = "() => { const b = $('perroBtn'), r = b.getBoundingClientRect(), c = $('fthorno').getBoundingClientRect(); return [r.width > 0, b.classList.contains('misterio'), !!b.querySelector('.naniQ'), Math.round(c.top), Math.floor(r.height)]; }"
     for aparato, quieto in ((TELEFONO, False), ({**TELEFONO, 'viewport': {'width': 375, 'height': 667}}, True)):
         c, pg = abrir(b, url, {**aparato, 'service_workers': 'block', **({'reduced_motion': 'reduce'} if quieto else {})}, historia=True)
         fallan = []; c.route('**/llega_manta.webp*', lambda ruta: (fallan.append(1), ruta.abort())[1] if len(fallan) < 2 else ruta.continue_())   # la manta falla dos veces: se vuelve a pedir
@@ -2832,12 +2833,12 @@ def p_retos(b, url):
     assert r == [15, True, True, 'undefined', False], r
     # El horno y sus guantes no reactivan los demás eventos del festival.
     pg.evaluate("""() => { S.nivel=12; S.tuto=-1; S.mascota=perritaNueva('Nani'); EVENTO.desde=5;
-      S.festival={t:-1,barco:11}; S.evento={k:'en pausa'}; S.pase={t:-1,pts:400,cob:[1]};
+      S.festival=null; S.evento={k:'en pausa'}; S.pase={t:-1,pts:400,cob:[1]};
       dibujar(); pintarPerroBtn(); pintarRetos(); }"""); pg.wait_for_timeout(350)
     assert pg.evaluate("""() => {
         const p=S.pedidos.find(Boolean); FEST.servir(p); FEST.unir(); sumarSellos(5);
         return !miEvento() && !eventoAhora() && !visperaEvento() && !paqueteAhora() && !accesoSellos() &&
-          FEST.bandeja({...p,gotas:2}).includes('data-ft="horno"') && !$('clientes').querySelector('.fichaB') && S.festival.barco===11 &&
+          FEST.bandeja({...p,gotas:2}).includes('data-ft="horno"') && !$('clientes').querySelector('.fichaB') && S.festival.barco>=1 &&
           S.evento.k==='en pausa' && S.pase.pts===400 && !avisosDeNivel(6).some(x=>x.etq==='Festival');
     }""")
     for _ in range(2):
@@ -2845,17 +2846,18 @@ def p_retos(b, url):
           const col = l => { const r = l.map(id => $(id).getBoundingClientRect()); return r.every((a, i) => !i || a.top >= r[i - 1].bottom + 4) && r[r.length - 1].bottom < innerHeight; };
           const izq = [...$('retosFila').children].filter(vis).map(x => x.id), der = $('temporadaBtn').getBoundingClientRect().left > innerWidth / 2;
           const ev = [...$('eventos').querySelectorAll('.tarjeta')].filter(vis).map(x => x.id);
-          const unir = ['nivelBtn','estrellasBtn','turboBtn','libretaBtn'], cafe = ['paredesBtn','concursoBtn','ajustesBtn'];
+          const unir = ['nivelBtn','estrellasBtn','turboBtn','libretaBtn'], cafe = ['albumBtn','paredesBtn','concursoBtn','ajustesBtn'];
           if (!enCafe()) return ['tablero', vis($('retosFila')), vis($('albumBtn')), vis($('bonoMapa')) || cafe.some(id=>vis($(id))), unir.every(id=>vis($(id))), ev];
           const fila = ids => ids.every((id,i) => vis($(id)) && (!i || $(ids[i-1]).getBoundingClientRect().right <= $(id).getBoundingClientRect().left));
-          return ['cafe', izq, der && col(izq) && vis($('bonoMapa')) && col(['bonoMapa','temporadaBtn','ftguantes','tarjSemana']) && !vis($('ftrecarga')) && !$('ftmetas') && !$('ftbono'), ev,
-            fila(['tareasBtn','amigosBtn','albumBtn','construirBtn','batidorBtn']) && fila(cafe) && !unir.some(id=>vis($(id)))]; }""")
-        if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','uHorno','tarjMini']], r
-        else: assert r == ['cafe', ['perroBtn','fthorno','tarjMini'], True, ['tarjSemana','temporadaBtn'], True], r
-        if r[0] == 'cafe':
+          return ['cafe', izq, der && col(izq) && vis($('bonoMapa')) && col(['bonoMapa','temporadaBtn','ftguantes','nvFaro']) && !vis($('tarjSemana')) && !vis($('ftrecarga')) && !$('ftmetas') && !$('ftbono'), ev,
+            fila(['tareasBtn','amigosBtn','construirBtn','batidorBtn']) && fila(cafe) && !unir.some(id=>vis($(id)))]; }""")
+        if r[0] == 'tablero': assert r == ['tablero', False, False, False, True, ['tarjSemana','uRio','uHorno']], r
+        else: assert r == ['cafe', ['perroBtn','ftruleta','fthorno'], True, ['temporadaBtn'], True], r
+        if r[0] == 'tablero':
             pg.locator('#tarjSemana').click()
             pg.wait_for_selector('#panel.ver .semanaV', timeout=4000)
             pg.evaluate(CERRAR)
+        else:
             pg.locator('#amigosBtn').click()
             pg.wait_for_selector('#panel.ver .amTarj', timeout=3000)
             pg.evaluate(CERRAR)
@@ -2950,8 +2952,32 @@ def p_carteles(b, url):
     c, pg = abrir(b, url + '?dia=2026-12-23')
     ev = pg.evaluate
     ev(CERRAR)
-    ev("""() => { S.tuto=-1; S.nivel=9; $('app').classList.add('cafe'); dibujar(); $('nvMas').click(); }""")
+    ev("""() => { S.tuto=-1; S.nivel=9; $('app').classList.add('cafe'); dibujar(); }""")
     assert ev("['nvCombo','nvChef','nvFaro'].every(k=>$(k).offsetWidth>0)")
+    assert ev("""() => {
+      const botones = id => [...$(id).children].filter(b=>b.offsetWidth && b.tagName==='BUTTON');
+      if ($('nvMas') || $('tarjMini').offsetWidth || $('tarjSemana').offsetWidth || botones('eventos').length!==6) return false;
+      const lado=$('nvFaro').offsetWidth;
+      if (![...botones('eventos'),...botones('retosFila')].every(b=>b.offsetWidth===lado && b.offsetHeight===lado)) return false;
+      if (!['nvCombo','nvChef'].every(id=>$(id).querySelector('.ico img'))) return false;
+      const mas = document.createElement('button'); mas.textContent='Otro'; $('eventos').prepend(mas);
+      FIESTAS.limites(); const espera=mas.classList.contains('nvEspera');
+      $('nvChef').hidden=true; FIESTAS.limites();
+      const entra=!mas.classList.contains('nvEspera');
+      mas.remove(); $('nvChef').hidden=false; FIESTAS.limites();
+      return espera && entra;
+    }""")
+    r = ev("""() => {
+      const g=S.gotas, f=S.festival;
+      FEST.servir({gotas:3,items:[{}],q:1});
+      $('ftruleta').click();
+      const clic=k=>$('panel').querySelector('[data-ft='+k+']:not(:disabled)').click();
+      clic('rio'); clic('cobrar'); clic('ruleta');
+      const antes=f.boleto; clic('girar');
+      return [antes,!!f.ultimo,S.gotas===g,S.hornoMajo.guante>=5, f.rayo];
+    }""")
+    assert r == [1,True,True,True,150], r
+    ev(CERRAR)
     r = ev("""() => {
       const saldo=()=>JSON.stringify([S.energia,S.diamantes,S.monedas,S.regalos,S.hornoMajo.guante]);
       const antes=saldo();
@@ -2992,7 +3018,7 @@ def p_carteles(b, url):
       }
       FIESTAS.entrada(); return titulos;
     }""")
-    assert r[:3]==['Tesoros de la marea','Navidad en la bahía','Objetivos del restaurante'],r
+    assert r[:2]==['Navidad en la bahía','Objetivos del restaurante'] and 'Tesoros de la marea' not in r,r
     pg.wait_for_timeout(3200)
     assert not ev("() => {FIESTAS.avisar();return !!document.querySelector('#panel.ver .nvEstreno')}")
     assert not pg.errores and not pg.malas, (pg.errores,pg.malas)

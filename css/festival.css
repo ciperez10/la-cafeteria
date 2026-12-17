@@ -11,34 +11,33 @@
 #app.cafe #filaNivel{padding:0 2px;margin-top:5px;justify-content:flex-end}
 #app.cafe #filaNivel .grupo{gap:10px;align-items:center}
 #app.cafe #turboBtn,#app.cafe #estrellasBtn,#app.cafe #nivelBtn,#app.cafe #felizChip,#app:not(.cafe) :is(.ftAcceso,#concursoBtn){display:none}
-#app.cafe #filaNivel #ajustesBtn{width:35px;height:35px;margin:0}
+#app.cafe #filaNivel #ajustesBtn,#app.cafe:not(.obra) #paredesBtn{width:36px;height:36px;margin:0;padding:1px;border:0;background:none;box-shadow:none;filter:drop-shadow(0 2px 1px #31211966)}
+#app.cafe #filaNivel #ajustesBtn svg{width:100%;height:100%}
+#app.cafe:not(.obra) #paredesBtn .pic,#app.cafe #concursoBtn .ico{filter:url(#esmalteBlanco) drop-shadow(0 2px 1px #31211955)}
 #app.cafe #concursoBtn{width:36px;height:36px}
 #app.cafe #concursoBtn small{bottom:-6px;font-size:11px;line-height:13px;border-width:1px;padding:0 4px}
-#app.cafe #eventos{--h:clamp(45px,8.1vh,70px);gap:clamp(12px,2vh,20px);align-items:center;right:4px;top:60px}
+#app.cafe :is(#eventos,#retosFila){--h:clamp(40px,min(8.1vh,16vw),70px);gap:clamp(10px,1.85vh,19px);align-items:center}
+#app.cafe #eventos{right:7px;top:60px}
+#app.cafe :is(#retosFila,#eventos)>button{width:var(--h);height:var(--h);margin:0}
+#app.cafe :is(#retosFila,#eventos) .ftAcceso .ico{inset:0 0 6%}
 #app.cafe #paqueteBtn{filter:drop-shadow(0 0 4px #fff293) drop-shadow(0 3px 2px #7f3a02a6)}
 #app.cafe #paqueteBtnR{right:-6px;top:-4px;rotate:6deg;box-shadow:0 2px 0 #98252a}
-#app.cafe #eventos :is(#temporadaBtn,#tarjSemana){width:calc(var(--h)*.98)}
 #app.cafe #eventos #temporadaBtn{order:-4}
-#app.cafe #eventos #bonoMapa{order:-5;width:var(--h);height:var(--h)}
+#app.cafe #eventos #bonoMapa{order:-5}
 #app.cafe #eventos #bonoMapa small{font-size:clamp(9px,1.35vh,11px);white-space:nowrap;bottom:-4px;padding:2px 3px}
-#app.cafe #eventos #bonoMapa .ico{bottom:9%}
 #app:not(.cafe) #temporadaBtn{display:none}
 #app.cafe #eventos #tarjPase{order:-3}
-#app.cafe #eventos :is(#ftrecarga,#ftguantes){order:-2;width:calc(var(--h)*.98);height:var(--h);margin:0}
-#app.cafe #eventos :is(#ftrecarga,#ftguantes) .ico{bottom:7%}
+#app.cafe #eventos :is(#ftrecarga,#ftguantes){order:-2}
 #app.cafe #eventos :is(#temporadaBtnT,#tarjSemanaT,#tarjPaseT,#ftrecargaT,#ftguantesT,#paqueteBtnT){bottom:-4px;min-width:95%;white-space:nowrap;line-height:var(--ren);font-size:clamp(10px,1.6vh,13px);padding:1px 4px;color:#12604c;background:linear-gradient(#fffefa,#ffedbf);border:1.5px solid #ad7934;box-shadow:inset 0 1px 1px white,0 2px 2px #59311470}
-#app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 35px);bottom:max(87px,calc(75px + env(safe-area-inset-bottom)));container-type:size;gap:clamp(13px,1.85vh,21px);--ftIcon:clamp(36px,calc(16.66cqh - 17px),56px)}
-#app.cafe #retosFila:has(#ftisla:not([hidden])) #tarjMini,
-#app.cafe #retosFila:has(#tarjEvento:not([hidden])) #fthorno,
+#app.cafe #retosFila{top:calc(var(--bajoBarra,64px) + 35px);bottom:max(87px,calc(75px + env(safe-area-inset-bottom)));width:var(--h);left:max(7px,env(safe-area-inset-left))}
 #albumBtnT:empty{display:none}
 #app.cafe #retosFila>button{pointer-events:auto;flex:none}
-#app.cafe #retosFila #perroBtn{position:relative;top:auto;left:auto;width:calc(var(--ftIcon)*.9);height:calc(var(--ftIcon)*1.04);margin-bottom:3px}
+#app.cafe #retosFila #perroBtn{position:relative;top:auto;left:auto}
 #app.cafe #retosFila #perroBtn .nom{bottom:-8px}
-#app.cafe #retosFila :is(#tarjMini,#tarjEvento){--h:var(--ftIcon);order:0;width:calc(var(--h)*.88);height:var(--h)}
+#app.cafe #retosFila :is(#tarjMini,#tarjEvento){order:0}
 #app.cafe #retosFila #tarjMini.bloq{display:none}
 #app.cafe #retosFila .tiempo{bottom:-6px}
-.ftAcceso{width:var(--ftIcon,54px);height:var(--ftIcon,54px);background:none;border:0;box-shadow:none;flex:none}
-#eventos .ftAcceso{width:calc(var(--h)*.86);height:calc(var(--h)*.86);margin-bottom:3px}
+.ftAcceso{background:none;border:0;box-shadow:none;flex:none}
 .ftAcceso .ico{inset:0;filter:drop-shadow(0 1px 1px #fff) drop-shadow(0 3px 2px #48231366)}
 #app.cafe .ftAcceso small,#app.cafe #retosFila .tiempo,#app.cafe #eventos .tiempo,#app.cafe #albumBtn small{background:#fff6dd;color:#176252;border:1.5px solid #ab7a34;box-shadow:0 2px 1px #64330260,inset 0 1px #fff;border-radius:14px;font-size:clamp(10px,1.45vh,12px);line-height:var(--ren);padding:1px 5px;height:auto;bottom:-6px}
 #app.cafe .ftAcceso small{min-width:86%}
@@ -47,20 +46,22 @@
 .ftAcceso.alerta::after{content:'!';position:absolute;right:-3px;top:-4px;background:var(--coral);color:white;border:2px solid white;border-radius:50%;width:17px;font-size:14px;line-height:17px}
 #cafe .abajoC{--botonC:min(16.2%,76px);gap:min(2.5%,15px);justify-content:flex-start;align-items:center}
 #cafe .abajoC:has(#invitaCafe:not([hidden])){--botonC:min(14.7%,72px);gap:min(2.1%,13px)}
-#cafe .abajoC :is(#tareasBtn,#amigosBtn,#albumBtn,#construirBtn,#batidorBtn){margin:0;flex:none;width:var(--botonC);aspect-ratio:1;height:auto;min-width:0;border:0;padding:0;background:none;box-shadow:none;cursor:pointer}
+#cafe .abajoC :is(#tareasBtn,#amigosBtn,#construirBtn,#batidorBtn){margin:0;flex:none;width:var(--botonC);aspect-ratio:1;height:auto;min-width:0;border:0;padding:0;background:none;box-shadow:none;cursor:pointer}
 #cafe .abajoC #construirBtn{margin-left:auto;gap:0;justify-content:center}
 #cafe .abajoC #invitaCafe:not([hidden]){width:min(13%,61px)}
-#cafe .abajoC :is(#amigosBtn,#construirBtn,#albumBtn,#tareasBtn){filter:drop-shadow(0 2px 2px #5336206b)}
+#cafe .abajoC :is(#amigosBtn,#construirBtn,#tareasBtn){filter:drop-shadow(0 2px 2px #5336206b)}
 #cafe .abajoC :is(#construirBtn,#tareasBtn) .pic{width:100%;height:100%}
-#cafe .abajoC #albumBtn .libroA{inset:0;background:none}
-/* Los tres dibujos secundarios se reducen sin mover ni encoger los botones. */
-#cafe .abajoC :is(#amigosBtn .ico,#albumBtn .libroA,#construirBtn .pic){scale:.8}
-#cafe .abajoC :is(#amigosBtn,#albumBtn).alerta::after{right:0;top:0}
-#app.cafe #albumBtn small{bottom:calc(10% - 6px)}
+#filaNivel #albumBtn{width:36px;height:36px;background:none;border:0;box-shadow:none;filter:drop-shadow(0 2px 1px #31211966)}
+#filaNivel #albumBtn .libroA{inset:0;background:none}
+#filaNivel #albumBtn .pic{width:100%;height:100%}
+#filaNivel #albumBtn.alerta::after{top:-3px;right:-5px;width:15px;height:15px;line-height:15px}
+/* Los dibujos secundarios se reducen sin mover ni encoger los botones. */
+#cafe .abajoC :is(#amigosBtn .ico,#construirBtn .pic){scale:.8}
+#cafe .abajoC #amigosBtn.alerta::after{right:0;top:0}
+#app.cafe #albumBtn small{bottom:-6px;font-size:10px;line-height:12px;padding:0 4px;white-space:nowrap}
 #cafe .abajoC #amigosBtn:active{scale:.93}
 @media(max-height:680px){
-  #app.cafe #retosFila{gap:12px;bottom:75px}
-  #app.cafe #eventos{gap:11px}
+  #app.cafe #retosFila{bottom:75px}
   #app.cafe #retosFila .cuenta{scale:.88;right:-7px}
   #app.cafe #retosFila #perroBtn .nom{font-size:9px}
 }

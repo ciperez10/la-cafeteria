@@ -72,7 +72,7 @@ function premiosRuta(r) {
 function filaRuta({n,titulo,pts,meta,hecho,regalo,accion,vip,ver,prox}) {
   const listo = hecho || pts >= meta, valor = Math.min(meta,Math.max(0,pts));
   const marca = `<div class="pNum"><b>${titulo}</b><span><i style="width:${100*valor/meta}%"></i><strong>${hecho && valor<meta?'Recogido':valor+'/'+meta}</strong></span></div>`;
-  const gratis = hecho ? `<div class="pCarta gratis hecho">${regalo}${pic('icono_tarea_lista','✓','pVisto')}</div>`
+  const gratis = hecho ? `<div class="pCarta gratis hecho">${regalo}${pic('feria_palomita','✓','pVisto')}</div>`
     : listo ? `<button class="pCarta gratis listo" ${accion} aria-label="Recoger premio del tramo ${n}">${regalo}<b class="pCobrar">Recoger</b></button>`
     : `<div class="pCarta gratis">${regalo}</div>`;
   return `<div class="pFila${listo?' alc':''}${prox?' prox':''}" data-n="${n}">${marca}${gratis}

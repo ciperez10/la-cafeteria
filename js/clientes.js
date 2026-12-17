@@ -253,7 +253,7 @@ function servir(k) {
   if (extraE) { S.energia += extraE;
     if (band) for (let n = 0; n < Math.min(4, p.items.length + 1); n++) vuela(pic('icono_energia', '⚡'), band, $('icoEnergia').getBoundingClientRect(), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 560, retraso: 600 + n * 90 }).then(() => saltaPill($('icoEnergia'))); }
   // Cada pedido da sus gotas 💧 para el minijuego (1 a 3 según lo difícil, vuelan a su botón)
-  const gotas = S.nivel >= MINI_DESDE ? (p.gotas || p.items.length) : 0;
+  const gotas = EVENTOS_EXTRA.marea && S.nivel >= MINI_DESDE ? (p.gotas || p.items.length) : 0;
   if (gotas) { miniActual(); S.gotas = (S.gotas || 0) + gotas;
     if (band) vuela(icono('gota'), band, destinoTarjeta($('tarjMini')), { tam: 24, grande: 1.4, chico: .8, arco: 30, dur: 600, retraso: 700 })
       .then(() => { const b = $('tarjMini'); b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }); }

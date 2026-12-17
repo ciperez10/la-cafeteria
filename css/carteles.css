@@ -1,12 +1,7 @@
-/* Carteles, estación y escaparate. El segundo grupo conserva el espacio para jugar. */
-#app:not(.cafe) #nvMas,#app.cafe #eventos:not(.nvPagina) :is(#nvFaro,#nvCombo,#nvChef),
-#app.cafe #eventos.nvPagina>:not(#nvMas,#nvFaro,#nvCombo,#nvChef){display:none}
-#eventos #nvMas{order:20;background:linear-gradient(#37d6bc,#097771);color:white;font-size:clamp(11px,1.55vh,15px);border:2px solid #fff1ad;box-shadow:0 2px #8c451a;border-radius:17px;padding:4px 6px;min-height:30px;text-shadow:0 1px 2px #04383c}
-#app.cafe #eventos.nvPagina :is(#nvFaro,#nvCombo,#nvChef){width:var(--h);height:var(--h);margin:0}
-#app.cafe #eventos.nvPagina .ico{bottom:5%}
-#eventos.nvPagina :is(#nvCombo,#nvChef) .ico{border:2px solid #ffe798;border-radius:40% 40% 26% 26%;overflow:hidden;background:#931835;box-shadow:0 2px 1px #733217}
-#nvCombo .ico b{position:absolute;left:0;bottom:7%;width:100%;color:#fffa43;text-shadow:0 2px #bc2015,0 0 3px #951005;font-size:calc(.39 * var(--h))}
-#eventos.nvPagina small{white-space:nowrap}
+/* Los accesos caben entre el menú y los botones inferiores. Los que esperan no desplazan a los activos. */
+#app.cafe #eventos #tarjSemana,#app.cafe .nvEspera{display:none!important}
+#nvCombo .ico b{position:absolute;left:-7%;bottom:14%;width:100%;color:#fffa43;text-shadow:0 2px #bc2015,0 0 3px #951005;font-size:calc(.36 * var(--h));line-height:1;-webkit-text-stroke:2px #ad2113;paint-order:stroke fill}
+#eventos :is(#nvFaro,#nvCombo,#nvChef) small{white-space:nowrap}
 #panel:has(>.nvV){padding:calc(39px + env(safe-area-inset-top)) max(5.5%,50% - 244px) calc(32px + env(safe-area-inset-bottom));background:#1c0b15b8;backdrop-filter:blur(2px)}
 #panel .caja.escV.nvV{overflow:visible;border-radius:44px;box-shadow:0 0 0 5px #ffca51,0 6px 0 6px #a83a20,0 16px 24px #2d061792;background:repeating-linear-gradient(90deg,#ffb4500d 0 56px,#a42a150c 56px 112px),linear-gradient(#ffdc84,#ed903e);color:white;text-align:center;font:inherit;font-weight:900;line-height:1.04}
 .nvV button{background:none;border:0;color:inherit;padding:0;line-height:1.02;position:relative;font-weight:inherit}
@@ -67,11 +62,12 @@
 .nvMed>b{position:relative;font-size:14px;color:white;line-height:19px;text-shadow:0 2px 1px #80270a,0 0 3px #80270a}
 .nvMed .nvObjeto{position:absolute;left:-16px;top:-4px;width:27px;height:28px}.nvMed .nvObjeto .pic{display:block;width:27px;height:28px}
 .nvFila button{width:82%;height:58px;font-size:14px;border-width:1px;border-radius:12px}
-.nvFila button>.nvObjeto{width:42px;height:44px}
-.nvFila .nvBoton>.nvObjeto{width:34px;height:34px}
+.nvFila{--lado:43px}
+.nvFila button>.nvObjeto,.nvFila .nvHecho>.pic{width:var(--lado);height:var(--lado)}
+.nvFila .nvBoton>.nvObjeto{width:var(--lado);height:var(--lado);margin-top:-4px}
 .nvFila .nvObjeto b{font-size:18px;right:-10px;bottom:0}
 .nvHecho .nvObjeto{opacity:.45}
-.nvHecho>.pic{position:absolute;inset:10% 20%;width:60%;height:80%}
+.nvHecho>.pic{position:absolute;inset:50% auto auto 50%;translate:-50% -50%}
 .nvRuta footer{position:absolute;bottom:5px;left:-6px;right:-6px;height:75px;display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:10px;padding:10px 18px 12px;background:linear-gradient(#ffab46,#ed7331);border-radius:12px;border:5px solid #dd3c28;box-shadow:inset 0 2px #ffdf82,0 -5px 9px #931c1399}
 .nvRuta footer button{font-size:15px;height:46px;border-width:2px;border-radius:12px}
 .nvRuta .nvViaje .nvObjeto{width:18px;height:18px;margin-right:24px}

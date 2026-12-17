@@ -304,8 +304,8 @@
 .guantesV .paDestello{top:51px;right:38px}
 .guantesV .pNum b{max-width:110px;text-wrap:balance;line-height:var(--renT)}
 #panel .guantesV .paseProx button:first-child{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px;line-height:var(--renT);font-size:14px}
-#panel .guantesV .pCarta.hecho .pRegs{opacity:.46}
-#panel .guantesV .pCarta.hecho .pVisto{width:44px;height:44px;bottom:20%;right:24%}
+#panel .guantesV .pCarta.hecho .pRegs{opacity:.46;transform:none}
+#panel .guantesV .pCarta.hecho .pVisto{width:52px;height:52px;inset:50% auto auto 50%;translate:-50% -50%}
 .fnV .paCinta{top:-7px;width:81%;left:9.5%}
 .fnV #paRosa stop:nth-child(3){stop-color:#cb162f}
 .fnV .paseReloj{top:46px;color:#702813}

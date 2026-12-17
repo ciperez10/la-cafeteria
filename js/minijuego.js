@@ -455,6 +455,7 @@ addEventListener('pointerup', e => {
 });
 addEventListener('pointercancel', () => { if (mArr) { const a = mArr; mArr = null; if (a.f) vuelveFantasma(a.f, mcEl(a.i), dibujarMini); else dibujarMini(); } });
 $('tarjMini').addEventListener('click', () => {
+  if (!EVENTOS_EXTRA.marea) return;
   if (S.nivel < MINI_DESDE) { SON.error(); return aviso(`Tesoros de la marea 🐚<br>Se abre en el nivel ${MINI_DESDE}`); }
   SON.toc(); abrirMini();
 });
