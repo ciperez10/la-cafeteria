@@ -986,7 +986,7 @@ def p_avisos(b, url):
     r = pg.evaluate("""() => { S.diamantes = 999; S.monedas = 9999; abrirTienda(); const b = $('panel').querySelector('.compra[data-i="0"]'), e = S.energia,
         n = document.querySelectorAll('.vuela.recurso').length; b.click();
         return [S.energia > e, document.querySelectorAll('.vuela.recurso').length > n, $('aviso').classList.contains('ver')]; }""")
-    assert r == [True, True, False], r
+    assert r == [True, True, False], ('compra de energía', r)
     # Lo que no tiene contador arriba (gotas, cofres) queda para el aviso; sin desde dónde volar, todo en texto
     r = pg.evaluate("""() => { const rc = $('tarjMini').getBoundingClientRect(); return [premioVuela({ diamantes: 1, gotas: 3 }, rc), premioVuela({ monedas: 5 }, rc), premioVuela({ monedas: 5 })]; }""")
     assert r[0].startswith('+3 ') and r[1] == '' and r[2].startswith('+5 '), r
@@ -995,7 +995,7 @@ def p_avisos(b, url):
         p.items.forEach(it => { const i = S.b.findIndex(o => !o); S.b[i] = { t: 'obj', c: it.c, l: it.l }; });
         $('aviso').classList.remove('ver'); servir(0); const el = $('clientes').children[0], d = el.querySelector('.dice');
         return [!!d && (despedidas[CLIENTES[p.q].id] ? [despedidas[CLIENTES[p.q].id], '¡Propina sorpresa!'] : [...GRACIAS, '¡Propina sorpresa!']).includes(d.textContent), el.classList.contains('sale'), $('aviso').classList.contains('ver')]; }""")
-    assert r == [True, True, False], r
+    assert r == [True, True, False], ('despedida al servir', r)
     pg.wait_for_timeout(2000)
     assert pg.evaluate("() => !$('clientes').children[0].classList.contains('sale') && !Object.keys(agradece).length"), 'el globito de las gracias se queda'
     # Al entrar a la cuenta: el letrerito de arriba con la foto, sin aviso en el medio
@@ -1021,8 +1021,10 @@ def p_avisos(b, url):
         except Exception:
             pg.wait_for_timeout(1000)
     pg.wait_for_timeout(2500)
-    r = pg.evaluate("() => [!!document.querySelector('.logro'), $('aviso').classList.contains('ver'), !!nube.sucio]")
-    assert r == [False, False, False], r
+    r = pg.evaluate("() => [!!document.querySelector('.logro'), $('aviso').classList.contains('ver')]")
+    assert r == [False, False], ('aviso al sincronizar', r)
+    # El envío pendiente se agrupa hasta 15 s. Comprobarlo aparte para no perder un aviso breve.
+    pg.wait_for_function('() => nube && nube.rev === 99 && !nube.sucio && !subiendo', timeout=20000)
     assert 'GET' in pedidos, pedidos
     pg.evaluate("() => { localStorage.removeItem(NUBE); }"); pg.unroute('**/*workers.dev/**')
     assert not pg.errores, pg.errores
