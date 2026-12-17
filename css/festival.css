@@ -417,10 +417,10 @@
 .fnCaja>strong{display:block;color:#fff2a0;font-size:23px;text-shadow:0 2px 2px #8c240e;background:linear-gradient(#ff6456,#cb1940);border-radius:19px;padding:8px;margin:-22px auto 8px;width:80%;box-shadow:0 2px #aa350c;border:2px solid #ffeb77}
 .fnSalir{right:-4px;top:-5px}
 .fnGrupos{border-radius:14px;max-height:457px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
-.fnGrupo,.fnAyuda{padding:8px 7px 11px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:linear-gradient(#fff0ca,#fffbef);border-radius:14px}
+.fnGrupo{padding:8px 7px 11px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:linear-gradient(#fff0ca,#fffbef);border-radius:14px}
 .fnGrupo+.fnGrupo{margin-top:10px}
 .fnGrupo>div{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:16px}
-.fnGrupo small,.fnTotal,.fnPremios,.fnGrupo small span,.fnTotal span,.fnPremios span,.fnAyuda>div{display:flex;align-items:center;justify-content:center}
+.fnGrupo small,.fnTotal,.fnPremios,.fnGrupo small span,.fnTotal span,.fnPremios span{display:flex;align-items:center;justify-content:center}
 #panel .fnGrupo small .pic,#panel .fnTotal .pic{width:25px;height:25px}
 .fnTotal,.fnPremios{gap:16px;padding:6px;color:white;text-shadow:0 2px #713217;font-size:18px}
 #panel .fnGrupo button{position:relative;min-width:0;width:100%;height:59px;padding:4px;border:0;border-radius:12px;background:linear-gradient(#ffe571,#ffad31);box-shadow:0 2px 1px #b35e17;font-size:30px;color:white;aspect-ratio:1}
@@ -429,9 +429,32 @@
 #panel .fnGrupo button .pic{width:100%;height:100%}
 #panel .fnGrupo button .fnEnergia{position:absolute;width:25px;height:25px;right:-3px;bottom:-4px}
 .fnNota{font-size:14px;margin-top:9px;color:white}
-.fnAyuda{display:flex;flex-direction:column;gap:5px}
-.fnAyuda>div{gap:6px;text-align:left;font-size:16px;color:#694065;line-height:var(--ren)}
-#panel .fnAyuda .pic,#panel .fnPremios .pic{width:55px;height:55px;flex:none}
+/* El Festín comparte la guía ilustrada de la ruleta. */
+.fnVelo.ruAyuda{container-type:inline-size;background:none}
+.fnVelo.ruAyuda::before{background:#070c21;box-shadow:0 0 0 120vmax #070c21;opacity:.87}
+.fnVelo.ruAyuda .ruPedido{top:14.5%}
+.fnVelo.ruAyuda button{border:none;padding:0}
+.fnVelo.ruAyuda .ruProb .pic{width:7cqw;height:7cqw;vertical-align:middle}
+.fnEjemplo{top:39.5%;width:58%;height:18%;display:flex;align-items:center;filter:drop-shadow(0 0 2cqw #ffaa3699)}
+.fnEjemplo>.pic{width:53%;height:93%}
+.fnEjemplo>div{position:relative;width:47%;height:86%;background:var(--nieve) center/contain no-repeat}
+.fnEjemplo>div .pic{position:absolute;left:14%;top:12%;width:72%;height:76%}
+.fnEjemplo>div .pic:not(:last-child){width:48%;left:1%;opacity:0}
+.fnEjemplo>div .pic:nth-child(2){left:51%}
+.fnCanje{top:65%;height:12%;width:53%}
+.fnCanje>.pic:nth-child(2){top:59%;left:0;rotate:-12deg}
+.fnCanje>div{position:relative;width:52%;filter:drop-shadow(0 0 1.5cqw #ffca67a8)}
+.fnCanje>div .pic{position:absolute;width:57%;height:65%;left:21%;top:0}
+.fnCanje>div .pic:nth-child(2){top:38%;left:-3%}
+.fnCanje>div .pic:last-child{top:37%;left:46%}
+@media(prefers-reduced-motion:no-preference){
+ .fnEjemplo>div .pic:not(:last-child){animation:fnPar 3.5s ease-in-out infinite}
+ .fnEjemplo>div .pic:last-child{animation:fnPostre 3.5s ease-in-out infinite}
+ .fnCanje>.pic:first-child{animation:fnRespira 2s ease-in-out infinite alternate}
+ @keyframes fnPar{0%,35%{opacity:1}46%{left:26%;opacity:0}}
+ @keyframes fnPostre{0%,39%,100%{scale:.5;opacity:0}50%{scale:1.12;opacity:1}58%,94%{scale:1;opacity:1}}
+}
+#panel .fnPremios .pic{width:55px;height:55px;flex:none}
 .fnOk{padding:8px 35px;background:var(--g-verde);border-radius:14px;font-size:19px;border:2px solid white;color:white;box-shadow:0 3px #682813;margin-top:10px}
 @media(prefers-reduced-motion:no-preference){
  .fnNani>.pic{animation:fnRespira 2s ease-in-out infinite alternate}

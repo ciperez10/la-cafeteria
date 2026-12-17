@@ -107,17 +107,32 @@ const FESTIN = (() => {
     chispas(-1,el.getBoundingClientRect());
     if (serie) modal(f.libro.length===36?'¡Recetario completo!':'¡Colección completa!',`<div class="fnPremios">${premio(regalos)}</div><button class="fnOk" data-ft="volver">¡Genial!</button>`);
   }
+  function ayuda(e) {
+    const guante=pic('fest_guante',''), flecha=pic('fest_ruleta_flecha','','ruFlecha');
+    const meta=llaves[e]||12, base=pieza(meta-1);
+    $('ftV').insertAdjacentHTML('beforeend',`<div class="fnVelo ruAyuda" role="dialog" aria-label="Cómo jugar">
+      <button class="ruSigue" data-ft="volver" aria-label="Toca para continuar"></button>
+      <strong>Cómo jugar</strong>
+      <div class="ruPedido"><div>${pic('majo','')}${pic('cafe_5','')}</div>${pieza(3)}${guante}</div>
+      <p>Gana guantes al servir pedidos.<br>Uno activa todos los hornos.</p>
+      ${flecha}
+      <div class="fnEjemplo">${pieza(27)}<div>${base}${base}${pieza(meta)}</div></div>
+      <p>${e<3?'Une dos postres iguales.<br>¡El de la nube te da otro horno!':'¡Ya tienes los cuatro hornos!<br>Une dos casitas y crea el árbol.'}</p>
+      ${flecha}
+      <div class="ruCambio fnCanje">${pic('feria_nani','')}${pieza(26)}<div>${pieza(13)}${pieza(28)}${pieza(32)}</div></div>
+      <p>Dale pollo asado a Nani y une<br>juguetes, regalos y bolas de nieve.</p>
+      <button class="ruProb" data-ft="libro">${pic('icono_libro','')} Recoge premios en el recetario</button>
+      <small>Toca para continuar</small></div>`);
+  }
   function tocar(f,b) {
     const a=b.dataset.ft, e=etapa(f);
     if (a==='volver') return b.closest('.fnVelo').remove();
-    if (a==='libro') return libro(f);
+    if (a==='libro') {
+      b.closest('.ruAyuda')?.remove();
+      return libro(f);
+    }
     if (a==='descubrimiento') return cobrar(f,+b.dataset.id);
-    if (a==='ayuda') return modal('Cómo jugar',`<div class="fnAyuda">
-      <div>${pic('fest_guante','')}${pieza(27)}<p>Sirve pedidos con guantes. Un guante hace trabajar a todos los hornos a la vez.</p></div>
-      <div>${pieza(1)}${pieza(llaves[e]||12)}<p>Une postres hasta crear el de la nube. Cada zona que despejes te dará otro horno, hasta cuatro.</p></div>
-      <div>${pieza(26)}${pieza(13)}<p>Lleva un pollo asado a Nani para conseguir juguetes. Une juguetes, regalos y bolas de nieve.</p></div>
-      <div>${pic('icono_libro','')}${pic('icono_energia','')}<p>Toca los dibujos nuevos del recetario. Cada colección completa da un premio extra.</p></div>
-      </div><button class="fnOk" data-ft="volver">¡Vamos!</button>`);
+    if (a==='ayuda') return ayuda(e);
     if (a==='pista') return decir('Une dos de estas piezas '+pieza(llaves[e]-1)+' para abrir la zona y ganar otro horno.');
     if (a==='saldo') return decir('Sirve los pedidos con '+pic('fest_guante','')+' o recoge guantes en Manos al horno.');
     const hueco = huecos(f);
