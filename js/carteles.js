@@ -27,14 +27,14 @@ const FIESTAS = (() => {
     if (EVENTOS_EXTRA.marea && n >= MINI_DESDE) pon('tarjMini',periodo(MINI_DIAS).fin,'Tesoros de la marea','fiesta_cristal','Consigue gotas con los pedidos y une los tesoros que trae la marea.');
     if (n >= SEMANA_DESDE) {
       const w = semanaActual(), nav = navidadBahia(w);
-      pon('temporadaBtn',w.fin,nav?'Navidad en la bahía':'Temporada de la bahía',nav?'temporada_navidad':'temporada_taller','Completa misiones y reúne 11 fichas para abrir el cofre.');
-      pon('tarjSemana',periodo(7).fin,'Objetivos del restaurante','temporada_taller','Cumple los retos de la semana y recoge tus premios antes del lunes.');
+      pon('temporadaBtn',w.fin,nav?'Navidad en la bahía':'Temporada de la bahía',nav?'temporada_navidad':'fest_taller','Completa misiones y reúne 11 fichas para abrir el cofre.');
+      pon('tarjSemana',periodo(7).fin,'Objetivos del restaurante','sem_playa','Cumple los retos de la semana y recoge tus premios antes del lunes.');
     }
     if (n >= FESTIVAL.horno && EVENTOS_EXTRA.horno) {
-      pon('fthorno',p.fin,'El festín de Nani','fiesta_chef','Gana guantes al servir pedidos. Enciende los hornos y descubre las recetas de Nani.');
+      pon('fthorno',p.fin,'El festín de Nani','fest_taller'+FEST.traje(),'Gana guantes al servir pedidos. Enciende los hornos y descubre las recetas de Nani.');
       pon('ftguantes',p.fin,'Manos al horno','fest_taller'+FEST.traje(),'Usa los guantes en el festín y recoge más para seguir cocinando.');
     }
-    if (albumAbierto() && t.hay) pon('albumBtn',t.fin,t.T.nombre,'es_cartas_lugar','Abre sobres y completa las colecciones de esta edición.');
+    if (albumAbierto() && t.hay) pon('albumBtn',t.fin,'Cartas de la bahía','es_cartas_lugar',`Abre sobres y completa las colecciones de «${t.T.nombre}».`);
     const a = eventoAhora();
     if (a && !S.evento?.visto) {
       const ev = a.ev, lugar = 'es_'+ev.id+'_lugar';
@@ -59,6 +59,7 @@ const FIESTAS = (() => {
     const e = ediciones();
     cola = Object.values(e).filter(a => a.frase && vistos[a.id] !== a.fin);
     desde = Date.now()+3000;
+    preparar(cola[0]);
   }
   function visto(a) {
     if (!a || vistos[a.id] === a.fin) return;
@@ -73,16 +74,56 @@ const FIESTAS = (() => {
     return p.firstElementChild;
   }
   const brillo = '<i class="nvLuz"></i><i class="nvLuz"></i><i class="nvLuz"></i>';
+  // Se arma solo el próximo cartel. Los fondos de las ventanas por sí solos están vacíos.
+  function preparar(a) {
+    if (!a || a.postal) return;
+    let frente = '';
+    if (a.id==='albumBtn') {
+      const t = temporadaDe().T;
+      frente = [1,3,5].map(i => htmlCarta(cartasDe(t,t.temas[i]).at(-1))).join('') + foto('carta_sobre');
+    } else if (a.id==='ftruleta') {
+      frente = foto('icono_bahia_ruleta'+FEST.traje()) + foto('fest_ruleta_cupon') + foto('icono_diamante');
+    } else if (a.id==='tarjSemana') {
+      frente = foto('sem_christian') + foto('icono_bahia_semana') + foto('sem_medalla');
+    } else if (a.id==='fthorno') {
+      frente = foto('feria_nani') + foto('festin_27') + foto('festin_9');
+    } else if (a.id==='ftguantes') {
+      frente = foto('fest_guante') + foto('festin_6') + foto('festin_4');
+    }
+    const postal = document.createElement('div');
+    postal.className = 'nvPostal';
+    postal.dataset.evento = a.id;
+    postal.innerHTML = foto(a.arte) + (frente ? '<div class="nvEscena">'+frente+'</div>' : '') + brillo;
+    a.postal = postal;
+    // Mientras está fuera de pantalla, el reintento es del cartel completo.
+    for (const im of postal.querySelectorAll('img')) {
+      im.removeAttribute('onerror');
+      if (a.fallos?.has(im.src)) im.src += '?r='+a.reintento;
+    }
+  }
   function avisar() {
     if (!cola.length || Date.now()<desde || document.hidden || $('carga') || arr || cambiando || !nadaAbierto() || faltaPrincipio()) return;
     const e = ediciones();
-    while (cola.length) {
+    for (let pendientes=cola.length; pendientes>0; pendientes--) {
       const a = cola.shift();
       if (a.fin !== e[a.id]?.fin || vistos[a.id] === a.fin) continue;
-      ventana('nvEstreno',a.titulo,`<div class="nvPostal">${foto(a.arte)}${brillo}</div>
+      if (a.reintento > Date.now()) { cola.push(a); continue; }
+      preparar(a);
+      const dibujos = [...a.postal.querySelectorAll('img')];
+      const fallos = dibujos.filter(im => im.complete && !im.naturalWidth);
+      if (!dibujos.length || fallos.length) {
+        a.fallos = new Set(fallos.map(im => im.src.split('?')[0]));
+        a.postal = null; a.reintento = Date.now()+10000;
+        cola.push(a); continue;
+      }
+      if (dibujos.some(im => !im.complete)) { cola.unshift(a); return; }
+      const v = ventana('nvEstreno',a.titulo,`
         <strong>¡Ha comenzado el evento!</strong><p>${a.frase}</p>
         <button class="nvBoton" data-nv="bien">¡Genial!</button>`,a.fin);
-      visto(a); break;
+      v.querySelector('header').after(a.postal);
+      visto(a);
+      preparar(cola.find(p => !p.reintento || p.reintento<=Date.now()));
+      break;
     }
   }
   const gastado = f => VIAJE_ROSA.costes.slice(0,f.paso).reduce((a,b)=>a+b,0);

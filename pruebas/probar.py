@@ -3027,17 +3027,17 @@ def p_carteles(b, url):
     assert r == [True,[30,2,2,True],45,60,8,8,7,0,7], r
     ev(CERRAR)
     ev("""() => { S.nivel=3; FIESTAS.entrada(); }""")
-    pg.wait_for_timeout(3250)
-    r = ev("""() => {
-      const titulos=[];
-      FIESTAS.avisar();
-      for(let i=0;i<5 && $('panel').classList.contains('ver');i++) {
-        const b=$('panel').querySelector('[data-nv=bien]'); if(!b) break;
-        titulos.push($('panel').querySelector('header b').textContent); b.click();
-      }
-      FIESTAS.entrada(); return titulos;
-    }""")
-    assert r[:2]==['Navidad en la bahía','Objetivos del restaurante'] and 'Tesoros de la marea' not in r,r
+    # No mostrar el fondo del álbum vacío, ni confundir su anuncio con el de la temporada.
+    for titulo in ['Navidad en la bahía','Objetivos del restaurante','Cartas de la bahía']:
+        pg.wait_for_function("() => {FIESTAS.avisar();return !!document.querySelector('#panel.ver .nvEstreno')}", timeout=15000)
+        cartel=pg.locator('#panel.ver .nvEstreno')
+        assert cartel.locator('header b').text_content()==titulo
+        assert cartel.evaluate("v=>[...v.querySelectorAll('.nvPostal img')].every(i=>i.complete&&i.naturalWidth>0)")
+        if titulo=='Cartas de la bahía':
+            assert cartel.locator('.ctArte img[src*="carta_nav_"]').count()==3
+            assert cartel.locator('img[src*="carta_sobre"]').count()==1
+        cartel.locator('[data-nv=bien]').click()
+    ev("FIESTAS.entrada()")
     pg.wait_for_timeout(3200)
     assert not ev("() => {FIESTAS.avisar();return !!document.querySelector('#panel.ver .nvEstreno')}")
     assert not pg.errores and not pg.malas, (pg.errores,pg.malas)

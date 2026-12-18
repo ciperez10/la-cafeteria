@@ -33,6 +33,28 @@
 @keyframes nvDestello{0%,60%,100%{scale:.1;opacity:0}80%{scale:1.25;opacity:1}}
 @keyframes nvCaida{from{translate:0 -30px}75%{translate:0 4px}}
 @keyframes nvAire{to{scale:1.045}}
+.nvEscena{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 58%,#fff7af99,transparent 66%)}
+.nvEscena>.pic{position:absolute;filter:drop-shadow(0 6px 4px #55270c66)}
+.nvEscena>.pic:first-child{inset:12% 12% 6%;width:76%;height:82%}
+.nvEscena>.pic:nth-child(2){width:30%;height:32%;left:7%;bottom:3%;rotate:-12deg}
+.nvEscena>.pic:nth-child(3){width:25%;height:30%;right:8%;bottom:4%;rotate:12deg}
+[data-evento=tarjSemana] .nvEscena>.pic:first-child{left:-4%;height:95%;top:10%}
+[data-evento=tarjSemana] .nvEscena>.pic:nth-child(2){left:51%;width:45%;height:58%;bottom:16%;rotate:7deg}
+[data-evento=tarjSemana] .nvEscena>.pic:last-child{right:4%}
+[data-evento=fthorno] .nvEscena>.pic:first-child{left:0;width:51%}
+[data-evento=fthorno] .nvEscena>.pic:nth-child(2){left:44%;width:54%;height:68%;rotate:0deg}
+[data-evento=fthorno] .nvEscena>.pic:last-child{right:15%;bottom:60%;height:24%}
+[data-evento=albumBtn] .nvEscena{background:radial-gradient(ellipse,#ffb82099,transparent 68%)}
+.nvEscena .carta{position:absolute;--cw:94px;left:10%;top:32%;rotate:-10deg;filter:drop-shadow(0 5px 4px #78380c55)}
+.nvEscena .carta:nth-child(2){left:36%;top:15%;z-index:1;rotate:0deg;--cw:112px}
+.nvEscena .carta:nth-child(3){left:66%;rotate:10deg}
+.nvEscena>.pic:nth-child(4){bottom:3%;left:39%;height:31%;width:25%;rotate:-8deg;z-index:2}
+.nvEscena~.nvLuz{z-index:3}
+@media(prefers-reduced-motion:no-preference){
+ .nvEscena>.pic:last-child{animation:nvAire 1.8s ease-in-out infinite alternate}
+ .nvEscena .carta{animation:nvAbanico .45s ease-out}
+ @keyframes nvAbanico{from{translate:0 45%;scale:.6}75%{scale:1.05}}
+}
 .nvEstreno strong,.nvOferta strong{position:absolute;top:65%;left:6%;width:88%;padding:13px 0;background:linear-gradient(#6aad35,#458218);border-radius:28px;font-size:22px;color:#ffff6f;box-shadow:inset 0 3px 5px #264a1480}
 .nvEstreno p{position:absolute;top:75%;width:90%;left:5%;margin:0;text-shadow:0 2px #98380a,0 0 4px #853308;font-size:16px;line-height:var(--ren);text-wrap:balance}
 .nvEstreno .nvBoton{position:absolute;bottom:23px;left:24%;width:52%;height:55px;font-size:25px}
