@@ -12,7 +12,7 @@
 #inventario.lleno .cuenta{background:var(--coral)}
 @keyframes mano{to{transform:translate(-5px,-8px)}}
 /* La ventana (v3.89, dibujos del dueño): la alacena con tres repisas de 4 puestos. Medidas en px del diseño de 390 (css/escena.css) */
-#panel .escV.e-inventario .esT{width:170px;margin-left:-85px;top:-30px}#panel .e-inventario .esTx small{display:block;font-size:.72em}
+#panel .escV.e-inventario .esT{width:150px;margin-left:-75px;top:-41px}#panel .e-inventario .esTx small{display:block;font-size:.72em}
 .estante{position:absolute;z-index:2;left:42px;right:42px;height:84px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;align-items:end}.estante.f0{top:146px}.estante.f1{top:256px}.estante.f2{top:375px}
 #panel .invC{position:relative;min-width:0;height:78px;padding:0;border:0;background:none}
 #panel .invC::before{content:'';position:absolute;left:12%;right:12%;bottom:-3px;height:12px;border-radius:50%;background:radial-gradient(closest-side,#5a2a0c80,#5a2a0c00)}#panel .invC.vacia::before{opacity:.4}
@@ -24,4 +24,10 @@
 .inPuerta{position:absolute;z-index:3;left:40px;top:122px;width:156px;height:183px;pointer-events:none}.inPuerta .pz{inset:0;transform-origin:0 50%;opacity:0}.inPuerta .pz .pic{height:100%}.inPuerta .pz .pic img{height:100%;object-fit:fill}
 .inPuerta.der{left:194px;scale:-1 1}.inPuerta.ab{top:303px}
 #panel .inPista{position:absolute;z-index:2;left:50%;top:577px;translate:-50% 0;margin:0;padding:5px 15px 6px;border-radius:999px;background:#fffdf6;box-shadow:0 2px 0 #0003;font-size:15px;font-weight:700;white-space:nowrap}
+#panel .inOrden{position:absolute;z-index:2;top:98px;left:40px;right:40px;display:flex;gap:4px;padding:3px;border-radius:20px;background:#623118db;box-shadow:inset 0 2px 4px #3612079e}
+#panel .inOrden button{flex:1;min-height:36px;background:none;border:0;border-radius:18px;color:#fff5d9;font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:2px}
+#panel .inOrden button[aria-pressed=true]{background:var(--g-turq);color:white;box-shadow:inset 0 2px #ffffff80,0 2px #075b62;text-shadow:0 1px #075b62}
+.inNivel{position:absolute;bottom:0;left:0;min-width:21px;padding:3px;border-radius:10px;background:#1766ab;color:white;border:1.5px solid white;box-shadow:0 2px 3px #32120966;font:700 14px/1 Fredoka,sans-serif}
+.invC.pedido::after{content:'';position:absolute;right:-5%;bottom:0;width:43%;aspect-ratio:100/74;background:var(--ui-marca_lista) center/contain no-repeat;filter:drop-shadow(0 2px 1px #20541b80)}
+.inNum{position:absolute;top:527px;left:50%;translate:-50% 0;padding:4px 12px;background:#66351c;border-radius:18px;color:#fff3ce}
 #panel .inFl{position:absolute;z-index:3;left:92px;top:517px;width:46px;height:46px;padding:0 3px 5px 0;border:3px solid #fff;border-radius:50%;background:var(--g-turq);box-shadow:0 3px 0 var(--turqS);color:#fff;font-size:34px;font-weight:700;line-height:30px;cursor:pointer}#panel .inFl.der{left:252px;padding:0 0 5px 3px}#panel .inFl:disabled{visibility:hidden}

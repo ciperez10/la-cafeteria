@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.36 · 18 dic 2026';
+const VERSION = '4.37 · 18 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1304,6 +1304,13 @@ const AFUERA = {
   calle: { cada: [6, 15], de: -24, a: 56, tipos: { bici: { vel: 2.6 }, motor: { vel: 5 }, guagua: { vel: 4.2 } }, busca: '¡Vengo por un pedido!', gracias: '¡Va calientico!' },
 };
 // v3.95: quien atiende sale a una mesa (js/gente3d.js). primera y cada: segundos · paso: m/s · habla: segundos en la mesa · lejos: metros de camino, como mucho
+const CHARLAS_MESA = [
+  ['¿Otro café?', '¡Con pan, por favor!'],
+  ['¿Te gusta la música?', '¡Me encanta la guitarra!'],
+  ['¿Vamos al muelle?', 'Después del postre.'],
+  ['¡Qué rico el coco!', '¡Guárdame uno!'],
+  ['¿Vienes mañana?', '¡En esta misma mesa!']
+];
 const RONDA = { primera: 9, cada: [24, 48], paso: 1.15, habla: 3.4, lejos: 16, dice: ['¡Buen provecho!', '¿Todo bien?', '¿Está rico?', '¿Algo más?', '¡Qué bueno verte!'], responde: ['¡Riquísimo!', '¡Gracias!', '¡Todo perfecto!', '¡Me encanta!'], hola: ['¡Hola!', '¡Ya voy!', '¡Qué bonito día!'] };
 // v3.92: lo que dicen los clientes cuando falta algo (js/pasos.js): es una pista, no quita nada. desde y bano: niveles · asientos: cuántos tiene que haber para pedir baño ·
 // cada, dura: segundos · descansa: minutos que callan al tocar el globito

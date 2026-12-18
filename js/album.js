@@ -161,37 +161,53 @@ function abrirSobre(alTerminar) {
   const capa = document.createElement('div');
   capa.id = 'sobreCapa';
   capa.innerHTML = `<div class="sLuz"></div><div class="sobre">${pic('carta_abierto', '', 'sAbre')}${pic('carta_tirita', '', 'sTira')}${pic('carta_sobre', '💌', 'sCierra')}</div><div class="sCromos cuenta${sale.length}">${sale.map((s, i) =>
-    `<div class="sSitio p${i}"><div class="sGira">${htmlCarta(s.c, { clase: s.nuevo ? 'nuevo' : '' })}<i class="ctDorso"></i></div>${s.mon ? `<span class="sRep">+${s.mon} ${monedaT()}</span>` : ''}</div>`).join('')}</div><p class="sToca">Toca para recoger</p>`;
+    `<div class="sSitio p${i}" data-rareza="${s.c.est}"><div class="sGira">${htmlCarta(s.c, { clase: s.nuevo ? 'nuevo' : '' })}<i class="ctDorso"></i></div>${s.mon ? `<span class="sRep">+${s.mon} ${monedaT()}</span>` : ''}</div>`).join('')}</div><p class="sToca">Toca para recoger</p>`;
   $('app').appendChild(capa);
   const sobre = capa.querySelector('.sobre'), sitios = [...capa.querySelectorAll('.sSitio')];
   SON.cofre();
-  capa.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: 'both' });
-  sobre.animate([{ transform: 'translateY(-120%) scale(.6) rotate(-8deg)', opacity: 0 }, { transform: 'translateY(6%) scale(1.06) rotate(2deg)', opacity: 1, offset: .7 },
-    { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1.2)', fill: 'both' });
-  // Se sacude y revienta en luz
-  setTimeout(() => {
-    sobre.animate([{ rotate: '0deg' }, { rotate: '-6deg' }, { rotate: '6deg' }, { rotate: '-4deg' }, { rotate: '0deg' }], { duration: 420 });
-    capa.querySelector('.sLuz').classList.add('on');
-  }, 560);
-  setTimeout(() => {
-    sobre.classList.add('abierto'); vibrar(30);
-    const r0 = sobre.getBoundingClientRect();
-    sitios.forEach((s, i) => {
-      const cr = s.querySelector('.sGira'), r1 = s.getBoundingClientRect();
-      const dx = (r0.left + r0.width / 2 - (r1.left + r1.width / 2)) / ESC, dy = (r0.top + r0.height * .3 - (r1.top + r1.height / 2)) / ESC;
-      // Vuela desde el sobre girando, se voltea (de atrás a la cara) y rebota en su sitio
-      s.animate([{ transform: `translate(${dx}px,${dy}px) scale(.3) rotate(${i % 2 ? 25 : -25}deg)`, opacity: 0 },
-        { opacity: 1, offset: .2 }, { transform: 'translate(0,0) scale(1.08) rotate(0)', offset: .8 }, { transform: 'none', opacity: 1 }],
-        { duration: 620, delay: i * 170, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'both' });
-      cr.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .45 }, { transform: 'rotateY(0)' }], { duration: 780, delay: i * 170, easing: 'ease-out', fill: 'both' });
-      setTimeout(() => { SON.brota(i); cr.classList.add('brilla'); if (sale[i].c.est > 3) { const q = s.getBoundingClientRect(); chispasP(q.left + q.width / 2, q.top + q.height / 2, 9, '', '✨', 70); } }, 520 + i * 170);
-    });
-    setTimeout(() => capa.classList.add('listo'), 620 + sitios.length * 170);
-  }, 1000);
+  if (pocoMovimiento.matches) {
+    sobre.remove(); capa.classList.add('listo');
+  } else {
+    capa.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: 'both' });
+    sobre.animate([{ transform: 'translateY(-120%) scale(.6) rotate(-8deg)', opacity: 0 }, { transform: 'translateY(6%) scale(1.06) rotate(2deg)', opacity: 1, offset: .7 },
+      { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1.2)', fill: 'both' });
+    // Se sacude y revienta en luz
+    setTimeout(() => {
+      sobre.animate([{ rotate: '0deg' }, { rotate: '-6deg' }, { rotate: '6deg' }, { rotate: '-4deg' }, { rotate: '0deg' }], { duration: 420 });
+      sobre.classList.add('rasgando');
+      capa.querySelector('.sLuz').classList.add('on');
+    }, 560);
+    setTimeout(() => {
+      sobre.classList.replace('rasgando', 'abierto'); vibrar(30);
+      const r0 = sobre.getBoundingClientRect();
+      sitios.forEach((s, i) => {
+        const cr = s.querySelector('.sGira'), r1 = s.getBoundingClientRect();
+        const dx = (r0.left + r0.width / 2 - (r1.left + r1.width / 2)) / ESC, dy = (r0.top + r0.height * .3 - (r1.top + r1.height / 2)) / ESC;
+        // Vuela desde el sobre girando, se voltea (de atrás a la cara) y rebota en su sitio
+        s.animate([{ transform: `translate(${dx}px,${dy}px) scale(.3) rotate(${i % 2 ? 25 : -25}deg)`, opacity: 0 },
+          { opacity: 1, offset: .2 }, { transform: 'translate(0,0) scale(1.08) rotate(0)', offset: .8 }, { transform: 'none', opacity: 1 }],
+          { duration: 620, delay: i * 170, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'both' });
+        cr.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .45 }, { transform: 'rotateY(0)' }], { duration: 780, delay: i * 170, easing: 'ease-out', fill: 'both' });
+        setTimeout(() => {
+          const estrellas = sale[i].c.est;
+          SON.brota(i); s.classList.add('revela'); cr.classList.add('brilla');
+          if (estrellas >= 3) {
+            const q = s.getBoundingClientRect();
+            chispasP(q.left + q.width / 2, q.top + q.height / 2, 3 * (estrellas - 2), '', '✨', 70);
+          }
+        }, 520 + i * 170);
+      });
+      setTimeout(() => capa.classList.add('listo'), 620 + sitios.length * 170);
+    }, 1000);
+  }
   // Recoger: cada carta vuela al botón del álbum, uno tras otro
   capa.addEventListener('click', () => {
     if (!capa.classList.contains('listo') || capa.classList.contains('va')) return;
     capa.classList.add('va');
+    if (pocoMovimiento.matches) {
+      capa.remove(); sobreEnCurso = false; dibujar(); if (alTerminar) alTerminar();
+      return;
+    }
     const btn = $('albumBtn'), rb = btn && !btn.hidden && btn.getBoundingClientRect();
     sitios.forEach((s, i) => {
       const r = s.getBoundingClientRect();

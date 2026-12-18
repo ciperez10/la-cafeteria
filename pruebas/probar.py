@@ -607,6 +607,17 @@ def p_inventario(b, url):
       $('panel').classList.remove('ver');
       return { bloqueado, guardo, lleno, saco, pregunto, compro, conserva: g.inv.length === S.inv.length && g.invEsp === S.invEsp, viejo: v.inv.length === 0 && v.invEsp === INV_GRATIS }; }""")
     assert all(r.values()), f'inventario: {r}'
+    # Cambiar de orden no cambia la partida. El primer botón devuelve el artículo pedido aunque sea el segundo guardado.
+    r = pg.evaluate("""() => {
+      S.pedidos[0].items = [{c:'pan',l:2}];
+      S.inv = [{t:'obj',c:'cafe',l:1},{t:'obj',c:'pan',l:2},{t:'obj',c:'pan',l:1}];
+      const antes = JSON.stringify(S.inv), pedido = S.inv[1]; abrirInventario();
+      const orden = id => { document.querySelector('[data-orden-inv="'+id+'"]').click(); return +document.querySelector('[data-inv]').dataset.inv; };
+      const ult = orden('reciente'), pri = orden('pedido'), igual = JSON.stringify(S.inv) === antes;
+      document.querySelector('[data-inv]').click(); $('panel').classList.remove('ver');
+      return [ult,pri,igual,S.b.includes(pedido),S.inv.length];
+    }""")
+    assert r == [2,1,True,True,2], r
     # Arrastre de verdad: de una casilla al botón del inventario
     pg.evaluate("() => { S.inv = []; const i = S.b.findIndex(o => !o); S.b[i] = { t: 'obj', c: 'cafe', l: 2 }; window._i = i; dibujar(); }")
     pg.wait_for_timeout(300)

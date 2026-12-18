@@ -16,7 +16,7 @@ const OBRA = (() => {
   // Las personas son los dibujos cuerpo_* del juego: solo las del ELENCO (v3.63).
   // Regla de tamaño: los ojos de todos quedan a la misma altura del piso (OJOS, en metros); ojos = dónde están en el dibujo (de arriba, entre el alto)
   // Los dibujos del canvas: al llegar uno se vuelve a pintar; si falla, se pide otra vez (insiste(), js/base.js)
-  const PEDIDAS = [], traer = id => { const i = new Image(), u = archivoDe(id); if (u) { i.onload = pedir; i.onerror = () => insiste(i); i.src = u; PEDIDAS.push(i); } return i; };
+  const PEDIDAS = new Set(), traer = id => { const i = new Image(), u = archivoDe(id); if (u) { i.onload = pedir; i.onerror = () => insiste(i); i.src = u; PEDIDAS.add(i); } return i; };
   // Sentados: sus dibujos NO traen silla; se sientan en la silla del juego, de frente (giros 0 y 1) o de espaldas (2 y 3).
   // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad).
   // Todos salen de la misma plantilla, por eso llevan las mismas medidas
@@ -476,7 +476,20 @@ const OBRA = (() => {
   // FOTOS (muebles3d.js) dice, por giro, el tamaño de la imagen y dónde cae el centro de la huella en el piso: ahí se pega.
   const FOTO_IMG = {};
   function nombreFoto(id, e, g) { const d = MUEBLES[id], f = FOTOS[d.foto], gg = g < f.giros.length ? g : 0; return [`m3d_${d.foto}_${(d.tonos || f.colores)[e || 0]}_g${gg}`, f.giros[gg]]; }
+  // Las hojas animadas grandes dejan de ocupar la caché del lienzo tras un minuto sin usarse.
+  const usoHojas = new Map();
+  let revisarHojas = 0;
   function imgFoto(nombre) {
+    if (es3D(nombre)) {
+      const t = Date.now();
+      usoHojas.set(nombre, t);
+      if (t > revisarHojas) {
+        revisarHojas = t + 15000;
+        for (const [id, ultima] of usoHojas) if (t - ultima > 60000 && FOTO_IMG[id]?.complete) {
+          PEDIDAS.delete(FOTO_IMG[id]); delete FOTO_IMG[id]; usoHojas.delete(id);
+        }
+      }
+    }
     let im = FOTO_IMG[nombre];
     if (!im) im = FOTO_IMG[nombre] = traer(nombre);
     return im.complete && im.naturalWidth ? im : null;
@@ -1371,7 +1384,7 @@ const OBRA = (() => {
     if (fuera) esta.mueve = true;
     if (majo && yo && ag > 0 && !fuera) hayGente.push([majo[0] + .5, majo[1] + .5, 1]);
     if (majo && yo && ag > 0 && !fuera) { const [x, y] = P(majo[0] + .5, majo[1] + .5);
-      lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, dentro: interior.has(majo[0] + ',' + majo[1]), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; persona(yo, majo[0], majo[1], puntoCobro); c.globalAlpha = g0; },
+      lista.push({ k: majo[0] + majo[1] + 1.01, o: 2, dentro: interior.has(majo[0] + ',' + majo[1]), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; if (!preparaCafe(pincel, yo.id, majo, puntoCobro, ahora)) persona(yo, majo[0], majo[1], puntoCobro); c.globalAlpha = g0; },
         g: !herr && { tipo: 'vivo', ref: 'yo', pol: [[x - 13, y - 70], [x + 13, y - 70], [x + 13, y - 34], [x - 13, y - 34]] } }); }   // tocarla: saluda
     for (const x of dePie(esta.pie, ahora)) {   // los clientes de la fila que esperan de pie
       if (x.al < 1) funde = true;
@@ -1517,7 +1530,17 @@ const OBRA = (() => {
   const SITIOS_G = [0, 1].flatMap(abajo => [0, -.5, .5, -1, 1].map(lado => ({ abajo, lado })));
   function acomodarGlobos(lista, caras) {   // lista: [{ b, x, y (su coronilla), yc (su cuello) }]; a cada una le pone s (su sitio) y r (su caja)
     const zb = +zbAntes, choque = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)) / Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0));
-    const cajaDe = (g, s) => { const w = g.b._w * zb, h = g.b._h * zb, x = g.x + s.lado * (w / 2 - 10 * zb), y = s.abajo ? g.yc + 4 * zb : g.y - h; return { x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h }; };
+    const cajaDe = (g, s) => {
+      const w = g.b._w * zb, h = g.b._h * zb, y = s.abajo ? g.yc + 4 * zb : g.y - h;
+      let x = g.x + s.lado * (w / 2 - 10 * zb);
+      if (g.b.classList.contains('diceA') && g.x >= 0 && g.x <= ancho) {
+        const margen = Math.min(ancho * .16, alto * .081, 70) + 14;
+        const limite = Math.max(0, (ancho - w) / 2);
+        const borde = Math.min(limite, margen, Math.max(5, Math.min(g.x, ancho - g.x) - 9 * zb));
+        x = Math.max(borde + w / 2, Math.min(ancho - borde - w / 2, x));
+      }
+      return { x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h };
+    };
     const rostros = caras.map(c => { const [x, y0] = aPantalla(c.u, c.v, c.h), y1 = aPantalla(c.u, c.v, c.cuello)[1], m = (y1 - y0) * .45; return { x0: x - m, x1: x + m, y0, y1, peso: c.ve ? 20 : 3 }; });
     for (const g of lista) { g.antes = g.b._s; g.s = g.antes || SITIOS_G[0]; g.r = cajaDe(g, g.s); }
     for (let n = 0; n < 3; n++) for (const g of lista) {
@@ -2461,6 +2484,12 @@ const OBRA = (() => {
     noche: verNoche, yaNoche: () => (tonoMundo() || { noche: 0 }).noche > .6, miniatura,
   };
   return {
+    fotoGesto: imgFoto,
+    mesaDe: n => {
+      const k = porN[n]; if (!k) return;
+      const [a, b] = FRENTE[k.g], mesa = ocup[(k.u + a) + ',' + (k.v + b)]?.normal;
+      if (mesa && MUEBLES[mesa.id].mesa) return mesa.n;
+    },
     hora: () => ({ h: horaAhora(), ...(tonoMundo() || { tarde: 0, noche: 0 }) }), ruta, alLadoDe: n => porN[n] ? alLado(porN[n]) : null, oscuro, sentado: i => SENTADOS[i - 1].id, asiento: n => { const k = porN[n]; if (!k) return null; const [u, v] = centroSilla(k); return { u, v: v + .05, mira: FRENTE[k.g] }; }, abrirCat: cat => { entrar('muebles'); opcion.cat = cat; pintarPanel(); },   // v3.92 (js/pasos.js)
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
     camino: () => { al(); return camino; }, puerta: () => puertaC, sitioLibre, aPantalla,   // v3.88 (js/afuera.js)
@@ -2483,8 +2512,8 @@ const OBRA = (() => {
     deNani: que => { al(); return deNani(que); },
     propina: () => S && S.obra ? Math.min(ENCANTO_MAX, cuanto('encanto')) : 0,
     caja: () => { ponerCaja(); revisarSillas(); },   // el reloj de inicio.js las pone al día cada segundo (monedas y clientes)
-    dibujosPedidos: () => PEDIDAS.map(i => i.src),
-    listo: () => PEDIDAS.every(i => i.complete && i.naturalWidth) && (!naniAqui || naniAqui.listo),   // ya llegaron todos los dibujos que pidió el canvas
+    dibujosPedidos: () => Array.from(PEDIDAS, i => i.src),
+    listo: () => [...PEDIDAS].every(i => i.complete && i.naturalWidth) && (!naniAqui || naniAqui.listo),   // ya llegaron todos los dibujos que pidió el canvas
     // Las imágenes 3D de los muebles que ya están puestos (la pantalla de carga las baja junto con lo demás)
     fotosPuestas: () => (S && S.obra ? S.obra.cosas : []).filter(k => MUEBLES[k.id] && MUEBLES[k.id].foto).flatMap(k => { const x = nombreFoto(k.id, k.e, k.g)[0]; return MUEBLES[k.id].nani === 'camita' ? [x, x.replace('camita_nani', 'camita_nani_frente')] : [x]; })
       .concat(Object.entries(S && S.obra ? S.obra.paredes : {}).map(([clave, w]) => VENTANAS[w.a] && fotoVentana(clave, w)).filter(Boolean).map(x => x.nombre)),
@@ -2521,7 +2550,13 @@ function conTelon(nombre, arriba, hacer, vista) {
   $('telonN').innerHTML = letreroCafe(nombre, arriba); tel.style.display = 'block'; SON.telonBaja();   // v3.80: con el nombre de la cafetería
   return tel.animate([{ transform: 'translateY(-102%)' }, { transform: 'translateY(3%)', offset: .78 }, { transform: 'translateY(-1%)', offset: .9 }, { transform: 'translateY(0)' }],
     { duration: lento ? 1 : 255, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards' }).finished
-    .then(hacer).then(() => espera(lento ? 0 : 80))
+    .then(hacer).then(() => {
+      if (lento) return;
+      // Aprovecha el telón para preparar solo las imágenes del destino, con espera acotada.
+      const imgs = [...$(vista).querySelectorAll('img')].filter(i => !i.complete && i.getClientRects().length);
+      return Promise.race([espera(80), Promise.all([new Promise(fin => requestAnimationFrame(() => requestAnimationFrame(fin))),
+        ...imgs.slice(0, 12).map(i => i.decode().catch(() => {}))])]);
+    })
     .then(() => {
       SON.telonSube();
       // La vista nueva se acomoda un poquito (como si la cámara se acercara)

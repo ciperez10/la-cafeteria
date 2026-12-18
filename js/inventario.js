@@ -32,18 +32,29 @@ function guardarInv(i) {
   vuela(picDe(o), r0, $('inventario').getBoundingClientRect(), { dur: 380, arco: 20, grande: 1.1, chico: 1 })
     .then(() => $('inventario').animate([{ scale: '1' }, { scale: '1.15' }, { scale: '.94' }, { scale: '1' }], { duration: 320, easing: 'ease-out' }));
 }
-let confirmaEspacio = 0, invPag = 0;
+let confirmaEspacio = 0, invPag = 0, ordenInv = 'familia';
+// Orden visual. Cada casilla conserva el índice original para devolver el objeto correcto al tablero.
+function ordenarInventario() {
+  const piden = new Set(S.pedidos.filter(Boolean).flatMap(p => p.items.map(it => it.c + '_' + it.l)));
+  const filas = S.inv.map((o, k) => ({ o, k, pedido: o.t === 'obj' && piden.has(o.c + '_' + o.l) }));
+  if (ordenInv === 'reciente') return filas.reverse();
+  const tipo = { obj: 0, gen: 1, esp: 2 };
+  return filas.sort((a,b) => (ordenInv === 'pedido' && b.pedido - a.pedido) || tipo[a.o.t] - tipo[b.o.t] ||
+    (a.o.c || a.o.id).localeCompare(b.o.c || b.o.id) || (b.o.l || 0) - (a.o.l || 0));
+}
 // v3.89 (dibujos del dueño, css/inventario.css): una alacena de tres repisas con 4 puestos cada una; al abrirla se abren sus puertas. Con más de 12 espacios, las gavetas pasan de página
 function abrirInventario() {
   const casillas = [], estaba = ventanaAbierta('.inventarioV');
-  for (let k = 0; k < S.invEsp; k++) { const o = S.inv[k];
-    casillas.push(o ? `<button class="invC lleno" data-inv="${k}" title="${datos(o).nombre}: toca para sacarlo al tablero">${picDe(o)}</button>` : '<div class="invC vacia"></div>'); }
+  for (const { o, k, pedido } of ordenarInventario()) {
+    casillas.push(`<button class="invC lleno${pedido ? ' pedido' : ''}" data-inv="${k}" title="${datos(o).nombre}: toca para sacarlo al tablero">${picDe(o)}${o.t === 'obj' ? `<b class="inNivel">${o.l}</b>` : ''}</button>`);
+  }
+  while (casillas.length < S.invEsp) casillas.push('<div class="invC vacia"></div>');
   if (S.invEsp < INV_MAX) { const p = precioEspacio(), seguro = Date.now() < confirmaEspacio;
     casillas.push(`<div class="invC nuevo">${pz('casa_2')}<button class="compraEsp${seguro ? ' seguro' : ''}" data-espacio="1">${seguro ? '¿Sí?' : ''}${pic('icono_diamante', '💎')}<b>${p}</b></button></div>`); }
   const pags = Math.ceil(casillas.length / 12); invPag = estaba ? Math.min(invPag, pags - 1) : 0;
   const de = casillas.slice(invPag * 12, invPag * 12 + 12), fl = (d, t) => `<button class="inFl${d > 0 ? ' der' : ''}" data-invpag="${d}" title="${t}"${invPag + d < 0 || invPag + d >= pags ? ' disabled' : ''}>${d > 0 ? '›' : '‹'}</button>`;
-  const v = abrirLugar('inventario', 'inventarioV', ['amigo_letrero', `Inventario<small>${S.inv.length}/${S.invEsp}</small>`], `${[0, 1, 2].map(f => `<div class="estante f${f}">${de.slice(f * 4, f * 4 + 4).join('')}</div>`).join('')}
-    ${pags > 1 ? fl(-1, 'Anterior') + fl(1, 'Siguiente') : ''}<p class="inPista">${S.inv.length ? 'Toca algo para sacarlo' : 'Arrastra algo del tablero a su botón'}</p>`,
+  const v = abrirLugar('inventario', 'inventarioV', ['amigo_letrero', `Inventario<small>${S.inv.length}/${S.invEsp}</small>`], `<div class="inOrden">${[['familia','Por tipo'],['pedido','Pedidos'],['reciente','Recientes']].map(([id, texto]) => `<button data-orden-inv="${id}" aria-pressed="${ordenInv === id}">${texto}</button>`).join('')}</div>${[0, 1, 2].map(f => `<div class="estante f${f}">${de.slice(f * 4, f * 4 + 4).join('')}</div>`).join('')}
+    ${pags > 1 ? fl(-1, 'Anterior') + fl(1, 'Siguiente') + `<b class="inNum">${invPag+1}/${pags}</b>` : ''}<p class="inPista">${S.inv.length ? 'Toca algo para sacarlo' : 'Arrastra algo del tablero a su botón'}</p>`,
     ['', 'der', 'ab', 'der ab'].map(c => `<span class="inPuerta ${c}">${pz('casa_1')}</span>`).join(''));
   if (!estaba) v.querySelectorAll('.inPuerta .pz').forEach((x, k) => animaP(x, [{ opacity: 1, transform: 'perspective(900px) rotateY(0deg)' }, { opacity: 1, transform: 'perspective(900px) rotateY(-100deg)', offset: .85 }, { opacity: 0, transform: 'perspective(900px) rotateY(-118deg)' }], 720, { delay: 240 + k * 60, fill: 'backwards', easing: 'cubic-bezier(.5,0,.4,1)' }));
 }
@@ -74,6 +85,8 @@ $('inventario').addEventListener('click', () => {
   SON.toc(); abrirInventario();
 });
 $('panel').addEventListener('click', e => {
+  const orden = e.target.closest('[data-orden-inv]');
+  if (orden) { ordenInv = orden.dataset.ordenInv; invPag = confirmaEspacio = 0; SON.toc(); return abrirInventario(); }
   const c = e.target.closest('[data-inv]'); if (c) return sacarInv(+c.dataset.inv);
   if (e.target.closest('[data-espacio]')) comprarEspacio();
   const g = e.target.closest('[data-invpag]'); if (g) { invPag += +g.dataset.invpag; SON.toc(); abrirInventario(); }

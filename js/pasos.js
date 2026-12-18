@@ -129,8 +129,32 @@ function pensarQueja(esta, ahora) {
   const [que, l, frases] = op[azar(0, op.length - 1)] || []; if (!que || !l.length) return;
   const q = sinPedido(l), [id] = q[azar(0, q.length - 1)]; queja = { que, id, texto: frases[azar(0, frases.length - 1)], hasta: ahora + QUEJAS.dura * 1000 }; if (que in quejaban) quejaban[que] = true;
 }
+let proximaCharla = 0, ultimaCharla = -1;
+function conversarMesa(ahora) {
+  if (!proximaCharla) proximaCharla = ahora + 3400;
+  if (ahora < proximaCharla || ronda || queja || VISITA || S.tuto >= 0 || pocoMovimiento.matches || !nadaAbierto() || $('carga')) return;
+  proximaCharla = ahora + 3000;
+  if (proximaRonda && proximaRonda < ahora + 5100) return;
+  const mesas = new Map(), parejas = [];
+  for (const g of andando.values()) {
+    if (g.visto?.[0] !== 's' || g.sale || g.diceT > ahora) continue;
+    const n = OBRA.mesaDe(+g.visto.slice(1));
+    if (n == null) continue;
+    if (mesas.has(n)) parejas.push([mesas.get(n), g]);
+    else mesas.set(n, g);
+  }
+  if (!parejas.length) return;
+  const pareja = parejas[azar(0, parejas.length - 1)];
+  ultimaCharla = (ultimaCharla + azar(1, CHARLAS_MESA.length - 1)) % CHARLAS_MESA.length;
+  pareja.forEach((g, i) => {
+    const diceDe = ahora + 2400 * i;
+    Object.assign(g, { dice: CHARLAS_MESA[ultimaCharla][i], diceDe, diceT: diceDe + 2250 });
+  });
+  proximaCharla = ahora + azar(21, 34) * 1000;
+}
 function globosPasos(esta) {
   const ahora = Date.now(), r = [], pon = (k, g, h, html, cls = '') => r.push({ k, u: g.u, v: g.v, h, cuello: h > 1.6 ? 1.2 : 1, html: `<span class="globo">${html}</span>`, cls: 'diceA ' + cls });
+  conversarMesa(ahora);
   for (const [id, g] of andando) if (g.dice && ahora < g.diceT && !(ahora < g.diceDe) && (g.x || g.visto)) pon('anda:' + id, g.visto ? g : g.x, g.visto[0] === 's' ? 1.5 : 1.82, `<b>${sinHtml(g.dice)}</b>`);
   if (estreno && estreno.hasta) pon('mira', estreno, 1.82, `<b>${sinHtml(estreno.dice)}</b>`);
   pensarQueja(esta, ahora);

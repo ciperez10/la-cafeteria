@@ -180,13 +180,20 @@ function salirVolando(de, a) {
     c.classList.remove('llega'); c.classList.add('aterriza');
   });
 }
-function chispas(i, rect) {
+function destelloUnion(i) {
+  if (pocoMovimiento.matches) return;
+  const celda = celdaEl(i), onda = document.createElement('i');
+  onda.className = 'ondaUnion'; celda.appendChild(onda);
+  onda.addEventListener('animationend', () => onda.remove(), { once: true });
+  chispas(i, celda.getBoundingClientRect(), 6);
+}
+function chispas(i, rect, cantidad = 10) {
   const r = rect || celdaEl(i).getBoundingClientRect(), [x, y] = centro(r);
   { const b = document.createElement('div');
     b.className = 'resplandor'; b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.width = b.style.height = Math.min(r.width, 60 * ESC) * 2.3 + 'px';
     document.body.appendChild(b); setTimeout(() => b.remove(), 600); }
-  for (let k = 0; k < 10; k++) {
-    const a = k / 10 * Math.PI * 2 + Math.random() * .4, d = Math.min(r.width, 60 * ESC) * (.6 + Math.random() * .6), c = document.createElement('span');
+  for (let k = 0; k < cantidad; k++) {
+    const a = k / cantidad * Math.PI * 2 + Math.random() * .4, d = Math.min(r.width, 60 * ESC) * (.6 + Math.random() * .6), c = document.createElement('span');
     c.className = 'chispa'; c.textContent = '✦'; c.style.fontSize = (10 + Math.random() * 10) * ESC + 'px';
     c.style.left = x + 'px'; c.style.top = y + 'px';
     c.style.setProperty('--dx', Math.cos(a) * d + 'px'); c.style.setProperty('--dy', Math.sin(a) * d + 'px');
@@ -303,7 +310,7 @@ function dibujar(animar = -1) {
     // Siempre el mismo para la misma casilla (nada cambia ni parpadea al redibujar)
     if (o.bloq === 'caja') { const h = (i % COLS + Math.floor(i / COLS) * 2) % 8;  // nunca dos iguales juntas, ni en diagonal
       return `<div class="celda caja a${h % 4}${h > 4 ? ' v2' : ''}${i === S.sel ? ' sel' : ''}" data-i="${i}"></div>`; }
-    let cls = 'celda', etq = '';
+    let cls = o.t === 'obj' && !o.bloq ? 'celda producto' : 'celda', etq = '';
     if (o.t === 'gen' && produce(o.id)) cls += ' gen';
     if (o.bloq) cls += o.bloq === 'pompa' ? ' pompa' : ' envuelto';
     if (o.t === 'esp') cls += ' esp';

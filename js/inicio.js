@@ -22,13 +22,22 @@ function archivosDelJuego() {
 const FALTAN = new Set();
 // El salón y el tablero tienen prioridad. Los dibujos de las otras ventanas se guardan después.
 const LUEGO = [];
+const nivelCadena = new Map();
+function desdeCadena(c) {
+  if (!nivelCadena.has(c)) {
+    const g = GEN_DESDE[c] ? c : Object.keys(GEN_DESDE).find(id => cadenasDe(id).includes(c));
+    nivelCadena.set(c, GEN_DESDE[g] || 0);
+  }
+  return nivelCadena.get(c);
+}
 function esLuego(u) {
-  const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && (GEN_DESDE[m[1]] || (Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1])) && GEN_DESDE[Object.keys(GEN_DESDE).find(g => cadenasDe(g).includes(m[1]))]));
+  const id = u.split('/').pop().replace(/\.\w+$/, ''), nv = S.nivel + 1, m = /^([a-z]+)_(\d+)$/.exec(id), gen = m && desdeCadena(m[1]);
   // Solo se espera por la gente presente. El lienzo pide las poses que se ven en la partida.
   if (es3D(id)) return id !== de3D(encargado())?.pie.f;
+  if (ELENCO.includes(id) && id !== encargado() && id !== 'jugadora' && !S.pedidos.some(p => p && CLIENTES[p.q].id === id)) return true;
   if (/^(festin_|fest_|postal_|visita_|recuerdo_|ev_|tarjeta_ev_|m3d_evento_|m3d_calle_)|_agradece$/.test(id)) return true;
   if (/^icono_bahia_/.test(id) && !/^icono_bahia_(bono(_n)?|trineo|semana|mini|tareas|inventario|obra|cartas|unir)$/.test(id)) return true;
-  return /_anim$/.test(id) || id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_fondo_ipad') ? 'portada_fondo' : 'portada_fondo_ipad')
+  return /_anim$/.test(id) || /^portada_fondo/.test(id) && id === (document.querySelector('#carga .arteP img')?.currentSrc.includes('portada_fondo_ipad') ? 'portada_fondo' : 'portada_fondo_ipad')
     || !S.mascota && /^(perro|nani|croquetas)_/.test(id) || /^nani_(sentada|triste|dormida)_(?!barro)/.test(id) && !ropaNani().some(r => id.endsWith('_' + r)) || gen > nv || /^feria_/.test(id) && (eventoAhora() || {}).ev?.id !== 'cometas' || /^(cartel|arte)_/.test(id) && nv <= 3
     || /^(temporada|sem|marea)_/.test(id)
     || /^hi_/.test(id) && !(S.tuto >= 0 && /^hi_(guagua|casita|llave|postal|llegada)(_gente)?$/.test(id))   // la historia: solo el principio, si la partida es nueva
@@ -47,18 +56,41 @@ const yaViva = u => {
   if (quien && m[1] === fotoViva(visitado) && !quien.querySelector('.conVida')) quien.firstElementChild.outerHTML = fotoAmigo(visitado, true);
   if (S.pedidos.some(p => p && fotoViva(CLIENTES[p.q].id) === m[1])) dibujar();
 };
+// El service worker conserva los bytes. No hace falta crear un Image para cada hoja fuera de pantalla.
+async function guardarFondo(u) {
+  if (!navigator.serviceWorker?.controller || !u.startsWith(location.origin + '/')) return llega(u, 'low');
+  try {
+    const r = await fetch(u, { priority: 'low' });
+    if (!r.ok) return false;
+    const archivo = await r.blob();
+    if (archivo.type.startsWith('image/')) return archivo.size > 0;
+    // En Windows el servidor local entrega WebP como binario. Verificar la firma evita aceptar una página de error.
+    if (/\.webp$/i.test(u) && archivo.size > 12) {
+      const marca = await archivo.slice(0, 12).text();
+      return marca.startsWith('RIFF') && marca.endsWith('WEBP');
+    }
+    return llega(u, 'low');
+  } catch { return false; }
+}
 async function cargarLuego() {
   // Primero los retratos visibles y las actividades que se pueden abrir desde la cafetería.
   const aqui = new Set([encargado(), ...S.pedidos.filter(Boolean).map(p => CLIENTES[p.q].id)].map(fotoViva));
   const peso = u => {
     const id = u.split('/').pop().replace(/\.\w+$/, '');
     if (/^es_(tienda|amigos|misiones)_lugar$/.test(id) || S.nivel >= SEMANA_DESDE && /^temporada_/.test(id)) return 0;
-    if (aqui.has(id)) return 1;
+    if (aqui.has(id) || id === TURNO_MAJO.f && idPaseo(encargado()) === 'majo' ||
+      albumAbierto() && /^carta_(sobre|abierto|tirita)$/.test(id)) return 1;
     if (/^(marea_|sem_|es_tienda_|amigo_|es_amigo)/.test(id)) return 2;
     return /_anim$/.test(id) ? 3 : 4;
   };
-  LUEGO.sort((a, b) => peso(a) - peso(b));
-  const sig = async () => { for (let u; (u = LUEGO.shift());) { if (await llega(u,'low')) yaViva(u); else FALTAN.add(u); } };
+  const pesos = new Map(LUEGO.map(u => [u, peso(u)]));
+  LUEGO.sort((a, b) => pesos.get(a) - pesos.get(b));
+  const sig = async () => {
+    for (let u; (u = LUEGO.shift());) {
+      const ok = await (pesos.get(u) <= 1 || /_anim\./.test(u) ? llega(u, 'low') : guardarFondo(u));
+      if (ok) yaViva(u); else FALTAN.add(u);
+    }
+  };
   await Promise.all([sig(), sig()]); completar();
 }
 async function cargarTodo(alAvanzar) {
@@ -67,11 +99,12 @@ async function cargarTodo(alAvanzar) {
   const visibles = new Set([...OBRA.dibujosPedidos(), ...[...document.images].map(i => i.currentSrc || i.src)]);
   for (const u of archivosDelJuego()) {
     // Lo guardado sale de la copia cuando se usa. No volver a abrir cientos de imágenes al entrar.
-    if (hay.has(u)) yaViva(u);
+    if (hay.has(u)) { const viva = /\/(\w+_anim)\.\w+$/.exec(u); if (viva) VIVAS.add(viva[1]); }
     else if (visibles.has(u) || !esLuego(u)) cola.push(u);
     else LUEGO.push(u);
   }
   if (VIVAS.size) { pintarAvatar(); dibujar(); }
+  cola.sort((a, b) => visibles.has(b) - visibles.has(a));
   const total = cola.length + 1;   // +1 por la letra
   let listos = 0, ultimo = Date.now(), ya = false; cola.forEach(u => FALTAN.add(u));
   return new Promise(fin => {
@@ -86,7 +119,7 @@ async function cargarTodo(alAvanzar) {
       }
     };
     for (let n = 0; n < 12; n++) sig();
-    Promise.race([letraLista(), espera(12000)]).then(uno, uno);
+    Promise.race([letraLista(), espera(3000)]).then(uno, uno);
   });
 }
 const llega = (u, prioridad = 'auto') => new Promise(f => { const im = new Image(); im.fetchPriority = prioridad; im.onload = () => f(true); im.onerror = () => f(false); im.src = u; });
@@ -102,7 +135,7 @@ async function completar() {
   if (navigator.onLine) for (const u of [...FALTAN]) if (await llega(u)) { FALTAN.delete(u); yaViva(u); refrescaDibujo(u); }
   if (FALTAN.size) setTimeout(completar, 5000);
 }
-// La letra (viene de Google): primero su hoja y después sus tres gruesos. Si Google no contesta, a los 12 s se abre con la del teléfono
+// La letra (viene de Google): primero su hoja y después sus tres gruesos. Si Google no contesta, a los 3 s se abre con la del teléfono
 const letraLista = () => new Promise(f => { const l = $('letraG'); if (l.sheet || l.dataset.fallo) return f(); l.addEventListener('load', f); l.addEventListener('error', f); })
   .then(() => Promise.all([500, 600, 700].map(g => document.fonts.load(`${g} 20px Fredoka`))));
 // Ya bajó todo: espera a que la cafetería esté pintada y lo que se ve al abrir esté listo para mostrarse (si no, en iPhone aparece un instante después)
@@ -122,7 +155,8 @@ async function cargarResto() {
   await bajarNani(true);   // sus movimientos y todo su vestidor, para que también estén sin internet
   for (const id in DIBUJOS) {
     const u = new URL(archivoDe(id), location.href).href; if (ya.has(u)) continue;
-    await llega(u,'low');
+    while (document.hidden) await new Promise(fin => document.addEventListener('visibilitychange', fin, { once: true }));
+    await guardarFondo(u);
   }
 }
 

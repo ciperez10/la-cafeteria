@@ -5,10 +5,14 @@
 // de: movimiento → [primer cuadro, cuántos, lo que dura entero en ms (caminando, en metros), 1 = ida y vuelta]
 const en3D = id => !!HOJAS3D[idPaseo(id)], de3D = id => HOJAS3D[idPaseo(id)];
 const hojaPaso = id => en3D(id) ? de3D(id).paso.f : 'camina_' + id;
-const es3D = f => Object.values(HOJAS3D).some(H => Object.values(H).some(h => h.f === f));   // ¿este dibujo es una hoja suya? (js/inicio.js)
+// Una sola hoja para todo el turno. La escala y el punto de apoyo coinciden con la pose de pie.
+const TURNO_MAJO = { f: 'turno_majo_049df5', w: 175, h: 292, c: 9, x: 55, y: 284, e: .2487,
+  de: { limpia: [0, 18, 1800], cafe: [18, 18, 2250], dorso: [36, 18, 1800] } };
+const hojasPersonas = new Set([TURNO_MAJO.f, ...Object.values(HOJAS3D).flatMap(H => Object.values(H).map(h => h.f))]);
+const es3D = f => hojasPersonas.has(f);
 // Un cuadro en el mundo. n = por dónde va el movimiento (0 a 1; ver de); false = su hoja todavía no llega
 function pinta3D(m, id, hoja, mov, n, u, v, { h = 0, espejo = false, sombra = 1 } = {}) {
-  const H = de3D(id)[hoja], im = m.foto(H.f); if (!im) return false;
+  const H = hoja === 'turno' ? TURNO_MAJO : de3D(id)[hoja], im = m.foto(H.f); if (!im) return false;
   const [k0, cuantos, , vuelve] = H.de[mov], r = n - Math.floor(n), k = k0 + Math.min(cuantos - 1, Math.floor((vuelve ? 1 - Math.abs(1 - 2 * r) : r) * cuantos)), { c, P } = m, [x, y] = P(u, v, h);
   if (sombra) sombra3D(m, u, v, sombra);
   c.save(); c.translate(x, y); if (espejo) c.scale(-1, 1);
@@ -22,7 +26,7 @@ function gesto3D(que, espera = 0) {
   const t = Date.now(), H = de3D(encargado()); if (!H || pocoMovimiento.matches || t < gestoM.ya) return;
   m3foto(H.gestos.f); Object.assign(gestoM, { que, t0: t + espera, ya: t + espera + H.gestos.de[que][2] });
 }
-const m3foto = id => { if (!m3foto[id]) { const i = m3foto[id] = new Image(); i.src = archivoDe(id); } return m3foto[id]; };   // que la hoja de los gestos esté lista cuando haga falta
+const m3foto = id => OBRA.fotoGesto(id);   // usa la misma imagen que el lienzo
 const gestoAhora = t => { const H = gestoM.que && de3D(encargado()), a = H && (t - gestoM.t0) / H.gestos.de[gestoM.que][2]; return H && a >= 0 && a < 1 ? a : -1; };
 // gesto y desde: lo que hace quien no atiende (saludar al pasar, comentar un mueble) y cuándo empezó · hacia: −1 o 1, el lado de la pantalla al que mira (0 = el suyo)
 function dePie3D(m, id, u, v, { gesto = '', desde = 0, hacia = 0, deEspaldas = false } = {}) {
@@ -59,13 +63,40 @@ const pies3D = ([u, v], [fu, fv]) => [u + fu * PIES3D, v + fv * PIES3D], PIES3D 
 // ---------- La ronda: quien atiende sale a una mesa ----------
 let ronda = null, proximaRonda = 0;   // { id, con (a quién), fase: 'va' | 'habla' | 'vuelve', ruta, largo, t0, u, v, dice, hasta, x }
 const enRonda = () => !!ronda;
-function olvidaRonda() { ronda = null; proximaRonda = 0; }
+let proximoCafe = 0, tocaLimpiar = false;
+function olvidaRonda() { ronda = null; proximaRonda = proximoCafe = proximaCharla = 0; tocaLimpiar = false; }
+function preparaCafe(m, id, [u, v], frente, ahora) {
+  if (!frente || m.quieto || m.construye || idPaseo(id) !== 'majo' || VISITA || S.tuto >= 0 || $('carga')) return false;
+  if (!proximoCafe) proximoCafe = ahora + 3900;
+  const t = (ahora - proximoCafe) / TURNO_MAJO.de.cafe[2];
+  if (t >= 1 || gestoAhora(ahora) >= 0) { proximoCafe = ahora + 16000; return false; }
+  if (t < 0) return false;
+  return pinta3D(m, id, 'turno', 'cafe', t, u + .5, v + .5, { espejo: frente[0] - u < frente[1] - v });
+}
+// Alterna saludos y limpieza. Solo camina por el suelo libre, hasta el borde de la mesa.
+function irALimpiar(m, majo, de, ahora) {
+  if (!m.foto(TURNO_MAJO.f)) return false;
+  const mesas = S.obra.cosas.filter(k => MUEBLES[k.id].mesa), inicio = Math.floor(Math.random() * mesas.length);
+  for (let i = 0; i < mesas.length; i++) {
+    const k = mesas[(i + inicio) % mesas.length], sitio = OBRA.alLadoDe(k.n);
+    if (!sitio) continue;
+    const [a, b] = sitio, du = k.u - a, dv = k.v - b;
+    if (Math.abs(du) + Math.abs(dv) !== 1) continue;
+    const u = a + .5, v = b + .5, ruta = OBRA.ruta(de, [u, v]), largo = ruta && largoDe(ruta);
+    if (!largo || largo < .8 || largo > RONDA.lejos) continue;
+    ronda = { id: 'majo', labor: du + dv > 0 ? 'limpia' : 'dorso', hacia: Math.sign(du - dv), mesa: k.n,
+      fase: 'va', ruta, largo, t0: 0, pidio: ahora, u, v, casa: majo.join() };
+    return true;
+  }
+  return false;
+}
 const citaRonda = ahora => { const [a, b] = RONDA.cada; proximaRonda = ahora + (a + Math.random() * (b - a)) * 1000; };
 function pensarRonda(m, majo, ahora) {
   if (!proximaRonda || proximaRonda > ahora + 9e6) proximaRonda = ahora + RONDA.primera * 1000;
   if (ahora < proximaRonda || !majo || VISITA || S.tuto >= 0 || $('carga') || !nadaAbierto() || gestoAhora(ahora) >= 0) return;
   citaRonda(ahora);
   const id = idPaseo(encargado()), de = [majo[0] + .5, majo[1] + .5], gente = [...andando].filter(([q, g]) => g.visto[0] === 's' && q !== id && !(queja && queja.id === q)).sort(() => Math.random() - .5);
+  if (id === 'majo' && (tocaLimpiar || !gente.length) && irALimpiar(m, majo, de, ahora)) return;
   for (const [con, g] of gente.slice(0, 4)) {
     const sitio = OBRA.alLadoDe(+g.visto.slice(1)), ruta = sitio && OBRA.ruta(de, [sitio[0] + .5, sitio[1] + .5]), largo = ruta ? largoDe(ruta) : 0; if (!ruta || largo < .8 || largo > RONDA.lejos) continue;
     ronda = { id, con, fase: 'va', ruta, largo, t0: 0, pidio: ahora, u: sitio[0] + .5, v: sitio[1] + .5, casa: majo.join() }; return;
@@ -80,7 +111,9 @@ function pasoRonda(m, majo, ahora, ag, lista, hayGente, firma) {
   if (!r.t0) { if (!m.foto(hojaPaso(r.id))) { if (ahora - r.pidio > 5000) ronda = null; return false; } r.t0 = ahora; }
   if (ahora - (r.visto || ahora) > 4000) { ronda = null; return false; } r.visto = ahora;   // el juego estuvo tapado: ya volvió
   let s = (ahora - r.t0) / 1000 * RONDA.paso, x = r.fase !== 'habla' && enRuta(r.ruta, s);
-  if (r.fase === 'va' && !x) {
+  if (r.fase === 'va' && !x && r.labor) {
+    Object.assign(r, { fase: 'habla', t0: ahora, hasta: ahora + TURNO_MAJO.de[r.labor][2] * 2 });
+  } else if (r.fase === 'va' && !x) {
     const g = andando.get(r.con); Object.assign(r, { hacia: g && (g.u - g.v) - (r.u - r.v) < 0 ? -1 : 1, fase: 'habla', t0: ahora, hasta: ahora + RONDA.habla * 1000, dice: RONDA.dice[azar(0, RONDA.dice.length - 1)] });
     if (en3D(r.id)) { gestoM.ya = 0; gesto3D('habla'); }
     if (g && g.visto) { g.dice = RONDA.responde[azar(0, RONDA.responde.length - 1)]; g.diceT = ahora + RONDA.habla * 1000 + 900; g.diceDe = ahora + 1300; }
@@ -88,13 +121,19 @@ function pasoRonda(m, majo, ahora, ag, lista, hayGente, firma) {
   }
   if (r.fase === 'habla' && ahora > r.hasta) {
     const ruta = OBRA.ruta([r.u, r.v], [majo[0] + .5, majo[1] + .5]); if (!ruta) { ronda = null; return false; }
+    tocaLimpiar = r.id === 'majo' && !r.labor;
     Object.assign(r, { fase: 'vuelve', ruta, largo: largoDe(ruta), t0: ahora, dice: '' }); s = 0;
   }
   if (r.fase === 'vuelve') { x = enRuta(r.ruta, s); if (!x) { ronda = null; citaRonda(ahora); return false; } }
   const habla = r.fase === 'habla'; r.x = habla ? { u: r.u, v: r.v, du: 0, dv: 1, quieta: true } : x;
   const { u, v } = r.x, dentro = m.adentro(u, v), [px, py] = m.P(u, v);
   if (dentro) { hayGente.push([u, v, ag]); firma.push('ronda' + (habla ? 'q' + Math.floor(ahora / 90) : Math.round(u * 6) + ',' + Math.round(v * 6))); }
-  lista.push({ k: u + v + .013, o: 2, dentro, mundo: dentro ? 0 : 1, f: () => { m.c.save(); m.c.globalAlpha *= ag; if (!(habla && en3D(r.id) && dePie3D(m, r.id, u, v, { hacia: r.hacia }))) dibujaPaso(m, r.id, r.x, s, ALTO_PASO, habla ? Math.abs(Math.sin(ahora / 190)) * 2.2 : 0); m.c.restore(); },
+  lista.push({ k: u + v + .013, o: 2, dentro, mundo: dentro ? 0 : 1, f: () => {
+    m.c.save(); m.c.globalAlpha *= ag;
+    const limpia = habla && r.labor && pinta3D(m, r.id, 'turno', r.labor, (ahora - r.t0) / TURNO_MAJO.de[r.labor][2], u, v, { espejo: r.hacia < 0 });
+    if (!limpia && !(habla && en3D(r.id) && dePie3D(m, r.id, u, v, { hacia: r.hacia }))) dibujaPaso(m, r.id, r.x, s, ALTO_PASO, habla ? Math.abs(Math.sin(ahora / 190)) * 2.2 : 0);
+    m.c.restore();
+  },
     g: { tipo: 'vivo', ref: 'yo', pol: [[px - 15, py - ALTO_PASO], [px + 15, py - ALTO_PASO], [px + 15, py + 4], [px - 15, py + 4]] } });
   return true;
 }
