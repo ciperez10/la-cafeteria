@@ -180,6 +180,8 @@ def p_carga(b, url):
         c.close()
         # Si Google no contesta con la letra, la página no se queda en blanco esperándola
         c = b.new_context(service_workers='block', **TELEFONO); pg = c.new_page(); letra = []
+        # Si el índice de imágenes tampoco responde, el arranque sigue descargando los dibujos.
+        pg.add_init_script("Object.defineProperty(navigator.serviceWorker,'controller',{value:{}}); caches.open=()=>new Promise(()=>{})")
         pg.route('**/fonts.googleapis.com/**', lambda r: letra.append(r))
         pg.goto(dir_, wait_until='commit'); pg.wait_for_function("() => typeof OBRA !== 'undefined' && !!S", timeout=10000)
         assert letra, 'no pidió la letra'
@@ -2054,8 +2056,9 @@ def p_amigos(b, url):
     pg.evaluate("() => { S.amigos = null; Object.assign(amigosS().r, { ramo: 1, coco: 2, libro: 0 }); }")
     pg.click('#amigosBtn'); assert pg.locator('.amTarj').count() == 10
     pg.click('[data-amigo=christian]'); d = pg.evaluate('S.diamantes'); m = pg.evaluate('S.monedas')
-    pg.click('[data-amreg=ramo]'); assert pg.evaluate("[amigoDe('christian').pts, S.amigos.r.ramo, nivelAmigo('christian')]") == [2, 0, 1]
-    pg.click('[data-amreg=coco]'); pg.wait_for_timeout(900); assert pg.evaluate("[amigoDe('christian').pts, nivelAmigo('christian'), amigoDe('christian').fav]") == [8, 3, 1]
+    pg.click('[data-amreg=ramo]'); assert pg.evaluate("[amigoDe('christian').pts, S.amigos.r.ramo]") == [0, 1]
+    pg.click('[data-amdar]'); assert pg.evaluate("[amigoDe('christian').pts, S.amigos.r.ramo, nivelAmigo('christian')]") == [2, 0, 1]
+    pg.click('[data-amreg=coco]'); pg.click('[data-amdar]'); pg.click('.amFiesta [data-amfin]'); assert pg.evaluate("[amigoDe('christian').pts, nivelAmigo('christian'), amigoDe('christian').fav]") == [8, 3, 1]
     assert pg.locator('[data-amreg=coco].fav').count() == 1
     pg.click('[data-amreg=libro]'); assert pg.evaluate("amigoDe('christian').pts") == 8, 'sin regalos no suma'
     for _ in range(2): pg.click('[data-ampaso="2"]')
@@ -2073,6 +2076,18 @@ def p_amigos(b, url):
     c.close()
     # Cabe sin deslizar en el iPhone SE
     c, pg = abrir(b, url, {**TELEFONO, 'viewport': {'width': 375, 'height': 553}, 'screen': {'width': 375, 'height': 553}}); pg.evaluate(CERRAR)
+    pg.evaluate("() => { S.nivel=12; S.amigos=null; S.monedas=510; S.diamantes=10; abrirAmigos(); }")
+    pg.click('[data-amtienda]'); pg.click('[data-amcompra="0"]')
+    pg.click('[data-amfin]'); pg.click('[data-amtienda]')
+    assert pg.is_disabled('[data-amcompra="0"]')
+    for precio in (60, 70, 80, 90, 100, 110):
+        assert pg.inner_text('[data-amcompra="1"] b').strip().endswith(str(precio))
+        pg.click('[data-amcompra="1"]')
+    assert pg.is_disabled('[data-amcompra="1"]')
+    pg.click('[data-amcompra="2"]'); pg.click('[data-amcompra="3"]')
+    assert pg.evaluate("[S.monedas,S.diamantes,S.amigos.r.pulsera,S.amigos.r.ramo,S.amigos.r.coco]") == [0,0,8,2,1]
+    pg.evaluate("() => { S.amigos.tienda.dia='ayer'; pintarTiendaAmigos(); }")
+    assert pg.is_enabled('[data-amcompra="0"]') and pg.is_enabled('[data-amcompra="1"]')
     for f in ("abrirAmigos()", "abrirMomentos()", "visitarAmigo('mary')"):
         pg.evaluate(f"() => {{ S.nivel = 12; {f}; }}"); pg.wait_for_timeout(900); r = pg.evaluate("$('panel').scrollHeight - $('panel').clientHeight"); assert r <= 1, (f, r)
         pg.screenshot(path=str(CAPTURAS / f"amigos_{f[:9]}.png"))

@@ -43,6 +43,8 @@ const yaViva = u => {
   VIVAS.add(m[1]);
   if ($('carga') && !$('carga').classList.contains('fuera')) return;
   if (m[1] === fotoViva(encargado())) pintarAvatar();
+  const quien = document.querySelector('#panel.ver .amQuien');
+  if (quien && m[1] === fotoViva(visitado) && !quien.querySelector('.conVida')) quien.firstElementChild.outerHTML = fotoAmigo(visitado, true);
   if (S.pedidos.some(p => p && fotoViva(CLIENTES[p.q].id) === m[1])) dibujar();
 };
 async function cargarLuego() {
@@ -60,7 +62,8 @@ async function cargarLuego() {
   await Promise.all([sig(), sig()]); completar();
 }
 async function cargarTodo(alAvanzar) {
-  const hay = await guardados(), cola = [], fallo = new Set();
+  // Algunos navegadores demoran al enumerar miles de dibujos. El servicio sigue usando su copia por URL.
+  const hay = await Promise.race([guardados(), espera(1200).then(() => new Set())]), cola = [], fallo = new Set();
   const visibles = new Set([...OBRA.dibujosPedidos(), ...[...document.images].map(i => i.currentSrc || i.src)]);
   for (const u of archivosDelJuego()) {
     // Lo guardado sale de la copia cuando se usa. No volver a abrir cientos de imágenes al entrar.
@@ -215,8 +218,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
   const alDia = Promise.race([Promise.all([revisarVersion(), bajarNube()]), espera(8000)]);
   // La carga empieza ya, mientras se ve la dedicatoria. La barra muestra lo que de verdad va bajando y solo llega a 100 cuando
   // están los dibujos de entrada, la letra y la cafetería pintada
-  let real = 0, p = (window.sigueEn || 0) / 100;   // sigueEn: venía cargando y se recargó (index.html): la barra sigue donde iba, sin dedicatoria
-  cargarTodo(f => { real = f * .96; }).then(() => alDia).then(() => cambiaVersion || recargando ? new Promise(() => {}) : pintadoListo()).catch(() => {}).then(() => { real = 1; });
+  let real = .12, p = Math.max(window.sigueEn || 0, 12) / 100;   // sigueEn: venía cargando y se recargó (index.html): la barra sigue donde iba, sin dedicatoria
+  cargarTodo(f => { real = .12 + f * .84; }).then(() => alDia).then(() => cambiaVersion || recargando ? new Promise(() => {}) : pintadoListo()).catch(() => {}).then(() => { real = 1; });
   const ded = c.querySelector('.estudio');
   if (ded) {
     await Promise.all([espera(lento ? 300 : 1700), Promise.race([Promise.all([...c.querySelectorAll('.arteP img')].map(i => i.decode().catch(() => {}))), espera(6000)])]);  // la dedicatoria a Majo, hasta que la portada esté lista

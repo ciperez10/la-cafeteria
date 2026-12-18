@@ -175,6 +175,21 @@ addEventListener('load', () => { try { pidiendo || sessionStorage.removeItem('ca
   <div id="cuento"></div><div id="olaH"><i></i><i></i><i></i></div>
 </div>
 
+<script>
+// La portada ya se ve mientras se descargan las partes del juego. El primer 10 % corresponde a esos archivos.
+(function () {
+  let partes = 0;
+  const barra = document.querySelector('#carga .barraC');
+  function avance(e) {
+    if (e.target.tagName !== 'SCRIPT') return;
+    const n = Math.max(window.sigueEn || 0, Math.min(10, Math.ceil(++partes / 6)));
+    barra.querySelector('i').style.width = n + '%';
+    barra.querySelector('b').textContent = Math.floor(n) + '%';
+    if (e.target.src.endsWith('/js/inicio.js')) document.removeEventListener('load', avance, true);
+  }
+  document.addEventListener('load', avance, true);
+})();
+</script>
 <script src="dibujos.js"></script>
 <script src="muebles3d.js"></script>
 <script src="carteles.js"></script>

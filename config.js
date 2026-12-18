@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.35 · 18 dic 2026';
+const VERSION = '4.36 · 18 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1614,13 +1614,15 @@ for (const p of [PAQUETES.bienvenida, ...PAQUETES.lista]) p.valor = Math.round(v
 // Alguien nuevo en el elenco necesita su renglón aquí (lo revisa p_amigos).
 const AMISTAD = {
   desde: 4, sirve: 1, otro: 2, favorito: 6, principio: 1,   // principio: cuántos regalos de cada uno hay al abrirse
+  // Tienda diaria. Cada precio es una unidad disponible, la segunda casilla usa monedas.
+  tienda: [['pulsera', [0]], ['pulsera', [60,70,80,90,100,110]], ['ramo', [10,10,10]], ['coco', [12,12,12]], ['libro', [12,12,12]], ['pulsera', [15,15,15]]],
   niveles: [0, 3, 8, 15, 24, 35, 48, 63, 80, 100],
   momentos: { 3: 0, 7: 1 }, momento: { diamantes: 1 },
   premios: { 2: { monedas: 25 }, 4: { diamantes: 1 }, 5: { sobre: 1 }, 6: { monedas: 50 }, 8: { id: 'tijeras' }, 9: { diamantes: 2 }, 10: { monedas: 100, diamantes: 3 } },
   semana: [3, 2, 2, 1],   // regalos por tu lugar en el concurso de la semana (el último vale para todos los demás)
   regalos: { ramo: ['Ramo de cayenas', '💐'], coco: ['Dulce de coco', '🥥'], libro: ['Libro de poemas', '📘'], pulsera: ['Pulsera de conchas', '📿'] },
   gente: {
-    christian: { fav: 'coco', lugar: 'Su taller', pista: 'Arreglando me da hambre… de algo dulce.', gracias: '¡Dulce de coco! ¿Quién te dijo?',
+    christian: { bio: 'En su taller siempre hay una silla para un amigo.', fav: 'coco', lugar: 'Su taller', pista: 'Arreglando me da hambre… de algo dulce.', gracias: '¡Dulce de coco! ¿Quién te dijo?',
       dice: ['¿Se dañó algo? ¡Yo lo arreglo!', 'Pasa, pasa. Cuidado con la pintura.', 'Contigo aquí, hasta el martillo suena bonito.'],
       momentos: [{ nombre: 'El baile con la escoba', dib: 'mo_christian_1', escena: `
 * La cafetería ya estaba cerrada. Majo volvió por las llaves.
@@ -1638,7 +1640,7 @@ majo: Tienes harina hasta en los zapatos.
 christian: Desde chiquito.
 majo: Está feo. Y está buenísimo.
 christian: Entonces mañana hago otro igual de feo.` }] },
-    mary: { fav: 'ramo', lugar: 'Su patio', pista: 'Este patio pide flores, mi amor.', gracias: '¡Cayenas! Estas van en la sala, para que las vean.',
+    mary: { bio: 'Su patio es el punto de encuentro de la familia.', fav: 'ramo', lugar: 'Su patio', pista: 'Este patio pide flores, mi amor.', gracias: '¡Cayenas! Estas van en la sala, para que las vean.',
       dice: ['¡Entra, mi niña, que el café está puesto!', 'Siéntate, que te tengo un cuento.', 'Tú ya eres de la casa.'],
       momentos: [{ nombre: 'La cartera sin fondo', dib: 'mo_mary_1', escena: `
 majo: Mary, ¿tendrá una curita?
@@ -1658,7 +1660,7 @@ heriberto: ¡Pues que se asomen!
 mary: Treinta años y todavía se le olvida la segunda parte.
 majo: ¿Y por qué no se la dice?
 mary: Porque así la canta dos veces.` }] },
-    mayer: { fav: 'libro', lugar: 'Su cocina', pista: 'Por las noches leo. Diez páginas exactas.', gracias: 'Un libro de poemas. Hoy leo veinte páginas.',
+    mayer: { bio: 'Cocina para todos y lee cuando la casa se duerme.', fav: 'libro', lugar: 'Su cocina', pista: 'Por las noches leo. Diez páginas exactas.', gracias: 'Un libro de poemas. Hoy leo veinte páginas.',
       dice: ['Llegaste a tiempo. Eso me gusta.', 'Prueba esto y dime la verdad.', 'Contigo se me olvida mirar la hora.'],
       momentos: [{ nombre: 'Tres minutos y medio', dib: 'mo_mayer_1', escena: `
 mayer: Silencio. Está contando.
@@ -1676,7 +1678,7 @@ mayer: Cuando eras chiquita te daba diez minutos de playa.
 majo: Y yo pedía cinco más.
 mayer: Hoy te los traje.
 * Fueron muchos más de cinco.` }] },
-    odilio: { fav: 'coco', lugar: 'Su sombra', pista: 'Si vas para el colmado, tráeme algo de coco.', gracias: 'De coco. Siéntate, que hay para los dos.',
+    odilio: { bio: 'Nunca deja que termine la tarde sin una canción.', fav: 'coco', lugar: 'Su sombra', pista: 'Si vas para el colmado, tráeme algo de coco.', gracias: 'De coco. Siéntate, que hay para los dos.',
       dice: ['Hay sombra para dos.', 'Aquí no se corre.', 'Qué bueno que viniste.'],
       momentos: [{ nombre: 'El columpio', dib: 'mo_odilio_2', escena: `
 odilio: Ven. Cierra los ojos.
@@ -1696,7 +1698,7 @@ majo: ¿Y qué haces con los ojos cerrados?
 odilio: Cuidando la sombra.
 majo: ¿Y ella?
 odilio: Es mi ayudante.` }] },
-    heriberto: { fav: 'libro', lugar: 'Su terraza', pista: 'Los buenos cuentos no siempre los invento yo.', gracias: 'Poemas… Este se lo leo a Mary sin que sepa de dónde salió.',
+    heriberto: { bio: 'Entre cocos y cuentos, alegra la terraza.', fav: 'libro', lugar: 'Su terraza', pista: 'Los buenos cuentos no siempre los invento yo.', gracias: 'Poemas… Este se lo leo a Mary sin que sepa de dónde salió.',
       dice: ['¿Café o dominó?', 'Esta silla te estaba esperando.', 'A ti sí te cuento las historias completas.'],
       momentos: [{ nombre: 'La lección de dominó', dib: 'mo_heriberto_1', escena: `
 heriberto: Siéntate. Hoy aprendes a perder.
@@ -1714,7 +1716,7 @@ heriberto: Era para ti. Por el partido al que no llegué.
 christian: Yo ni me acordaba.
 heriberto: Yo sí.
 christian: Papi. Ya estás aquí.` }] },
-    laura: { fav: 'pulsera', lugar: 'Su cuarto de fotos', pista: 'A esta muñeca le falta algo de playa, ¿no?', gracias: '¡Conchitas! Espera, que le tomo una foto.',
+    laura: { bio: 'Ve una buena foto en cada rincón de la bahía.', fav: 'pulsera', lugar: 'Su cuarto de fotos', pista: 'A esta muñeca le falta algo de playa, ¿no?', gracias: '¡Conchitas! Espera, que le tomo una foto.',
       dice: ['¡No te muevas! Ya. Listo.', '¡Mira esta! Aquí sales riéndote.', 'Contigo tengo un álbum entero.'],
       momentos: [{ nombre: '¡Quietos todos!', dib: 'mo_laura_1', escena: `
 laura: ¡Diez segundos! ¡Nadie se mueva!
@@ -1734,7 +1736,7 @@ majo: Dámela.
 # La foto que faltaba | mo_laura_2 | Primero no supo qué hacer con las manos. Después se le olvidaron.
 laura: ¿Salí bien?
 majo: Saliste tú.` }] },
-    fiorella: { fav: 'pulsera', lugar: 'Su estudio', pista: 'Para el próximo video quiero algo con conchas.', gracias: '¡Me la pongo ahora mismo! Esto hay que enseñarlo.',
+    fiorella: { bio: 'Siempre tiene una idea para su próximo video.', fav: 'pulsera', lugar: 'Su estudio', pista: 'Para el próximo video quiero algo con conchas.', gracias: '¡Me la pongo ahora mismo! Esto hay que enseñarlo.',
       dice: ['¡Saluda, que estamos grabando!', 'Dime la verdad: ¿esta luz o la otra?', 'Espérate, que apago esto. Ahora sí, cuéntame.'],
       momentos: [{ nombre: 'En vivo', dib: 'mo_fiorella_1', escena: `
 fiorella: ¡Hola, hola! Hoy les enseño la cocina más limpia de la bahía.
@@ -1753,7 +1755,7 @@ majo: Pide algo.
 fiorella: ¿Y si nadie se entera de que estuve aquí?
 majo: Yo me enteré.
 * Se les pasó la media hora. Se les pasaron tres.` }] },
-    yaneth: { fav: 'coco', lugar: 'Su correo', pista: 'Con tanta loma, un dulcecito me vendría bien.', gracias: '¡De coco! Con esto subo la loma dos veces.',
+    yaneth: { bio: 'Conoce cada cuesta de su ruta del correo.', fav: 'coco', lugar: 'Su correo', pista: 'Con tanta loma, un dulcecito me vendría bien.', gracias: '¡De coco! Con esto subo la loma dos veces.',
       dice: ['¡Carta no hay, pero saludo sí!', 'Ven, que hoy el bolso pesa poquito.', 'Por ti hago la ruta más larga.'],
       momentos: [{ nombre: 'Las cartas mojadas', dib: 'mo_yaneth_1', escena: `
 yaneth: ¡Ayúdame! ¡Me agarró la lluvia en la loma!
@@ -1771,7 +1773,7 @@ majo: Esta dice tu nombre.
 * «Gracias por subir la loma todos los días. Toda la calle.»
 yaneth: Una de las firmas tiene una manchita de café.
 majo: Qué casualidad.` }] },
-    gabriella: { fav: 'ramo', lugar: 'Su balcón', pista: 'Me falta un color. Uno que crezca en una mata.', gracias: 'Rosado y amarillo. Justo los que me faltaban.',
+    gabriella: { bio: 'Llena su balcón de colores y de flores.', fav: 'ramo', lugar: 'Su balcón', pista: 'Me falta un color. Uno que crezca en una mata.', gracias: 'Rosado y amarillo. Justo los que me faltaban.',
       dice: ['Cambiaste algo. El pelo, ¿verdad?', 'Siéntate aquí, que se ve mejor.', 'Te estaba dibujando. No mires todavía.'],
       momentos: [{ nombre: 'Lo que nadie ve', dib: 'mo_gabriella_1', escena: `
 gabriella: No te muevas. Mira ahí.
@@ -1789,7 +1791,7 @@ gabriella: En la pared no.
 majo: ¿Y para qué pintarlo encendido?
 gabriella: Para que alguien lo vea así y le den ganas.
 majo: A mí ya me dieron.` }] },
-    sasha: { fav: 'libro', lugar: 'Su sala', pista: '¿Tú lees? ¿Qué lees? ¿Me lo prestas?', gracias: '¿Poemas? ¿De quién? ¿Por qué? ¡Gracias!',
+    sasha: { bio: 'De cada libro saca cien preguntas.', fav: 'libro', lugar: 'Su sala', pista: '¿Tú lees? ¿Qué lees? ¿Me lo prestas?', gracias: '¿Poemas? ¿De quién? ¿Por qué? ¡Gracias!',
       dice: ['Te tengo tres preguntas.', 'Siéntate. ¿Dormiste bien? ¿Seguro?', 'Contigo no hace falta preguntar.'],
       momentos: [{ nombre: 'Cien preguntas', dib: 'mo_sasha_1', escena: `
 sasha: Faltan tres galletas.
@@ -1808,7 +1810,7 @@ majo: Me despierto antes que la alarma.
 sasha: Eso no es un sí.
 majo: Y me río sola barriendo.
 sasha: Eso sí es un sí.` }] },
-    majo: { fav: 'ramo', lugar: 'Su cuarto', pista: 'Esta ventana se vería más linda con unas flores.', gracias: '¡Cayenas! Mañana una va en cada mesa.',
+    majo: { bio: 'Sueña con llenar de flores las mesas del café.', fav: 'ramo', lugar: 'Su cuarto', pista: 'Esta ventana se vería más linda con unas flores.', gracias: '¡Cayenas! Mañana una va en cada mesa.',
       dice: ['¡Sube, que hay café recién colado!', 'Cuéntame cómo va el día.', 'Sin ti, esta casita no sería la misma.'],
       momentos: [{ nombre: 'El primer panqueque', dib: 'mo_majo_1', escena: `
 majo: No digas nada.
