@@ -1622,8 +1622,8 @@ def p_nombre(b, url):
         assert medidas == [160, 140], medidas
         pg.evaluate("S.cafe = 'Café del Mar'; OBRA.prueba.hora(21)")
         pg.wait_for_timeout(1000); pg.screenshot(path=str(CAPTURAS / f'jardin_noche_{ancho}.png'), scale='css')
-        # Un peatón que pasa frente al letrero recibe el toque. Dejar libre la acera para probar el cartel.
-        pg.evaluate("S.cafe = 'Sol y Café'; paseo.length = 0; proximoPaseo = Date.now() + 8e5; OBRA.prueba.hora(10)"); pg.wait_for_timeout(450)
+        # Un peatón o un vehículo puede tapar el letrero y recibir el toque. Probar el cartel con la calle libre.
+        pg.evaluate("S.cafe = 'Sol y Café'; paseo.length = rodando.length = 0; proximoPaseo = proximaRueda = Date.now() + 8e5; OBRA.prueba.hora(10)"); pg.wait_for_timeout(450)
         x, y, objetivo = pg.evaluate("""() => { const [x,y] = OBRA.enPantalla(...LETRERO,.62);
           return [x,y,document.elementFromPoint(x,y)?.id]; }""")
         assert objetivo == 'lienzo', (ancho, x, y, objetivo)
@@ -2130,6 +2130,8 @@ def p_llegada(b, url):
         assert pg.evaluate("[S.mascota, escenaL, $('perroBtn').classList.contains('misterio')]") == [None, None, True]
         # La escena entera
         pg.click('#perroBtn', force=True); pg.wait_for_function("() => escenaL && escenaL.paso === 'canasta'"); w, h = pg.evaluate('[innerWidth, innerHeight]')
+        # Las mariposas de la escena pueden terminar de cargar después de abrirse la canasta.
+        pg.wait_for_function("() => [...document.querySelectorAll('.llEsc img')].every(i => i.complete && i.naturalWidth)", timeout=12000)
         falla = pg.evaluate("() => [...document.querySelectorAll('.llEsc img')].filter(i => !i.naturalWidth).map(i => i.src)"); assert not falla and len(fallan) == 2 and pg.evaluate("document.querySelectorAll('.llEsc > img, .llBulto > img').length") == 5, (falla, fallan)
         assert pg.evaluate("getComputedStyle(document.querySelector('.llNani')).transform") != 'none', 'se ve antes de destapar la canasta'
         pg.screenshot(path=str(CAPTURAS / f'llegada_canasta_{w}.png'))
@@ -3886,7 +3888,13 @@ CAFE_LLENO = """() => { guardar=()=>{}; siguienteLogro=()=>{}; S.nivel=17; S.mon
 def p_limpieza(b, url):
     """v3.92: lo sucio se ve (nunca detrás de un mueble) y se ve cómo se limpia: el trapeador borra la mancha en tres pasadas y la escoba se lleva la popó."""
     c, pg = abrir(b, url, TELEFONO); pg.evaluate(CERRAR); pg.evaluate(CAFE_LLENO); pg.evaluate(CERRAR)
-    pg.evaluate("() => { proximaQueja = proximaRueda = Date.now() + 9e5; climaFijo = { llueve: 0, charcos: 0, arco: 0 }; if (!enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1500)
+    # El contador de píxeles marrones también detecta pelo y zapatos. Mantener el piso libre para medir solo el café.
+    pg.evaluate("""() => {
+      S.pedidos.fill(null); S.obra.cosas = S.obra.cosas.filter(k => !['silla','banco'].includes(k.id));
+      olvidaPasos(); olvidaRonda(); proximaRonda = proximaQueja = proximaRueda = Date.now() + 8e5;
+      climaFijo = { llueve: 0, charcos: 0, arco: 0 }; OBRA.prueba.hora(12); OBRA.prueba.rehacer();
+      if (!enCafe()) return cambiarModo();
+    }"""); pg.wait_for_timeout(1500)
     assert pg.evaluate("() => [...Array(40)].every(() => { vivo().suc = null; nuevoSuceso('derrame'); const s = vivo().suc; return OBRA.estorbo(s.u, s.v) < 4; })"), 'el derrame cayó donde no se ve'
     # Uno que ya estaba escondido (una partida de antes, o un mueble que le pusieron delante) se pasa solo
     assert pg.evaluate("() => { const s = vivo().suc, m = S.obra.cosas.find(k => MUEBLES[k.id].mesa); s.u = m.u - 1; s.v = m.v - 1; const a = OBRA.estorbo(s.u, s.v); vidaCafe(); return a >= 4 && OBRA.estorbo(s.u, s.v) < 4; }"), 'siguió escondido'
