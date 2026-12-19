@@ -42,6 +42,7 @@ function pintaNubes(m, ahora, fuerza, cam, formas) {
 const CARRIL = { 1: 28.05, [-1]: 26 }, rodando = []; let proximaRueda = 0;
 function ponerEnCalle(tipo, dir, ahora) {
   const A = AFUERA.calle, cs = OBRA.camino(), pu = cs.length ? cs[0][0] + .5 : 12.5, r = { tipo, dir, u: dir > 0 ? A.de : A.a, vel: A.tipos[tipo].vel, s: 0, para: null, parado: 0, dura: 0, hizo: false, t: ahora };
+  if (tipo === 'carro') Object.assign(r, { dir: -1, u: A.a, para: pu + (pu < 25 ? 3.1 : -3.1), dura: 3600 });
   if (tipo === 'motor' && dir < 0 && OBRA.puerta() && cs.length) Object.assign(r, { para: pu + 1.6, dura: 4600, pedido: true });   // viene a buscar un pedido
   if (tipo === 'guagua' && dir < 0) Object.assign(r, { para: pu > 10 ? pu - 7 : pu + 9, dura: 3400 });   // deja a alguien
   rodando.push(r); return r;
@@ -50,7 +51,7 @@ function pasaCalle(m, ahora, ag, lista) {
   if (m.quieto || !ag || m.construye || $('carga') || camion || calleOcupada()) { rodando.length = 0; return false; }
   const A = AFUERA.calle; if (!proximaRueda || proximaRueda > ahora + 9e5) proximaRueda = ahora + 2500;
   if (ahora > proximaRueda) {
-    const dir = Math.random() < .5 ? 1 : -1, tipos = Object.keys(A.tipos).filter(t => !rodando.some(r => r.tipo === t)); proximaRueda = ahora + (A.cada[0] + Math.random() * (A.cada[1] - A.cada[0])) * 1000;
+    const dir = Math.random() < .5 ? 1 : -1, tipos = Object.keys(A.tipos).filter(t => !rodando.some(r => r.tipo === t) && (t !== 'carro' || dir < 0 && OBRA.puerta() && !pasajeroBahia)); proximaRueda = ahora + (A.cada[0] + Math.random() * (A.cada[1] - A.cada[0])) * 1000;
     if (rodando.length < 2 && !rodando.some(r => r.dir === dir)) ponerEnCalle(tipos[azar(0, tipos.length - 1)], dir, ahora);
   }
   for (let i = rodando.length - 1; i >= 0; i--) {
@@ -59,6 +60,14 @@ function pasaCalle(m, ahora, ag, lista) {
     if (r.parado) { r.vel = 0; if (ahora - r.parado > r.dura) { r.parado = 0; r.para = null; } } else if (falta < .04) { r.parado = ahora; r.vel = 0; } else { const tope = Math.min(x.vel, Math.sqrt(2 * 3.2 * falta) + .12); r.vel += Math.max(-9 * dt, Math.min(2.6 * dt, tope - r.vel)); }
     const paso = Math.min(r.vel * dt, falta); r.u += r.dir * paso; r.s += paso;
     if ((r.dir > 0 && r.u > A.a) || (r.dir < 0 && r.u < A.de)) { rodando.splice(i, 1); continue; }
+    if (r.tipo === 'carro') {
+      m.foto('carro_bahia');
+      if (r.parado && !r.hizo && ahora - r.parado > 750) { r.hizo = true; bajaDelCarro(r, ahora); }
+      const arranque = r.para == null ? Math.max(0, 1 - r.vel / x.vel) : Math.max(0, 1 - falta / 5);
+      const v = CARRIL[-1] - .2 * arranque;
+      lista.push({ k: r.u + v, o: 1, mundo: 1, f: () => { m.c.save(); m.c.globalAlpha *= ag; pintaCarroBahia(m, r, v, ahora); m.c.restore(); } });
+      continue;
+    }
     if (r.parado && r.tipo === 'guagua' && !r.hizo && ahora - r.parado > 1200) { r.hizo = true; bajaDeGuagua(m, r); }
     const v = CARRIL[r.dir], atras = r.dir < 0, pieza = r.tipo === 'guagua' && !atras ? 'evento' : 'calle', color = r.tipo === 'guagua' ? (atras ? 'guagua_v' : 'guagua') : r.tipo === 'motor' ? (atras ? 'motor_v' : 'motor') : `bici${1 + Math.floor(r.s / .62) % 4}${atras ? '_v' : ''}`;
     const orilla = Math.min(1, Math.min(Math.abs(r.u - A.de), Math.abs(r.u - A.a)) / 2), tiembla = r.tipo === 'bici' ? 0 : (r.parado ? .006 : .012) * Math.sin(ahora / (r.parado ? 34 : 60));
@@ -106,4 +115,29 @@ function pintaPolvo(m) {   // true = todavía hay
     c.restore();
   }
   return polvos.length > 0;
+}
+
+// Un carro de la bahía se acerca a la acera para dejar a un visitante.
+// Solo baja alguien del elenco que esté libre y tenga un camino hasta una silla.
+let pasajeroBahia = null;
+function bajaDelCarro(r, ahora) {
+  const libres = ELENCO.map(idPaseo).filter(q => q !== idPaseo(encargado()) && q !== quienHora() &&
+    !andando.has(q) && !paseo.some(p => p.id === q) && !S.pedidos.some(p => p && CLIENTES[p.q]?.id === q));
+  const id = libres[Math.floor(Math.random() * libres.length)];
+  if (!id || pasajeroBahia && pasajeroBahia.hasta > ahora) return;
+  pasajeroBahia = { id, u: r.u + .3, hasta: ahora + 61000, obra: S.obra };
+  r.pasajero = id;
+}
+function pintaCarroBahia(m, r, v, ahora) {
+  const im = m.foto('carro_bahia'); if (!im) return;
+  const { c } = m, [x, y] = m.P(r.u, v), w = 129, h = w * im.naturalHeight / im.naturalWidth;
+  const frena = r.parado ? Math.min(1, (ahora - r.parado) / 230) : 0;
+  c.save(); c.translate(x, y);
+  c.save(); c.rotate(.46); c.scale(1, .42);
+  const sombra = c.createRadialGradient(0,0,14,0,0,74);
+  sombra.addColorStop(0,'#14213d94'); sombra.addColorStop(.76,'#14213d62'); sombra.addColorStop(1,'#14213d00');
+  c.fillStyle = sombra; c.fillRect(-75,-75,150,150); c.restore();
+  const bote = r.parado ? Math.sin(frena * Math.PI) : .5 * Math.sin(r.s * 5);
+  c.drawImage(im,-w/2, -h + 39 + bote, w, h);
+  c.restore();
 }

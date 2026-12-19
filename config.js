@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.39 · 19 dic 2026';
+const VERSION = '4.40 · 19 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1301,7 +1301,7 @@ const AFUERA = {
   ],
   clima: { cada: 2, suerte: .5, llueve: 8, seca: 15, arco: 7 },
   // v3.92, la calle (js/brisa.js): cada cuántos segundos sale algo, dónde aparece y se pierde (u) y lo rápido que va cada uno (m/s)
-  calle: { cada: [6, 15], de: -24, a: 56, tipos: { bici: { vel: 2.6 }, motor: { vel: 5 }, guagua: { vel: 4.2 } }, busca: '¡Vengo por un pedido!', gracias: '¡Va calientico!' },
+  calle: { cada: [6, 15], de: -24, a: 56, tipos: { carro: { vel: 4.8 }, bici: { vel: 2.6 }, motor: { vel: 5 }, guagua: { vel: 4.2 } }, busca: '¡Vengo por un pedido!', gracias: '¡Va calientico!' },
 };
 // v3.95: quien atiende sale a una mesa (js/gente3d.js). primera y cada: segundos · paso: m/s · habla: segundos en la mesa · lejos: metros de camino, como mucho
 // Afinidades para elegir mesa. Solo se consultan al llegar, nunca se cambia un pedido.

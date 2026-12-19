@@ -3916,7 +3916,7 @@ def p_limpieza(b, url):
 def p_pasos(b, url):
     """v3.92 (el dueño: «que los clientes entren caminando… que se sienten en el exterior, que se quejen si no hay baños o luz»): cada quien anda por la puerta, sin cruzar paredes ni muebles."""
     c, pg = abrir(b, url); errores = []; pg.on('pageerror', lambda e: errores.append(str(e))); pg.evaluate(CERRAR); pg.evaluate(CAFE_LLENO); pg.evaluate(CERRAR)
-    pg.evaluate("() => { proximaQueja = Date.now() + 9e5; proximaRueda = Date.now() + 8e5; if (!enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1500)
+    pg.evaluate("() => { climaFijo = { llueve: 0, charcos: 0, arco: 0 }; proximaQueja = Date.now() + 9e5; proximaRueda = Date.now() + 8e5; if (!enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1500)
     # Al abrir ya están en su sitio; nadie está dos veces, y hay alguien sentado afuera
     r = pg.evaluate("""() => { const e = OBRA.prueba.quienEsta(Date.now()), l = [...e.sillas].filter(x => x[1]).map(([n, i]) => [n, OBRA.sentado(i)]), fuera = l.filter(([n]) => { const k = S.obra.cosas.find(x => x.n === n); return k.u < 9 || k.u > 16 || k.v > 19; });
       return [l.length >= 5, new Set(l.map(x => x[1])).size === l.length, fuera.length > 0, !l.some(x => x[1] === idPaseo(encargado()))]; }"""); assert r == [True, True, True, True], r
@@ -3989,7 +3989,7 @@ def p_majo(b, url):
 def p_calle_y_mar(b, url):
     """v3.92: la calle (guagua, bicicleta y pasola), construir con polvo y el mar de detrás del tablero según la hora."""
     c, pg = abrir(b, url); errores = []; pg.on('pageerror', lambda e: errores.append(str(e))); pg.evaluate(CERRAR); pg.evaluate(CAFE_LLENO); pg.evaluate(CERRAR)
-    assert pg.evaluate("[...Object.keys(AFUERA.calle.tipos)].length === 3 && ['motor', 'motor_v', 'bici1', 'bici4_v', 'guagua_v'].every(k => DIBUJOS['m3d_calle_' + k + '_g0'])")
+    assert pg.evaluate("['motor','bici','guagua','carro'].every(t => AFUERA.calle.tipos[t]?.vel > 0) && DIBUJOS.carro_bahia && ['motor', 'motor_v', 'bici1', 'bici4_v', 'guagua_v'].every(k => DIBUJOS['m3d_calle_' + k + '_g0'])")
     # El mar: cada pieza con su dibujo; al mediodía claro, en la tarde el sol y de noche la luna y las lucecitas
     pg.evaluate("() => { if (enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1200)
     assert pg.evaluate("[...document.querySelectorAll('#marE img')].length >= 12 && [...document.querySelectorAll('#marE img')].every(i => i.complete && i.naturalWidth)")
@@ -4005,6 +4005,57 @@ def p_calle_y_mar(b, url):
     # Al poner un mueble cae y levanta polvo; al construir la calle se queda quieta
     pg.evaluate("() => { S.monedas = 5000; S.tarea = 25; OBRA.abrirCat('mesas'); document.querySelector('#obraPanel [data-mu=mesa_cuadrada]').click(); }"); pg.wait_for_timeout(500); assert pg.evaluate("!rodando.length")
     pg.click('#anillo [data-a="poner"]'); pg.wait_for_function("() => polvos.length > 0", timeout=3000); pg.wait_for_function("() => !polvos.length", timeout=5000); assert not errores, errores[:3]; c.close()
+
+def p_recuerdos(b, url):
+    """La cámara selecciona ilustraciones y guarda solo datos. La partida anterior conserva su progreso."""
+    c, pg = abrir(b, url, TELEFONO)
+    errores = []
+    pg.on('pageerror', lambda e: errores.append(str(e)))
+    pg.evaluate(CERRAR)
+    assert pg.evaluate("""() => {
+      const g = JSON.parse(JSON.stringify(S));
+      g.formato = 20; delete g.albumBahia; g.recuerdos = { banco: 2 };
+      const h = leerPartida(JSON.stringify(g));
+      return h.formato === FORMATO_PARTIDA && !h.albumBahia.length && h.recuerdos.banco === 2 && h.nivel === g.nivel &&
+        h.monedas === g.monedas && h.diamantes === g.diamantes && h.b.length === g.b.length;
+    }""")
+    pg.evaluate("() => { S.nivel = 17; S.mascota = perritaNueva('Nani'); S.cafe = 'Café Sol'; abrirAmigos(); }")
+    pg.click('[data-recuerdos]')
+    pg.click('[data-rb=nueva]')
+    pg.click('[data-rb=pose]')
+    assert pg.evaluate("""() => {
+        const fotos = [...document.querySelectorAll('.rbElige button')];
+        return fotos.length === tomasBahia.length && tomasBahia.every(t => DIBUJOS['postal_' + t.hoja]) &&
+          fotos[4].getBoundingClientRect().top >= fotos[0].getBoundingClientRect().bottom &&
+          escenaPara(['heriberto','mary']).clave === 'sol2';
+    }""")
+    pg.click('.rbElige [data-clave="pareja3"]')
+    pg.click('[data-rb=foto]')
+    pg.wait_for_function("document.querySelector('.rbCopias .rbLamina img')?.naturalWidth > 0")
+    assert pg.evaluate("""() => { const f = leerPartida(localStorage.getItem(GUARDADO)).albumBahia[0];
+        return [...new Set(ELENCO.map(idPaseo))].every(id => escenaPara([id])?.ids[0] === id) &&
+          escenaPara(['majo','christian']).ids.length === 2 && escenaPara(['mayer','odilio']).ids.length === 2 &&
+          f.clave === 'pareja3' && f.cafe === 'Café Sol' && f.fecha > 0 && f.mascota === 'Nani'; }""")
+    pg.evaluate("() => { S.cafe = 'Café Luna'; abrirAmigos(); }")
+    pg.click('[data-recuerdos]')
+    assert 'Café Sol' in pg.inner_text('.rbHojas')
+    pg.click('[data-rb=ver-0]')
+    pg.click('[data-rb=lista]')
+    pg.click('[data-rb=volver]')
+    pg.wait_for_selector('[data-ammom]')
+    pg.evaluate(CERRAR)
+    pg.evaluate(CAFE_LLENO)
+    # Con lluvia las visitas sin pedido se refugian. La prueba de la terraza abierta usa tiempo seco.
+    assert pg.evaluate("""() => {
+      S.pedidos.fill(null); climaFijo = { llueve: 1, charcos: 1, arco: 0 };
+      const plazas = [...OBRA.prueba.quienEsta(Date.now()).sillas].filter(([n,i]) => i);
+      return plazas.length && plazas.every(([n]) => {
+        const k = S.obra.cosas.find(c => c.n === n);
+        return !!S.obra.pisos[k.u + ',' + k.v];
+      });
+    }""")
+    assert not errores, errores
+    c.close()
 
 PRUEBAS = [
     ('Ningún nombre repetido entre archivos (funciones y animaciones)', p_nombres),
@@ -4090,6 +4141,7 @@ PRUEBAS = [
     ('Carteles, escaparate y energía del faro', p_carteles),
     ('El festín de Nani y Manos al horno', p_festin),
     ('Festival, ruleta, energía de viaje y dos tableros separados', p_festival),
+    ('Recuerdos, cámara familiar y terraza con lluvia', p_recuerdos),
 ]
 
 if __name__ == '__main__':

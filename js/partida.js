@@ -49,7 +49,7 @@ function nuevoEstado() {
   b[rc(3, 5)] = { t: 'esp', id: 'energia_1' };
   ZONA_INICIAL.forEach(i => abrirAlrededor(b, i));
   const pedidos = [{ items: [{ c: 'cafe', l: 2 }], monedas: 8, xp: 2, q: 14 }, null];  // q: quién lo pide (en CLIENTES)
-  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, ...(GUIA_ACTIVA ? { consejos: [] } : {}), premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), logros: logrosNuevos(), diamantes: 0, perfil: nuevoPerfil(), turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS, mascota: null, regNv: 0, album: albumNuevo(), paq: { ...paqNuevo(), inicio: true } };
+  return { b, energia: ENERGIA_MAX, recarga: Date.now(), monedas: 0, xp: 0, nivel: 1, pedidos, sel: -1, vistos: {}, tuto: GUIA_ACTIVA ? 0 : -1, ...(GUIA_ACTIVA ? { consejos: [] } : {}), premios: 0, regalos: [], tarea: 0, dia: 1, diaProg: 0, obra: obraNueva(), logros: logrosNuevos(), diamantes: 0, perfil: nuevoPerfil(), albumBahia: [], turbo: 1, feliz: 0, max7: true, pan15: true, soloNuevas: true, genUne: true, mar: true, cafe14: true, res: nuevaRonda(0), inv: [], invEsp: INV_GRATIS, mascota: null, regNv: 0, album: albumNuevo(), paq: { ...paqNuevo(), inicio: true } };
 }
 // La cafetería que se construye (v2.68): al empezar, un cuartico vacío de 5 × 4 m con piso de madera, 3 ventanas y la puerta, en el terreno '1,2'.
 // parcelas: terrenos de 8 × 8 m que son tuyos ('columna,fila'); compras: cuántos compraste; paredes: 'u,v,a' (a lo largo de u) o 'u,v,b' (a lo largo de v)
@@ -256,7 +256,9 @@ function leerPartida(texto) {
         if (w.c[t] >= n && !w.hechos?.includes(i)) (w.anteriores ||= {})[i] = [t,n];
       }
     }
-    // if (g.formato < 21) { … } ← aquí van los pasos nuevos, uno por formato
+    // El álbum guarda la clave de cada ilustración. S.recuerdos pertenece a los muebles de evento.
+    if (g.formato < 21 || !Array.isArray(g.albumBahia)) g.albumBahia = [];
+    // if (g.formato < 22) { … } ← aquí van los pasos nuevos, uno por formato
     g.formato = FORMATO_PARTIDA;
     return g; } } catch (e) {}
   return null;

@@ -67,7 +67,11 @@ function pintaGente(m, hoja, [sx, sy, sw, sh], u, v, alto, pies, espejo, salto =
 // Alguien de su hoja de caminar: para dónde va (du, dv) dice si se le ve la espalda y si va en espejo; s (metros andados), qué pierna va adelante
 function dibujaPaso(m, id, x, s, alto, brinco) {
   const atras = x.dv < -.01 || (Math.abs(x.dv) <= .01 && x.du < 0), espejo = Math.abs(x.du) > Math.abs(x.dv), cuadro = x.quieta ? 1 : Math.floor(s / AFUERA.gente.zancada) % 4;
-  if (en3D(id)) return x.quieta ? dePie3D(m, id, x.u, x.v, x) : camina3D(m, id, x.u, x.v, s, atras, espejo);   // v3.98: en 3D (js/gente3d.js)
+  if (en3D(id)) {
+    const pintado = x.quieta ? dePie3D(m, id, x.u, x.v, x) : camina3D(m, id, x.u, x.v, s, atras, espejo);
+    if (pintado) paraguasBahia(m, id, x, s);
+    return pintado;
+  }   // v3.98: en 3D (js/gente3d.js)
   pintaGente(m, 'camina_' + id, [cuadro * 192, atras && !x.quieta ? 256 : 0, 192, 256], x.u, x.v, alto, .95, espejo && !(x.quieta && atras), brinco);
 }
 const ALTO_PASO = 76;   // px del mundo que mide el cuadro entero (los ojos, a la altura de todos)
@@ -237,4 +241,25 @@ function tocaAfuera(que, rect) {   // true = era de aquí
     return true;
   }
   return false;
+}
+
+// El techo del local corta la lluvia. El mango queda al costado de la cara.
+function paraguasBahia(m, id, x, s) {
+  const intensidad = climaDe(Date.now(), m.hora).llueve;
+  if (m.quieto || intensidad <= .2 || m.adentro(x.u, x.v)) return;
+  const { c } = m, [a,b] = m.P(x.u,x.v), lado = x.du - x.dv < 0 ? -1 : 1;
+  const par = [['#ff996a','#df354c'],['#79efe3','#058ba7'],['#ffe999','#f49d28'],['#efadff','#8b50ab']][(id.charCodeAt(0)+id.length)%4];
+  c.save(); c.translate(a + 6*lado,b - 74 + 1.1*Math.sin(s*6)); c.scale(lado,1);
+  c.rotate(-.09); c.lineWidth = 2; c.lineCap = 'round'; c.strokeStyle='#694d3c';
+  c.beginPath(); c.moveTo(0,-16); c.lineTo(0,37); c.bezierCurveTo(0,44,7,44,7,37); c.stroke();
+  c.lineWidth=.8; c.strokeStyle='#fff3ca'; c.stroke();
+  for (let i=0;i<6;i++) {
+    const u=i*10-30, v=u+10, y=8-u*u/140, z=8-v*v/140;
+    c.beginPath(); c.moveTo(0,-16); c.quadraticCurveTo(u*.96,-14,u,y);
+    c.quadraticCurveTo(u+5,(y+z)/2-5,v,z); c.quadraticCurveTo(v*.96,-14,0,-16);
+    const g=c.createLinearGradient(0,-16,0,9);
+    g.addColorStop(0,'#fffada');g.addColorStop(.39,i%2 ? par[0] : '#fffaee');g.addColorStop(1,i%2 ? par[1] : par[0]);
+    c.fillStyle=g; c.fill(); c.strokeStyle='#fff1deaa'; c.stroke();
+  }
+  c.fillStyle=par[1]; c.beginPath(); c.arc(0,-16,2.3,0,Math.PI*2); c.fill(); c.restore();
 }
