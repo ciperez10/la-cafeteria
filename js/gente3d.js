@@ -20,6 +20,9 @@ const SERVICIO3D = {
   jose: {"f": "servicio_jose_459804", "w": 120, "h": 199, "x": 60, "y": 174, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
   erito: {"f": "servicio_erito_890228", "w": 120, "h": 197, "x": 60, "y": 172, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
   cano: {"f": "servicio_cano_076f4d", "w": 120, "h": 197, "x": 60, "y": 172, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  yaneth: {"f": "servicio_yaneth_899bf9", "w": 120, "h": 197, "x": 60, "y": 172, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  gabriella: {"f": "servicio_gabriella_dcfbce", "w": 120, "h": 192, "x": 60, "y": 168, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  sasha: {"f": "servicio_sasha_b93e03", "w": 120, "h": 187, "x": 60, "y": 162, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
   bandeja: {"f": "servicio_bandeja_7fb8d7", "w": 164, "h": 213, "x": 82, "y": 201, "e": 0.3553, "c": 8, "de": {"va": [0, 16], "vaA": [16, 16], "sirve": [32, 7], "sirveA": [39, 7]}},
 };
 const hojasPersonas = new Set([TURNO_MAJO.f, ...Object.values(SERVICIO3D).map(h => h.f), ...Object.values(HOJAS3D).flatMap(H => Object.values(H).map(h => h.f))]);

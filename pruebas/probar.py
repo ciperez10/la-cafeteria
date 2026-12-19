@@ -3947,7 +3947,7 @@ def p_majo(b, url):
     # Cada hoja mide lo que dicen sus medidas y cada movimiento cabe en ella
     r = pg.evaluate("""async () => { const mal = [], medida = {}; for (const [q, hojas] of Object.entries(HOJAS3D)) for (const [n, H] of Object.entries(hojas)) { const i = new Image(); i.src = archivoDe(H.f); await i.decode(); const total = Math.max(...Object.values(H.de).map(([a, q]) => a + q));
         if (i.naturalWidth !== H.w * H.c || i.naturalHeight !== H.h * Math.ceil(total / H.c) || Math.max(i.naturalWidth, i.naturalHeight) > 4096) mal.push([q, n, i.naturalWidth, i.naturalHeight]); medida[n] = [...(medida[n] || []), Object.keys(H.de).join()]; }
-      return [mal, Object.entries(medida).filter(([, l]) => l.length !== 11 || new Set(l).size > 1), Object.keys(DIBUJOS).filter(d => /^majo_(risa|duda|sorpresa|guino)|^cuerpo_jugadora/.test(d) || en3D((/^(?:cuerpo|camina)_([a-z]+)/.exec(d) || [])[1]))]; }"""); assert r == [[], [], []], r   # v3.97: el 3D es solo para la cafetería; sus fotos y sus ventanas son dibujos
+      return [mal, Object.entries(medida).filter(([, l]) => l.length !== 14 || new Set(l).size > 1), Object.keys(DIBUJOS).filter(d => /^majo_(risa|duda|sorpresa|guino)|^cuerpo_jugadora/.test(d) || en3D((/^(?:cuerpo|camina)_([a-z]+)/.exec(d) || [])[1]))]; }"""); assert r == [[], [], []], r   # v3.97: el 3D es solo para la cafetería; sus fotos y sus ventanas son dibujos
     # v4.00: el nombre de cada hoja lleva la marca de lo que trae. Si cambia con el mismo nombre, el teléfono usa la vieja que tiene guardada con las medidas nuevas (Majo salía partida)
     import hashlib
     for f in pg.evaluate("Object.values(HOJAS3D).flatMap(H => Object.values(H).map(h => h.f))"): m = hashlib.sha1((CARPETA / 'imagenes' / f'{f}.webp').read_bytes()).hexdigest()[:6]; assert f.endswith('_' + m), f'{f}: cambió su dibujo y no su nombre (armar.py se lo pone): {m}'
@@ -3955,6 +3955,11 @@ def p_majo(b, url):
     pg.evaluate("() => { proximaQueja = proximaRueda = Date.now() + 9e5; olvidaRonda(); proximaRonda = Date.now() + 8e5; window.pintado = []; const f = pinta3D; pinta3D = (m, id, hoja, mov, ...x) => { const r = f(m, id, hoja, mov, ...x); if (r) { const s = idPaseo(id) + ':' + hoja + ':' + mov; if (pintado[pintado.length - 1] !== s) pintado.push(s); } return r; }; if (!enCafe()) return cambiarModo(); }"); pg.wait_for_timeout(1500)
     pg.wait_for_function("() => pintado.includes('majo:pie:pie')", timeout=8000); pg.evaluate("() => { m3foto(HOJAS3D.majo.gestos.f); gestoM.ya = 0; tocaVivo('yo', { left: 100, top: 100, width: 10, height: 10 }); }")
     assert pg.evaluate("/saluda|contenta/.test(gestoM.que)"); pg.wait_for_function("() => pintado.some(x => x === 'majo:gestos:' + gestoM.que)", timeout=6000)
+    # Cada personaje 3D tiene sus tomas de merienda y foto, también las tres últimas incorporaciones.
+    assert pg.evaluate("""() => Object.keys(HOJAS3D).every(id => {
+      const h = SERVICIO3D[id];
+      return h && DIBUJOS[h.f] && ['pose','taza','tazaA','come','comeA'].every(k => h.de[k]?.[1] > 1);
+    })""")
     # La ronda: va caminando a una mesa, pregunta, le contestan y vuelve a su sitio; no da ni quita nada
     pg.evaluate("() => { window.antes = [S.monedas, S.diamantes, S.energia]; gestoM.ya = gestoM.t0 = 0; gestoM.que = ''; proximaRonda = 1; pintado.length = 0; }"); pg.wait_for_function("() => ronda && ronda.t0", timeout=15000)
     r = pg.evaluate("() => { const lleno = new Set(S.obra.cosas.filter(k => !/^(silla|banco)/.test(k.id)).map(k => k.u + ',' + k.v)); for (let s = 0; s < ronda.largo; s += .05) { const x = enRuta(ronda.ruta, s); if (lleno.has(Math.floor(x.u) + ',' + Math.floor(x.v))) return [x.u, x.v]; } return 'bien'; }"); assert r == 'bien', r
@@ -3964,7 +3969,7 @@ def p_majo(b, url):
     # Si se abre Construir a mitad de camino, vuelve a su sitio
     pg.evaluate("() => { proximaRonda = 1; }"); pg.wait_for_function("() => ronda && ronda.t0", timeout=15000); pg.evaluate("OBRA.entrar('muebles')"); pg.wait_for_function("() => !ronda", timeout=5000); pg.evaluate("OBRA.salir()")
     # Cuando llegan de clientes: caminan, se sientan, ponen cara de lo que pasa, se levantan y se van; todo sale de sus hojas, nadie está dos veces y los pies no brincan
-    for quien, atiende in (('mary', 'majo'), ('heriberto', 'mary'), ('christian', 'heriberto'), ('majo', 'christian')):
+    for quien, atiende in (('mary', 'majo'), ('heriberto', 'mary'), ('christian', 'heriberto'), ('majo', 'christian'), ('yaneth', 'gabriella'), ('gabriella', 'sasha'), ('sasha', 'yaneth')):
         pg.evaluate("([q, a]) => { olvidaRonda(); proximaRonda = Date.now() + 8e5; proximaQueja = Date.now() + 9e5; S.perfil.avatar = AVATARES.findIndex(x => x.id === a); S.pedidos.forEach((p, k) => { if (p && k) S.pedidos[k] = null; }); S.pedidos[0].q = CLIENTES.findIndex(x => x.id === q); andando.clear(); paseo.length = 0; proximoPaseo = Date.now() + 8e5; pintado.length = 0; OBRA.pedir(); }", [quien, atiende])
         pg.wait_for_function("q => pintado.some(x => x.startsWith(q + ':paso:')) && (andando.get(q) || {}).sento", arg=quien, timeout=40000); pg.wait_for_function("q => pintado.some(x => x.startsWith(q + ':sienta:sienta'))", arg=quien, timeout=8000)
         pg.wait_for_function("q => pintado.some(x => x.startsWith(q + ':silla:') || x.startsWith(q + ':caras:'))", arg=quien, timeout=8000); pg.screenshot(path=str(CAPTURAS / f'3d_{quien}_silla.png'))
