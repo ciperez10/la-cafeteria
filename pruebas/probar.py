@@ -3959,7 +3959,7 @@ def p_majo(b, url):
     pg.evaluate("() => { window.antes = [S.monedas, S.diamantes, S.energia]; gestoM.ya = gestoM.t0 = 0; gestoM.que = ''; proximaRonda = 1; pintado.length = 0; }"); pg.wait_for_function("() => ronda && ronda.t0", timeout=15000)
     r = pg.evaluate("() => { const lleno = new Set(S.obra.cosas.filter(k => !/^(silla|banco)/.test(k.id)).map(k => k.u + ',' + k.v)); for (let s = 0; s < ronda.largo; s += .05) { const x = enRuta(ronda.ruta, s); if (lleno.has(Math.floor(x.u) + ',' + Math.floor(x.v))) return [x.u, x.v]; } return 'bien'; }"); assert r == 'bien', r
     pg.wait_for_function("() => ronda && ronda.fase === 'habla'", timeout=20000); pg.wait_for_selector('#pedidosCafe [data-k=yo]', timeout=5000); pg.wait_for_timeout(900); pg.screenshot(path=str(CAPTURAS / 'majo_ronda.png'))
-    assert pg.evaluate("pintado.some(x => /^majo:paso:/.test(x)) && !!andando.get(ronda.con).dice"); pg.wait_for_function("() => !ronda", timeout=25000); pg.wait_for_timeout(300)
+    assert pg.evaluate("pintado.some(x => /^majo:(paso|bandeja):/.test(x)) && !!andando.get(ronda.con).dice"); pg.wait_for_function("() => !ronda", timeout=25000); pg.wait_for_timeout(300)
     assert pg.evaluate("[S.monedas, S.diamantes].join() === antes.slice(0, 2).join() && proximaRonda > Date.now() + 5000"); pg.evaluate("() => { pintado.length = 0; }"); pg.wait_for_function("() => pintado.includes('majo:pie:pie')", timeout=5000)
     # Si se abre Construir a mitad de camino, vuelve a su sitio
     pg.evaluate("() => { proximaRonda = 1; }"); pg.wait_for_function("() => ronda && ronda.t0", timeout=15000); pg.evaluate("OBRA.entrar('muebles')"); pg.wait_for_function("() => !ronda", timeout=5000); pg.evaluate("OBRA.salir()")

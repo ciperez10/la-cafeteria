@@ -8,9 +8,12 @@ function vientoEn(t, u, v) {
 }
 // Se inclina desde donde está sembrada: abajo no se mueve nada. cuanto: cuánto se va de lado por cada px de alto
 function mece(m, u, v, cuanto, pinta) {
-  if (m.quieto) return pinta();
-  const y = m.P(u, v)[1], s = vientoEn(Date.now() / 1000, u, v) * cuanto, { c } = m;
-  c.save(); c.transform(1, 0, -s, 1, s * y, 0); pinta(); c.restore();
+  if (m.quieto || m.construye) return pinta();
+  const y = m.P(u, v)[1], t = Date.now() / 1000, viento = vientoEn(t, u, v), { c } = m;
+  // Las flores vibran más deprisa, la copa de las palmas cede con la ráfaga.
+  const fino = cuanto > .08, pulso = Math.sin(t * (fino ? 5.4 : 2.2) + u * .7 - v * .3);
+  const s = cuanto * (viento + (fino ? .34 : .13) * pulso), baja = Math.abs(s) * (fino ? .32 : .17);
+  c.save(); c.transform(1, 0, -s, 1 - baja, s * y, baja * y); pinta(); c.restore();
 }
 // Sombras de nubes: un lienzo chiquito que se estira (son borrosas). formas: los cuartos, que tienen techo aunque no se vea
 const NUBES = [[0, 3, 1], [41, 17, 1.25], [78, 9, .85], [103, 34, 1.1]], lienzoNubes = document.createElement('canvas'); let manchaNube = null;

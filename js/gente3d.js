@@ -8,11 +8,25 @@ const hojaPaso = id => en3D(id) ? de3D(id).paso.f : 'camina_' + id;
 // Una sola hoja para todo el turno. La escala y el punto de apoyo coinciden con la pose de pie.
 const TURNO_MAJO = { f: 'turno_majo_049df5', w: 175, h: 292, c: 9, x: 55, y: 284, e: .2487,
   de: { limpia: [0, 18, 1800], cafe: [18, 18, 2250], dorso: [36, 18, 1800] } };
-const hojasPersonas = new Set([TURNO_MAJO.f, ...Object.values(HOJAS3D).flatMap(H => Object.values(H).map(h => h.f))]);
+const SERVICIO3D = {
+  majo: {"f": "servicio_majo_f1ea3a", "w": 124, "h": 187, "x": 62, "y": 162, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  christian: {"f": "servicio_christian_ff0604", "w": 120, "h": 198, "x": 60, "y": 173, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  heriberto: {"f": "servicio_heriberto_91e2ee", "w": 120, "h": 191, "x": 60, "y": 166, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  mary: {"f": "servicio_mary_4e156a", "w": 120, "h": 186, "x": 60, "y": 162, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  mayer: {"f": "servicio_mayer_74f5ba", "w": 120, "h": 187, "x": 60, "y": 163, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  odilio: {"f": "servicio_odilio_145406", "w": 120, "h": 192, "x": 60, "y": 167, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  fiorella: {"f": "servicio_fiorella_0ae4bd", "w": 120, "h": 187, "x": 60, "y": 163, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  laura: {"f": "servicio_laura_d3acbb", "w": 120, "h": 185, "x": 60, "y": 160, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  jose: {"f": "servicio_jose_459804", "w": 120, "h": 199, "x": 60, "y": 174, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  erito: {"f": "servicio_erito_890228", "w": 120, "h": 197, "x": 60, "y": 172, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  cano: {"f": "servicio_cano_076f4d", "w": 120, "h": 197, "x": 60, "y": 172, "e": 0.3553, "c": 8, "de": {"pose": [0, 5], "taza": [5, 8], "come": [13, 8], "tazaA": [21, 8], "comeA": [29, 8]}},
+  bandeja: {"f": "servicio_bandeja_7fb8d7", "w": 164, "h": 213, "x": 82, "y": 201, "e": 0.3553, "c": 8, "de": {"va": [0, 16], "vaA": [16, 16], "sirve": [32, 7], "sirveA": [39, 7]}},
+};
+const hojasPersonas = new Set([TURNO_MAJO.f, ...Object.values(SERVICIO3D).map(h => h.f), ...Object.values(HOJAS3D).flatMap(H => Object.values(H).map(h => h.f))]);
 const es3D = f => hojasPersonas.has(f);
 // Un cuadro en el mundo. n = por dónde va el movimiento (0 a 1; ver de); false = su hoja todavía no llega
 function pinta3D(m, id, hoja, mov, n, u, v, { h = 0, espejo = false, sombra = 1 } = {}) {
-  const H = hoja === 'turno' ? TURNO_MAJO : de3D(id)[hoja], im = m.foto(H.f); if (!im) return false;
+  const H = hoja === 'servicio' ? SERVICIO3D[idPaseo(id)] : hoja === 'bandeja' ? SERVICIO3D.bandeja : hoja === 'turno' ? TURNO_MAJO : de3D(id)[hoja], im = m.foto(H.f); if (!im) return false;
   const [k0, cuantos, , vuelve] = H.de[mov], r = n - Math.floor(n), k = k0 + Math.min(cuantos - 1, Math.floor((vuelve ? 1 - Math.abs(1 - 2 * r) : r) * cuantos)), { c, P } = m, [x, y] = P(u, v, h);
   if (sombra) sombra3D(m, u, v, sombra);
   c.save(); c.translate(x, y); if (espejo) c.scale(-1, 1);
@@ -32,6 +46,7 @@ const gestoAhora = t => { const H = gestoM.que && de3D(encargado()), a = H && (t
 function dePie3D(m, id, u, v, { gesto = '', desde = 0, hacia = 0, deEspaldas = false } = {}) {
   const t = Date.now(), H = de3D(id), mio = idPaseo(id) === idPaseo(encargado()), dura = H.pie.de.pie[2], o = { espejo: !!hacia && hacia !== H.pie.mira };
   let a = mio ? gestoAhora(t) : gesto ? (t - desde) / H.gestos.de[gesto][2] : -1, acabo = mio ? gestoM.ya : gesto ? desde + H.gestos.de[gesto][2] : 0; if (mio) gesto = gestoM.que;
+  if (posaParaFoto(id) && H.gestos.de.saluda && pinta3D(m, id, 'gestos', 'saluda', .38, u, v, o)) return true;
   if (!m.quieto && a >= 0 && a < 1 && pinta3D(m, id, 'gestos', gesto, a, u, v, o)) return true;
   const n = m.quieto ? 0 : (t - acabo) / dura + (gesto === 'contenta' ? 0 : .5);   // el gesto termina como sigue respirando: sin brincos
   if (deEspaldas) return pinta3D(m, id, 'pie', 'atras', n, u, v, { espejo: hacia < 0 });
@@ -48,6 +63,20 @@ function cara3D(id, g, t) {
 }
 const cuandoG = { sento: 'sienta', sube: 'para' };
 const moviendo3D = (id, g, t) => { if (!g || !en3D(id)) return null; for (const k of ['sube', 'sento']) if (g[k] && t >= g[k]) { const mov = cuandoG[k], a = (t - g[k]) / de3D(id).sienta.de[mov][2]; if (a < 1 || k === 'sube') return [mov, Math.min(.999, a)]; } return null; };
+// El reloj de cada silla sincroniza los utensilios y lo que queda en la mesa.
+function merienda(id, t) {
+  const g = andando.get(id);
+  if (!g || g.sale || g.ruta || g.visto[0] !== 's') return;
+  if (!g.plato) {
+    const mesa = OBRA.mesaDe(+g.visto.slice(1));
+    if (mesa == null) return;
+    g.plato = { mesa, desde: t, pausa: id.length * 401 + (id.charCodeAt(0) % 5) * 630 };
+  }
+  const p = g.plato, reloj = t - p.desde - p.pausa, fase = reloj % 8600;
+  p.tipo = reloj >= 0 && fase < 2450 && !posaParaFoto(id) && SERVICIO3D[id] ? (Math.floor(reloj / 8600) % 2 ? 'come' : 'taza') : '';
+  p.n = Math.min(.999, fase / 930, (2450 - fase) / 1030);
+  return p;
+}
 function sentado3D(m, id, u, v, g3, atras, espejo) {
   const t = Date.now(), H = de3D(id), g = andando.get(id), lado = atras ? '_atras' : '', h = H.silla.alto, x = m.quieto ? null : moviendo3D(id, g, t);
   if (x) {   // sentándose o levantándose: los pies, delante de la silla
@@ -56,6 +85,9 @@ function sentado3D(m, id, u, v, g3, atras, espejo) {
     if (pinta3D(m, id, 'sienta', mov + lado, a, u, v, { h: h * b * b * (3 - 2 * b), espejo, sombra: 0 })) return true;
   }
   const o = { h, espejo, sombra: 0 }, cara = m.quieto || atras ? '' : cara3D(id, g, t), d = de3D(id).caras.de[cara];
+  if (!atras && posaParaFoto(id) && SERVICIO3D[id] && pinta3D(m, id, 'servicio', 'pose', Math.min(.999, (t - posando.t0) / 350), u, v, o)) return true;
+  const p = !m.quieto && !m.construye && merienda(id, t);
+  if (p && p.tipo && pinta3D(m, id, 'servicio', p.tipo + (atras ? 'A' : ''), p.n, u, v, o)) return true;
   return d && pinta3D(m, id, 'caras', cara, t / d[2], u, v, o) || pinta3D(m, id, 'silla', atras ? 'atras' : 'frente', m.quieto ? 0 : t / H.silla.de.frente[2], u, v, o);
 }
 const pies3D = ([u, v], [fu, fv]) => [u + fu * PIES3D, v + fv * PIES3D], PIES3D = .34;   // sentado, los pies quedan a esta distancia del centro de la silla
@@ -91,12 +123,42 @@ function irALimpiar(m, majo, de, ahora) {
   return false;
 }
 const citaRonda = ahora => { const [a, b] = RONDA.cada; proximaRonda = ahora + (a + Math.random() * (b - a)) * 1000; };
+function llevarBandeja(m, majo, de, gente, ahora) {
+  if (!m.foto(SERVICIO3D.bandeja.f)) return false;
+  for (const [con, g] of gente) {
+    if (g.sale || g.ruta) continue;
+    const mesa = OBRA.mesaDe(+g.visto.slice(1)), k = S.obra.cosas.find(q => q.n === mesa);
+    const sitio = k && OBRA.alLadoDe(mesa);
+    if (!sitio) continue;
+    const [a, b] = sitio, du = k.u - a, dv = k.v - b, u = a + .5, v = b + .5;
+    if (Math.abs(du) + Math.abs(dv) !== 1) continue;
+    const ruta = OBRA.ruta(de, [u, v]), largo = ruta && largoDe(ruta);
+    if (!largo || largo < .8 || largo > RONDA.lejos) continue;
+    ronda = { id: 'majo', con, mesa, servir: true, dorso: du + dv < 0, lado: du - dv,
+      fase: 'va', ruta, largo, t0: 0, pidio: ahora, u, v, casa: majo.join() };
+    return true;
+  }
+  return false;
+}
+function traeCafe(m, r, ahora, s) {
+  const { u, v, du, dv } = r.x;
+  if (r.fase === 'va') {
+    const atras = dv < -.01 || (Math.abs(dv) <= .01 && du < 0);
+    return pinta3D(m, r.id, 'bandeja', atras ? 'vaA' : 'va', s / de3D(r.id).paso.de.frente[2], u, v, { espejo: Math.abs(du) > Math.abs(dv) });
+  }
+  if (r.fase === 'habla' && ahora - r.t0 < 950) return pinta3D(m, r.id, 'bandeja', r.dorso ? 'sirveA' : 'sirve',
+    Math.min(.999, (ahora - r.t0) / 830), u, v, { espejo: r.dorso ? r.lado < 0 : r.lado > 0 });
+  return false;
+}
 function pensarRonda(m, majo, ahora) {
   if (!proximaRonda || proximaRonda > ahora + 9e6) proximaRonda = ahora + RONDA.primera * 1000;
+  if (majo && !tocaLimpiar && !VISITA && S.tuto < 0 && !$('carga') && ahora >= proximaRonda - 3500 && idPaseo(encargado()) === 'majo') m.foto(SERVICIO3D.bandeja.f);
   if (ahora < proximaRonda || !majo || VISITA || S.tuto >= 0 || $('carga') || !nadaAbierto() || gestoAhora(ahora) >= 0) return;
   citaRonda(ahora);
   const id = idPaseo(encargado()), de = [majo[0] + .5, majo[1] + .5], gente = [...andando].filter(([q, g]) => g.visto[0] === 's' && q !== id && !(queja && queja.id === q)).sort(() => Math.random() - .5);
   if (id === 'majo' && (tocaLimpiar || !gente.length) && irALimpiar(m, majo, de, ahora)) return;
+  if (id === 'majo' && Math.random() < .5) gente.sort(([a], [b]) => (b === 'christian') - (a === 'christian'));
+  if (id === 'majo' && llevarBandeja(m, majo, de, gente, ahora)) return;
   for (const [con, g] of gente.slice(0, 4)) {
     const sitio = OBRA.alLadoDe(+g.visto.slice(1)), ruta = sitio && OBRA.ruta(de, [sitio[0] + .5, sitio[1] + .5]), largo = ruta ? largoDe(ruta) : 0; if (!ruta || largo < .8 || largo > RONDA.lejos) continue;
     ronda = { id, con, fase: 'va', ruta, largo, t0: 0, pidio: ahora, u: sitio[0] + .5, v: sitio[1] + .5, casa: majo.join() }; return;
@@ -115,8 +177,12 @@ function pasoRonda(m, majo, ahora, ag, lista, hayGente, firma) {
     Object.assign(r, { fase: 'habla', t0: ahora, hasta: ahora + TURNO_MAJO.de[r.labor][2] * 2 });
   } else if (r.fase === 'va' && !x) {
     const g = andando.get(r.con); Object.assign(r, { hacia: g && (g.u - g.v) - (r.u - r.v) < 0 ? -1 : 1, fase: 'habla', t0: ahora, hasta: ahora + RONDA.habla * 1000, dice: RONDA.dice[azar(0, RONDA.dice.length - 1)] });
+    if (r.servir) {
+      r.dice = '¡Café recién hecho!';
+      if (g && OBRA.mesaDe(+g.visto.slice(1)) === r.mesa) g.plato = { mesa: r.mesa, desde: ahora + 920, pausa: 2900 };
+    }
     if (en3D(r.id)) { gestoM.ya = 0; gesto3D('habla'); }
-    if (g && g.visto) { g.dice = RONDA.responde[azar(0, RONDA.responde.length - 1)]; g.diceT = ahora + RONDA.habla * 1000 + 900; g.diceDe = ahora + 1300; }
+    if (g && g.visto) { g.dice = RONDA.responde[azar(0, RONDA.responde.length - 1)]; g.diceT = ahora + RONDA.habla * 1000 + 900; g.diceDe = ahora + (r.servir ? 2150 : 1300); }
     SON.globito();
   }
   if (r.fase === 'habla' && ahora > r.hasta) {
@@ -131,7 +197,7 @@ function pasoRonda(m, majo, ahora, ag, lista, hayGente, firma) {
   lista.push({ k: u + v + .013, o: 2, dentro, mundo: dentro ? 0 : 1, f: () => {
     m.c.save(); m.c.globalAlpha *= ag;
     const limpia = habla && r.labor && pinta3D(m, r.id, 'turno', r.labor, (ahora - r.t0) / TURNO_MAJO.de[r.labor][2], u, v, { espejo: r.hacia < 0 });
-    if (!limpia && !(habla && en3D(r.id) && dePie3D(m, r.id, u, v, { hacia: r.hacia }))) dibujaPaso(m, r.id, r.x, s, ALTO_PASO, habla ? Math.abs(Math.sin(ahora / 190)) * 2.2 : 0);
+    if (!limpia && !(r.servir && traeCafe(m, r, ahora, s)) && !(habla && en3D(r.id) && dePie3D(m, r.id, u, v, { hacia: r.hacia }))) dibujaPaso(m, r.id, r.x, s, ALTO_PASO, habla ? Math.abs(Math.sin(ahora / 190)) * 2.2 : 0);
     m.c.restore();
   },
     g: { tipo: 'vivo', ref: 'yo', pol: [[px - 15, py - ALTO_PASO], [px + 15, py - ALTO_PASO], [px + 15, py + 4], [px - 15, py + 4]] } });
@@ -144,6 +210,7 @@ function tocaYo(rect) {
   SON.mimo(3); chispasP(x, y, 4, 'corazon', '❤️', 36); if (!ronda) gesto3D(Math.random() < .35 ? 'contenta' : 'saluda');
 }
 function globosYo() {
+  if (ronda?.servir && ronda.fase === 'habla' && Date.now() - ronda.t0 < 1000) return [];
   const texto = ronda && ronda.x && (ronda.dice || (holaYo && Date.now() < holaYo.hasta && holaYo.texto));
   return texto ? [{ k: 'yo', u: ronda.x.u, v: ronda.x.v, h: 1.82, cuello: 1.2, html: `<span class="globo"><b>${sinHtml(texto)}</b></span>`, cls: 'diceA' }] : [];
 }

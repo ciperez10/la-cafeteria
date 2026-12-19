@@ -59,13 +59,13 @@ function globosVivos(esta) {
   if (s && s.t === 'camioneta' && camion && !camion.sale && Date.now() - camion.t0 >= CALLE.dur) r.push({ k: 'suceso', u: CALLE.u, v: CALLE.v, h: 2.15, cuello: 0, ...hay(icono('entrega')) });
   if (s && s.t === 'bolso') r.push({ k: 'suceso', u: s.u + .5, v: s.v + .5, h: .7, cuello: -.2, ...hay(icono('bolso')) });
   const gd = s && s.t === 'derrame' && globoDerrame(s); if (gd) r.push(gd);
-  if (s && s.t === 'foto') { const q = quienFoto(esta.caras); if (q) r.push({ k: 'suceso', quien: q.id, u: q.u, v: q.v, h: q.h, cuello: q.cuello, ...hay(icono('camara')) }); }
+  if (s && s.t === 'foto' && !posando) { const q = quienFoto(esta.caras); if (q) r.push({ k: 'suceso', quien: q.id, u: q.u, v: q.v, h: q.h, cuello: q.cuello, ...hay(icono('camara')) }); }
   const ev = mundoEvento().find(x => x[4]), M = ev && miEvento(); if (M && avisaEvento(M)) r.push({ k: 'evento', u: ev[2], v: ev[3], h: 2.2, cuello: 0, ...hay(pic('icono_tareas', '📋')) });
   if (estrellaLista) r.push({ k: 'estrella', u: LETRERO[0], v: LETRERO[1], h: 1, cuello: 0, ...hay(icono('estrella')) });
   r.push(...globosAfuera(), ...globosPasos(esta), ...globosCalle());   // v3.88; v3.92
   return r;
 }
-const quienFoto = caras => { const l = caras.filter(x => x.ve && x.id && x.id !== encargado()); return l.find(x => x.id === vivo().suc.id) || l[0]; };
+const quienFoto = caras => { const l = caras.filter(x => x.ve && x.id && x.id !== encargado()); return l.find(x => x.id === vivo().suc.id) || l.find(x => andando.get(x.id)?.visto[0] === 's' && SERVICIO3D[x.id]) || l[0]; };
 // Se tocó algo (en el mundo o su burbuja). rect: dónde, en la pantalla
 function tocaVivo(que, rect) {
   if (tocaAfuera(que, rect) || tocaPasos(que, rect) || tocaCalle(que)) return;   // v3.88; v3.92
@@ -87,14 +87,27 @@ function recibirEntrega(rect) {
 }
 const avisoPremioComida = o => aviso('¡Entrega especial!', `<span style="--k:0">${picDe(o)}<small>${datos(o).nombre}</small></span>`);
 // La foto: destello y sale la foto de verdad, recortada del salón, con su nombre
+let posando = null;
+const posaParaFoto = id => posando && posando.id === idPaseo(id);
 function tomarFoto() {
-  const q = quienFoto(OBRA.caras()); if (!q) return;
+  if (posando || document.querySelector('.fotoCafe')) return;
+  const q = quienFoto(OBRA.caras()), evento = vivo().suc;
+  if (!q) return;
+  posando = { id: idPaseo(q.id), t0: Date.now() };
+  OBRA.pedir();
+  setTimeout(() => {
+    posando = null;
+    if (enCafe() && vivo().suc === evento) revelarFoto(q, evento);
+    OBRA.pedir();
+  }, pocoMovimiento.matches ? 80 : 540);
+}
+function revelarFoto(q, evento) {
   const im = OBRA.retrato(q), d = document.createElement('div'), nom = (CLIENTES.find(c => c.id === q.id) || JUGADORA).nombre;
   d.className = 'fotoCafe'; d.innerHTML = `<i class="flash"></i><div class="polaroid"><span></span><b>${nom}</b><small>${new Date().toLocaleDateString('es-DO', { day: 'numeric', month: 'short' })} · ${sinHtml(nombreCafe())}</small></div>`;
   d.querySelector('span').appendChild(im); document.body.appendChild(d); SON.foto();
-  const p = d.querySelector('.polaroid'), fin = () => { if (!d.isConnected || d._fin) return; d._fin = 1; const r = p.getBoundingClientRect(); finSuceso(r); const a = animaP(p, [{ scale: '1', opacity: 1 }, { scale: '1.04', offset: .25 }, { scale: '.5', translate: '0 60%', opacity: 0 }], 380, { fill: 'forwards' }); (a ? a.finished : espera(0)).then(() => d.remove(), () => d.remove()); };
+  const p = d.querySelector('.polaroid'), fin = () => { if (!d.isConnected || d._fin) return; d._fin = 1; const r = p.getBoundingClientRect(); if (vivo().suc === evento) finSuceso(r); const a = animaP(p, [{ scale: '1', opacity: 1 }, { scale: '1.04', offset: .25 }, { scale: '.5', translate: '0 60%', opacity: 0 }], 380, { fill: 'forwards' }); (a ? a.finished : espera(0)).then(() => d.remove(), () => d.remove()); };
   animaP(d.querySelector('.flash'), [{ opacity: .95 }, { opacity: 0 }], 520, { fill: 'forwards' }); animaP(p, [{ translate: '0 40%', scale: '.5', rotate: '-14deg', opacity: 0 }, { translate: '0 -4%', scale: '1.05', rotate: '5deg', opacity: 1, offset: .6 }, { translate: '0 0', scale: '1', rotate: '3deg' }], 560, { delay: 260, fill: 'backwards' });
-  setTimeout(() => d.addEventListener('click', fin), 700); setTimeout(fin, 3400);
+  setTimeout(() => d.addEventListener('click', fin), 320); setTimeout(fin, 3400);
 }
 // El bolso: una nota con lo que su dueño pidió; hay que mirar los pedidos y dárselo
 function abrirBolso() {

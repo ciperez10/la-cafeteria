@@ -340,6 +340,37 @@ const OBRA = (() => {
       return Math.hypot(x - ax - t * dx, y - ay - t * dy) < r;
     });
   }
+  // Cada sitio usa su lado de la mesa y deja libre el centro para el florero.
+  function ponerServicio(k, sillas, ahora, alfa) {
+    const h = MUEBLES[k.id].sup || .77;
+    for (const [n, i] of sillas) {
+      if (!i || mesaDe(n) !== k.n) continue;
+      const id = SENTADOS[i - 1].id, p = merienda(id, ahora);
+      if (!p || p.mesa !== k.n || p.desde > ahora) continue;
+      if (ronda?.servir && ronda.con === id && ronda.fase === 'va' && ronda.mesa === k.n) continue;
+      const [a, b] = FRENTE[porN[n].g], [x, y] = P(k.u + .5 - a * .32, k.v + .5 - b * .32, h);
+      const elipse = (cx, cy, w, alto, color) => { c.fillStyle = color; c.beginPath(); c.ellipse(cx, cy, w, alto, 0, 0, 2 * Math.PI); c.fill(); };
+      c.save(); c.translate(x, y); c.globalAlpha *= alfa;
+      elipse(0, 1, 8, 3, '#5d301653'); elipse(0, 0, 7.7, 3.1, '#a1babb'); elipse(0, -.85, 7.7, 3.1, '#fffbee');
+      elipse(-3.2, -.9, 3, 1.7, '#b85620'); elipse(-3.2, -2.2, 3, 1.8, '#efa038');
+      elipse(-3.2, -3, 2.6, 1.2, '#fff3bd'); elipse(-3, -4, 1.1, 1, '#e33128');
+      if (p.tipo !== 'taza' || quieto() || !imgFoto(SERVICIO3D[id].f)) {
+        elipse(6.4, -3, 1.8, 1.7, '#fff7dd'); elipse(6.4, -3, .9, .8, '#b99572');
+        elipse(3, -3, 3.1, 3, '#e2d0b3'); elipse(3, -3.5, 3.1, 2.8, '#fffef1');
+        elipse(3, -5, 3.1, 1.45, '#fffdf1'); elipse(3, -5, 2.37, .97, '#713516');
+        const t = (ahora - p.desde) / 1000;
+        if (!quieto() && t < 15) {
+          c.lineCap = 'round'; c.lineWidth = .98;
+          for (let j = 0; j < 3; j++) {
+            const r = (t * .64 + j / 3) % 1, u = 2 + j + 1.6 * Math.sin(5 * r + j), v = -5 - r * 14;
+            c.strokeStyle = 'rgba(255,255,250,' + .71 * Math.sin(r * Math.PI) * Math.min(1, (15 - t) / 4) + ')';
+            c.beginPath(); c.moveTo(u, v); c.bezierCurveTo(u - 3, v - 3, u + 3, v - 4, u, v - 7); c.stroke();
+          }
+        }
+      }
+      c.restore();
+    }
+  }
   function persona(s, u, v, mira) {
     const uc = u + .5, vc = v + .5;
     if (en3D(s.id)) {
@@ -350,7 +381,8 @@ const OBRA = (() => {
     if (!s.img.complete || !s.img.naturalWidth) return;
     const alt = OJOS * M / (1 - s.ojos) * (s.grande || 1), anch = alt * s.img.naturalWidth / s.img.naturalHeight, [x, y] = P(uc, vc);
     c.beginPath(); c.ellipse(x, y, anch * .42, anch * .17, 0, 0, 2 * Math.PI); c.fillStyle = 'rgba(60,40,20,.18)'; c.fill();
-    c.drawImage(s.img, x - anch / 2, y - alt, anch, alt);
+    c.save(); c.translate(x, y); if (posaParaFoto(s.id)) c.rotate(-.09);
+    c.drawImage(s.img, -anch / 2, -alt, anch, alt); c.restore();
   }
 
   // ---------- Paredes ----------
@@ -547,6 +579,40 @@ const OBRA = (() => {
   // Quién está en la cafetería (v2.79): primero los clientes que esperan en la fila de unir (sentados si tienen dibujo sentado y hay silla;
   // si no, de pie frente al mostrador); en las sillas que sobran, los que van y vienen (nunca uno que ya está en la fila)
   // globos: dónde está cada cliente de la fila (k = su puesto en S.pedidos), para ponerle encima la burbuja con su pedido
+  function mesaDe(n) {
+    const k = porN[n]; if (!k || !MUEBLES[k.id].asiento) return;
+    const [a, b] = FRENTE[k.g], mesa = ocup[(k.u + a) + ',' + (k.v + b)]?.normal;
+    if (mesa && MUEBLES[mesa.id].mesa) return mesa.n;
+  }
+  const afinidad = new Map();
+  for (const [peso, ...grupo] of [[3, ...CHICAS_MESA], ...GRUPOS_MESA]) {
+    for (const a of grupo) for (const b of grupo) if (a !== b) {
+      const clave = a + ':' + b;
+      afinidad.set(clave, Math.max(peso, afinidad.get(clave) || 0));
+    }
+  }
+  function mesaPreferida(id, opciones, ocupadas, pendientes, mantener, extra) {
+    if (opciones.length < 2) return opciones[0];
+    const afecto = q => afinidad.get(id + ':' + q) || 0;
+    const cerca = new Map(), plazas = new Map();
+    for (const [n, indice] of ocupadas) if (indice) {
+      const m = mesaDe(n); if (m == null) continue;
+      cerca.set(m, (cerca.get(m) || 0) + afecto(SENTADOS[indice - 1].id) - 1);
+    }
+    for (const k of opciones) {
+      const m = mesaDe(k.n);
+      if (m != null) plazas.set(m, (plazas.get(m) || 0) + 1);
+    }
+    const juntos = pendientes.filter(q => afecto(q) >= 6).length;
+    let mejor, max = -Infinity;
+    for (const k of opciones) {
+      const m = mesaDe(k.n);
+      const nota = (cerca.get(m) || 0) * 8 + Math.min(juntos, (plazas.get(m) || 1) - 1) * 4
+        + (mantener.has(k.n) ? 2 : 0) + (extra ? extra(k) : k.g < 2 ? .5 : 0);
+      if (nota > max) { max = nota; mejor = k; }
+    }
+    return mejor;
+  }
   function quienEsta(t) {
     // Quien tiene dos pedidos (v3.63: hay más puestos que personas) está una sola vez, con el que le falte menos
     const falta = p => { const i = asignar(p); return i.filter(x => x < 0).length / i.length; };
@@ -556,10 +622,22 @@ const OBRA = (() => {
     filaIba = ids;
     const sillas = new Map(), pie = [], globos = [];
     const libres = asientos.slice().sort((a, b) => (a.g > 1) - (b.g > 1) || a.n - b.n);   // v3.64: primero las sillas donde se les ve la cara
+    const esperados = ids.slice(0, libres.length);
+    const reservas = new Set(esperados.map(q => suSilla.get(q)));
+    // Las reservas orientan a los nuevos incluso cuando el familiar está al final de la fila.
+    for (const q of esperados) {
+      const n = suSilla.get(q);
+      if (n && asientos.some(s => s.n === n)) sillas.set(n, SENTADOS.findIndex(s => s.id === q) + 1);
+    }
+    const ocupadasAntes = new Set(suSilla.values()), otros = new Set(libres.map(s => s.n).filter(n => !ocupadasAntes.has(n)));
     for (const { k, id } of fila) {
-      const i = SENTADOS.findIndex(x => x.id === id), suya = j => [...suSilla].some(([q, n]) => q !== id && n === libres[j].n);
-      let j = libres.findIndex(s => s.n === suSilla.get(id)); if (j < 0) j = libres.findIndex((_, x) => !suya(x)); if (j < 0) j = 0;
-      const s = i < 0 ? null : libres.splice(j, 1)[0];
+      const i = SENTADOS.findIndex(x => x.id === id);
+      let s = i >= 0 && libres.find(k => k.n === suSilla.get(id));
+      if (!s && i >= 0 && libres.length) {
+        const posibles = libres.filter(k => !reservas.has(k.n));
+        s = mesaPreferida(id, posibles.length ? posibles : libres, sillas, esperados, otros);
+      }
+      if (s) libres.splice(libres.indexOf(s), 1);
       if (s) { const [cu, cv2] = centroSilla(s); suSilla.set(id, s.n); sillas.set(s.n, i + 1); globos.push({ k, id, n: s.n, u: cu, v: cv2 + .05, h: 1.5, cuello: 1 }); continue; }   // (la silla se dibuja más cerca de su mesa)
       const x = DE_PIE.find(x => x.id === id); if (x) pie.push([x, k]);
     }
@@ -568,9 +646,16 @@ const OBRA = (() => {
     const bancos = E.cosas.filter(esBanco), llueve = climaDe(t, horaAhora()).llueve > .2, aqui = k => !llueve || interior.has(k.u + ',' + k.v), sitiosV = [...libres, ...bancos].filter(aqui);
     for (const k of [...libres, ...bancos]) sillas.set(k.n, 0);
     const visitas = SENTADOS.map((s, i) => { const x = t / RATO + i * .37; return { i, id: s.id, n: Math.floor(x), va: x % 1 }; }).filter(x => x.va < .7 && !(comieron.get(x.id) > t) && !usados.has(x.id) && x.id !== enc).sort((a, b) => b.va - a.va).slice(0, Math.ceil(libres.length * .8) + bancos.length);
+    const fuera = q => !interior.has(q.u + ',' + q.v);
+    const reservasV = new Set(visitas.map(x => suSilla.get(x.id)));
     for (const x of visitas) {
-      let k = sitiosV.find(q => q.n === suSilla.get(x.id));   // una silla a suerte (siempre la misma en esa visita); si afuera no hay nadie, mejor afuera
-      if (!k) { const fuera = q => !interior.has(q.u + ',' + q.v), hay = [...suSilla.values()].some(n => porN[n] && fuera(porN[n])), nota = q => azar(q.n * 7 + x.i * 13 + x.n) + (!hay && fuera(q) ? 1 : 0), l = sitiosV.filter(q => ![...suSilla].some(([id, n]) => n === q.n && id !== x.id)); k = (l.length ? l : sitiosV).slice().sort((a, b) => nota(b) - nota(a))[0]; }
+      let k = sitiosV.find(q => q.n === suSilla.get(x.id));
+      if (!k) {
+        const hay = [...sillas].some(([n, i]) => i && fuera(porN[n]));
+        const l = sitiosV.filter(q => !reservasV.has(q.n));
+        const nota = q => azar(q.n * 7 + x.i * 13 + x.n) + (!hay && fuera(q) ? 2 : 0);
+        k = mesaPreferida(x.id, l.length ? l : sitiosV, sillas, visitas.map(v => v.id), reservasV, nota);
+      }
       if (!k) continue;
       sitiosV.splice(sitiosV.indexOf(k), 1); sillas.set(k.n, x.i + 1); suSilla.set(x.id, k.n); usados.add(x.id);
     }
@@ -650,7 +735,17 @@ const OBRA = (() => {
   const deNani = que => E.cosas.find(k => MUEBLES[k.id].nani === que);   // 'camita' o 'platito', si está puesto
   const cosaNani = (u, v) => { const k = (ocup[u + ',' + v] || {}).normal; return k ? MUEBLES[k.id].nani : undefined; };
   function lugarPerro() {
-    // Mejor dentro de la cafetería (con piso), al lado de Majo; si no se puede, al lado de ella en la grama
+    // Al entrar, busca el lado de los clientes. Detrás de la barra puede quedar encerrada entre la caja y Majo.
+    if (!durmiendo() && !VISITA && S.tuto < 0 && !herr) {
+      for (const k of asientos) {
+        if (mesaDe(k.n) == null) continue;
+        for (const [a, b] of FRENTE) {
+          const u = k.u + a, v = k.v + b;
+          if (E.pisos[u + ',' + v] && libreP(u, v) && !paredEntre(u, v, k.u, k.v)) return [u, v];
+        }
+      }
+    }
+    // Si no hay sitio, al lado de Majo, primero en el piso y después en la grama.
     for (const piso of [true, false]) if (majo) for (const [du, dv] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const u = majo[0] + du, v = majo[1] + dv; if (libreP(u, v) && !paredEntre(majo[0], majo[1], u, v) && (!piso || E.pisos[u + ',' + v])) return [u, v]; }
     for (const k of Object.keys(E.pisos)) { const [u, v] = k.split(',').map(Number); if (libreP(u, v)) return [u, v]; }
     return null;
@@ -669,6 +764,64 @@ const OBRA = (() => {
     return null;
   }
   const comiendoAqui = ahora => !!perro && cosaNani(perro.u, perro.v) === 'platito' && ahora - (S.mascota.comioT || 0) < 60e3;
+  // Solo juega en el salón, con alguien al alcance y sin atravesar paredes.
+  function companiaNani(u, v, ahora) {
+    for (const [id, g] of andando) {
+      if (g.sale || g.ruta || !/^[sp]/.test(g.visto) || g.diceT > ahora || posaParaFoto(id) || ronda?.con === id) continue;
+      const a = Math.floor(g.u), b = Math.floor(g.v), d = Math.abs(a - u) + Math.abs(b - v);
+      if (d < 1 || d > 2 || !!E.pisos[a + ',' + b] !== !!E.pisos[u + ',' + v]) continue;
+      const i = u + Math.sign(a - u), j = i === u ? v + Math.sign(b - v) : v;
+      if (paredEntre(u, v, i, j) || (d === 2 && (!libreP(i, j) || paredEntre(i, j, a, b)))) continue;
+      return { id, g };
+    }
+  }
+  // Mira hasta seis pasos por el suelo libre para encontrar con quién jugar.
+  function buscaCompania(ahora, opciones, adentro) {
+    if (!opciones.length || perro.descanso > ahora || VISITA || herr || S.tuto >= 0 || !andando.size) return;
+    const vistos = new Set([perro.u + ',' + perro.v]), cola = [];
+    function anota(u, v, primer, pasos) {
+      const k = u + ',' + v;
+      if (vistos.has(k) || (adentro && !E.pisos[k]) || !libreP(u, v)) return;
+      vistos.add(k); cola.push({ u, v, primer, pasos });
+    }
+    for (const op of opciones) anota(...op, op, 1);
+    for (const { u, v, primer, pasos } of cola) {
+      if (companiaNani(u, v, ahora)) return primer;
+      if (pasos < 6) for (const [a, b] of FRENTE) {
+        if (!paredEntre(u, v, u + a, v + b)) anota(u + a, v + b, primer, pasos + 1);
+      }
+    }
+  }
+  function juegaNani(x, ahora, libre) {
+    if (!libre || x.anda || herr || VISITA || S.tuto >= 0 || humorPerro() === 'triste' || comiendoAqui(ahora)) { perro.juego = null; return; }
+    if (!perro.juego && !(perro.descanso > ahora)) {
+      if (perro.revisa > ahora) return;
+      const amigo = companiaNani(perro.u, perro.v, ahora);
+      if (!amigo) { perro.revisa = ahora + 750; return; }
+      const { g } = amigo;
+      if (!cuerpoP().prepara('saltar')) return;
+      perro.juego = { ...amigo, t0: ahora, silla: g.visto };
+      perro.mira = g.u - g.v > x.u - x.v ? 1 : -1;
+      perro.sig = ahora + 4200; perro.descanso = ahora + 26500;
+      g.dice = '¡Atrapa!'; g.diceDe = ahora; g.diceT = ahora + 1750;
+    }
+    const j = perro.juego;
+    if (!j) return;
+    const t = ahora - j.t0;
+    if (j.g.sale || j.g.visto !== j.silla || andando.get(j.id) !== j.g || t >= 3500 || posaParaFoto(j.id)) { perro.juego = null; return; }
+    if (t > 850 && t < 1660) cuerpoP().prepara('girar');
+    if (t < 2300) x.pelota = { g: j.g, a: t / 2300 };
+    return t < 380 ? 'sentada' : t < 1660 ? 'saltar' : 'girar';
+  }
+  function pelotaNani(x) {
+    const { g, a } = x.pelota, r = 1 - Math.abs(2 * a - 1);
+    const u = g.u + (x.u - g.u) * r, v = g.v + (x.v - g.v) * r;
+    const [px, py] = P(u, v, .99 - .43 * r + .75 * Math.sin(Math.PI * r));
+    c.save(); c.translate(px, py); c.rotate(a * 12);
+    c.beginPath(); c.arc(0, 0, 4.3, 0, 2 * Math.PI); c.fillStyle = '#f4493e'; c.fill();
+    c.clip(); c.fillStyle = '#ffde54'; c.fillRect(-5, -1.3, 10, 2.6);
+    c.beginPath(); c.arc(-2, -2, 1.2, 0, 2 * Math.PI); c.fillStyle = '#fff'; c.fill(); c.restore();
+  }
   function pasoPerro(ahora) {
     if (!perro) { const p = lugarPerro(); if (!p) return null; perro = { u: p[0], v: p[1], de: p, t0: 0, sig: ahora + 2000, mira: 1 }; }
     const sitio = sitioPerro(ahora);
@@ -684,8 +837,11 @@ const OBRA = (() => {
       const adentro = E.pisos[perro.u + ',' + perro.v];
       const op = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([du, dv]) => [perro.u + du, perro.v + dv])
         .filter(([u, v]) => libreP(u, v) && !paredEntre(perro.u, perro.v, u, v) && (!adentro || E.pisos[u + ',' + v]));
-      if (op.length) { const [u, v] = op[Math.floor(Math.random() * op.length)]; ir(u, v); }
-      perro.sig = ahora + (perro.dur || 450) + (camina ? 4500 : 1800) + Math.random() * 4500;
+      const cerca = buscaCompania(ahora, op, adentro);
+      if (op.length) {
+        const [u, v] = cerca || op[Math.floor(Math.random() * op.length)]; ir(u, v);
+      }
+      perro.sig = ahora + (perro.dur || 450) + (cerca ? 550 : (camina ? 4500 : 1800) + Math.random() * 4500);
     }
     const dur = perro.dur || 450, a = Math.min(1, (ahora - perro.t0) / dur), atras = (u, v) => cosaNani(u, v) === 'platito' ? .37 : .5;   // come detrás de su platito
     const [pu, pv] = perro.de, m0 = atras(pu, pv), m1 = atras(perro.u, perro.v), x = { u: pu + m0 + (perro.u + m1 - pu - m0) * a, v: pv + m0 + (perro.v + m1 - pv - m0) * a, h: 0 };
@@ -702,7 +858,8 @@ const OBRA = (() => {
     }
     if (!camina) x.h = Math.max(x.h, Math.sin(Math.PI * a) * .12);
     if (camina && perro.t0 && a < 1) x.anda = 1;
-    x.pose = x.anda ? 'caminar' : comiendoAqui(ahora) ? 'comer' : poseNani(); cuerpoP().poner(x.pose);
+    const juego = juegaNani(x, ahora, camina && !sitio);
+    x.pose = juego || (x.anda ? 'caminar' : comiendoAqui(ahora) ? 'comer' : poseNani()); cuerpoP().poner(x.pose);
     return x;
   }
   const altoPerro = () => MASCOTA.alto * M / .8, altoNani = () => altoPerro() * 1.25;   // altoNani: el de su cuadro de 384 (arriba le sobra sitio para saltar)
@@ -781,7 +938,7 @@ const OBRA = (() => {
       if (!d.img) d.img = traer('cuerpo_' + d.id);
       if (!d.img.complete || !d.img.naturalWidth) return;
       const [x, y] = P(cu, cv2), e = M / d.pxm, w = d.img.naturalWidth, h = d.img.naturalHeight;
-      c.save(); c.translate(x, y); if (espejo) c.scale(-1, 1);
+      c.save(); c.translate(x, y); if (espejo) c.scale(-1, 1); if (posaParaFoto(s.id)) c.rotate(.1);
       c.drawImage(d.img, -d.x * e, -d.y * e, w * e, h * e); c.restore();
     }
     if (atras) {   // el respaldo (de .44 a 1.05 m, a .24 m del centro hacia atrás) se vuelve a pintar encima
@@ -1360,7 +1517,11 @@ const OBRA = (() => {
       const sienta = esta.sillas.get(k.n), kk = Object.assign({}, k, { h0, sentado: sienta || 0 });
       if (sienta) { const [a, b] = centroSilla(k); hayGente.push([a, b + .05, 1]); }
       const mata = !quieto() && ag > 0 && MATAS.has(k.id) && !interior.has(k.u + ',' + k.v);
-      let f = mata ? () => enMascara ? dibujarCosa(kk) : mece(pincel, k.u + du / 2, k.v + dv / 2, .035, () => dibujarCosa(kk)) : () => dibujarCosa(kk);   // v3.92: afuera, la brisa
+      let f = mata ? () => enMascara ? dibujarCosa(kk) : mece(pincel, k.u + du / 2, k.v + dv / 2, k.id === 'palma' ? .055 : .065, () => dibujarCosa(kk)) : () => dibujarCosa(kk);   // v3.92: afuera, la brisa
+      if (d.mesa && !herr && ag > 0) {
+        const mesa = f;
+        f = () => { mesa(); if (!enMascara) ponerServicio(k, esta.sillas, ahora, ag); };
+      }
       if (d.luz) { const pinta = f; f = () => { luzCalida(k, d, 'abajo'); pinta(); luzCalida(k, d, 'foco'); }; }   // v3.33
       if (d.transluce && ag > 0) {   // (se mira al pintar: para entonces ya se sabe dónde está toda la gente)
         const pinta = f, clave = clv;
@@ -1395,7 +1556,7 @@ const OBRA = (() => {
       horasPerro();
       const x = pasoPerro(ahora);
       if (x) perroMov = [x.u, x.v, x.h, x.pose, ropaNani()].join();
-      if (x) lista.push({ k: Math.max(x.u + x.v + .01, x.k || 0), o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; dPerro(x, ahora); c.globalAlpha = g0; }, g: { tipo: 'perro', pol: polPerro(x) } });
+      if (x) lista.push({ k: Math.max(x.u + x.v + .01, x.k || 0), o: 2, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => { const g0 = c.globalAlpha; c.globalAlpha = g0 * ag; dPerro(x, ahora); if (x.pelota) pelotaNani(x); c.globalAlpha = g0; }, g: { tipo: 'perro', pol: polPerro(x) } });
       cosasPerro(lista, ahora, ag);
     }
     for (const x of cosasVivas(ahora, !!herr)) {   // v3.68: el letrero, la camioneta, lo derramado… (js/vivo.js)
@@ -1403,8 +1564,8 @@ const OBRA = (() => {
       lista.push({ k: x.u + x.v + (x.k || 0), o: 1, mundo: x.mundo, dentro: interior.has(Math.floor(x.u) + ',' + Math.floor(x.v)), f: () => x.pieza === 'letrero' ? dJardin(x.u, x.v, x.color) : x.pinta ? x.pinta(pincel) : dMundo(x.pieza, x.color, 0, x.u, x.v, 0, false, x.esc), g: x.toca && { tipo: 'vivo', ref: x.toca, pol: x.pieza === 'letrero' ? bordeJardin(x.u, x.v) : polMundo(x.pieza, x.color, x.u, x.v) } });
     }
     const rueda = pasaCalle(pincel, ahora, ag, lista); lugares(pincel, ahora, lista); gentePasando(pincel, ahora, esta, ag, lista); loDeLaHora(pincel, ahora, esta, ag, lista);
-    for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => mece(pincel, u, v, .03, () => dMundo('palmera', forma, 0, u, v, 0, espejo)) });
-    for (const [u, v, t] of FLORES) if (!mia(u, v) && !enJardin(Math.floor(u), Math.floor(v))) lista.push({ k: u + v, o: 1, mundo: 1, f: () => mece(pincel, u, v, .07, () => dMundo('flores_silvestres', t, 0, u, v)) });
+    for (const [u, v, forma, espejo] of PALMAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => mece(pincel, u, v, .055, () => dMundo('palmera', forma, 0, u, v, 0, espejo)) });
+    for (const [u, v, t] of FLORES) if (!mia(u, v) && !enJardin(Math.floor(u), Math.floor(v))) lista.push({ k: u + v, o: 1, mundo: 1, f: () => mece(pincel, u, v, .115, () => dMundo('flores_silvestres', t, 0, u, v)) });
     for (const [u, v, g, pose] of PARADAS) lista.push({ k: u + v, o: 1, mundo: 1, f: () => dMundo('gaviota_parada', pose, g, u, v) });
     lista.sort((a, b) => a.k - b.k || a.o - b.o);
     golpes = [];
@@ -2485,15 +2646,11 @@ const OBRA = (() => {
   };
   return {
     fotoGesto: imgFoto,
-    mesaDe: n => {
-      const k = porN[n]; if (!k) return;
-      const [a, b] = FRENTE[k.g], mesa = ocup[(k.u + a) + ',' + (k.v + b)]?.normal;
-      if (mesa && MUEBLES[mesa.id].mesa) return mesa.n;
-    },
+    mesaDe,
     hora: () => ({ h: horaAhora(), ...(tonoMundo() || { tarde: 0, noche: 0 }) }), ruta, alLadoDe: n => porN[n] ? alLado(porN[n]) : null, oscuro, sentado: i => SENTADOS[i - 1].id, asiento: n => { const k = porN[n]; if (!k) return null; const [u, v] = centroSilla(k); return { u, v: v + .05, mira: FRENTE[k.g] }; }, abrirCat: cat => { entrar('muebles'); opcion.cat = cat; pintarPanel(); },   // v3.92 (js/pasos.js)
     pintar: () => { if (S && medirLienzo()) { al(); pintarArriba(); $('construirBtn').classList.toggle('nuevo', !S.obra.intro); } },
     camino: () => { al(); return camino; }, puerta: () => puertaC, sitioLibre, aPantalla,   // v3.88 (js/afuera.js)
-    otra: () => { perro = null; vistoSilla.clear(); vistoPie.clear(); olvidaPasos(); olvidaRonda(); olvidaCalle(); olvidaLimpieza(); },   // cambió de cafetería (js/visita.js): nadie se queda de la de antes
+    otra: () => { perro = null; suSilla.clear(); vistoSilla.clear(); vistoPie.clear(); olvidaPasos(); olvidaRonda(); olvidaCalle(); olvidaLimpieza(); },   // cambió de cafetería (js/visita.js): nadie se queda de la de antes
     clase: CLASE, centrar, cuanto, enMano: () => !!fant, construyendo: () => !!herr,
     // Para la cafetería viva (v3.68, js/vivo.js): el primer baño, las caras que se ven, una casilla libre adentro (cerca de una silla) y el retrato de alguien
     bano: () => { al(); return banos[0] || null; }, caras: () => { al(); return quienEsta(Date.now()).caras; },
@@ -2505,7 +2662,7 @@ const OBRA = (() => {
       return ve.sort((a, b) => lejos(a) - lejos(b))[Math.floor(Math.random() * Math.min(5, ve.length))] || null;
     },
     retrato: q => {
-      const [x, y] = aPantalla(q.u, q.v, q.h - .35), R = 58 * Math.max(.6, cam.z), im = document.createElement('canvas'); im.width = im.height = 360;
+      const [x, y] = aPantalla(q.u, q.v, q.h - .35), R = 43 * Math.max(.6, cam.z), im = document.createElement('canvas'); im.width = im.height = 360;
       im.getContext('2d').drawImage(cv, (x - R) * K, (y - R * .85) * K, 2 * R * K, 2 * R * K, 0, 0, 360, 360); return im;
     }, entrar, salir, comprarTerreno, deshacer, pedir,
     colocar: que => { entrar('muebles'); opcion.cat = 'nani'; tomarMueble(CATS.find(x => x.id === 'nani').ids.find(id => MUEBLES[id].nani === que)); },   // la camita o el platito, desde su cuarto (js/mascota.js): construyendo, con el suyo en la mano

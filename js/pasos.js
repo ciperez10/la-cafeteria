@@ -33,7 +33,7 @@ function echarAndar(g, desde, hasta, ahora, espera = 0, mira = null) {   // fals
 }
 const aqui = (g, ahora) => { if (!g.ruta || !g.t0) return [g.u, g.v]; const x = enRuta(g.ruta, Math.max(0, ahora - g.t0 - (g.quieto ? CRUZA : 0)) / 1000 * g.prisa); return x ? [x.u, x.v] : [g.u, g.v]; };
 const gente = (id, g) => Object.assign(g, { id, prisa: en3D(id) ? AFUERA.gente.entra3D : AFUERA.gente.entra });
-const llegar = (g, d, ahora) => Object.assign(g, { mira: null }, d, { visto: d.clave, ruta: null, sale: false, desde: ahora, anduvo: false, sento: 0, sube: 0 });
+const llegar = (g, d, ahora) => Object.assign(g, { mira: null }, d, { visto: d.clave, plato: null, ruta: null, sale: false, desde: ahora, anduvo: false, sento: 0, sube: 0 });
 // Devuelve lo mismo que quienEsta(), pero solo con quien ya llegó a su sitio, más mueve (hay alguien caminando), firma (para la luz de la noche) e ids (todos los que están o van)
 function caminan(m, esta, ahora, ag, lista, hayGente) {
   const quiere = new Map(), suelto = !!(ag && !m.construye);
