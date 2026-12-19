@@ -47,6 +47,7 @@ function abrirAmigos(volver = false) {
   $('panel').innerHTML = `<div class="caja amCom amigosV">
     <div class="amPuerto">${pic('fondo_marina','')}<div class="amPlaca">La gente de la bahía</div><button class="cerrar" title="Cerrar">✕</button>
     <div class="amTotal">${pic('fe_amor_regalo','🎁')}<b></b></div>
+    <button class="rbAcceso" data-recuerdos title="Recuerdos">${pic('icono_camara','')}<b>Recuerdos</b></button>
     <button class="amAlbum" data-ammom title="Momentos">${pic('amigo_libro', '📖')}<b>${momentosVistos().length}/${ids.length * 2}</b></button>
     <button class="amPuesto" data-amtienda title="Tienda de regalos">${pic('fest_ruleta_tienda','🎁')}</button></div>
     <div class="amLista">${ids.map(id => {
@@ -255,6 +256,7 @@ $('panel').addEventListener('click', e => {
   }
   const lista = e.target.closest('.amigosV')?.querySelector('.amLista');
   if (lista) scrollAmigos = lista.scrollTop;
+  if (e.target.closest('[data-recuerdos]')) return abrirRecuerdos();
   if (e.target.closest('[data-ficha-amigo]')) {
     const id = visitado, a = amigoDe(id), g = AMISTAD.gente[id], v = avanceAmigo(id);
     const favorito = 'Su favorito es ' + AMISTAD.regalos[g.fav][0].toLowerCase() + '. Suma ' + AMISTAD.favorito + ' ♥.';
@@ -272,3 +274,89 @@ $('panel').addEventListener('click', e => {
   else if (t.dataset.ampaso) pasoAmigo(+t.dataset.ampaso, t);
   else { SON.toc(); abrirAmigos(true); }
 });
+
+// Recuerdos de la bahía. Cada hoja tiene cuatro ilustraciones. Mantener las claves al añadir fotos.
+const tomasBahia = Object.entries({
+  pareja: ['majo christian','majo nani','christian mary nani','majo christian mary heriberto nani'],
+  amigas: ['gabriella sasha yaneth','fiorella laura','sasha nani','gabriella yaneth'],
+  muelle: ['mayer odilio','jose majo','christian erito cano','mary heriberto christian'],
+  sol: ['majo','christian nani','heriberto mary','christian majo'],
+  cafecito: ['christian','heriberto','mary','nani'],
+  isla: ['gabriella','sasha','yaneth','fiorella'],
+  puerto: ['cano','erito','jose','mayer'],
+  guitarra: ['laura','odilio','majo mayer odilio','fiorella laura nani']
+}).flatMap(([hoja, grupo]) => grupo.map((g, i) => ({ clave: hoja + i, hoja, i, ids: g.split(' ') })));
+function escenaPara(ids) {
+  // La cámara espontánea incluye solo gente presente y da preferencia al grupo más completo.
+  const opciones = tomasBahia.filter(t => t.ids.includes(ids[0]) && t.ids.every(id => ids.includes(id)));
+  const n = Math.max(...opciones.map(t => t.ids.length));
+  const mejores = opciones.filter(t => t.ids.length === n);
+  return mejores.find(t => !S.albumBahia.some(f => f.clave === t.clave)) ||
+    mejores.find(t => t.clave !== S.albumBahia[0]?.clave) || mejores[0];
+}
+function crearRecuerdo(t) {
+  return { clave: t.clave, fecha: Date.now(), cafe: nombreCafe(), mascota: t.ids.includes('nani') ? S.mascota?.nombre || 'Nani' : '' };
+}
+function guardarRecuerdo(f) {
+  S.albumBahia.unshift(f);
+  guardar();
+}
+function laminaBahia(t) {
+  return `<div class="rbFoto" style="--xFoto:${t.i % 2 ? -50 : 0}%;--yFoto:${t.i > 1 ? -50 : 0}%">${pic('postal_' + t.hoja, '', 'rbLamina')}</div>`;
+}
+function nombresBahia(t, mascota) {
+  return sinHtml(t.ids.map(id => id === 'nani' ? mascota || 'Nani' : CLIENTES.find(c => c.id === id)?.nombre || 'Majo').join(' · '));
+}
+function postalBahia(f) {
+  const t = tomasBahia.find(t => t.clave === f.clave);
+  if (!t) return '<b>Foto no disponible</b>';
+  const fecha = new Date(f.fecha).toLocaleDateString('es-DO', { day: 'numeric', month: 'short', year: 'numeric' });
+  return `${laminaBahia(t)}<b>${nombresBahia(t, f.mascota)}</b><small>${fecha} · ${sinHtml(f.cafe)}</small>`;
+}
+function abrirRecuerdos() {
+  const panel = $('panel');
+  const escenas = tomasBahia.filter(t => S.mascota || !t.ids.includes('nani'));
+  let pagina = 0, pose = 0;
+  const marco = (titulo, contenido) => {
+    panel.innerHTML = `<div class="caja amCom rbLibro"><header>${pic('fondo_marina','')}<button class="amVolver" data-rb="volver" aria-label="Volver">‹</button>
+      <strong>${titulo}</strong><button class="cerrar" title="Cerrar">✕</button></header>${contenido}</div>`;
+    panel.querySelector('.rbLibro').onclick = toca;
+  };
+  const boton = (accion, texto) => `<button data-rb="${accion}">${texto}</button>`;
+  const galeria = () => {
+    const lista = S.albumBahia.slice(pagina * 8, pagina * 8 + 8);
+    marco('Recuerdos', `<div class="rbHojas">${lista.length ? lista.map((f,i) => boton('ver-' + (pagina * 8 + i), postalBahia(f))).join('') :
+      `<div class="rbVacio">${pic('amigo_libro','')}<b>Tu primera foto</b><p>Elige una escena o toca la cámara cuando aparezca en una mesa.</p></div>`}</div>
+      <footer>${pagina ? boton('antes','‹') : ''}${boton('nueva',pic('icono_camara','') + 'Hacer foto')}${(pagina+1)*8 < S.albumBahia.length ? boton('mas','›') : ''}</footer>`);
+  };
+  const ver = n => {
+    pagina = Math.floor(n / 8);
+    marco('Recuerdos', `<div class="rbCopias"><article>${postalBahia(S.albumBahia[n])}</article></div>
+      <footer>${n ? boton('ver-' + (n-1),'‹') : ''}${boton('lista','Ver álbum')}${n+1 < S.albumBahia.length ? boton('ver-' + (n+1),'›') : ''}</footer>`);
+  };
+  function preparar() {
+    marco('¡Sonrían!', `<div class="rbEstudio"><article></article><span class="rbIndicacion">Elige una escena</span><div class="rbElige"></div></div><footer>${boton('pose','Otra foto')}${boton('foto',pic('icono_camara','')+'Guardar')}</footer>`);
+    panel.querySelector('.rbElige').innerHTML = escenas.map((t, i) => `<button data-rb="escena" data-i="${i}" data-clave="${t.clave}" aria-label="${nombresBahia(t, 'Nani')}">${laminaBahia(t)}</button>`).join('');
+    enfocar();
+  }
+  function enfocar() {
+    panel.querySelector('.rbEstudio article').innerHTML = postalBahia(crearRecuerdo(escenas[pose]));
+    const lista = panel.querySelector('.rbElige');
+    for (const b of lista.children) b.setAttribute('aria-pressed', +b.dataset.i === pose);
+    lista.children[pose].scrollIntoView({ block: 'nearest' });
+  }
+  function toca(e) {
+    const b = e.target.closest('[data-rb]'); if (!b || b.disabled) return;
+    const a = b.dataset.rb;
+    if (a === 'volver') return panel.querySelector('.rbHojas') ? abrirAmigos(true) : galeria();
+    if (a === 'nueva') return preparar();
+    if (a === 'escena') { pose = +b.dataset.i; return enfocar(); }
+    if (a === 'pose') { pose = (pose + 1) % escenas.length; return enfocar(); }
+    if (a === 'foto') { guardarRecuerdo(crearRecuerdo(escenas[pose])); SON.foto(); return ver(0); }
+    if (a.startsWith('ver-')) return ver(Number(a.slice(4)));
+    if (a === 'antes') pagina--;
+    if (a === 'mas') pagina++;
+    galeria();
+  }
+  galeria();
+}

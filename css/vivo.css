@@ -51,11 +51,10 @@ html.tableta #panel .caja.bolsoV{max-width:500px}
 .bsPide{display:flex;justify-content:center;width:100%;min-height:34px}
 .bsPide .pic{width:33%;max-width:40px;aspect-ratio:1;font-size:24px}
 #panel .bsCarta.no{opacity:.55}#panel .bsCarta.si{box-shadow:inset 0 0 0 3px #5cc24a,0 3px 0 #9ad08a;background:#ebf9e4}
-/* La foto: el destello y la polaroid con el pedacito de verdad del salón */
+/* La foto: el destello y la polaroid con los retratos ilustrados */
 .fotoCafe{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#1b2b3880}
 .fotoCafe .flash{position:absolute;inset:0;background:#fff;opacity:0}
 .polaroid{position:relative;width:min(64vw,300px);padding:12px 12px 14px;background:#fffdf8;border-radius:6px;rotate:3deg;box-shadow:0 14px 34px #0007;text-align:center;color:#5a2e17;font-family:inherit}
-.polaroid canvas{display:block;width:100%;border-radius:3px;background:#cfe9d6}
 .polaroid b{display:block;margin-top:9px;font-size:21px;line-height:var(--ren)}
 .polaroid small{font-size:13px;font-weight:600;opacity:.75}
 /* Estrellas */
@@ -66,3 +65,5 @@ html.tableta #panel .caja.bolsoV{max-width:500px}
 #pedidosCafe .diceA b{font-size:11px;line-height:var(--ren);font-weight:700;color:var(--tinta);white-space:nowrap}
 @keyframes diceA{from{scale:.4;opacity:0}}
 html.tableta #pedidosCafe .diceA b{font-size:13px}
+
+.polaroid em{display:block;font-size:13px;color:#13856a;margin-top:6px}

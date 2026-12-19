@@ -18,6 +18,10 @@ function enRuta(ruta, r) {   // a r metros del principio: { u, v, du, dv }
 }
 // De dónde viene: de donde ya se le ve (paseando, o en su puesto de coco o de guitarra) o de un lado de la acera
 function deDonde(id) {
+  if (pasajeroBahia?.id === id && !pasajeroBahia.llego) {
+    pasajeroBahia.llego = true;
+    return [[pasajeroBahia.u, 25.16], [pasajeroBahia.u, ACERA]];
+  }
   const k = paseo.findIndex(p => p.id === id), p = paseo[k]; if (p) paseo.splice(k, 1);
   if (p && p.x) return p.x.v > 25 ? [[p.x.u, p.x.v], [p.x.u, ACERA]] : [[p.x.u, p.x.v]];
   if (horaYa && !horaYa.solo && quienHora() === id) return [[horaYa.u + horaYa.lado[0], horaYa.v + horaYa.lado[1]]];
@@ -31,7 +35,7 @@ function echarAndar(g, desde, hasta, ahora, espera = 0, mira = null) {   // fals
   const ruta = [...desde.slice(0, -1), ...r], largo = largoDe(ruta); if (largo < .05) return false;
   Object.assign(g, { ruta, largo, t0: 0, cuando: ahora + espera, pidio: ahora + espera, quieto: !!g.visto, sento: 0, sube }); return true;
 }
-const aqui = (g, ahora) => { if (!g.ruta || !g.t0) return [g.u, g.v]; const x = enRuta(g.ruta, Math.max(0, ahora - g.t0 - (g.quieto ? CRUZA : 0)) / 1000 * g.prisa); return x ? [x.u, x.v] : [g.u, g.v]; };
+const aqui = (g, ahora) => { if (!g.ruta || !g.t0) return [g.u, g.v]; const x = enRuta(g.ruta, Math.max(0, ahora - g.t0 - (g.quieto ? CRUZA : 0) - (g.sale ? g.adios : 0)) / 1000 * g.prisa); return x ? [x.u, x.v] : [g.u, g.v]; };
 const gente = (id, g) => Object.assign(g, { id, prisa: en3D(id) ? AFUERA.gente.entra3D : AFUERA.gente.entra });
 const llegar = (g, d, ahora) => Object.assign(g, { mira: null }, d, { visto: d.clave, plato: null, ruta: null, sale: false, desde: ahora, anduvo: false, sento: 0, sube: 0 });
 // Devuelve lo mismo que quienEsta(), pero solo con quien ya llegó a su sitio, más mueve (hay alguien caminando), firma (para la luz de la noche) e ids (todos los que están o van)
@@ -57,20 +61,44 @@ function caminan(m, esta, ahora, ag, lista, hayGente) {
     else { g.a = d; if (!era) g.quieto = false; }
   }
   if (quietos) for (const [id, g] of andando) if (g.sale) andando.delete(id);   // construyendo nadie sigue de camino a la calle
+  const juntos = new Map();
+  if (!quietos && !m.quieto) for (const [id, g] of andando) {
+    if (quiere.has(id) || g.sale || g.ruta || !g.visto.startsWith('s') || quienHora() === id) continue;
+    const mesa = OBRA.mesaDe(+g.visto.slice(1)); if (!mesa) continue;
+    if (!juntos.has(mesa)) juntos.set(mesa, { fin: orilla2(), grupo: [] });
+    juntos.get(mesa).grupo.push(g);
+  }
   for (const [id, g] of andando) if (!quiere.has(id) && !g.sale) {
     const puesto = horaYa && quienHora() === id ? [horaYa.u + horaYa.lado[0], horaYa.v + horaYa.lado[1]] : null;
-    const va = !quietos && !m.quieto && salen-- > 0 && echarAndar(g, [aqui(g, ahora)], puesto || orilla2(), ahora, vuelve ? 900 + 1300 * turno++ : 0);
+    const grupo = juntos.get(OBRA.mesaDe(+g.visto.slice(1))), orden = grupo?.grupo.indexOf(g) ?? -1;
+    const par = orden >= 0 && grupo.grupo.length > 1;
+    const demora = par ? 450 + orden * 510 : vuelve ? 900 + 1300 * turno++ : 0;
+    const va = !quietos && !m.quieto && (par || salen-- > 0) && echarAndar(g, [aqui(g, ahora)], puesto || (par ? grupo.fin : orilla2()), ahora, demora);
     if (!va) { andando.delete(id); continue; }
-    g.sale = true; g.clave = 'sale'; if (!g.visto) g.quieto = false; else if (Math.random() < .7) { g.dice = AFUERA.gente.despide[azar(0, AFUERA.gente.despide.length - 1)]; g.diceT = Math.max(ahora, g.cuando) + 2600; }
+    g.sale = true; g.clave = 'sale'; g.adios = par ? 1800 : 0;
+    if (par) { g.diceT = 0; m.foto(de3D(id).gestos.f); m.foto(hojaPaso(id)); }
+    if (!g.visto) g.quieto = false;
+    else if (par ? orden === 0 : Math.random() < .7) {
+      g.dice = par ? '¡Nos vemos!' : AFUERA.gente.despide[azar(0, AFUERA.gente.despide.length - 1)];
+      g.diceDe = par ? g.cuando : ahora;
+      g.diceT = g.cuando + (par ? 1850 : 2600);
+    }
+  }
+  // Compensan la distancia desde cada silla. En la puerta dejan un paso entre personas.
+  for (const { grupo } of juntos.values()) if (grupo.length > 1) {
+    const llegarA = Math.max(...grupo.map(g => g.sale ? g.cuando + g.largo * 1000 / g.prisa : 0));
+    grupo.forEach((g, i) => { if (g.sale) g.adios += Math.min(3500, llegarA - g.cuando - g.largo * 1000 / g.prisa + i * 580); });
   }
   // Los que caminan
   let mueve = false; const firma = [], sillas = new Map([...esta.sillas.keys()].map(n => [n, 0])), pie = [], ids = new Set(andando.keys());
   for (const [id, g] of andando) {
     if (g.ruta) {
-      mueve = true; if (g.mira || g.a && g.a.mira) m.foto(de3D(id).sienta.f);   // que esté lista para sentarse o levantarse
+      mueve = true; if (g.mira && !g.t0 || !g.sale && g.a?.mira) m.foto(de3D(id).sienta.f);   // que esté lista para sentarse o levantarse
       if (!g.t0 && ahora >= g.cuando) { if (m.foto(hojaPaso(id))) { g.t0 = ahora; g.visto = ''; } else if (ahora - g.pidio > 5000) { if (g.sale) { andando.delete(id); continue; } llegar(g, g.a, ahora); } }
       if (g.t0) {
-        const s = Math.max(0, ahora - g.t0 - (g.quieto ? CRUZA : 0)) / 1000 * g.prisa, x = enRuta(g.ruta, s);
+        const tiempo = ahora - g.t0 - (g.quieto ? CRUZA : 0), adios = g.sale ? g.adios : 0;
+        const s = Math.max(0, tiempo - adios) / 1000 * g.prisa;
+        const x = adios && tiempo < adios ? { ...enRuta(g.ruta, 0), quieta: true, gesto: 'saluda', desde: g.t0, hacia: g.u < 14 ? 1 : -1 } : enRuta(g.ruta, s);
         if (!x) { if (g.sale) { andando.delete(id); ids.delete(id); continue; } const u = g.ult; llegar(g, g.a, ahora); g.ult = u; g.anduvo = true; if (g.mira) g.sento = ahora; }
         else { g.ult = x; ponPaso(m, lista, hayGente, firma, id, g, x, s, ag * Math.min(1, (ahora - g.t0) / CRUZA * (g.sube ? 2 : 1), g.sale ? (g.largo - s) / .6 : 1), ahora); }
       }
@@ -108,7 +136,7 @@ function verNuevo(id, sitio) {   // se terminó de construir: id = el mueble nue
 // ---------- Lo que hace falta ----------
 // Una persona a la vez, un ratico, y descansa: si no hay baño, si está sucio o si está oscuro donde se sentó. Tocarla lleva a arreglarlo. No quita nada: es una pista
 let queja = null, proximaQueja = 0; const quejaban = { bano: false, luz: false };
-function olvidaPasos() { andando.clear(); estreno = queja = null; quejaban.bano = quejaban.luz = false; }   // cambió de cafetería (js/visita.js): nadie se queda de la de antes
+function olvidaPasos() { pasajeroBahia = null; andando.clear(); estreno = queja = null; quejaban.bano = quejaban.luz = false; }   // cambió de cafetería (js/visita.js): nadie se queda de la de antes
 function pensarQueja(esta, ahora) {
   if (VISITA) return;   // de visita nadie se queja
   if (queja && (ahora > queja.hasta || !(andando.get(queja.id) || {}).visto)) queja = null;
