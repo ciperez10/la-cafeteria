@@ -158,6 +158,24 @@ function pensarQueja(esta, ahora) {
   const q = sinPedido(l), [id] = q[azar(0, q.length - 1)]; queja = { que, id, texto: frases[azar(0, frases.length - 1)], hasta: ahora + QUEJAS.dura * 1000 }; if (que in quejaban) quejaban[que] = true;
 }
 let proximaCharla = 0, ultimaCharla = -1;
+function sobremesa(pareja, ahora) {
+  const nombres = pareja.map(g => g.id);
+  for (const [id, con, frase, respuesta, plato] of [
+    ['mayer', CHICAS_MESA, '¿Merendamos juntas?', '¡Me encanta ese pastel!', 'tarta'],
+    ['heriberto', ['mary', 'christian', 'cano'], '¿Compartimos un coco?', '¡Bien frío!', 'coco'],
+    ['erito', ['christian'], '¡Llegué, primo!', '¡Te guardé sitio!'],
+    ['laura', nombres, '¡Qué buen libro!', '¿Me lo prestas?']
+  ]) {
+    const i = nombres.indexOf(id);
+    if (i < 0 || !con.includes(nombres[1-i])) continue;
+    if (plato) pareja.forEach((g,j) => {
+      g.plato = { mesa: OBRA.mesaDe(+g.visto.slice(1)), desde: ahora, pausa: 1450 + j * 520,
+        invita: i === j ? plato : null };
+    });
+    if (i) pareja.reverse();
+    return [frase, respuesta];
+  }
+}
 function conversarMesa(ahora) {
   if (!proximaCharla) proximaCharla = ahora + 3400;
   if (ahora < proximaCharla || ronda || queja || VISITA || S.tuto >= 0 || pocoMovimiento.matches || !nadaAbierto() || $('carga')) return;
@@ -165,7 +183,7 @@ function conversarMesa(ahora) {
   if (proximaRonda && proximaRonda < ahora + 5100) return;
   const mesas = new Map(), parejas = [];
   for (const g of andando.values()) {
-    if (g.visto?.[0] !== 's' || g.sale || g.diceT > ahora) continue;
+    if (g.visto?.[0] !== 's' || g.sale || g.ruta || g.diceT > ahora) continue;
     const n = OBRA.mesaDe(+g.visto.slice(1));
     if (n == null) continue;
     if (mesas.has(n)) parejas.push([mesas.get(n), g]);
@@ -174,9 +192,10 @@ function conversarMesa(ahora) {
   if (!parejas.length) return;
   const pareja = parejas[azar(0, parejas.length - 1)];
   ultimaCharla = (ultimaCharla + azar(1, CHARLAS_MESA.length - 1)) % CHARLAS_MESA.length;
+  const frases = sobremesa(pareja, ahora) || CHARLAS_MESA[ultimaCharla];
   pareja.forEach((g, i) => {
     const diceDe = ahora + 2400 * i;
-    Object.assign(g, { dice: CHARLAS_MESA[ultimaCharla][i], diceDe, diceT: diceDe + 2250 });
+    Object.assign(g, { dice: frases[i], diceDe, diceT: diceDe + 2250 });
   });
   proximaCharla = ahora + azar(21, 34) * 1000;
 }

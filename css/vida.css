@@ -36,8 +36,8 @@
 @keyframes aprieta{0%{transform:scale(1)}35%{transform:scale(.8,.88)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 .celda.llega .pic,.celda.llega .etq,.celda.llega::before,.celda.llega::after{opacity:0}
 .celda.aterriza{animation:aterrizaBrillo .5s ease-out}
-.celda.aterriza .pic{animation:aterriza .4s ease-out}
-@keyframes aterriza{0%{transform:scale(1.2,.8)}35%{transform:translateY(-12%) scale(.92,1.1)}66%{transform:scale(1.06,.95)}84%{transform:translateY(-3%)}100%{transform:scale(1)}}
+.celda.aterriza>.pic{animation:aterriza .36s cubic-bezier(.23,.55,.39,1);transform-origin:50% 87%}
+@keyframes aterriza{0%{transform:scale(1)}13%{transform:scale(1.14,.85)}42%{transform:translateY(-10%) scale(.96,1.06)}68%{transform:scale(1.04,.96)}86%{transform:translateY(-2%) scale(.995,1.01)}100%{transform:scale(1)}}
 @keyframes aterrizaBrillo{0%{box-shadow:0 0 0 0 #fff,0 0 16px 8px #fff8}100%{box-shadow:0 0 0 0 #fff0,0 0 0 0 #fff0}}
 /* Lo que vuela (del generador a la casilla, del tablero a la bandeja, monedas al contador) */
 .vuela{position:fixed;left:0;top:0;z-index:56;pointer-events:none;display:flex;filter:drop-shadow(0 6px 5px #0005)}

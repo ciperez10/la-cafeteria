@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.40 · 19 dic 2026';
+const VERSION = '4.41 · 20 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1308,7 +1308,7 @@ const AFUERA = {
 const GRUPOS_MESA = [
   [10, 'heriberto', 'mary', 'christian'], [10, 'mayer', 'odilio'], [10, 'christian', 'majo'],
   [8, 'mayer', 'majo'], [8, 'majo', 'odilio'], [7, 'majo', 'jose'], [6, 'cano', 'mary', 'christian'],
-  [5, 'erito', 'christian'], [5, 'fiorella', 'laura', 'majo']
+  [8, 'erito', 'christian'], [5, 'fiorella', 'laura', 'majo']
 ];
 const CHICAS_MESA = ['mary', 'mayer', 'majo', 'fiorella', 'laura', 'gabriella', 'yaneth', 'sasha'];
 const CHARLAS_MESA = [

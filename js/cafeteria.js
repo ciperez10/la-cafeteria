@@ -342,16 +342,21 @@ const OBRA = (() => {
       const id = SENTADOS[i - 1].id, p = merienda(id, ahora);
       if (!p || p.mesa !== k.n || p.desde > ahora) continue;
       if (ronda?.servir && ronda.con === id && ronda.fase === 'va' && ronda.mesa === k.n) continue;
+      if (p.invita && ahora - p.desde < 6800 && !quieto()) {
+        const im = imgFoto(COSTUMBRES3D.mesa.f), [cx, cy] = P(k.u + .5, k.v + .5, h);
+        if (im) {
+          const t = ahora - p.desde, f = Math.min(1,t/450,(6800-t)/520);
+          c.save(); c.globalAlpha *= alfa*f; c.translate(cx,cy-6-5*(1-f)); c.scale(f,f);
+          objetoBahia(c, im, p.invita, 0, 0, 32); c.restore();
+        }
+      }
       const [a, b] = FRENTE[porN[n].g], [x, y] = P(k.u + .5 - a * .32, k.v + .5 - b * .32, h);
-      const elipse = (cx, cy, w, alto, color) => { c.fillStyle = color; c.beginPath(); c.ellipse(cx, cy, w, alto, 0, 0, 2 * Math.PI); c.fill(); };
+      const im = imgFoto(COSTUMBRES3D.mesa.f);
+      if (!im) continue;
       c.save(); c.translate(x, y); c.globalAlpha *= alfa;
-      elipse(0, 1, 8, 3, '#5d301653'); elipse(0, 0, 7.7, 3.1, '#a1babb'); elipse(0, -.85, 7.7, 3.1, '#fffbee');
-      elipse(-3.2, -.9, 3, 1.7, '#b85620'); elipse(-3.2, -2.2, 3, 1.8, '#efa038');
-      elipse(-3.2, -3, 2.6, 1.2, '#fff3bd'); elipse(-3, -4, 1.1, 1, '#e33128');
-      if (p.tipo !== 'taza' || quieto() || !imgFoto(SERVICIO3D[id].f)) {
-        elipse(6.4, -3, 1.8, 1.7, '#fff7dd'); elipse(6.4, -3, .9, .8, '#b99572');
-        elipse(3, -3, 3.1, 3, '#e2d0b3'); elipse(3, -3.5, 3.1, 2.8, '#fffef1');
-        elipse(3, -5, 3.1, 1.45, '#fffdf1'); elipse(3, -5, 2.37, .97, '#713516');
+      const servido = p.tipo !== 'taza' || quieto() || !imgFoto(SERVICIO3D[id].f);
+      objetoBahia(c, im, servido ? 'servido' : 'plato', 0, -4, 29);
+      if (servido) {
         const t = (ahora - p.desde) / 1000;
         if (!quieto() && t < 15) {
           c.lineCap = 'round'; c.lineWidth = .98;
@@ -597,7 +602,7 @@ const OBRA = (() => {
   for (const [peso, ...grupo] of [[3, ...CHICAS_MESA], ...GRUPOS_MESA]) {
     for (const a of grupo) for (const b of grupo) if (a !== b) {
       const clave = a + ':' + b;
-      afinidad.set(clave, Math.max(peso, afinidad.get(clave) || 0));
+      afinidad.set(clave, Math.max(peso === 3 && (a === 'mayer' || b === 'mayer') ? 6 : peso, afinidad.get(clave) || 0));
     }
   }
   function mesaPreferida(id, opciones, ocupadas, pendientes, mantener, extra) {
@@ -666,7 +671,7 @@ const OBRA = (() => {
       comieron.set(id, t + RATO * .5);
       if (id === delCarro) pasajeroBahia = null;
     }
-    const visitas = SENTADOS.map((s, i) => { const x = t / RATO + i * .37; return { i, id: s.id, n: Math.floor(x), va: x % 1 }; }).filter(x => (x.va < .7 && !(comieron.get(x.id) > t) || x.id === pasajeroBahia?.id) && !usados.has(x.id) && x.id !== enc).sort((a, b) => (b.id === pasajeroBahia?.id) - (a.id === pasajeroBahia?.id) || b.va - a.va).slice(0, Math.ceil(libres.length * .8) + bancos.length);
+    const visitas = SENTADOS.map((s, i) => { const x = t / RATO + i * .37; return { i, id: s.id, n: Math.floor(x), va: x % 1 }; }).filter(x => (x.va < .7 && !(comieron.get(x.id) > t) || x.id === pasajeroBahia?.id) && !usados.has(x.id) && x.id !== enc && !paseo.some(p => p.plan && (p.id === x.id || p.anfitrion === x.id))).sort((a, b) => (b.id === pasajeroBahia?.id) - (a.id === pasajeroBahia?.id) || b.va - a.va).slice(0, Math.ceil(libres.length * .8) + bancos.length);
     const fuera = q => !interior.has(q.u + ',' + q.v);
     const reservasV = new Set(visitas.map(x => suSilla.get(x.id)));
     for (const x of visitas) {
@@ -786,8 +791,9 @@ const OBRA = (() => {
   }
   const comiendoAqui = ahora => !!perro && cosaNani(perro.u, perro.v) === 'platito' && ahora - (S.mascota.comioT || 0) < 60e3;
   // Solo juega en el salón, con alguien al alcance y sin atravesar paredes.
-  function companiaNani(u, v, ahora) {
+  function companiaNani(u, v, ahora, soloCano = false) {
     for (const [id, g] of andando) {
+      if (soloCano && id !== 'cano') continue;
       if (g.sale || g.ruta || !/^[sp]/.test(g.visto) || g.diceT > ahora || posaParaFoto(id) || ronda?.con === id) continue;
       const a = Math.floor(g.u), b = Math.floor(g.v), d = Math.abs(a - u) + Math.abs(b - v);
       if (d < 1 || d > 2 || !!E.pisos[a + ',' + b] !== !!E.pisos[u + ',' + v]) continue;
@@ -806,25 +812,29 @@ const OBRA = (() => {
       vistos.add(k); cola.push({ u, v, primer, pasos });
     }
     for (const op of opciones) anota(...op, op, 1);
+    const buscaCano = andando.has('cano');
+    let alternativa;
     for (const { u, v, primer, pasos } of cola) {
-      if (companiaNani(u, v, ahora)) return primer;
+      if (companiaNani(u, v, ahora, buscaCano)) return primer;
+      if (!alternativa && companiaNani(u, v, ahora)) alternativa = primer;
       if (pasos < 6) for (const [a, b] of FRENTE) {
         if (!paredEntre(u, v, u + a, v + b)) anota(u + a, v + b, primer, pasos + 1);
       }
     }
+    return alternativa;
   }
   function juegaNani(x, ahora, libre) {
     if (!libre || x.anda || herr || VISITA || S.tuto >= 0 || humorPerro() === 'triste' || comiendoAqui(ahora)) { perro.juego = null; return; }
     if (!perro.juego && !(perro.descanso > ahora)) {
       if (perro.revisa > ahora) return;
-      const amigo = companiaNani(perro.u, perro.v, ahora);
+      const amigo = companiaNani(perro.u, perro.v, ahora, true) || companiaNani(perro.u, perro.v, ahora);
       if (!amigo) { perro.revisa = ahora + 750; return; }
       const { g } = amigo;
       if (!cuerpoP().prepara('saltar')) return;
       perro.juego = { ...amigo, t0: ahora, silla: g.visto };
       perro.mira = g.u - g.v > x.u - x.v ? 1 : -1;
       perro.sig = ahora + 4200; perro.descanso = ahora + 26500;
-      g.dice = ['¡Atrapa!', '¡A jugar!', '¡Va la pelota!'][(ahora >>> 2) % 3]; g.diceDe = ahora; g.diceT = ahora + 1750;
+      g.dice = amigo.id === 'cano' ? '¡Busca la pelota!' : ['¡Atrapa!', '¡A jugar!', '¡Va la pelota!'][(ahora >>> 2) % 3]; g.diceDe = ahora; g.diceT = ahora + 1750;
     }
     const j = perro.juego;
     if (!j) return;

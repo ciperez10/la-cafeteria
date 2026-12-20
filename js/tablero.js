@@ -69,7 +69,7 @@ function usarEspecial(i) {
     if (dia) { S.diamantes += dia; recursoVuela('diamantes', dia, r0); }  // v3.29: vuelan (antes, el aviso «+3 💎»)
     contar('cofres'); SON.cofre(); dibujar(); chispas(i);
     // v3.22: lo que trae sale del cofre una cosa tras otra, en arco, y aterriza en su casilla (con un pop que sube)
-    return salen.forEach((j, n) => vuela(picDe(S.b[j]), r0, celdaEl(j).getBoundingClientRect(), { dur: 460, arco: 56, grande: 1.35, retraso: 200 + n * 140 }).then(() => {
+    return salen.forEach((j, n) => vuela(picDe(S.b[j]), r0, celdaEl(j).getBoundingClientRect(), { dur: 425, producto: true, retraso: pocoMovimiento.matches ? 0 : 200 + n * 140 }).then(() => {
       enVuelo.delete(j); const c = celdaEl(j); if (!c) return;
       c.classList.remove('llega'); c.classList.add('aterriza'); SON.brota(n);
     }));
@@ -173,7 +173,7 @@ function soltar(de, a) {
   if (!B) { S.b[a] = A; S.b[de] = null; S.sel = a; return dibujar(); }
   // Gema arcoíris encima de un objeto: sube un nivel
   if (A.t === 'esp' && A.id === 'gema_arcoiris' && !(B.t === 'esp' && B.id === A.id)) {
-    if (B.t === 'obj' && !B.bloq && B.l < maxNivel(B.c)) { S.b[a] = { t: 'obj', c: B.c, l: B.l + 1 }; S.b[de] = null; S.sel = a; SON.une(B.l + 1); dibujar(a); return chispas(a); }
+    if (B.t === 'obj' && !B.bloq && B.l < maxNivel(B.c)) { S.b[a] = { t: 'obj', c: B.c, l: B.l + 1 }; S.b[de] = null; S.sel = a; SON.une(B.l + 1); dibujar(a); return destelloUnion(a); }
     SON.error(); dibujar(); sacudir(a);
     return aviso(B.t === 'gen' ? 'La gema no sirve con generadores' : B.bloq ? 'Primero hay que liberarlo' : B.t === 'obj' ? 'Ya está en el nivel máximo' : 'Ponla encima de un objeto');
   }

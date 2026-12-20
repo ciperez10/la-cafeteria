@@ -4014,6 +4014,47 @@ def p_calle_y_mar(b, url):
     pg.evaluate("() => { S.monedas = 5000; S.tarea = 25; OBRA.abrirCat('mesas'); document.querySelector('#obraPanel [data-mu=mesa_cuadrada]').click(); }"); pg.wait_for_timeout(500); assert pg.evaluate("!rodando.length")
     pg.click('#anillo [data-a="poner"]'); pg.wait_for_function("() => polvos.length > 0", timeout=3000); pg.wait_for_function("() => !polvos.length", timeout=5000); assert not errores, errores[:3]; c.close()
 
+def p_costumbres(b, url):
+    """Los gestos y las luces respetan el tablero, las visitas y la opción de reducir movimiento."""
+    c, pg = abrir(b, url, TELEFONO)
+    errores = []
+    pg.on('pageerror', lambda e: errores.append(str(e)))
+    pg.evaluate(CERRAR)
+    pg.evaluate("()=>{guardar=()=>{};S.tuto=-1; S.nivel=17; if(enCafe())return cambiarModo()}")
+    pg.evaluate(CERRAR)
+    tonos = pg.evaluate("""() => [2,4,7,maxNivel('cafe')].map(l => {
+      S.b[30]={t:'obj',c:'cafe',l:l-1}; S.b[31]={...S.b[30]}; dibujar(); soltar(30,31);
+      const luz = [...document.querySelectorAll('.luzMezcla')].pop();
+      return [S.b[31].l===l,luz.classList[1],!!luz.querySelector('b'),getComputedStyle(luz).pointerEvents];
+    })""")
+    assert tonos == [[True, 'tono'+str(n), n==3, 'none'] for n in range(4)], tonos
+    pg.emulate_media(reduced_motion='reduce')
+    pg.wait_for_function("()=>pocoMovimiento.matches && !document.querySelector('.luzMezcla')")
+    assert pg.evaluate("""async()=>{destelloUnion(31);salirVolando(30,31);await Promise.resolve();
+      return !enVuelo.has(31) && !document.querySelector('.luzMezcla')}""")
+    pg.emulate_media(reduced_motion='no-preference')
+    pg.evaluate(CAFE_LLENO)
+    pg.evaluate(CERRAR)
+    resultado = pg.evaluate("""async()=>{
+      for (const h of Object.values(COSTUMBRES3D)) {
+        const im=new Image(); im.src=archivoDe(h.f); await im.decode();
+        if(im.naturalWidth!==h.w*h.c || Object.values(h.de).some(([i,n])=>i+n>h.c*im.naturalHeight/h.h)) return h.f;
+      }
+      const pareja=[{id:'laura',visto:'s5'},{id:'mayer',visto:'s6'}];
+      sobremesa(pareja,10000);
+      const actos=[], m={foto:()=>null};
+      const pintar=pinta3D;
+      try {
+        pinta3D=(m,id,h,mov)=>actos.push(mov);
+        for(const id of ['jose','fiorella','laura']) for(const t of [4000,12600]) ocioMesa(m,id,{desde:0,pausa:0},t,0,0,{},false);
+      } finally {pinta3D=pintar}
+      return [pareja[0].id,pareja[0].plato.invita,actos];
+    }""")
+    assert resultado == ['mayer','tarta',['juego','musica','selfie','video','libro','libro']], resultado
+    assert not errores, errores[:3]
+    c.close()
+
+
 def p_recuerdos(b, url):
     """La cámara selecciona ilustraciones y guarda solo datos. La partida anterior conserva su progreso."""
     c, pg = abrir(b, url, TELEFONO)
@@ -4150,6 +4191,7 @@ PRUEBAS = [
     ('El festín de Nani y Manos al horno', p_festin),
     ('Festival, ruleta, energía de viaje y dos tableros separados', p_festival),
     ('Recuerdos, cámara familiar y terraza con lluvia', p_recuerdos),
+    ('Gestos de la bahía y luces según la fusión', p_costumbres),
 ]
 
 if __name__ == '__main__':

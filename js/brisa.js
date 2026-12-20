@@ -123,7 +123,8 @@ let pasajeroBahia = null;
 function bajaDelCarro(r, ahora) {
   const libres = ELENCO.map(idPaseo).filter(q => q !== idPaseo(encargado()) && q !== quienHora() &&
     !andando.has(q) && !paseo.some(p => p.id === q) && !S.pedidos.some(p => p && CLIENTES[p.q]?.id === q));
-  const id = libres[Math.floor(Math.random() * libres.length)];
+  const primo = libres.includes('erito') && Math.random() < (andando.has('christian') ? .84 : .52);
+  const id = primo ? 'erito' : libres[Math.floor(Math.random() * libres.length)];
   if (!id || pasajeroBahia && pasajeroBahia.hasta > ahora) return;
   pasajeroBahia = { id, u: r.u + .3, hasta: ahora + 61000, obra: S.obra };
   r.pasajero = id;

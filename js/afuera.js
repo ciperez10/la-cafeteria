@@ -50,12 +50,66 @@ function nuevoPaseo(ocupados, ahora) {
   if (tipo === 'entra') { const p = OBRA.puerta(); if (p) ruta.push(p); }
   paseo.push({ id, tipo, ruta, largo: largoDe(ruta), t0: 0, para: tipo === 'saluda' ? AFUERA.gente.lejos - 1.2 : -1, dice: tipo === 'saluda' ? AFUERA.gente.saludos[azar(0, AFUERA.gente.saludos.length - 1)].replace('{majo}', nombreH('majo')) : '' });
 }
+
+// Las visitas cortas usan la misma acera y los mismos personajes que el paseo normal.
+let otraVisitaCalle = 0, ultimoPlan = '';
+function paseoEspecial(m, ocupados, ahora) {
+  if (estrena || m.construye || VISITA || S.tuto >= 0 || ahora < otraVisitaCalle ||
+      paseo.some(p => p.plan) || climaDe(ahora, m.hora).llueve > .1) return false;
+  const libre = id => !ocupados.has(id) && !andando.has(id) && !paseo.some(p => p.id === id) &&
+    pasajeroBahia?.id !== id && !S.pedidos.some(p => p && CLIENTES[p.q]?.id === id);
+  const h = horaYa, acto = h && !h.solo && h.id;
+  const invitados = (acto === 'coco' ? ['mary'] :
+    acto === 'guitarra' ? ['mayer'] : []).filter(libre);
+  const aves = libre('cano') && (!invitados.length || ultimoPlan === acto);
+  if (!aves && !invitados.length) return false;
+  const plan = aves ? 'palomas' : acto, id = aves ? 'cano' : invitados[azar(0, invitados.length - 1)];
+  const u = aves ? (OBRA.puerta()?.[0] ?? 12) - 2 : h.u + h.lado[0] + ACERA - h.v - h.lado[1] - 1.82;
+  const d = AFUERA.gente.lejos, ruta = [[u-d, ACERA], [u+d, ACERA]];
+  paseo.push({ id, plan, tipo: 'saluda', anfitrion: aves ? null : h.quien, ruta, largo: 2*d, para: d, t0: 0,
+    dice: aves ? '' : plan === 'coco' ? '¡Qué rico!' : '¡Bravo!' });
+  otraVisitaCalle = ahora + 32000; ultimoPlan = plan;
+  return true;
+}
+// La hoja del personaje ya lleva las manos, la mirada y lo que sostiene.
+function escenaAcera(m, p, ahora) {
+  const { c, P } = m, { u, v, desde } = p.x, ms = ahora - desde;
+  const mov = p.plan === 'coco' ? 'recibe' : p.plan === 'guitarra' ? 'palmas' : 'grano';
+  const fase = (ms % 1650) / 1650;
+  const f = mov === 'palmas' ? Math.abs(Math.sin(ms / 166)) :
+    mov === 'recibe' ? Math.min(1, (ms - 1200) / 920, (4600 - ms) / 840) : Math.sin(fase * Math.PI) ** 2;
+  const im = m.foto(COSTUMBRES3D.mesa.f), [x,y] = P(u,v);
+  if (mov === 'recibe' && ms < 1200) {
+    if (!p.ofrecido) { ofertaCoco = { inicio: ahora, desde: cuadroCoco(ahora) }; p.ofrecido = true; }
+    const h = horaYa, [a,b] = P(h.u + h.lado[0], h.v + h.lado[1]);
+    dePie3D(m, p.id, u, v, { hacia: 1, gesto: 'habla', desde });
+    const t = Math.max(0,(ms - 450) / 750);
+    if (im && t > 0) objetoBahia(c, im, 'coco', a+(x+10-a)*t, b+(y-b)*t-33-13*Math.sin(t*Math.PI), 30);
+    return true;
+  }
+  if (!pinta3D(m, p.id, 'costumbre', mov, f * .999, u, v, { espejo: true })) return false;
+  if (mov !== 'grano' || !im) return true;
+  c.save(); c.translate(x, y); c.globalAlpha *= Math.min(1,ms/520,(4600-ms)/550);
+  for (let i=0; i<7; i++) {
+    const t = Math.min(1,Math.max(0,(fase-.24-i*.031)*3));
+    if (t > 0) objetoBahia(c, im, 'miga', 15+t*(4+i*2), -34+t*(37+i%3*2)-8*Math.sin(t*Math.PI), 6);
+  }
+  for (let i=0; i<2; i++) {
+    c.save(); c.translate(16+i*17, 9-i*7);
+    c.beginPath(); c.ellipse(0,0,7,2,0,0,Math.PI*2); c.fillStyle='#29224040'; c.fill();
+    if (!i) c.scale(-1,1);
+    objetoBahia(c, im, 'paloma', 0,-5,30, Math.max(0, Math.sin(ms/192+i*3)));
+    c.restore();
+  }
+  c.restore();
+  return true;
+}
 const PARADA = 2600;
 function dondeVa(p, ahora) {   // { u, v, du, dv, s (metros andados), quieta, al }
   const V = AFUERA.gente.paso; let s = (ahora - p.t0) / 1000 * V, quieta = false;
-  if (p.para >= 0 && s > p.para) { const x = (s - p.para) / V * 1000; if (x < PARADA) { s = p.para; quieta = ahora - x; } else s -= PARADA / 1000 * V; }
+  if (p.para >= 0 && s > p.para) { const x = (s - p.para) / V * 1000; const parada = p.plan ? 4600 : PARADA; if (x < parada) { s = p.para; quieta = ahora - x; } else s -= parada / 1000 * V; }
   if (s >= p.largo) return null;
-  const x = enRuta(p.ruta, s); return x && { ...x, s, quieta: !!quieta, gesto: 'saluda', desde: quieta, al: Math.min(1, s / .5, (p.largo - s) / .5) };
+  const x = enRuta(p.ruta, s); return x && { ...x, s, quieta: !!quieta, gesto: p.plan ? 'habla' : 'saluda', hacia: p.plan ? 1 : 0, desde: quieta, al: Math.min(1, s / .5, (p.largo - s) / .5) };
 }
 // Una persona de una hoja de dibujos: hoja (id), su cuadro [x, y, ancho, alto] en px, alto (m de mundo que mide el cuadro en px del mundo) y dónde tiene los pies (0 a 1)
 function pintaGente(m, hoja, [sx, sy, sw, sh], u, v, alto, pies, espejo, salto = 0) {
@@ -79,13 +133,24 @@ function gentePasando(m, ahora, esta, ag, lista) {
   if (m.quieto || $('carga') || !ag) { if (!ag) paseo.length = 0; return; }
   const ocupados = new Set([...esta.ids, idPaseo(encargado()), quienHora()]);
   if (!proximoPaseo) proximoPaseo = ahora + 1500;
-  if (ahora > proximoPaseo && paseo.length < AFUERA.gente.max) { nuevoPaseo(ocupados, ahora); const [a, b] = AFUERA.gente.cada; proximoPaseo = ahora + (a + Math.random() * (b - a)) * 1000; }
+  if (ahora > proximoPaseo && paseo.length < AFUERA.gente.max) {
+    if (!paseoEspecial(m, ocupados, ahora)) nuevoPaseo(ocupados, ahora);
+    const [a, b] = AFUERA.gente.cada; proximoPaseo = ahora + (a + Math.random() * (b - a)) * 1000; }
   for (let i = paseo.length - 1; i >= 0; i--) {
-    const p = paseo[i]; if (!p.t0) { if (m.foto(hojaPaso(p.id))) p.t0 = ahora; else continue; }
+    const p = paseo[i];
+    if (p.plan && (ocupados.has(p.id) || andando.has(p.id))) { paseo.splice(i, 1); continue; }
+    if (p.anfitrion && (horaYa?.id !== p.plan || horaYa.solo || esta.ids.has(p.anfitrion))) {
+      p.plan = p.anfitrion = null; p.dice = '';
+    }
+    if (p.plan && !p.t0) m.foto(COSTUMBRES3D[p.id].f);
+    if (!p.t0) { if (m.foto(hojaPaso(p.id))) p.t0 = ahora; else continue; }
     const x = p.x = dondeVa(p, ahora); if (!x) { paseo.splice(i, 1); continue; }
     const alto = ALTO_PASO, brinco = x.quieta ? Math.abs(Math.sin((ahora - p.t0) / 190)) * 2.2 : 0;
     const [px, py] = m.P(x.u, x.v);
-    lista.push({ k: x.u + x.v + .01, o: 2, mundo: 1, f: () => { m.c.save(); m.c.globalAlpha *= ag * x.al; dibujaPaso(m, p.id, x, x.s, alto, brinco); m.c.restore(); },
+    lista.push({ k: x.u + x.v + .01, o: 2, mundo: 1, f: () => { m.c.save(); m.c.globalAlpha *= ag * x.al;
+      const actua = p.plan && x.quieta && (!p.anfitrion || horaYa?.id === p.plan && !horaYa.solo);
+      if (!actua || !escenaAcera(m, p, ahora)) dibujaPaso(m, p.id, x, x.s, alto, brinco);
+      m.c.restore(); },
       g: { tipo: 'vivo', ref: 'paso:' + p.id, pol: [[px - 15, py - alto], [px + 15, py - alto], [px + 15, py + 4], [px - 15, py + 4]] } });
   }
 }
@@ -231,7 +296,10 @@ function tocaAfuera(que, rect) {   // true = era de aquí
     const ahora = Date.now();
     if (horaYa.id === 'coco') ofertaCoco = { inicio: ahora, desde: cuadroCoco(ahora) };
     hechoHora = ahora + DICE_H; diceHora = horaYa.dice[azar(0, horaYa.dice.length - 1)];
-    if (horaYa.id === 'guitarra') [196, 247, 294, 392, 494, 587].forEach((f, k) => nota(f, { d: .9, tipo: 'triangle', vol: .07, ret: k * .07 })); else SON.brota(2);
+    if (horaYa.id === 'guitarra') {
+      const cancion = Math.random() < .5 ? [196,294,392,494,440,392,330,294] : [220,330,440,523,494,440,392,330];
+      cancion.forEach((f,k) => nota(f,{ d: .55, tipo: 'triangle', vol: .055, ret: k*.19 + (k>3 ? .18 : 0) }));
+    } else SON.brota(2);
     OBRA.pedir(); return true;
   }
   if (que.startsWith('paso:')) {

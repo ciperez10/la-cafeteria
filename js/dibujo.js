@@ -135,6 +135,19 @@ function vuela(html, r0, r1, op = {}) {
   v.style.width = v.style.height = tam + 'px'; v.style.fontSize = tam * .72 + 'px';
   document.body.appendChild(v);
   const [x0, y0] = centro(r0), [x1, y1] = centro(r1), h = tam / 2;
+  if (op.producto) {
+    if (pocoMovimiento.matches) { v.remove(); return Promise.resolve(); }
+    // Velocidad horizontal constante y gravedad. Sin una pausa artificial en la cima.
+    const giro = Math.sign(x1 - x0) || 1, subida = Math.min(tam * .92, Math.abs(y1 - y0) * .15 + tam * .68);
+    const cuadros = Array.from({ length: 15 }, (_, j) => {
+      const f = j / 14, altura = 4 * f * (1 - f);
+      const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f - subida * altura;
+      const escala = 1 - .43 * (1 - f) ** 4 + .13 * altura;
+      return { transform: `translate(${x - h}px,${y - h}px) rotate(${giro * 9 * Math.sin(2 * Math.PI * f)}deg) scale(${escala})` };
+    });
+    const salto = v.animate(cuadros, { duration: dur, easing: 'linear' });
+    return salto.finished.then(() => v.remove(), () => v.remove());
+  }
   const a = v.animate([
     { transform: `translate(${x0 - h}px,${y0 - h}px) scale(${chico})` },
     { transform: `translate(${(x0 + x1) / 2 - h + (op.lado || 0) * ESC}px,${Math.min(y0, y1) - arco - h}px) scale(${grande})`, offset: .45 },
@@ -175,17 +188,44 @@ function salirVolando(de, a) {
   const g = celdaEl(de), d = celdaEl(a); if (!g || !d) return;
   g.classList.remove('aprieta'); void g.offsetWidth; g.classList.add('aprieta');
   enVuelo.add(a); d.classList.add('llega');   // enVuelo: si se vuelve a dibujar mientras vuela, la casilla sigue vacía (v3.61: se veía doble)
-  vuela(picDe(S.b[a]), g.getBoundingClientRect(), d.getBoundingClientRect(), { dur: 420 }).then(() => {
+  vuela(picDe(S.b[a]), g.getBoundingClientRect(), d.getBoundingClientRect(), { dur: 380, producto: true }).then(() => {
     enVuelo.delete(a); const c = celdaEl(a); if (!c) return;
     c.classList.remove('llega'); c.classList.add('aterriza');
   });
 }
+// El destino ya pertenece al tablero. Solo la luz y la celebración viven fuera de él.
 function destelloUnion(i) {
   if (pocoMovimiento.matches) return;
-  const celda = celdaEl(i), onda = document.createElement('i');
-  onda.className = 'ondaUnion'; celda.appendChild(onda);
-  onda.addEventListener('animationend', () => onda.remove(), { once: true });
-  chispas(i, celda.getBoundingClientRect(), 6);
+  const celda = celdaEl(i), o = S.b[i];
+  if (!celda || !o) return;
+  const l = o.l || 1, tope = o.t === 'obj' && l === maxNivel(o.c);
+  const grado = tope ? 3 : o.t === 'gen' || l >= 7 ? 2 : l >= 4 ? 1 : 0;
+  const rect = celda.getBoundingClientRect(), [x, y] = centro(rect);
+  if (!rect.width) return;
+  const luz = document.createElement('div'), lado = rect.width;
+  luz.className = 'luzMezcla tono' + grado;
+  Object.assign(luz.style, { left: x + 'px', top: y + 'px', width: lado + 'px', height: lado + 'px' });
+  const total = [5, 8, 12, 16][grado];
+  for (let j = 0; j < total; j++) {
+    const a = 2 * Math.PI * j / total + .24, d = lado * (.58 + grado * .135 + (j % 2) * .18);
+    const chispa = document.createElement('i');
+    chispa.style.setProperty('--vueloX', Math.cos(a) * d + 'px');
+    chispa.style.setProperty('--vueloY', Math.sin(a) * d + 'px');
+    chispa.style.animationDelay = (j % 3) * 33 + 'ms';
+    luz.append(chispa);
+  }
+  if (tope) {
+    // Una sola cinta, incluso al completar dos cadenas seguidas en la primera fila.
+    document.querySelector('.luzMezcla b')?.remove();
+    const titulo = document.createElement('b');
+    titulo.textContent = '¡Nivel máximo!';
+    titulo.style.left = Math.max(82 - x, Math.min(0, innerWidth - x - 82)) + 'px';
+    titulo.style.fontSize = Math.min(18, Math.max(12, lado * .27)) + 'px';
+    luz.append(titulo);
+    [784,988,1175,1568].forEach((f,k) => campana(f, .09 + k * .085, .045));
+  }
+  document.body.append(luz);
+  setTimeout(() => luz.remove(), tope ? 1340 : 800);
 }
 function chispas(i, rect, cantidad = 10) {
   const r = rect || celdaEl(i).getBoundingClientRect(), [x, y] = centro(r);

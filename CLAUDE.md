@@ -220,6 +220,8 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 
 ## Lo que ya tiene el juego
 
+- **Mundo de la cafetería y la calle (4.41).** El dueño pidió modelar en Blender los objetos del mundo con el estilo de los personajes. Usa la misma cámara ortográfica, luz, escala y profundidad. En las acciones de mano, posa el brazo y el utensilio juntos. Revisa de frente y de espaldas. Exporta hojas WebP transparentes y regístralas con `herramientas/dibujos.py`. Las nuevas escenas usan `COSTUMBRES3D` en `js/gente3d.js`, `sobremesa` en `js/pasos.js` y `paseoEspecial` en `js/afuera.js`. Son acciones ambientales según la hora y la compañía, sin premios ni campos nuevos en la partida. Unir conserva el arte 2D y diferencia la luz por nivel. Prueba `p_costumbres`.
+
 - **Recuerdos (4.40, formato 21).** En La gente de la bahía, la cámara abre una galería distinta del libro de amistad. `S.albumBahia` guarda la clave de la ilustración (32 escenas en 8 hojas), la fecha y los nombres de la cafetería y la mascota de aquel día. Las partidas anteriores empiezan con la galería vacía. Las postales usan ilustraciones, nunca recortes del mapa ni mallas. Solo el suceso de la cámara en el local conserva su premio. La cámara manual del álbum no da premios.
 - **Visitas (4.40).** Una mesa sale junta sin retirar clientes con pedido. El carro de la calle trae a un visitante libre, los peatones usan paraguas fuera si llueve y Nani alterna la pelota con perseguir mariposas. Para comprobar una terraza ocupada fija tiempo seco en la prueba. Comprueba la lluvia aparte. Las hojas de animación se liberan según su tamaño decodificado y último uso.
 
