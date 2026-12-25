@@ -1523,9 +1523,11 @@ def p_historia(b, url):
         return [mal, MISIONES.length]; }""")
     assert r == [[], 24], r
     c.close()
-    # v3.73: con 11 personas la pantalla de elegir cabe entera también en un iPhone SE, con y sin la barra de Safari
+    # v4.43: comprobar las tres filas y la descripción de Mayi en iPhone SE con y sin la barra de Safari.
     for alto in (553, 667):
         c, pg = abrir(b, url, {**TELEFONO, 'viewport': {'width': 375, 'height': alto}, 'screen': {'width': 375, 'height': alto}}, guia=True, historia=True)
+        pg.click('[data-cr][title="Mayi"]')
+        assert pg.evaluate("() => { const t = document.querySelector('.crQuien'); return t.textContent.includes('Tía de Christian') && t.scrollWidth <= t.clientWidth + 1; }")
         r = pg.evaluate("() => { const L = $('cuento').querySelector('.cuLista'), h = L.querySelector('h2').getBoundingClientRect(), n = $('crNombre').getBoundingClientRect(), p = $('cuento').querySelector('.cuPie').getBoundingClientRect(), f = [...L.querySelectorAll('[data-cr]')]; return [h.top >= 0, n.bottom <= p.top + 1, L.scrollHeight - L.clientHeight <= 1, f.length === ELENCO.length && f.every(x => x.offsetWidth >= 44)]; }")
         assert r == [True] * 4, (alto, r); c.close()
     for aparato in (TELEFONO, IPAD):
@@ -3959,7 +3961,7 @@ def p_majo(b, url):
     # Cada hoja mide lo que dicen sus medidas y cada movimiento cabe en ella
     r = pg.evaluate("""async () => { const mal = [], medida = {}; for (const [q, hojas] of Object.entries(HOJAS3D)) for (const [n, H] of Object.entries(hojas)) { const i = new Image(); i.src = archivoDe(H.f); await i.decode(); const total = Math.max(...Object.values(H.de).map(([a, q]) => a + q));
         if (i.naturalWidth !== H.w * H.c || i.naturalHeight !== H.h * Math.ceil(total / H.c) || Math.max(i.naturalWidth, i.naturalHeight) > 4096) mal.push([q, n, i.naturalWidth, i.naturalHeight]); medida[n] = [...(medida[n] || []), Object.keys(H.de).join()]; }
-      return [mal, Object.entries(medida).filter(([, l]) => l.length !== 14 || new Set(l).size > 1), Object.keys(DIBUJOS).filter(d => /^majo_(risa|duda|sorpresa|guino)|^cuerpo_jugadora/.test(d) || en3D((/^(?:cuerpo|camina)_([a-z]+)/.exec(d) || [])[1]))]; }"""); assert r == [[], [], []], r   # v3.97: el 3D es solo para la cafetería; sus fotos y sus ventanas son dibujos
+      return [mal, Object.entries(medida).filter(([, l]) => l.length !== ELENCO.length || new Set(l).size > 1), Object.keys(DIBUJOS).filter(d => /^majo_(risa|duda|sorpresa|guino)|^cuerpo_jugadora/.test(d) || en3D((/^(?:cuerpo|camina)_([a-z]+)/.exec(d) || [])[1]))]; }"""); assert r == [[], [], []], r   # v3.97: el 3D es solo para la cafetería; sus fotos y sus ventanas son dibujos
     # v4.00: el nombre de cada hoja lleva la marca de lo que trae. Si cambia con el mismo nombre, el teléfono usa la vieja que tiene guardada con las medidas nuevas (Majo salía partida)
     import hashlib
     for f in pg.evaluate("Object.values(HOJAS3D).flatMap(H => Object.values(H).map(h => h.f))"): m = hashlib.sha1((CARPETA / 'imagenes' / f'{f}.webp').read_bytes()).hexdigest()[:6]; assert f.endswith('_' + m), f'{f}: cambió su dibujo y no su nombre (armar.py se lo pone): {m}'

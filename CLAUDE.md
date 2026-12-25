@@ -220,7 +220,7 @@ Para cambiar algo, busca su tema aquí y abre solo ese archivo. Cada archivo dic
 
 ## Lo que ya tiene el juego
 
-- **Mayi (4.42).** Tía de Christian, vive en otro país y vino de vacaciones. Se añadió al final de CLIENTES y ELENCO para conservar los índices guardados. Puede atender, hacer pedidos y compartir mesa con Christian. En La gente de la bahía tiene terraza, pulsera de conchas y dos recuerdos ilustrados. Sus cuatro fotos de álbum están en postal_vacaciones. Foto viva y quieta en el perfil, hojas de Blender solo en la calle y la cafetería.
+- **Mayi (4.42).** Tía de Christian, vive en otro país y vino de vacaciones. Se añadió al final de CLIENTES y ELENCO para conservar los índices guardados. Puede atender, hacer pedidos y compartir mesa con Christian. En La gente de la bahía tiene terraza, pulsera de conchas y dos recuerdos ilustrados. Sus cuatro fotos de álbum están en postal_vacaciones. Desde la 4.43, el selector inicial usa tres filas de cinco retratos y ajusta la descripción al ancho. Foto viva y quieta en el perfil, hojas de Blender solo en la calle y la cafetería.
 
 - **Mundo de la cafetería y la calle (4.41).** El dueño pidió modelar en Blender los objetos del mundo con el estilo de los personajes. Usa la misma cámara ortográfica, luz, escala y profundidad. En las acciones de mano, posa el brazo y el utensilio juntos. Revisa de frente y de espaldas. Exporta hojas WebP transparentes y regístralas con `herramientas/dibujos.py`. Las nuevas escenas usan `COSTUMBRES3D` en `js/gente3d.js`, `sobremesa` en `js/pasos.js` y `paseoEspecial` en `js/afuera.js`. Son acciones ambientales según la hora y la compañía, sin premios ni campos nuevos en la partida. Unir conserva el arte 2D y diferencia la luz por nivel. Prueba `p_costumbres`.
 
