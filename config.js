@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.41 · 20 dic 2026';
+const VERSION = '4.42 · 25 dic 2026';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -882,7 +882,8 @@ const MOTIVO_ENCARGO = {
   odilio: 'Se nos hizo tarde en el ensayo. ¡Qué hambre!', heriberto: 'De camino a casa quiero llevar algo para compartir.',
   laura: 'Vamos de paseo a la playa. Me toca llevar la merienda.', fiorella: 'Quiero retratar tu plato estrella con la luz del atardecer.',
   yaneth: 'Tengo invitados en casa y me falta el toque final.', gabriella: 'Nos reunimos en el muelle para ver la puesta de sol.', sasha: '¡Hoy celebramos un cumpleaños en la bahía!',
-  cano: 'Hoy toca dominó. Yo llevo la merienda.', erito: 'Prometí llevar algo para el partido.', jose: 'Vamos a ver el atardecer en el muelle. ¿Me preparas algo para compartir?'
+  cano: 'Hoy toca dominó. Yo llevo la merienda.', erito: 'Prometí llevar algo para el partido.', jose: 'Vamos a ver el atardecer en el muelle. ¿Me preparas algo para compartir?',
+  mayi: 'Vine de vacaciones a ver a mi sobrino. ¿Me preparas algo para los dos?'
 };
 const VISITAS_CARTAS = {
   mayer: { nombre: 'Merienda especial', charla: ['Aparté la mesita junto a las flores para nuestra merienda.', '¿Te hago el capuchino que te gusta?', '¡Sí! ¿Me dibujas una flor en la espuma?', 'Una flor para ti. Guárdame la silla de al lado.'], reto: 'Alta', cartas: 1, min: 2, items: [{ c: 'cafe', l: 8 }] },
@@ -1185,11 +1186,12 @@ const CLIENTES = [
   { id: 'cano',      nombre: 'Cano',          emo: '👴🏽', rincon: 'mary' },
   { id: 'erito',     nombre: 'Erito',         emo: '🧔🏽', rincon: 'christian' },
   { id: 'jose',      nombre: 'José',          emo: '👨🏽‍🦱', rincon: 'majo' },
+  { id: 'mayi',      nombre: 'Mayi',          emo: '👩🏽' },
 ];
 const JUGADORA = { id: 'jugadora', nombre: 'Majo', emo: '👩🏽' };
 // Quiénes están en el juego (v3.18; desde v3.63, los únicos): los que tienen todo (foto, foto con vida, de pie, sentados de frente y de
 // espaldas). Se eligen en el perfil en este orden; el elegido atiende y los demás llegan como clientes. Para sumar uno, agrega su id aquí
-const ELENCO = ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose'];
+const ELENCO = ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose', 'mayi'];
 // Tablero de 7 × 9 en todos los aparatos (antes el iPad tenía 8 × 8: esas partidas se pasan solas en cambiarTablero).
 // TABLETA se decide por el aparato (no por la ventana): así al girar el iPad nada se reacomoda
 const TABLETA = Math.min(screen.width, screen.height) >= 700;
@@ -1308,9 +1310,9 @@ const AFUERA = {
 const GRUPOS_MESA = [
   [10, 'heriberto', 'mary', 'christian'], [10, 'mayer', 'odilio'], [10, 'christian', 'majo'],
   [8, 'mayer', 'majo'], [8, 'majo', 'odilio'], [7, 'majo', 'jose'], [6, 'cano', 'mary', 'christian'],
-  [8, 'erito', 'christian'], [5, 'fiorella', 'laura', 'majo']
+  [8, 'erito', 'christian'], [8, 'mayi', 'christian'], [5, 'fiorella', 'laura', 'majo']
 ];
-const CHICAS_MESA = ['mary', 'mayer', 'majo', 'fiorella', 'laura', 'gabriella', 'yaneth', 'sasha'];
+const CHICAS_MESA = ['mary', 'mayer', 'majo', 'fiorella', 'laura', 'gabriella', 'yaneth', 'sasha', 'mayi'];
 const CHARLAS_MESA = [
   ['¿Otro café?', '¡Con pan, por favor!'],
   ['¿Te gusta la música?', '¡Me encanta la guitarra!'],
@@ -1343,7 +1345,7 @@ const CAFE = { largo: 12, largoAnterior: 22, ideas: ['Dulce Marea', 'Sol y Café
 const HISTORIA = {
   activa: !window.SIN_HISTORIA,   // las pruebas la apagan
   version: 2,
-  colores: { jugadora: '#e0559a', christian: '#2f8fd6', mary: '#8a5bd0', mayer: '#e07a2f', odilio: '#3a9d5d', heriberto: '#b5563a', laura: '#16a39a', fiorella: '#5b6ee0', yaneth: '#c9285f', gabriella: '#b8860b', sasha: '#9b3f86', cano: '#425795', erito: '#167887', jose: '#b15b33' },
+  colores: { jugadora: '#e0559a', christian: '#2f8fd6', mary: '#8a5bd0', mayer: '#e07a2f', odilio: '#3a9d5d', heriberto: '#b5563a', laura: '#16a39a', fiorella: '#5b6ee0', yaneth: '#c9285f', gabriella: '#b8860b', sasha: '#9b3f86', cano: '#425795', erito: '#167887', jose: '#b15b33', mayi: '#ad4b43' },
   quienes: {
     jugadora: 'Llega con una maleta y una llave.', christian: 'Pinta la casita todos los años.',
     mary: 'Mamá de Christian. Se entera de todo.', heriberto: 'Papá de Christian. Guarda un secreto.',
@@ -1351,6 +1353,7 @@ const HISTORIA = {
     laura: 'Amiga de Majo. Siempre con la cámara.', fiorella: 'Amiga de Majo. Todo lo publica.',
     sasha: 'Amiga de Majo. Pregunta de más.', gabriella: 'Amiga de Majo. Se fija en todo.', yaneth: 'Reparte las cartas. Casi no las lee.',
     cano: 'Papá de Mary y abuelo de Christian.', erito: 'Primo de Christian.', jose: 'Hermano de Majo. Tiene 21 años.',
+    mayi: 'Tía de Christian. Vive en otro país y vino de vacaciones a la bahía.',
   },
   // Escenas que todavía no tienen dibujo: mientras tanto ese renglón se lee como los de «*». Al llegar uno, quítalo de aquí (pedido: taller/pedidos/historia_escenas)
   porLlegar: [],
@@ -1824,6 +1827,23 @@ majo: Me despierto antes que la alarma.
 sasha: Eso no es un sí.
 majo: Y me río sola barriendo.
 sasha: Eso sí es un sí.` }] },
+    mayi: { bio: 'Tía de Christian. Vive en otro país y vino de vacaciones.', fav: 'pulsera', lugar: 'La terraza', pista: '¿Conchas para mi muñeca?', gracias: '¡Esta pulsera se va conmigo!',
+      dice: ['¡Qué gusto verte en persona!', '¡Te guardé la silla con vista al mar!', '¡Te voy a extrañar al volver!'],
+      momentos: [{ nombre: 'La maleta amarilla', dib: 'mo_mayi_1', escena: `
+* Christian escuchó una voz conocida detrás de la puerta de la cafetería.
+mayi: ¿Aquí todavía le guardan mesa a una tía que vive en otro país?
+christian: ¡Tía Mayi! ¿Y la videollamada que teníamos hoy?
+# La maleta amarilla | mo_mayi_1 | La maleta amarilla se quedó en la puerta. El abrazo duró un buen rato.
+mayi: La cambié por un vuelo. ¡Estoy de vacaciones!
+christian: ¿Y viniste directo del aeropuerto?
+mayi: Claro. Primero el abrazo, después deshago la maleta.` }, { nombre: 'Una para cada uno', dib: 'mo_mayi_2', escena: `
+* Al caer la tarde, Christian puso una cajita sobre la mesa.
+christian: ¿Te acuerdas de las conchas que recogimos ayer?
+mayi: ¡Con razón no me dejabas abrir esa caja!
+# Una para cada uno | mo_mayi_2 | Dos pulseras iguales, hechas con las conchas de la bahía.
+christian: Cuando vuelvas a casa y quieras un café conmigo, me mandas una foto de la tuya.
+mayi: ¿Y si allá son las seis de la mañana y aquí todavía es de noche?
+christian: Pues me lo preparo doble, tía.` }] },
     majo: { bio: 'Sueña con llenar de flores las mesas del café.', fav: 'ramo', lugar: 'Su cuarto', pista: 'Esta ventana se vería más linda con unas flores.', gracias: '¡Cayenas! Mañana una va en cada mesa.',
       dice: ['¡Sube, que hay café recién colado!', 'Cuéntame cómo va el día.', 'Sin ti, esta casita no sería la misma.'],
       momentos: [{ nombre: 'El primer panqueque', dib: 'mo_majo_1', escena: `

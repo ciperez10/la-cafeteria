@@ -164,6 +164,7 @@ function sobremesa(pareja, ahora) {
     ['mayer', CHICAS_MESA, '¿Merendamos juntas?', '¡Me encanta ese pastel!', 'tarta'],
     ['heriberto', ['mary', 'christian', 'cano'], '¿Compartimos un coco?', '¡Bien frío!', 'coco'],
     ['erito', ['christian'], '¡Llegué, primo!', '¡Te guardé sitio!'],
+    ['mayi', ['christian'], '¡Por fin juntos, sobrino!', '¡Te extrañé, tía!'],
     ['laura', nombres, '¡Qué buen libro!', '¿Me lo prestas?']
   ]) {
     const i = nombres.indexOf(id);

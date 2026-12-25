@@ -135,7 +135,8 @@ const cierreEncargo = {
   odilio:'¡Ya podemos ensayar el último coro!', heriberto:'Me guardaron un sitio en la mesa para compartirlo.',
   laura:'En la playa no quedó ni una miguita.', fiorella:'La foto quedó preciosa con esa luz.',
   yaneth:'Mis invitados me pidieron tu dirección.', gabriella:'¡Llegamos justo a la puesta de sol!', sasha:'¡Fue la sorpresa del cumpleaños!',
-  cano:'¡Hasta soltaron las fichas para probarlo!', erito:'Nos lo comimos todo antes del descanso.', jose:'¡La comida se acabó antes de que se pusiera el sol!'
+  cano:'¡Hasta soltaron las fichas para probarlo!', erito:'Nos lo comimos todo antes del descanso.', jose:'¡La comida se acabó antes de que se pusiera el sol!',
+  mayi:'¡Qué rico! A Christian le encantó.'
 };
 function mostrarFinalPedido() {
   if (!finalesPedido.length || arr || cambiando || document.hidden || !nadaAbierto()) return;

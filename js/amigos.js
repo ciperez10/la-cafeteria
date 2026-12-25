@@ -19,11 +19,12 @@ const corazonA = (n, cls = '') => `<span class="amCor ${cls}">${pic('amigo_coraz
 
 // Lo suelto de cada rincón: [x, y, ancho] en % del cuarto y cómo se mueve (mece = cuelga de arriba, rama = de su punta, luz, vapor, quieto)
 const RINCON = {
+  mayi: [[63, 61, 12, 'quieto', 'rincon_majo_b']],
   christian: [[65, 27, 10, 'quieto'], [38, -3, 7, 'mece luz']], mary: [[29, 3, 21, 'mece'], [61, 58, 13, 'rama']], heriberto: [[60, 68, 15, 'quieto'], [78, 36, 9, 'mece']],
   mayer: [[59, 45, 8, 'quieto'], [76, 31, 12, 'vapor']], odilio: [[46, 22, 42, 'mece'], [67, -8, 27, 'palma']], laura: [[27, 1, 25, 'mece'], [64, 55, 13, 'quieto']],
   fiorella: [[58, 42, 11, 'luz'], [29, 1, 14, 'luz']], yaneth: [[72, 30, 12, 'quieto'], [82, 53, 8, 'quieto']], gabriella: [[36, -2, 12, 'mece'], [62, 47, 15, 'quieto']],
   sasha: [[76, 38, 10, 'luz'], [57, 60, 18, 'quieto']], majo: [[2, 18, 34, 'brisa'], [59, 62, 9, 'quieto']] };
-const cosasRincon = id => (RINCON[id] || []).map(([x, y, w, m], k) => `<button class="amCosa ${m}" data-amcosa style="left:${x}%;top:${y}%;width:${w}%" tabindex="-1">${pic(`rincon_${id}_${'ab'[k]}`, '')}${m === 'vapor' ? '<i></i><i></i>' : ''}</button>`).join('');
+const cosasRincon = id => (RINCON[id] || []).map(([x, y, w, m, dibujo], k) => `<button class="amCosa ${m}" data-amcosa style="left:${x}%;top:${y}%;width:${w}%" tabindex="-1">${pic(dibujo || `rincon_${id}_${'ab'[k]}`, '')}${m === 'vapor' ? '<i></i><i></i>' : ''}</button>`).join('');
 const marcoFoto = (dentro, abierto) => `<span class="amFoto">${abierto ? `${dentro}${pic('amigo_marco', '')}` : pic('amigo_cerrado', '🎞️')}</span>`;
 
 // Al atenderlo: el primer pedido del día suma (js/clientes.js)
@@ -284,7 +285,8 @@ const tomasBahia = Object.entries({
   cafecito: ['christian','heriberto','mary','nani'],
   isla: ['gabriella','sasha','yaneth','fiorella'],
   puerto: ['cano','erito','jose','mayer'],
-  guitarra: ['laura','odilio','majo mayer odilio','fiorella laura nani']
+  guitarra: ['laura','odilio','majo mayer odilio','fiorella laura nani'],
+  vacaciones: ['mayi','mayi christian','mayi nani','mayi majo']
 }).flatMap(([hoja, grupo]) => grupo.map((g, i) => ({ clave: hoja + i, hoja, i, ids: g.split(' ') })));
 function escenaPara(ids) {
   // La cámara espontánea incluye solo gente presente y da preferencia al grupo más completo.

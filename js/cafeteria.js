@@ -20,7 +20,7 @@ const OBRA = (() => {
   // Sentados: sus dibujos NO traen silla; se sientan en la silla del juego, de frente (giros 0 y 1) o de espaldas (2 y 3).
   // pxm = px por metro y [x, y] = el piso bajo el centro de la silla, en su dibujo (taller/personajes/referencias/3d/medidas.txt, a la mitad).
   // Todos salen de la misma plantilla, por eso llevan las mismas medidas
-  const familia = [{ id: 'cano' }, { id: 'erito' }, { id: 'jose' }];
+  const familia = [{ id: 'cano' }, { id: 'erito' }, { id: 'jose' }, { id: 'mayi' }];
   const SENTADOS = [
     { id: 'christian' }, { id: 'majo' }, { id: 'mary' }, { id: 'heriberto' }, { id: 'odilio' }, { id: 'mayer' }, { id: 'fiorella' }, { id: 'laura' },   // desde v3.98: en 3D, con sus propias hojas (js/gente3d.js)
     { id: 'yaneth' }, { id: 'gabriella' }, { id: 'sasha' }, ...familia];

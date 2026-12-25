@@ -693,7 +693,7 @@ def p_encargado(b, url):
     pg.evaluate("q => { S.pedidos[0].q = q; dibujar(); }", mary)
     pg.evaluate("borrador = null; abrirPerfil()"); pg.wait_for_timeout(200)
     orden = pg.evaluate("[...document.querySelectorAll('#panel .avs button')].map(b => AVATARES[+b.dataset.av].id)")
-    assert orden == ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose'], orden
+    assert orden == ['jugadora', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose', 'mayi'], orden
     # Mary está en la fila y se elige su foto: atiende ella, su pedido se lo queda otro y ya no llega
     pg.click(f'#panel [data-av="{av_mary}"]'); pg.click('#panel [data-p=guardar]'); pg.wait_for_timeout(300)
     r = pg.evaluate("q => ({ av: S.perfil.avatar, enFila: S.pedidos.some(p => p && p.q === q), atiende: OBRA.prueba.atiende() })", mary)
@@ -720,7 +720,7 @@ def p_encargado(b, url):
         r.dibujos = DIBUJOS.christian && en3D('christian'); return r; }""")
     assert r == {'silla': True, 'pie': True, 'atiende': 'christian', 'dibujos': True}, r
     # v3.18: Mary igual que Christian (sus 4 dibujos, sin silla); v3.60: y Mayer, que además puede atender; v3.64: y Odilio y Heriberto; v3.67: y Laura; v3.73: y Fiorella, Yaneth, Gabriella y Sasha
-    for quien in ('mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose'):
+    for quien in ('mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose', 'mayi'):
       r = pg.evaluate("""quien => { const q = CLIENTES.findIndex(c => c.id === quien), r = {};
         S.perfil.avatar = 0; S.pedidos[0].q = q;
         const E = JSON.parse(JSON.stringify(S.obra)); E.cosas = [{ n: 1, id: 'mostrador', u: 11, v: 19, g: 0, e: 0 },
@@ -770,7 +770,7 @@ def p_elenco(b, url):
     c, pg = abrir(b, url, TELEFONO)
     a_unir(pg, 20)
     r = pg.evaluate("""() => {
-        const elenco = new Set(['majo', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose']), id = q => CLIENTES[q].id, r = {};
+        const elenco = new Set(['majo', 'christian', 'mary', 'mayer', 'odilio', 'heriberto', 'laura', 'fiorella', 'yaneth', 'gabriella', 'sasha', 'cano', 'erito', 'jose', 'mayi']), id = q => CLIENTES[q].id, r = {};
         r.todos = ELENCO.every(x => DIBUJOS[x] && fotoViva(x)) && TAREAS.every(t => elenco.has(t.quien));
         // una partida de antes: 5 pedidos de gente que ya no está
         S.pedidos = [0, 1, 2, 5, 12].map(q => ({ items: [{ c: 'cafe', l: 14 }], monedas: 77, xp: 1, q })); llenarPedidos(); dibujar();
@@ -779,7 +779,7 @@ def p_elenco(b, url):
         const fila = () => [...document.querySelectorAll('#clientes .cliente')].sort((a, b) => a.style.order - b.style.order).map(e => e.querySelector('.cara').title);
         r.juntos = 0; for (let n = 0; n < 300; n++) { const k = azar(0, 4); S.pedidos[k] = null; S.pedidos[k] = nuevoPedido(); if (n % 3) S.b[20 + n % 9] = { t: 'obj', ...S.pedidos[azar(0, 4)].items[0] };
           dibujar(); const f = fila(); if (f.some((x, i) => i && x === f[i - 1])) r.juntos++; }
-        r.vivas = [...document.querySelectorAll('#clientes .cara img')].every(i => /(christian|mary|mayer|odilio|heriberto|laura|fiorella|yaneth|gabriella|sasha|cano|erito|jose)_anim/.test(i.src)) && /majo_anim/.test($('avatar').querySelector('img').src);
+        r.vivas = [...document.querySelectorAll('#clientes .cara img')].every(i => /(christian|mary|mayer|odilio|heriberto|laura|fiorella|yaneth|gabriella|sasha|cano|erito|jose|mayi)_anim/.test(i.src)) && /majo_anim/.test($('avatar').querySelector('img').src);
         return r; }""")
     assert r == {'todos': True, 'antes': True, 'distintos': 5, 'juntos': 0, 'vivas': True}, r
     # v3.65 (el dueño: «si ya hay más personajes, se repitieron los clientes»): una fila guardada con repetidos se arregla al abrir sin perder
@@ -2065,7 +2065,11 @@ def p_amigos(b, url):
     # Por la pantalla: tocarlo, su favorito vale más, el premio del nivel se cobra una sola vez y lo que falta no se cobra
     pg.evaluate("() => { if (!enCafe()) cambiarModo(); }"); pg.wait_for_timeout(1500)
     pg.evaluate("() => { S.amigos = null; Object.assign(amigosS().r, { ramo: 1, coco: 2, libro: 0 }); }")
-    pg.click('#amigosBtn'); assert pg.locator('.amTarj').count() == 10
+    pg.click('#amigosBtn'); assert pg.locator('.amTarj').count() == 11
+    pg.click('[data-amigo=mayi]')
+    assert pg.locator('.amReg.fav').get_attribute('data-amreg') == 'pulsera'
+    assert pg.evaluate("() => {const p = [{id:'christian'}, {id:'mayi'}]; return sobremesa(p,0)[1].includes('tía') && p[0].id === 'mayi';}")
+    pg.click('[data-amvolver]')
     pg.click('[data-amigo=christian]'); d = pg.evaluate('S.diamantes'); m = pg.evaluate('S.monedas')
     pg.click('[data-amreg=ramo]'); assert pg.evaluate("[amigoDe('christian').pts, S.amigos.r.ramo]") == [0, 1]
     pg.click('[data-amdar]'); assert pg.evaluate("[amigoDe('christian').pts, S.amigos.r.ramo, nivelAmigo('christian')]") == [2, 0, 1]
@@ -2077,7 +2081,7 @@ def p_amigos(b, url):
     # El momento: paga la primera vez, queda en su marco y se ve otra vez desde el librito sin pagar
     for vez in (1, 2):
         if vez == 2:
-            pg.click('[data-amvolver]'); pg.click('[data-ammom]'); assert pg.locator('.amMom').count() == 20 and pg.locator('.amMom.ya').count() == 1
+            pg.click('[data-amvolver]'); pg.click('[data-ammom]'); assert pg.locator('.amMom').count() == 22 and pg.locator('.amMom.ya').count() == 1
         pg.click('[data-ampaso="3"]' if vez == 1 else '.amMom.ya'); pg.wait_for_selector('.cuSalta'); pg.wait_for_function('() => cuento && !cuento.ocupado'); pg.click('.cuSalta')
         pg.click('[data-cu=amigo]'); pg.wait_for_function("() => !cuento && $('panel').classList.contains('ver')"); pg.wait_for_timeout(1200)
         assert pg.evaluate('S.diamantes') == d + pg.evaluate('AMISTAD.momento.diamantes'), vez
@@ -4083,6 +4087,7 @@ def p_recuerdos(b, url):
     pg.wait_for_function("document.querySelector('.rbCopias .rbLamina img')?.naturalWidth > 0")
     assert pg.evaluate("""() => { const f = leerPartida(localStorage.getItem(GUARDADO)).albumBahia[0];
         return [...new Set(ELENCO.map(idPaseo))].every(id => escenaPara([id])?.ids[0] === id) &&
+          escenaPara(['christian','mayi']).clave === 'vacaciones1' && escenaPara(['mayi','nani']).clave === 'vacaciones2' &&
           escenaPara(['majo','christian']).ids.length === 2 && escenaPara(['mayer','odilio']).ids.length === 2 &&
           f.clave === 'pareja3' && f.cafe === 'Café Sol' && f.fecha > 0 && f.mascota === 'Nani'; }""")
     pg.evaluate("() => { S.cafe = 'Café Luna'; abrirAmigos(); }")
