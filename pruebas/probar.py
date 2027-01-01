@@ -1264,6 +1264,22 @@ def p_pista_regalos(b, url):
     r = pg.locator('#regalos').bounding_box()
     pg.touchscreen.tap(r['x']+r['width']/2, r['y']+r['height']+5)  # en la flechita
     assert pg.evaluate("!S.regalos.length && S.b[0].id === 'cofre_1' && $('regalos').hidden") and p.is_hidden()
+    # Una sola indicación incluso si ya se estaban moviendo dos piezas.
+    estados = pg.evaluate("""() => {
+      const estado = () => [!$('pistaRegalos').hidden, !!mano,
+        $('tablero').getAnimations({subtree:true}).some(a => a.id === 'pista')];
+      const t = esperaRegalos, ahora = Date.now();
+      t.fin = ultimaPista = avisoHasta = 0; ultimoToque = ahora - 4000; pista();
+      const antes = estado();
+      S.regalos = [{t:'esp', id:'cofre_1'}]; dibujar();
+      t.desde = ahora - 4000; pista();
+      const durante = estado();
+      t.hasta = ahora - 1; ultimaPista = 0; pista();
+      const alCerrar = estado();
+      t.fin = ahora - 4000; pista();
+      return [antes, durante, alCerrar, estado()];
+    }""")
+    assert estados == [[False, False, True], [True, False, False], [False, False, False], [False, False, True]], estados
     assert not pg.errores, pg.errores
     c.close()
 
@@ -1285,6 +1301,17 @@ def p_mano(b, url):
     pg.wait_for_timeout(1700)
     m = pg.evaluate("() => mano && mano.i")
     assert m == r['gi'], (m, r)
+    assert pg.evaluate("""() => {
+        S.regalos = [{t:'esp',id:'cofre_1'}]; dibujar();
+        esperaRegalos.desde = ultimoToque = Date.now()-3000; pista();
+        const sinAnticipo = !mano && $('pistaRegalos').hidden;
+        esperaRegalos.desde = ultimoToque = Date.now()-4000; pista();
+        const soloPremio = !mano && !$('pistaRegalos').hidden;
+        S.regalos = []; dibujar(); pista();
+        const pausa = !mano && $('pistaRegalos').hidden;
+        esperaRegalos.fin = Date.now()-3000; pista();
+        return sinAnticipo && soloPremio && pausa && !!mano;
+    }"""), 'el aviso de premios y la mano del generador deben turnarse'
     pg.mouse.click(5, 400); pg.wait_for_timeout(200)
     assert pg.evaluate("() => !document.getElementById('mano')"), 'la manita no se fue al tocar'
     # Con dos iguales para unir no sale la manita: sale la pista de unir

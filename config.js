@@ -1,7 +1,7 @@
 // La Cafetería: datos del juego. Para agregar, quitar o cambiar objetos, clientes, metas, tienda, pase o tareas, se toca solo este archivo.
 // ================= CONFIGURACIÓN (aquí se cambian nombres y dibujos) =================
 // Versión del juego (se ve abajo en Perfil y Ajustes). Súbela en cada cambio que se publique.
-const VERSION = '4.44 · 1 ene 2027';
+const VERSION = '4.45 · 1 ene 2027';
 // Nube: dirección del servidor que guarda las partidas con correo y clave (carpeta Juego Cafeteria-nube).
 // Vacía = sin nube (se oculta el acceso a la cuenta en Ajustes)
 const NUBE_URL = 'https://la-cafeteria-nube.uego--afeteria-nube.workers.dev';
@@ -1233,7 +1233,7 @@ const CONSEJOS = [
   { id: 'tienda', txt: '¡Tu primer cofre es <b>gratis</b>! Toca el carrito para ir a la <b>tienda</b>.', senala: 'tienda', espera: 'tienda' },
   { id: 'cartas', txt: 'Tienes sobres por abrir. Toca el <b>álbum</b> para descubrir tus cartas.', senala: 'cartas', espera: 'cartas' },
   { id: 'receta', txt: '¿No sabes cómo se hace? Toca la <b>comida</b> que pide y te lo enseño.', senala: 'receta', espera: 'receta' },
-  { id: 'regalos', txt: 'Tus premios esperan en esta <b>caja</b>. Tócala y caen en el tablero.', senala: 'regalos', espera: 'regalo' },
+  { id: 'regalos', txt: 'Toca la <b>caja con la flecha</b>. Cada toque baja un premio al tablero.', senala: 'regalos', espera: 'regalo' },
   { id: 'pompa', txt: '¡Una <b>burbuja</b>! Tócala para ver el precio en diamantes. También puedes dejarla ir.', senala: 'pompa', ok: 'Entendido' },
   { id: 'envuelto', txt: 'Lo que tiene <b>telaraña</b> se suelta poniéndole uno igual encima.', senala: 'envuelto' },
   { id: 'reto', txt: 'Este pedido cuesta más, pero paga <b>diamantes</b>.', senala: 'reto', ok: '¡A por él!' },

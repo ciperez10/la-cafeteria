@@ -71,6 +71,8 @@ function dibujarGuia() {
   if (el.dataset.paso === id) return;
   el.dataset.paso = id; practicaGuia(); el.classList.toggle('ver', !!g); luzDe = ''; document.body.classList.toggle('conGuia', S.tuto >= 0);
   if (!g) return ubicarGuia();
+  quitarPistaTablero();
+  if (!$('pistaRegalos').hidden) pistaRegalos(Date.now());
   const quien = CLIENTES[(S.pedidos.find(Boolean) || { q: 14 }).q].nombre;
   el.innerHTML = `<div class="gMajo ${g.espera ? 'explica' : 'anima'}">${caraH(guiaH(), true)}</div><div class="gGlobo"><span>${g.txt.replace('{quien}', quien)}</span>${g.veces ? `<strong class="gCuenta">${guia.n || 0} / ${g.veces}</strong>` : ''}${g.ok ? `<button class="ok">${g.ok}</button>` : ''}${S.tuto === 0 ? '<button class="gSaltar">Ya sé jugar</button>' : ''}${g.leccion && !g.ok ? `<button class="gNo" title="Ahora no">${g.alEmpezar ? 'Ahora no' : '✕'}</button>` : ''}</div>`;
   el.querySelector('.gGlobo').animate([{ scale: '.6', opacity: 0 }, { scale: '1.04', opacity: 1, offset: .7 }, { scale: '1' }], { duration: 340, easing: 'ease-out' });

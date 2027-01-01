@@ -32,9 +32,13 @@ window.addEventListener('pointercancel', () => { arr = null; $('fantasma').style
 // ---------- Pista: si no tocas nada unos segundos, dos iguales se asoman una hacia la otra ----------
 const PISTA_ESPERA = 3000, PISTA_REPITE = 3000;
 let ultimoToque = Date.now(), ultimaPista = 0, tocaEnvuelto = false;
+function quitarPistaTablero() {
+  quitarMano();
+  document.querySelectorAll('#tablero .pic').forEach(p => p.getAnimations().forEach(a => a.id === 'pista' && a.cancel()));
+}
 window.addEventListener('pointerdown', () => {
   ultimoToque = Date.now();
-  document.querySelectorAll('#tablero .pic').forEach(p => p.getAnimations().forEach(a => a.id === 'pista' && a.cancel()));
+  quitarPistaTablero();
 }, { passive: true });
 // El par más cercano que se puede unir (si hay uno seleccionado, primero con ese).
 // También cuenta uno suelto con su igual ENVUELTO: unirlos lo libera.
@@ -66,7 +70,6 @@ const MANO_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
     <rect x="31" y="75" width="46" height="16" rx="7" fill="#36c1ee"/><path d="M39 80H68" stroke="#beffff" stroke-linecap="round"/>
   </g></svg>`;
 function quitarMano() { if (mano) { mano.el.remove(); mano = null; } }
-window.addEventListener('pointerdown', quitarMano, { passive: true });
 window.addEventListener('resize', quitarMano);
 const daCadena = (id, c) => (GENERADORES[id].produce || []).some(x => x.c === c);
 // El generador para lo primero que falte en la fila (de adelante hacia atrás)
@@ -93,7 +96,7 @@ function ponerMano(i) {
 }
 // El consejo de bienvenida se aprende una vez. Este recordatorio vuelve incluso
 // en partidas antiguas, sin guardar nada ni mover la fila de clientes.
-const esperaRegalos = { desde: 0, hasta: 0, proxima: 0 };
+const esperaRegalos = { desde: 0, hasta: 0, proxima: 0, fin: 0 };
 function etiquetaRegalos() {
   const n = S.regalos.length;
   return (n === 1 ? 'Un premio pendiente' : n + ' premios pendientes') + '. Toca para bajar al tablero: ' + datos(S.regalos[0]).nombre;
@@ -134,12 +137,14 @@ function pistaRegalos(ahora, redibuja = false) {
     }
   }
   if (ahora >= t.hasta) {
-    if (p.hidden) return false;
+    if (p.hidden) return;
+    t.fin = ahora;
     p.hidden = true;
     caja.classList.remove('bajaAhora');
-    return false;
+    return;
   }
-  if (!redibuja && !p.hidden) return caja.classList.contains('bajaAhora');
+  if (!redibuja && !p.hidden) return;
+  if (p.hidden) quitarPistaTablero();
   p.hidden = false;
   const lleno = S.b.every(Boolean);
   const accion = lleno ? consejoEspacio(true) : n === 1 ? 'Toca para bajarlo' : 'Toca y baja uno';
@@ -152,18 +157,23 @@ function pistaRegalos(ahora, redibuja = false) {
   situarPistaRegalos();
   caja.classList.toggle('bajaAhora', !lleno);
   if (!lleno && !caja.querySelector('.dedoR')) caja.insertAdjacentHTML('beforeend', '<i class="dedoR">' + MANO_SVG.replaceAll('guanteG', 'guanteRegalo') + '</i>');
-  return !lleno;
 }
 function pista() {
   const ahora = Date.now();
-  if (pistaRegalos(ahora) || pasoGuia()) { quitarMano(); return; }
+  pistaRegalos(ahora);
+  // Deja terminar la pista de unión (1,3 s) antes del aviso. También con el tablero lleno.
+  const t = esperaRegalos;
+  const avisoProximo = t.desde && ahora + 1500 >= Math.max(t.desde + 3500, t.proxima);
+  if (pasoGuia() || !$('pistaRegalos').hidden || avisoProximo) { quitarMano(); return; }
   const quieto = !arr && !document.hidden && !$('panel').classList.contains('ver') && !$('app').classList.contains('cafe') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!quieto) { quitarMano(); return; }
-  if (ahora - ultimoToque < MANO_ESPERA) { quitarMano(); return; }
+  // Al cerrar el aviso se espera de nuevo, sin simular un toque del jugador.
+  const sinPista = ahora - Math.max(ultimoToque, t.fin);
+  if (sinPista < MANO_ESPERA) { quitarMano(); return; }
   const g = !S.b.some(o => !o) || buscarPar(false) ? -1 : generadorQueFalta();   // no señalar un generador sin espacio
   if (mano) { if (g === mano.i) return; quitarMano(); }   // si ya no falta nada (o falta otra cosa), se va
   if (g >= 0) { ponerMano(g); return; }
-  if (ahora - ultimoToque < PISTA_ESPERA || ahora - ultimaPista < PISTA_REPITE) return;
+  if (sinPista < PISTA_ESPERA || ahora - ultimaPista < PISTA_REPITE) return;
   // Se turnan: una vez un par suelto, la siguiente uno para liberar un envuelto (si hay de los dos)
   const par = buscarPar(tocaEnvuelto); if (!par) return;
   ultimaPista = ahora; tocaEnvuelto = !tocaEnvuelto;
