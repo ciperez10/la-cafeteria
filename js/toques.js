@@ -91,12 +91,76 @@ function ponerMano(i) {
   el.style.top = ((r.top - z.top) / ESC + r.height / ESC * .55 - lado * .14) + 'px';
   $('zona').append(el); mano = { i, el };
 }
+// El consejo de bienvenida se aprende una vez. Este recordatorio vuelve incluso
+// en partidas antiguas, sin guardar nada ni mover la fila de clientes.
+const esperaRegalos = { desde: 0, hasta: 0, proxima: 0 };
+function etiquetaRegalos() {
+  const n = S.regalos.length;
+  return (n === 1 ? 'Un premio pendiente' : n + ' premios pendientes') + '. Toca para bajar al tablero: ' + datos(S.regalos[0]).nombre;
+}
+function consejoEspacio(breve = false) {
+  if (buscarPar(false)) return 'Une dos iguales';
+  if (S.pedidos.some(p => p && asignar(p).every(i => i >= 0))) return 'Sirve un pedido';
+  if (S.b.some(o => libre(o) && o.t === 'esp' && (ESPECIALES[o.id].energia || ESPECIALES[o.id].monedas || ESPECIALES[o.id].diamantes))) return breve ? 'Cobra un recurso' : 'Toca dos veces las monedas, los diamantes o la energía';
+  if (invAbierto() && S.inv.length < S.invEsp && S.b.some(libre)) return breve ? 'Usa el inventario' : 'Arrastra una pieza al inventario';
+  return S.b.some(seVende) ? (breve ? 'Vende una pieza' : 'Vende una pieza que te sobre') : 'Libera una casilla';
+}
+function alBajarRegalo(origen) {
+  const ahora = Date.now();
+  // Si tocó el atajo, lo dejamos a mano para seguir bajando de uno en uno.
+  esperaRegalos.hasta = origen === $('pistaRegalos') ? ahora + 5000 : 0;
+  esperaRegalos.proxima = ahora + 22000;
+}
+// Si la fila trae una cara hasta la esquina, el globo se recoge junto al nivel.
+function situarPistaRegalos() {
+  const p = $('pistaRegalos');
+  if (!p.hidden) p.classList.toggle('juntoAlNivel', $('clientes').offsetLeft - $('filaClientes').scrollLeft < 165);
+}
+$('filaClientes').addEventListener('scroll', situarPistaRegalos, { passive: true });
+window.addEventListener('resize', situarPistaRegalos);
+function pistaRegalos(ahora, redibuja = false) {
+  const n = S.regalos.length, p = $('pistaRegalos'), caja = $('regalos'), t = esperaRegalos;
+  if (!n) t.proxima = 0;
+  if (!n || enCafe() || document.hidden || cambiando || $('carga') || pasoGuia() || !nadaAbierto() || conCalma.regalos > ahora) {
+    t.desde = t.hasta = 0;
+  } else {
+    if (!t.desde) t.desde = ahora;
+    const muchos = n >= 5;
+    const quieto = ahora - ultimoToque >= 3500;
+    const demora = quieto ? 3500 : muchos ? 7000 : 12000;
+    if (ahora >= t.proxima && ahora - t.desde >= demora && !arr && ahora >= avisoHasta && !Object.keys(saliendo).length) {
+      t.hasta = ahora + 6000;
+      t.proxima = t.hasta + (muchos ? 22000 : 40000);
+    }
+  }
+  if (ahora >= t.hasta) {
+    if (p.hidden) return false;
+    p.hidden = true;
+    caja.classList.remove('bajaAhora');
+    return false;
+  }
+  if (!redibuja && !p.hidden) return caja.classList.contains('bajaAhora');
+  p.hidden = false;
+  const lleno = S.b.every(Boolean);
+  const accion = lleno ? consejoEspacio(true) : n === 1 ? 'Toca para bajarlo' : 'Toca y baja uno';
+  const clave = caja.dataset.k + accion;
+  if (p.dataset.k !== clave) {
+    p.dataset.k = clave;
+    p.innerHTML = picDe(S.regalos[0]) + `<span><b>${lleno ? '¡Haz espacio!' : n === 1 ? '¡Un premio!' : '¡' + n + ' premios!'}</b><small>${accion}</small></span><strong>${lleno ? '¡Haz sitio!' : '¡Baja uno!'}</strong>`;
+    p.setAttribute('aria-label', lleno ? 'Tablero lleno. ' + accion : etiquetaRegalos());
+  }
+  situarPistaRegalos();
+  caja.classList.toggle('bajaAhora', !lleno);
+  if (!lleno && !caja.querySelector('.dedoR')) caja.insertAdjacentHTML('beforeend', '<i class="dedoR">' + MANO_SVG.replaceAll('guanteG', 'guanteRegalo') + '</i>');
+  return !lleno;
+}
 function pista() {
-  const ahora = Date.now(); if (pasoGuia()) { quitarMano(); return; }   // con la guía, la manita es la suya
+  const ahora = Date.now();
+  if (pistaRegalos(ahora) || pasoGuia()) { quitarMano(); return; }
   const quieto = !arr && !document.hidden && !$('panel').classList.contains('ver') && !$('app').classList.contains('cafe') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!quieto) { quitarMano(); return; }
   if (ahora - ultimoToque < MANO_ESPERA) { quitarMano(); return; }
-  const g = buscarPar(false) ? -1 : generadorQueFalta();   // con algo para unir, primero la pista de unir
+  const g = !S.b.some(o => !o) || buscarPar(false) ? -1 : generadorQueFalta();   // no señalar un generador sin espacio
   if (mano) { if (g === mano.i) return; quitarMano(); }   // si ya no falta nada (o falta otra cosa), se va
   if (g >= 0) { ponerMano(g); return; }
   if (ahora - ultimoToque < PISTA_ESPERA || ahora - ultimaPista < PISTA_REPITE) return;

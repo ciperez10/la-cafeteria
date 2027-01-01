@@ -352,7 +352,12 @@ function dibujarRegalos() {
   const g = $('regalos'), nr = S.regalos.length;
   const k = nr ? `${datos(S.regalos[0]).id}|${nr}` : 'vacia';
   g.hidden = !nr;
-  if (g.dataset.k !== k) { g.dataset.k = k; g.innerHTML = nr ? picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + flechaAbajo : ''; }
+  if (g.dataset.k !== k) {
+    g.dataset.k = k;
+    g.innerHTML = nr ? picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + flechaAbajo : '';
+    if (nr) g.setAttribute('aria-label', etiquetaRegalos());
+  }
+  if (!nr || !$('pistaRegalos').hidden) pistaRegalos(Date.now(), true);
   dibujarColIzq();
 }
 // Los clientes empiezan justo donde terminan las tarjetas de eventos (medidas de verdad): nunca quedan tapados

@@ -80,20 +80,26 @@ $('premio').addEventListener('click', e => {
   }, pocoMovimiento.matches ? 1 : 1640);
 });
 // Cada toque a la caja de regalos pone uno en el tablero
-$('regalos').addEventListener('click', () => {
-  if (!S.regalos.length) return;
+// El atajo baja el mismo objeto aunque la fila se haya corrido hasta el último cliente.
+$('regalos').addEventListener('click', bajarRegalo);
+$('pistaRegalos').addEventListener('click', bajarRegalo);
+function bajarRegalo(e) {
+  const origen = e.currentTarget;
+  if (!S.regalos.length || origen.hidden || enCafe() || arr?.movido) return;
+  if (origen === $('pistaRegalos') && (!nadaAbierto() || cambiando)) return;
   const k = vecinaLibre(rc(Math.floor(FILAS / 2), Math.floor(COLS / 2)));
-  if (k < 0) { SON.error(); return aviso('El tablero está lleno.<br>Une o vende algo'); }
-  const r0 = $('regalos').getBoundingClientRect();
+  if (k < 0) { SON.error(); return aviso('Tablero lleno. Tus premios están guardados<br>' + consejoEspacio()); }
+  const r0 = origen.querySelector('.pic').getBoundingClientRect();
   S.b[k] = S.regalos.shift(); enVuelo.add(k);
+  alBajarRegalo(origen);
   SON.sale(); dibujar(); guia('regalo');
-  $('regalos').animate([{ scale: '1' }, { scale: '.8' }, { scale: '1.1' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
+  if (!pocoMovimiento.matches) origen.animate([{ scale: '1' }, { scale: '.9' }, { scale: '1.05' }, { scale: '1' }], { duration: 300, easing: 'ease-out' });
   // Sale volando de la caja hasta su casilla y aterriza
   vuela(picDe(S.b[k]), r0, celdaEl(k).getBoundingClientRect(), { dur: 520, arco: 60 }).then(() => {
     enVuelo.delete(k); const c = celdaEl(k); if (!c) return;
     c.classList.remove('llega'); c.classList.add('aterriza'); chispas(k);
   });
-});
+}
 
 function medir() {
   const z = $('zona'), w = z.clientWidth - 12, h = z.clientHeight - 13;  // 8 arriba y 5 abajo

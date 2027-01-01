@@ -1228,6 +1228,46 @@ def p_ofertas(b, url):
     c.close()
 
 
+def p_pista_regalos(b, url):
+    """Los premios se pueden bajar sin mover la fila. Con el tablero lleno se conservan."""
+    c, pg = abrir(b, url)
+    a_unir(pg, 10)
+    pg.evaluate("""() => {
+      S.regalos = [{t:'obj', c:'tefrio', l:5}, ...Array.from({length:5}, () => ({t:'esp', id:'cofre_1'}))];
+      S.b.fill(null); while (S.pedidos.length < 5) S.pedidos.push(nuevoPedido());
+      dibujar(); $('filaClientes').scrollLeft = 9999;
+      ultimoToque = Date.now(); esperaRegalos.desde = ultimoToque - 7500; pista();
+    }""")
+    p = pg.locator('#pistaRegalos')
+    assert p.is_visible() and '6 premios' in p.get_attribute('aria-label'), 'aunque siga tocando, hay que avisar'
+    x = pg.evaluate("$('filaClientes').scrollLeft")
+    assert pg.evaluate("$('regalos').getBoundingClientRect().right") < 0
+    p.tap()
+    assert pg.evaluate("[S.regalos.length, S.b.filter(Boolean).map(o=>datos(o).id), $('filaClientes').scrollLeft]") == [5, ['tefrio_5'], x]
+    assert '5 premios' in p.get_attribute('aria-label') and 'Jarrita' not in p.get_attribute('aria-label')
+    pg.evaluate("""() => { S.b.fill({t:'obj',c:'pan',l:1}); dibujar(); }""")
+    assert 'Une dos iguales' in p.get_attribute('aria-label')
+    p.tap()
+    assert pg.evaluate("S.regalos.length === 5 && S.b.every(o=>o.c === 'pan')")
+    pg.evaluate("""() => { S.b[0] = null; dibujar(); }""")
+    assert 'Toca' in p.get_attribute('aria-label')
+    pg.evaluate("() => { $('panel').classList.add('ver'); pista(); }")
+    assert p.is_hidden(), 'encima de una ventana'
+    pg.evaluate("""() => {
+      $('panel').classList.remove('ver'); $('filaClientes').scrollLeft = 0;
+      S.regalos.length = 1; dibujar(); avisoHasta = 0; esperaRegalos.proxima = 0;
+      esperaRegalos.desde = ultimoToque = Date.now()-4000; pista();
+    }""")
+    assert p.is_visible() and 'Un premio' in p.get_attribute('aria-label')
+    pg.wait_for_timeout(420)
+    pg.screenshot(path=str(CAPTURAS / 'pista_regalos.png'))
+    r = pg.locator('#regalos').bounding_box()
+    pg.touchscreen.tap(r['x']+r['width']/2, r['y']+r['height']+5)  # en la flechita
+    assert pg.evaluate("!S.regalos.length && S.b[0].id === 'cofre_1' && $('regalos').hidden") and p.is_hidden()
+    assert not pg.errores, pg.errores
+    c.close()
+
+
 def p_mano(b, url):
     """Manita: si falta lo que pide un cliente y no hay nada que unir, a los 2,5 s sin tocar toca el generador que lo da; se va al tocar.
     Con dos iguales en el tablero no sale: va la pista de unir (v2.86).
@@ -4181,6 +4221,7 @@ PRUEBAS = [
     ('Cosas de pared, clientes de la fila en la cafetería y sus pedidos', p_pared),
     ('Restaurantes: lámparas en el techo sobre las mesas, puerta de vidrio con techito, pisos y pinturas nuevas', p_restaurante),
     ('Manita que toca el generador de lo que falta en los pedidos', p_mano),
+    ('Pista de premios pendientes, flecha y tablero lleno', p_pista_regalos),
     ('Se siente: vibración, música, ventanas que rebotan, nivel por etapas, la puerta del regalo y cofres', p_sentidos),
     ('La ✕ de las ventanas: toque al borde, sin click (iPhone) y la de la sesión', p_equis),
     ('Majo y Christian en 3D: sus hojas, cómo se sientan, sus caras y la ronda', p_majo),
