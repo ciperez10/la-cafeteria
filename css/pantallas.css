@@ -42,7 +42,7 @@
 #app:not(.cafe) #marE .marP{top:0}
 #app:not(.cafe) #mostrador{height:calc(var(--pieFila) + 14px);bottom:-6px;background:linear-gradient(#b5ffff,#72ddd5 17%,#41b9b5 26%,#228b93 70%,#166873 76%,#84e4d8 80%,#48b8b1 86%,#26727e 88%,#e7a74e 93%,#fff0aa);border-top:2px solid #edffff;box-shadow:0 2px #9b5c2c}
 #app:not(.cafe) #barra{margin-top:0;align-items:flex-start;gap:clamp(5px,1.7vw,10px)}
-#app:not(.cafe) #avatar{width:clamp(39px,calc(57 * var(--u)),60px);height:auto;aspect-ratio:1;margin:0 3px 0 5px}
+#app:not(.cafe) #avatar{--ladoFoto:clamp(39px,calc(57 * var(--u)),60px);width:var(--ladoFoto);height:var(--ladoFoto);margin:0 3px 0 5px}
 #app:not(.cafe) #tienda{width:calc(50 * var(--u));height:calc(43 * var(--u));margin-top:-2px}
 #app:not(.cafe) #barra .pill{container-type:inline-size;height:max(27px,calc(38 * var(--u)));margin-top:2px;gap:2px;justify-content:center;padding:0 2px;border:1.5px solid #458773;border-radius:16px 16px 13px 13px;background:linear-gradient(#fff 6%,#fff8ed 34%,#ffeed5 93%);box-shadow:inset 0 3px #fff,inset 0 -2px #e5c293,0 1px #37685c,0 3px 4px #5b442a44;color:#524669;font-size:clamp(13px,calc(18 * var(--u)),19px);text-shadow:0 1px #fff}
 #app:not(.cafe) #barra :is(#monedas,#diamantes){font-size:min(1em,calc((100cqw - max(20px,30 * var(--u))) / var(--digitos,4) * 1.54))}

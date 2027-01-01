@@ -643,6 +643,11 @@ def p_perfil(b, url):
             r = pg.evaluate("() => [$('eventos').getBoundingClientRect().right, document.querySelector('#clientes .cliente').getBoundingClientRect().left]")
             assert r[0] <= r[1], f'las tarjetas tapan al primer cliente (tarjetas hasta {r[0]}, cliente desde {r[1]})'
         assert not pg.evaluate("!!document.getElementById('deco')"), 'quedan adornos viejos en el tablero'
+        assert pg.evaluate("""() => {
+          const aro = $('avatar').getBoundingClientRect(), foto = $('avatar').querySelector('.pic').getBoundingClientRect();
+          return aro.width > 0 && Math.abs(aro.width - aro.height) < .1 && Math.abs(foto.width - foto.height) < .1
+            && Math.abs(aro.left + aro.right - foto.left - foto.right) < 1 && Math.abs(aro.top + aro.bottom - foto.top - foto.bottom) < 1;
+        }"""), 'el marco del perfil debe ser redondo y la foto debe quedar centrada'
         assert not pg.is_visible('#ajustesBtn'), 'Ajustes debe aparecer solo en la cafetería'
         assert pg.evaluate("getComputedStyle($('tienda')).backgroundImage === 'none' && !!$('tienda').querySelector('img')")
         pg.screenshot(path=str(CAPTURAS / f'unir_{aparato["viewport"]["width"]}.png'), scale='css')
