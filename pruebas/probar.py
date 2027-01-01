@@ -609,7 +609,8 @@ def p_inventario(b, url):
     assert all(r.values()), f'inventario: {r}'
     # Cambiar de orden no cambia la partida. El primer botón devuelve el artículo pedido aunque sea el segundo guardado.
     r = pg.evaluate("""() => {
-      S.pedidos[0].items = [{c:'pan',l:2}];
+      // Ningún otro cliente al azar debe pedir también el café guardado.
+      S.pedidos.filter(Boolean).forEach(p => { p.items = [{c:'pan',l:2}]; });
       S.inv = [{t:'obj',c:'cafe',l:1},{t:'obj',c:'pan',l:2},{t:'obj',c:'pan',l:1}];
       const antes = JSON.stringify(S.inv), pedido = S.inv[1]; abrirInventario();
       const orden = id => { document.querySelector('[data-orden-inv="'+id+'"]').click(); return +document.querySelector('[data-inv]').dataset.inv; };
@@ -628,6 +629,44 @@ def p_inventario(b, url):
     assert pg.evaluate("S.inv.length === 1 && !S.b[window._i]"), 'arrastrar al inventario no lo guardó'
     assert pg.locator('#inventario .cuenta').inner_text() == '1'
     pg.tap('#inventario'); pg.wait_for_selector('#panel.ver .inventarioV', timeout=4000)
+    assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_proporciones(b, url):
+    """Los dibujos conservan la proporción y los saldos largos caben en cada modo."""
+    c, pg = abrir(b, url)
+    a_unir(pg, 17)
+    pg.evaluate(CAFE_LLENO)
+    pg.evaluate("() => { S.energia=1234; S.monedas=123456; S.diamantes=67890; S.feliz=Date.now()+600000; }")
+    for w,h in [(320,568), (360,800), (390,844), (810,1080)]:
+        pg.set_viewport_size(dict(width=w, height=h))
+        for cafe in [False, True]:
+            pg.evaluate(CERRAR)
+            pg.evaluate("""cafe => { $('app').classList.toggle('cafe',cafe); dibujar();
+              if (cafe) { dibujarCafe(); OBRA.pedir(); } }""", cafe)
+            pg.wait_for_timeout(350)
+            errores = pg.evaluate("""() => {
+              const fallos = [], rect = el => el.getBoundingClientRect();
+              const botones = enCafe() ? ['batidorBtn'] : ['inventario','modoBtn'];
+              for (const id of ['avatar','icoEnergia','icoMoneda','icoDiamante',...botones]) {
+                const e = $(id);
+                if (!e.offsetWidth || Math.abs(e.offsetWidth-e.offsetHeight)>1) fallos.push([id,e.offsetWidth,e.offsetHeight]);
+              }
+              for (const p of document.querySelectorAll('#barra .pill')) {
+                const r = rect(p);
+                if (rect(p.firstElementChild).left<r.left+1 || rect(p.lastElementChild).right>r.right-1) fallos.push(p.textContent);
+              }
+              if (!enCafe()) {
+                const t = rect($('felizT'));
+                if (t.width && t.right+4>rect($('estrellasBtn')).left) fallos.push('hora feliz');
+              } else {
+                const r = rect($('cajaCafe')), a = rect($('app'));
+                if (r.width && (r.left<a.left || r.right>a.right || r.top<a.top || r.bottom>a.bottom)) fallos.push('caja cortada');
+              }
+              return fallos;
+            }""")
+            assert not errores, (w,h,cafe,errores)
     assert not pg.errores, pg.errores
     c.close()
 
@@ -4289,6 +4328,7 @@ PRUEBAS = [
     ('Festival, ruleta, energía de viaje y dos tableros separados', p_festival),
     ('Recuerdos, cámara familiar y terraza con lluvia', p_recuerdos),
     ('Gestos de la bahía y luces según la fusión', p_costumbres),
+    ('Proporciones de los iconos y espacio para los saldos', p_proporciones),
 ]
 
 if __name__ == '__main__':

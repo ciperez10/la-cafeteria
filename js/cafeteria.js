@@ -1816,13 +1816,15 @@ const OBRA = (() => {
   });
   function ponerCaja() {
     const ver = !!(S && S.obra && enCafe() && !herr && ancho && !VISITA);
-    burbuja.classList.toggle('ver', ver); if (!ver) return;
+    if (!ver) { burbuja.classList.remove('ver'); return; }
     al();
     const b = E.cosas.find(k => k.id === 'mostrador') || E.cosas[0] || { u: CUARTO.u0, v: CUARTO.v0 }, [mu, mv] = majo || [b.u, b.v];   // v3.61: si Majo no tiene dónde pararse, sobre el mostrador
     const n = enCaja(), t = topeCaja(), [x, y] = aPantalla(mu + .5, mv + .5, 2.05), txt = `${n}/${t}`;
-    // Que el globo de cobro no quede bajo los accesos laterales al mover el mapa.
-    burbuja.style.left = x>=0 && x<=ancho ? 'clamp(89px,'+x+'px,100% - min(16vw,8.1vh,70px) - 44px)' : x+'px';
-    burbuja.style.top = y + 'px';
+    // Mientras la caja asome en el mapa, mantener entero el botón entre los controles.
+    const borde = 30 * (+zbAntes || 1);
+    burbuja.classList.toggle('ver', x >= -borde && x <= ancho + borde && y >= 0 && y <= alto + borde);
+    burbuja.style.setProperty('--xCaja', x + 'px');
+    burbuja.style.setProperty('--yCaja', y + 'px');
     if (burbuja.dataset.t !== txt) { burbuja.dataset.t = txt; burbuja.querySelector('b').textContent = txt; }
     burbuja.classList.toggle('llena', n >= t);
   }

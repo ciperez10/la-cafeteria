@@ -111,7 +111,7 @@ html:not(.tableta) .cliente .dice{bottom:40px;font-size:12px}
 /* Cada burbuja flota a su ritmo (no todas a la vez) */
 .celda:nth-child(3n+1) .burbujaE>i{--fb:-.9s}.celda:nth-child(3n+2) .burbujaE>i{--fb:-1.9s}
 /* Energía de más (pasa de ENERGIA_MAX con regalos, como el original): el número sale dorado */
-#energia.demas{color:#ffd23a;-webkit-text-stroke-color:#9a5a00}
+#energia.demas{color:#a44c00;-webkit-text-stroke-color:#9a5a00}
 @media (prefers-reduced-motion:reduce){.celda .burbujaE>i,.celda .burbujaE>i::after,.tarjeta::before,.retoB.alerta{animation:none}}
 
 /* Cada gesto parte del borde de la bandeja, incluso en retratos recortados. */

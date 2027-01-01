@@ -6,8 +6,13 @@
   #app.cafe #avatar{margin-right:auto}
 }
 #app.cafe #estrellaNivel{left:-7px;bottom:-7px}
-#app.cafe #barra .pill{justify-content:center}
-#app.cafe #barra .pill:first-of-type{flex-grow:1.14}
+#app.cafe #barra .pill{container-type:inline-size;--recurso:clamp(19px,6.2vw,28px);--mas:clamp(18px,5.7vw,26px);justify-content:center;gap:2px;border-inline-width:4px}
+#app.cafe #barra .pill:first-of-type{flex-grow:1.2}
+#app.cafe #barra .pill .ico{width:var(--recurso);height:var(--recurso)}
+#app.cafe #barra .pill .mas{width:var(--mas);height:var(--mas);font-size:clamp(14px,4.2vw,18px);display:grid;place-items:center}
+#app.cafe #barra :is(#monedas,#diamantes){font-size:min(1em,calc((100cqw - var(--recurso) - 2px) / var(--digitos,4) * 1.54))}
+#app.cafe #barra #energia{font-size:min(1em,calc((100cqw - var(--recurso) - var(--mas) - 4px) / var(--digitos,3) * 1.54))}
+#app.cafe #barra #reloj{font-size:clamp(8px,2.35vw,10px);line-height:1;margin-top:-1px;color:#a85914}
 #app.cafe #filaNivel{padding:0 2px;margin-top:5px;justify-content:flex-end}
 #app.cafe #filaNivel .grupo{gap:10px;align-items:center}
 #app.cafe #turboBtn,#app.cafe #estrellasBtn,#app.cafe #nivelBtn,#app.cafe #felizChip,#app:not(.cafe) :is(.ftAcceso,#concursoBtn){display:none}
@@ -16,7 +21,8 @@
 #app.cafe:not(.obra) #paredesBtn .pic,#app.cafe #concursoBtn .ico{filter:url(#esmalteBlanco) drop-shadow(0 2px 1px #31211955)}
 #app.cafe #concursoBtn{width:36px;height:36px}
 #app.cafe #concursoBtn small{bottom:-6px;font-size:11px;line-height:13px;border-width:1px;padding:0 4px}
-#app.cafe :is(#eventos,#retosFila){--h:clamp(40px,min(8.1vh,16vw),70px);gap:clamp(10px,1.85vh,19px);align-items:center}
+#app.cafe{--ladoAcceso:clamp(40px,min(8.1vh,16vw),70px)}
+#app.cafe :is(#eventos,#retosFila){--h:var(--ladoAcceso);gap:clamp(10px,1.85vh,19px);align-items:center}
 #app.cafe #eventos{right:7px;top:60px}
 #app.cafe :is(#retosFila,#eventos)>button{width:var(--h);height:var(--h);margin:0}
 #app.cafe :is(#retosFila,#eventos) .ftAcceso .ico{inset:0 0 6%}
@@ -48,6 +54,7 @@
 #cafe .abajoC:has(#invitaCafe:not([hidden])){--botonC:min(14.7%,72px);gap:min(2.1%,13px)}
 #cafe .abajoC :is(#tareasBtn,#amigosBtn,#construirBtn,#batidorBtn){margin:0;flex:none;width:var(--botonC);aspect-ratio:1;height:auto;min-width:0;border:0;padding:0;background:none;box-shadow:none;cursor:pointer}
 #cafe .abajoC #construirBtn{margin-left:auto;gap:0;justify-content:center}
+#cafe .abajoC #batidorBtn{display:flex}
 #cafe .abajoC #invitaCafe:not([hidden]){width:min(13%,61px)}
 #cafe .abajoC :is(#amigosBtn,#construirBtn,#tareasBtn){filter:drop-shadow(0 2px 2px #5336206b)}
 #cafe .abajoC :is(#construirBtn,#tareasBtn) .pic{width:100%;height:100%}
@@ -67,9 +74,7 @@
 }
 @media(max-width:359px){
   #app.cafe #barra{gap:4px;padding-left:2px}
-  #app.cafe #barra .pill{font-size:14px;gap:1px}
-  #app.cafe #barra .pill .ico{width:21px;height:21px}
-  #app.cafe #barra .pill .mas{width:20px;height:20px;font-size:15px}
+  #app.cafe #barra .pill{font-size:14px}
   #app.cafe #filaNivel .grupo{gap:5px}
 }
 #clientes:has(.ftBotin){padding-bottom:21px;margin-bottom:-21px}
