@@ -167,6 +167,7 @@ html.columna #app:not(.cafe) #filaClientes{mask-image:linear-gradient(90deg,tran
 #pistaRegalos .notaR .gMajo{width:clamp(80px,26vw,112px);height:auto;aspect-ratio:4/5;margin-right:-8px}
 #pistaRegalos .notaR .gGlobo{flex:1;max-width:280px;margin-bottom:12px;padding:12px 14px 13px 18px;font-size:clamp(14px,4.1vw,17px);text-wrap:pretty}
 #pistaRegalos .notaR b{display:block;margin-bottom:4px;color:var(--mar);font-size:1.1em}
+#pistaRegalos.pedido .gGlobo strong{color:var(--mar)}
 #pistaRegalos.conAtajo{background:#07243f96}
 #pistaRegalos.conAtajo .notaR{align-items:center;gap:18px}
 #atajoRegalo{position:relative;width:60px;height:56px;flex:none;padding:4px;pointer-events:auto;border:3px solid #fff;border-radius:16px;background:linear-gradient(#fffdf8,#f0e2c8);box-shadow:0 0 0 2px #ffcf55,0 0 14px 3px #ffd348ab;cursor:pointer}

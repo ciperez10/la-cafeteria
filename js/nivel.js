@@ -89,8 +89,12 @@ function bajarRegalo(e) {
   if (origen === $('atajoRegalo') && ($('pistaRegalos').hidden || !nadaAbierto() || cambiando)) return;
   const k = vecinaLibre(rc(Math.floor(FILAS / 2), Math.floor(COLS / 2)));
   if (k < 0) { cerrarPistaRegalos(Date.now()); SON.error(); return aviso('Tablero lleno. Tus premios están guardados<br>' + consejoEspacio()); }
+  const pedido = esperaRegalos.pedido;
+  const i = pedido ? S.regalos.indexOf(pedido.obj) : 0;
+  if (i < 0) return dibujarRegalos();
   const r0 = origen.querySelector('.pic').getBoundingClientRect();
-  S.b[k] = S.regalos.shift(); enVuelo.add(k);
+  S.b[k] = S.regalos.splice(i, 1)[0]; enVuelo.add(k);
+  if (pedido && S.consejos && !pasoGuia() && !S.consejos.includes('regalos')) S.consejos.push('regalos');
   alBajarRegalo(origen);
   SON.sale(); dibujar(); guia('regalo');
   if (!pocoMovimiento.matches) origen.animate([{ scale: '1' }, { scale: '.9' }, { scale: '1.05' }, { scale: '1' }], { duration: 300, easing: 'ease-out' });

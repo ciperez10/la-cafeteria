@@ -36,6 +36,17 @@ function quitarPistaTablero() {
   quitarMano();
   document.querySelectorAll('#tablero .pic').forEach(p => p.getAnimations().forEach(a => a.id === 'pista' && a.cancel()));
 }
+// Si la caja resuelve un pedido, el siguiente toque es para bajarlo. El tablero
+// lleno, las ventanas y las lecciones siempre conservan sus propios controles.
+function pideBajarRegalo() {
+  const p = $('pistaRegalos');
+  return !p.hidden && p.classList.contains('pedido') && !enCafe() && !cambiando && nadaAbierto();
+}
+for (const tipo of ['pointerdown', 'click']) $('app').addEventListener(tipo, e => {
+  if (pideBajarRegalo() && !e.target.closest('#regalos,#atajoRegalo')) {
+    e.preventDefault(); e.stopPropagation();
+  }
+}, true);
 window.addEventListener('pointerdown', e => {
   ultimoToque = Date.now();
   quitarPistaTablero();
@@ -97,9 +108,10 @@ function ponerMano(i) {
 }
 // El consejo de bienvenida se aprende una vez. Este recordatorio vuelve incluso
 // en partidas antiguas, sin guardar nada ni mover la fila de clientes.
-const esperaRegalos = { desde: 0, hasta: 0, proxima: 0, fin: 0 };
+const esperaRegalos = { desde: 0, hasta: 0, proxima: 0, fin: 0, pedido: null, sinHueco: null };
 function etiquetaRegalos() {
-  const n = S.regalos.length;
+  const n = S.regalos.length, pedido = esperaRegalos.pedido;
+  if (pedido) return 'Baja ' + datos(pedido.obj).nombre + ' para ' + pedido.nombre + '. Premios pendientes: ' + n;
   return (n === 1 ? 'Un premio pendiente' : n + ' premios pendientes') + '. Toca para bajar al tablero: ' + datos(S.regalos[0]).nombre;
 }
 function consejoEspacio(breve = false) {
@@ -112,7 +124,7 @@ function consejoEspacio(breve = false) {
 function alBajarRegalo(origen) {
   const ahora = Date.now();
   // Si tocó el atajo, lo dejamos a mano para seguir bajando de uno en uno.
-  esperaRegalos.hasta = origen === $('atajoRegalo') ? ahora + 5000 : 0;
+  esperaRegalos.hasta = !esperaRegalos.pedido && origen === $('atajoRegalo') ? ahora + 5000 : 0;
   esperaRegalos.proxima = ahora + 22000;
 }
 function cerrarPistaRegalos(ahora) {
@@ -140,9 +152,22 @@ $('filaClientes').addEventListener('scroll', situarPistaRegalos, { passive: true
 window.addEventListener('resize', situarPistaRegalos);
 function pistaRegalos(ahora, redibuja = false) {
   const n = S.regalos.length, p = $('pistaRegalos'), t = esperaRegalos;
+  const pedido = t.pedido, lleno = !!n && S.b.every(Boolean);
+  let obligatorio = false;
   if (!n) t.proxima = 0;
-  if (!n || enCafe() || document.hidden || cambiando || $('carga') || pasoGuia() || !nadaAbierto() || conCalma.regalos > ahora) {
+  if (!pedido || !lleno) t.sinHueco = null;
+  if (!n || enCafe() || document.hidden || cambiando || $('carga') || pasoGuia() || !nadaAbierto() || (!pedido && conCalma.regalos > ahora)) {
     t.desde = t.hasta = 0;
+  } else if (pedido) {
+    // No espera a que el jugador deje de tocar ni vence a los seis segundos.
+    t.desde = 0;
+    if (!lleno) {
+      t.hasta = 0;
+      obligatorio = !arr && !Object.keys(saliendo).length;
+    } else if (t.sinHueco !== pedido.obj && !arr) {
+      t.sinHueco = pedido.obj;
+      t.hasta = ahora + 6000;
+    }
   } else {
     if (!t.desde) t.desde = ahora;
     const muchos = n >= 5;
@@ -153,24 +178,27 @@ function pistaRegalos(ahora, redibuja = false) {
       t.proxima = t.hasta + (muchos ? 22000 : 40000);
     }
   }
-  if (ahora >= t.hasta) return cerrarPistaRegalos(ahora);
-  if (!redibuja && !p.hidden) return;
+  if (!obligatorio && ahora >= t.hasta) return cerrarPistaRegalos(ahora);
+  if (!redibuja && !p.hidden && p.classList.contains('pedido') === obligatorio) return;
   if (p.hidden) {
     quitarPistaTablero();
     p.querySelector('.gMajo').innerHTML = caraH(guiaH(), !pocoMovimiento.matches);
     $('luzRegalos').innerHTML = FLECHA_G;
   }
   p.hidden = false;
-  const lleno = S.b.every(Boolean);
-  const accion = lleno ? consejoEspacio(true) : n === 1 ? 'Toca la caja para bajarlo al tablero' : 'Toca la caja para bajar uno al tablero';
+  p.classList.toggle('pedido', obligatorio);
+  const obj = pedido?.obj || S.regalos[0];
+  const accion = lleno ? consejoEspacio(true) : pedido ? 'Toca la caja para bajar <strong>«' + datos(obj).nombre + '»</strong>' :
+    n === 1 ? 'Toca la caja para bajarlo al tablero' : 'Toca la caja para bajar uno al tablero';
   const clave = $('regalos').dataset.k + accion;
   if (p.dataset.k !== clave) {
     p.dataset.k = clave;
     p.classList.toggle('lleno', lleno);
-    const titulo = lleno ? '¡Tus premios están a salvo!' : n === 1 ? '¡Te espera un premio!' : '¡Te esperan ' + n + ' premios!';
+    const titulo = pedido ? (lleno ? '¡Haz sitio para el pedido de ' + pedido.nombre + '!' : '¡Es para ' + pedido.nombre + '!') :
+      lleno ? '¡Tus premios están a salvo!' : n === 1 ? '¡Te espera un premio!' : '¡Te esperan ' + n + ' premios!';
     p.querySelector('.gGlobo').innerHTML = `<b>${titulo}</b>${accion}${lleno ? ' para hacer espacio' : ''}.`;
     const atajo = $('atajoRegalo');
-    atajo.innerHTML = picDe(S.regalos[0]) + `<span class="cuenta">${n}</span>` + flechaAbajo;
+    atajo.innerHTML = picDe(obj) + `<span class="cuenta">${n}</span>` + flechaAbajo;
     atajo.setAttribute('aria-label', lleno ? 'Tablero lleno. ' + accion : etiquetaRegalos());
   }
   situarPistaRegalos();

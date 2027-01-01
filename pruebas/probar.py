@@ -1279,6 +1279,8 @@ def p_pista_regalos(b, url):
     pg.evaluate("""() => {
       S.regalos = [{t:'obj', c:'tefrio', l:5}, ...Array.from({length:5}, () => ({t:'esp', id:'cofre_1'}))];
       S.b.fill(null); while (S.pedidos.length < 5) S.pedidos.push(nuevoPedido());
+      // Se prueba el recordatorio normal, sin que un cliente pida justo la jarrita.
+      S.pedidos.filter(Boolean).forEach(p => { p.items = [{c:'pan',l:3}]; });
       dibujar(); $('filaClientes').scrollLeft = 9999;
       ultimoToque = Date.now(); esperaRegalos.desde = ultimoToque - 7500; pista();
     }""")
@@ -1342,6 +1344,57 @@ def p_pista_regalos(b, url):
     pg.locator('#tablero > :nth-child(2)').tap()
     assert p.is_hidden() and pg.evaluate("S.sel === 1 && S.regalos.length === 1"), 'tocar una pieza quita la pista y permite seguir jugando'
     assert not pg.errores, pg.errores
+    c.close()
+
+
+def p_regalo_pedido(b, url):
+    """La caja adelanta el artículo exacto, sin gastar los demás ni bloquear un tablero lleno."""
+    c, pg = abrir(b, url)
+    a_unir(pg, 10)
+    pg.evaluate("""() => {
+      S.clases = {no:3,sabe:{}}; S.consejos = CONSEJOS.map(x => x.id).filter(id => id !== 'regalos');
+      S.sel = -1; S.b.fill(null); S.b[0] = {t:'obj',c:'pan',l:1};
+      S.pedidos = [S.pedidos[0],S.pedidos[1]];
+      S.pedidos[0].items = [{c:'pan',l:2},{c:'cafe',l:3}];
+      S.pedidos[1].q = CLIENTES.findIndex(x => x.id === 'christian');
+      S.pedidos[1].items = [{c:'tefrio',l:5}];
+      S.regalos = [{t:'esp',id:'cofre_1'},{t:'obj',c:'tefrio',l:4},{t:'obj',c:'pan',l:2},{t:'obj',c:'tefrio',l:5}];
+      ultimoToque = Date.now(); conCalma.regalos = esperaRegalos.proxima = ultimoToque + 60000;
+      dibujar(); $('filaClientes').scrollLeft = 0; vidaGuia();
+    }""")
+    p = pg.locator('#pistaRegalos')
+    assert p.is_visible() and 'Christian' in p.inner_text() and 'Jarrita' in p.inner_text()
+    assert pg.evaluate("!pasoGuia() && !mano && pideBajarRegalo()")
+    pg.locator('#tablero > :first-child').tap()
+    assert pg.evaluate("S.sel === -1 && S.regalos.length === 4 && pideBajarRegalo()"), 'otro toque no salta el paso'
+    pg.evaluate("pistaRegalos(Date.now()+12000)")
+    assert p.is_visible(), 'no vence como una pista de inactividad'
+    pg.tap('#regalos')
+    assert pg.evaluate("""() => asignar(S.pedidos[1])[0]>=0 && S.consejos.includes('regalos') && pideBajarRegalo() &&
+      S.regalos.map(o=>datos(o).id).join() === 'cofre_1,tefrio_4,pan_2'""")
+    pg.evaluate("""() => {
+      while (S.pedidos.length<6) S.pedidos.push({...S.pedidos[1]});
+      dibujar(); $('filaClientes').scrollLeft=9999;
+    }""")
+    pg.tap('#atajoRegalo', timeout=4000)
+    assert p.is_hidden() and pg.evaluate("asignar(S.pedidos[0])[0]>=0 && S.regalos.map(o=>datos(o).id).join()==='cofre_1,tefrio_4'")
+    pg.wait_for_timeout(650)
+    pg.evaluate("""() => {
+      S.regalos.push({t:'obj',c:'tefrio',l:5}); dibujar();
+    }""")
+    assert not pg.evaluate("pideBajarRegalo()"), 'ya hay una jarrita utilizable'
+    pg.evaluate("""() => {
+      S.b[asignar(S.pedidos[1])[0]].bloq='envuelto'; dibujar();
+    }""")
+    assert pg.evaluate('pideBajarRegalo()'), 'la pieza atrapada no se puede servir'
+    pg.evaluate("""() => {S.b.fill({t:'obj',c:'pan',l:1}); S.sel=-1;dibujar()}""")
+    assert not pg.evaluate('pideBajarRegalo()') and 'Une dos iguales' in p.inner_text()
+    pg.locator('#tablero > :first-child').tap()
+    assert pg.evaluate("S.sel===0 && S.regalos.length===3"), 'hay que poder hacer espacio'
+    pg.evaluate("() => { S.b[17]=null; dibujar(); }")
+    assert pg.evaluate("pideBajarRegalo()"), 'al liberar la casilla se señala otra vez'
+    pg.evaluate("() => { $('panel').classList.add('ver'); pista(); }")
+    assert p.is_hidden() and not pg.errores, pg.errores
     c.close()
 
 
@@ -4329,6 +4382,7 @@ PRUEBAS = [
     ('Recuerdos, cámara familiar y terraza con lluvia', p_recuerdos),
     ('Gestos de la bahía y luces según la fusión', p_costumbres),
     ('Proporciones de los iconos y espacio para los saldos', p_proporciones),
+    ('Los pedidos encuentran su artículo en la caja', p_regalo_pedido),
 ]
 
 if __name__ == '__main__':

@@ -128,6 +128,7 @@ function sobreGuia(y) {
 }
 // Desde el reloj de inicio.js: la luz sigue a lo suyo y sale el consejo que toque (uno a la vez, nunca con una ventana abierta)
 function vidaGuia() {
+  if (pideBajarRegalo()) return;
   if ($('sobreCapa') || S.tuto < 0 && !pasoGuia() && Object.keys(saliendo).length) { $('guia').classList.add('espera'); for (const id of ['luzG', 'manoG', 'rayaG']) $(id).classList.remove('ver'); luzDe = ''; return; }
   vidaLeccion();
   if (S.tuto < 0 && S.consejos) {

@@ -348,17 +348,37 @@ function senalarPedido(k) {
 // Columna a la izquierda de los eventos (arriba): los regalos con una flecha hacia abajo (solo si hay)
 // y la libreta de tareas (solo si ya alcanza para hacer una). Si están las dos, una encima de la otra
 const flechaAbajo = '<svg class="flechaR" viewBox="0 0 40 40"><path d="M20 38 6 22h9V3h10v19h9z" fill="#fff" stroke="#1d5f66" stroke-width="3" stroke-linejoin="round"/></svg>';
+// Prefiere terminar una bandeja. Si ninguna queda lista, ayuda al primero de la fila.
+// Solo cambia lo que se muestra. El resto de la caja conserva su orden.
+function regaloParaPedido() {
+  if (!S.regalos.some(o => libre(o) && o.t === 'obj')) return null;
+  let primero = null;
+  for (const p of S.pedidos) {
+    if (!p) continue;
+    const puestos = asignar(p), faltan = p.items.filter((it, i) => puestos[i] < 0);
+    for (const it of faltan) {
+      const obj = S.regalos.find(o => libre(o) && o.t === 'obj' && o.c === it.c && o.l === it.l);
+      if (!obj) continue;
+      const pedido = { obj, nombre: CLIENTES[p.q]?.nombre || 'tu cliente' };
+      if (faltan.length === 1) return pedido;
+      primero ||= pedido;
+      break;
+    }
+  }
+  return primero;
+}
 function dibujarRegalos() {
   const g = $('regalos'), nr = S.regalos.length;
-  const k = nr ? `${datos(S.regalos[0]).id}|${nr}` : 'vacia';
+  const pedido = esperaRegalos.pedido = regaloParaPedido(), obj = pedido?.obj || S.regalos[0];
+  const k = nr ? `${datos(obj).id}|${nr}|${pedido?.nombre || ''}` : 'vacia';
   g.hidden = !nr;
   if (g.dataset.k !== k) {
     g.dataset.k = k;
-    g.innerHTML = nr ? picDe(S.regalos[0]) + `<span class="cuenta">${nr}</span>` + flechaAbajo : '';
+    g.innerHTML = nr ? picDe(obj) + `<span class="cuenta">${nr}</span>` + flechaAbajo : '';
     if (nr) g.setAttribute('aria-label', etiquetaRegalos());
   }
-  if (!nr || !$('pistaRegalos').hidden) pistaRegalos(Date.now(), true);
   dibujarColIzq();
+  if (pedido || !nr || !$('pistaRegalos').hidden) pistaRegalos(Date.now(), true);
 }
 // Los clientes empiezan justo donde terminan las tarjetas de eventos (medidas de verdad): nunca quedan tapados
 // Los botones son los mismos en ambas vistas. Al cambiar de modo vuelven a la fila
