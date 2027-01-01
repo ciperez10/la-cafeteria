@@ -82,13 +82,13 @@ $('premio').addEventListener('click', e => {
 // Cada toque a la caja de regalos pone uno en el tablero
 // El atajo baja el mismo objeto aunque la fila se haya corrido hasta el último cliente.
 $('regalos').addEventListener('click', bajarRegalo);
-$('pistaRegalos').addEventListener('click', bajarRegalo);
+$('atajoRegalo').addEventListener('click', bajarRegalo);
 function bajarRegalo(e) {
   const origen = e.currentTarget;
   if (!S.regalos.length || origen.hidden || enCafe() || arr?.movido) return;
-  if (origen === $('pistaRegalos') && (!nadaAbierto() || cambiando)) return;
+  if (origen === $('atajoRegalo') && ($('pistaRegalos').hidden || !nadaAbierto() || cambiando)) return;
   const k = vecinaLibre(rc(Math.floor(FILAS / 2), Math.floor(COLS / 2)));
-  if (k < 0) { SON.error(); return aviso('Tablero lleno. Tus premios están guardados<br>' + consejoEspacio()); }
+  if (k < 0) { cerrarPistaRegalos(Date.now()); SON.error(); return aviso('Tablero lleno. Tus premios están guardados<br>' + consejoEspacio()); }
   const r0 = origen.querySelector('.pic').getBoundingClientRect();
   S.b[k] = S.regalos.shift(); enVuelo.add(k);
   alBajarRegalo(origen);

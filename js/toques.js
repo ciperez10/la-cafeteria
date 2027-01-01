@@ -36,9 +36,10 @@ function quitarPistaTablero() {
   quitarMano();
   document.querySelectorAll('#tablero .pic').forEach(p => p.getAnimations().forEach(a => a.id === 'pista' && a.cancel()));
 }
-window.addEventListener('pointerdown', () => {
+window.addEventListener('pointerdown', e => {
   ultimoToque = Date.now();
   quitarPistaTablero();
+  if (!$('pistaRegalos').hidden && !e.target.closest('#regalos,#atajoRegalo')) cerrarPistaRegalos(ultimoToque);
 }, { passive: true });
 // El par más cercano que se puede unir (si hay uno seleccionado, primero con ese).
 // También cuenta uno suelto con su igual ENVUELTO: unirlos lo libera.
@@ -111,18 +112,34 @@ function consejoEspacio(breve = false) {
 function alBajarRegalo(origen) {
   const ahora = Date.now();
   // Si tocó el atajo, lo dejamos a mano para seguir bajando de uno en uno.
-  esperaRegalos.hasta = origen === $('pistaRegalos') ? ahora + 5000 : 0;
+  esperaRegalos.hasta = origen === $('atajoRegalo') ? ahora + 5000 : 0;
   esperaRegalos.proxima = ahora + 22000;
 }
-// Si la fila trae una cara hasta la esquina, el globo se recoge junto al nivel.
+function cerrarPistaRegalos(ahora) {
+  const p = $('pistaRegalos');
+  if (p.hidden) return;
+  esperaRegalos.fin = ahora;
+  esperaRegalos.hasta = 0;
+  p.hidden = true;
+}
+// La luz sigue la caja real. Si quedó fuera de la fila, se ofrece junto al mensaje.
 function situarPistaRegalos() {
   const p = $('pistaRegalos');
-  if (!p.hidden) p.classList.toggle('juntoAlNivel', $('clientes').offsetLeft - $('filaClientes').scrollLeft < 165);
+  if (p.hidden) return;
+  const a = p.getBoundingClientRect(), r = $('regalos').getBoundingClientRect();
+  const fuera = !r.width || r.left < $('filaClientes').getBoundingClientRect().left - 1;
+  $('atajoRegalo').hidden = !fuera;
+  p.classList.toggle('conAtajo', fuera);
+  if (fuera) return;
+  Object.assign($('luzRegalos').style, {
+    left: (r.left - a.left) / ESC - 3 + 'px', top: (r.top - a.top) / ESC - 4 + 'px',
+    width: r.width / ESC + 8 + 'px', height: r.height / ESC + 9 + 'px'
+  });
 }
 $('filaClientes').addEventListener('scroll', situarPistaRegalos, { passive: true });
 window.addEventListener('resize', situarPistaRegalos);
 function pistaRegalos(ahora, redibuja = false) {
-  const n = S.regalos.length, p = $('pistaRegalos'), caja = $('regalos'), t = esperaRegalos;
+  const n = S.regalos.length, p = $('pistaRegalos'), t = esperaRegalos;
   if (!n) t.proxima = 0;
   if (!n || enCafe() || document.hidden || cambiando || $('carga') || pasoGuia() || !nadaAbierto() || conCalma.regalos > ahora) {
     t.desde = t.hasta = 0;
@@ -136,27 +153,27 @@ function pistaRegalos(ahora, redibuja = false) {
       t.proxima = t.hasta + (muchos ? 22000 : 40000);
     }
   }
-  if (ahora >= t.hasta) {
-    if (p.hidden) return;
-    t.fin = ahora;
-    p.hidden = true;
-    caja.classList.remove('bajaAhora');
-    return;
-  }
+  if (ahora >= t.hasta) return cerrarPistaRegalos(ahora);
   if (!redibuja && !p.hidden) return;
-  if (p.hidden) quitarPistaTablero();
+  if (p.hidden) {
+    quitarPistaTablero();
+    p.querySelector('.gMajo').innerHTML = caraH(guiaH(), !pocoMovimiento.matches);
+    $('luzRegalos').innerHTML = FLECHA_G;
+  }
   p.hidden = false;
   const lleno = S.b.every(Boolean);
-  const accion = lleno ? consejoEspacio(true) : n === 1 ? 'Toca para bajarlo' : 'Toca y baja uno';
-  const clave = caja.dataset.k + accion;
+  const accion = lleno ? consejoEspacio(true) : n === 1 ? 'Toca la caja para bajarlo al tablero' : 'Toca la caja para bajar uno al tablero';
+  const clave = $('regalos').dataset.k + accion;
   if (p.dataset.k !== clave) {
     p.dataset.k = clave;
-    p.innerHTML = picDe(S.regalos[0]) + `<span><b>${lleno ? '¡Haz espacio!' : n === 1 ? '¡Un premio!' : '¡' + n + ' premios!'}</b><small>${accion}</small></span><strong>${lleno ? '¡Haz sitio!' : '¡Baja uno!'}</strong>`;
-    p.setAttribute('aria-label', lleno ? 'Tablero lleno. ' + accion : etiquetaRegalos());
+    p.classList.toggle('lleno', lleno);
+    const titulo = lleno ? '¡Tus premios están a salvo!' : n === 1 ? '¡Te espera un premio!' : '¡Te esperan ' + n + ' premios!';
+    p.querySelector('.gGlobo').innerHTML = `<b>${titulo}</b>${accion}${lleno ? ' para hacer espacio' : ''}.`;
+    const atajo = $('atajoRegalo');
+    atajo.innerHTML = picDe(S.regalos[0]) + `<span class="cuenta">${n}</span>` + flechaAbajo;
+    atajo.setAttribute('aria-label', lleno ? 'Tablero lleno. ' + accion : etiquetaRegalos());
   }
   situarPistaRegalos();
-  caja.classList.toggle('bajaAhora', !lleno);
-  if (!lleno && !caja.querySelector('.dedoR')) caja.insertAdjacentHTML('beforeend', '<i class="dedoR">' + MANO_SVG.replaceAll('guanteG', 'guanteRegalo') + '</i>');
 }
 function pista() {
   const ahora = Date.now();

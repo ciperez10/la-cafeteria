@@ -1239,18 +1239,22 @@ def p_pista_regalos(b, url):
       ultimoToque = Date.now(); esperaRegalos.desde = ultimoToque - 7500; pista();
     }""")
     p = pg.locator('#pistaRegalos')
-    assert p.is_visible() and '6 premios' in p.get_attribute('aria-label'), 'aunque siga tocando, hay que avisar'
+    atajo = pg.locator('#atajoRegalo')
+    assert p.is_visible() and '6 premios' in p.inner_text(), 'aunque siga tocando, hay que avisar'
     x = pg.evaluate("$('filaClientes').scrollLeft")
-    assert pg.evaluate("$('regalos').getBoundingClientRect().right") < 0
-    p.tap()
+    assert pg.evaluate("$('regalos').getBoundingClientRect().right") < 0 and atajo.is_visible()
+    atajo.tap()
     assert pg.evaluate("[S.regalos.length, S.b.filter(Boolean).map(o=>datos(o).id), $('filaClientes').scrollLeft]") == [5, ['tefrio_5'], x]
-    assert '5 premios' in p.get_attribute('aria-label') and 'Jarrita' not in p.get_attribute('aria-label')
+    assert '5 premios' in atajo.get_attribute('aria-label') and 'Jarrita' not in atajo.get_attribute('aria-label')
     pg.evaluate("""() => { S.b.fill({t:'obj',c:'pan',l:1}); dibujar(); }""")
-    assert 'Une dos iguales' in p.get_attribute('aria-label')
-    p.tap()
-    assert pg.evaluate("S.regalos.length === 5 && S.b.every(o=>o.c === 'pan')")
-    pg.evaluate("""() => { S.b[0] = null; dibujar(); }""")
-    assert 'Toca' in p.get_attribute('aria-label')
+    assert 'Une dos iguales' in p.inner_text() and 'Toca la caja' not in p.inner_text()
+    atajo.tap()
+    assert p.is_hidden() and pg.evaluate("S.regalos.length === 5 && S.b.every(o=>o.c === 'pan')")
+    pg.evaluate("""() => {
+      S.b[0] = null; dibujar(); avisoHasta = 0; esperaRegalos.proxima = 0;
+      esperaRegalos.desde = ultimoToque = Date.now()-4000; pista();
+    }""")
+    assert 'Toca la caja' in p.inner_text()
     pg.evaluate("() => { $('panel').classList.add('ver'); pista(); }")
     assert p.is_hidden(), 'encima de una ventana'
     pg.evaluate("""() => {
@@ -1258,8 +1262,14 @@ def p_pista_regalos(b, url):
       S.regalos.length = 1; dibujar(); avisoHasta = 0; esperaRegalos.proxima = 0;
       esperaRegalos.desde = ultimoToque = Date.now()-4000; pista();
     }""")
-    assert p.is_visible() and 'Un premio' in p.get_attribute('aria-label')
+    assert p.is_visible() and 'un premio' in p.inner_text() and atajo.is_hidden()
     pg.wait_for_timeout(420)
+    assert pg.evaluate("""() => {
+      const r = $('regalos').getBoundingClientRect(), luz = $('luzRegalos').getBoundingClientRect();
+      return luz.left <= r.left && luz.right >= r.right && luz.top <= r.top && luz.bottom >= r.bottom
+        && document.elementFromPoint(r.x+r.width/2, r.y+r.height/2).closest('#regalos')
+        && document.querySelector('#pistaRegalos .gGlobo').getBoundingClientRect().top > $('zona').getBoundingClientRect().top;
+    }"""), 'la caja se ilumina, sigue siendo táctil y el recordatorio queda fuera de la cabecera'
     pg.screenshot(path=str(CAPTURAS / 'pista_regalos.png'))
     r = pg.locator('#regalos').bounding_box()
     pg.touchscreen.tap(r['x']+r['width']/2, r['y']+r['height']+5)  # en la flechita
@@ -1280,6 +1290,13 @@ def p_pista_regalos(b, url):
       return [antes, durante, alCerrar, estado()];
     }""")
     assert estados == [[False, False, True], [True, False, False], [False, False, False], [False, False, True]], estados
+    pg.evaluate("""() => {
+      S.b[0] = null; dibujar(); esperaRegalos.proxima = 0;
+      esperaRegalos.desde = ultimoToque = Date.now()-4000; pista();
+    }""")
+    assert p.is_visible()
+    pg.locator('#tablero > :nth-child(2)').tap()
+    assert p.is_hidden() and pg.evaluate("S.sel === 1 && S.regalos.length === 1"), 'tocar una pieza quita la pista y permite seguir jugando'
     assert not pg.errores, pg.errores
     c.close()
 

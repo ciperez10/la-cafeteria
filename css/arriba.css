@@ -153,43 +153,32 @@ html.columna #app:not(.cafe) #filaClientes{mask-image:linear-gradient(90deg,tran
 #filaClientes:not(.conIzq) #colIzq{display:none}  /* sin regalos ni libreta: las tarjetas se pegan a la esquina */
 #colIzq>button:active{scale:.92}
 #colIzq .pic{filter:drop-shadow(0 2px 1px #0003)}
-#regalos .cuenta{position:absolute;right:-7px;top:-7px;min-width:19px;height:19px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 3px;box-sizing:border-box}
-#regalos .flechaR{position:absolute;left:50%;bottom:-12px;width:18px;height:18px;margin-left:-9px;filter:drop-shadow(0 1px 1px #0005);animation:flechaR .6s ease-in-out infinite alternate;pointer-events:none}
+:is(#regalos,#atajoRegalo) .cuenta{position:absolute;right:-7px;top:-7px;min-width:19px;height:19px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 3px;box-sizing:border-box}
+:is(#regalos,#atajoRegalo) .flechaR{position:absolute;left:50%;bottom:-12px;width:18px;height:18px;margin-left:-9px;filter:drop-shadow(0 1px 1px #0005);pointer-events:none}
 #regalos::after{content:"";position:absolute;inset:100% 0 -18px}
 @keyframes flechaR{to{transform:translateY(4px)}}
-/* El aviso queda en el claro sobre las tarjetas, aunque se deslice la fila. */
-#app.cafe #pistaRegalos,#pistaRegalos[hidden]{display:none}
-#pistaRegalos{
-  --altoR:max(29px,calc(33 * var(--u)));position:absolute;z-index:4;left:8px;
-  bottom:calc(var(--pieFila) + 96 * var(--u) + 8px);
-  display:flex;align-items:center;gap:4px;height:var(--altoR);padding:0 9px 0 1px;
-  background:var(--g-caja);border:2px solid #fff8d0;border-radius:24px;
-  box-shadow:inset 0 2px #fff5,inset 0 -2px #00484344,0 2px var(--turqS),0 3px 5px #073b5666;
-  color:white;text-align:center;font-weight:700;line-height:1;cursor:pointer;
-  text-shadow:0 1px 1px #004846;transform-origin:14% 70%
-}
-#pistaRegalos::after{content:"";position:absolute;inset:-2px 0 -5px}
-#pistaRegalos>.pic{flex:none;width:var(--altoR);height:var(--altoR);margin-left:-4px;
-  background:radial-gradient(#fff,var(--papel2));border-radius:50%;border:2px solid var(--oro1);box-shadow:0 2px var(--oroS)}
-#pistaRegalos>span>b{display:block;color:#fff7a8;font-size:max(13px,calc(15 * var(--u)));letter-spacing:-.2px}
-#pistaRegalos small{display:block;font-size:max(11px,calc(13 * var(--u)));white-space:nowrap}
-#escena:has(#felizChip.ver) #pistaRegalos{--altoR:max(23px,calc(26 * var(--u)))}
-#escena:has(#felizChip.ver) #pistaRegalos>span>b{display:none}
-#pistaRegalos>strong{display:none}
-#escena:not(:has(#felizChip.ver)) #pistaRegalos.juntoAlNivel{bottom:calc(var(--pieFila) + var(--puesto) - 3px);left:max(34px,calc(39 * var(--u)));--altoR:max(22px,calc(26 * var(--u)));padding-right:5px;gap:2px}
-#escena:not(:has(#felizChip.ver)) #pistaRegalos.juntoAlNivel>span:not(.pic){display:none}
-#escena:not(:has(#felizChip.ver)) #pistaRegalos.juntoAlNivel>strong{display:block;font-size:clamp(10px,3.15vw,14px);font-weight:700}
-#pistaRegalos:active{scale:.96}
-#colIzq #regalos.bajaAhora{border-color:#fffbc6;box-shadow:0 0 0 3px var(--oro1),0 0 12px 4px #ffe152,0 4px var(--oroS)}
-#regalos .dedoR{display:none;position:absolute;width:78%;left:47%;top:52%;pointer-events:none;z-index:3}
-#regalos .dedoR svg{display:block;width:100%}
+/* Un solo foco para los premios. El velo deja pasar los toques al juego. */
+#pistaRegalos{position:absolute;inset:0;z-index:35;pointer-events:none}
+#app:is(.cafe,.visita) #pistaRegalos,#pistaRegalos[hidden]{display:none}
+#luzRegalos{position:absolute;border-radius:17px;box-shadow:0 0 0 2px #fffbe5,0 0 13px 4px #ffcb51cf,0 0 0 200vmax #07243f96}
+#luzRegalos svg{position:absolute;left:93%;bottom:66%;width:46px;filter:drop-shadow(0 3px 1px #0028456b)}
+#pistaRegalos.lleno #luzRegalos svg,#pistaRegalos.conAtajo :is(#luzRegalos,.gMajo){display:none}
+#pistaRegalos .notaR{position:absolute;left:12px;right:14px;bottom:calc(94px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:center}
+#pistaRegalos .notaR .gMajo{width:clamp(80px,26vw,112px);height:auto;aspect-ratio:4/5;margin-right:-8px}
+#pistaRegalos .notaR .gGlobo{flex:1;max-width:280px;margin-bottom:12px;padding:12px 14px 13px 18px;font-size:clamp(14px,4.1vw,17px);line-height:1.14;text-wrap:pretty}
+#pistaRegalos .notaR b{display:block;margin-bottom:4px;color:var(--mar);font-size:1.1em}
+#pistaRegalos.conAtajo{background:#07243f96}
+#pistaRegalos.conAtajo .notaR{align-items:center;gap:18px}
+#atajoRegalo{position:relative;width:60px;height:56px;flex:none;padding:4px;pointer-events:auto;border:3px solid #fff;border-radius:16px;background:linear-gradient(#fffdf8,#f0e2c8);box-shadow:0 0 0 2px #ffcf55,0 0 14px 3px #ffd348ab;cursor:pointer}
+#atajoRegalo .pic{width:100%;height:100%}
 @media(prefers-reduced-motion:no-preference){
-  #regalos.bajaAhora .dedoR{display:block;animation:manoToca 1.1s ease-in-out infinite}
-  #pistaRegalos{animation:asomaRegalo .36s ease-out}
-  #regalos.bajaAhora::before{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid white;pointer-events:none;animation:ondaRegalo 1.1s ease-out infinite}
+  :is(#regalos,#atajoRegalo) .flechaR{animation:flechaR .6s ease-in-out infinite alternate}
+  #pistaRegalos{animation:asomaRegalo .26s ease-out}
+  #pistaRegalos .notaR{animation:notaRegalo .32s ease-out}
+  #luzRegalos svg{animation:apuntaG .92s ease-in-out infinite alternate}
 }
-@keyframes asomaRegalo{from{opacity:0;transform:scale(.65) rotate(-6deg)}65%{transform:scale(1.06) rotate(1deg)}}
-@keyframes ondaRegalo{0%,40%{opacity:0}48%{opacity:1}100%{opacity:0;transform:scale(1.36)}}
+@keyframes asomaRegalo{from{opacity:0}}
+@keyframes notaRegalo{from{transform:translateY(12px)}}
 #libretaBtn{background:linear-gradient(#6ee6d6,var(--turq))!important;box-shadow:0 3px 0 #12786e,0 3px 5px #0003!important}
 #libretaBtn .alertaR{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--ui-globito) center/100% 100%;border:0;color:#fff;font-size:12px;line-height:18px;font-weight:900;font-style:normal;text-align:center;box-sizing:border-box;box-shadow:0 1px 2px #0005;animation:excl .9s ease-in-out infinite}
 #app.cafe #colIzq{display:none}

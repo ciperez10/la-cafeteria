@@ -4,11 +4,11 @@
 #guia.ver{display:flex}
 #guia.espera{display:none}
 #guia.arriba{bottom:auto;top:calc(78px + env(safe-area-inset-top))}
-#guia .gMajo{flex:0 0 auto;width:118px;height:148px;margin-right:-14px;position:relative;z-index:1}
-#guia .gMajo .pic{width:100%;height:100%;display:block}
-#guia .gMajo img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-#guia .gGlobo{position:relative;flex:1 1 auto;max-width:300px;margin-bottom:20px;padding:12px 14px 12px 22px;background:linear-gradient(#fffdf7,#fdefd8);border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 2.5px #e2b36c,0 6px 12px #0005;color:#6b4526;font-size:16.5px;font-weight:500;line-height:var(--renL);pointer-events:auto;transform-origin:0 70%}
-#guia .gGlobo::before{content:"";position:absolute;left:-11px;bottom:30px;border:9px solid transparent;border-right-color:#fff;border-left:0;filter:drop-shadow(-2.5px 0 0 #e2b36c)}
+:is(#guia,#pistaRegalos) .gMajo{flex:0 0 auto;width:118px;height:148px;margin-right:-14px;position:relative;z-index:1}
+:is(#guia,#pistaRegalos) .gMajo .pic{width:100%;height:100%;display:block}
+:is(#guia,#pistaRegalos) .gMajo img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+:is(#guia,#pistaRegalos) .gGlobo{position:relative;flex:1 1 auto;max-width:300px;margin-bottom:20px;padding:12px 14px 12px 22px;background:linear-gradient(#fffdf7,#fdefd8);border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 2.5px #e2b36c,0 6px 12px #0005;color:#6b4526;font-size:16.5px;font-weight:500;line-height:var(--renL);pointer-events:auto;transform-origin:0 70%}
+:is(#guia,#pistaRegalos) .gGlobo::before{content:"";position:absolute;left:-11px;bottom:30px;border:9px solid transparent;border-right-color:#fff;border-left:0;filter:drop-shadow(-2.5px 0 0 #e2b36c)}
 #guia .gGlobo b{color:var(--mar);font-weight:700}
 #guia .ok{display:block;margin:9px auto 0;background:var(--g-verde);color:#fff;border:2px solid #fff;border-radius:14px;padding:7px 24px;font:inherit;font-weight:700;font-size:17px;box-shadow:0 3px 0 var(--verdeS);cursor:pointer}
 #guia .gSaltar{display:block;margin:8px auto 0;background:none;border:0;padding:4px 10px;font:inherit;font-size:13px;color:#a07a55;text-decoration:underline;cursor:pointer}
